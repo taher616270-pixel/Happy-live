@@ -121,6 +121,7 @@ import { CAR_START_Y, carRandom } from '../shared/traffic.mjs';
         item.el.remove(); motion.cars.splice(i, 1); motion.carIds.delete(item.carId); motion.schedule.delete(item.carId);
       }
     }
+    ensureFrameLoop();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureFrameLoop(); });
   ensureFrameLoop();
