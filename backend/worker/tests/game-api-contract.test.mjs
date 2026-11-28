@@ -249,8 +249,7 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenTraffic, /export function collisionAt/);
   assert.match(chickenTraffic, /export function collisionFromSeed/);
   assert.match(chickenHub, /async alarm\(\)/);
-  assert.match(chickenHub, /carsPerSecond: 2/);
-  assert.match(chickenHub, /spawnRate: 1000/);
+  assert.match(chickenTraffic, /carsPerSecond: 2/);
   assert.match(chickenTraffic, /spawnRate: 1000/);
   assert.match(chickenTraffic, /carSize: 1\.5/);
   assert.doesNotMatch(chickenNet, /function local\(|local\(\)/);
