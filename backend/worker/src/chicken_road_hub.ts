@@ -1,6 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { balance as walletBalance, debitStatement, creditStatement } from "../../../games/chicken-road/server/wallet.js";
-import { TRAFFIC, buildCarSchedule, collisionFromSeed } from "../../../games/chicken-road/shared/traffic.mjs";
+import { TRAFFIC, buildCarSchedule, crashStepFromSeed, buildCrashCar } from "../../../games/chicken-road/shared/traffic.mjs";
 
 interface ChickenRoadEnv { DB?: D1Database; }
 type Diff = "easy" | "medium" | "hard";
@@ -10,16 +10,13 @@ type ActiveRound = {
 };
 const GAME_ID = "f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90";
 const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 300, MIN_BET = 100, MAX_BET = 1_000_000;
-const DEATH: Record<Diff, number> = { easy: 0.06, medium: 0.14, hard: 0.22 };
+const DEATH: Record<Diff, number> = { easy: 0.10, medium: 0.20, hard: 0.35 };
 function carSchedule(round: ActiveRound, now: number): any[] {
   const start = Date.parse(round.startedAt);
   const cfg = TRAFFIC[round.diff];
   const first = Math.max(0, Math.floor((now - start) / cfg.spawnRate));
   // Include already-active cars as well as the next three seconds, including after reconnect.
   return buildCarSchedule(round.seed, round.diff, start, Math.max(0, first - 3), first + 3);
-}
-function hasCarCollision(round: ActiveRound, lane: number, landingAt: number): boolean {
-  return collisionFromSeed(round.seed, round.diff, Date.parse(round.startedAt), lane, landingAt);
 }
 const encoder = new TextEncoder();
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
@@ -58,6 +55,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private queue: Promise<void> = Promise.resolve();
   private readonly playerId: string;
   private readonly doState: DurableObjectState;
+  private schemaReady: Promise<void> | null = null;
 
   constructor(ctx: DurableObjectState, env: ChickenRoadEnv) {
     super(ctx, env);
@@ -83,26 +81,27 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       });
     }
 
-    // Probe each table independently so an init failure identifies the exact
-    // missing table/column before the joined active-round query is attempted.
-    const probes = [
-      { table: "game_rounds", sql: "SELECT id, total_stake, game_id, user_id, status, created_at FROM game_rounds LIMIT 0" },
-      { table: "chicken_road_round_state", sql: "SELECT round_id, difficulty, current_step, crash_step, seed, commit_hash, last_step_at FROM chicken_road_round_state LIMIT 0" }
-    ];
-    for (const probe of probes) {
-      try {
-        await db.prepare(probe.sql).all();
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        const lower = message.toLowerCase();
-        const tableMissing = /no such table|does not exist|unknown table/.test(lower);
-        const columnMissing = /no such column|has no column|unknown column/.test(lower);
-        const code = tableMissing ? "D1_TABLE_MISSING" : columnMissing ? "D1_COLUMN_MISSING" : "D1_QUERY_FAILED";
-        throw Object.assign(new Error(message), {
-          diagnostic: { code, message, table: probe.table, tableMissing, columnMissing, bindingMissing: false }
-        });
-      }
+    // D1 schema probes run once per Durable Object instance and are shared
+    // by concurrent requests instead of repeating on every game action.
+    if (!this.schemaReady) {
+      this.schemaReady = (async () => {
+        const probes = [
+          { table: "game_rounds", sql: "SELECT id, total_stake, game_id, user_id, status, created_at FROM game_rounds LIMIT 0" },
+          { table: "chicken_road_round_state", sql: "SELECT round_id, difficulty, current_step, crash_step, seed, commit_hash, last_step_at FROM chicken_road_round_state LIMIT 0" }
+        ];
+        for (const probe of probes) {
+          try { await db.prepare(probe.sql).all(); }
+          catch (error) {
+            const message = error instanceof Error ? error.message : String(error), lower = message.toLowerCase();
+            const tableMissing = /no such table|does not exist|unknown table/.test(lower);
+            const columnMissing = /no such column|has no column|unknown column/.test(lower);
+            const code = tableMissing ? "D1_TABLE_MISSING" : columnMissing ? "D1_COLUMN_MISSING" : "D1_QUERY_FAILED";
+            throw Object.assign(new Error(message), { diagnostic: { code, message, table: probe.table, tableMissing, columnMissing, bindingMissing: false } });
+          }
+        }
+      })();
     }
+    await this.schemaReady;
 
     try {
       return await db.prepare(
@@ -140,7 +139,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private async debit(amount: number, diff: Diff): Promise<ActiveRound | null> {
     const db = this.requireDb(), now = new Date().toISOString(), roundId = crypto.randomUUID();
     const betId = crypto.randomUUID(), seed = seedHex(), commit = await sha(seed);
-    const crashStep = 26;
+    const crashStep = crashStepFromSeed(seed, diff);
     const statements = [
       db.prepare("INSERT INTO game_rounds (id, game_id, user_id, idempotency_key, status, total_stake, total_payout, created_at) SELECT ?, ?, ?, ?, 'open', ?, 0, ? WHERE EXISTS (SELECT 1 FROM user_wallets WHERE user_id = ? AND balance >= ?) AND NOT EXISTS (SELECT 1 FROM game_rounds WHERE game_id = ? AND user_id = ? AND status = 'open')")
         .bind(roundId, GAME_ID, this.playerId, roundId, amount, now, this.playerId, amount, GAME_ID, this.playerId),
@@ -156,7 +155,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     const round = await this.activeRound();
     return round;
   }
-  private async settleDead(round: ActiveRound): Promise<void> {
+  private async settleDead(round: ActiveRound, car: any, landingAt: number): Promise<void> {
     const db = this.requireDb(), now = new Date().toISOString();
     const result = JSON.stringify({ outcome: "dead", step: round.step, difficulty: round.diff, commit: round.commit, reveal: round.seed });
     await db.batch([
@@ -168,7 +167,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
         .bind(round.step, Date.now(), round.id)
     ]);
     await this.doState.storage.deleteAlarm();
-    sendAll(this.sockets, "dead", { step: round.step, amount: round.amount, reveal: round.seed, commit: round.commit });
+    sendAll(this.sockets, "dead", { step: round.step, amount: round.amount, reveal: round.seed, commit: round.commit, car, landingAt });
     sendAll(this.sockets, "balance", { balance: await this.balance() });
   }
   private async cash(round: ActiveRound, auto = false): Promise<void> {
@@ -248,7 +247,11 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       await this.requireDb().prepare("UPDATE chicken_road_round_state SET current_step = ?, last_step_at = ? WHERE round_id = ? AND status = 'active' AND current_step = ?")
         .bind(nextStep, now, round.id, round.step).run();
       const updated = { ...round, step: nextStep, lastStepAt: now };
-      if (hasCarCollision(round, nextStep, landingAt)) return this.settleDead(updated);
+      if (nextStep === round.crashStep) {
+        const car = buildCrashCar(round.seed, round.diff, nextStep, landingAt);
+        if (!car) throw new Error("crash_car_generation_failed");
+        return this.settleDead(updated, car, landingAt);
+      }
       if (nextStep >= MAX_STEPS) {
         sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
         await this.doState.storage.deleteAlarm();

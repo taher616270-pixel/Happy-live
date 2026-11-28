@@ -1,10 +1,10 @@
 // واجهة اللعبة: الطريق، الدجاجة، السيارات، الأزرار، النوافذ.
-import { carRandom, collisionAt } from '../shared/traffic.mjs';
+import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
 (function () {
   const C = CR_CONFIG, E = CR_Engine, Net = CR_Net, A = CR_CLIENT.ASSETS || {};
   const $ = (id) => document.getElementById(id);
-  const S = { diff: 'easy', bet: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
-  const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, chickenStart: 0, chickenDuration: 200, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
+  const S = { diff: 'easy', bet: 0, balance: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
+  const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, cameraX: 0, cameraFromX: 0, cameraToX: 0, chickenStart: 0, chickenDuration: 220, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
   function scheduleCollision(lane, landingAt) {
     // Predict from the exact car schedule delivered by the authoritative server.
     return collisionAt(Array.from(motion.schedule.values()), lane, landingAt);
@@ -34,7 +34,7 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
     road.appendChild(t); tiles.push(t);
   }
   const labels = () => tiles.forEach((t, i) => { if (i) t.querySelector('span').textContent = fmtM(E.multiplier(S.diff, i)) + 'X'; });
-  function size() {                                                       // أربع مسارات ظاهرة تقريباً
+  function size() {
     S.tile = (view.clientWidth - S.side) / 3.4;
     road.style.setProperty('--tile', S.tile + 'px'); road.style.setProperty('--side', S.side + 'px');
     road.style.width = S.side + C.MAX_STEPS * S.tile + 'px'; place(S.pos, true);
@@ -42,20 +42,19 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
   const cx = (i) => (i === 0 ? S.side * 0.5 : S.side + (i - 1) * S.tile + S.tile / 2);
   function place(i, instant) {
     S.pos = i;
-    const nextX = cx(i) - 24;
+    const nextX = cx(i) - 24, nextCameraX = -Math.max(0, i - 2) * S.tile;
     if (instant) {
       motion.chickenX = motion.chickenFromX = motion.chickenToX = nextX;
+      motion.cameraX = motion.cameraFromX = motion.cameraToX = nextCameraX;
       motion.chickenMoving = false;
       chicken.style.transform = 'translate3d(' + nextX + 'px, 0, 0)';
+      road.style.transform = 'translate3d(' + nextCameraX + 'px, 0, 0)';
     } else {
-      motion.chickenFromX = motion.chickenX;
-      motion.chickenToX = nextX;
-      motion.chickenStart = performance.now();
-      motion.chickenDuration = 200;
-      motion.chickenMoving = true;
-      ensureFrameLoop();
+      motion.chickenFromX = motion.chickenX; motion.chickenToX = nextX;
+      motion.cameraFromX = motion.cameraX; motion.cameraToX = nextCameraX;
+      motion.chickenStart = performance.now(); motion.chickenDuration = 220;
+      motion.chickenMoving = true; ensureFrameLoop();
     }
-    road.style.transform = 'translate3d(' + (-Math.max(0, i - 2) * S.tile) + 'px, 0, 0)';
   }
   function skin(state) {                                                  // صورة أو إيموجي
     const url = state === 'dead' ? A.chickenDead || A.chicken : state === 'win' ? A.chickenWin || A.chicken : A.chicken;
@@ -65,7 +64,9 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
   }
 
   // ---------- السيارات والمحاكاة الحتمية ----------
-  function ensureFrameLoop() { if (!motion.raf) motion.raf = requestAnimationFrame(gameFrame); }
+  function ensureFrameLoop() {
+    if (!motion.raf && !document.hidden && (motion.chickenMoving || motion.cars.length)) motion.raf = requestAnimationFrame(gameFrame);
+  }
   function addScheduledCar(item) {
     if (motion.carIds.has(item.carId) || !tiles[item.lane]) return;
     const c = document.createElement('div'); c.className = 'car';
@@ -97,10 +98,14 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
       const t = Math.min(1, (now - motion.chickenStart) / motion.chickenDuration);
       const eased = 1 - Math.pow(1 - t, 3);
       motion.chickenX = motion.chickenFromX + (motion.chickenToX - motion.chickenFromX) * eased;
+      motion.cameraX = motion.cameraFromX + (motion.cameraToX - motion.cameraFromX) * eased;
       chicken.style.transform = 'translate3d(' + motion.chickenX + 'px, ' + (-Math.sin(Math.PI * t) * 11) + 'px, 0)';
+      road.style.transform = 'translate3d(' + motion.cameraX + 'px, 0, 0)';
       if (t >= 1) {
-        motion.chickenMoving = false; motion.chickenX = motion.chickenToX;
+        motion.chickenMoving = false; motion.chickenX = motion.chickenToX; motion.cameraX = motion.cameraToX;
         chicken.style.transform = 'translate3d(' + motion.chickenX + 'px, 0, 0)';
+        road.style.transform = 'translate3d(' + motion.cameraX + 'px, 0, 0)';
+        if (S.pendingJump && S.pendingJump.step === S.pos) { S.step = S.pendingJump.step; updateProgressUi(); }
       }
     }
     const serverNow = Date.now() + motion.serverOffset, h = view.clientHeight;
@@ -114,7 +119,6 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
         item.el.remove(); motion.cars.splice(i, 1); motion.carIds.delete(item.carId); motion.schedule.delete(item.carId);
       }
     }
-    ensureFrameLoop();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureFrameLoop(); });
   ensureFrameLoop();
@@ -130,11 +134,12 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
     $('betv').textContent = fmt(S.bet);
     $('go').className = 'play' + (active ? ' cash' : '');
     $('go').textContent = active ? 'سحب ' + fmt(S.bet * E.multiplier(S.diff, S.step)) : 'لعب';
-    $('go').disabled = active ? S.step < 1 : S.bet < C.MIN_BET;
+    $('go').disabled = S.lock || (active ? S.step < 1 : S.bet < C.MIN_BET || S.balance < S.bet);
     document.querySelectorAll('#diffs button').forEach((b) => { b.classList.toggle('on', b.dataset.d === S.diff); b.disabled = active; });
     document.querySelectorAll('#chips button,#clear').forEach((b) => (b.disabled = active));
     $('mult').textContent = (active && S.step ? fmtM(E.multiplier(S.diff, S.step)) : '0') + 'x';
     $('hint').hidden = !(active && S.step === 0 && S.first);
+    $('busy').hidden = !S.lock;
     labels();
   }
   function updateProgressUi() {
@@ -142,9 +147,10 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
     view.dataset.difficulty = S.diff;
     $('go').className = 'play' + (active ? ' cash' : '');
     $('go').textContent = active ? 'سحب ' + fmt(S.bet * E.multiplier(S.diff, S.step)) : 'لعب';
-    $('go').disabled = !active || S.step < 1;
+    $('go').disabled = S.lock || !active || S.step < 1;
     $('mult').textContent = (active && S.step ? fmtM(E.multiplier(S.diff, S.step)) : '0') + 'x';
     $('hint').hidden = !(active && S.step === 0 && S.first);
+    $('busy').hidden = !S.lock;
   }
   C.CHIPS.forEach((v) => {
     const b = document.createElement('button'); b.innerHTML = '<i class="coin"></i>' + v;
@@ -157,18 +163,32 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
   });
 
   // ---------- اللعب ----------
-  $('go').onclick = () => { sfx('click'); S.state === 'active' ? Net.send({ t: 'cash' }) : Net.send({ t: 'play', amount: S.bet, diff: S.diff }); };
+  $('go').onclick = () => {
+    if (S.lock) return;
+    sfx('click');
+    if (S.state === 'active') {
+      if (S.step < 1) return;
+      S.lock = true; ui();
+      if (!Net.send({ t: 'cash' })) { S.lock = false; ui(); toast('تعذر إرسال طلب السحب', 'bad'); }
+    } else {
+      if (S.bet < C.MIN_BET) return toast('اختر مبلغ الرهان أولاً', 'bad');
+      if (S.balance < S.bet) return toast('رصيدك أقل من مبلغ الرهان', 'bad');
+      S.lock = true; ui();
+      if (!Net.send({ t: 'play', amount: S.bet, diff: S.diff })) { S.lock = false; ui(); toast('الخادم غير متصل', 'bad'); }
+    }
+  };
   view.addEventListener('pointerdown', (event) => {
     if (S.state !== 'active' || S.lock || !Net.connected || S.pendingJump) return;
     event.preventDefault();
     const predictedStep = S.step + 1;
     if (predictedStep > C.MAX_STEPS) return;
     S.lock = true; S.first = false;
-    const landingAt = Date.now() + motion.serverOffset + 200;
+    const landingAt = Date.now() + motion.serverOffset + 220;
     const localHit = scheduleCollision(predictedStep, landingAt);
     const jumpId = predictedStep + '-' + Math.floor(landingAt);
     S.pendingJump = { jumpId, step: predictedStep, landingAt, localHit };
     place(predictedStep);
+    updateProgressUi();
     if (localHit) {
       clearTimeout(S.pendingJumpTimer);
       S.pendingJumpTimer = setTimeout(() => {
@@ -190,9 +210,9 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
     ui();
   });
   Net.on('carSchedule', receiveSchedule);
-  Net.on('balance', (d) => ($('bal').textContent = fmt(d.balance)));
-  Net.on('error', (d) => toast(d.message, 'bad'));
-  Net.on('offline', () => { S.lock = false; toast('الخادم غير متصل', 'bad'); });
+  Net.on('balance', (d) => { S.balance = Number(d.balance) || 0; $('bal').textContent = fmt(S.balance); ui(); });
+  Net.on('error', (d) => { S.lock = false; ui(); toast(d.message, 'bad'); });
+  Net.on('offline', () => { S.lock = false; ui(); toast('الخادم غير متصل', 'bad'); });
   Net.on('started', (d) => {
     Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff, pendingJump: null });
     motion.seed = d.seed || ''; motion.roundStart = Number(d.startedAt) || 0;
@@ -215,14 +235,14 @@ import { carRandom, collisionAt } from '../shared/traffic.mjs';
     skin('idle'); place(S.step, true); updateProgressUi();
   });
   Net.on('dead', (d) => {
-    const pending = S.pendingJump;
-    clearTimeout(S.pendingJumpTimer);
+    const pending = S.pendingJump; clearTimeout(S.pendingJumpTimer);
+    if (d.car) { motion.schedule.set(d.car.carId, d.car); addScheduledCar(d.car); }
+    const landingAt = Number(d.landingAt) || (pending && pending.landingAt) || Date.now();
     const finish = () => {
       S.pendingJump = null; S.lock = false; S.state = 'over'; S.step = d.step;
-      runOver(d.step); toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
+      skin('dead'); sfx('hit'); toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
     };
-    // Keep the shared predicted animation aligned to its landing instant.
-    const wait = pending ? Math.max(0, pending.landingAt - (Date.now() + motion.serverOffset)) : 0;
+    const wait = Math.max(0, landingAt - (Date.now() + motion.serverOffset));
     if (wait) S.pendingJumpTimer = setTimeout(finish, wait); else finish();
   });
   Net.on('cashed', (d) => { S.lock = false; S.state = 'over'; skin('win'); sfx('win'); toast(`ربحت ${fmt(d.payout)} 🎉  (${fmtM(d.mult)}x)`, 'good'); ui(); });

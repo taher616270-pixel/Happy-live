@@ -9,9 +9,9 @@
     CHIPS: [100, 1000, 10000, 100000, 1000000],
     // death = احتمال أن تدعسك سيارة في كل خطوة
     DIFFICULTIES: {
-      easy:   { label: 'سهل',  death: 0.06 },
-      medium: { label: 'عادي', death: 0.14 },
-      hard:   { label: 'صعب',  death: 0.22 }
+      easy:   { label: 'سهل',  death: 0.10 },
+      medium: { label: 'عادي', death: 0.20 },
+      hard:   { label: 'صعب',  death: 0.35 }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;

@@ -16,7 +16,7 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 #balpill{flex:1;display:flex;align-items:center;justify-content:space-between;background:#1b1458;border-radius:20px;padding:4px 8px;font-size:17px;border:2px solid #3f33a8}
 /* الطريق */
 #view{position:relative;flex:1;overflow:hidden;background:#1d2354;touch-action:manipulation}
-#road{position:absolute;inset:0 auto 0 0;display:flex;height:100%;transition:transform .35s ease;direction:ltr}
+#road{position:absolute;inset:0 auto 0 0;display:flex;height:100%;direction:ltr;will-change:transform}
 .tile{flex:none;width:var(--tile);height:100%;position:relative;overflow:hidden;
   background:repeating-linear-gradient(#0000 0 18px,#0000 18px 36px),#23295e;border-right:3px dashed #ffffff55}
 .tile.side{width:var(--side);background:linear-gradient(90deg,#1d8f77 0 55%,#cfd8f3 55% 78%,#8e9bc9 78%);border-right:0}
@@ -34,6 +34,8 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 #hint b{font-size:30px}
 #toast{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:7;background:#000b;border-radius:20px;padding:8px 16px;font-weight:700;font-size:14px;white-space:nowrap}
 #toast.good{background:#16a34a}#toast.bad{background:#c0262d}
+#busy{position:absolute;left:10px;bottom:10px;z-index:8;width:22px;height:22px;border:2px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:cr-spin .7s linear infinite;pointer-events:none}
+@keyframes cr-spin{to{transform:rotate(360deg)}}
 /* لوحة الرهان */
 #panel{background:linear-gradient(#4a38c8,#2e2390);padding:8px 8px 10px;border-top:3px solid #7a68ff;text-align:center}
 #betpill{display:inline-flex;align-items:center;gap:10px;background:#16104f;border:2px solid #4b3fc4;border-radius:24px;padding:3px 12px 3px 5px;font-size:16px;font-weight:800;direction:ltr}

@@ -221,9 +221,9 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenConfig, /STEP_MIN_MS:\s*300/);
   assert.match(chickenConfig, /MIN_BET:\s*100/);
   assert.match(chickenConfig, /MAX_BET:\s*1000000/);
-  assert.match(chickenConfig, /easy:\s*\{\s*label: 'سهل',\s*death: 0\.06/);
-  assert.match(chickenConfig, /medium:\s*\{\s*label: 'عادي',\s*death: 0\.14/);
-  assert.match(chickenConfig, /hard:\s*\{\s*label: 'صعب',\s*death: 0\.22/);
+  assert.match(chickenConfig, /easy:\s*\{\s*label: 'سهل',\s*death: 0\.10/);
+  assert.match(chickenConfig, /medium:\s*\{\s*label: 'عادي',\s*death: 0\.20/);
+  assert.match(chickenConfig, /hard:\s*\{\s*label: 'صعب',\s*death: 0\.35/);
   assert.match(chickenEngine, /function multiplier/);
   assert.doesNotMatch(chickenEngine, /class Engine|crashAt|wallet\.debit|wallet\.credit/);
   assert.match(chickenClient, /t: 'play', amount: S\.bet, diff: S\.diff/);
@@ -248,6 +248,12 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenTraffic, /export function buildCarSchedule/);
   assert.match(chickenTraffic, /export function collisionAt/);
   assert.match(chickenTraffic, /export function collisionFromSeed/);
+  assert.match(chickenTraffic, /export const CAR_START_Y/);
+  assert.match(chickenTraffic, /export function crashStepFromSeed/);
+  assert.match(chickenTraffic, /export function buildCrashCar/);
+  assert.match(chickenHub, /crashStepFromSeed\(seed, diff\)/);
+  assert.match(chickenHub, /this\.schemaReady = \(async \(\) =>/);
+  assert.doesNotMatch(chickenHub, /const crashStep = 26/);
   assert.match(chickenHub, /async alarm\(\)/);
   assert.match(chickenTraffic, /carsPerSecond: 2/);
   assert.match(chickenTraffic, /spawnRate: 1000/);
@@ -285,6 +291,30 @@ test("Chicken Road winners list resets at Saudi midnight and shows the public Ha
   assert.match(chickenClient, /الفائزون اليوم/);
 });
 
+
+test("Chicken Road configured crash rates are sampled over 1000 deterministic rounds per difficulty", () => {
+  const expected = { easy: 0.10, medium: 0.20, hard: 0.35 };
+  for (const diff of Object.keys(expected)) {
+    let state = diff === "easy" ? 0x12345678 : diff === "medium" ? 0x23456789 : 0x3456789a;
+    let losses = 0;
+    for (let i = 0; i < 1000; i++) {
+      state ^= state << 13; state ^= state >>> 17; state ^= state << 5;
+      const u = (state >>> 0) / 0x100000000;
+      if (trafficSimulation.crashAt(diff, u) <= 25) losses++;
+    }
+    const actual = losses / 1000;
+    console.log("[ChickenRoad] 1000-round loss rate", diff, (actual * 100).toFixed(1) + "%", "expected", (expected[diff] * 100).toFixed(0) + "%");
+    assert.ok(Math.abs(actual - expected[diff]) <= 0.04, diff + " loss rate outside ±4 percentage points: " + actual);
+  }
+});
+
+test("Chicken Road crash vehicle crosses the exact landing lane and time", () => {
+  const landingAt = 500000;
+  const car = trafficSimulation.buildCrashCar("abcdef0123456789", "hard", 7, landingAt);
+  assert.equal(car.lane, 7);
+  assert.ok(trafficSimulation.collisionAt([car], 7, landingAt));
+  assert.equal(trafficSimulation.collisionAt([car], 6, landingAt), false);
+});
 
 test("Chicken Road client and Worker share the exact deterministic traffic simulation", () => {
   for (const diff of ["easy", "medium", "hard"]) {
