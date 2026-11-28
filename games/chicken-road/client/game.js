@@ -1,14 +1,10 @@
 // واجهة اللعبة: الطريق، الدجاجة، السيارات، الأزرار، النوافذ.
-import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
+import { CAR_START_Y, carRandom } from '../shared/traffic.mjs';
 (function () {
   const C = CR_CONFIG, E = CR_Engine, Net = CR_Net, A = CR_CLIENT.ASSETS || {};
   const $ = (id) => document.getElementById(id);
   const S = { diff: 'easy', bet: 0, balance: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
   const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, cameraX: 0, cameraFromX: 0, cameraToX: 0, chickenStart: 0, chickenDuration: 220, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
-  function scheduleCollision(lane, landingAt) {
-    // Predict from the exact car schedule delivered by the authoritative server.
-    return collisionAt(Array.from(motion.schedule.values()), lane, landingAt);
-  }
   const EMO_CARS = ['🚕', '🚗', '🚙', '🚌', '🏎️', '🚓', '🚚'];
   const fmt = (n) => Math.floor(n).toLocaleString('en-US');
   const SFX = {};
@@ -105,7 +101,13 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
         motion.chickenMoving = false; motion.chickenX = motion.chickenToX; motion.cameraX = motion.cameraToX;
         chicken.style.transform = 'translate3d(' + motion.chickenX + 'px, 0, 0)';
         road.style.transform = 'translate3d(' + motion.cameraX + 'px, 0, 0)';
-        if (S.pendingJump && S.pendingJump.step === S.pos) { S.step = S.pendingJump.step; updateProgressUi(); }
+        if (S.pendingJump && S.pendingJump.step === S.pos) {
+          const pending = S.pendingJump;
+          pending.visualDone = true;
+          S.step = pending.step;
+          if (pending.confirmed) { S.pendingJump = null; S.lock = false; }
+          updateProgressUi();
+        }
       }
     }
     const serverNow = Date.now() + motion.serverOffset, h = view.clientHeight;
@@ -184,17 +186,10 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
     if (predictedStep > C.MAX_STEPS) return;
     S.lock = true; S.first = false;
     const landingAt = Date.now() + motion.serverOffset + 220;
-    const localHit = scheduleCollision(predictedStep, landingAt);
     const jumpId = predictedStep + '-' + Math.floor(landingAt);
-    S.pendingJump = { jumpId, step: predictedStep, landingAt, localHit };
+    S.pendingJump = { jumpId, step: predictedStep, landingAt, visualDone: false, confirmed: false };
     place(predictedStep);
     updateProgressUi();
-    if (localHit) {
-      clearTimeout(S.pendingJumpTimer);
-      S.pendingJumpTimer = setTimeout(() => {
-        if (S.pendingJump && S.pendingJump.jumpId === jumpId) { skin('dead'); sfx('hit'); }
-      }, 200);
-    }
     if (!Net.send({ t: 'jump', jumpId, step: predictedStep, landingAt })) {
       clearTimeout(S.pendingJumpTimer); S.pendingJump = null; place(S.step, true); S.lock = false; skin('idle');
     }
@@ -222,11 +217,15 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
   Net.on('step', (d) => {
     clearTimeout(S.pendingJumpTimer);
     const pending = S.pendingJump;
-    S.lock = false; sfx('hop'); S.step = d.step; S.pendingJump = null;
+    sfx('hop');
     if (pending && pending.step === d.step) {
-      // Server confirms the already-running predicted jump; never replay/restart it.
-      if (pending.localHit) skin('idle');
-    } else place(d.step, true);
+      // Keep the action locked until both the server confirmation and visual
+      // interpolation have completed, whichever arrives last.
+      pending.confirmed = true;
+      if (pending.visualDone) { S.pendingJump = null; S.step = d.step; S.lock = false; }
+    } else {
+      S.step = d.step; S.pendingJump = null; S.lock = false; place(d.step, true);
+    }
     updateProgressUi();
   });
   Net.on('jump_rejected', (d) => {

@@ -228,8 +228,9 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.doesNotMatch(chickenEngine, /class Engine|crashAt|wallet\.debit|wallet\.credit/);
   assert.match(chickenClient, /t: 'play', amount: S\.bet, diff: S\.diff/);
   assert.match(chickenClient, /t: 'jump'/);
-  assert.match(chickenClient, /function scheduleCollision/);
-  assert.match(chickenClient, /collisionAt\(Array\.from\(motion\.schedule\.values\(\)\)/);
+  assert.doesNotMatch(chickenClient, /scheduleCollision|collisionAt/);
+  assert.match(chickenClient, /pending\.visualDone = true/);
+  assert.match(chickenClient, /pending\.confirmed = true/);
   assert.doesNotMatch(chickenClient, /function buildSchedule|buildCarSchedule\(/);
   assert.match(chickenClient, /t: 'cash'/);
   assert.match(chickenClient, /t: 'history'/);
