@@ -2,8 +2,51 @@
 (function () {
   const C = CR_CONFIG, E = CR_Engine, Net = CR_Net, A = CR_CLIENT.ASSETS || {};
   const $ = (id) => document.getElementById(id);
-  const S = { diff: 'easy', bet: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44 };
-  const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, chickenStart: 0, chickenDuration: 200, chickenMoving: false, cars: [], lastSpawn: 0, raf: 0 };
+  const S = { diff: 'easy', bet: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
+  const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, chickenStart: 0, chickenDuration: 200, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
+  const TRAFFIC = {
+    easy: { carsPerSecond: 1, speed: 520, carSize: 1.5 },
+    medium: { carsPerSecond: 1, speed: 740, carSize: 1.5 },
+    hard: { carsPerSecond: 2, speed: 980, carSize: 1.5 }
+  };
+  const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
+  function carRandom(seed, tick, slot) {
+    let h = 2166136261;
+    const input = seed + ':' + tick + ':' + slot;
+    for (let i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
+    h ^= h >>> 16; h = Math.imul(h, 0x7feb352d);
+    h ^= h >>> 15; h = Math.imul(h, 0x846ca68b);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function buildSchedule(seed, diff, roundStart, fromTick, toTick) {
+    const cfg = TRAFFIC[diff], items = [];
+    if (!cfg || !seed || !roundStart) return items;
+    for (let tick = Math.max(0, fromTick); tick <= toTick; tick++) {
+      for (let slot = 0; slot < cfg.carsPerSecond; slot++) {
+        const random = carRandom(seed, tick, slot);
+        let lane = 1 + (random % C.MAX_STEPS);
+        if (slot > 0) {
+          const first = 1 + (carRandom(seed, tick, 0) % C.MAX_STEPS);
+          if (lane === first) lane = lane % C.MAX_STEPS + 1;
+        }
+        items.push({ carId: tick + '-' + slot, spawnTime: roundStart + tick * 1000, lane, speed: cfg.speed, carSize: cfg.carSize });
+      }
+    }
+    return items;
+  }
+  function scheduleCollision(lane, landingAt) {
+    if (!motion.seed || !motion.roundStart) return false;
+    const around = Math.floor((landingAt - motion.roundStart) / 1000);
+    const items = buildSchedule(motion.seed, S.diff, motion.roundStart, around - 3, around + 1);
+    return items.some((item) => {
+      if (item.lane !== lane) return false;
+      const elapsed = (landingAt - item.spawnTime) / 1000;
+      if (elapsed < 0) return false;
+      const top = CAR_START_Y + elapsed * item.speed;
+      return top < CHICKEN_Y + CHICKEN_HALF && top + CAR_HEIGHT > CHICKEN_Y - CHICKEN_HALF;
+    });
+  }
   const EMO_CARS = ['🚕', '🚗', '🚙', '🚌', '🏎️', '🚓', '🚚'];
   const fmt = (n) => Math.floor(n).toLocaleString('en-US');
   const SFX = {};
@@ -59,70 +102,75 @@
     else { chicken.style.backgroundImage = ''; chicken.textContent = state === 'dead' ? '💥' : state === 'win' ? '😎' : '🐔'; }
   }
 
-  // ---------- السيارات ----------
-  function ensureFrameLoop() {
-    if (!motion.raf) motion.raf = requestAnimationFrame(gameFrame);
-  }
-  function car(tile, ms, delay) {
+  // ---------- السيارات والمحاكاة الحتمية ----------
+  function ensureFrameLoop() { if (!motion.raf) motion.raf = requestAnimationFrame(gameFrame); }
+  function addScheduledCar(item) {
+    if (motion.carIds.has(item.carId) || !tiles[item.lane]) return;
     const c = document.createElement('div'); c.className = 'car';
-    if (A.cars && A.cars.length) {
-      c.classList.add('img');
-      c.style.backgroundImage = 'url(' + A.cars[(Math.random() * A.cars.length) | 0] + ')';
-    } else c.textContent = EMO_CARS[(Math.random() * EMO_CARS.length) | 0];
-    tile.appendChild(c);
-    const h = view.clientHeight, up = Math.random() < 0.4;
-    motion.cars.push({
-      el: c, fromY: up ? h + 80 : -110, toY: up ? -110 : h + 80,
-      start: performance.now() + (delay || 0), duration: ms
+    const index = Math.abs(carRandom(motion.seed, Number(item.carId.split('-')[0]), Number(item.carId.split('-')[1]))) % Math.max(1, (A.cars || []).length);
+    if (A.cars && A.cars.length) { c.classList.add('img'); c.style.backgroundImage = 'url(' + A.cars[index] + ')'; }
+    else c.textContent = EMO_CARS[index % EMO_CARS.length];
+    c.style.setProperty('--car-size', String(item.carSize || 1.5));
+    tiles[item.lane].appendChild(c);
+    motion.carIds.add(item.carId);
+    motion.cars.push({ el: c, carId: item.carId, lane: item.lane, spawnTime: item.spawnTime, speed: item.speed });
+    ensureFrameLoop();
+  }
+  function receiveSchedule(data) {
+    if (!data || !Array.isArray(data.items) || !data.seed) return;
+    motion.seed = data.seed; motion.roundStart = Number(data.roundStart) || 0;
+    motion.serverOffset = Number(data.serverNow) - Date.now();
+    const now = Number(data.serverNow);
+    const firstTick = Math.max(0, Math.floor((now - motion.roundStart) / 1000));
+    const locallyGenerated = buildSchedule(motion.seed, data.diff || S.diff, motion.roundStart, firstTick, firstTick + 3);
+    const expected = new Map(locallyGenerated.map((x) => [x.carId, x]));
+    data.items.forEach((item) => {
+      const local = expected.get(item.carId);
+      if (local && (local.lane !== item.lane || local.speed !== item.speed || local.spawnTime !== item.spawnTime)) {
+        console.error('[ChickenRoad] deterministic schedule mismatch', item.carId);
+      }
+      motion.schedule.set(item.carId, item);
+      addScheduledCar(item);
     });
     ensureFrameLoop();
-    return c;
   }
   function gameFrame(now) {
     motion.raf = 0;
-    if (document.hidden) { motion.lastSpawn = now; ensureFrameLoop(); return; }
+    if (document.hidden) { ensureFrameLoop(); return; }
     if (motion.chickenMoving) {
       const t = Math.min(1, (now - motion.chickenStart) / motion.chickenDuration);
       const eased = 1 - Math.pow(1 - t, 3);
       motion.chickenX = motion.chickenFromX + (motion.chickenToX - motion.chickenFromX) * eased;
       chicken.style.transform = 'translate3d(' + motion.chickenX + 'px, ' + (-Math.sin(Math.PI * t) * 11) + 'px, 0)';
       if (t >= 1) {
-        motion.chickenMoving = false;
-        motion.chickenX = motion.chickenToX;
+        motion.chickenMoving = false; motion.chickenX = motion.chickenToX;
         chicken.style.transform = 'translate3d(' + motion.chickenX + 'px, 0, 0)';
       }
     }
+    const serverNow = Date.now() + motion.serverOffset, h = view.clientHeight;
     for (let i = motion.cars.length - 1; i >= 0; i--) {
-      const item = motion.cars[i];
-      if (now < item.start) continue;
-      const t = Math.min(1, (now - item.start) / item.duration);
-      const y = item.fromY + (item.toY - item.fromY) * t;
-      item.el.style.transform = 'translate3d(0, ' + y + 'px, 0)';
-      if (t >= 1) { item.el.remove(); motion.cars.splice(i, 1); }
-    }
-    if (!motion.lastSpawn) motion.lastSpawn = now;
-    if (now - motion.lastSpawn >= 650) {
-      motion.lastSpawn = now;
-      const index = Math.max(1, S.pos - 3) + ((Math.random() * 9) | 0);
-      if (index <= C.MAX_STEPS && index !== S.pos && index !== S.pos + 1) car(tiles[index], 1500 + Math.random() * 500);
+      const item = motion.cars[i], elapsed = (serverNow - item.spawnTime) / 1000;
+      if (elapsed < 0) { item.el.style.visibility = 'hidden'; continue; }
+      item.el.style.visibility = 'visible';
+      const y = (CAR_START_Y + elapsed * item.speed) * h / 1000;
+      item.el.style.transform = 'translate3d(0, ' + y + 'px, 0) scale(' + (item.el.style.getPropertyValue('--car-size') || 1.5) + ')';
+      if (y > h + h * 0.2) {
+        item.el.remove(); motion.cars.splice(i, 1); motion.carIds.delete(item.carId); motion.schedule.delete(item.carId);
+      }
     }
     ensureFrameLoop();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureFrameLoop(); });
   ensureFrameLoop();
-  // الدعس: الدجاجة تنزل على المسار ثم تدخل سيارة وتصدمها في منتصف الشاشة بالضبط
   function runOver(step) {
-    tiles[step].querySelectorAll('.car').forEach((c) => c.remove());
-    motion.cars = motion.cars.filter((item) => { if (item.el.parentElement === tiles[step]) { item.el.remove(); return false; } return true; });
-    place(step, true);
-    const ms = 420, delay = 260; car(tiles[step], ms, delay);
-    setTimeout(() => { skin('dead'); sfx('hit'); }, delay + ms / 2);
+    place(step, true); skin('dead'); sfx('hit');
   }
 
   // ---------- واجهة ----------
   function toast(t, cls) { const e = $('toast'); e.textContent = t; e.className = cls || ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2200); }
   function ui() {
     const active = S.state === 'active';
+    view.dataset.difficulty = S.diff;
     $('betv').textContent = fmt(S.bet);
     $('go').className = 'play' + (active ? ' cash' : '');
     $('go').textContent = active ? 'سحب ' + fmt(S.bet * E.multiplier(S.diff, S.step)) : 'لعب';
@@ -135,6 +183,7 @@
   }
   function updateProgressUi() {
     const active = S.state === 'active';
+    view.dataset.difficulty = S.diff;
     $('go').className = 'play' + (active ? ' cash' : '');
     $('go').textContent = active ? 'سحب ' + fmt(S.bet * E.multiplier(S.diff, S.step)) : 'لعب';
     $('go').disabled = !active || S.step < 1;
@@ -154,30 +203,62 @@
   // ---------- اللعب ----------
   $('go').onclick = () => { sfx('click'); S.state === 'active' ? Net.send({ t: 'cash' }) : Net.send({ t: 'play', amount: S.bet, diff: S.diff }); };
   view.addEventListener('pointerdown', (event) => {
-    if (S.state !== 'active' || S.lock || !Net.connected) return;
+    if (S.state !== 'active' || S.lock || !Net.connected || S.pendingJump) return;
     event.preventDefault();
-    S.lock = true;
-    setTimeout(() => (S.lock = false), C.STEP_MIN_MS + 30);
-    S.first = false;
     const predictedStep = S.step + 1;
+    if (predictedStep > C.MAX_STEPS) return;
+    S.lock = true; S.first = false;
+    const landingAt = Date.now() + motion.serverOffset + 200;
+    const localHit = scheduleCollision(predictedStep, landingAt);
+    const jumpId = predictedStep + '-' + Math.floor(landingAt);
+    S.pendingJump = { jumpId, step: predictedStep, landingAt, localHit };
     place(predictedStep);
-    tiles[predictedStep].querySelectorAll('.car').forEach((c) => c.remove());
-    if (!Net.send({ t: 'step' })) { place(S.step, true); S.lock = false; }
+    if (localHit) {
+      clearTimeout(S.pendingJumpTimer);
+      S.pendingJumpTimer = setTimeout(() => {
+        if (S.pendingJump && S.pendingJump.jumpId === jumpId) { skin('dead'); sfx('hit'); }
+      }, 200);
+    }
+    if (!Net.send({ t: 'jump', jumpId, step: predictedStep, landingAt })) {
+      clearTimeout(S.pendingJumpTimer); S.pendingJump = null; place(S.step, true); S.lock = false; skin('idle');
+    }
   }, { passive: false });
 
   Net.on('init', (d) => {
     $('bal').textContent = fmt(d.balance);
-    if (d.game) { Object.assign(S, { state: 'active', diff: d.game.diff, bet: d.game.amount, step: d.game.step }); place(d.game.step, true); }
+    if (d.game) {
+      Object.assign(S, { state: 'active', diff: d.game.diff, bet: d.game.amount, step: d.game.step });
+      motion.seed = d.game.seed || ''; motion.roundStart = Number(d.game.startedAt) || 0;
+      place(d.game.step, true);
+    }
     ui();
   });
+  Net.on('carSchedule', receiveSchedule);
   Net.on('balance', (d) => ($('bal').textContent = fmt(d.balance)));
   Net.on('error', (d) => toast(d.message, 'bad'));
   Net.on('offline', () => { S.lock = false; toast('الخادم غير متصل', 'bad'); });
-  Net.on('started', (d) => { Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff }); skin('idle'); place(0, true); ui(); });
-  Net.on('step', (d) => { S.lock = false; sfx('hop'); S.step = d.step; tiles[d.step].querySelectorAll('.car').forEach((c) => c.remove()); place(d.step); updateProgressUi(); });
+  Net.on('started', (d) => {
+    Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff, pendingJump: null });
+    motion.seed = d.seed || ''; motion.roundStart = Number(d.startedAt) || 0;
+    motion.schedule.clear(); motion.carIds.clear(); motion.cars.forEach((x) => x.el.remove()); motion.cars = [];
+    skin('idle'); place(0, true); ui();
+  });
+  Net.on('step', (d) => {
+    clearTimeout(S.pendingJumpTimer);
+    const pending = S.pendingJump;
+    S.lock = false; sfx('hop'); S.step = d.step; S.pendingJump = null;
+    if (pending && pending.localHit) skin('idle');
+    place(d.step); updateProgressUi();
+  });
+  Net.on('jump_rejected', (d) => {
+    clearTimeout(S.pendingJumpTimer); S.pendingJump = null; S.lock = false;
+    if (Number.isInteger(d.step)) S.step = d.step;
+    skin('idle'); place(S.step, true); updateProgressUi();
+  });
   Net.on('dead', (d) => {
+    clearTimeout(S.pendingJumpTimer); S.pendingJump = null;
     S.lock = false; S.state = 'over'; S.step = d.step; runOver(d.step);
-    setTimeout(() => toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'), 700); ui();
+    toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
   });
   Net.on('cashed', (d) => { S.lock = false; S.state = 'over'; skin('win'); sfx('win'); toast(`ربحت ${fmt(d.payout)} 🎉  (${fmtM(d.mult)}x)`, 'good'); ui(); });
 

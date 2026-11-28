@@ -20,10 +20,10 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 .tile{flex:none;width:var(--tile);height:100%;position:relative;overflow:hidden;
   background:repeating-linear-gradient(#0000 0 18px,#0000 18px 36px),#23295e;border-right:3px dashed #ffffff55}
 .tile.side{width:var(--side);background:linear-gradient(90deg,#1d8f77 0 55%,#cfd8f3 55% 78%,#8e9bc9 78%);border-right:0}
-.m{position:absolute;top:50%;left:50%;width:min(52px,70%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+.m{position:absolute;top:50%;left:50%;width:min(72px,98%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,#2a2f66 55%,#3b4180 56% 70%,#1a1d44 72%);border:2px solid #0b0d2b;display:flex;align-items:center;justify-content:center}
 .m span{font-size:10px;font-weight:800;color:#cfd4ff}
-.car{position:absolute;left:50%;top:0;margin-left:-17px;font-size:34px;z-index:3;will-change:transform}
+.car{position:absolute;left:50%;top:0;margin-left:-17px;font-size:34px;z-index:3;will-change:transform;transform-origin:top center}
 .car.img{background-size:contain;background-repeat:no-repeat;background-position:center;width:40px;height:84px;margin-left:-20px}
 #chicken{position:absolute;top:50%;margin-top:-26px;width:48px;height:48px;font-size:40px;line-height:48px;text-align:center;z-index:5;will-change:transform}
 #chicken.img{width:52px;height:52px;margin-left:0}
@@ -69,3 +69,15 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 .av{width:38px;height:38px;border-radius:50%;background:#2a2f66 center/cover;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:800}
 .no{width:30px;height:30px;border-radius:8px;background:#0004;display:flex;align-items:center;justify-content:center}
 .empty{text-align:center;opacity:.7;padding:30px 0}
+
+/* Chicken Road deterministic traffic themes */
+#view[data-difficulty="easy"]{background:linear-gradient(180deg,#a6df82 0%,#69b85d 48%,#347f45 100%)}
+#view[data-difficulty="easy"] .tile:not(.side){background:linear-gradient(180deg,#b5e58a 0%,#79c768 45%,#4c9a55 100%);border-right-color:#e8f7bf99}
+#view[data-difficulty="easy"] .tile.side{background:linear-gradient(90deg,#287b42 0 55%,#d9e8a6 55% 78%,#79bd63 78%)}
+#view[data-difficulty="medium"]{background:linear-gradient(180deg,#f8a45f 0%,#d66c52 45%,#70415b 100%)}
+#view[data-difficulty="medium"] .tile:not(.side){background:linear-gradient(180deg,#e69a68 0%,#a75e62 52%,#68465d 100%);border-right-color:#ffe0b077}
+#view[data-difficulty="medium"] .tile.side{background:linear-gradient(90deg,#3c7764 0 55%,#e0b68a 55% 78%,#9c6c70 78%)}
+#view[data-difficulty="hard"]{background:linear-gradient(180deg,#11182e 0%,#202b4d 55%,#090e20 100%)}
+#view[data-difficulty="hard"] .tile:not(.side){background:linear-gradient(180deg,#18233d 0%,#101a32 100%);border-right-color:#8da6d766}
+#view[data-difficulty="hard"] .tile.side{background:linear-gradient(90deg,#101b2d 0 55%,#4a5369 55% 78%,#202a43 78%)}
+#view[data-difficulty="hard"] .m{background:radial-gradient(circle,#1b294b 55%,#35476f 56% 70%,#0b1020 72%)}

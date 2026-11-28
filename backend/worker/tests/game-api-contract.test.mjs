@@ -54,7 +54,7 @@ test("game session refresh safely extends the existing token session", () => {
 test("game tokens are bound to one player, one game, and the registered game origin", () => {
   assert.match(api, /g\.id = s\.game_id/);
   assert.match(api, /u\.id = s\.user_id/);
-  assert.match(api, /origin !== session\.gameOrigin/);
+  assert.match(api, /isAllowedSessionOrigin\(session\.gameOrigin, origin\)/);
   assert.match(api, /game_origin/);
   assert.match(api, /INNER JOIN game_session_app_bindings app_binding/);
   assert.match(api, /INNER JOIN user_sessions app/);
@@ -225,7 +225,9 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenEngine, /function multiplier/);
   assert.doesNotMatch(chickenEngine, /class Engine|crashAt|wallet\.debit|wallet\.credit/);
   assert.match(chickenClient, /t: 'play', amount: S\.bet, diff: S\.diff/);
-  assert.match(chickenClient, /t: 'step'/);
+  assert.match(chickenClient, /t: 'jump'/);
+  assert.match(chickenClient, /function scheduleCollision/);
+  assert.match(chickenClient, /function buildSchedule/);
   assert.match(chickenClient, /t: 'cash'/);
   assert.match(chickenClient, /t: 'history'/);
   assert.match(chickenClient, /range: 'today'/);
@@ -236,6 +238,10 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenNet, /setTimeout\(connectSocket, 1500\)/);
   assert.match(chickenNet, /session\/refresh/);
   assert.match(chickenNet, /happy-live-game-session/);
+  assert.match(chickenHub, /function carRandom/);
+  assert.match(chickenHub, /function carSchedule/);
+  assert.match(chickenHub, /async alarm\(\)/);
+  assert.match(chickenHub, /carsPerSecond: 2/);
   assert.doesNotMatch(chickenNet, /function local\(|local\(\)/);
 });
 
@@ -258,7 +264,7 @@ test("Chicken Road player sessions remain bound to the active Happy Live login",
   assert.match(chickenHub, /socketSessions = new WeakMap/);
   assert.match(chickenHub, /isSessionActive/);
   assert.match(chickenHub, /app\.revoked_at IS NULL AND app\.expires_at > \?/);
-  assert.match(chickenHub, /player\?\.happyId/);
+  assert.match(chickenHub, /this\.playerId = ctx\.id\.name/);
 });
 
 test("Chicken Road winners list resets at Saudi midnight and shows the public Happy Live ID", () => {

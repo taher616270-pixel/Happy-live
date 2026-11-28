@@ -5,11 +5,59 @@ interface ChickenRoadEnv { DB?: D1Database; }
 type Diff = "easy" | "medium" | "hard";
 type ActiveRound = {
   id: string; amount: number; diff: Diff; step: number; crashStep: number;
-  seed: string; commit: string; lastStepAt: number;
+  seed: string; commit: string; lastStepAt: number; startedAt: string;
 };
 const GAME_ID = "f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90";
 const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 300, MIN_BET = 100, MAX_BET = 1_000_000;
 const DEATH: Record<Diff, number> = { easy: 0.06, medium: 0.14, hard: 0.22 };
+const TRAFFIC = {
+  easy: { carsPerSecond: 1, speed: 520, carSize: 1.5 },
+  medium: { carsPerSecond: 1, speed: 740, carSize: 1.5 },
+  hard: { carsPerSecond: 2, speed: 980, carSize: 1.5 }
+} as const;
+const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
+function carRandom(seed: string, tick: number, slot: number): number {
+  let h = 2166136261;
+  const input = seed + ":" + tick + ":" + slot;
+  for (let i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d);
+  h ^= h >>> 15; h = Math.imul(h, 0x846ca68b);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+function carAt(round: ActiveRound, tick: number, slot: number): any {
+  const cfg = TRAFFIC[round.diff], random = carRandom(round.seed, tick, slot);
+  let lane = 1 + (random % MAX_STEPS);
+  if (slot > 0) {
+    const first = 1 + (carRandom(round.seed, tick, 0) % MAX_STEPS);
+    if (lane === first) lane = lane % MAX_STEPS + 1;
+  }
+  return { carId: tick + "-" + slot, spawnTime: Date.parse(round.startedAt) + tick * 1000, lane, speed: cfg.speed, carSize: cfg.carSize };
+}
+function carSchedule(round: ActiveRound, now: number): any[] {
+  const start = Date.parse(round.startedAt);
+  const first = Math.max(0, Math.floor((now - start) / 1000));
+  const items: any[] = [];
+  for (let tick = first; tick <= first + 3; tick++) {
+    for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) items.push(carAt(round, tick, slot));
+  }
+  return items;
+}
+function hasCarCollision(round: ActiveRound, lane: number, landingAt: number): boolean {
+  const start = Date.parse(round.startedAt);
+  const around = Math.floor((landingAt - start) / 1000);
+  for (let tick = Math.max(0, around - 3); tick <= around + 1; tick++) {
+    for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) {
+      const car = carAt(round, tick, slot);
+      if (car.lane !== lane) continue;
+      const elapsed = (landingAt - car.spawnTime) / 1000;
+      if (elapsed < 0) continue;
+      const top = CAR_START_Y + elapsed * car.speed;
+      if (top < CHICKEN_Y + CHICKEN_HALF && top + CAR_HEIGHT > CHICKEN_Y - CHICKEN_HALF) return true;
+    }
+  }
+  return false;
+}
 const encoder = new TextEncoder();
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
 async function sha(value: string): Promise<string> {
@@ -46,9 +94,11 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private readonly socketSessions = new WeakMap<WebSocket, string>();
   private queue: Promise<void> = Promise.resolve();
   private readonly playerId: string;
+  private readonly ctx: DurableObjectState;
 
   constructor(ctx: DurableObjectState, env: ChickenRoadEnv) {
     super(ctx, env);
+    this.ctx = ctx;
     this.db = env.DB;
     this.playerId = ctx.id.name ?? "";
   }
@@ -93,7 +143,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
 
     try {
       return await db.prepare(
-        `SELECT r.id, r.total_stake AS amount, s.difficulty AS diff, s.current_step AS step, s.crash_step AS crashStep, s.seed, s.commit_hash AS "commit", s.last_step_at AS lastStepAt FROM game_rounds r INNER JOIN chicken_road_round_state s ON s.round_id = r.id WHERE r.game_id = ? AND r.user_id = ? AND r.status = 'open' ORDER BY r.created_at DESC LIMIT 1`
+        `SELECT r.id, r.total_stake AS amount, s.difficulty AS diff, s.current_step AS step, s.crash_step AS crashStep, s.seed, s.commit_hash AS "commit", s.last_step_at AS lastStepAt, r.created_at AS startedAt FROM game_rounds r INNER JOIN chicken_road_round_state s ON s.round_id = r.id WHERE r.game_id = ? AND r.user_id = ? AND r.status = 'open' ORDER BY r.created_at DESC LIMIT 1`
       ).bind(GAME_ID, this.playerId).first<ActiveRound>();
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
@@ -114,16 +164,20 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     // bearer-authenticated Happy Live endpoints used by the other registered games.
     // The Durable Object only restores Chicken Road's authoritative round state.
     const game = await this.activeRound();
+    const now = Date.now();
     send(ws, "init", { playerId: "", userCode: "", player: null, balance: null, game: game ? {
-      amount: game.amount, diff: game.diff, step: game.step, commit: game.commit
+      amount: game.amount, diff: game.diff, step: game.step, commit: game.commit,
+      seed: game.seed, startedAt: Date.parse(game.startedAt)
     } : null });
+    if (game) {
+      send(ws, "carSchedule", { seed: game.seed, diff: game.diff, roundStart: Date.parse(game.startedAt), serverNow: now, items: carSchedule(game, now) });
+      await this.ctx.storage.setAlarm(now + 1000);
+    }
   }
   private async debit(amount: number, diff: Diff): Promise<ActiveRound | null> {
     const db = this.requireDb(), now = new Date().toISOString(), roundId = crypto.randomUUID();
     const betId = crypto.randomUUID(), seed = seedHex(), commit = await sha(seed);
-    const entropy = await sha(seed + this.playerId);
-    const u = Number.parseInt(entropy.slice(0, 13), 16) / 2 ** 52;
-    const crashStep = crashAt(diff, u);
+    const crashStep = 26;
     const statements = [
       db.prepare("INSERT INTO game_rounds (id, game_id, user_id, idempotency_key, status, total_stake, total_payout, created_at) SELECT ?, ?, ?, ?, 'open', ?, 0, ? WHERE EXISTS (SELECT 1 FROM user_wallets WHERE user_id = ? AND balance >= ?) AND NOT EXISTS (SELECT 1 FROM game_rounds WHERE game_id = ? AND user_id = ? AND status = 'open')")
         .bind(roundId, GAME_ID, this.playerId, roundId, amount, now, this.playerId, amount, GAME_ID, this.playerId),
@@ -150,6 +204,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       db.prepare("UPDATE chicken_road_round_state SET status = 'dead', current_step = ?, last_step_at = ? WHERE round_id = ? AND status = 'active'")
         .bind(round.step, Date.now(), round.id)
     ]);
+    await this.ctx.storage.deleteAlarm();
     sendAll(this.sockets, "dead", { step: round.step, amount: round.amount, reveal: round.seed, commit: round.commit });
     sendAll(this.sockets, "balance", { balance: await this.balance() });
   }
@@ -172,6 +227,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       db.prepare("UPDATE chicken_road_round_state SET status = 'cashed', last_step_at = ? WHERE round_id = ? AND status = 'active'")
         .bind(Date.now(), round.id)
     ]);
+    await this.ctx.storage.deleteAlarm();
     sendAll(this.sockets, "cashed", { step: round.step, mult, payout, reveal: round.seed, commit: round.commit, auto });
     sendAll(this.sockets, "balance", { balance: await this.balance() });
   }
@@ -204,25 +260,40 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       if (existing) return send(ws, "error", { message: "لديك لعبة جارية بالفعل" });
       const round = await this.debit(amount, diff);
       if (!round) return send(ws, "error", { message: "رصيد غير كافي" });
-      sendAll(this.sockets, "started", { amount, diff, commit: round.commit });
+      const startedAt = Date.parse(round.startedAt), serverNow = Date.now();
+      sendAll(this.sockets, "started", { amount, diff, commit: round.commit, seed: round.seed, startedAt });
+      sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: startedAt, serverNow, items: carSchedule(round, serverNow) });
+      await this.ctx.storage.setAlarm(serverNow + 1000);
       sendAll(this.sockets, "balance", { balance: await this.balance() });
       return;
     }
-    if (message.t === "step") {
+    if (message.t === "jump") {
       const round = await this.activeRound();
       if (!round) return send(ws, "error", { message: "لا توجد لعبة جارية" });
-      const now = Date.now();
-      if (now - Number(round.lastStepAt) < STEP_MIN_MS) return;
-      const nextStep = Number(round.step) + 1;
+      const now = Date.now(), nextStep = Number(message.step);
+      if (!Number.isSafeInteger(nextStep) || nextStep !== Number(round.step) + 1 || nextStep > MAX_STEPS) {
+        return send(ws, "jump_rejected", { reason: "step_mismatch", step: round.step });
+      }
+      if (now - Number(round.lastStepAt) < STEP_MIN_MS) {
+        return send(ws, "jump_rejected", { reason: "too_fast", step: round.step });
+      }
+      const requestedLanding = Number(message.landingAt);
+      if (!Number.isFinite(requestedLanding) || Math.abs(requestedLanding - now) > 1500) {
+        return send(ws, "jump_rejected", { reason: "invalid_landing_time", step: round.step });
+      }
+      const landingAt = Math.max(now - 250, Math.min(now + 500, requestedLanding));
       await this.requireDb().prepare("UPDATE chicken_road_round_state SET current_step = ?, last_step_at = ? WHERE round_id = ? AND status = 'active' AND current_step = ?")
         .bind(nextStep, now, round.id, round.step).run();
       const updated = { ...round, step: nextStep, lastStepAt: now };
-      if (nextStep >= Number(round.crashStep)) return this.settleDead(updated);
+      if (hasCarCollision(round, nextStep, landingAt)) return this.settleDead(updated);
       if (nextStep >= MAX_STEPS) {
-        sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep) });
+        sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
+        await this.ctx.storage.deleteAlarm();
         return this.cash(updated, true);
       }
-      return sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep) });
+      sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
+      sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: Date.parse(round.startedAt), serverNow: now, items: carSchedule(round, now) });
+      return;
     }
     if (message.t === "cash") {
       const round = await this.activeRound();
@@ -237,6 +308,14 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       "SELECT 1 AS active FROM game_sessions s INNER JOIN game_session_app_bindings b ON b.game_session_id = s.id INNER JOIN user_sessions app ON app.id = b.app_session_id AND app.user_id = s.user_id INNER JOIN users u ON u.id = s.user_id INNER JOIN game_registry g ON g.id = s.game_id INNER JOIN game_registry_lifecycle l ON l.game_id = g.id WHERE s.id = ? AND s.user_id = ? AND s.game_id = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND app.revoked_at IS NULL AND app.expires_at > ? AND u.status = 'active' AND g.enabled = 1 AND l.status = 'active' LIMIT 1"
     ).bind(sessionId, this.playerId, GAME_ID, now, now).first();
     return !!row;
+  }
+
+  async alarm(): Promise<void> {
+    const round = await this.activeRound();
+    if (!round) { await this.ctx.storage.deleteAlarm(); return; }
+    const now = Date.now();
+    sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: Date.parse(round.startedAt), serverNow: now, items: carSchedule(round, now) });
+    await this.ctx.storage.setAlarm(now + 1000);
   }
 
   async fetch(request: Request): Promise<Response> {
