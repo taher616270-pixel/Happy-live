@@ -242,7 +242,7 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenNet, /session\/refresh/);
   assert.match(chickenNet, /happy-live-game-session/);
   assert.match(chickenHub, /buildCarSchedule/);
-  assert.match(chickenHub, /collisionFromSeed/);
+  assert.match(chickenHub, /crashStepFromSeed/);
   assert.match(chickenHub, /function carSchedule/);
   assert.doesNotMatch(chickenHub, /function carRandom|function carAt/);
   assert.match(chickenTraffic, /export function buildCarSchedule/);
