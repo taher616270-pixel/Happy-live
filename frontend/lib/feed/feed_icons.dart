@@ -162,13 +162,16 @@ class PlusButton extends StatelessWidget {
 
 class SpinDisc extends StatefulWidget {
   final String imageUrl;
-  const SpinDisc({super.key, this.imageUrl = ''});
+  final String? avatarUrl;
+  const SpinDisc({super.key, this.imageUrl = '', this.avatarUrl});
 
   @override
   State<SpinDisc> createState() => _SpinDiscState();
 }
 
 class _SpinDiscState extends State<SpinDisc> with SingleTickerProviderStateMixin {
+  String get _imageUrl => widget.avatarUrl?.isNotEmpty == true ? widget.avatarUrl! : widget.imageUrl;
+
   late final AnimationController _c =
       AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
 
@@ -204,13 +207,13 @@ class _SpinDiscState extends State<SpinDisc> with SingleTickerProviderStateMixin
               color: Color(0xFF0F0B18),
             ),
             child: ClipOval(
-              child: widget.imageUrl.isEmpty
+              child: _imageUrl.isEmpty
                   ? Container(
                       color: const Color(0xFF1F1A2E),
                       child: const Icon(Icons.music_note_rounded,
                           color: kNeonCyan, size: 16),
                     )
-                  : Image.network(widget.imageUrl, fit: BoxFit.cover),
+                  : Image.network(_imageUrl, fit: BoxFit.cover),
             ),
           ),
         ),
@@ -262,7 +265,8 @@ class _LivePulseDotState extends State<LivePulseDot>
 }
 
 class CyberSoundWaveBar extends StatefulWidget {
-  const CyberSoundWaveBar({super.key});
+  final bool isPlaying;
+  const CyberSoundWaveBar({super.key, this.isPlaying = true});
 
   @override
   State<CyberSoundWaveBar> createState() => _CyberSoundWaveBarState();
@@ -271,8 +275,24 @@ class CyberSoundWaveBar extends StatefulWidget {
 class _CyberSoundWaveBarState extends State<CyberSoundWaveBar>
     with SingleTickerProviderStateMixin {
   late final AnimationController _ctrl =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 800))
-        ..repeat(reverse: true);
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isPlaying) _ctrl.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(covariant CyberSoundWaveBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPlaying && !oldWidget.isPlaying) {
+      _ctrl.repeat(reverse: true);
+    } else if (!widget.isPlaying && oldWidget.isPlaying) {
+      _ctrl.stop();
+      _ctrl.value = 0.5;
+    }
+  }
 
   @override
   void dispose() {
