@@ -5,9 +5,9 @@
   const S = { diff: 'easy', bet: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
   const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, chickenStart: 0, chickenDuration: 200, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
   const TRAFFIC = {
-    easy: { carsPerSecond: 1, speed: 520, carSize: 1.5 },
-    medium: { carsPerSecond: 1, speed: 740, carSize: 1.5 },
-    hard: { carsPerSecond: 2, speed: 980, carSize: 1.5 }
+    easy: { carsPerSecond: 1, spawnRate: 1000, speed: 520, carSize: 1.5 },
+    medium: { carsPerSecond: 1, spawnRate: 1000, speed: 740, carSize: 1.5 },
+    hard: { carsPerSecond: 2, spawnRate: 1000, speed: 980, carSize: 1.5 }
   };
   const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
   function carRandom(seed, tick, slot) {
@@ -30,14 +30,14 @@
           const first = 1 + (carRandom(seed, tick, 0) % C.MAX_STEPS);
           if (lane === first) lane = lane % C.MAX_STEPS + 1;
         }
-        items.push({ carId: tick + '-' + slot, spawnTime: roundStart + tick * 1000, lane, speed: cfg.speed, carSize: cfg.carSize });
+        items.push({ carId: tick + '-' + slot, spawnTime: roundStart + tick * cfg.spawnRate, lane, speed: cfg.speed, carSize: cfg.carSize });
       }
     }
     return items;
   }
   function scheduleCollision(lane, landingAt) {
     if (!motion.seed || !motion.roundStart) return false;
-    const around = Math.floor((landingAt - motion.roundStart) / 1000);
+    const around = Math.floor((landingAt - motion.roundStart) / TRAFFIC[S.diff].spawnRate);
     const items = buildSchedule(motion.seed, S.diff, motion.roundStart, around - 3, around + 1);
     return items.some((item) => {
       if (item.lane !== lane) return false;
@@ -121,7 +121,7 @@
     motion.seed = data.seed; motion.roundStart = Number(data.roundStart) || 0;
     motion.serverOffset = Number(data.serverNow) - Date.now();
     const now = Number(data.serverNow);
-    const firstTick = Math.max(0, Math.floor((now - motion.roundStart) / 1000));
+    const firstTick = Math.max(0, Math.floor((now - motion.roundStart) / TRAFFIC[data.diff || S.diff].spawnRate));
     const locallyGenerated = buildSchedule(motion.seed, data.diff || S.diff, motion.roundStart, firstTick, firstTick + 3);
     const expected = new Map(locallyGenerated.map((x) => [x.carId, x]));
     data.items.forEach((item) => {

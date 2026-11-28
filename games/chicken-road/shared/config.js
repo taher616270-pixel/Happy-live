@@ -9,9 +9,9 @@
     CHIPS: [100, 1000, 10000, 100000, 1000000],
     // death = احتمال أن تدعسك سيارة في كل خطوة
     DIFFICULTIES: {
-      easy:   { label: 'سهل',  death: 0.06, carsPerSecond: 1, speed: 520, carSize: 1.5 },
-      medium: { label: 'عادي', death: 0.14, carsPerSecond: 1, speed: 740, carSize: 1.5 },
-      hard:   { label: 'صعب',  death: 0.22, carsPerSecond: 2, speed: 980, carSize: 1.5 }
+      easy:   { label: 'سهل',  death: 0.06, carsPerSecond: 1, spawnRate: 1000, speed: 520, carSize: 1.5 },
+      medium: { label: 'عادي', death: 0.14, carsPerSecond: 1, spawnRate: 1000, speed: 740, carSize: 1.5 },
+      hard:   { label: 'صعب',  death: 0.22, carsPerSecond: 2, spawnRate: 1000, speed: 980, carSize: 1.5 }
     }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CONFIG;

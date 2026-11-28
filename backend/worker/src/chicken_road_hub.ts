@@ -11,9 +11,9 @@ const GAME_ID = "f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90";
 const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 300, MIN_BET = 100, MAX_BET = 1_000_000;
 const DEATH: Record<Diff, number> = { easy: 0.06, medium: 0.14, hard: 0.22 };
 const TRAFFIC = {
-  easy: { carsPerSecond: 1, speed: 520, carSize: 1.5 },
-  medium: { carsPerSecond: 1, speed: 740, carSize: 1.5 },
-  hard: { carsPerSecond: 2, speed: 980, carSize: 1.5 }
+  easy: { carsPerSecond: 1, spawnRate: 1000, speed: 520, carSize: 1.5 },
+  medium: { carsPerSecond: 1, spawnRate: 1000, speed: 740, carSize: 1.5 },
+  hard: { carsPerSecond: 2, spawnRate: 1000, speed: 980, carSize: 1.5 }
 } as const;
 const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
 function carRandom(seed: string, tick: number, slot: number): number {
@@ -32,11 +32,11 @@ function carAt(round: ActiveRound, tick: number, slot: number): any {
     const first = 1 + (carRandom(round.seed, tick, 0) % MAX_STEPS);
     if (lane === first) lane = lane % MAX_STEPS + 1;
   }
-  return { carId: tick + "-" + slot, spawnTime: Date.parse(round.startedAt) + tick * 1000, lane, speed: cfg.speed, carSize: cfg.carSize };
+  return { carId: tick + "-" + slot, spawnTime: Date.parse(round.startedAt) + tick * cfg.spawnRate, lane, speed: cfg.speed, carSize: cfg.carSize };
 }
 function carSchedule(round: ActiveRound, now: number): any[] {
   const start = Date.parse(round.startedAt);
-  const first = Math.max(0, Math.floor((now - start) / 1000));
+  const first = Math.max(0, Math.floor((now - start) / TRAFFIC[round.diff].spawnRate));
   const items: any[] = [];
   for (let tick = first; tick <= first + 3; tick++) {
     for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) items.push(carAt(round, tick, slot));
@@ -45,7 +45,7 @@ function carSchedule(round: ActiveRound, now: number): any[] {
 }
 function hasCarCollision(round: ActiveRound, lane: number, landingAt: number): boolean {
   const start = Date.parse(round.startedAt);
-  const around = Math.floor((landingAt - start) / 1000);
+  const around = Math.floor((landingAt - start) / TRAFFIC[round.diff].spawnRate);
   for (let tick = Math.max(0, around - 3); tick <= around + 1; tick++) {
     for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) {
       const car = carAt(round, tick, slot);
@@ -94,11 +94,11 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private readonly socketSessions = new WeakMap<WebSocket, string>();
   private queue: Promise<void> = Promise.resolve();
   private readonly playerId: string;
-  private readonly ctx: DurableObjectState;
+  private readonly doState: DurableObjectState;
 
   constructor(ctx: DurableObjectState, env: ChickenRoadEnv) {
     super(ctx, env);
-    this.ctx = ctx;
+    this.doState = ctx;
     this.db = env.DB;
     this.playerId = ctx.id.name ?? "";
   }
@@ -171,7 +171,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     } : null });
     if (game) {
       send(ws, "carSchedule", { seed: game.seed, diff: game.diff, roundStart: Date.parse(game.startedAt), serverNow: now, items: carSchedule(game, now) });
-      await this.ctx.storage.setAlarm(now + 1000);
+      await this.doState.storage.setAlarm(now + 1000);
     }
   }
   private async debit(amount: number, diff: Diff): Promise<ActiveRound | null> {
@@ -204,7 +204,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       db.prepare("UPDATE chicken_road_round_state SET status = 'dead', current_step = ?, last_step_at = ? WHERE round_id = ? AND status = 'active'")
         .bind(round.step, Date.now(), round.id)
     ]);
-    await this.ctx.storage.deleteAlarm();
+    await this.doState.storage.deleteAlarm();
     sendAll(this.sockets, "dead", { step: round.step, amount: round.amount, reveal: round.seed, commit: round.commit });
     sendAll(this.sockets, "balance", { balance: await this.balance() });
   }
@@ -227,7 +227,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       db.prepare("UPDATE chicken_road_round_state SET status = 'cashed', last_step_at = ? WHERE round_id = ? AND status = 'active'")
         .bind(Date.now(), round.id)
     ]);
-    await this.ctx.storage.deleteAlarm();
+    await this.doState.storage.deleteAlarm();
     sendAll(this.sockets, "cashed", { step: round.step, mult, payout, reveal: round.seed, commit: round.commit, auto });
     sendAll(this.sockets, "balance", { balance: await this.balance() });
   }
@@ -263,7 +263,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       const startedAt = Date.parse(round.startedAt), serverNow = Date.now();
       sendAll(this.sockets, "started", { amount, diff, commit: round.commit, seed: round.seed, startedAt });
       sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: startedAt, serverNow, items: carSchedule(round, serverNow) });
-      await this.ctx.storage.setAlarm(serverNow + 1000);
+      await this.doState.storage.setAlarm(serverNow + 1000);
       sendAll(this.sockets, "balance", { balance: await this.balance() });
       return;
     }
@@ -288,7 +288,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       if (hasCarCollision(round, nextStep, landingAt)) return this.settleDead(updated);
       if (nextStep >= MAX_STEPS) {
         sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
-        await this.ctx.storage.deleteAlarm();
+        await this.doState.storage.deleteAlarm();
         return this.cash(updated, true);
       }
       sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
@@ -312,10 +312,10 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
 
   async alarm(): Promise<void> {
     const round = await this.activeRound();
-    if (!round) { await this.ctx.storage.deleteAlarm(); return; }
+    if (!round) { await this.doState.storage.deleteAlarm(); return; }
     const now = Date.now();
     sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: Date.parse(round.startedAt), serverNow: now, items: carSchedule(round, now) });
-    await this.ctx.storage.setAlarm(now + 1000);
+    await this.doState.storage.setAlarm(now + 1000);
   }
 
   async fetch(request: Request): Promise<Response> {
