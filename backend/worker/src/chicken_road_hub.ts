@@ -1,5 +1,6 @@
 import { DurableObject } from "cloudflare:workers";
 import { balance as walletBalance, debitStatement, creditStatement } from "../../../games/chicken-road/server/wallet.js";
+import { TRAFFIC, buildCarSchedule, collisionFromSeed } from "../../../games/chicken-road/shared/traffic.mjs";
 
 interface ChickenRoadEnv { DB?: D1Database; }
 type Diff = "easy" | "medium" | "hard";
@@ -10,53 +11,15 @@ type ActiveRound = {
 const GAME_ID = "f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90";
 const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 300, MIN_BET = 100, MAX_BET = 1_000_000;
 const DEATH: Record<Diff, number> = { easy: 0.06, medium: 0.14, hard: 0.22 };
-const TRAFFIC = {
-  easy: { carsPerSecond: 1, spawnRate: 1000, speed: 520, carSize: 1.5 },
-  medium: { carsPerSecond: 1, spawnRate: 1000, speed: 740, carSize: 1.5 },
-  hard: { carsPerSecond: 2, spawnRate: 1000, speed: 980, carSize: 1.5 }
-} as const;
-const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
-function carRandom(seed: string, tick: number, slot: number): number {
-  let h = 2166136261;
-  const input = seed + ":" + tick + ":" + slot;
-  for (let i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
-  h ^= h >>> 16; h = Math.imul(h, 0x7feb352d);
-  h ^= h >>> 15; h = Math.imul(h, 0x846ca68b);
-  h ^= h >>> 16;
-  return h >>> 0;
-}
-function carAt(round: ActiveRound, tick: number, slot: number): any {
-  const cfg = TRAFFIC[round.diff], random = carRandom(round.seed, tick, slot);
-  let lane = 1 + (random % MAX_STEPS);
-  if (slot > 0) {
-    const first = 1 + (carRandom(round.seed, tick, 0) % MAX_STEPS);
-    if (lane === first) lane = lane % MAX_STEPS + 1;
-  }
-  return { carId: tick + "-" + slot, spawnTime: Date.parse(round.startedAt) + tick * cfg.spawnRate, lane, speed: cfg.speed, carSize: cfg.carSize };
-}
 function carSchedule(round: ActiveRound, now: number): any[] {
   const start = Date.parse(round.startedAt);
-  const first = Math.max(0, Math.floor((now - start) / TRAFFIC[round.diff].spawnRate));
-  const items: any[] = [];
-  for (let tick = first; tick <= first + 3; tick++) {
-    for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) items.push(carAt(round, tick, slot));
-  }
-  return items;
+  const cfg = TRAFFIC[round.diff];
+  const first = Math.max(0, Math.floor((now - start) / cfg.spawnRate));
+  // Include already-active cars as well as the next three seconds, including after reconnect.
+  return buildCarSchedule(round.seed, round.diff, start, Math.max(0, first - 3), first + 3);
 }
 function hasCarCollision(round: ActiveRound, lane: number, landingAt: number): boolean {
-  const start = Date.parse(round.startedAt);
-  const around = Math.floor((landingAt - start) / TRAFFIC[round.diff].spawnRate);
-  for (let tick = Math.max(0, around - 3); tick <= around + 1; tick++) {
-    for (let slot = 0; slot < TRAFFIC[round.diff].carsPerSecond; slot++) {
-      const car = carAt(round, tick, slot);
-      if (car.lane !== lane) continue;
-      const elapsed = (landingAt - car.spawnTime) / 1000;
-      if (elapsed < 0) continue;
-      const top = CAR_START_Y + elapsed * car.speed;
-      if (top < CHICKEN_Y + CHICKEN_HALF && top + CAR_HEIGHT > CHICKEN_Y - CHICKEN_HALF) return true;
-    }
-  }
-  return false;
+  return collisionFromSeed(round.seed, round.diff, Date.parse(round.startedAt), lane, landingAt);
 }
 const encoder = new TextEncoder();
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");

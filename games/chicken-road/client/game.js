@@ -1,51 +1,13 @@
 // واجهة اللعبة: الطريق، الدجاجة، السيارات، الأزرار، النوافذ.
+import { carRandom, collisionAt } from '../shared/traffic.mjs';
 (function () {
   const C = CR_CONFIG, E = CR_Engine, Net = CR_Net, A = CR_CLIENT.ASSETS || {};
   const $ = (id) => document.getElementById(id);
   const S = { diff: 'easy', bet: 0, state: 'idle', step: 0, pos: 0, lock: false, music: true, first: true, tile: 80, side: 44, pendingJump: null };
   const motion = { chickenX: 0, chickenFromX: 0, chickenToX: 0, chickenStart: 0, chickenDuration: 200, chickenMoving: false, cars: [], carIds: new Set(), schedule: new Map(), seed: '', roundStart: 0, serverOffset: 0, raf: 0 };
-  const TRAFFIC = {
-    easy: { carsPerSecond: 1, spawnRate: 1000, speed: 520, carSize: 1.5 },
-    medium: { carsPerSecond: 1, spawnRate: 1000, speed: 740, carSize: 1.5 },
-    hard: { carsPerSecond: 2, spawnRate: 1000, speed: 980, carSize: 1.5 }
-  };
-  const CAR_START_Y = -120, CAR_HEIGHT = 120, CHICKEN_Y = 500, CHICKEN_HALF = 40;
-  function carRandom(seed, tick, slot) {
-    let h = 2166136261;
-    const input = seed + ':' + tick + ':' + slot;
-    for (let i = 0; i < input.length; i++) { h ^= input.charCodeAt(i); h = Math.imul(h, 16777619); }
-    h ^= h >>> 16; h = Math.imul(h, 0x7feb352d);
-    h ^= h >>> 15; h = Math.imul(h, 0x846ca68b);
-    h ^= h >>> 16;
-    return h >>> 0;
-  }
-  function buildSchedule(seed, diff, roundStart, fromTick, toTick) {
-    const cfg = TRAFFIC[diff], items = [];
-    if (!cfg || !seed || !roundStart) return items;
-    for (let tick = Math.max(0, fromTick); tick <= toTick; tick++) {
-      for (let slot = 0; slot < cfg.carsPerSecond; slot++) {
-        const random = carRandom(seed, tick, slot);
-        let lane = 1 + (random % C.MAX_STEPS);
-        if (slot > 0) {
-          const first = 1 + (carRandom(seed, tick, 0) % C.MAX_STEPS);
-          if (lane === first) lane = lane % C.MAX_STEPS + 1;
-        }
-        items.push({ carId: tick + '-' + slot, spawnTime: roundStart + tick * cfg.spawnRate, lane, speed: cfg.speed, carSize: cfg.carSize });
-      }
-    }
-    return items;
-  }
   function scheduleCollision(lane, landingAt) {
-    if (!motion.seed || !motion.roundStart) return false;
-    const around = Math.floor((landingAt - motion.roundStart) / TRAFFIC[S.diff].spawnRate);
-    const items = buildSchedule(motion.seed, S.diff, motion.roundStart, around - 3, around + 1);
-    return items.some((item) => {
-      if (item.lane !== lane) return false;
-      const elapsed = (landingAt - item.spawnTime) / 1000;
-      if (elapsed < 0) return false;
-      const top = CAR_START_Y + elapsed * item.speed;
-      return top < CHICKEN_Y + CHICKEN_HALF && top + CAR_HEIGHT > CHICKEN_Y - CHICKEN_HALF;
-    });
+    // Predict from the exact car schedule delivered by the authoritative server.
+    return collisionAt(Array.from(motion.schedule.values()), lane, landingAt);
   }
   const EMO_CARS = ['🚕', '🚗', '🚙', '🚌', '🏎️', '🚓', '🚚'];
   const fmt = (n) => Math.floor(n).toLocaleString('en-US');
@@ -120,15 +82,9 @@
     if (!data || !Array.isArray(data.items) || !data.seed) return;
     motion.seed = data.seed; motion.roundStart = Number(data.roundStart) || 0;
     motion.serverOffset = Number(data.serverNow) - Date.now();
-    const now = Number(data.serverNow);
-    const firstTick = Math.max(0, Math.floor((now - motion.roundStart) / TRAFFIC[data.diff || S.diff].spawnRate));
-    const locallyGenerated = buildSchedule(motion.seed, data.diff || S.diff, motion.roundStart, firstTick, firstTick + 3);
-    const expected = new Map(locallyGenerated.map((x) => [x.carId, x]));
-    data.items.forEach((item) => {
-      const local = expected.get(item.carId);
-      if (local && (local.lane !== item.lane || local.speed !== item.speed || local.spawnTime !== item.spawnTime)) {
-        console.error('[ChickenRoad] deterministic schedule mismatch', item.carId);
-      }
+    (data.items || []).forEach((item) => {
+      if (!item || typeof item.carId !== 'string' || !Number.isFinite(Number(item.spawnTime)) ||
+          !Number.isInteger(Number(item.lane)) || !Number.isFinite(Number(item.speed))) return;
       motion.schedule.set(item.carId, item);
       addScheduledCar(item);
     });
@@ -247,8 +203,11 @@
     clearTimeout(S.pendingJumpTimer);
     const pending = S.pendingJump;
     S.lock = false; sfx('hop'); S.step = d.step; S.pendingJump = null;
-    if (pending && pending.localHit) skin('idle');
-    place(d.step); updateProgressUi();
+    if (pending && pending.step === d.step) {
+      // Server confirms the already-running predicted jump; never replay/restart it.
+      if (pending.localHit) skin('idle');
+    } else place(d.step, true);
+    updateProgressUi();
   });
   Net.on('jump_rejected', (d) => {
     clearTimeout(S.pendingJumpTimer); S.pendingJump = null; S.lock = false;
@@ -256,9 +215,15 @@
     skin('idle'); place(S.step, true); updateProgressUi();
   });
   Net.on('dead', (d) => {
-    clearTimeout(S.pendingJumpTimer); S.pendingJump = null;
-    S.lock = false; S.state = 'over'; S.step = d.step; runOver(d.step);
-    toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
+    const pending = S.pendingJump;
+    clearTimeout(S.pendingJumpTimer);
+    const finish = () => {
+      S.pendingJump = null; S.lock = false; S.state = 'over'; S.step = d.step;
+      runOver(d.step); toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
+    };
+    // Keep the shared predicted animation aligned to its landing instant.
+    const wait = pending ? Math.max(0, pending.landingAt - (Date.now() + motion.serverOffset)) : 0;
+    if (wait) S.pendingJumpTimer = setTimeout(finish, wait); else finish();
   });
   Net.on('cashed', (d) => { S.lock = false; S.state = 'over'; skin('win'); sfx('win'); toast(`ربحت ${fmt(d.payout)} 🎉  (${fmtM(d.mult)}x)`, 'good'); ui(); });
 

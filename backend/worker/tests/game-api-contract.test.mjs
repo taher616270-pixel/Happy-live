@@ -12,6 +12,8 @@ const chickenMigration = await readFile(new URL("migrations/0066_chicken_road.sq
 const chickenWallet = await readFile(new URL("../../../games/chicken-road/server/wallet.js", import.meta.url), "utf8");
 const chickenHub = await readFile(new URL("src/chicken_road_hub.ts", root), "utf8");
 const chickenConfig = await readFile(new URL("../../../games/chicken-road/shared/config.js", import.meta.url), "utf8");
+const chickenTraffic = await readFile(new URL("../../../games/chicken-road/shared/traffic.mjs", import.meta.url), "utf8");
+const trafficSimulation = await import("../../../games/chicken-road/shared/traffic.mjs");
 const chickenEngine = await readFile(new URL("../../../games/chicken-road/shared/engine.js", import.meta.url), "utf8");
 const chickenNet = await readFile(new URL("../../../games/chicken-road/client/net.js", import.meta.url), "utf8");
 const chickenClient = await readFile(new URL("../../../games/chicken-road/client/game.js", import.meta.url), "utf8");
@@ -227,7 +229,8 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenClient, /t: 'play', amount: S\.bet, diff: S\.diff/);
   assert.match(chickenClient, /t: 'jump'/);
   assert.match(chickenClient, /function scheduleCollision/);
-  assert.match(chickenClient, /function buildSchedule/);
+  assert.match(chickenClient, /collisionAt\(Array\.from\(motion\.schedule\.values\(\)\)/);
+  assert.doesNotMatch(chickenClient, /function buildSchedule|buildCarSchedule\(/);
   assert.match(chickenClient, /t: 'cash'/);
   assert.match(chickenClient, /t: 'history'/);
   assert.match(chickenClient, /range: 'today'/);
@@ -238,13 +241,18 @@ test("Chicken Road rules are fixed in shared configuration and client sends only
   assert.match(chickenNet, /setTimeout\(connectSocket, 1500\)/);
   assert.match(chickenNet, /session\/refresh/);
   assert.match(chickenNet, /happy-live-game-session/);
-  assert.match(chickenHub, /function carRandom/);
+  assert.match(chickenHub, /buildCarSchedule/);
+  assert.match(chickenHub, /collisionFromSeed/);
   assert.match(chickenHub, /function carSchedule/);
+  assert.doesNotMatch(chickenHub, /function carRandom|function carAt/);
+  assert.match(chickenTraffic, /export function buildCarSchedule/);
+  assert.match(chickenTraffic, /export function collisionAt/);
+  assert.match(chickenTraffic, /export function collisionFromSeed/);
   assert.match(chickenHub, /async alarm\(\)/);
   assert.match(chickenHub, /carsPerSecond: 2/);
   assert.match(chickenHub, /spawnRate: 1000/);
-  assert.match(chickenConfig, /spawnRate: 1000/);
-  assert.match(chickenConfig, /carSize: 1\.5/);
+  assert.match(chickenTraffic, /spawnRate: 1000/);
+  assert.match(chickenTraffic, /carSize: 1\.5/);
   assert.doesNotMatch(chickenNet, /function local\(|local\(\)/);
 });
 
@@ -276,4 +284,18 @@ test("Chicken Road winners list resets at Saudi midnight and shows the public Ha
   assert.match(chickenHub, /AS userCode/);
   assert.match(chickenClient, /userCode/);
   assert.match(chickenClient, /الفائزون اليوم/);
+});
+
+
+test("Chicken Road client and Worker share the exact deterministic traffic simulation", () => {
+  for (const diff of ["easy", "medium", "hard"]) {
+    const serverSchedule = trafficSimulation.buildCarSchedule("fixed-round-seed", diff, 100000, 0, 5);
+    const clientSchedule = trafficSimulation.buildCarSchedule("fixed-round-seed", diff, 100000, 0, 5);
+    assert.deepEqual(clientSchedule, serverSchedule);
+    assert.equal(serverSchedule.length, (diff === "hard" ? 2 : 1) * 6);
+    const car = serverSchedule[0];
+    const collisionTime = car.spawnTime + (570 / car.speed) * 1000;
+    assert.equal(trafficSimulation.collisionAt(serverSchedule, car.lane, collisionTime), true);
+    assert.equal(trafficSimulation.collisionFromSeed("fixed-round-seed", diff, 100000, car.lane, collisionTime), true);
+  }
 });
