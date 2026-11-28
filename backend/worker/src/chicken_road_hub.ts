@@ -28,11 +28,6 @@ function multiplier(diff: Diff, step: number): number {
   const chance = Math.pow(1 - DEATH[diff], step);
   return Math.floor((RTP / chance) * 100) / 100;
 }
-function crashAt(diff: Diff, u: number): number {
-  const surv = 1 - DEATH[diff];
-  for (let n = 1; n <= MAX_STEPS; n++) if (u >= Math.pow(surv, n)) return n;
-  return Number.POSITIVE_INFINITY;
-}
 function seedHex(): string {
   return hex(crypto.getRandomValues(new Uint8Array(32)));
 }

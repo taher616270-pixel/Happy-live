@@ -70,7 +70,7 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
   function addScheduledCar(item) {
     if (motion.carIds.has(item.carId) || !tiles[item.lane]) return;
     const c = document.createElement('div'); c.className = 'car';
-    const index = Math.abs(carRandom(motion.seed, Number(item.carId.split('-')[0]), Number(item.carId.split('-')[1]))) % Math.max(1, (A.cars || []).length);
+    const index = carRandom(motion.seed, Number(item.carId.split('-')[0]) || 0, Number(item.carId.split('-')[1]) || 0) % Math.max(1, (A.cars || []).length);
     if (A.cars && A.cars.length) { c.classList.add('img'); c.style.backgroundImage = 'url(' + A.cars[index] + ')'; }
     else c.textContent = EMO_CARS[index % EMO_CARS.length];
     c.style.setProperty('--car-size', String(item.carSize || 1.5));
@@ -93,7 +93,7 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
   }
   function gameFrame(now) {
     motion.raf = 0;
-    if (document.hidden) { ensureFrameLoop(); return; }
+    if (document.hidden) return;
     if (motion.chickenMoving) {
       const t = Math.min(1, (now - motion.chickenStart) / motion.chickenDuration);
       const eased = 1 - Math.pow(1 - t, 3);
@@ -119,6 +119,7 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
         item.el.remove(); motion.cars.splice(i, 1); motion.carIds.delete(item.carId); motion.schedule.delete(item.carId);
       }
     }
+    ensureFrameLoop();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureFrameLoop(); });
   ensureFrameLoop();
@@ -184,17 +185,10 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
     if (predictedStep > C.MAX_STEPS) return;
     S.lock = true; S.first = false;
     const landingAt = Date.now() + motion.serverOffset + 220;
-    const localHit = scheduleCollision(predictedStep, landingAt);
     const jumpId = predictedStep + '-' + Math.floor(landingAt);
-    S.pendingJump = { jumpId, step: predictedStep, landingAt, localHit };
+    S.pendingJump = { jumpId, step: predictedStep, landingAt, localHit: false };
     place(predictedStep);
     updateProgressUi();
-    if (localHit) {
-      clearTimeout(S.pendingJumpTimer);
-      S.pendingJumpTimer = setTimeout(() => {
-        if (S.pendingJump && S.pendingJump.jumpId === jumpId) { skin('dead'); sfx('hit'); }
-      }, 200);
-    }
     if (!Net.send({ t: 'jump', jumpId, step: predictedStep, landingAt })) {
       clearTimeout(S.pendingJumpTimer); S.pendingJump = null; place(S.step, true); S.lock = false; skin('idle');
     }
@@ -214,7 +208,7 @@ import { CAR_START_Y, carRandom, collisionAt } from '../shared/traffic.mjs';
   Net.on('error', (d) => { S.lock = false; ui(); toast(d.message, 'bad'); });
   Net.on('offline', () => { S.lock = false; ui(); toast('الخادم غير متصل', 'bad'); });
   Net.on('started', (d) => {
-    Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff, pendingJump: null });
+    Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff, pendingJump: null, lock: false });
     motion.seed = d.seed || ''; motion.roundStart = Number(d.startedAt) || 0;
     motion.schedule.clear(); motion.carIds.clear(); motion.cars.forEach((x) => x.el.remove()); motion.cars = [];
     skin('idle'); place(0, true); ui();

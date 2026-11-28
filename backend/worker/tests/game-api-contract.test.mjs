@@ -303,8 +303,9 @@ test("Chicken Road configured crash rates are sampled over 1000 deterministic ro
       if (trafficSimulation.crashAt(diff, u) <= 25) losses++;
     }
     const actual = losses / 1000;
-    console.log("[ChickenRoad] 1000-round loss rate", diff, (actual * 100).toFixed(1) + "%", "expected", (expected[diff] * 100).toFixed(0) + "%");
-    assert.ok(Math.abs(actual - expected[diff]) <= 0.04, diff + " loss rate outside ±4 percentage points: " + actual);
+    const expectedRoundLoss = 1 - Math.pow(1 - expected[diff], 25);
+    console.log("[ChickenRoad] 1000-round loss rate", diff, (actual * 100).toFixed(1) + "%", "expected cumulative", (expectedRoundLoss * 100).toFixed(2) + "%");
+    assert.ok(Math.abs(actual - expectedRoundLoss) <= 0.025, diff + " cumulative loss rate outside ±2.5 percentage points: " + actual);
   }
 });
 
