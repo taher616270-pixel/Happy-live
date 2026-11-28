@@ -1644,7 +1644,8 @@ class _SessionHomePageState extends State<SessionHomePage> {
         repo: _feedRepository,
         showBottomNav: false,
         isActive: _currentIndex == 0,
-        onLiveTap: () => _soon('البث المباشر'),
+        onNavTap: _selectTab,
+        onLiveTap: () => _selectTab(1),
       ),
       HappyHomeTab(
         name: _name,
