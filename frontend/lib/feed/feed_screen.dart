@@ -116,12 +116,17 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     try {
       await c.initialize().timeout(const Duration(seconds: 25));
       await c.setLooping(true);
-      if (kIsWeb) await c.setVolume(0);
+      // Volume: web browsers allow autoplay with volume 0, mobile with 1.0
+      if (kIsWeb) {
+        await c.setVolume(0);
+      } else {
+        await c.setVolume(1.0);
+      }
     } catch (error) {
       if (_ctrls[i] == c) {
         _ctrls.remove(i);
         if (mounted) {
-          setState(() => _videoErrors[i] = 'تعذر تحميل الفيديو. تحقق من صيغة الملف أو اتصال الشبكة.');
+          setState(() => _videoErrors[i] = 'تعذر تحميل الفيديو. تحقق من صيغة الملف أو الاتصال.');
         }
       }
       c.dispose().catchError((_) {});
@@ -176,10 +181,141 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     _load();
   }
 
-  Future<void> _openCreator() async {
+  // Creator Modal Sheet to choose Video, Photo, or Live
+  void _openAddMediaSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+        decoration: BoxDecoration(
+          color: const Color(0xFF130E22).withOpacity(0.98),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+          border: Border.all(color: kNeonCyan.withOpacity(0.35)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x6600F0FF), blurRadius: 20),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white24,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'إضافة محتوى جديد إلى Happy Live ✨',
+              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'شارك فيديوهاتك وصورك مع مجتمع التطبيق',
+              style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 13),
+            ),
+            const SizedBox(height: 22),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _mediaOptionCard(
+                  icon: Icons.videocam_rounded,
+                  title: 'إضافة فيديو',
+                  subtitle: 'مقطع فيديو قصير',
+                  gradient: const [kNeonFuchsia, Color(0xFF9D00FF)],
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndUploadMedia(isVideo: true);
+                  },
+                ),
+                _mediaOptionCard(
+                  icon: Icons.photo_library_rounded,
+                  title: 'إضافة صورة',
+                  subtitle: 'صورة أو قصة جديدة',
+                  gradient: const [kNeonCyan, Color(0xFF0077FF)],
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _pickAndUploadMedia(isVideo: false);
+                  },
+                ),
+                _mediaOptionCard(
+                  icon: Icons.podcasts_rounded,
+                  title: 'بث مباشر',
+                  subtitle: 'ابدأ بثاً صوتياً حياً',
+                  gradient: const [kNeonAmber, Color(0xFFFF5500)],
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    _triggerLiveAction();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _mediaOptionCard({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required List<Color> gradient,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 100,
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1E1533),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: gradient.first.withOpacity(0.4)),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 50,
+              height: 50,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: gradient),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: gradient.first.withOpacity(0.4), blurRadius: 10),
+                ],
+              ),
+              child: Icon(icon, color: Colors.white, size: 26),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickAndUploadMedia({required bool isVideo}) async {
     XFile? selected;
     try {
-      selected = await ImagePicker().pickMedia();
+      if (isVideo) {
+        selected = await ImagePicker().pickVideo(source: ImageSource.gallery);
+      } else {
+        selected = await ImagePicker().pickImage(source: ImageSource.gallery);
+      }
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -198,9 +334,115 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       await _load();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم نشر المنشور بنجاح! 🚀')),
+        SnackBar(
+          content: Text(isVideo ? 'تم نشر الفيديو بنجاح! 🚀' : 'تم نشر الصورة بنجاح! 📸'),
+          backgroundColor: const Color(0xFF1C1132),
+        ),
       );
     }
+  }
+
+  void _triggerLiveAction() {
+    if (widget.onLiveTap != null) {
+      widget.onLiveTap!();
+      return;
+    }
+    _showLiveStreamSheet();
+  }
+
+  void _showLiveStreamSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
+        decoration: BoxDecoration(
+          color: const Color(0xFF130E22).withOpacity(0.98),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+          border: Border.all(color: kNeonFuchsia.withOpacity(0.4)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x66FF177D), blurRadius: 20),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const LivePulseDot(size: 10),
+                const SizedBox(width: 8),
+                const Text(
+                  'البث المباشر والغرف الحية 🎙️',
+                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              tileColor: const Color(0xFF1E1533),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: kNeonCyan.withOpacity(0.3)),
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: [kNeonCyan, Color(0xFF0066FF)]),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.explore_rounded, color: Colors.white, size: 24),
+              ),
+              title: const Text('استكشاف الغرف والبثوث النشطة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              subtitle: Text('انضم إلى غرف الصوت وتحديات الـ PK الحية الآن', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: kNeonCyan, size: 16),
+              onTap: () {
+                Navigator.pop(ctx);
+                if (widget.onNavTap != null) {
+                  widget.onNavTap!(1); // Switch to rooms tab
+                }
+              },
+            ),
+            const SizedBox(height: 12),
+            ListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              tileColor: const Color(0xFF1E1533),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(color: kNeonFuchsia.withOpacity(0.3)),
+              ),
+              leading: Container(
+                padding: const EdgeInsets.all(10),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: [kNeonFuchsia, Color(0xFF9D00FF)]),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.podcasts_rounded, color: Colors.white, size: 24),
+              ),
+              title: const Text('بدء بث مباشر / إنشاء غرفة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              subtitle: Text('ابدأ غرفتك الصوتية واستقبل أصدقاءك والهدايا', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
+              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: kNeonFuchsia, size: 16),
+              onTap: () {
+                Navigator.pop(ctx);
+                if (widget.onNavTap != null) {
+                  widget.onNavTap!(1);
+                }
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('انتقل إلى تبويب الغرف للبدء أو اضغط زر + لإنشاء غرفة 🎙️')),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -255,6 +497,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                                     v,
                                     () => setState(() => v.shares++),
                                   ),
+                                  onLiveTap: _triggerLiveAction,
                                 );
                               },
                             ),
@@ -268,7 +511,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
               top: top + 6,
               left: 0,
               right: 0,
-              height: 44,
+              height: 46,
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -284,12 +527,15 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                           MaterialPageRoute(builder: (_) => FeedSearchPage(repo: widget.repo)),
                         ),
                         child: Container(
-                          width: 36,
-                          height: 36,
+                          width: 38,
+                          height: 38,
                           decoration: BoxDecoration(
                             color: const Color(0x33000000),
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withOpacity(0.16)),
+                            border: Border.all(color: Colors.white.withOpacity(0.18)),
+                            boxShadow: const [
+                              BoxShadow(color: Color(0x2200F0FF), blurRadius: 6),
+                            ],
                           ),
                           child: const Icon(Icons.search_rounded, color: kNeonCyan, size: 22),
                         ),
@@ -299,11 +545,11 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
 
                   // Center tabs in frosted glass pill
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0x40000000),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withOpacity(0.12)),
+                      color: const Color(0x50000000),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: Colors.white.withOpacity(0.15)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -311,7 +557,10 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                         _TabText(
                           'مباشر',
                           _tab == FeedTab.following,
-                          () => _setTab(FeedTab.following),
+                          () {
+                            _setTab(FeedTab.following);
+                            _showLiveStreamSheet();
+                          },
                           isLive: true,
                         ),
                         const SizedBox(width: 14),
@@ -325,7 +574,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                     ),
                   ),
 
-                  // Right side: Camera / Creator button & Live icon
+                  // Right side: Add Media button & Live icon
                   Align(
                     alignment: Alignment.centerRight,
                     child: Padding(
@@ -333,10 +582,10 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          _CreateButton(onTap: _openCreator),
+                          _AddMediaButton(onTap: _openAddMediaSheet),
                           const SizedBox(width: 10),
                           GestureDetector(
-                            onTap: widget.onLiveTap,
+                            onTap: _triggerLiveAction,
                             child: const LiveIcon(),
                           ),
                         ],
@@ -353,29 +602,39 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
   }
 }
 
-class _CreateButton extends StatelessWidget {
+class _AddMediaButton extends StatelessWidget {
   final VoidCallback onTap;
-  const _CreateButton({required this.onTap});
+  const _AddMediaButton({required this.onTap});
 
   @override
   Widget build(BuildContext context) => GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          width: 34,
-          height: 34,
+          height: 36,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
               colors: [kNeonFuchsia, kNeonCyan],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(18),
             boxShadow: const [
-              BoxShadow(color: Color(0x66FF177D), blurRadius: 6),
+              BoxShadow(color: Color(0x77FF177D), blurRadius: 8),
             ],
           ),
-          child: const Icon(Icons.videocam_rounded, color: Colors.white, size: 20),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.add_rounded, color: Colors.white, size: 20),
+              SizedBox(width: 3),
+              Text(
+                'نشر',
+                style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ),
       );
 }
