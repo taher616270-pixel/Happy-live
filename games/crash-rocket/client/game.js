@@ -18,7 +18,7 @@ function playExplosion(){
 }
 function explode(){
  const g=$('explosion');if(!g)return;
- $('flight').classList.remove('shake');void $('flight').offsetWidth;$('flight').classList.add('shake');
+ $('app').classList.remove('shake');void $('flight').offsetWidth;$('app').classList.add('shake');
  $('rocket').style.display='none';$('rocketGlow').style.display='none';g.innerHTML='';g.setAttribute('transform','translate('+rocketPoint.x+' '+rocketPoint.y+')');g.style.display='';
  const ns='http://www.w3.org/2000/svg';
  const add=(tag,attrs)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));g.appendChild(e);return e;};
@@ -26,7 +26,7 @@ function explode(){
  add('circle',{class:'blast-fire',cx:0,cy:0,r:24,fill:'#ff7800'});
  add('circle',{class:'blast-core',cx:0,cy:0,r:12,fill:'#fff6a0'});
  for(let i=0;i<18;i++){const a=i*Math.PI*2/18,dist=18+(i%4)*7;add('path',{class:'shard',d:'M0 0 L'+(Math.cos(a)*dist)+' '+(Math.sin(a)*dist)+' L'+(Math.cos(a+.18)*(dist+12))+' '+(Math.sin(a+.18)*(dist+12))+' Z',fill:i%3===0?'#fff16a':i%3===1?'#ff6a00':'#d7e5f4',style:'--dx:'+(Math.cos(a)*(55+(i%4)*18))+'px;--dy:'+(Math.sin(a)*(55+(i%4)*18))+'px'});}
- playExplosion();setTimeout(()=>{$('flight').classList.remove('shake');g.style.display='none';},900);
+ playExplosion();setTimeout(()=>{$('app').classList.remove('shake');g.style.display='none';},900);
 }
 
 async function req(path,method='GET',body){const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.error||'request_failed');return d}
@@ -42,5 +42,5 @@ document.querySelectorAll('.amount button').forEach(b=>b.onclick=()=>{const inpu
 function settings(){settingsStep=1;$('modal').hidden=false;showStep()}
 function showStep(){document.querySelectorAll('.steps span').forEach((e,i)=>e.classList.toggle('active',i+1===settingsStep));$('back').hidden=settingsStep===1;$('next').textContent=settingsStep===3?'حفظ':'التالي';$('stepBody').innerHTML=settingsStep===1?'<p>حدد قيمة الرهان لكل خانة من الخانتين.</p><p>يمكنك وضع رهانين مستقلين في الجولة نفسها.</p>':settingsStep===2?'<p>حدد مضاعف السحب التلقائي بين 1.01x و100x لكل خانة.</p><p>الخادم ينفذ السحب عند بلوغ المضاعف قبل الانفجار.</p>':'<p>الإعدادات محفوظة محلياً على هذا الجهاز.</p><p>كل الخصومات والأرباح تؤكد من خادم Happy Live.</p>'}
 $('settings').onclick=settings;$('help').onclick=settings;$('close').onclick=()=>$('modal').hidden=true;$('back').onclick=()=>{settingsStep=Math.max(1,settingsStep-1);showStep()};$('next').onclick=()=>{if(settingsStep<3){settingsStep++;showStep()}else $('modal').hidden=true};
-addEventListener('message',postSession);note('بانتظار جلسة Happy Live…');parent.postMessage({type:'happy-live-game-ready'},location.origin);
+document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume()}catch(_){}},{once:true});\naddEventListener('message',postSession);note('بانتظار جلسة Happy Live…');parent.postMessage({type:'happy-live-game-ready'},location.origin);
 })();
