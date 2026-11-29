@@ -1,10 +1,62 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>Crash Rocket</title><link rel="stylesheet" href="style.css"></head><body>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06152e"><title>Crash Rocket</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
 <main id="app">
-<header><div class="wallet"><span>◉</span><b id="balance">---</b><button id="refresh">↻</button></div><div class="round">الجولة <b id="roundNo">—</b></div><button id="settings" aria-label="الإعدادات">⚙</button></header>
-<section class="brand"><div class="brand-mark">🚀</div><div><strong>CRASH</strong><em>ROCKET</em></div><span class="lightning">ϟ</span></section>
-<div class="history" id="history"><span>آخر النتائج</span><b>1.26x</b><b>1.03x</b><b>1.59x</b><b class="green">2.72x</b></div>
-<section class="arena"><aside class="players"><div class="players-head">👤 <b id="playerCount">0</b><small>اللاعبون</small></div><div id="playerList"></div></aside><div class="flight" id="flight"><div id="mood">استعد للإقلاع</div><div id="multiplier">09.9</div><svg id="chart" viewBox="0 0 320 380" preserveAspectRatio="none"><defs><filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path id="curve" d="M12 350 Q150 350 300 35" fill="none" stroke="#ffd34d" stroke-width="4" filter="url(#glow)"/><circle id="rocketGlow" cx="300" cy="35" r="18" fill="#4daaff" opacity=".18"/><text id="rocket" x="294" y="39" font-size="30" text-anchor="middle">🚀</text><g id="explosion" style="display:none"></g></svg><div id="phase">الجولة تبدأ بعد</div></div></section>
-<section class="slots"><article class="slot" data-slot="1"><div class="slot-top"><b>الرهان 1</b><label>السحب التلقائي <input id="auto1" type="number" min="1.01" max="100" step=".01" value="2.00">x</label></div><div class="amount"><button data-step="-1">−</button><input id="amount1" type="number" min="1" value="500"><button data-step="1">+</button></div><button class="bet" id="bet1">الرهان</button><button class="cash" id="cash1" hidden>سحب الأرباح</button><div class="slot-state" id="state1">جاهز للرهان</div></article><article class="slot" data-slot="2"><div class="slot-top"><b>الرهان 2</b><label>السحب التلقائي <input id="auto2" type="number" min="1.01" max="100" step=".01" value="1.50">x</label></div><div class="amount"><button data-step="-1">−</button><input id="amount2" type="number" min="1" value="100"><button data-step="1">+</button></div><button class="bet" id="bet2">الرهان</button><button class="cash" id="cash2" hidden>سحب الأرباح</button><div class="slot-state" id="state2">جاهز للرهان</div></article></section>
-<footer><div id="notice">جارٍ الاتصال بخادم اللعبة…</div><button id="help">؟</button></footer>
-<div id="modal" hidden><div class="dialog"><button id="close">×</button><h2>إعدادات الرهان</h2><div class="steps"><span class="active">1</span><i></i><span>2</span><i></i><span>3</span></div><section id="stepBody"></section><div class="dialog-actions"><button id="back" hidden>السابق</button><button id="next">التالي</button></div></div></div>
-</main><script src="game.js"></script></body></html>
+<header class="topbar">
+ <div class="wallet"><span class="coin">◉</span><b id="balance">---</b><button id="refresh" aria-label="تحديث الرصيد">↻</button></div>
+ <div class="round-pill">ROUND <b id="roundNo">—</b></div><button id="settings" class="icon-button" aria-label="الإعدادات">⚙</button>
+</header>
+<section class="brand"><div class="brand-emblem"><span class="orbit"></span><span class="brand-rocket">CR</span></div><div class="brand-copy"><strong>CRASH</strong><b>ROCKET</b><small>REACH THE STARS</small></div><div class="brand-flare"></div></section>
+<section class="history" id="history"><span>آخر النتائج</span><b>—</b><b>—</b><b>—</b><b>—</b><b>—</b></section>
+<section class="arena" id="arena">
+ <aside class="players"><div class="players-head"><span class="people-icon">♙</span><b id="playerCount">0</b><small>اللاعبون</small></div><div id="playerList"></div></aside>
+ <div class="flight" id="flight">
+  <div class="space-layer stars-a"></div><div class="space-layer stars-b"></div>
+  <div class="planet planet-large"></div><div class="planet planet-small"></div><div class="moon"></div><div class="nebula"></div>
+  <div class="flight-status" id="mood">READY FOR LIFTOFF</div>
+  <div id="multiplier" class="multiplier">1.00x</div>
+  <svg id="chart" viewBox="0 0 360 420" preserveAspectRatio="none" aria-label="مسار الصاروخ">
+   <defs>
+    <linearGradient id="tailGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffb21b" stop-opacity=".15"/><stop offset=".6" stop-color="#ffe35b"/><stop offset="1" stop-color="#fff7ad"/></linearGradient>
+    <filter id="trailGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="rocketGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="7"/></filter>
+   </defs>
+   <path id="trailGlowPath" d="" fill="none" stroke="#ffb72d" stroke-width="13" opacity=".25" filter="url(#trailGlow)"/>
+   <path id="curve" d="" fill="none" stroke="url(#tailGradient)" stroke-width="3.5" stroke-linecap="round" filter="url(#trailGlow)"/>
+   <g id="windFx"></g><g id="rocketGlowGroup"><circle id="rocketHalo" cx="26" cy="390" r="28" fill="#69caff" opacity=".24" filter="url(#rocketGlow)"/></g>
+   <g id="rocketGroup" transform="translate(26 390) rotate(-12)">
+    <path id="flameOuter" d="M-21 7 Q-39 24 -20 48 Q-8 34 -13 8Z" fill="#ff6b16"/>
+    <path id="flameInner" d="M-18 7 Q-28 22 -18 35 Q-10 24 -14 7Z" fill="#ffe45b"/>
+    <path d="M-15 4 L-25 17 L-17 17Z" fill="#f34c24"/>
+    <path d="M-19 -25 L-19 1 Q-19 10 -10 14 L10 14 Q19 10 19 1 L19 -25 L0 -45Z" fill="#e9f5ff" stroke="#8ca9c6" stroke-width="1.5"/>
+    <path d="M-19 -25 L0 -45 L19 -25Z" fill="#ed3d48" stroke="#a71e32" stroke-width="1"/>
+    <path d="M-19 -1 L-31 14 L-17 10Z" fill="#d52d42" stroke="#8b192b" stroke-width="1"/>
+    <path d="M19 -1 L31 14 L17 10Z" fill="#d52d42" stroke="#8b192b" stroke-width="1"/>
+    <path d="M-8 -7 Q0 -13 8 -7 L8 2 Q0 9 -8 2Z" fill="#4a9ed4" stroke="#d6f4ff" stroke-width="2"/>
+    <path d="M-12 12 L12 12" stroke="#a9c5df" stroke-width="2"/>
+   </g>
+   <g id="explosion" style="display:none"></g>
+   <g id="launchPlatform"><path d="M0 398 H82 L70 408 H0Z" fill="#5a789a"/><path d="M8 398 L18 378 H57 L69 398Z" fill="#a9c6df"/><path d="M14 398 L22 384 H52 L61 398Z" fill="#345475"/><path d="M0 408 H86" stroke="#8dc8ff" stroke-width="3"/></g>
+  </svg>
+  <div class="countdown-wrap" id="countdownWrap"><div class="count-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="countProgress" cx="50" cy="50" r="44"/></svg><b id="countdown">10</b></div><strong>ضع الرهان</strong><small>الجولة القادمة تبدأ قريباً</small></div>
+  <div id="phase" class="phase-label">بانتظار الجولة</div>
+ </div>
+</section>
+<section class="slots">
+ <article class="slot" data-slot="1"><div class="slot-heading"><b>الرهان 1</b><label>Auto Cashout <input id="auto1" type="number" min="1.01" max="100" step=".01" value="2.00">x</label></div>
+  <div class="amount"><button data-step="-1" aria-label="تقليل">−</button><input id="amount1" type="number" min="1" value="500" inputmode="numeric"><button data-step="1" aria-label="زيادة">+</button></div>
+  <button class="bet" id="bet1">ضع الرهان</button><button class="cash" id="cash1" hidden>اسحب الأرباح</button><div class="slot-state" id="state1">جاهز للرهان</div>
+ </article>
+ <article class="slot" data-slot="2"><div class="slot-heading"><b>الرهان 2</b><label>Auto Cashout <input id="auto2" type="number" min="1.01" max="100" step=".01" value="1.50">x</label></div>
+  <div class="amount"><button data-step="-1" aria-label="تقليل">−</button><input id="amount2" type="number" min="1" value="100" inputmode="numeric"><button data-step="1" aria-label="زيادة">+</button></div>
+  <button class="bet" id="bet2">ضع الرهان</button><button class="cash" id="cash2" hidden>اسحب الأرباح</button><div class="slot-state" id="state2">جاهز للرهان</div>
+ </article>
+</section>
+<footer><div id="notice">بانتظار جلسة Happy Live…</div><button id="help">؟</button></footer>
+<div id="modal" hidden><div class="dialog"><button id="close">×</button><h2>إعدادات الرهان</h2><p>يمكنك استخدام خانتي رهان مستقلتين. السحب التلقائي ينفذه الخادم عند وصول المضاعف المحدد.</p><button id="done">حسناً</button></div></div>
+</main><script src="game.js"></script>
+</body></html>
