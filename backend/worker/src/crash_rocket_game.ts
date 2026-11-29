@@ -163,6 +163,6 @@ export class CrashRocketGame extends DurableObject<Env>{
         if(now>=at){await this.crash(r);return;}
         const still=await this.current();if(still?.phase==="running")await this.scheduleRunningAlarm(still);return;
       }
-      if(r.phase==="crashed"){await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='settled' WHERE id=? AND phase='crashed'").bind(r.id).run();await this.makeRound(Date.now());}
+      if(r.phase==="crashed"){await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='settled' WHERE id=? AND phase='crashed'").bind(r.id).run();await this.makeRound(Date.now());await this.state();}
     });await this.queue;
   }}
