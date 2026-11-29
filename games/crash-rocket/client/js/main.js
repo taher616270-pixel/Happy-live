@@ -9,8 +9,19 @@ const checks=["فحص الخادم","التحقق من الجلسة","قراءة
 async function ensureGsap(){if(window.gsap)return;await new Promise(resolve=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";script.onload=resolve;script.onerror=resolve;document.head.appendChild(script);setTimeout(resolve,1300)})}
 function progress(index){setLoading(Math.round((index/checks.length)*100),checks[Math.min(index,5)]||"اكتملت الفحوص")}
 function botsForRound(roundNo){
- const rand=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
- return Array.from({length:BOT_COUNT},(_,i)=>({name:"BOT-"+String(i+1).padStart(2,"0"),stake:Math.floor(50+rand()*1450),cashoutAt:1.15+rand()*6.5,cashed:false,multiplierBp:0}));
+ const names=["أبو خالد اليافعي","سارة","فيصل اليافعي","نورة","عبدالله اليافعي","ريم","ماجد","لولو","أبو سعد","دانة","أبو يافع","طاهر اليافعي"];
+ // A round-based seed keeps the same names, avatars, stakes and behavior on every player's device.
+ let seed=(Math.imul(Number(roundNo)||1,2654435761)>>>0)||1;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const shuffled=[...names];
+ for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+ const palette=["#f4a261","#73c8a9","#8b9cf6","#e58ab4","#56b9d8","#d7aa57","#a78bfa","#e58c70"];
+ return shuffled.slice(0,BOT_COUNT).map((name,i)=>{
+  const behavior=rand();
+  const cashoutAt=behavior<.34?1.15+rand()*.35:behavior<.68?1.8+rand()*.55:behavior<.88?2.7+rand()*.8:Number.POSITIVE_INFINITY;
+  const stakes=[48,95,160,225,315,480,725,940,1327,1580,2100];
+  return {name,stake:stakes[Math.floor(rand()*stakes.length)],cashoutAt,cashed:false,multiplierBp:0,avatarColor:palette[i%palette.length],avatarInitial:name.trim().charAt(0)};
+ });
 }
 function updateBots(multiplier){
  let changed=false;
