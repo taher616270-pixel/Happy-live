@@ -23,7 +23,7 @@ export async function auth(db,token,origin,now=new Date().toISOString()){
    originMatches = isHappyLivePagesPreview;
   } catch {}
  }
- return row && originMatches ? row : null;
+ return row && (!origin || originMatches) ? row : null;
 }
 export async function profile(db,id){return db.prepare("SELECT COALESCE(p.display_name,'') AS name,COALESCE(p.avatar_key,'') AS avatar,COALESCE(p.happy_id,'') AS happyId FROM users u LEFT JOIN profiles p ON p.user_id=u.id WHERE u.id=? AND u.status='active' LIMIT 1").bind(id).first();}
 export async function balance(db,id){const row=await db.prepare('SELECT balance FROM user_wallets WHERE user_id=? LIMIT 1').bind(id).first();if(!row)throw new Error('wallet_not_found');const value=Number(row.balance);if(!Number.isSafeInteger(value)||value<0)throw new Error('wallet_balance_invalid');return value;}

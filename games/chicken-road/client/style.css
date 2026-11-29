@@ -83,3 +83,34 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 #view[data-difficulty="hard"] .tile:not(.side){background:linear-gradient(180deg,#18233d 0%,#101a32 100%);border-right-color:#8da6d766}
 #view[data-difficulty="hard"] .tile.side{background:linear-gradient(90deg,#101b2d 0 55%,#4a5369 55% 78%,#202a43 78%)}
 #view[data-difficulty="hard"] .m{background:radial-gradient(circle,#1b294b 55%,#35476f 56% 70%,#0b1020 72%)}
+
+/* Crash Animation, Squashed Chicken, and Feather Burst */
+.feather {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #ffcc00 60%, #ff6600 100%);
+  box-shadow: 0 0 6px #ffcc00;
+  pointer-events: none;
+  z-index: 10;
+  animation: feather-burst 0.65s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+@keyframes feather-burst {
+  0% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; }
+}
+.crash-shake {
+  animation: cr-shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+@keyframes cr-shake {
+  10%, 90% { transform: translate3d(-4px, 0, 0); }
+  20%, 80% { transform: translate3d(5px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+  40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+#chicken.squashed {
+  transform: scaleY(0.25) scaleX(1.4) translateY(18px) !important;
+  filter: drop-shadow(0 0 14px #ff1a1a) brightness(0.85) !important;
+  transition: transform 0.12s ease-out !important;
+}

@@ -141,6 +141,25 @@ import { CAR_START_Y, CAR_END_Y, carRandom } from '../shared/traffic.mjs';
     place(step, true); skin('dead'); sfx('hit');
   }
 
+  function spawnFeathers() {
+    const rect = chicken.getBoundingClientRect();
+    const vrect = view.getBoundingClientRect();
+    const cx = rect.left - vrect.left + rect.width / 2;
+    const cy = rect.top - vrect.top + rect.height / 2;
+    for (let i = 0; i < 8; i++) {
+      const p = document.createElement('div');
+      p.className = 'feather';
+      const angle = (i / 8) * 2 * Math.PI;
+      const dist = 30 + Math.random() * 40;
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+      view.appendChild(p);
+      setTimeout(() => p.remove(), 700);
+    }
+  }
+
   // ---------- واجهة ----------
   function toast(t, cls) { const e = $('toast'); e.textContent = t; e.className = cls || ''; e.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => (e.hidden = true), 2200); }
   function ui() {
@@ -222,6 +241,9 @@ import { CAR_START_Y, CAR_END_Y, carRandom } from '../shared/traffic.mjs';
   Net.on('error', (d) => { S.lock = false; ui(); toast(d.message, 'bad'); });
   Net.on('offline', () => { S.lock = false; ui(); toast('الخادم غير متصل', 'bad'); });
   Net.on('started', (d) => {
+    chicken.classList.remove('squashed');
+    view.classList.remove('crash-shake');
+    document.querySelectorAll('.feather').forEach((el) => el.remove());
     Object.assign(S, { state: 'active', step: 0, bet: d.amount, diff: d.diff, pendingJump: null });
     motion.seed = d.seed || ''; motion.roundStart = Number(d.startedAt) || 0;
     motion.schedule.clear(); motion.carIds.clear(); motion.cars.forEach((x) => x.el.remove()); motion.cars = [];
@@ -252,7 +274,12 @@ import { CAR_START_Y, CAR_END_Y, carRandom } from '../shared/traffic.mjs';
     const landingAt = Number(d.landingAt) || (pending && pending.landingAt) || Date.now();
     const finish = () => {
       S.pendingJump = null; S.lock = false; S.state = 'over'; S.step = d.step;
-      skin('dead'); sfx('hit'); toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
+      skin('dead');
+      chicken.classList.add('squashed');
+      view.classList.add('crash-shake');
+      setTimeout(() => view.classList.remove('crash-shake'), 500);
+      spawnFeathers();
+      sfx('hit'); toast('دعستك سيارة 💥 خسرت ' + fmt(d.amount), 'bad'); ui();
     };
     const wait = Math.max(0, landingAt - (Date.now() + motion.serverOffset));
     if (wait) S.pendingJumpTimer = setTimeout(finish, wait); else finish();

@@ -64,6 +64,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     this.doState = ctx;
     this.db = env.DB;
     this.sessionId = ctx.id.name ?? "";
+    this.playerId = ctx.id.name ?? "";
     ctx.blockConcurrencyWhile(async () => {
       this.playerId = (await ctx.storage.get<string>("playerId")) ?? "";
     });

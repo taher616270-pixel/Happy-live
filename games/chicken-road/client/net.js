@@ -109,8 +109,22 @@
     }
   }
 
+  let serverCheckPromise = null;
   async function verifyServerAndSession() {
-    const health = await requestJson(HEALTH_URL, { method: 'GET' }, 'health');
+    if (!sessionToken || sessionToken.length < 32 || sessionToken.length > 512) {
+      throw Object.assign(new Error('missing_or_invalid_game_session_token'), { diagnosticCode: 'TOKEN_MISSING' });
+    }
+    log('info', 'session_token_received', { present: true, length: sessionToken.length });
+    const authHeaders = { Authorization: 'Bearer ' + sessionToken };
+
+    // Parallelize health, session token check, profile, and wallet
+    const [health, session, profile, wallet] = await Promise.all([
+      requestJson(HEALTH_URL, { method: 'GET' }, 'health'),
+      requestJson(SESSION_URL, { method: 'GET', headers: authHeaders }, 'session'),
+      requestJson(PROFILE_URL, { method: 'GET', headers: authHeaders }, 'profile'),
+      requestJson(WALLET_URL, { method: 'GET', headers: authHeaders }, 'wallet')
+    ]);
+
     if (!health.response.ok || health.data.ok !== true) {
       throw Object.assign(new Error(health.data.error || 'chicken_road_worker_unavailable'), {
         diagnosticCode: health.data.error || 'HEALTH_HTTP_' + health.response.status,
@@ -118,8 +132,6 @@
       });
     }
     // Health is a Worker liveness endpoint, not a wallet/readiness gate.
-    // Dependency readiness is established by the authenticated WebSocket init;
-    // keep play controls locked until that init includes a real wallet balance.
     if (health.data.api !== 'ready') {
       throw Object.assign(new Error('chicken_road_api_not_ready'), {
         diagnosticCode: 'API_NOT_READY', details: health.data
@@ -134,13 +146,6 @@
         issues: health.data.issues || []
       });
     }
-    if (!sessionToken || sessionToken.length < 32 || sessionToken.length > 512) {
-      throw Object.assign(new Error('missing_or_invalid_game_session_token'), { diagnosticCode: 'TOKEN_MISSING' });
-    }
-    log('info', 'session_token_received', { present: true, length: sessionToken.length });
-    const session = await requestJson(SESSION_URL, {
-      method: 'GET', headers: { Authorization: 'Bearer ' + sessionToken }
-    }, 'session');
     if (!session.response.ok || session.data.ok !== true) {
       const status = session.response.status;
       const code = session.data.error || 'SESSION_HTTP_' + status;
@@ -150,12 +155,6 @@
       throw Object.assign(new Error('wrong_game_session'), { diagnosticCode: 'GAME_SESSION_MISMATCH' });
     }
     log('info', 'session_verified', { gameId: session.data.game.id, expiresAt: session.data.expiresAt });
-
-    const authHeaders = { Authorization: 'Bearer ' + sessionToken };
-    const [profile, wallet] = await Promise.all([
-      requestJson(PROFILE_URL, { method: 'GET', headers: authHeaders }, 'profile'),
-      requestJson(WALLET_URL, { method: 'GET', headers: authHeaders }, 'wallet')
-    ]);
     if (!profile.response.ok || profile.data.ok !== true || !profile.data.player) {
       const status = profile.response.status;
       const code = profile.data.error || 'PROFILE_HTTP_' + status;
@@ -270,23 +269,33 @@
       }
       if (message.t === 'init') {
         const data = message.data || {};
-        if (!walletSnapshot) {
+        const applyInit = (snap) => {
+          data.balance = snap.balance;
+          data.player = snap.player;
+          data.userCode = snap.player.userCode || snap.player.id;
+          const balance = Number(data.balance);
+          if (!Number.isSafeInteger(balance) || balance < 0 || !data.userCode) {
+            return showFatal('تعذر تحميل رصيد محفظة Happy Live أو بيانات الحساب. لم يتم السماح باللعب.', 'INVALID_WALLET_INIT', { walletSnapshot: snap });
+          }
+          clearTimeout(readyTimer);
+          Net.me = data.userCode;
+          Net.player = data.player || null;
+          isSocketConnected = ws.readyState === WebSocket.OPEN; isWalletReady = true; initReceived = true;
+          Net.connected = isSocketConnected && isWalletReady && initReceived;
+          connectAttempts = 0; setConnectionUi(Net.connected ? 'ready' : 'offline');
+          log('info', 'game_ready', { happyId: data.userCode, walletBalanceReceived: true });
+          Net.fire(message.t, message.data);
+        };
+        if (walletSnapshot) {
+          applyInit(walletSnapshot);
+        } else if (serverCheckPromise) {
+          serverCheckPromise.then(applyInit).catch(() => {
+            showFatal('لم يتم تحميل محفظة Happy Live الرئيسية. لم يتم السماح باللعب.', 'WALLET_NOT_LOADED');
+          });
+        } else {
           return showFatal('لم يتم تحميل محفظة Happy Live الرئيسية. لم يتم السماح باللعب.', 'WALLET_NOT_LOADED');
         }
-        data.balance = walletSnapshot.balance;
-        data.player = walletSnapshot.player;
-        data.userCode = walletSnapshot.player.userCode || walletSnapshot.player.id;
-        const balance = Number(data.balance);
-        if (!Number.isSafeInteger(balance) || balance < 0 || !data.userCode) {
-          return showFatal('تعذر تحميل رصيد محفظة Happy Live أو بيانات الحساب. لم يتم السماح باللعب.', 'INVALID_WALLET_INIT', { walletSnapshot });
-        }
-        clearTimeout(readyTimer);
-        Net.me = data.userCode;
-        Net.player = data.player || null;
-        isSocketConnected = ws.readyState === WebSocket.OPEN; isWalletReady = true; initReceived = true;
-        Net.connected = isSocketConnected && isWalletReady && initReceived;
-        connectAttempts = 0; setConnectionUi(Net.connected ? 'ready' : 'offline');
-        log('info', 'game_ready', { happyId: data.userCode, walletBalanceReceived: true });
+        return;
       }
       Net.fire(message.t, message.data);
     };
@@ -339,7 +348,9 @@
     window.removeEventListener('message', receiveSession);
     expiresAt = Date.now() + 14 * 60 * 1000;
     scheduleRefresh();
-    verifyServerAndSession().then(connectSocket).catch((error) => {
+    serverCheckPromise = verifyServerAndSession();
+    connectSocket();
+    serverCheckPromise.catch((error) => {
       showFatal('الخادم غير متصل: ' + (error.diagnosticCode || 'تعذر التحقق من الاتصال') + '. لا يمكن اللعب حالياً.', error.diagnosticCode || 'SERVER_CHECK_FAILED', error.details || { error: String(error) });
     });
   }
