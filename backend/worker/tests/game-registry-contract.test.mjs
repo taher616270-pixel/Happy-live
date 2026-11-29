@@ -8,6 +8,7 @@ const statusMigration = await readFile(new URL("../migrations/0040_game_registry
 const adminUi = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8");
 const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
 const chickenLauncher = await readFile(new URL("../../../frontend/lib/games/chicken_road/chicken_road_launcher_web.dart", import.meta.url), "utf8");
+const crashLauncher = await readFile(new URL("../../../frontend/lib/games/crash_rocket/crash_rocket_launcher_web.dart", import.meta.url), "utf8");
 
 test("game registry migration is additive and does not touch wallet or existing game ledgers", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS game_registry/);
