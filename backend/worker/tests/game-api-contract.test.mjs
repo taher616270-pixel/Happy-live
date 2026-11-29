@@ -333,8 +333,8 @@ test("Chicken Road client and Worker share the exact deterministic traffic simul
 });
 
 
-test("Chicken Road keeps one animation loop active and ignores expired replayed traffic", () => {
-  assert.match(chickenClient, /motion\.chickenMoving \|\| motion\.cars\.length \|\| S\.state === 'active'/);
+test("Chicken Road animates only while motion is visible and ignores expired replayed traffic", () => {
+  assert.match(chickenClient, /motion\.chickenMoving \|\| motion\.cars\.length\)/);
   assert.match(chickenClient, /motion\.hasServerTime/);
   assert.match(chickenClient, /virtualY > CAR_END_Y/);
   assert.equal(trafficSimulation.CAR_END_Y, 1200);
