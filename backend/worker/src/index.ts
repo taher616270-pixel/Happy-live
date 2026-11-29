@@ -1,6 +1,7 @@
 import { RtcTokenBuilder } from "agora-token";
 import { handleGamesApiRequest, isRegisteredGameOrigin } from "./games_api";
 import { ChickenRoadHub } from "./chicken_road_hub";
+import { CrashRocketGame } from "./crash_rocket_game";
 import { auth as authenticateChickenRoadSession } from "../../../games/chicken-road/server/wallet.js";
 import { addCannonEnergy, handleCannonRequest } from "./cannon_api";
 import { addRoomContribution, handleRoomContrib } from "./room_contrib";
@@ -10,6 +11,7 @@ export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
 export { FoodWheelRoundsHub } from "./food_wheel_hub";
 export { ChickenRoadHub } from "./chicken_road_hub";
+export { CrashRocketGame } from "./crash_rocket_game";
 import type { FoodWheelRoundsHub } from "./food_wheel_hub";
 const GLOBAL_GIFT_SHARD_COUNT = 16;
 
@@ -37,6 +39,7 @@ export interface Env {
   GLOBAL_GIFTS?: DurableObjectNamespace<GlobalGiftHub>;
   FOOD_WHEEL_ROUNDS?: DurableObjectNamespace<FoodWheelRoundsHub>;
   CHICKEN_ROAD?: DurableObjectNamespace<ChickenRoadHub>;
+  CRASH_ROCKET?: DurableObjectNamespace<CrashRocketGame>;
   APP_ENV?: string;
   ALLOWED_ORIGINS?: string;
   IMAGEKIT_PUBLIC_KEY?: string;
@@ -594,6 +597,34 @@ export default {
         console.error("[chicken-road.ws] durable_object_error", error instanceof Error ? error.message : "unknown");
         return new Response("chicken_road_durable_object_failed", { status: 500 });
       }
+    }
+
+    if (url.pathname === "/api/v1/game/crash-rocket/ws" && request.method === "GET" &&
+        request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
+      const crashGameId = "7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90";
+      if (!env.DB || !env.CRASH_ROCKET) return new Response("game_unavailable", { status: 503 });
+      const protocols = (request.headers.get("Sec-WebSocket-Protocol") ?? "").split(",").map(v => v.trim());
+      const token = protocols.find(v => v.startsWith("session."))?.slice(8) ?? "";
+      if (!token || token.length > 512) return new Response("session_required", { status: 401 });
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+      const tokenHash = Array.from(new Uint8Array(digest)).map(v => v.toString(16).padStart(2,"0")).join("");
+      const now = new Date().toISOString();
+      const session = await env.DB.prepare(
+        "SELECT s.id, s.user_id AS userId, s.game_origin AS gameOrigin, g.game_url AS gameUrl FROM game_sessions s INNER JOIN game_session_app_bindings b ON b.game_session_id=s.id INNER JOIN user_sessions a ON a.id=b.app_session_id AND a.user_id=s.user_id AND a.revoked_at IS NULL AND a.expires_at>? INNER JOIN game_registry g ON g.id=s.game_id INNER JOIN game_registry_lifecycle l ON l.game_id=g.id INNER JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.game_id=? AND s.revoked_at IS NULL AND s.expires_at>? AND g.enabled=1 AND l.status='active' AND u.status='active' LIMIT 1"
+      ).bind(now, tokenHash, crashGameId, now).first<{id:string;userId:string;gameOrigin:string;gameUrl:string}>();
+      if (!session) return new Response("game_session_invalid", { status: 401 });
+      let registeredOrigin = "";
+      try { registeredOrigin = new URL(session.gameUrl).origin; } catch {}
+      if (!registeredOrigin || registeredOrigin !== session.gameOrigin || (origin && origin !== registeredOrigin &&
+          !(new URL(origin).hostname.endsWith(".happy-live.pages.dev") && new URL(origin).protocol === "https:"))) {
+        return new Response("game_origin_mismatch", { status: 403 });
+      }
+      const id = env.CRASH_ROCKET.idFromName("crash-rocket-global-v1");
+      const stub = env.CRASH_ROCKET.get(id);
+      const headers = new Headers();
+      headers.set("Upgrade","websocket"); headers.set("x-hl-user-id",session.userId);
+      headers.set("x-hl-game-session-id",session.id); headers.set("Sec-WebSocket-Protocol","happy-live-game");
+      return stub.fetch(new Request("https://crash-rocket.internal/connect",{method:"GET",headers}));
     }
 
     const gamesApiResponse = await handleGamesApiRequest(request, env, origin, authenticatedUser, json, authenticatedAdmin);

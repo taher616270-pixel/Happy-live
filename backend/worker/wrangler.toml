@@ -31,6 +31,10 @@ class_name = "FoodWheelRoundsHub"
 name = "CHICKEN_ROAD"
 class_name = "ChickenRoadHub"
 
+[[previews.durable_objects.bindings]]
+name = "CRASH_ROCKET"
+class_name = "CrashRocketGame"
+
 [vars]
 APP_ENV = "production"
 GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
@@ -61,6 +65,10 @@ class_name = "FoodWheelRoundsHub"
 name = "CHICKEN_ROAD"
 class_name = "ChickenRoadHub"
 
+[[durable_objects.bindings]]
+name = "CRASH_ROCKET"
+class_name = "CrashRocketGame"
+
 [[migrations]]
 tag = "v1-room-chat"
 new_sqlite_classes = ["RoomChatHub"]
@@ -83,3 +91,7 @@ new_sqlite_classes = ["ChickenRoadHub"]
 
 [triggers]
 crons = ["* * * * *"]
+
+[[migrations]]
+tag = "v6-crash-rocket"
+new_sqlite_classes = ["CrashRocketGame"]
