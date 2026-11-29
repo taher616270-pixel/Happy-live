@@ -106,7 +106,7 @@ export class CrashRocketGame extends DurableObject<Env>{
     if(bet.status!=="active")return {error:"already_settled"};
     const crashAt=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
     const cashoutAt=forcedMultiplierBp?r.launchedAt+Math.ceil(Math.log(forcedMultiplierBp/10000)/GROWTH):now;
-    if(now>=crashAt||cashoutAt>=crashAt)return {error:"too_late"};
+    if((!forcedMultiplierBp&&now>=crashAt)||cashoutAt>=crashAt)return {error:"too_late"};
     const multiplierBp=forcedMultiplierBp??multBp(now,r.launchedAt);
     if(multiplierBp>=r.crashMultiplierBp)return {error:"too_late"};
     const payout=Math.floor(bet.stake*multiplierBp/10000),stamp=new Date(now).toISOString(),ledgerKey="crash-rocket-payout:"+bet.id;
@@ -146,9 +146,9 @@ export class CrashRocketGame extends DurableObject<Env>{
       if(r.phase==="betting"&&Date.now()>=r.bettingEndsAt){await this.startRun(r);return;}
       if(r.phase==="running"&&r.launchedAt){
         const now=Date.now(),at=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
-        if(now>=at){await this.crash(r);return;}
         const autos=await this.dbx().prepare("SELECT user_id AS userId,slot,id FROM crash_rocket_bets WHERE round_id=? AND status='active' AND auto_cashout_bp IS NOT NULL").bind(r.id).all<{userId:string;slot:number;id:string}>();
         for(const b of autos.results??[]){const row=await this.dbx().prepare("SELECT auto_cashout_bp AS bp FROM crash_rocket_bets WHERE id=? AND status='active'").bind(b.id).first<{bp:number}>();if(row){const targetAt=r.launchedAt+Math.ceil(Math.log(row.bp/10000)/GROWTH);if(now>=targetAt&&targetAt<at){await this.cash(b.userId,{slot:b.slot,idempotencyKey:"auto:"+b.id},row.bp);}}}
+        if(now>=at){await this.crash(r);return;}
         const still=await this.current();if(still?.phase==="running")await this.scheduleRunningAlarm(still);return;
       }
       if(r.phase==="crashed"){await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='settled' WHERE id=? AND phase='crashed'").bind(r.id).run();await this.makeRound(Date.now());}
