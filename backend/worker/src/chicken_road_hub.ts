@@ -230,7 +230,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       const startedAt = Date.parse(round.startedAt), serverNow = Date.now();
       sendAll(this.sockets, "started", { amount, diff, commit: round.commit, seed: round.seed, startedAt });
       sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: startedAt, serverNow, items: carSchedule(round, serverNow) });
-      await this.doState.storage.setAlarm(serverNow + 1000);
+      await this.doState.storage.setAlarm(serverNow + 5000);
       sendAll(this.sockets, "balance", { balance: await this.balance() });
       return;
     }
