@@ -579,7 +579,7 @@ export default {
         return unauthorizedChickenRoadSocket();
       }
       console.info("[chicken-road.ws] session_authorized", { userId: session.userId, sessionId: session.id });
-      const id = env.CHICKEN_ROAD.idFromName(session.userId);
+      const id = env.CHICKEN_ROAD.idFromName(session.userId + ":" + session.id);
       const stub = env.CHICKEN_ROAD.get(id);
       const headers = new Headers();
       headers.set("Upgrade", "websocket");
