@@ -95,26 +95,34 @@ export class CrashRocketGame extends DurableObject<Env>{
     await this.broadcast("bet",{roundNo:r.roundNo,slot,stake,playerId:userId});
     return {ok:true,betId,roundNo:r.roundNo,slot,balance:wallet.balance-stake};
   }
-  private async cash(userId:string,msg:any){
+  private async cash(userId:string,msg:any,forcedMultiplierBp?:number){
     const r=await this.current();if(!r||r.phase!=="running"||!r.launchedAt)return {error:"round_not_running"};
     const now=Date.now(),slot=Number(msg.slot),reqKey=String(msg.idempotencyKey??"");
     if(![1,2].includes(slot)||!/^[A-Za-z0-9._:-]{8,128}$/.test(reqKey))return {error:"invalid_cashout"};
-    const b=await this.dbx().prepare("SELECT id,game_round_id AS gameRoundId,game_bet_id AS gameBetId,stake,status,auto_cashout_bp AS autoCashoutBp FROM crash_rocket_bets WHERE round_id=? AND user_id=? AND slot=?").bind(r.id,userId,slot).first<Bet>();
-    if(!b)return {error:"bet_not_found"};
-    if(b.status==="cashed")return {ok:true,reused:true,payout:b.payout,cashoutMultiplierBp:b.cashoutMultiplierBp};
-    const liveBp=multBp(now,r.launchedAt),crashAt=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
-    if(now>=crashAt||liveBp>=r.crashMultiplierBp)return {error:"too_late"};
-    const payout=Math.floor(b.stake*liveBp/10000),stamp=new Date(now).toISOString(),idem="crash-rocket-payout:"+b.id;
-    await this.dbx().batch([
-      this.dbx().prepare("UPDATE crash_rocket_bets SET status='cashed',cashout_multiplier_bp=?,payout=?,cashout_at=?,settled_at=? WHERE id=? AND status='active'").bind(liveBp,payout,now,stamp,b.id),
-      this.dbx().prepare("UPDATE game_bets SET status='settled',payout=?,settled_at=? WHERE id=? AND status='accepted'").bind(payout,stamp,b.gameBetId),
-      this.dbx().prepare("UPDATE game_rounds SET status='settled',total_payout=?,result_json=?,settled_at=?,settlement_id=? WHERE id=? AND status='open'").bind(payout,JSON.stringify({outcome:"cashed",stake:b.stake,payout,cashoutMultiplierBp:liveBp,cashoutAt:now,roundNo:r.roundNo}),stamp,crypto.randomUUID(),b.gameRoundId),
-      this.dbx().prepare("UPDATE user_wallets SET balance=balance+?,updated_at=? WHERE user_id=?").bind(payout,stamp,userId),
-      this.dbx().prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,?,?,?,?, 'payout_credit',?,balance,?,? FROM user_wallets WHERE user_id=? AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),GAME_ID,b.gameRoundId,b.gameBetId,userId,payout,idem,stamp,userId,idem)
+    const db=this.dbx();
+    const bet=await db.prepare("SELECT id,game_round_id AS gameRoundId,game_bet_id AS gameBetId,stake,status,cashout_multiplier_bp AS cashoutMultiplierBp,payout FROM crash_rocket_bets WHERE round_id=? AND user_id=? AND slot=?").bind(r.id,userId,slot).first<any>();
+    if(!bet)return {error:"bet_not_found"};
+    if(bet.status==="cashed")return {ok:true,reused:true,slot,payout:bet.payout,cashoutMultiplierBp:bet.cashoutMultiplierBp};
+    if(bet.status!=="active")return {error:"already_settled"};
+    const crashAt=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
+    const cashoutAt=forcedMultiplierBp?r.launchedAt+Math.ceil(Math.log(forcedMultiplierBp/10000)/GROWTH):now;
+    if(now>=crashAt||cashoutAt>=crashAt)return {error:"too_late"};
+    const multiplierBp=forcedMultiplierBp??multBp(now,r.launchedAt);
+    if(multiplierBp>=r.crashMultiplierBp)return {error:"too_late"};
+    const payout=Math.floor(bet.stake*multiplierBp/10000),stamp=new Date(now).toISOString(),ledgerKey="crash-rocket-payout:"+bet.id;
+    const wallet=await db.prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first();
+    if(!wallet)return {error:"wallet_unavailable"};
+    await db.batch([
+      db.prepare("UPDATE crash_rocket_bets SET status='cashed',cashout_multiplier_bp=?,payout=?,cashout_at=?,settled_at=? WHERE id=? AND status='active' AND EXISTS(SELECT 1 FROM crash_rocket_rounds WHERE id=? AND phase='running')").bind(multiplierBp,payout,cashoutAt,stamp,bet.id,r.id),
+      db.prepare("UPDATE game_bets SET status='settled',payout=?,settled_at=? WHERE id=? AND status='accepted' AND changes()=1").bind(payout,stamp,bet.gameBetId),
+      db.prepare("UPDATE game_rounds SET status='settled',total_payout=?,result_json=?,settled_at=?,settlement_id=? WHERE id=? AND status='open' AND changes()=1").bind(payout,JSON.stringify({outcome:'cashed',stake:bet.stake,payout,cashoutMultiplierBp:multiplierBp,cashoutAt,roundNo:r.roundNo}),stamp,crypto.randomUUID(),bet.gameRoundId),
+      db.prepare("UPDATE user_wallets SET balance=balance+?,updated_at=? WHERE user_id=? AND changes()=1").bind(payout,stamp,userId),
+      db.prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,?,?,?,?, 'payout_credit',?,balance,?,?,? FROM user_wallets WHERE user_id=? AND changes()=1 AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),GAME_ID,bet.gameRoundId,bet.gameBetId,userId,payout,ledgerKey,stamp,userId,ledgerKey)
     ]);
-    const settled=await this.dbx().prepare("SELECT status FROM crash_rocket_bets WHERE id=?").bind(b.id).first<{status:string}>();if(settled?.status!=="cashed")return {error:"already_settled"};
-    const result={ok:true,slot,payout,cashoutMultiplierBp:liveBp,balance:(await this.dbx().prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<any>())?.balance};
-    await this.broadcast("cashout",{roundNo:r.roundNo,userId,slot,payout,cashoutMultiplierBp:liveBp});
+    const settled=await db.prepare("SELECT status,cashout_multiplier_bp AS bp,payout FROM crash_rocket_bets WHERE id=?").bind(bet.id).first<any>();
+    if(settled?.status!=="cashed")return {error:"already_settled"};
+    const result={ok:true,slot,payout:settled.payout,cashoutMultiplierBp:settled.bp,balance:(await db.prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<any>())?.balance};
+    await this.broadcast("cashout",{roundNo:r.roundNo,userId,slot,payout,cashoutMultiplierBp:settled.bp});
     return result;
   }
   private async message(ws:WebSocket,userId:string,m:any){
@@ -140,7 +148,7 @@ export class CrashRocketGame extends DurableObject<Env>{
         const now=Date.now(),at=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
         if(now>=at){await this.crash(r);return;}
         const autos=await this.dbx().prepare("SELECT user_id AS userId,slot,id FROM crash_rocket_bets WHERE round_id=? AND status='active' AND auto_cashout_bp IS NOT NULL").bind(r.id).all<{userId:string;slot:number;id:string}>();
-        for(const b of autos.results??[]){const row=await this.dbx().prepare("SELECT auto_cashout_bp AS bp FROM crash_rocket_bets WHERE id=? AND status='active'").bind(b.id).first<{bp:number}>();if(row&&multBp(now,r.launchedAt)>=row.bp){await this.cash(b.userId,{slot:b.slot,idempotencyKey:"auto:"+b.id});}}
+        for(const b of autos.results??[]){const row=await this.dbx().prepare("SELECT auto_cashout_bp AS bp FROM crash_rocket_bets WHERE id=? AND status='active'").bind(b.id).first<{bp:number}>();if(row){const targetAt=r.launchedAt+Math.ceil(Math.log(row.bp/10000)/GROWTH);if(now>=targetAt&&targetAt<at){await this.cash(b.userId,{slot:b.slot,idempotencyKey:"auto:"+b.id},row.bp);}}}
         const still=await this.current();if(still?.phase==="running")await this.scheduleRunningAlarm(still);return;
       }
       if(r.phase==="crashed"){await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='settled' WHERE id=? AND phase='crashed'").bind(r.id).run();await this.makeRound(Date.now());}
