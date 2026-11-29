@@ -21,11 +21,11 @@ export function renderPlayers(rows,bots=[]){
  $("playerList").innerHTML=all.map(p=>{
   const name=p.isBot?p.name:(p.displayName||p.userCode||"لاعب");
   const avatar=p.isBot
-   ? '<span class="avatar-initial" style="--avatar-color:'+esc(p.avatarColor||"#6daed5")+'">'+esc(p.avatarInitial||name.trim().charAt(0)||"؟")+'</span>'
+   ? '<img src="'+esc(p.avatarUrl||"")+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\';this.parentElement.textContent=\''+esc(p.avatarInitial||name.trim().charAt(0)||"؟")+'\'">'
    : (p.avatarKey&&/^https:\/\//i.test(p.avatarKey)?'<img src="'+esc(p.avatarKey)+'" alt="">':esc((name.trim()[0]||"؟").toUpperCase()));
   const status=p.status==="cashed"||p.cashed;
   const cash=status?'<span class="player-cash">'+(Number(p.cashoutMultiplierBp||p.multiplierBp||0)/10000).toFixed(2)+'x ✓</span>':(p.isBot&&state.phase==="crashed"?'<span class="player-cash player-lost">لم يسحب</span>':"");
-  return '<div class="player'+(p.isBot?" is-bot":"")+'"><span class="avatar">'+avatar+'</span><span class="player-name">'+esc(name)+'</span><span class="player-stake">'+fmt(p.stake)+' 🪙</span>'+cash+'</div>';
+  return '<div class="player'+(p.isBot?" is-bot":"")+'"><span class="avatar">'+avatar+'</span><span class="player-name">'+esc(name)+(p.isBot?'<span class="player-bot-tag" title="حساب آلي" aria-label="حساب آلي">🤖</span>':"")+'</span><span class="player-stake">'+fmt(p.stake)+' 🪙</span>'+cash+'</div>';
  }).join("");
 }
 export function updateWallet(value){state.balance=Number(value)||0;$("balance").textContent=fmt(state.balance)}
