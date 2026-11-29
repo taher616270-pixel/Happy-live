@@ -13,10 +13,12 @@ function botsForRound(roundNo){
  // A round-based seed keeps the same names, avatars, stakes and behavior on every player's device.
  let seed=(Math.imul(Number(roundNo)||1,2654435761)>>>0)||1;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const shuffled=[...names];
- for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+ const shuffle=list=>{const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy};
+ const selected=shuffle(names.filter(name=>name!=="طاهر اليافعي")).slice(0,Math.max(0,BOT_COUNT-1));
+ selected.push("طاهر اليافعي");
+ const roster=shuffle(selected);
  const palette=["#f4a261","#73c8a9","#8b9cf6","#e58ab4","#56b9d8","#d7aa57","#a78bfa","#e58c70"];
- return shuffled.slice(0,BOT_COUNT).map((name,i)=>{
+ return roster.map((name,i)=>{
   const behavior=rand();
   const cashoutAt=behavior<.34?1.15+rand()*.35:behavior<.68?1.8+rand()*.55:behavior<.88?2.7+rand()*.8:Number.POSITIVE_INFINITY;
   const stakes=[48,95,160,225,315,480,725,940,1327,1580,2100];
@@ -77,7 +79,7 @@ function openSocket(generation,timeout){
    }else if(message.t==="cashoutResult"){
     if(data.ok){const slot=data.slot||1;$("state"+slot).textContent="سحب "+fmt(data.payout)+" عند "+(data.cashoutMultiplierBp/10000).toFixed(2)+"x ✓";resetSlot(slot,"تم السحب");cashoutSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{})}
    }else if(message.t==="crash"){
-    state.phase="crashed";stopFlightTicker();explode();$("mood").textContent="ROCKET EXPLODED";$("multiplier").textContent=(data.crashMultiplierBp/10000).toFixed(2)+"x";$("phase").textContent="انتهت الجولة";
+    state.phase="crashed";stopFlightTicker();explode();$("mood").textContent="ROCKET EXPLODED";$("multiplier").textContent=(data.crashMultiplierBp/10000).toFixed(2)+"x";$("phase").textContent="انتهت الجولة";renderPlayers(state.round?.players||[],state.bots);
     for(const slot of [1,2])if(state.bets[slot]?.active)resetSlot(slot,"لم يتم السحب");
    }else if(message.t==="error"){note("تعذر تنفيذ العملية الآن. حاول مجدداً")}
   };
