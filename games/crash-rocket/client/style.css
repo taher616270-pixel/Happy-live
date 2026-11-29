@@ -10,4 +10,4 @@
 @keyframes blastCore{0%{opacity:1;transform:scale(.15)}35%{opacity:1;transform:scale(1.8)}100%{opacity:0;transform:scale(.15)}}
 @keyframes blastFire{0%{opacity:1;transform:scale(.15)}30%{opacity:1;transform:scale(1.7)}100%{opacity:0;transform:scale(2.5)}}
 @keyframes blastSmoke{0%{opacity:0;transform:scale(.2)}28%{opacity:.72}100%{opacity:0;transform:scale(2.8) translateY(-9px)}}
-@keyframes shardFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(calc(cos(var(--angle))*var(--distance)),calc(sin(var(--angle))*var(--distance))) scale(.2)}}
+@keyframes shardFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}
