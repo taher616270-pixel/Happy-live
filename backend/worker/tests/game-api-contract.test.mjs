@@ -346,6 +346,8 @@ test("Chicken Road uses per-game-session Durable Objects and low-latency action 
   assert.match(chickenHub, /activeSessions = new Map/);
   assert.match(chickenHub, /cachedUntil > Date\.now\(\)/);
   assert.match(chickenHub, /first \+ 10/);
+  assert.match(chickenHub, /sendAll\(this\.sockets, "step"/);
+  assert.doesNotMatch(chickenHub.slice(chickenHub.indexOf('if (message.t === "jump")'), chickenHub.indexOf('if (message.t === "cash")')), /carSchedule/);
   assert.match(worker, /idFromName\(session\.id\)/);
   assert.match(chickenHub, /storage\.get<string>\("playerId"\)/);
   assert.match(chickenHub, /gameSessionId !== this\.sessionId/);
