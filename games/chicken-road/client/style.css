@@ -23,9 +23,9 @@ button{font-family:inherit;cursor:pointer;color:#fff}button:disabled{opacity:.55
 .m{position:absolute;top:50%;left:50%;width:min(72px,98%);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
   background:radial-gradient(circle,#2a2f66 55%,#3b4180 56% 70%,#1a1d44 72%);border:2px solid #0b0d2b;display:flex;align-items:center;justify-content:center}
 .m span{font-size:10px;font-weight:800;color:#cfd4ff}
-.car{position:absolute;left:50%;top:0;margin-left:-17px;font-size:34px;z-index:3;will-change:transform;transform-origin:top center}
+.car{position:absolute;left:50%;top:0;margin-left:-17px;font-size:34px;z-index:3;will-change:transform;transform-origin:top center;transition:none!important;pointer-events:none;backface-visibility:hidden}
 .car.img{background-size:contain;background-repeat:no-repeat;background-position:center;width:40px;height:84px;margin-left:-20px}
-#chicken{position:absolute;top:50%;margin-top:-26px;width:48px;height:48px;font-size:40px;line-height:48px;text-align:center;z-index:5;will-change:transform}
+#chicken{position:absolute;top:50%;margin-top:-26px;width:48px;height:48px;font-size:40px;line-height:48px;text-align:center;z-index:5;will-change:transform;transition:none!important;backface-visibility:hidden}
 #chicken.img{width:52px;height:52px;margin-left:0}
 
 #chicken.hit{filter:none}
