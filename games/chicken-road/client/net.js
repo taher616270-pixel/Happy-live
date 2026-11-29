@@ -49,15 +49,12 @@
     if (!ready && balance) balance.textContent = '---';
     const toast = document.getElementById('toast');
     if (!toast) return;
-    if (status === 'connecting') {
-      toast.textContent = 'جار الاتصال'; toast.className = ''; toast.hidden = false;
-    } else if (status === 'connected') {
-      toast.textContent = 'متصل'; toast.className = 'good'; toast.hidden = false;
-      clearTimeout(setConnectionUi.connectedTimer);
-      setConnectionUi.connectedTimer = setTimeout(() => { toast.hidden = true; }, 900);
+    if (status === 'connecting' || status === 'connected' || ready) {
+      // Connection handshakes stay silent; never cover the game with a loading toast.
+      toast.hidden = true;
     } else if (status === 'offline') {
       toast.textContent = 'الخادم غير متصل'; toast.className = 'bad'; toast.hidden = false;
-    } else if (ready) toast.hidden = true;
+    }
   }
 
   function showFatal(message, code, details) {
