@@ -3,29 +3,8 @@ import { state, resetConnection } from "./state.js";
 import { $, fmt, makeKey, request, withTimeout } from "./utils.js";
 import { note, setLoading, loadingError, finishLoading, renderHistory, renderPlayers, updateWallet, renderBet, resetSlot } from "./ui.js";
 import { drawFlight, startFlightTicker, stopFlightTicker, renderPhase, explode } from "./game.js";
-import { clickSound, toggleMute, unlockAudio, startBgm, playCoinSound, playCoinArrival } from "./audio.js";
+import { clickSound, cashoutSound, toggleMute, unlockAudio, startBgm } from "./audio.js";
 let connectTimer=0, reconnectDelay=1200, started=false;
-const popupStage=document.getElementById("flight");if(popupStage)popupStage.id="crash-stage";
-function installBetPresentation(){
- const stage=document.getElementById("crash-stage");if(!stage)return;
- if(!document.getElementById("centerPopup")){const p=document.createElement("div");p.id="centerPopup";p.setAttribute("role","status");p.setAttribute("aria-live","polite");stage.appendChild(p)}
- const wallet=document.querySelector(".wallet"),balance=document.getElementById("balance");
- if(wallet&&balance&&!document.getElementById("walletBalance")){const w=document.createElement("span");w.id="walletBalance";w.style.display="inline-flex";balance.parentNode.insertBefore(w,balance);w.appendChild(balance)}
- if(document.getElementById("crashBetStyle"))return;
- const s=document.createElement("style");s.id="crashBetStyle";s.textContent=`
- #crash-stage{position:relative}#centerPopup{position:absolute;z-index:25;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);min-width:min(78%,270px);max-width:90%;padding:15px 20px;border:1px solid #8bd6ff;border-radius:17px;background:linear-gradient(145deg,#0c2a4cf7,#041125f7);box-shadow:0 12px 38px #0009,0 0 22px #48baff55;color:white;text-align:center;font-weight:900;font-size:14px;opacity:0;visibility:hidden;transition:.18s;pointer-events:none;direction:rtl}
- #centerPopup.show{opacity:1;visibility:visible;transform:translate(-50%,-50%) scale(1)}.popup-check{display:inline-grid;place-items:center;width:25px;height:25px;margin-inline-start:8px;border-radius:50%;background:#20c875;color:white;font-size:17px;vertical-align:middle}
- .slot.bet-accepted{border-color:#ffd36b;box-shadow:inset 0 0 0 1px #ffe6a2,0 0 12px #ffca4d99,0 0 25px #ffbf3e55}.slot .bet.bet-locked{display:block!important;background:linear-gradient(#ffc56a,#e77b19 55%,#a9430a)!important;border-color:#ffe0a1!important;color:#402000!important}
- .slot .amount button:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}.slot-state,#notice{display:none!important}
- .coin-flight{position:fixed;z-index:60;width:19px;height:19px;border-radius:50%;border:2px solid #fff0a1;background:radial-gradient(circle at 32% 25%,#fff8b6 0 12%,#ffd54e 38%,#e18a08 78%,#9d5100);box-shadow:0 0 9px #ffcf45;pointer-events:none}
- `;document.head.appendChild(s);document.querySelectorAll(".slot-state").forEach(e=>e.textContent="");
-}
-let popupTimer=0;
-function showPopup(message,kind="info",duration=1800){installBetPresentation();const p=document.getElementById("centerPopup");if(!p)return;clearTimeout(popupTimer);p.innerHTML=(kind==="success"?'<span class="popup-check">✓</span>':"")+String(message||"");p.classList.add("show");popupTimer=setTimeout(()=>p.classList.remove("show"),duration)}
-function setSlotAccepted(slot,accepted){const box=document.querySelector('.slot[data-slot="'+slot+'"]'),bet=document.getElementById("bet"+slot);if(!box||!bet)return;box.classList.toggle("bet-accepted",accepted);bet.classList.toggle("bet-locked",accepted);bet.disabled=accepted;bet.hidden=false;bet.textContent=accepted?"تم الرهان بالفعل":"ضع الرهان";box.querySelectorAll(".amount button").forEach(b=>b.disabled=accepted)}
-function animateWalletCredit(from,to,rect){const start=Number(from)||0,target=Number(to)||0,delta=target-start,wallet=document.getElementById("walletBalance")||document.querySelector(".wallet");if(!wallet||delta<=0){updateWallet(target);return}const b=wallet.getBoundingClientRect();if(!rect?.width||!b.width){updateWallet(target);return}let done=0;wallet.style.filter="drop-shadow(0 0 7px #ffd45a)";for(let i=0;i<10;i++){const c=document.createElement("div");c.className="coin-flight";document.body.appendChild(c);const x=rect.left+rect.width/2,y=rect.top+rect.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2;c.style.left=x+"px";c.style.top=y+"px";const mx=(x+tx)/2+(Math.random()-.5)*80,my=Math.min(y,ty)-65-Math.random()*45;c.animate([{transform:"translate(0,0) scale(.6)",opacity:0},{transform:"translate("+(mx-x)+"px,"+(my-y)+"px) scale(1.1) rotate(180deg)",opacity:1,offset:.5},{transform:"translate("+(tx-x)+"px,"+(ty-y)+"px) scale(.4) rotate(420deg)",opacity:0}],{duration:700,delay:i*55,easing:"ease-out",fill:"forwards"}).onfinish=()=>{c.remove();done++;updateWallet(Math.round(start+delta*done/10));playCoinArrival();if(done===10)wallet.style.filter=""}}}
-installBetPresentation();
-
 const checks=["فحص الخادم","التحقق من الجلسة","قراءة المحفظة","بيانات اللاعب","حالة الجولة","جاهزية الرهان"];
 async function ensureGsap(){if(window.gsap)return;await new Promise(resolve=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";script.onload=resolve;script.onerror=resolve;document.head.appendChild(script);setTimeout(resolve,1300)})}
 function progress(index){setLoading(Math.round((index/checks.length)*100),checks[Math.min(index,5)]||"اكتملت الفحوص")}
@@ -73,12 +52,12 @@ async function checkGate(generation){
   if(!state.round||!["betting","running","crashed","settled"].includes(state.phase))throw Error("round_state_unavailable");
   progress(5);
   if(!state.round.id||!Number.isFinite(Number(state.round.bettingEndsAt))||typeof state.round.bettingAvailable!=="boolean")throw Error("bet_readiness_unavailable");
-  progress(6);finishLoading();state.ready=true;showPopup("متصل بالخادم — الرصيد جاهز");startBgm();maybeAutoBet();
+  progress(6);finishLoading();state.ready=true;note("متصل بالخادم — الرصيد جاهز");startBgm();maybeAutoBet();
  }catch(error){
   if(generation!==state.generation)return;
   console.warn("[Crash Rocket readiness]",error);
   loadingError(Date.now()>=deadline?"الخادم لم يستجب خلال 5 ثوانٍ":"تعذر إكمال فحوص اللعبة");
-  showPopup("تعذر تجهيز اللعبة. حاول مرة ثانية.");
+  note("تعذر تجهيز اللعبة. حاول مرة ثانية.");
  }
 }
 function openSocket(generation,timeout){
@@ -96,29 +75,26 @@ function openSocket(generation,timeout){
    }else if(message.t==="launch"){
     state.phase="running";state.round={...state.round,...data,phase:"running"};state.round.launchedAt=data.launchedAt;startFlightTicker();maybeAutoBet(); 
    }else if(message.t==="betResult"){
-    const slot=Number(data.slot)||1;renderBet(slot,data);$("state"+slot).textContent="";
-    if(data.ok){setSlotAccepted(slot,true);showPopup("لقد تم قبول رهانك","success",1500);if(data.balance!=null)updateWallet(data.balance);else request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{})}
-    else showPopup(data.error==="insufficient_balance"?"الرصيد غير كافٍ":data.error==="betting_closed"?"انتهى وقت الرهان":"تعذر قبول الرهان","error");
+    renderBet(data.slot||1,data);if(data.ok)request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{});
    }else if(message.t==="cashoutResult"){
-    if(data.ok){const slot=Number(data.slot)||1,button=document.getElementById("cash"+slot),rect=button.getBoundingClientRect(),old=state.balance;resetSlot(slot,"");setSlotAccepted(slot,false);showPopup("تم السحب بنجاح","success",1200);request(API_BASE+"/wallet",state.token).then(w=>animateWalletCredit(old,w.balance,rect)).catch(()=>animateWalletCredit(old,old+Number(data.payout||0),rect))}
-    else showPopup("تعذر تنفيذ السحب","error");
+    if(data.ok){const slot=data.slot||1;$("state"+slot).textContent="سحب "+fmt(data.payout)+" عند "+(data.cashoutMultiplierBp/10000).toFixed(2)+"x ✓";resetSlot(slot,"تم السحب");cashoutSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{})}
    }else if(message.t==="crash"){
     state.phase="crashed";stopFlightTicker();explode();$("mood").textContent="ROCKET EXPLODED";$("multiplier").textContent=(data.crashMultiplierBp/10000).toFixed(2)+"x";$("phase").textContent="انتهت الجولة";renderPlayers(state.round?.players||[],state.bots);
-    for(const slot of [1,2])if(state.bets[slot]?.active){resetSlot(slot,"");setSlotAccepted(slot,false);}showPopup("انفجر الصاروخ — انتهت الجولة","error",1800);
-   }else if(message.t==="error"){showPopup("تعذر تنفيذ العملية الآن. حاول مجدداً")}
+    for(const slot of [1,2])if(state.bets[slot]?.active)resetSlot(slot,"لم يتم السحب");
+   }else if(message.t==="error"){note("تعذر تنفيذ العملية الآن. حاول مجدداً")}
   };
   socket.onerror=()=>{if(!settled)finish(Error("socket_error"))};
-  socket.onclose=()=>{if(!settled)finish(Error("socket_closed"));if(state.token&&state.ready){state.ready=false;showPopup("انقطع الاتصال — جارٍ إعادة الاتصال");setTimeout(()=>{if(state.token)connect(false)},reconnectDelay);reconnectDelay=Math.min(8000,reconnectDelay*1.6)}};
+  socket.onclose=()=>{if(!settled)finish(Error("socket_closed"));if(state.token&&state.ready){state.ready=false;note("انقطع الاتصال — جارٍ إعادة الاتصال");setTimeout(()=>{if(state.token)connect(false)},reconnectDelay);reconnectDelay=Math.min(8000,reconnectDelay*1.6)}};
  });
 }
 function applyState(data){
  const oldId=state.round?.id;state.round=data.round;state.phase=data.round.phase;state.serverOffset=(data.round.serverNow||Date.now())-Date.now();
  state.history=data.history||[];renderHistory(state.history);
- if(oldId!==data.round.id){state.bets={1:null,2:null};state.autoSent={1:"",2:""};for(const slot of [1,2]){resetSlot(slot);setSlotAccepted(slot,false);}state.bots=botsForRound(data.round.roundNo)}
+ if(oldId!==data.round.id){state.bets={1:null,2:null};state.autoSent={1:"",2:""};for(const slot of [1,2])resetSlot(slot);state.bots=botsForRound(data.round.roundNo)}
  state.round.players=data.players||[];renderPlayers(state.round.players,state.bots);
  startFlightTicker();maybeAutoBet();
 }
-function send(type,data){if(state.socket?.readyState===WebSocket.OPEN)state.socket.send(JSON.stringify({t:type,...data}));else showPopup("الاتصال بالخادم غير متاح")}
+function send(type,data){if(state.socket?.readyState===WebSocket.OPEN)state.socket.send(JSON.stringify({t:type,...data}));else note("الاتصال بالخادم غير متاح")}
 function maybeAutoBet(){
  if(!state.ready||state.phase!=="betting"||!state.round?.id)return;
  for(const slot of [1,2]){
@@ -140,20 +116,20 @@ function receiveSession(event){
  if(!started){started=true;connect(true)}
 }
 $("retry").addEventListener("click",()=>{clickSound();if(!state.token){parent.postMessage({type:"happy-live-game-session-retry"},location.origin);return}connect(true)});
-$("refresh").addEventListener("click",()=>{clickSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>showPopup("تعذر تحديث الرصيد"))});
+$("refresh").addEventListener("click",()=>{clickSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>note("تعذر تحديث الرصيد"))});
 for(const slot of [1,2]){
- $("bet"+slot).addEventListener("click",()=>{unlockAudio();if(state.bets[slot]?.active)return;playCoinSound();const stake=Number($("amount"+slot).value),auto=Number($("auto"+slot).value);if(!Number.isSafeInteger(stake)||stake<1){showPopup("أدخل مبلغاً صحيحاً","error");return}send("bet",{slot,stake,autoCashoutBp:Number.isFinite(auto)&&auto>=1.01?Math.round(auto*10000):null,idempotencyKey:makeKey()})});
- $("cash"+slot).addEventListener("click",()=>{unlockAudio();playCoinSound();send("cashout",{slot,idempotencyKey:makeKey()})});
+ $("bet"+slot).addEventListener("click",()=>{unlockAudio();clickSound();const stake=Number($("amount"+slot).value),auto=Number($("auto"+slot).value);if(!Number.isSafeInteger(stake)||stake<1){$("state"+slot).textContent="أدخل مبلغاً صحيحاً";return}send("bet",{slot,stake,autoCashoutBp:Number.isFinite(auto)&&auto>=1.01?Math.round(auto*10000):null,idempotencyKey:makeKey()})});
+ $("cash"+slot).addEventListener("click",()=>{unlockAudio();send("cashout",{slot,idempotencyKey:makeKey()})});
 }
 window.addEventListener("rocket:auto-cashout",e=>send("cashout",{slot:e.detail.slot,idempotencyKey:makeKey()}));
 window.addEventListener("rocket:multiplier",e=>updateBots(e.detail.multiplier));
 document.querySelectorAll(".amount button").forEach(button=>button.addEventListener("click",()=>{clickSound();const input=button.parentElement.querySelector("input");input.value=Math.max(1,Number(input.value||1)+Number(button.dataset.step)*100)}));
-$("mute").addEventListener("click",()=>{const muted=toggleMute();$("mute").textContent=muted?"♪̸":"♫";$("mute").setAttribute("aria-pressed",String(muted));showPopup(muted?"تم كتم الصوت":"تم تشغيل الصوت","info",900)});
+$("mute").addEventListener("click",()=>{const muted=toggleMute();$("mute").textContent=muted?"♪̸":"♫";$("mute").setAttribute("aria-pressed",String(muted))});
 $("settings").onclick=$("help").onclick=()=>{$("modal").hidden=false};
 $("close").onclick=$("done").onclick=()=>{$("modal").hidden=true};
 document.addEventListener("pointerdown",unlockAudio,{once:true});
 window.addEventListener("message",event=>{if(event.source===parent&&event.origin===location.origin&&event.data?.type==="happy-live-game-session-error")loadingError("تعذر استلام الجلسة — حاول مرة ثانية")});
 await ensureGsap();
 window.addEventListener("message",receiveSession);
-showPopup("بانتظار جلسة Happy Live…");parent.postMessage({type:"happy-live-game-ready"},location.origin);
+note("بانتظار جلسة Happy Live…");parent.postMessage({type:"happy-live-game-ready"},location.origin);
 setTimeout(()=>{if(!started){loadingError("بانتظار جلسة Happy Live…");}},CONNECT_TIMEOUT_MS);
