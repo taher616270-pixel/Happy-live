@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 /// Opens Crash Rocket in an instant, responsive bottom sheet identical to Food Wheel.
 /// The modal sheet slides up immediately without freezing or waiting for the network,
 /// providing an ultra-fast and lightweight in-app experience.
-Future<void> showChickenRoadGame(BuildContext context, {required Future<String> sessionToken}) {
+Future<void> showCrashRocketGame(BuildContext context, {required Future<String> sessionToken}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -19,21 +19,21 @@ Future<void> showChickenRoadGame(BuildContext context, {required Future<String> 
       height: MediaQuery.of(sheetContext).size.height * 0.92,
       child: ClipRRect(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        child: _ChickenRoadScreen(sessionFuture: sessionToken),
+        child: _CrashRocketScreen(sessionFuture: sessionToken),
       ),
     ),
   );
 }
 
-class _ChickenRoadScreen extends StatefulWidget {
-  const _ChickenRoadScreen({required this.sessionFuture});
+class _CrashRocketScreen extends StatefulWidget {
+  const _CrashRocketScreen({required this.sessionFuture});
   final Future<String> sessionFuture;
 
   @override
-  State<_ChickenRoadScreen> createState() => _ChickenRoadScreenState();
+  State<_CrashRocketScreen> createState() => _CrashRocketScreenState();
 }
 
-class _ChickenRoadScreenState extends State<_ChickenRoadScreen> {
+class _CrashRocketScreenState extends State<_CrashRocketScreen> {
   String? _token;
   String? _errorMessage;
   late final String _viewType;
