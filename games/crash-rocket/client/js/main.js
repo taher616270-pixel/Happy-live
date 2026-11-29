@@ -9,13 +9,12 @@ const checks=["فحص الخادم","التحقق من الجلسة","قراءة
 async function ensureGsap(){if(window.gsap)return;await new Promise(resolve=>{const script=document.createElement("script");script.src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js";script.onload=resolve;script.onerror=resolve;document.head.appendChild(script);setTimeout(resolve,1300)})}
 function progress(index){setLoading(Math.round((index/checks.length)*100),checks[Math.min(index,5)]||"اكتملت الفحوص")}
 function botsForRound(roundNo){
- const names=["أبو خالد اليافعي","سارة","فيصل اليافعي","نورة","عبدالله اليافعي","ريم","ماجد","لولو","أبو سعد","دانة","أبو يافع","طاهر اليافعي"];
+ const names=["عبدالله اليافعي","أحمد اليافعي","محمد اليافعي","خالد اليافعي","فيصل اليافعي","ماجد اليافعي","سالم اليافعي","ناصر اليافعي","ياسر اليافعي","علي اليافعي","حسين اليافعي","إبراهيم اليافعي","فهد اليافعي","راشد اليافعي","سعيد اليافعي","عمر اليافعي","بدر اليافعي","تركي اليافعي","وليد اليافعي","منصور اليافعي","أبو خالد اليافعي","أبو محمد اليافعي","أبو فهد اليافعي","أبو سعد اليافعي","أبو يافع","سارة","نورة","ريم","دانة","لولو","طاهر اليافعي"];
  // A round-based seed keeps the same names, avatars, stakes and behavior on every player's device.
  let seed=(Math.imul(Number(roundNo)||1,2654435761)>>>0)||1;
  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const shuffle=list=>{const copy=[...list];for(let i=copy.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy};
- const selected=shuffle(names.filter(name=>name!=="طاهر اليافعي")).slice(0,Math.max(0,BOT_COUNT-1));
- selected.push("طاهر اليافعي");
+ const selected=shuffle(names).slice(0,Math.max(0,BOT_COUNT));
  const roster=shuffle(selected);
  const palette=["#f4a261","#73c8a9","#8b9cf6","#e58ab4","#56b9d8","#d7aa57","#a78bfa","#e58c70"];
  return roster.map((name,i)=>{
