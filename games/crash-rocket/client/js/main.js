@@ -73,12 +73,12 @@ async function checkGate(generation){
   if(!state.round||!["betting","running","crashed","settled"].includes(state.phase))throw Error("round_state_unavailable");
   progress(5);
   if(!state.round.id||!Number.isFinite(Number(state.round.bettingEndsAt))||typeof state.round.bettingAvailable!=="boolean")throw Error("bet_readiness_unavailable");
-  progress(6);finishLoading();state.ready=true;showPopup"متصل بالخادم — الرصيد جاهز");startBgm();maybeAutoBet();
+  progress(6);finishLoading();state.ready=true;showPopup("متصل بالخادم — الرصيد جاهز");startBgm();maybeAutoBet();
  }catch(error){
   if(generation!==state.generation)return;
   console.warn("[Crash Rocket readiness]",error);
   loadingError(Date.now()>=deadline?"الخادم لم يستجب خلال 5 ثوانٍ":"تعذر إكمال فحوص اللعبة");
-  showPopup"تعذر تجهيز اللعبة. حاول مرة ثانية.");
+  showPopup("تعذر تجهيز اللعبة. حاول مرة ثانية.");
  }
 }
 function openSocket(generation,timeout){
@@ -105,10 +105,10 @@ function openSocket(generation,timeout){
    }else if(message.t==="crash"){
     state.phase="crashed";stopFlightTicker();explode();$("mood").textContent="ROCKET EXPLODED";$("multiplier").textContent=(data.crashMultiplierBp/10000).toFixed(2)+"x";$("phase").textContent="انتهت الجولة";renderPlayers(state.round?.players||[],state.bots);
     for(const slot of [1,2])if(state.bets[slot]?.active){resetSlot(slot,"");setSlotAccepted(slot,false);}showPopup("انفجر الصاروخ — انتهت الجولة","error",1800);
-   }else if(message.t==="error"){showPopup"تعذر تنفيذ العملية الآن. حاول مجدداً")}
+   }else if(message.t==="error"){showPopup("تعذر تنفيذ العملية الآن. حاول مجدداً")}
   };
   socket.onerror=()=>{if(!settled)finish(Error("socket_error"))};
-  socket.onclose=()=>{if(!settled)finish(Error("socket_closed"));if(state.token&&state.ready){state.ready=false;showPopup"انقطع الاتصال — جارٍ إعادة الاتصال");setTimeout(()=>{if(state.token)connect(false)},reconnectDelay);reconnectDelay=Math.min(8000,reconnectDelay*1.6)}};
+  socket.onclose=()=>{if(!settled)finish(Error("socket_closed"));if(state.token&&state.ready){state.ready=false;showPopup("انقطع الاتصال — جارٍ إعادة الاتصال");setTimeout(()=>{if(state.token)connect(false)},reconnectDelay);reconnectDelay=Math.min(8000,reconnectDelay*1.6)}};
  });
 }
 function applyState(data){
@@ -118,7 +118,7 @@ function applyState(data){
  state.round.players=data.players||[];renderPlayers(state.round.players,state.bots);
  startFlightTicker();maybeAutoBet();
 }
-function send(type,data){if(state.socket?.readyState===WebSocket.OPEN)state.socket.send(JSON.stringify({t:type,...data}));else showPopup"الاتصال بالخادم غير متاح")}
+function send(type,data){if(state.socket?.readyState===WebSocket.OPEN)state.socket.send(JSON.stringify({t:type,...data}));else showPopup("الاتصال بالخادم غير متاح")}
 function maybeAutoBet(){
  if(!state.ready||state.phase!=="betting"||!state.round?.id)return;
  for(const slot of [1,2]){
@@ -140,7 +140,7 @@ function receiveSession(event){
  if(!started){started=true;connect(true)}
 }
 $("retry").addEventListener("click",()=>{clickSound();if(!state.token){parent.postMessage({type:"happy-live-game-session-retry"},location.origin);return}connect(true)});
-$("refresh").addEventListener("click",()=>{clickSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>showPopup"تعذر تحديث الرصيد"))});
+$("refresh").addEventListener("click",()=>{clickSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>showPopup("تعذر تحديث الرصيد"))});
 for(const slot of [1,2]){
  $("bet"+slot).addEventListener("click",()=>{unlockAudio();if(state.bets[slot]?.active)return;playCoinSound();const stake=Number($("amount"+slot).value),auto=Number($("auto"+slot).value);if(!Number.isSafeInteger(stake)||stake<1){showPopup("أدخل مبلغاً صحيحاً","error");return}send("bet",{slot,stake,autoCashoutBp:Number.isFinite(auto)&&auto>=1.01?Math.round(auto*10000):null,idempotencyKey:makeKey()})});
  $("cash"+slot).addEventListener("click",()=>{unlockAudio();playCoinSound();send("cashout",{slot,idempotencyKey:makeKey()})});
@@ -155,5 +155,5 @@ document.addEventListener("pointerdown",unlockAudio,{once:true});
 window.addEventListener("message",event=>{if(event.source===parent&&event.origin===location.origin&&event.data?.type==="happy-live-game-session-error")loadingError("تعذر استلام الجلسة — حاول مرة ثانية")});
 await ensureGsap();
 window.addEventListener("message",receiveSession);
-showPopup"بانتظار جلسة Happy Live…");parent.postMessage({type:"happy-live-game-ready"},location.origin);
+showPopup("بانتظار جلسة Happy Live…");parent.postMessage({type:"happy-live-game-ready"},location.origin);
 setTimeout(()=>{if(!started){loadingError("بانتظار جلسة Happy Live…");}},CONNECT_TIMEOUT_MS);
