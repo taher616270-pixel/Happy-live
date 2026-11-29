@@ -86,7 +86,7 @@ test("web game launcher exchanges the app session and never puts the game token 
   const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
   const launcher = await readFile(new URL("../../../frontend/lib/games/chicken_road/chicken_road_launcher_web.dart", import.meta.url), "utf8");
   assert.match(roomPage, /_createRegisteredGameSession/);
-  assert.match(roomPage, /\/api\/v1\/game\/auth/);
+  assert.match(roomPage, /_apiBase\/game\/auth/);
   assert.match(roomPage, /showFoodWheelGame/);
   assert.match(roomPage, /showChickenRoadGame/);
   assert.match(launcher, /postMessage/);
@@ -102,7 +102,7 @@ test("web game launcher exchanges the app session and never puts the game token 
   assert.match(crashLauncher, /happy-live-game-session/);
   assert.match(crashLauncher, /HtmlElementView/);
   assert.match(crashLauncher, /crash-rocket/);
-  assert.doesNotMatch(crashLauncher, /window\\.open/);
+  assert.doesNotMatch(crashLauncher, /window\.open/);
 });
 
 test("game auth and profile expose only the player's public identity and verify active account status", () => {
