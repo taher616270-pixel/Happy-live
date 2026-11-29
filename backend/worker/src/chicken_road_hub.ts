@@ -263,7 +263,6 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
         return this.cash(updated, true);
       }
       sendAll(this.sockets, "step", { step: nextStep, mult: multiplier(round.diff, nextStep), confirmed: true });
-      sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: Date.parse(round.startedAt), serverNow: now, items: carSchedule(round, now) });
       return;
     }
     if (message.t === "cash") {
