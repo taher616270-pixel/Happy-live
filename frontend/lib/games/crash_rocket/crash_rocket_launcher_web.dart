@@ -80,18 +80,23 @@ class _CrashRocketScreenState extends State<_CrashRocketScreen> {
     });
 
     _messageSubscription = html.window.onMessage.listen((event) {
-      if (event.origin != html.window.location.origin ||
-          event.data is! Map ||
-          event.data['type'] != 'happy-live-game-session-received') return;
-      _sessionDelivered = true;
-      _sessionDeliveryTimer?.cancel();
-      _sessionDeliveryTimer = null;
+      if (event.origin != html.window.location.origin || event.data is! Map) return;
+      if (event.data['type'] == 'happy-live-game-session-received') {
+        _sessionDelivered = true;
+        _sessionDeliveryTimer?.cancel();
+        _sessionDeliveryTimer = null;
+      } else if (event.data['type'] == 'happy-live-game-session-retry') {
+        _sessionDelivered = false;
+        _deliverSession();
+      }
     });
 
     widget.sessionFuture.then((token) {
       if (!mounted) return;
       if (token.isEmpty) {
-        setState(() => _errorMessage = 'جلسة اللعبة غير صالحة');
+        _frame?.contentWindow?.postMessage(
+          {'type': 'happy-live-game-session-error'}, html.window.location.origin,
+        );
         return;
       }
       setState(() {
@@ -100,7 +105,9 @@ class _CrashRocketScreenState extends State<_CrashRocketScreen> {
       _deliverSession();
     }).catchError((err) {
       if (!mounted) return;
-      setState(() => _errorMessage = 'تعذر الاتصال بالخادم');
+      _frame?.contentWindow?.postMessage(
+        {'type': 'happy-live-game-session-error'}, html.window.location.origin,
+      );
     });
   }
 
@@ -113,7 +120,7 @@ class _CrashRocketScreenState extends State<_CrashRocketScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_errorMessage != null) {
+    if (false && _errorMessage != null) {
       return Container(
         color: const Color(0xFF0D0C13),
         padding: const EdgeInsets.all(24),
@@ -148,34 +155,6 @@ class _CrashRocketScreenState extends State<_CrashRocketScreen> {
         fit: StackFit.expand,
         children: [
           HtmlElementView(viewType: _viewType),
-          if (_token == null)
-            Container(
-              color: const Color(0xFF0D0C13),
-              child: const Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 3,
-                        valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFE9C46A)),
-                      ),
-                    ),
-                    SizedBox(height: 18),
-                    Text(
-                      'جاري فتح جلسة Crash Rocket...',
-                      style: TextStyle(
-                        color: Color(0xFFE9C46A),
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           Positioned(
             top: 8,
             left: 8,

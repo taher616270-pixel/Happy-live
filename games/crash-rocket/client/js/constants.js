@@ -1,0 +1,9 @@
+export const API_BASE = "https://happy-live-api.taher616270.workers.dev/api/v1/game";
+export const HEALTH_URL = "https://happy-live-api.taher616270.workers.dev/api/v1/health";
+export const WS_URL = "wss://happy-live-api.taher616270.workers.dev/api/v1/game/crash-rocket/ws";
+export const GAME_ID = "7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90";
+export const CONNECT_TIMEOUT_MS = 5000;
+export const GSAP_VERSION = "3.12.5";
+export const RTP = 0.95;
+export const BOT_COUNT = 6;
+export const MAX_PLAYERS = 16;

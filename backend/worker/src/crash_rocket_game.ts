@@ -12,7 +12,7 @@ async function sha(s:string){return hex(new Uint8Array(await crypto.subtle.diges
 function seed(){return hex(crypto.getRandomValues(new Uint8Array(32)));}
 function crashBp(s:string):number{
   const n=parseInt(s.slice(0,13),16)/0x10000000000000;
-  const raw=Math.floor((1/(1-n))*0.99*10000);
+  const raw=Math.floor((1/(1-n))*0.95*10000);
   return Math.max(10000,Math.min(MAX_BP,raw));
 }
 function multBp(at:number,launch:number){return Math.min(MAX_BP,Math.floor(Math.exp(Math.max(0,at-launch)*GROWTH)*10000));}
@@ -40,7 +40,8 @@ export class CrashRocketGame extends DurableObject<Env>{
   private async broadcast(t:string,data:unknown){for(const ws of this.sockets)safeSend(ws,t,data);}
   private async state(ws?:WebSocket){
     const r=await this.ensure(),now=Date.now(),rows=await this.dbx().prepare("SELECT b.slot,b.stake,b.status,b.cashout_multiplier_bp AS cashoutMultiplierBp,b.payout,p.happy_id AS userCode,p.display_name AS displayName,p.avatar_key AS avatarKey FROM crash_rocket_bets b LEFT JOIN profiles p ON p.user_id=b.user_id WHERE b.round_id=? ORDER BY b.created_at").bind(r.id).all();
-    const data={round:{id:r.id,roundNo:r.roundNo,phase:r.phase,seedHash:r.seedHash,bettingStartedAt:r.bettingStartedAt,bettingEndsAt:r.bettingEndsAt,launchedAt:r.launchedAt,crashedAt:r.crashedAt,serverNow:now,multiplierBp:r.phase==="running"&&r.launchedAt?multBp(now,r.launchedAt):10000},players:rows.results??[]};
+    const history=await this.dbx().prepare("SELECT round_no AS roundNo,crash_multiplier_bp AS crashMultiplierBp FROM crash_rocket_rounds WHERE phase IN ('crashed','settled') ORDER BY round_no DESC LIMIT 8").all<{roundNo:number;crashMultiplierBp:number}>();
+    const data={round:{id:r.id,roundNo:r.roundNo,phase:r.phase,seedHash:r.seedHash,bettingStartedAt:r.bettingStartedAt,bettingEndsAt:r.bettingEndsAt,launchedAt:r.launchedAt,crashedAt:r.crashedAt,serverNow:now,multiplierBp:r.phase==="running"&&r.launchedAt?multBp(now,r.launchedAt):10000,bettingAvailable:r.phase==="betting"&&now<r.bettingEndsAt},players:rows.results??[],history:history.results??[],rtp:0.95};
     if(ws)safeSend(ws,"state",data);else await this.broadcast("state",data);
   }
   private async startRun(r:Round){
@@ -69,6 +70,7 @@ export class CrashRocketGame extends DurableObject<Env>{
     }
     await db.prepare("UPDATE crash_rocket_rounds SET phase='crashed',crashed_at=?,settled_at=? WHERE id=? AND phase='running'").bind(crashAt,new Date(now).toISOString(),r.id).run();
     await this.broadcast("crash",{roundNo:r.roundNo,crashMultiplierBp:r.crashMultiplierBp,crashAt,seed:r.seed,seedHash:r.seedHash,serverNow:now});
+    await this.state();
     await this.ctx.storage.setAlarm(now+4000);
   }
   private async bet(userId:string,msg:any){
@@ -105,6 +107,7 @@ export class CrashRocketGame extends DurableObject<Env>{
       return {error:!latest||latest.balance<wallet.balance?"insufficient_balance":"bet_not_committed"};
     }
     await this.broadcast("bet",{roundNo:r.roundNo,slot,stake,playerId:userId});
+    await this.state();
     return {ok:true,betId,roundNo:r.roundNo,slot,balance:wallet.balance-stake};
   }
   private async cash(userId:string,msg:any,forcedMultiplierBp?:number){
@@ -135,6 +138,7 @@ export class CrashRocketGame extends DurableObject<Env>{
     if(settled?.status!=="cashed")return {error:"already_settled"};
     const result={ok:true,slot,payout:settled.payout,cashoutMultiplierBp:settled.bp,balance:(await db.prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<any>())?.balance};
     await this.broadcast("cashout",{roundNo:r.roundNo,userId,slot,payout,cashoutMultiplierBp:settled.bp});
+    await this.state();
     return result;
   }
   private async message(ws:WebSocket,userId:string,m:any){
