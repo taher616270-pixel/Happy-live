@@ -76,20 +76,22 @@ test("admin dashboard can create, edit, enable and disable registry entries", ()
   assert.match(adminUi, /esc\(g\.name\)/);
 });
 
-test("room Game Center keeps Food Wheel and opens Chicken Road below it inside the app", () => {
-  const foodLabel = roomPage.indexOf("عجلة الأطعمة");
-  const wheelLauncher = roomPage.indexOf("showFoodWheelGame");
-  const chickenLauncherIndex = roomPage.indexOf("showChickenRoadGame");
-  assert.ok(foodLabel >= 0);
-  assert.ok(wheelLauncher >= 0);
-  assert.ok(chickenLauncherIndex > wheelLauncher);
-  assert.match(roomPage, /Chicken Road/);
-  assert.match(roomPage, /_createChickenRoadSession/);
-  assert.match(chickenLauncher, /HtmlElementView/);
-  assert.match(chickenLauncher, /\/games\/chicken-road\/client\/index\.html/);
-  assert.doesNotMatch(chickenLauncher, /window\.open|launchUrl/);
+test("room Game Center reads every active game from the public database catalogue", () => {
+  assert.ok(roomPage.includes("/games/catalog"));
+  assert.ok(roomPage.includes("_loadRoomGames"));
+  assert.ok(roomPage.includes("FutureBuilder<List<Map<String, dynamic>>>"));
+  assert.ok(roomPage.includes("_roomGameCard"));
+  assert.ok(roomPage.includes("_launchRoomGame"));
 });
 
+test("Crash Rocket is opened in-app with a short-lived registered game session", () => {
+  assert.ok(roomPage.includes("7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90"));
+  assert.ok(roomPage.includes("showCrashRocketGame"));
+  assert.ok(roomPage.includes("_createRegisteredGameSession"));
+  assert.ok(crashLauncher.includes("HtmlElementView"));
+  assert.ok(crashLauncher.includes("/games/crash-rocket/client/index.html"));
+  assert.ok(!crashLauncher.includes("window.open") && !crashLauncher.includes("launchUrl"));
+});
 test("admin game catalogue exposes economy configuration and server-key rotation", () => {
   assert.match(adminUi, /data-game-economy/);
   assert.match(adminUi, /data-game-key/);
