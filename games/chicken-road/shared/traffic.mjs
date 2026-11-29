@@ -7,6 +7,7 @@ export const TRAFFIC = Object.freeze({
 
 export const MAX_LANES = 25;
 export const CAR_START_Y = -120;
+export const CAR_END_Y = 1200;
 export const CAR_HEIGHT = 120;
 export const CHICKEN_Y = 500;
 export const CHICKEN_HALF = 40;
