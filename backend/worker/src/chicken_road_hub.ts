@@ -53,7 +53,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private readonly sockets = new Set<WebSocket>();
   private readonly socketSessions = new WeakMap<WebSocket, string>();
   private queue: Promise<void> = Promise.resolve();
-  private readonly playerId: string;
+  private playerId = "";
   private readonly sessionId: string;
   private readonly activeSessions = new Map<string, number>();
   private readonly doState: DurableObjectState;
@@ -63,10 +63,10 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     super(ctx, env);
     this.doState = ctx;
     this.db = env.DB;
-    const objectName = ctx.id.name ?? "";
-    const separator = objectName.indexOf(":");
-    this.playerId = separator >= 0 ? objectName.slice(0, separator) : objectName;
-    this.sessionId = separator >= 0 ? objectName.slice(separator + 1) : "";
+    this.sessionId = ctx.id.name ?? "";
+    ctx.blockConcurrencyWhile(async () => {
+      this.playerId = (await ctx.storage.get<string>("playerId")) ?? "";
+    });
   }
   private requireDb(): D1Database {
     if (!this.db) throw new Error("database_unavailable");
@@ -290,7 +290,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     if (!round) { await this.doState.storage.deleteAlarm(); return; }
     const now = Date.now();
     sendAll(this.sockets, "carSchedule", { seed: round.seed, diff: round.diff, roundStart: Date.parse(round.startedAt), serverNow: now, items: carSchedule(round, now) });
-    await this.doState.storage.setAlarm(now + 1000);
+    await this.doState.storage.setAlarm(now + 5000);
   }
 
   async fetch(request: Request): Promise<Response> {
@@ -299,7 +299,14 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
       return Response.json({ error: "not_found" }, { status: 404 });
     }
     const uid = request.headers.get("x-hl-user-id") ?? "";
-    if (!uid || uid !== this.playerId) return unauthorizedChickenRoadSocket();
+    const gameSessionId = request.headers.get("x-hl-game-session-id") ?? "";
+    if (!uid || !gameSessionId || gameSessionId !== this.sessionId || (this.playerId && uid !== this.playerId)) {
+      return unauthorizedChickenRoadSocket();
+    }
+    if (!this.playerId) {
+      this.playerId = uid;
+      await this.doState.storage.put("playerId", uid);
+    }
     const pair = new WebSocketPair(), client = pair[0], server = pair[1];
     server.accept();
     this.sockets.add(server);
