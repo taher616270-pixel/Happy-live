@@ -339,3 +339,15 @@ test("Chicken Road keeps one animation loop active and ignores expired replayed 
   assert.match(chickenClient, /virtualY > CAR_END_Y/);
   assert.equal(trafficSimulation.CAR_END_Y, 1200);
 });
+
+
+test("Chicken Road uses per-game-session Durable Objects and low-latency action guards", () => {
+  assert.match(chickenHub, /STEP_MIN_MS = 220/);
+  assert.match(chickenHub, /activeSessions = new Map/);
+  assert.match(chickenHub, /cachedUntil > Date\.now\(\)/);
+  assert.match(chickenHub, /first \+ 10/);
+  assert.match(worker, /idFromName\(session\.userId \+ ":" \+ session\.id\)/);
+  assert.doesNotMatch(chickenNet, /جار الاتصال/);
+  assert.doesNotMatch(chickenNet, /toast\.textContent = 'متصل'/);
+  assert.doesNotMatch(chickenClient, /S\.state === 'active'\)\) motion\.raf/);
+});
