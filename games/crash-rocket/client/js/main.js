@@ -38,7 +38,7 @@ async function checkGate(generation){
   if(generation!==state.generation)return;
   if(!state.round||!["betting","running","crashed","settled"].includes(state.phase))throw Error("round_state_unavailable");
   progress(5);
-  if(!state.round.id||!Number.isFinite(Number(state.round.bettingEndsAt)))throw Error("bet_readiness_unavailable");
+  if(!state.round.id||!Number.isFinite(Number(state.round.bettingEndsAt))||typeof state.round.bettingAvailable!=="boolean")throw Error("bet_readiness_unavailable");
   progress(6);finishLoading();state.ready=true;note("متصل بالخادم — الرصيد جاهز");startBgm();maybeAutoBet();
  }catch(error){
   if(generation!==state.generation)return;
