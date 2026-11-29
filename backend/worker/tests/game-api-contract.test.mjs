@@ -85,7 +85,7 @@ test("temporary game tokens are invalidated after a game URL origin change", () 
 test("web game launcher exchanges the app session and never puts the game token in its URL", async () => {
   const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
   const launcher = await readFile(new URL("../../../frontend/lib/games/chicken_road/chicken_road_launcher_web.dart", import.meta.url), "utf8");
-  assert.match(roomPage, /_createChickenRoadSession/);
+  assert.match(roomPage, /_createRegisteredGameSession/);
   assert.match(roomPage, /\/api\/v1\/game\/auth/);
   assert.match(roomPage, /showFoodWheelGame/);
   assert.match(roomPage, /showChickenRoadGame/);
@@ -97,6 +97,12 @@ test("web game launcher exchanges the app session and never puts the game token 
   assert.match(launcher, /\/games\/chicken-road\/client\/index\.html/);
   assert.doesNotMatch(launcher, /window\.open/);
   assert.doesNotMatch(launcher, /searchParams\.set|\.fragment\b|\.queryParameters\b/);
+  const crashLauncher = await readFile(new URL("../../../frontend/lib/games/crash_rocket/crash_rocket_launcher_web.dart", import.meta.url), "utf8");
+  assert.match(roomPage, /showCrashRocketGame/);
+  assert.match(crashLauncher, /happy-live-game-session/);
+  assert.match(crashLauncher, /HtmlElementView/);
+  assert.match(crashLauncher, /crash-rocket/);
+  assert.doesNotMatch(crashLauncher, /window\\.open/);
 });
 
 test("game auth and profile expose only the player's public identity and verify active account status", () => {
