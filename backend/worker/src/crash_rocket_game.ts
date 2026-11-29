@@ -47,7 +47,14 @@ export class CrashRocketGame extends DurableObject<Env>{
     const now=r.bettingEndsAt;
     await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='running',launched_at=? WHERE id=? AND phase='betting'").bind(now,r.id).run();
     await this.broadcast("launch",{roundId:r.id,roundNo:r.roundNo,launchedAt:now,seedHash:r.seedHash,serverNow:Date.now()});
-    await this.ctx.storage.setAlarm(Math.max(Date.now()+1,now+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH)));
+    await this.scheduleRunningAlarm({...r,phase:"running",launchedAt:now});
+  }
+  private async scheduleRunningAlarm(r:Round){
+    if(!r.launchedAt)return;
+    const crashAt=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
+    const rows=await this.dbx().prepare("SELECT auto_cashout_bp AS bp FROM crash_rocket_bets WHERE round_id=? AND status='active' AND auto_cashout_bp IS NOT NULL").bind(r.id).all<{bp:number}>();
+    const targets=(rows.results??[]).map(x=>r.launchedAt!+Math.ceil(Math.log(x.bp/10000)/GROWTH)).filter(x=>x>Date.now());
+    await this.ctx.storage.setAlarm(Math.max(Date.now()+1,Math.min(crashAt,...targets)));
   }
   private async crash(r:Round){
     const now=Date.now(),crashAt=(r.launchedAt??now)+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
@@ -86,7 +93,7 @@ export class CrashRocketGame extends DurableObject<Env>{
     const check=await this.dbx().prepare("SELECT status FROM crash_rocket_bets WHERE id=?").bind(metaId).first<{status:string}>();
     if(!check)return {error:"bet_not_committed"};
     await this.broadcast("bet",{roundNo:r.roundNo,slot,stake,playerId:userId});
-    return {ok:true,betId,roundNo:r.roundNo,balance:wallet.balance-stake};
+    return {ok:true,betId,roundNo:r.roundNo,slot,balance:wallet.balance-stake};
   }
   private async cash(userId:string,msg:any){
     const r=await this.current();if(!r||r.phase!=="running"||!r.launchedAt)return {error:"round_not_running"};
@@ -129,7 +136,13 @@ export class CrashRocketGame extends DurableObject<Env>{
     this.queue=this.queue.then(async()=>{
       const r=await this.current();if(!r)return;
       if(r.phase==="betting"&&Date.now()>=r.bettingEndsAt){await this.startRun(r);return;}
-      if(r.phase==="running"&&r.launchedAt){const at=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);if(Date.now()>=at){await this.crash(r);return;}await this.ctx.storage.setAlarm(at);return;}
+      if(r.phase==="running"&&r.launchedAt){
+        const now=Date.now(),at=r.launchedAt+Math.ceil(Math.log(r.crashMultiplierBp/10000)/GROWTH);
+        if(now>=at){await this.crash(r);return;}
+        const autos=await this.dbx().prepare("SELECT user_id AS userId,slot,id FROM crash_rocket_bets WHERE round_id=? AND status='active' AND auto_cashout_bp IS NOT NULL").bind(r.id).all<{userId:string;slot:number;id:string}>();
+        for(const b of autos.results??[]){const row=await this.dbx().prepare("SELECT auto_cashout_bp AS bp FROM crash_rocket_bets WHERE id=? AND status='active'").bind(b.id).first<{bp:number}>();if(row&&multBp(now,r.launchedAt)>=row.bp){await this.cash(b.userId,{slot:b.slot,idempotencyKey:"auto:"+b.id});}}
+        const still=await this.current();if(still?.phase==="running")await this.scheduleRunningAlarm(still);return;
+      }
       if(r.phase==="crashed"){await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='settled' WHERE id=? AND phase='crashed'").bind(r.id).run();await this.makeRound(Date.now());}
     });await this.queue;
   }}
