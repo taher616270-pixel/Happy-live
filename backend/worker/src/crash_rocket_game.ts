@@ -39,7 +39,7 @@ export class CrashRocketGame extends DurableObject<Env>{
   }
   private async broadcast(t:string,data:unknown){for(const ws of this.sockets)safeSend(ws,t,data);}
   private async state(ws?:WebSocket){
-    const r=await this.ensure(),now=Date.now(),rows=await this.dbx().prepare("SELECT b.slot,b.stake,b.status,b.cashout_multiplier_bp AS cashoutMultiplierBp,b.payout,p.happy_id AS userCode,p.display_name AS displayName FROM crash_rocket_bets b LEFT JOIN profiles p ON p.user_id=b.user_id WHERE b.round_id=? ORDER BY b.created_at").bind(r.id).all();
+    const r=await this.ensure(),now=Date.now(),rows=await this.dbx().prepare("SELECT b.slot,b.stake,b.status,b.cashout_multiplier_bp AS cashoutMultiplierBp,b.payout,p.happy_id AS userCode,p.display_name AS displayName,p.avatar_key AS avatarKey FROM crash_rocket_bets b LEFT JOIN profiles p ON p.user_id=b.user_id WHERE b.round_id=? ORDER BY b.created_at").bind(r.id).all();
     const data={round:{id:r.id,roundNo:r.roundNo,phase:r.phase,seedHash:r.seedHash,bettingStartedAt:r.bettingStartedAt,bettingEndsAt:r.bettingEndsAt,launchedAt:r.launchedAt,crashedAt:r.crashedAt,serverNow:now,multiplierBp:r.phase==="running"&&r.launchedAt?multBp(now,r.launchedAt):10000},players:rows.results??[]};
     if(ws)safeSend(ws,"state",data);else await this.broadcast("state",data);
   }
@@ -83,13 +83,19 @@ export class CrashRocketGame extends DurableObject<Env>{
     if(!wallet||wallet.balance<stake)return {error:"insufficient_balance"};
     const gameRoundId=crypto.randomUUID(),betId=crypto.randomUUID(),metaId=crypto.randomUUID(),nowIso=new Date(now).toISOString(),debitKey="crash-rocket-debit:"+key;
     const statements=[
-      // Debit first. Every following insert is gated by the previous durable row,
-      // and the financial game round must exist before the ledger references it.
-      this.dbx().prepare("UPDATE user_wallets SET balance=balance-?,updated_at=? WHERE user_id=? AND balance>=?").bind(stake,nowIso,userId,stake),
-      this.dbx().prepare("INSERT INTO game_rounds(id,game_id,user_id,idempotency_key,status,total_stake,total_payout,created_at) SELECT ?,?,?,?,'open',?,0,? FROM user_wallets WHERE user_id=? AND changes()=1").bind(gameRoundId,GAME_ID,userId,"round:"+key,stake,nowIso,userId),
-      this.dbx().prepare("INSERT INTO game_bets(id,round_id,game_id,user_id,idempotency_key,stake,selection_json,payout,status,created_at) SELECT ?,?,?,?,?,?,?,0,'accepted',? FROM game_rounds WHERE id=? AND game_id=? AND user_id=? AND status='open'").bind(betId,gameRoundId,GAME_ID,userId,key,stake,JSON.stringify({globalRoundId:r.id,roundNo:r.roundNo,slot}),nowIso,gameRoundId,GAME_ID,userId),
-      this.dbx().prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,?,?,?,?, 'bet_debit',-?,w.balance,?,? FROM user_wallets w JOIN game_bets b ON b.id=? AND b.status='accepted' AND b.round_id=? JOIN game_rounds gr ON gr.id=b.round_id WHERE w.user_id=? AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),GAME_ID,gameRoundId,betId,userId,stake,debitKey,nowIso,betId,gameRoundId,userId,debitKey),
-      this.dbx().prepare("INSERT INTO crash_rocket_bets(id,round_id,user_id,slot,game_round_id,game_bet_id,stake,status,auto_cashout_bp,created_at) SELECT ?,?,?,?,?,?,?,'active',?,? FROM game_bets b JOIN game_rounds gr ON gr.id=b.round_id WHERE b.id=? AND b.status='accepted' AND b.game_id=? AND b.user_id=? AND gr.status='open'").bind(metaId,r.id,userId,slot,gameRoundId,betId,stake,Number.isSafeInteger(msg.autoCashoutBp)&&msg.autoCashoutBp>=10100&&msg.autoCashoutBp<=MAX_BP?msg.autoCashoutBp:null,nowIso,betId,GAME_ID,userId)
+      // Create the financial parent rows first. Each INSERT joins every referenced
+      // parent explicitly, so a missing registry/user row cannot surface as a raw FK error.
+      this.dbx().prepare("INSERT INTO game_rounds(id,game_id,user_id,idempotency_key,status,total_stake,total_payout,created_at) SELECT ?,g.id,u.id,?,'open',?,0,? FROM users u JOIN game_registry g ON g.id=? JOIN user_wallets w ON w.user_id=u.id WHERE u.id=? AND w.balance>=?").bind(gameRoundId,"round:"+key,stake,nowIso,GAME_ID,userId,stake),
+      this.dbx().prepare("INSERT INTO game_bets(id,round_id,game_id,user_id,idempotency_key,stake,selection_json,payout,status,created_at) SELECT ?,gr.id,gr.game_id,gr.user_id,?, ?, ?,0,'accepted',? FROM game_rounds gr JOIN users u ON u.id=gr.user_id JOIN game_registry g ON g.id=gr.game_id WHERE gr.id=? AND gr.status='open'").bind(betId,key,stake,JSON.stringify({globalRoundId:r.id,roundNo:r.roundNo,slot}),nowIso,gameRoundId),
+      // Preserve the canonical Happy Live wallet: debit once, only after both
+      // financial records exist. D1 batch is atomic across this complete sequence.
+      this.dbx().prepare("UPDATE user_wallets SET balance=balance-?,updated_at=? WHERE user_id=? AND balance>=? AND EXISTS(SELECT 1 FROM game_bets b JOIN game_rounds gr ON gr.id=b.round_id WHERE b.id=? AND b.status='accepted' AND gr.status='open')").bind(stake,nowIso,userId,stake,betId),
+      this.dbx().prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,b.game_id,b.round_id,b.id,b.user_id,'bet_debit',-?,w.balance,?,? FROM user_wallets w JOIN game_bets b ON b.id=? AND b.status='accepted' JOIN game_rounds gr ON gr.id=b.round_id AND gr.status='open' WHERE w.user_id=? AND changes()=1 AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),stake,debitKey,nowIso,betId,userId,debitKey),
+      this.dbx().prepare("INSERT INTO crash_rocket_bets(id,round_id,user_id,slot,game_round_id,game_bet_id,stake,status,auto_cashout_bp,created_at) SELECT ?,cr.id,gr.user_id,?,gr.id,b.id,?,'active',?,?,? FROM crash_rocket_rounds cr JOIN game_rounds gr ON gr.id=? JOIN game_bets b ON b.id=? AND b.round_id=gr.id JOIN game_wallet_ledger l ON l.bet_id=b.id AND l.idempotency_key=? WHERE cr.id=? AND cr.phase='betting' AND gr.status='open' AND b.status='accepted'").bind(metaId,slot,stake,Number.isSafeInteger(msg.autoCashoutBp)&&msg.autoCashoutBp>=10100&&msg.autoCashoutBp<=MAX_BP?msg.autoCashoutBp:null,nowIso,gameRoundId,betId,debitKey,r.id),
+      // If the wallet could not be debited (for example, a simultaneous wager),
+      // close the unused financial rows in this same atomic batch.
+      this.dbx().prepare("UPDATE game_bets SET status='cancelled',settled_at=? WHERE id=? AND status='accepted' AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE bet_id=?)").bind(nowIso,betId,betId),
+      this.dbx().prepare("UPDATE game_rounds SET status='cancelled',settled_at=?,settlement_id=? WHERE id=? AND status='open' AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE round_id=?)").bind(nowIso,crypto.randomUUID(),gameRoundId,gameRoundId)
     ];
     await this.dbx().batch(statements);
     const check=await this.dbx().prepare("SELECT status FROM crash_rocket_bets WHERE id=?").bind(metaId).first<{status:string}>();
