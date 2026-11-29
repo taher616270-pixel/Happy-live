@@ -61,7 +61,7 @@ import { CAR_START_Y, CAR_END_Y, carRandom } from '../shared/traffic.mjs';
 
   // ---------- السيارات والمحاكاة الحتمية ----------
   function ensureFrameLoop() {
-    if (!motion.raf && !document.hidden && (motion.chickenMoving || motion.cars.length || S.state === 'active')) motion.raf = requestAnimationFrame(gameFrame);
+    if (!motion.raf && !document.hidden && (motion.chickenMoving || motion.cars.length)) motion.raf = requestAnimationFrame(gameFrame);
   }
   function addScheduledCar(item) {
     const lane = Number(item.lane), spawnTime = Number(item.spawnTime), speed = Number(item.speed);
