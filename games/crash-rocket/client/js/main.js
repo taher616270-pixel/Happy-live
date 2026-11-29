@@ -17,11 +17,18 @@ function botsForRound(roundNo){
  const selected=shuffle(names).slice(0,Math.max(0,BOT_COUNT));
  const roster=shuffle(selected);
  const palette=["#f4a261","#73c8a9","#8b9cf6","#e58ab4","#56b9d8","#d7aa57","#a78bfa","#e58c70"];
+ const femaleNames=new Set(["سارة","نورة","ريم","دانة","لولو"]);
+ const portraitFor=name=>{
+  let hash=0;for(const ch of name)hash=(Math.imul(hash,31)+ch.charCodeAt(0))>>>0;
+  const gender=femaleNames.has(name)?"women":"men";
+  const photoId=(hash%90)+1;
+  return "https://randomuser.me/api/portraits/"+gender+"/"+photoId+".jpg";
+ };
  return roster.map((name,i)=>{
   const behavior=rand();
   const cashoutAt=behavior<.34?1.15+rand()*.35:behavior<.68?1.8+rand()*.55:behavior<.88?2.7+rand()*.8:Number.POSITIVE_INFINITY;
   const stakes=[48,95,160,225,315,480,725,940,1327,1580,2100];
-  return {name,stake:stakes[Math.floor(rand()*stakes.length)],cashoutAt,cashed:false,multiplierBp:0,avatarColor:palette[i%palette.length],avatarInitial:name.trim().charAt(0)};
+  return {name,stake:stakes[Math.floor(rand()*stakes.length)],cashoutAt,cashed:false,multiplierBp:0,avatarColor:palette[i%palette.length],avatarInitial:name.trim().charAt(0),avatarUrl:portraitFor(name)};
  });
 }
 function updateBots(multiplier){
