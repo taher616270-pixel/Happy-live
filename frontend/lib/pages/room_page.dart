@@ -2672,21 +2672,124 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Future<String> _createChickenRoadSession() async {
+  Future<List<Map<String, dynamic>>> _loadRoomGames() async {
+    final response = await http.get(Uri.parse('$_apiBase/games/catalog'))
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) {
+      throw StateError('games_catalog_http_${response.statusCode}');
+    }
+    final payload = jsonDecode(response.body);
+    if (payload is! Map || payload['ok'] != true || payload['games'] is! List) {
+      throw StateError('games_catalog_invalid_response');
+    }
+    return (payload['games'] as List)
+        .whereType<Map>()
+        .map((game) => Map<String, dynamic>.from(game))
+        .where((game) => game['id'] is String && game['name'] is String && game['url'] is String)
+        .toList(growable: false);
+  }
+
+  Future<String> _createRegisteredGameSession(String gameId) async {
     final response = await http.post(
-      Uri.parse('https://happy-live-api.taher616270.workers.dev/api/v1/game/auth'),
+      Uri.parse('$_apiBase/game/auth'),
       headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ${widget.accessToken}'},
-      body: jsonEncode({'gameId': 'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90'}),
+      body: jsonEncode({'gameId': gameId}),
     ).timeout(const Duration(seconds: 12));
     Map<String, dynamic> payload = {};
     try { payload = jsonDecode(response.body) as Map<String, dynamic>; } catch (_) {}
     if (response.statusCode != 201 || payload['ok'] != true || payload['sessionToken'] is! String) {
-      throw StateError((payload['error'] ?? 'chicken_road_session_failed').toString());
+      throw StateError((payload['error'] ?? 'game_session_failed').toString());
     }
     return payload['sessionToken'] as String;
   }
 
+  Future<void> _launchRoomGame(BuildContext host, Map<String, dynamic> game) async {
+    if (!host.mounted) return;
+    final id = (game['id'] ?? '').toString();
+    try {
+      if (id == '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841') {
+        showFoodWheelGame(host, api: HttpFoodWheelApi(accessToken: widget.accessToken));
+      } else if (id == 'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90') {
+        await showChickenRoadGame(host, sessionToken: _createRegisteredGameSession(id));
+      } else if (id == '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90') {
+        await showCrashRocketGame(host, sessionToken: _createRegisteredGameSession(id));
+      } else {
+        showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة مفعّلة في القائمة وسيتم ربط تشغيلها قريباً.')));
+      }
+    } catch (_) {
+      if (host.mounted) {
+        showCenteredNotification(host, SnackBar(content: Text('تعذر فتح ${game['name']} داخل التطبيق.')));
+      }
+    }
+  }
+
+  Widget _roomGameCard(BuildContext sheetContext, BuildContext host, Map<String, dynamic> game) {
+    final id = (game['id'] ?? '').toString();
+    final name = (game['name'] ?? '').toString();
+    final subtitle = id == '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841'
+        ? 'لعبة داخل الغرفة'
+        : 'رهان حقيقي من محفظة Happy Live';
+    final icon = id == '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841'
+        ? Icons.casino_rounded
+        : id == 'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90'
+            ? Icons.directions_run_rounded
+            : id == '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90'
+                ? Icons.rocket_launch_rounded
+                : Icons.sports_esports_rounded;
+    final iconUrl = (game['iconUrl'] ?? '').toString();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
+            Navigator.of(sheetContext).pop();
+            unawaited(_launchRoomGame(host, game));
+          },
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            decoration: BoxDecoration(
+              color: const Color(0xFF3B2C1B),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFD8B56D)),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.chevron_left_rounded, color: const Color(0xFFFFD36A)),
+                const Spacer(),
+                Expanded(
+                  flex: 7,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(name, textAlign: TextAlign.right,
+                          style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 4),
+                      Text(subtitle, textAlign: TextAlign.right,
+                          style: const TextStyle(color: Color(0xFFE4D5B8), fontSize: 11)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                iconUrl.isNotEmpty
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.network(iconUrl, width: 30, height: 30, fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Icon(icon, color: const Color(0xFFFFD36A), size: 30)),
+                      )
+                    : Icon(icon, color: const Color(0xFFFFD36A), size: 30),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _openRoomGames(BuildContext host) {
+    final gamesFuture = _loadRoomGames();
     showModalBottomSheet<void>(
       context: host,
       isScrollControlled: true,
@@ -2704,95 +2807,32 @@ class _RoomPageState extends State<RoomPage> {
             children: [
               const Text('مركز الألعاب', style: TextStyle(color: Color(0xFF211B16), fontSize: 19, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () {
-                    Navigator.of(sheetContext).pop();
-                    if (!host.mounted) return;
-                    showFoodWheelGame(
-                      host,
-                      api: HttpFoodWheelApi(accessToken: widget.accessToken),
+              Expanded(
+                child: FutureBuilder<List<Map<String, dynamic>>>(
+                  future: gamesFuture,
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState != ConnectionState.done) {
+                      return const Center(child: CircularProgressIndicator(color: Color(0xFFD8B56D)));
+                    }
+                    if (snapshot.hasError) {
+                      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        const Text('تعذر تحميل قائمة الألعاب من الخادم', style: TextStyle(color: Color(0xFF3B2C1B))),
+                        const SizedBox(height: 10),
+                        TextButton(onPressed: () { Navigator.of(sheetContext).pop(); _openRoomGames(host); },
+                            child: const Text('إعادة المحاولة')),
+                      ]));
+                    }
+                    final games = snapshot.data ?? const <Map<String, dynamic>>[];
+                    if (games.isEmpty) {
+                      return const Center(child: Text('لا توجد ألعاب مفعّلة حالياً', style: TextStyle(color: Color(0xFF3B2C1B))));
+                    }
+                    return ListView.builder(
+                      itemCount: games.length,
+                      itemBuilder: (_, index) => _roomGameCard(sheetContext, host, games[index]),
                     );
                   },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B2C1B),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFD8B56D)),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.casino_rounded, color: Color(0xFFFFD36A), size: 30),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('عجلة الأطعمة', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                              SizedBox(height: 4),
-                              Text('لعبة داخل الغرفة', style: TextStyle(color: Color(0xFFE4D5B8), fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_left_rounded, color: Color(0xFFFFD36A)),
-                      ],
-                    ),
-                  ),
                 ),
               ),
-              const SizedBox(height: 8),
-              Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: () async {
-                    Navigator.of(sheetContext).pop();
-                    if (!host.mounted) return;
-                    try {
-                      await showChickenRoadGame(
-                        host,
-                        sessionToken: _createChickenRoadSession(),
-                      );
-                    } catch (_) {
-                      if (host.mounted) {
-                        showCenteredNotification(host, const SnackBar(content: Text('تعذر فتح Chicken Road داخل التطبيق.')));
-                      }
-                    }
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF3B2C1B),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFD8B56D)),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.directions_run_rounded, color: Color(0xFFFFD36A), size: 30),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Chicken Road', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                              SizedBox(height: 4),
-                              Text('رهان حقيقي من محفظة Happy Live', style: TextStyle(color: Color(0xFFE4D5B8), fontSize: 11)),
-                            ],
-                          ),
-                        ),
-                        Icon(Icons.chevron_left_rounded, color: Color(0xFFFFD36A)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Spacer(),
             ],
           ),
         ),
