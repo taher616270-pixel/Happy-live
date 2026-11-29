@@ -29,13 +29,13 @@ function wind(p,m){
  const strength=m<2?1:m<4?2:m<8?3:4;
  for(let i=0;i<strength*2;i++){const y=p.y-14+i*8,x=p.x+Math.max(20,25+strength*8);add('M'+(x+8)+' '+(y-4)+' Q'+(x+18+strength*8)+' '+y+' '+(x+34+strength*13)+' '+(y+4),strength===4?'#ff653c':strength>=3?'#bceaff':'#f1fbff',strength===4?2.2:1.4,.75)}
 }
-export function drawFlight(m,elapsedMs=0){installRocketArtwork();const t=flightProgress(Math.max(1,m)),p=pointAt(t);const launchT=Math.max(0,Math.min(1,elapsedMs/2000)),ease=1-Math.pow(1-launchT,3);const ang=elapsedMs<2000?35*ease:35+2*Math.sin(performance.now()/100*Math.PI*2);const rad=ang*Math.PI/180,tail={x:p.x-Math.sin(rad)*48,y:p.y+Math.cos(rad)*48};
+export function drawFlight(m,elapsedMs=0){installRocketArtwork();const t=flightProgress(Math.max(1,m)),p=pointAt(t);const launchT=Math.max(0,Math.min(1,elapsedMs/2000)),ease=1-Math.pow(1-launchT,3);const ang=elapsedMs<2000?35*ease:35+2*Math.sin(performance.now()/100*Math.PI*2);const rad=ang*Math.PI/180,tail={x:p.x-Math.sin(rad)*66,y:p.y+Math.cos(rad)*66};
  const path='M26 390 C48 365 115 360 '+tail.x.toFixed(1)+' '+tail.y.toFixed(1);
  state.rocketPoint=p;$("curve").setAttribute("d",path);$("trailGlowPath").setAttribute("d",path);addSmokeTrail(tail,performance.now());
  $("rocketGroup").setAttribute("transform",'translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
  $("rocketHalo").setAttribute("cx",p.x);$("rocketHalo").setAttribute("cy",p.y);
  $("flameOuter").classList.add("flame-flicker");$("flameInner").classList.add("flame-flicker");const fs=Math.max(.65,Math.min(2.1,.65+Math.log(Math.max(1,m))*.42));$("rocketFlameGroup").setAttribute("transform","translate(512 815) scale(1 "+fs.toFixed(2)+") translate(-512 -815)");wind(p,m);
- const color=m>=10?"#ff8738":m>2?"#ffd36b":"#ffffff";$("multiplier").textContent=m.toFixed(2)+"x";$("multiplier").style.color=color;$("multiplier").style.textShadow="0 0 18px "+color+"99,0 3px 0 #123";$("multiplier").style.fontSize=Math.min(76,42+Math.log(Math.max(1,m))*8)+"px";$("mood").textContent="Good";$("mood").style.color=color;
+ const color=m>=10?"#ff8738":m>=2?"#ffd36b":"#ffffff";$("multiplier").textContent=m.toFixed(2)+"x";$("multiplier").style.color=color;$("multiplier").style.textShadow="0 0 18px "+color+"99,0 3px 0 #123";$("multiplier").style.fontSize=Math.min(76,42+Math.log(Math.max(1,m))*8)+"px";$("mood").textContent="Good";$("mood").style.color=color;
 }
 export function renderPhase(){
  if(!state.round)return;
