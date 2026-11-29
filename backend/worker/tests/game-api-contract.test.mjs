@@ -355,3 +355,8 @@ test("Chicken Road uses per-game-session Durable Objects and low-latency action 
   assert.doesNotMatch(chickenNet, /toast\.textContent = 'متصل'/);
   assert.doesNotMatch(chickenClient, /S\.state === 'active'\)\) motion\.raf/);
 });
+
+
+test("Chicken Road refreshes its buffered traffic on five-second alarms", () => {
+  assert.equal((chickenHub.match(/setAlarm\((?:now|serverNow) \+ 5000\)/g) || []).length, 3);
+});
