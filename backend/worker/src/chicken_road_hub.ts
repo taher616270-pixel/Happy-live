@@ -9,14 +9,14 @@ type ActiveRound = {
   seed: string; commit: string; lastStepAt: number; startedAt: string;
 };
 const GAME_ID = "f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90";
-const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 300, MIN_BET = 100, MAX_BET = 1_000_000;
+const RTP = 0.97, MAX_STEPS = 25, STEP_MIN_MS = 220, MIN_BET = 100, MAX_BET = 1_000_000;
 const DEATH: Record<Diff, number> = { easy: 0.10, medium: 0.20, hard: 0.35 };
 function carSchedule(round: ActiveRound, now: number): any[] {
   const start = Date.parse(round.startedAt);
   const cfg = TRAFFIC[round.diff];
   const first = Math.max(0, Math.floor((now - start) / cfg.spawnRate));
-  // Include already-active cars as well as the next three seconds, including after reconnect.
-  return buildCarSchedule(round.seed, round.diff, start, Math.max(0, first - 3), first + 3);
+  // Keep a larger client-side traffic buffer so gameplay does not wait for one-second polling.
+  return buildCarSchedule(round.seed, round.diff, start, Math.max(0, first - 3), first + 10);
 }
 const encoder = new TextEncoder();
 const hex = (bytes: Uint8Array) => Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
@@ -54,6 +54,8 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
   private readonly socketSessions = new WeakMap<WebSocket, string>();
   private queue: Promise<void> = Promise.resolve();
   private readonly playerId: string;
+  private readonly sessionId: string;
+  private readonly activeSessions = new Map<string, number>();
   private readonly doState: DurableObjectState;
   private schemaReady: Promise<void> | null = null;
 
@@ -61,7 +63,10 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     super(ctx, env);
     this.doState = ctx;
     this.db = env.DB;
-    this.playerId = ctx.id.name ?? "";
+    const objectName = ctx.id.name ?? "";
+    const separator = objectName.indexOf(":");
+    this.playerId = separator >= 0 ? objectName.slice(0, separator) : objectName;
+    this.sessionId = separator >= 0 ? objectName.slice(separator + 1) : "";
   }
   private requireDb(): D1Database {
     if (!this.db) throw new Error("database_unavailable");
@@ -133,7 +138,7 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     } : null });
     if (game) {
       send(ws, "carSchedule", { seed: game.seed, diff: game.diff, roundStart: Date.parse(game.startedAt), serverNow: now, items: carSchedule(game, now) });
-      await this.doState.storage.setAlarm(now + 1000);
+      await this.doState.storage.setAlarm(now + 5000);
     }
   }
   private async debit(amount: number, diff: Diff): Promise<ActiveRound | null> {
@@ -268,11 +273,15 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     }
   }
   private async isSessionActive(sessionId: string): Promise<boolean> {
-    if (!sessionId) return false;
+    if (!sessionId || (this.sessionId && sessionId !== this.sessionId)) return false;
+    const cachedUntil = this.activeSessions.get(sessionId) ?? 0;
+    if (cachedUntil > Date.now()) return true;
     const now = new Date().toISOString();
     const row = await this.requireDb().prepare(
       "SELECT 1 AS active FROM game_sessions s INNER JOIN game_session_app_bindings b ON b.game_session_id = s.id INNER JOIN user_sessions app ON app.id = b.app_session_id AND app.user_id = s.user_id INNER JOIN users u ON u.id = s.user_id INNER JOIN game_registry g ON g.id = s.game_id INNER JOIN game_registry_lifecycle l ON l.game_id = g.id WHERE s.id = ? AND s.user_id = ? AND s.game_id = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND app.revoked_at IS NULL AND app.expires_at > ? AND u.status = 'active' AND g.enabled = 1 AND l.status = 'active' LIMIT 1"
     ).bind(sessionId, this.playerId, GAME_ID, now, now).first();
+    if (row) this.activeSessions.set(sessionId, Date.now() + 2000);
+    else this.activeSessions.delete(sessionId);
     return !!row;
   }
 
@@ -293,8 +302,6 @@ export class ChickenRoadHub extends DurableObject<ChickenRoadEnv> {
     if (!uid || uid !== this.playerId) return unauthorizedChickenRoadSocket();
     const pair = new WebSocketPair(), client = pair[0], server = pair[1];
     server.accept();
-    const gameSessionId = request.headers.get("x-hl-game-session-id") ?? "";
-    if (!gameSessionId) return unauthorizedChickenRoadSocket();
     this.sockets.add(server);
     this.socketSessions.set(server, gameSessionId);
     server.addEventListener("close", () => { this.sockets.delete(server); this.socketSessions.delete(server); });
