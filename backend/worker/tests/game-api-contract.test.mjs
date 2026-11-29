@@ -331,3 +331,11 @@ test("Chicken Road client and Worker share the exact deterministic traffic simul
     assert.equal(trafficSimulation.collisionFromSeed("fixed-round-seed", diff, 100000, car.lane, collisionTime), true);
   }
 });
+
+
+test("Chicken Road keeps one animation loop active and ignores expired replayed traffic", () => {
+  assert.match(chickenClient, /motion\.chickenMoving \|\| motion\.cars\.length \|\| S\.state === 'active'/);
+  assert.match(chickenClient, /motion\.hasServerTime/);
+  assert.match(chickenClient, /virtualY > CAR_END_Y/);
+  assert.equal(trafficSimulation.CAR_END_Y, 1200);
+});
