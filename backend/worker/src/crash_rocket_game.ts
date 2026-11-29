@@ -83,15 +83,18 @@ export class CrashRocketGame extends DurableObject<Env>{
     if(!wallet||wallet.balance<stake)return {error:"insufficient_balance"};
     const gameRoundId=crypto.randomUUID(),betId=crypto.randomUUID(),metaId=crypto.randomUUID(),nowIso=new Date(now).toISOString(),debitKey="crash-rocket-debit:"+key;
     const statements=[
-      this.dbx().prepare("INSERT INTO game_rounds(id,game_id,user_id,idempotency_key,status,total_stake,total_payout,created_at) VALUES(?,?,?,?,'open',?,0,?)").bind(gameRoundId,GAME_ID,userId,"round:"+key,stake,nowIso),
-      this.dbx().prepare("INSERT INTO game_bets(id,round_id,game_id,user_id,idempotency_key,stake,selection_json,payout,status,created_at) VALUES(?,?,?,?,?,?,?,0,'accepted',?)").bind(betId,gameRoundId,GAME_ID,userId,key,stake,JSON.stringify({globalRoundId:r.id,roundNo:r.roundNo,slot}),nowIso),
       this.dbx().prepare("UPDATE user_wallets SET balance=balance-?,updated_at=? WHERE user_id=? AND balance>=?").bind(stake,nowIso,userId,stake),
-      this.dbx().prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,?,?,?,?, 'bet_debit',-?,balance,?,? FROM user_wallets WHERE user_id=? AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),GAME_ID,gameRoundId,betId,userId,stake,debitKey,nowIso,userId,debitKey),
-      this.dbx().prepare("INSERT INTO crash_rocket_bets(id,round_id,user_id,slot,game_round_id,game_bet_id,stake,status,auto_cashout_bp,created_at) VALUES(?,?,?,?,?,?,?,'active',?,?)").bind(metaId,r.id,userId,slot,gameRoundId,betId,stake,Number.isSafeInteger(msg.autoCashoutBp)&&msg.autoCashoutBp>=10100&&msg.autoCashoutBp<=MAX_BP?msg.autoCashoutBp:null,nowIso)
+      this.dbx().prepare("INSERT INTO game_wallet_ledger(id,game_id,round_id,bet_id,user_id,entry_type,amount,balance_after,idempotency_key,created_at) SELECT ?,?,?,?,?, 'bet_debit',-?,balance,?,? FROM user_wallets WHERE user_id=? AND changes()=1 AND NOT EXISTS(SELECT 1 FROM game_wallet_ledger WHERE idempotency_key=?)").bind(crypto.randomUUID(),GAME_ID,gameRoundId,betId,userId,stake,debitKey,nowIso,userId,debitKey),
+      this.dbx().prepare("INSERT INTO game_rounds(id,game_id,user_id,idempotency_key,status,total_stake,total_payout,created_at) SELECT ?,?,?,?,'open',?,0,? WHERE changes()=1").bind(gameRoundId,GAME_ID,userId,"round:"+key,stake,nowIso),
+      this.dbx().prepare("INSERT INTO game_bets(id,round_id,game_id,user_id,idempotency_key,stake,selection_json,payout,status,created_at) SELECT ?,?,?,?,?,?,?,0,'accepted',? WHERE changes()=1").bind(betId,gameRoundId,GAME_ID,userId,key,stake,JSON.stringify({globalRoundId:r.id,roundNo:r.roundNo,slot}),nowIso),
+      this.dbx().prepare("INSERT INTO crash_rocket_bets(id,round_id,user_id,slot,game_round_id,game_bet_id,stake,status,auto_cashout_bp,created_at) SELECT ?,?,?,?,?,?,?,'active',?,? WHERE changes()=1").bind(metaId,r.id,userId,slot,gameRoundId,betId,stake,Number.isSafeInteger(msg.autoCashoutBp)&&msg.autoCashoutBp>=10100&&msg.autoCashoutBp<=MAX_BP?msg.autoCashoutBp:null,nowIso)
     ];
     await this.dbx().batch(statements);
     const check=await this.dbx().prepare("SELECT status FROM crash_rocket_bets WHERE id=?").bind(metaId).first<{status:string}>();
-    if(!check)return {error:"bet_not_committed"};
+    if(!check){
+      const latest=await this.dbx().prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<{balance:number}>();
+      return {error:!latest||latest.balance<wallet.balance?"insufficient_balance":"bet_not_committed"};
+    }
     await this.broadcast("bet",{roundNo:r.roundNo,slot,stake,playerId:userId});
     return {ok:true,betId,roundNo:r.roundNo,slot,balance:wallet.balance-stake};
   }
