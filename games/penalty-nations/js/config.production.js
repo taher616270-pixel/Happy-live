@@ -23,7 +23,7 @@
   window.PNC_PRODUCTION_CONFIG = {
     mode: 'real',
     api: {
-      baseUrl: (window.PNC_API_BASE_URL || '/api').replace(/\\/$/, ''),
+      baseUrl: (window.PNC_API_BASE_URL || '/api').replace(/\/+$/, ''),
       paths: {
         start: '/round/start',
         shot: '/shot',
