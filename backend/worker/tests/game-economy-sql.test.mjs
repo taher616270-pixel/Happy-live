@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 const root = new URL("../", import.meta.url);
 const migration = await readFile(new URL("migrations/0045_game_economy_foundation.sql", root), "utf8");
+const multiplierMigration = await readFile(new URL("migrations/0062_penalty_nations_multiplier_ceiling.sql", root), "utf8");
 
 function createDatabase({ balance = 1000, maxBets = 6, maxTotal = 6000, maxBet = 1000, multiplier = 100000 } = {}) {
   const db = new DatabaseSync(":memory:");
@@ -19,6 +20,7 @@ function createDatabase({ balance = 1000, maxBets = 6, maxTotal = 6000, maxBet =
     );
   `);
   db.exec(migration);
+  db.exec(multiplierMigration);
   db.prepare("INSERT INTO users (id) VALUES (?)").run("user-1");
   db.prepare("INSERT INTO game_registry (id) VALUES (?)").run("game-1");
   db.prepare("INSERT INTO user_wallets (user_id, balance, updated_at) VALUES (?, ?, ?)").run("user-1", balance, "2026-11-14T00:00:00.000Z");
@@ -236,5 +238,14 @@ test("cancellation refuses to claim a refund round when its wallet row is missin
     db.prepare("UPDATE game_rounds SET status = 'settling', total_payout = 0, settled_at = ?, settlement_id = ? WHERE id = ? AND status = 'open' AND (300 = 0 OR EXISTS (SELECT 1 FROM user_wallets WHERE user_id = 'user-1'))").run("2026-11-14T00:00:07.000Z", "no-wallet-cancel", "round-no-wallet-cancel");
     assert.equal(db.prepare("SELECT status FROM game_rounds WHERE id = ?").get("round-no-wallet-cancel").status, "open");
     assert.equal(db.prepare("SELECT status FROM game_bets WHERE id = ?").get("bet-no-wallet-cancel").status, "accepted");
+  } finally { db.close(); }
+});
+
+
+test("trusted game economy accepts the Penalty Nations hard maximum multiplier and rejects values above it", () => {
+  const db = createDatabase({ multiplier: 137749500000 });
+  try {
+    assert.equal(db.prepare("SELECT max_payout_multiplier_bp AS value FROM game_economy_settings WHERE game_id = 'game-1'").get().value, 137749500000);
+    assert.throws(() => db.prepare("UPDATE game_economy_settings SET max_payout_multiplier_bp = 137749500001 WHERE game_id = 'game-1'").run());
   } finally { db.close(); }
 });
