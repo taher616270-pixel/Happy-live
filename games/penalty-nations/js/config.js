@@ -12,7 +12,7 @@ window.GAME_CONFIG = {
   title: 'Penalty Nations Cup',
   mode: 'demo',               // 'demo' = fun-money, no server  |  'real' = uses the 3 endpoints in `api` below
   currency: '$',
-  assetVersion: '3',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
+  assetVersion: '4',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
 
   /* ------------------------------ RTP -------------------------------- */
   // RTP is the ONLY place to change the return-to-player.
