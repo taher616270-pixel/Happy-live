@@ -5,11 +5,15 @@ compatibility_date = "2026-11-03"
 workers_dev = true
 preview_urls = true
 
-[previews]
-
 [previews.vars]
 APP_ENV = "preview"
 GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "happy-live-db-pnc-preview"
+database_id = "ab9edfed-6657-473c-9fe3-17defb4cbbbd"
+migrations_dir = "migrations"
 
 [[previews.durable_objects.bindings]]
 name = "ROOM_CHAT"
@@ -89,9 +93,11 @@ new_sqlite_classes = ["FoodWheelRoundsHub"]
 tag = "v5-chicken-road"
 new_sqlite_classes = ["ChickenRoadHub"]
 
-[triggers]
-crons = ["* * * * *"]
-
 [[migrations]]
 tag = "v6-crash-rocket"
 new_sqlite_classes = ["CrashRocketGame"]
+
+
+[triggers]
+crons = ["* * * * *"]
+

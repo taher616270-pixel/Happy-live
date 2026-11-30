@@ -1,0 +1,8 @@
+name = "happy-live-api-preview-migrations"
+compatibility_date = "2026-11-03"
+
+[[d1_databases]]
+binding = "PREVIEW_DB"
+database_name = "happy-live-db-pnc-preview"
+database_id = "ab9edfed-6657-473c-9fe3-17defb4cbbbd"
+migrations_dir = "migrations"
