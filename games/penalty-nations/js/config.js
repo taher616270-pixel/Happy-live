@@ -3,8 +3,7 @@
    كل إعدادات اللعبة هنا. ما تحتاج تعدل أي ملف ثاني.
    This is the ONLY file you need to edit for RTP, multipliers, bets,
    sizes, artwork paths, sounds and the real-money API.
-   Loaded as a plain <script> (not part of bundle.min.js), so changes
-   apply on refresh - no rebuild needed.
+   Loaded as a plain <script> before the production ES module entry point.
    ===================================================================== */
 window.GAME_CONFIG = {
 
