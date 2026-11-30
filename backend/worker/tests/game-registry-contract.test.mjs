@@ -138,6 +138,10 @@ test("Penalty Nations never starts demo mode and requires a real Happy Live sess
   assert.doesNotMatch(penaltyIndex, /bundle\.min\.js/);
   assert.match(penaltyEngine, /Fail closed/);
   assert.doesNotMatch(penaltyEngine, /balance endpoint not available yet/);
+  assert.doesNotMatch(penaltyEngine, /class DemoBackend|localStorage/);
+  assert.match(penaltyEngine, /PRODUCTION_ONLY_DEMO_MODE_DISABLED/);
+  assert.match(penaltyEngine, /_refreshIfNeeded/);
+  assert.doesNotMatch(penaltyIndex, /bundle\.min\.js|mReset|modeTag/);
 });
 
 test("Penalty Nations Worker proxy is origin-configured and restricted to known API routes", () => {
