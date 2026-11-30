@@ -25,7 +25,7 @@ const SECRET = process.env.JWT_SECRET || '';
 const ISSUER = process.env.JWT_ISSUER || 'penalty-nations-server';
 const AUDIENCE = process.env.JWT_AUDIENCE || 'penalty-nations-client';
 const PREFIX = process.env.REDIS_KEY_PREFIX || 'pnc:prod:';
-const MAX_PAYOUT_BP = Number(process.env.HAPPY_LIVE_MAX_PAYOUT_MULTIPLIER_BP || 1000000);
+const MAX_MULTIPLIER = 233.28;
 const IDLE_MS = Number(process.env.ROUND_IDLE_TIMEOUT_MS || 900000);
 const LOCK_MS = Number(process.env.USER_LOCK_WAIT_MS || 2500);
 const RATE = Number(process.env.RATE_LIMIT_PER_SECOND || 5);
@@ -129,7 +129,7 @@ async function settleUpstream(r, result, amount) {
   }
 }
 async function finalize(id, result, amount, m) {
-  if (m * 10000 > MAX_PAYOUT_BP) { const e = new Error('PAYOUT_EXCEEDS_HAPPY_LIVE_ECONOMY_CAP'); e.status = 409; throw e; }
+  if (!Number.isFinite(m) || m > MAX_MULTIPLIER) { const e = new Error('PAYOUT_EXCEEDS_GAME_MAX_MULTIPLIER'); e.status = 409; throw e; }
   const c = await pool.connect(); let r;
   try {
     await c.query('BEGIN');
