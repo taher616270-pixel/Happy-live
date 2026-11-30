@@ -1,5 +1,5 @@
 // =====================================================================
-//  engine.js  -  game maths + the two back-ends (demo / real)
+//  engine.js  -  game maths + production-only real-money backend
 // =====================================================================
 import { round2 } from './util.js';
 
@@ -26,7 +26,7 @@ export function payout(CFG, bet, mult) {
 }
 
 // ---------------------------------------------------------------------------------------------
-//  REAL-MONEY BACKEND  - talks to YOUR server through 3 endpoints (see README.md section 5).
+//  REAL-MONEY BACKEND - talks to the authenticated Penalty Nations server.
 // ---------------------------------------------------------------------------------------------
 class RealBackend {
   constructor(CFG) {
@@ -38,7 +38,8 @@ class RealBackend {
     const token = window.PNC_JWT;
     if (typeof token !== 'string' || !token) throw new Error('PENALTY_NATIONS_JWT_REQUIRED');
     try {
-      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(part + '='.repeat((4 - part.length % 4) % 4)));
       return Number(payload.exp) * 1000;
     } catch (_) { throw new Error('PENALTY_NATIONS_JWT_INVALID'); }
   }
