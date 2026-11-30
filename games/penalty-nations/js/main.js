@@ -166,7 +166,6 @@ async function boot() {
     ui.cb = {
       diff: (d) => game.changeDifficulty(d), bet: (d) => game.changeBet(d), claim: () => game.claim(),
       sound: (on) => audio.setSound(on), music: (on) => audio.setMusic(on),
-      reset: () => { game.setBalance(backend.resetDemo()); }
     };
     ui.setToggles(audio.soundOn, audio.musicOn);
 
