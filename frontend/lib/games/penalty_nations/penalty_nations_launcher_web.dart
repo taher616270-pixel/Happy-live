@@ -78,6 +78,10 @@ class _PenaltyNationsScreenState extends State<_PenaltyNationsScreen> {
         _delivered = true;
         _retry?.cancel();
         _retry = null;
+      } else if (event.data['type'] == 'happy-live-game-session-failed') {
+        _retry?.cancel();
+        _retry = null;
+        if (mounted) setState(() => _error = (event.data['message'] ?? 'تعذر تهيئة اللعبة').toString());
       } else if (event.data['type'] == 'happy-live-game-session-retry') {
         _delivered = false;
         _deliver();
