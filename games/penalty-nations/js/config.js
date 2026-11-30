@@ -39,7 +39,7 @@ window.GAME_CONFIG = {
   /* ------------------------------- BETS ------------------------------ */
   bets: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
   defaultBet: 100,
-  maxWin: 0,                  // cap on a single payout. 0 = no cap
+  maxWin: 5000000,            // must match the authoritative server payout cap
 
   /* ------------------------------- DEMO ------------------------------ */
   demo: {
