@@ -27,10 +27,6 @@ export class UI {
     const tog = (id, name) => { const b = $(id); b.onclick = () => { const on = !b.classList.contains('on'); b.classList.toggle('on', on); b.querySelector('b').textContent = on ? 'ON' : 'OFF'; this.cb[name] && this.cb[name](on); }; };
     tog('tgSound', 'sound'); tog('tgMusic', 'music');
     $('mFull').onclick = () => { const d = document.documentElement; (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d); menu.hidden = true; };
-    $('mReset').onclick = () => { this.cb.reset && this.cb.reset(); menu.hidden = true; };
-    if (CFG.mode !== 'demo') $('mReset').style.display = 'none';
-    $('modeTag').textContent = CFG.mode === 'demo' ? 'DEMO' : '';
-    $('modeTag').style.display = CFG.mode === 'demo' ? '' : 'none';
   }
   setToggles(sound, music) {
     for (const [id, on] of [['tgSound', sound], ['tgMusic', music]]) { const b = $(id); b.classList.toggle('on', on); b.querySelector('b').textContent = on ? 'ON' : 'OFF'; }
