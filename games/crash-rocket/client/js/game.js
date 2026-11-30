@@ -1,7 +1,7 @@
 import { $, fmt } from "./utils.js";
 import { state } from "./state.js";
 import { crashSound } from "./audio.js";
-function pointAt(t){const p0={x:26,y:390},p1={x:48,y:365},p2={x:115,y:360},p3={x:330,y:42},u=Math.max(0,Math.min(1,t)),v=1-u;return{x:v*v*v*p0.x+3*v*v*u*p1.x+3*v*u*u*p2.x+u*u*u*p3.x,y:v*v*v*p0.y+3*v*v*u*p1.y+3*v*u*u*p2.y+u*u*u*p3.y}}
+function pointAt(t){const p0={x:26,y:390},p1={x:48,y:365},p2={x:115,y:360},p3={x:330,y:-30},u=Math.max(0,Math.min(1,t)),v=1-u;return{x:v*v*v*p0.x+3*v*v*u*p1.x+3*v*u*u*p2.x+u*u*u*p3.x,y:v*v*v*p0.y+3*v*v*u*p1.y+3*v*u*u*p2.y+u*u*u*p3.y}}
 function angleAt(t){const a=pointAt(Math.max(0,t-.006)),b=pointAt(Math.min(1,t+.006));return Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+90}
 function wind(p,m){
  const g=$("windFx");g.replaceChildren();const ns="http://www.w3.org/2000/svg",add=(d,c,w,o)=>{const e=document.createElementNS(ns,"path");e.setAttribute("d",d);e.setAttribute("fill","none");e.setAttribute("stroke",c);e.setAttribute("stroke-width",w);e.setAttribute("stroke-linecap","round");e.setAttribute("opacity",o);g.appendChild(e)};
@@ -9,7 +9,7 @@ function wind(p,m){
  for(let i=0;i<strength*2;i++){const y=p.y-14+i*8,x=p.x+Math.max(20,25+strength*8);add('M'+(x+8)+' '+(y-4)+' Q'+(x+18+strength*8)+' '+y+' '+(x+34+strength*13)+' '+(y+4),strength===4?'#ff653c':strength>=3?'#bceaff':'#f1fbff',strength===4?2.2:1.4,.75)}
 }
 export function drawFlight(m){
- const t=Math.min(.96,Math.max(0,Math.log(Math.max(1,m))/Math.log(100))),p=pointAt(t),ang=angleAt(t),rad=ang*Math.PI/180,tail={x:p.x-Math.cos(rad)*29,y:p.y-Math.sin(rad)*29};
+ const t=Math.min(1,Math.max(0,Math.log(Math.max(1,m))/Math.log(10))),p=pointAt(t),ang=angleAt(t),rad=ang*Math.PI/180,tail={x:p.x-Math.cos(rad)*29,y:p.y-Math.sin(rad)*29};
  const path='M26 390 C48 365 115 360 '+tail.x.toFixed(1)+' '+tail.y.toFixed(1);
  state.rocketPoint=p;$("curve").setAttribute("d",path);$("trailGlowPath").setAttribute("d",path);
  $("rocketGroup").setAttribute("transform",'translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
