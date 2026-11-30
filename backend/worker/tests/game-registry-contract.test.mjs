@@ -9,6 +9,8 @@ const adminUi = await readFile(new URL("../../../frontend/web/admin/index.html",
 const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
 const chickenLauncher = await readFile(new URL("../../../frontend/lib/games/chicken_road/chicken_road_launcher_web.dart", import.meta.url), "utf8");
 const crashLauncher = await readFile(new URL("../../../frontend/lib/games/crash_rocket/crash_rocket_launcher_web.dart", import.meta.url), "utf8");
+const penaltyLauncher = await readFile(new URL("../../../frontend/lib/games/penalty_nations/penalty_nations_launcher_web.dart", import.meta.url), "utf8");
+const penaltyMigration = await readFile(new URL("../migrations/0047_penalty_nations_registry.sql", import.meta.url), "utf8");
 
 test("game registry migration is additive and does not touch wallet or existing game ledgers", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS game_registry/);
@@ -103,4 +105,17 @@ test("admin game catalogue exposes economy configuration and server-key rotation
   assert.match(adminUi, /إعداد الرهانات/);
   assert.match(adminUi, /مفتاح الخادم/);
   assert.match(adminUi, /لا تضعه في المتصفح/);
+});
+
+
+test("Penalty Nations is registered as development-only and has an in-app session launcher", () => {
+  assert.match(penaltyMigration, /d29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21/);
+  assert.match(penaltyMigration, /\n  0,\n  30,/);
+  assert.match(penaltyMigration, /\x27development\x27/);
+  assert.match(roomPage, /showPenaltyNationsGame/);
+  assert.match(roomPage, /d29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21/);
+  assert.match(penaltyLauncher, /HtmlElementView/);
+  assert.match(penaltyLauncher, /happy-live-game-session/);
+  assert.match(penaltyLauncher, /games\/penalty-nations\/index\.html/);
+  assert.doesNotMatch(penaltyLauncher, /window\.open|launchUrl/);
 });
