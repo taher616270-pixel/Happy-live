@@ -40,7 +40,13 @@ function configCheck() {
   if (SERVER_KEY.length < 32 || SERVER_KEY.includes('REPLACE_WITH')) missing.push('HAPPY_LIVE_GAME_SERVER_KEY');
   if (!process.env.DATABASE_URL) missing.push('DATABASE_URL');
   if (!process.env.REDIS_URL) missing.push('REDIS_URL');
-  if (missing.length) throw new Error('Missing configuration: ' + missing.join(', '));
+  for (const name of ['GAME_ORIGIN', 'ALLOWED_APP_ORIGIN']) {
+    try {
+      const value = new URL(process.env[name] || '');
+      if (value.protocol !== 'https:' || value.origin !== process.env[name]) missing.push(name);
+    } catch { missing.push(name); }
+  }
+  if (missing.length) throw new Error('Missing or invalid configuration: ' + [...new Set(missing)].join(', '));
 }
 const rk = s => PREFIX + s;
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
