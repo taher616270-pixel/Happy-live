@@ -80,10 +80,12 @@ function openSocket(generation,timeout){
     applyState(data);if(!settled)finish();
    }else if(message.t==="launch"){
     state.phase="running";state.round={...state.round,...data,phase:"running"};state.round.launchedAt=data.launchedAt;startFlightTicker();maybeAutoBet(); 
+   }else if(message.t==="players"){
+    if(state.round)state.round.players=Array.isArray(data)?data:[];renderPlayers(state.round?.players||[],state.bots);
    }else if(message.t==="betResult"){
-    renderBet(data.slot||1,data);if(data.ok)request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{});
+    renderBet(data.slot||1,data);if(data.ok&&data.balance!=null)updateWallet(data.balance);
    }else if(message.t==="cashoutResult"){
-    if(data.ok){const slot=data.slot||1;$("state"+slot).textContent="سحب "+fmt(data.payout)+" عند "+(data.cashoutMultiplierBp/10000).toFixed(2)+"x ✓";resetSlot(slot,"تم السحب");cashoutSound();request(API_BASE+"/wallet",state.token).then(w=>updateWallet(w.balance)).catch(()=>{})}
+    if(data.ok){const slot=data.slot||1;$("state"+slot).textContent="سحب "+fmt(data.payout)+" عند "+(data.cashoutMultiplierBp/10000).toFixed(2)+"x ✓";resetSlot(slot,"تم السحب");cashoutSound();if(data.balance!=null)updateWallet(data.balance)}
    }else if(message.t==="crash"){
     state.phase="crashed";stopFlightTicker();explode();$("mood").textContent="ROCKET EXPLODED";$("multiplier").textContent=(data.crashMultiplierBp/10000).toFixed(2)+"x";$("phase").textContent="انتهت الجولة";renderPlayers(state.round?.players||[],state.bots);
     for(const slot of [1,2])if(state.bets[slot]?.active)resetSlot(slot,"لم يتم السحب");
