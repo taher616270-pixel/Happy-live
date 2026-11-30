@@ -12,7 +12,7 @@ window.GAME_CONFIG = {
   title: 'Penalty Nations Cup',
   mode: 'demo',               // 'demo' = fun-money, no server  |  'real' = uses the 3 endpoints in `api` below
   currency: '$',
-  assetVersion: '2',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
+  assetVersion: '3',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
 
   /* ------------------------------ RTP -------------------------------- */
   // RTP is the ONLY place to change the return-to-player.
@@ -63,8 +63,8 @@ window.GAME_CONFIG = {
     medium: 'assets/keeper/medium_dive.PNG',
     hard:   'assets/keeper/hard_dive.PNG'
   },
-  ball: 'assets/ball/ball.svg',
-  player: { enabled: false, src: 'assets/player/player.svg' },   // kicker (back view). Off by default, like the reference video
+  ball: 'assets/ball.svg',
+  player: { enabled: false, src: 'assets/player.svg' },   // kicker (back view). Off by default, like the reference video
   coin: 'assets/coin.PNG',
 
   /* ------------------------------ SIZES ------------------------------ */
