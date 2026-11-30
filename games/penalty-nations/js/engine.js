@@ -1,7 +1,7 @@
 // =====================================================================
 //  engine.js  -  game maths + the two back-ends (demo / real)
 // =====================================================================
-import { round2, rand, pick } from './util.js';
+import { round2 } from './util.js';
 
 export const COLS = 5, ROWS = 3, ZONES = COLS * ROWS;     // 5x3 grid = 15 shooting zones
 
@@ -23,56 +23,6 @@ export function payout(CFG, bet, mult) {
   let w = round2(bet * mult);
   if (CFG.maxWin > 0) w = Math.min(w, CFG.maxWin);
   return w;
-}
-
-// ---------------------------------------------------------------------------------------------
-//  DEMO BACKEND  - runs entirely in the browser. Fun-money balance lives in localStorage.
-// ---------------------------------------------------------------------------------------------
-class DemoBackend {
-  constructor(CFG) { this.CFG = CFG; this.round = null; this.tables = {}; this.balance = this._load(); }
-  _load() {
-    try { const v = parseFloat(localStorage.getItem(this.CFG.demo.storageKey)); if (isFinite(v)) return v; } catch (e) {}
-    return this.CFG.demo.startBalance;
-  }
-  _save() { try { localStorage.setItem(this.CFG.demo.storageKey, String(this.balance)); } catch (e) {} }
-  table(d) { return this.tables[d] || (this.tables[d] = buildTable(this.CFG, d)); }
-  async init() { return { balance: this.balance }; }
-  resetDemo() { this.balance = this.CFG.demo.startBalance; this._save(); return this.balance; }
-
-  async start({ bet, difficulty }) {
-    if (!this.CFG.difficulties[difficulty]) throw new Error('BAD_DIFFICULTY');
-    if (this.CFG.demo.autoRefill && this.balance < this.CFG.bets[0]) this.resetDemo();
-    if (!(bet > 0) || bet > this.balance) throw new Error('INSUFFICIENT_FUNDS');
-    this.balance = round2(this.balance - bet); this._save();
-    this.round = { id: 'demo-' + Date.now().toString(36) + Math.floor(rand() * 1e6).toString(36), bet, difficulty, step: 0 };
-    return { roundId: this.round.id, balance: this.balance };
-  }
-
-  async shot({ roundId, zone }) {
-    const r = this.round; if (!r || r.id !== roundId) throw new Error('NO_ROUND');
-    const d = this.CFG.difficulties[r.difficulty], table = this.table(r.difficulty);
-    // === RNG HOOK (demo) ===  The outcome is rolled with the same probability on EVERY zone,
-    // so the player cannot "find a lucky corner" and RTP stays exact.
-    const goal = rand() < d.safeZones / ZONES;
-    const out = { result: goal ? 'goal' : 'save', step: r.step, multiplier: 0, balance: this.balance, roundOver: !goal };
-    if (!goal) { out.keeperZone = zone; this.round = null; return out; }              // keeper dives to the player's zone
-    const far = []; for (let z = 0; z < ZONES; z++) if (Math.abs((z % COLS) - (zone % COLS)) >= 2) far.push(z);
-    out.keeperZone = pick(far.length ? far : [(zone + 7) % ZONES]);                    // keeper dives away from the ball
-    r.step++; out.step = r.step; out.multiplier = table[r.step];
-    if (r.step >= this.CFG.maxSteps) {                                                  // top of the ladder -> automatic cash-out
-      const win = payout(this.CFG, r.bet, out.multiplier);
-      this.balance = round2(this.balance + win); this._save(); this.round = null;
-      Object.assign(out, { autoCashout: true, win, balance: this.balance, roundOver: true });
-    }
-    return out;
-  }
-
-  async settle({ roundId }) {
-    const r = this.round; if (!r || r.id !== roundId || r.step < 1) throw new Error('NOTHING_TO_SETTLE');
-    const mult = this.table(r.difficulty)[r.step], win = payout(this.CFG, r.bet, mult);
-    this.balance = round2(this.balance + win); this._save(); this.round = null;
-    return { win, multiplier: mult, balance: this.balance };
-  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -109,4 +59,7 @@ class RealBackend {
   settle(p) { return this._call('POST', this.api.paths.settle, { roundId: p.roundId }); }
 }
 
-export function createBackend(CFG) { return CFG.mode === 'real' ? new RealBackend(CFG) : new DemoBackend(CFG); }
+export function createBackend(CFG) {
+  if (!CFG || CFG.mode !== 'real') throw new Error('PRODUCTION_ONLY_DEMO_MODE_DISABLED');
+  return new RealBackend(CFG);
+}
