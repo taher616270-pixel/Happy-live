@@ -41,13 +41,6 @@ window.GAME_CONFIG = {
   defaultBet: 100,
   maxWin: 5000000,            // must match the authoritative server payout cap
 
-  /* ------------------------------- DEMO ------------------------------ */
-  demo: {
-    startBalance: 1000000,    // fun-money balance (saved in the browser's localStorage)
-    storageKey: 'pnc_demo_balance',
-    autoRefill: true          // when the balance is below the smallest bet, refill automatically
-  },
-
   /* ------------------------ ARTWORK (swap by name) -------------------- */
   // Replace the SVG file with the same name and the look changes - no code edit.
   // Or point to a new path/filename here. PNG/WebP also work.
@@ -107,7 +100,6 @@ window.GAME_CONFIG = {
   texts: {
     betAccepted: 'تم قبول رهانك',
     noFunds: 'الرصيد غير كافٍ',
-    demoRefilled: 'تم إعادة تعبئة الرصيد التجريبي',
     error: 'حدث خطأ، حاول مرة أخرى',
     youWin: 'YOU WIN!',
     pressToContinue: 'PRESS ANYWAY TO CONTINUE'
