@@ -10,7 +10,7 @@ window.GAME_CONFIG = {
 
   /* ------------------------------ GENERAL ---------------------------- */
   title: 'Penalty Nations Cup',
-  mode: 'demo',               // 'demo' = fun-money, no server  |  'real' = uses the 3 endpoints in `api` below
+  mode: 'real',               // Production only: never fall back to browser demo or localStorage
   currency: '$',
   assetVersion: '4',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
 
