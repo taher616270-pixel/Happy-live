@@ -63,6 +63,8 @@ new_sqlite_classes = ["ChickenRoadHub"]
 tag = "v6-crash-rocket"
 new_sqlite_classes = ["CrashRocketGame"]
 
+previews = { }
+
 [triggers]
 crons = ["* * * * *"]
 
