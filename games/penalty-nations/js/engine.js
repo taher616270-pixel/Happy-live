@@ -93,8 +93,10 @@ class RealBackend {
     return data;
   }
   async init() {
-    try { const d = await this._call('GET', this.api.paths.balance); return { balance: +d.balance || 0 }; }
-    catch (e) { console.warn('[PNC] balance endpoint not available yet:', e.message); return { balance: 0 }; }
+    // Fail closed: a missing API/session must never look like a valid zero/demo wallet.
+    const d = await this._call('GET', this.api.paths.balance);
+    if (!Number.isFinite(Number(d.balance)) || Number(d.balance) < 0) throw new Error('INVALID_WALLET_BALANCE');
+    return { balance: Number(d.balance) };
   }
   // === WALLET HOOK ===  the server must debit the bet here (atomically) and return the new balance.
   start(p) { return this._call('POST', this.api.paths.start, { bet: p.bet, difficulty: p.difficulty }); }
