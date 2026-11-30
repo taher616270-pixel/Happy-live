@@ -25,6 +25,7 @@
     api: {
       baseUrl: (window.PNC_API_BASE_URL || 'https://happy-live-api.taher616270.workers.dev/api/v1/game/penalty-nations/api').replace(/\/+$/, ''),
       paths: {
+        refresh: '/session/refresh',
         start: '/round/start',
         shot: '/shot',
         settle: '/settle',
