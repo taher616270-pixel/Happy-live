@@ -34,6 +34,7 @@ import '../widgets/mic_count_sheet.dart';
 import '../models/mic_layout.dart';
 import '../games/chicken_road/chicken_road_launcher.dart';
 import '../games/crash_rocket/crash_rocket_launcher.dart';
+import '../games/penalty_nations/penalty_nations_launcher.dart';
 import '../games/food_wheel/food_wheel_game.dart';
 import '../games/food_wheel/wheel_api_http.dart';
 import '../cannon/cannon_service.dart';
@@ -2714,6 +2715,8 @@ class _RoomPageState extends State<RoomPage> {
         await showChickenRoadGame(host, sessionToken: _createRegisteredGameSession(id));
       } else if (id == '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90') {
         await showCrashRocketGame(host, sessionToken: _createRegisteredGameSession(id));
+      } else if (id == 'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21') {
+        await showPenaltyNationsGame(host, sessionToken: _createRegisteredGameSession(id));
       } else {
         showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة مفعّلة في القائمة وسيتم ربط تشغيلها قريباً.')));
       }
@@ -2736,7 +2739,9 @@ class _RoomPageState extends State<RoomPage> {
             ? Icons.directions_run_rounded
             : id == '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90'
                 ? Icons.rocket_launch_rounded
-                : Icons.sports_esports_rounded;
+                : id == 'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21'
+                    ? Icons.sports_soccer_rounded
+                    : Icons.sports_esports_rounded;
     final iconUrl = (game['iconUrl'] ?? '').toString();
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
