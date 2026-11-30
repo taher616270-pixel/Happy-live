@@ -29,10 +29,33 @@ export function payout(CFG, bet, mult) {
 //  REAL-MONEY BACKEND  - talks to YOUR server through 3 endpoints (see README.md section 5).
 // ---------------------------------------------------------------------------------------------
 class RealBackend {
-  constructor(CFG) { this.CFG = CFG; this.api = CFG.api; this.tables = {}; }
+  constructor(CFG) {
+    this.CFG = CFG; this.api = CFG.api; this.tables = {}; this.refreshing = null;
+    this.refreshTimer = setInterval(() => this._refreshIfNeeded().catch((e) => console.warn('[PNC] session refresh failed', e.message)), 30000);
+  }
   table(d) { return this.tables[d] || (this.tables[d] = buildTable(this.CFG, d)); }   // display only - the server is the source of truth
+  _tokenExpiry() {
+    const token = window.PNC_JWT;
+    if (typeof token !== 'string' || !token) throw new Error('PENALTY_NATIONS_JWT_REQUIRED');
+    try {
+      const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return Number(payload.exp) * 1000;
+    } catch (_) { throw new Error('PENALTY_NATIONS_JWT_INVALID'); }
+  }
+  async _refreshIfNeeded() {
+    if (!this.api.paths.refresh) return;
+    if (this._tokenExpiry() - Date.now() > 120000) return;
+    if (!this.refreshing) {
+      this.refreshing = this._call('POST', this.api.paths.refresh, {}).then((data) => {
+        if (typeof data.accessToken !== 'string' || data.accessToken.length < 40) throw new Error('PENALTY_NATIONS_SESSION_REFRESH_FAILED');
+        window.PNC_JWT = data.accessToken;
+      }).finally(() => { this.refreshing = null; });
+    }
+    await this.refreshing;
+  }
   async _call(method, path, body) {
-    // === SESSION HOOK ===  headers() in config.js adds your auth token / cookie.
+    if (path !== this.api.paths.refresh) await this._refreshIfNeeded();
+    // Production credentials are short-lived and refreshed before they expire.
     const res = await fetch(this.api.baseUrl + path, {
       method, credentials: this.api.credentials || 'same-origin',
       headers: Object.assign({ 'Content-Type': 'application/json' }, this.api.headers ? this.api.headers() : {}),
