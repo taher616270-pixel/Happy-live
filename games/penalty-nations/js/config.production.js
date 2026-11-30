@@ -28,7 +28,8 @@
         start: '/round/start',
         shot: '/shot',
         settle: '/settle',
-        balance: '/balance'
+        balance: '/balance',
+        active: '/round/active'
       },
       credentials: 'omit',
       headers: function () {
