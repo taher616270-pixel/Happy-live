@@ -11,6 +11,12 @@ const chickenLauncher = await readFile(new URL("../../../frontend/lib/games/chic
 const crashLauncher = await readFile(new URL("../../../frontend/lib/games/crash_rocket/crash_rocket_launcher_web.dart", import.meta.url), "utf8");
 const penaltyLauncher = await readFile(new URL("../../../frontend/lib/games/penalty_nations/penalty_nations_launcher_web.dart", import.meta.url), "utf8");
 const penaltyMigration = await readFile(new URL("../migrations/0047_penalty_nations_registry.sql", import.meta.url), "utf8");
+const penaltyGameConfig = await readFile(new URL("../../../games/penalty-nations/js/config.js", import.meta.url), "utf8");
+const penaltyProductionConfig = await readFile(new URL("../../../games/penalty-nations/js/config.production.js", import.meta.url), "utf8");
+const penaltyIndex = await readFile(new URL("../../../games/penalty-nations/index.html", import.meta.url), "utf8");
+const penaltyEngine = await readFile(new URL("../../../games/penalty-nations/js/engine.js", import.meta.url), "utf8");
+const gamesApi = await readFile(new URL("../src/games_api.ts", import.meta.url), "utf8");
+const multiplierMigration = await readFile(new URL("../migrations/0062_penalty_nations_multiplier_ceiling.sql", import.meta.url), "utf8");
 
 test("game registry migration is additive and does not touch wallet or existing game ledgers", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS game_registry/);
@@ -118,4 +124,34 @@ test("Penalty Nations is registered as development-only and has an in-app sessio
   assert.match(penaltyLauncher, /happy-live-game-session/);
   assert.match(penaltyLauncher, /games\/penalty-nations\/index\.html/);
   assert.doesNotMatch(penaltyLauncher, /window\.open|launchUrl/);
+});
+
+
+test("Penalty Nations never starts demo mode and requires a real Happy Live session", () => {
+  assert.match(penaltyGameConfig, /mode: 'real'/);
+  assert.doesNotMatch(penaltyGameConfig, /mode: 'demo'/);
+  assert.match(penaltyProductionConfig, /mode: 'real'/);
+  assert.match(penaltyIndex, /happy-live-game-session/);
+  assert.match(penaltyIndex, /session\/exchange/);
+  assert.match(penaltyIndex, /PNC_JWT/);
+  assert.match(penaltyIndex, /import\('\.\/js\/main\.js/);
+  assert.doesNotMatch(penaltyIndex, /bundle\.min\.js/);
+  assert.match(penaltyEngine, /Fail closed/);
+  assert.doesNotMatch(penaltyEngine, /balance endpoint not available yet/);
+});
+
+test("Penalty Nations Worker proxy is origin-configured and restricted to known API routes", () => {
+  assert.match(gamesApi, /PENALTY_NATIONS_API_ORIGIN/);
+  assert.match(gamesApi, /penalty_nations_server_not_configured/);
+  assert.match(gamesApi, /\/api\/session\/exchange/);
+  assert.match(gamesApi, /\/api\/round\/start/);
+  assert.match(gamesApi, /\/api\/settle/);
+  assert.match(gamesApi, /allowedRoutes/);
+  assert.match(gamesApi, /upstreamOrigin\.protocol !== "https:"/);
+});
+
+test("Penalty Nations maximum multiplier is supported by the trusted wallet settlement ceiling", () => {
+  assert.match(multiplierMigration, /137749500000/);
+  assert.match(gamesApi, /137749500000/);
+  assert.match(gamesApi, /BigInt\(totalPayout\)/);
 });
