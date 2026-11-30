@@ -213,7 +213,7 @@ export async function handleGamesApiRequest(
             typeof maxBets !== "number" || !Number.isSafeInteger(maxBets) || typeof maxTotal !== "number" || !Number.isSafeInteger(maxTotal) || typeof maxMultiplier !== "number" || !Number.isSafeInteger(maxMultiplier) ||
             Number(minBet) < 1 || Number(maxBet) < Number(minBet) || Number(maxBet) > 100000000 ||
             Number(maxBets) < 1 || Number(maxBets) > 100 || Number(maxTotal) < Number(maxBet) ||
-            Number(maxTotal) > 1000000000 || Number(maxMultiplier) < 0 || Number(maxMultiplier) > 1000000) {
+            Number(maxTotal) > 1000000000 || Number(maxMultiplier) < 0 || Number(maxMultiplier) > 137749500000) {
           return reply({ error: "invalid_game_economy_settings" }, 400, origin, env);
         }
         if (enabled) {
@@ -305,7 +305,7 @@ export async function handleGamesApiRequest(
         payoutMap.set(betId, Number(payout));
         totalPayout += Number(payout);
       }
-      if (payoutMap.size !== betRows.length || totalPayout > Math.floor(round.totalStake * settings.maxMultiplier / 10000)) {
+      if (payoutMap.size !== betRows.length || !Number.isSafeInteger(totalPayout) || BigInt(totalPayout) > (BigInt(round.totalStake) * BigInt(settings.maxMultiplier) / 10000n)) {
         return reply({ error: "settlement_payout_limit_exceeded" }, 400, origin, env);
       }
       const resultJson = JSON.stringify(body.result) ?? "{}";
