@@ -12,7 +12,7 @@ window.GAME_CONFIG = {
   title: 'Penalty Nations Cup',
   mode: 'demo',               // 'demo' = fun-money, no server  |  'real' = uses the 3 endpoints in `api` below
   currency: '$',
-  assetVersion: '1',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
+  assetVersion: '2',          // bump this (e.g. '2') after replacing SVG/sound files so browsers reload them
 
   /* ------------------------------ RTP -------------------------------- */
   // RTP is the ONLY place to change the return-to-player.
@@ -52,20 +52,20 @@ window.GAME_CONFIG = {
   // Replace the SVG file with the same name and the look changes - no code edit.
   // Or point to a new path/filename here. PNG/WebP also work.
   keeper: {
-    easy:   'assets/keeper/easy.svg',
-    medium: 'assets/keeper/medium.svg',
-    hard:   'assets/keeper/hard.svg'
+    easy:   'assets/keeper/easy.PNG',
+    medium: 'assets/keeper/medium.PNG',
+    hard:   'assets/keeper/hard.PNG'
   },
   // Optional diving pose (hands to the RIGHT, body horizontal; the game mirrors it for left dives).
   // Set an entry to null to make the game just rotate the standing keeper image instead.
   keeperDive: {
-    easy:   'assets/keeper/easy_dive.svg',
-    medium: 'assets/keeper/medium_dive.svg',
-    hard:   'assets/keeper/hard_dive.svg'
+    easy:   'assets/keeper/easy_dive.PNG',
+    medium: 'assets/keeper/medium_dive.PNG',
+    hard:   'assets/keeper/hard_dive.PNG'
   },
   ball: 'assets/ball/ball.svg',
   player: { enabled: false, src: 'assets/player/player.svg' },   // kicker (back view). Off by default, like the reference video
-  coin: 'assets/ui/coin.svg',
+  coin: 'assets/coin.PNG',
 
   /* ------------------------------ SIZES ------------------------------ */
   // 1 = default. 1.2 = 20% bigger. Applies to every screen size.
