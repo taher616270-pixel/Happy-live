@@ -226,7 +226,7 @@ app.post('/api/shot',auth,async(q,s,n)=>{
     const prev=(await c.query('SELECT * FROM pnc_shots WHERE round_id=$1 AND idempotency_key=$2',[r.id,key])).rows[0];
     if(prev){await c.query('COMMIT');if(r.status==='settling'){const z=await finalize(r.id,r.result,Number(r.payout),Number(r.multiplier));return {result:prev.result,step:Number(prev.step),multiplier:Number(prev.multiplier),keeperZone:Number(prev.keeper_zone),balance:z.balance,roundOver:true};}const x=await sessionFor(q);return {result:prev.result,step:Number(prev.step),multiplier:Number(prev.multiplier),keeperZone:Number(prev.keeper_zone),balance:Number((await hl('/wallet',{token:x.gameToken})).balance||0),roundOver:prev.result==='save'||Number(prev.step)>=15};}
     if(r.status!=='active'){const e=new Error('ROUND_NOT_ACTIVE');e.status=409;throw e;}
-    const goal=crypto.randomInt(1000000)<Math.floor(GAME.difficulties[r.difficulty].safeZones*1000000/15);
+    const goal=crypto.randomInt(15)<GAME.difficulties[r.difficulty].safeZones;
     const step=goal?Number(r.current_step)+1:Number(r.current_step),m=goal?mult(r.difficulty,step):0,kz=goal?farKeeper(zone):zone,shotResult=goal?'goal':'save';
     await c.query('INSERT INTO pnc_shots(round_id,user_id,idempotency_key,zone,result,step,multiplier,keeper_zone) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[r.id,q.auth.userId,key,zone,shotResult,step,m,kz]);
     await walletAudit(c,{userId:q.auth.userId,betId:r.bet_id,roundId:r.id,appRoundId:r.app_round_id,result:shotResult,multiplier:m,amount:0,balance:null,key:'shot:'+r.app_round_id+':'+key});
