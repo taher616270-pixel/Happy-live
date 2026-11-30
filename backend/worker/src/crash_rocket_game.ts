@@ -44,6 +44,10 @@ export class CrashRocketGame extends DurableObject<Env>{
     const data={round:{id:r.id,roundNo:r.roundNo,phase:r.phase,seedHash:r.seedHash,bettingStartedAt:r.bettingStartedAt,bettingEndsAt:r.bettingEndsAt,launchedAt:r.launchedAt,crashedAt:r.crashedAt,serverNow:now,multiplierBp:r.phase==="running"&&r.launchedAt?multBp(now,r.launchedAt):10000,bettingAvailable:r.phase==="betting"&&now<r.bettingEndsAt},players:rows.results??[],history:history.results??[],rtp:0.95};
     if(ws)safeSend(ws,"state",data);else await this.broadcast("state",data);
   }
+  private async broadcastPlayers(roundId:string){
+    const rows=await this.dbx().prepare("SELECT b.slot,b.stake,b.status,b.cashout_multiplier_bp AS cashoutMultiplierBp,b.payout,p.happy_id AS userCode,p.display_name AS displayName,p.avatar_key AS avatarKey FROM crash_rocket_bets b LEFT JOIN profiles p ON p.user_id=b.user_id WHERE b.round_id=? ORDER BY b.created_at").bind(roundId).all();
+    await this.broadcast("players",rows.results??[]);
+  }
   private async startRun(r:Round){
     const now=r.bettingEndsAt;
     await this.dbx().prepare("UPDATE crash_rocket_rounds SET phase='running',launched_at=? WHERE id=? AND phase='betting'").bind(now,r.id).run();
@@ -106,8 +110,7 @@ export class CrashRocketGame extends DurableObject<Env>{
       const latest=await this.dbx().prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<{balance:number}>();
       return {error:!latest||latest.balance<wallet.balance?"insufficient_balance":"bet_not_committed"};
     }
-    await this.broadcast("bet",{roundNo:r.roundNo,slot,stake,playerId:userId});
-    await this.state();
+    await this.broadcastPlayers(r.id);
     return {ok:true,betId,roundNo:r.roundNo,slot,balance:wallet.balance-stake};
   }
   private async cash(userId:string,msg:any,forcedMultiplierBp?:number){
@@ -137,8 +140,7 @@ export class CrashRocketGame extends DurableObject<Env>{
     const settled=await db.prepare("SELECT status,cashout_multiplier_bp AS bp,payout FROM crash_rocket_bets WHERE id=?").bind(bet.id).first<any>();
     if(settled?.status!=="cashed")return {error:"already_settled"};
     const result={ok:true,slot,payout:settled.payout,cashoutMultiplierBp:settled.bp,balance:(await db.prepare("SELECT balance FROM user_wallets WHERE user_id=?").bind(userId).first<any>())?.balance};
-    await this.broadcast("cashout",{roundNo:r.roundNo,userId,slot,payout,cashoutMultiplierBp:settled.bp});
-    await this.state();
+    await this.broadcastPlayers(r.id);
     return result;
   }
   private async message(ws:WebSocket,userId:string,m:any){
