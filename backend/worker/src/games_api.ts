@@ -1,7 +1,7 @@
 import type { FoodWheelRoundsHub } from "./food_wheel_hub";
 
 type GameApiUser = { id: string; session_id: string; display_name: string | null; happy_id: string | null };
-type GameApiEnv = { DB?: D1Database; FOOD_WHEEL_ROUNDS?: DurableObjectNamespace<FoodWheelRoundsHub> };
+type GameApiEnv = { DB?: D1Database; FOOD_WHEEL_ROUNDS?: DurableObjectNamespace<FoodWheelRoundsHub>; PENALTY_NATIONS_API_ORIGIN?: string };
 type GameApiJson = (data: unknown, status?: number, origin?: string, env?: any) => Response;
 const GAME_SESSION_TTL_SECONDS = 15 * 60;
 const GAME_SESSION_RATE_WINDOW_SECONDS = 60;
@@ -145,6 +145,42 @@ export async function handleGamesApiRequest(
   const reply = (data: unknown, status = 200, _origin?: string, _env?: any) => origin
     ? withGameCors(json(data, status, undefined, env), origin, origin)
     : json(data, status, undefined, env);
+  const penaltyPrefix = "/api/v1/game/penalty-nations";
+  if (path.startsWith(penaltyPrefix + "/")) {
+    const route = path.slice(penaltyPrefix.length);
+    const allowedRoutes = new Set([
+      "/api/session/exchange", "/api/session/refresh", "/api/balance",
+      "/api/round/active", "/api/round/start", "/api/shot", "/api/settle"
+    ]);
+    if (!allowedRoutes.has(route) || !["GET", "POST", "OPTIONS"].includes(request.method)) {
+      return reply({ error: "penalty_nations_route_not_found" }, 404, origin, env);
+    }
+    const configuredOrigin = env.PENALTY_NATIONS_API_ORIGIN ?? "";
+    let upstreamOrigin: URL;
+    try {
+      upstreamOrigin = new URL(configuredOrigin);
+      if (upstreamOrigin.protocol !== "https:" || upstreamOrigin.username || upstreamOrigin.password ||
+          upstreamOrigin.pathname !== "/" || upstreamOrigin.search || upstreamOrigin.hash) throw new Error("invalid_origin");
+    } catch {
+      return reply({ error: "penalty_nations_server_not_configured" }, 503, origin, env);
+    }
+    try {
+      const headers = new Headers(request.headers);
+      headers.delete("host");
+      headers.delete("cf-connecting-ip");
+      const upstreamUrl = new URL(route, upstreamOrigin);
+      const upstreamRequest = new Request(upstreamUrl.toString(), {
+        method: request.method,
+        headers,
+        body: request.method === "GET" || request.method === "OPTIONS" ? undefined : request.body,
+        redirect: "manual"
+      });
+      return await fetch(upstreamRequest);
+    } catch (error) {
+      console.error("[penalty-nations.proxy] upstream failed", error instanceof Error ? error.message : "UnknownError");
+      return reply({ error: "penalty_nations_server_unavailable" }, 503, origin, env);
+    }
+  }
   if (!env.DB) return reply({ error: "database_unavailable" }, 503, origin, env);
   const db = env.DB;
   try {
