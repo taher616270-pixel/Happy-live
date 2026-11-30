@@ -40,6 +40,7 @@ export interface Env {
   FOOD_WHEEL_ROUNDS?: DurableObjectNamespace<FoodWheelRoundsHub>;
   CHICKEN_ROAD?: DurableObjectNamespace<ChickenRoadHub>;
   CRASH_ROCKET?: DurableObjectNamespace<CrashRocketGame>;
+  PENALTY_NATIONS_API_ORIGIN?: string;
   APP_ENV?: string;
   ALLOWED_ORIGINS?: string;
   IMAGEKIT_PUBLIC_KEY?: string;
