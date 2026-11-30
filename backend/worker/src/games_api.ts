@@ -116,6 +116,7 @@ export async function handleGamesApiRequest(
   authenticateAdmin: (request: Request, db: D1Database) => Promise<{ id: string; username: string; role: string } | null>
 ): Promise<Response | null> {
   const path = new URL(request.url).pathname;
+  const isPenaltyProxy = path.startsWith("/api/v1/game/penalty-nations/");
   const foodWheelGameId = "4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841";
   const isFoodWheelState = path === "/api/v1/game/food-wheel/state" && request.method === "GET";
   const isFoodWheelBet = path === "/api/v1/game/food-wheel/bet" && request.method === "POST";
@@ -141,7 +142,7 @@ export async function handleGamesApiRequest(
       !(getRoundMatch && request.method === "GET") &&
       !(serverSettleMatch && request.method === "POST") && !(serverCancelMatch && request.method === "POST") &&
       !(adminEconomyMatch && ["GET", "PATCH"].includes(request.method)) &&
-      !(adminKeyMatch && request.method === "POST") && !(adminRoundsMatch && request.method === "GET")) return null;
+      !(adminKeyMatch && request.method === "POST") && !(adminRoundsMatch && request.method === "GET") && !isPenaltyProxy) return null;
   const reply = (data: unknown, status = 200, _origin?: string, _env?: any) => origin
     ? withGameCors(json(data, status, undefined, env), origin, origin)
     : json(data, status, undefined, env);
