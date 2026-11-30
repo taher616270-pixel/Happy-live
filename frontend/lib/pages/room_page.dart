@@ -2732,7 +2732,9 @@ class _RoomPageState extends State<RoomPage> {
     final name = (game['name'] ?? '').toString();
     final subtitle = id == '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841'
         ? 'لعبة داخل الغرفة'
-        : 'رهان حقيقي من محفظة Happy Live';
+        : id == 'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21'
+            ? 'قيد تجهيز خادم اللعبة'
+            : 'رهان حقيقي من محفظة Happy Live';
     final icon = id == '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841'
         ? Icons.casino_rounded
         : id == 'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90'
