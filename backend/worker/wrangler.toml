@@ -5,36 +5,6 @@ compatibility_date = "2026-11-03"
 workers_dev = true
 preview_urls = true
 
-[previews]
-
-[previews.vars]
-APP_ENV = "preview"
-GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
-
-[[previews.durable_objects.bindings]]
-name = "ROOM_CHAT"
-class_name = "RoomChatHub"
-
-[[previews.durable_objects.bindings]]
-name = "ROOM_SEATS"
-class_name = "RoomSeatsHub"
-
-[[previews.durable_objects.bindings]]
-name = "GLOBAL_GIFTS"
-class_name = "GlobalGiftHub"
-
-[[previews.durable_objects.bindings]]
-name = "FOOD_WHEEL_ROUNDS"
-class_name = "FoodWheelRoundsHub"
-
-[[previews.durable_objects.bindings]]
-name = "CHICKEN_ROAD"
-class_name = "ChickenRoadHub"
-
-[[previews.durable_objects.bindings]]
-name = "CRASH_ROCKET"
-class_name = "CrashRocketGame"
-
 [vars]
 APP_ENV = "production"
 GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
@@ -89,9 +59,10 @@ new_sqlite_classes = ["FoodWheelRoundsHub"]
 tag = "v5-chicken-road"
 new_sqlite_classes = ["ChickenRoadHub"]
 
-[triggers]
-crons = ["* * * * *"]
-
 [[migrations]]
 tag = "v6-crash-rocket"
 new_sqlite_classes = ["CrashRocketGame"]
+
+[triggers]
+crons = ["* * * * *"]
+
