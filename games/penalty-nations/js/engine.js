@@ -94,9 +94,12 @@ class RealBackend {
   }
   async init() {
     // Fail closed: a missing API/session must never look like a valid zero/demo wallet.
-    const d = await this._call('GET', this.api.paths.balance);
-    if (!Number.isFinite(Number(d.balance)) || Number(d.balance) < 0) throw new Error('INVALID_WALLET_BALANCE');
-    return { balance: Number(d.balance) };
+    const [wallet, active] = await Promise.all([
+      this._call('GET', this.api.paths.balance),
+      this.api.paths.active ? this._call('GET', this.api.paths.active) : Promise.resolve({ round: null })
+    ]);
+    if (!Number.isFinite(Number(wallet.balance)) || Number(wallet.balance) < 0) throw new Error('INVALID_WALLET_BALANCE');
+    return { balance: Number(wallet.balance), round: active.round || null };
   }
   // === WALLET HOOK ===  the server must debit the bet here (atomically) and return the new balance.
   start(p) { return this._call('POST', this.api.paths.start, { bet: p.bet, difficulty: p.difficulty }); }
