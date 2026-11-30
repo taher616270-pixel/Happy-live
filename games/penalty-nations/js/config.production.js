@@ -23,11 +23,12 @@
   window.PNC_PRODUCTION_CONFIG = {
     mode: 'real',
     api: {
-      baseUrl: (window.PNC_API_BASE_URL || '/api').replace(/\/+$/, ''),
+      baseUrl: (window.PNC_API_BASE_URL || 'https://happy-live-api.taher616270.workers.dev/api/v1/game/penalty-nations/api').replace(/\/+$/, ''),
       paths: {
         start: '/round/start',
         shot: '/shot',
-        settle: '/settle'
+        settle: '/settle',
+        balance: '/balance'
       },
       credentials: 'omit',
       headers: function () {
