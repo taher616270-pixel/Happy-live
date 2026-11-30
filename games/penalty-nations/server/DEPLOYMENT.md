@@ -1,41 +1,121 @@
-# Penalty Nations production server
+# Penalty Nations — Railway test host and VPS migration
 
-This service is the authoritative game engine. Happy Live's D1 wallet remains the only wallet ledger; this service stores round state in PostgreSQL, uses Redis for per-player locks and short-lived sessions, and calls the Happy Live game API for every debit, payout, and refund.
+This service is a standalone Docker workload. It is intentionally separate from the Happy Live Flutter app and from every other game. Happy Live D1 remains the only authoritative wallet ledger; this service owns game rounds in PostgreSQL and short-lived coordination/session state in Redis.
 
-## Required production values
+## Current safety state
 
-Create an untracked `.env` from `.env.example`. Never commit it.
+- The game registry remains disabled (`enabled=0`, lifecycle `development`).
+- No Railway service, database, Redis instance, public domain, or server deployment is created by this repository change.
+- Do not enable Railway GitHub auto-deploys while preparing the project. A push to a linked branch can trigger a deployment.
+- Do not set the Worker upstream origin or activate the game until a real server deployment and wallet reconciliation tests have passed.
+- Never put real secrets in GitHub, Docker build arguments, frontend code, Flutter, or committed environment files.
 
-- `JWT_SECRET`: generate a unique 64+ character random secret (for example, `openssl rand -base64 48`).
-- `HAPPY_LIVE_GAME_API=https://happy-live-api.taher616270.workers.dev/api/v1/game`
-- `HAPPY_LIVE_GAME_ID=d29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21`
-- `HAPPY_LIVE_GAME_SERVER_KEY`: one-time key generated from the Happy Live admin game-server-key action. Keep it only in this server's secret environment.
-- `GAME_ORIGIN=https://happy-live.pages.dev`
-- `ALLOWED_APP_ORIGIN=https://happy-live.pages.dev`
-- `DATABASE_URL` and `REDIS_URL`: use private service addresses; the supplied Compose file overrides these with the private Compose network.
+## Railway test topology
 
-Do not put the server key or JWT secret in Flutter, browser JavaScript, the game registry, or a committed file.
+Create a separate Railway project/environment named `Happy Live - Game Tests` and use three isolated services for this game only:
 
-## Host prerequisites
+1. **Penalty Nations API** — source repository `taher616270-pixel/Happy-live`, branch `main`, root directory `/games/penalty-nations/server`. Railway detects the `Dockerfile` in this directory. Keep this as a persistent service; do not configure it as a function or cron job.
+2. **Penalty Nations Postgres** — a dedicated Railway PostgreSQL service, private networking only.
+3. **Penalty Nations Redis** — a dedicated Railway Redis service, private networking only.
 
-Use a persistent Linux host or container platform that supports a continuously running Node.js process and persistent PostgreSQL/Redis volumes. The existing Dockerfile and Compose file are the supported deployment unit. Do not deploy this process as a short-lived serverless function: it runs round cleanup continuously and relies on Redis locks and PostgreSQL transactions.
+Do not reuse Happy Live's database/cache or another game's database/cache. Each future game gets its own API container, Postgres service, and Redis service. The existing `docker-compose.yml` is the portable VPS/local topology: one API container plus private Postgres and Redis containers with named data volumes.
 
-1. Provision a host with Docker Engine and the Docker Compose plugin.
-2. Configure HTTPS on a reverse proxy in front of port 8787. Do not expose PostgreSQL or Redis publicly.
-3. Create the untracked `.env` and set the required values above, including strong PostgreSQL and Redis passwords.
-4. Start only after secrets and the Happy Live server key are provisioned. Verify `GET /health` returns HTTP 200.
-5. Configure the Happy Live Worker variable `PENALTY_NATIONS_API_ORIGIN` to the server's HTTPS origin only (scheme + hostname, no path). The Worker proxy exposes only the game's known API routes.
-6. Confirm session exchange, wallet read, bet debit, settlement credit, and cancellation refund against a test account before enabling the game.
+### API service settings
 
-## Activation gate
+- Root directory: `/games/penalty-nations/server`
+- Builder: Dockerfile (the existing `Dockerfile`)
+- Healthcheck path: `/health`
+- Healthcheck timeout: 120 seconds
+- Public networking: HTTP only to the API service; do not expose Postgres or Redis.
+- Start command: leave empty so Docker `CMD ["node", "server.js"]` is used.
+- Do not add a pre-deploy migration command: the server applies the idempotent `schema.sql` on startup.
+- Keep one replica for wallet/round testing until concurrency and idempotency tests pass.
+- Do not attach an ephemeral filesystem for database data. Use Railway-managed database services.
 
-The registry entry is intentionally left with `enabled=0` and lifecycle `development`. Keep it that way until all of the following are verified:
+### API service variables
 
-- the production host is reachable over HTTPS and `/health` returns 200;
-- the Worker proxy is configured and passes a real session exchange;
-- the server key is active and present only in the server's secret store;
-- the game's config runs in `real` mode and refuses to boot without a valid session/JWT;
-- an end-to-end debit, settlement, and refund test reconciles with Happy Live's canonical wallet ledger;
-- the configured economy multiplier limit is at least 137,749,500,000 basis points (13,774,950x).
+Set these only in Railway's **Penalty Nations API → Variables** screen. Use Railway reference variables for the managed databases:
 
-No application or server deployment is performed by this repository change.
+| Variable | Value / source | Secret? |
+| --- | --- | --- |
+| `NODE_ENV` | `production` | No |
+| `PORT` | Railway-provided `PORT` (do not hardcode) | No |
+| `JWT_SECRET` | Generate a unique random value with `openssl rand -base64 48` | **Yes** |
+| `JWT_ISSUER` | `penalty-nations-server` | No |
+| `JWT_AUDIENCE` | `penalty-nations-client` | No |
+| `HAPPY_LIVE_GAME_API` | `https://happy-live-api.taher616270.workers.dev/api/v1/game` | No |
+| `HAPPY_LIVE_GAME_ID` | `d29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21` | No |
+| `HAPPY_LIVE_GAME_SERVER_KEY` | Generate through the Happy Live admin game-server-key action; use the raw key value | **Yes** |
+| `DATABASE_URL` | Railway reference: `${{Penalty Nations Postgres.DATABASE_URL}}` (select the service/variable from the Railway picker) | **Yes** |
+| `REDIS_URL` | Railway reference: `${{Penalty Nations Redis.REDIS_URL}}` | **Yes** |
+| `GAME_ORIGIN` | `https://happy-live.pages.dev` | No |
+| `ALLOWED_APP_ORIGIN` | `https://happy-live.pages.dev` | No |
+| `PG_POOL_MAX` | `10` for temporary test service | No |
+| `REDIS_KEY_PREFIX` | `pnc:test:` | No |
+| `RATE_LIMIT_PER_SECOND` | `5` | No |
+| `RATE_LIMIT_BURST` | `12` | No |
+| `USER_LOCK_WAIT_MS` | `2500` | No |
+| `ROUND_IDLE_TIMEOUT_MS` | `900000` | No |
+| `CLEANUP_INTERVAL_MS` | `15000` | No |
+| `MAX_REQUEST_BYTES` | `8192` | No |
+| `LOG_LEVEL` | `info` | No |
+
+Railway managed Postgres and Redis credentials are generated by Railway. Reference their private service variables; do not copy public TCP proxy URLs into the API service. Keep Postgres and Redis private.
+
+### Happy Live Worker setting (later, after explicit deployment approval)
+
+After Railway assigns the API service an HTTPS domain, set the Worker variable `PENALTY_NATIONS_API_ORIGIN` to that origin only (scheme + hostname, no path). This Worker setting must not be changed during the current preparation-only stage. It is not the same as `HAPPY_LIVE_GAME_API`: the former points from the Worker proxy to this game server; the latter points from this game server to Happy Live's wallet API.
+
+## Secret generation and custody
+
+Generate `JWT_SECRET` locally with `openssl rand -base64 48`. Generate a strong database password only if running the included Compose stack yourself; use hex to avoid URL-encoding issues:
+
+```sh
+openssl rand -hex 32
+```
+
+For Railway-managed Postgres and Redis, let Railway generate their credentials and use private reference variables. The Happy Live game server key must be generated through the Happy Live admin action and copied directly into Railway's secret variable field. Never paste any of these values into chat, GitHub, an issue, a commit, or a screenshot.
+
+## Test gate — do not enable the game until all pass
+
+Use a dedicated test account with a small, approved test balance. Record before/after balances and the corresponding canonical Happy Live wallet ledger entries.
+
+1. **Read-only baseline:** exchange a valid Happy Live game session, fetch player profile and wallet, and confirm the balance matches the canonical wallet.
+2. **Debit:** start a round with a unique idempotency key; verify exactly one debit in the Happy Live ledger and the expected balance reduction.
+3. **Debit idempotency:** repeat the same start request/key; verify there is no second debit and the same round is returned.
+4. **Settlement credit:** win/cash out a test round; verify the server payout, Happy Live wallet credit, and final ledger balance agree exactly.
+5. **Settlement idempotency:** replay the settlement request; verify no duplicate credit.
+6. **Refund:** start a round and exercise the server cancellation/expiry-refund path; verify exactly one refund restores the original balance.
+7. **Failure/retry:** simulate an upstream timeout or duplicate request around settlement; verify retry/reconciliation never double-credits or loses the round.
+8. **Isolation:** confirm this service uses only its own Postgres and Redis and cannot access another game's data.
+9. **Audit reconciliation:** compare every test debit/credit/refund to `wallet_transactions` audit rows and Happy Live's canonical D1 ledger.
+
+A passing `/health` check alone is not proof of wallet readiness. Do not enable the game unless every test above passes and the ledger reconciles.
+
+## Move this game to the future VPS
+
+The same image and application are portable:
+
+1. Provision one Docker host and a reverse proxy with HTTPS.
+2. Copy this directory to the VPS (or clone the same repository commit).
+3. Create a private `.env` from `.env.example`; set unique VPS secrets and private DB/Redis connection strings.
+4. Run `docker compose up -d --build` from this directory. The Compose stack creates this game's own API, Postgres and Redis containers with named volumes.
+5. Back up and restore the test Postgres data only if test history is needed. Do not copy Railway secrets blindly; rotate secrets and provision a new Happy Live server key if required.
+6. Change `PENALTY_NATIONS_API_ORIGIN` to the VPS HTTPS origin only after validating health and wallet integration on the VPS.
+7. Remove the temporary Railway services only after confirming the VPS is authoritative and any required test records have been backed up.
+
+For every additional game, repeat this layout with its own directory, Docker image, database, Redis, secrets, and isolated private network. Do not share a game's Postgres schema or Redis keyspace with another game.
+
+## Local Docker verification
+
+From this directory, create an untracked `.env` from `.env.example`, set all required values, then run:
+
+```sh
+docker compose config
+docker compose build server
+docker compose up -d
+docker compose ps
+curl -fsS http://localhost:8787/health
+```
+
+The server refuses to start if required secrets or HTTPS origins are missing. `.env` is excluded from the Docker build context and must remain untracked.
