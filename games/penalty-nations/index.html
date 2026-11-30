@@ -9,69 +9,95 @@
 </head>
 <body>
 <div id="app">
-
-  <!-- top bar: logo | balance | menu -->
   <header id="hdr">
     <div class="logo" id="hdrLogo"></div>
     <div class="bal" id="balBox"><span id="balTxt">0</span><i class="cur">$</i></div>
     <button id="menuBtn" aria-label="Menu"><span></span><span></span><span></span></button>
   </header>
-
-  <!-- game area: the PixiJS canvas is inserted here, UI is layered on top -->
   <main id="stage">
-    <div id="ladder"><div class="lad-in">
-      <div class="track"><div class="fill" id="ladFill"></div></div>
-      <div class="cells6" id="ladCells"></div>
-    </div></div>
-
+    <div id="ladder"><div class="lad-in"><div class="track"><div class="fill" id="ladFill"></div></div><div class="cells6" id="ladCells"></div></div></div>
     <div id="youwin"><b id="ywTxt">YOU WIN!</b><div class="amt"><i class="cur">$</i> <span id="ywAmt"></span></div></div>
     <div id="popup"></div>
-    <div id="modeTag">DEMO</div>
-
+    <div id="modeTag" hidden></div>
     <section id="panel">
-      <div class="cell dif">
-        <div class="top"><span class="lbl">DIFFICULTY</span><button class="arr up" id="difUp" aria-label="harder"></button></div>
-        <div class="bot"><span class="val" id="difVal">EASY</span><button class="arr dn" id="difDn" aria-label="easier"></button></div>
-      </div>
-      <div class="cell bet">
-        <div class="top"><button class="arr up" id="betUp" aria-label="bet up"></button><span class="lbl">BET</span></div>
-        <div class="bot"><button class="arr dn" id="betDn" aria-label="bet down"></button><span class="val"><i class="cur">$</i> <span id="betVal">100</span></span></div>
-      </div>
+      <div class="cell dif"><div class="top"><span class="lbl">DIFFICULTY</span><button class="arr up" id="difUp" aria-label="harder"></button></div><div class="bot"><span class="val" id="difVal">EASY</span><button class="arr dn" id="difDn" aria-label="easier"></button></div></div>
+      <div class="cell bet"><div class="top"><button class="arr up" id="betUp" aria-label="bet up"></button><span class="lbl">BET</span></div><div class="bot"><button class="arr dn" id="betDn" aria-label="bet down"></button><span class="val"><i class="cur">$</i> <span id="betVal">100</span></span></div></div>
       <div class="cell lw"><span class="lbl">LAST WIN</span><span class="val"><i class="cur">$</i> <span id="lwVal">0</span></span></div>
       <button class="claim" id="claim" disabled><span class="ct">CLAIM</span><span class="ca"><i class="cur">$</i> <span id="claimAmt"></span></span></button>
     </section>
   </main>
-
-  <!-- menu: Sound ON/OFF + Music ON/OFF -->
   <div id="menu" hidden>
     <button class="row tg on" id="tgSound"><span>Sound</span><b>ON</b></button>
     <button class="row tg on" id="tgMusic"><span>Music</span><b>ON</b></button>
     <button class="row" id="mFull"><span>Fullscreen</span></button>
-    <button class="row" id="mReset"><span>Reset demo balance</span></button>
+    <button class="row" id="mReset" hidden><span>Reset demo balance</span></button>
   </div>
-
-  <!-- loading screen -->
-  <div id="loader">
-    <div class="logo big" id="loadLogo"></div>
-    <div class="bar"><div id="loadBar"></div></div>
-    <div id="loadText">Loading... 0%</div>
-  </div>
+  <div id="loader"><div class="logo big" id="loadLogo"></div><div class="bar"><div id="loadBar"></div></div><div id="loadText">Waiting for secure Happy Live session…</div></div>
 </div>
-
 <script src="js/config.js"></script>
 <script>
-/* Loads PixiJS 8 (local vendor/pixi.min.js first, CDN as fallback) and then bundle.min.js */
 (function () {
-  var cfg = window.GAME_CONFIG || {}, v = cfg.assetVersion || '1';
-  var srcs = [cfg.pixiLocal || 'vendor/pixi.min.js', cfg.pixiCdn];
-  function add(src, ok, bad) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s); }
-  function fatal(m) { var t = document.getElementById('loadText'); t.textContent = m; t.style.color = '#ff8a8a'; }
-  function boot() { add('bundle.min.js?v=' + v, function () {}, function () { fatal('bundle.min.js not found'); }); }
-  function next(i) {
-    if (i >= srcs.length || !srcs[i]) return fatal('PixiJS could not be loaded (add vendor/pixi.min.js or check internet)');
-    add(srcs[i], function () { window.PIXI ? boot() : next(i + 1); }, function () { next(i + 1); });
+  'use strict';
+  var started = false, exchanging = false;
+  var cfg = window.GAME_CONFIG || {};
+  var apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1/game/penalty-nations/api';
+  function fatal(message) {
+    var t = document.getElementById('loadText');
+    if (t) { t.textContent = message; t.style.color = '#ff8a8a'; }
+    if (window.parent !== window) window.parent.postMessage({type:'happy-live-game-session-failed', message:String(message)}, window.location.origin);
   }
-  next(0);
+  function script(src) {
+    return new Promise(function (resolve, reject) {
+      var s = document.createElement('script'); s.src = src; s.onload = resolve;
+      s.onerror = function () { reject(new Error('SCRIPT_LOAD_FAILED: ' + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  async function boot(sessionToken) {
+    if (started || exchanging) return;
+    exchanging = true;
+    try {
+      if (typeof sessionToken !== 'string' || sessionToken.length < 32 || sessionToken.length > 512) throw new Error('INVALID_HAPPY_LIVE_GAME_SESSION');
+      window.PNC_API_BASE_URL = apiBase;
+      await script('js/config.production.js?v=' + (cfg.assetVersion || '4'));
+      var production = window.PNC_PRODUCTION_CONFIG;
+      if (!production || production.mode !== 'real' || !production.api) throw new Error('PRODUCTION_CONFIG_MISSING');
+      var exchangeResponse = await fetch(apiBase + '/session/exchange', {
+        method: 'POST', mode: 'cors', credentials: 'omit',
+        headers: {'Content-Type':'application/json', 'Accept':'application/json'},
+        body: JSON.stringify({sessionToken:sessionToken})
+      });
+      var exchanged = await exchangeResponse.json().catch(function(){ return {}; });
+      if (!exchangeResponse.ok || exchanged.ok !== true || typeof exchanged.accessToken !== 'string' || exchanged.accessToken.length < 40) {
+        throw new Error(exchanged.error || 'GAME_SESSION_EXCHANGE_FAILED');
+      }
+      window.PNC_JWT = exchanged.accessToken;
+      cfg.mode = 'real';
+      cfg.api = production.api;
+      if (cfg.mode !== 'real') throw new Error('DEMO_MODE_FORBIDDEN');
+      await new Promise(function (resolve, reject) {
+        var sources = [cfg.pixiLocal || 'vendor/pixi.min.js', cfg.pixiCdn];
+        var index = 0;
+        function next() {
+          if (window.PIXI) return resolve();
+          if (index >= sources.length || !sources[index]) return reject(new Error('PIXIJS_LOAD_FAILED'));
+          var src = sources[index++];
+          script(src).then(function(){ window.PIXI ? resolve() : next(); }).catch(next);
+        }
+        next();
+      });
+      await import('./js/main.js?v=' + (cfg.assetVersion || '4'));
+      started = true;
+      window.parent.postMessage({type:'happy-live-game-session-received'}, window.location.origin);
+    } catch (error) {
+      console.error('[Penalty Nations production boot]', error);
+      fatal(error && error.message ? error.message : 'PRODUCTION_GAME_START_FAILED');
+    } finally { exchanging = false; }
+  }
+  window.addEventListener('message', function (event) {
+    if (event.source !== window.parent || event.origin !== window.location.origin || !event.data || typeof event.data !== 'object') return;
+    if (event.data.type === 'happy-live-game-session') boot(event.data.sessionToken);
+  });
 })();
 </script>
 </body>
