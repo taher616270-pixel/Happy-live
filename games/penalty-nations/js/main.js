@@ -25,8 +25,30 @@ class Game {
   setBalance(n) { this.balance = n; this.ui.setBalance(n); }
 
   async init() {
-    const { balance } = await this.backend.init();
-    this.setBalance(balance); this.refreshPanel(); this.ui.setClaim(null);
+    const state = await this.backend.init();
+    this.setBalance(state.balance);
+    if (state.round) {
+      const diffIndex = this.order.indexOf(state.round.difficulty);
+      const betIndex = CFG.bets.indexOf(Number(state.round.bet));
+      if (diffIndex >= 0) this.diffIdx = diffIndex;
+      if (betIndex >= 0) this.betIdx = betIndex;
+      this.round = {
+        id: state.round.roundId,
+        step: Number(state.round.step || 0),
+        bet: Number(state.round.bet),
+        diff: state.round.difficulty
+      };
+      this.ui.lock(true);
+      if (this.round.step > 0) {
+        this.ui.setClaim(payout(CFG, this.round.bet, Number(state.round.multiplier || 0)));
+      } else {
+        this.ui.setClaim(null);
+      }
+    } else {
+      this.ui.lock(false);
+      this.ui.setClaim(null);
+    }
+    this.refreshPanel();
   }
   refreshPanel() {
     this.ui.setDifficulty(CFG.difficulties[this.diff].label); this.ui.setBet(this.bet);
