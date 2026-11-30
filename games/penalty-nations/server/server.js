@@ -25,12 +25,12 @@ const SECRET = process.env.JWT_SECRET || '';
 const ISSUER = process.env.JWT_ISSUER || 'penalty-nations-server';
 const AUDIENCE = process.env.JWT_AUDIENCE || 'penalty-nations-client';
 const PREFIX = process.env.REDIS_KEY_PREFIX || 'pnc:prod:';
-const MAX_MULTIPLIER = 233.28;
+const MAX_MULTIPLIER = 13774950;
 const IDLE_MS = Number(process.env.ROUND_IDLE_TIMEOUT_MS || 900000);
 const LOCK_MS = Number(process.env.USER_LOCK_WAIT_MS || 2500);
 const RATE = Number(process.env.RATE_LIMIT_PER_SECOND || 5);
 const BURST = Number(process.env.RATE_LIMIT_BURST || 12);
-const GAME = Object.freeze({ rtp: 0.96, zones: 15, maxSteps: 15, maxWin: 0, difficulties: { easy: { safeZones: 11 }, medium: { safeZones: 8 }, hard: { safeZones: 5 } } });
+const GAME = Object.freeze({ rtp: 0.96, zones: 15, maxSteps: 15, maxWin: 5000000, difficulties: { easy: { safeZones: 11 }, medium: { safeZones: 8 }, hard: { safeZones: 5 } } });
 
 function configCheck() {
   const missing = [];
@@ -47,9 +47,14 @@ const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 function mult(diff, step) {
   const d = GAME.difficulties[diff];
   if (!d || !Number.isSafeInteger(step) || step < 1 || step > GAME.maxSteps) throw new Error('BAD_MULTIPLIER');
-  return round2(GAME.rtp * Math.pow(GAME.zones / d.safeZones, step));
+  return Math.min(MAX_MULTIPLIER, round2(GAME.rtp * Math.pow(GAME.zones / d.safeZones, step)));
 }
-function payout(bet, m) { const n = Math.round(bet * m); return GAME.maxWin > 0 ? Math.min(n, GAME.maxWin) : n; }
+function payout(bet, m) {
+  const n = Math.round(bet * m);
+  return GAME.maxWin > 0
+    ? Math.min(n, GAME.maxWin)
+    : n;
+}
 function validKey(k) { return typeof k === 'string' && /^[A-Za-z0-9._:-]{8,128}$/.test(k); }
 function idem(req) { return req.get('Idempotency-Key') || req.get('X-Idempotency-Key') || req.body?.idempotencyKey || ''; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
