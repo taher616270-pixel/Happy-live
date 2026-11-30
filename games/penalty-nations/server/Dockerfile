@@ -1,9 +1,9 @@
 FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
-COPY package.json ./
+COPY games/penalty-nations/server/package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
-COPY server.js schema.sql ./
+COPY games/penalty-nations/server/server.js games/penalty-nations/server/schema.sql ./
 RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
 USER app
 EXPOSE 8787
