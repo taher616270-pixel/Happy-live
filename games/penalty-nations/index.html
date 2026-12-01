@@ -70,6 +70,11 @@
         throw new Error(exchanged.error || 'GAME_SESSION_EXCHANGE_FAILED');
       }
       window.PNC_JWT = exchanged.accessToken;
+      // Exchange already reads the canonical Happy Live wallet server-side.
+      // Keep that verified balance for the game's first render.
+      var initialBalance = Number(exchanged.balance);
+      if (!Number.isFinite(initialBalance) || initialBalance < 0) throw new Error('INVALID_EXCHANGE_WALLET_BALANCE');
+      window.PNC_EXCHANGE_BALANCE = initialBalance;
       cfg.mode = 'real';
       cfg.api = production.api;
       if (cfg.mode !== 'real') throw new Error('DEMO_MODE_FORBIDDEN');
