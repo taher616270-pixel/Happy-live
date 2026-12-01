@@ -57,7 +57,7 @@
     try {
       if (typeof sessionToken !== 'string' || sessionToken.length < 32 || sessionToken.length > 512) throw new Error('INVALID_HAPPY_LIVE_GAME_SESSION');
       window.PNC_API_BASE_URL = apiBase;
-      await script('js/config.production.js?v=' + (cfg.assetVersion || '4'));
+      await script('js/config.production.js?v=8d25d2d');
       var production = window.PNC_PRODUCTION_CONFIG;
       if (!production || production.mode !== 'real' || !production.api) throw new Error('PRODUCTION_CONFIG_MISSING');
       var exchangeResponse = await fetch(apiBase + '/session/exchange', {
@@ -73,11 +73,24 @@
       cfg.mode = 'real';
       cfg.api = production.api;
       if (cfg.mode !== 'real') throw new Error('DEMO_MODE_FORBIDDEN');
-      await script('vendor/pixi.min.js?v=' + (cfg.assetVersion || '4'));
+      await script('vendor/pixi.min.js?v=8d25d2d');
       if (!window.PIXI || typeof window.PIXI.Application !== 'function') {
         throw new Error('LOCAL_PIXIJS_V8_INVALID_OR_MISSING');
       }
-      await import('./js/main.js?v=' + (cfg.assetVersion || '4'));
+      // Preflight each ES module so WebView reports the exact missing URL.
+      var modules = ['js/main.js','js/engine.js','js/audio.js','js/ui.js','js/scene.js','js/winscreen.js','js/gfx.js','js/tween.js','js/util.js'];
+      for (var i = 0; i < modules.length; i++) {
+        var moduleUrl = modules[i] + '?v=8d25d2d';
+        var check;
+        try { check = await fetch(moduleUrl, {cache:'no-store', credentials:'same-origin'}); }
+        catch (_) { throw new Error('Failed to load: ' + modules[i]); }
+        if (!check.ok) throw new Error('Failed to load: ' + modules[i] + ' (HTTP ' + check.status + ')');
+      }
+      try { await import('./js/main.js?v=8d25d2d'); }
+      catch (moduleError) {
+        var detail = moduleError && moduleError.message ? moduleError.message : String(moduleError);
+        throw new Error('Failed to initialize module: js/main.js (' + detail + ')');
+      }
       started = true;
       window.parent.postMessage({type:'happy-live-game-session-received'}, window.location.origin);
     } catch (error) {
