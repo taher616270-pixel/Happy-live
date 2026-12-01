@@ -63,7 +63,7 @@ export function paintStadium(L, dpr) {
 
   // ---- sky
   let gr = g.createLinearGradient(0, 0, 0, hz);
-  gr.addColorStop(0, '#1d2552'); gr.addColorStop(0.5, '#3c5596'); gr.addColorStop(1, '#8f7fb0');
+  gr.addColorStop(0, '#42a5f5'); gr.addColorStop(0.5, '#79c5ff'); gr.addColorStop(1, '#d6efff');
   g.fillStyle = gr; g.fillRect(0, 0, W, hz);
 
   // ---- stand bowl (curved top edge)
@@ -82,7 +82,7 @@ export function paintStadium(L, dpr) {
     }
   }
   g.globalAlpha = 1;
-  gr = g.createLinearGradient(0, sTop, 0, sBot); gr.addColorStop(0, 'rgba(8,10,30,.62)'); gr.addColorStop(0.55, 'rgba(8,10,30,.15)'); gr.addColorStop(1, 'rgba(0,0,0,.35)');
+  gr = g.createLinearGradient(0, sTop, 0, sBot); gr.addColorStop(0, 'rgba(8,10,30,.28)'); gr.addColorStop(0.55, 'rgba(8,10,30,.06)'); gr.addColorStop(1, 'rgba(0,0,0,.12)');
   g.fillStyle = gr; g.fillRect(0, sTop - curve, W, sh + curve);
   // tier walkway + hanging flags
   const wy = sTop + sh * 0.56, fh = Math.max(8, sh * 0.1), fw = fh * 1.45;
@@ -123,16 +123,16 @@ export function paintStadium(L, dpr) {
 
   // ---- pitch
   const ph = H - hz;
-  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, '#2f7f1c'); gr.addColorStop(0.5, '#3c9a22'); gr.addColorStop(1, '#2b7a18');
+  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, '#43a928'); gr.addColorStop(0.5, '#55bd32'); gr.addColorStop(1, '#389b25');
   g.fillStyle = gr; g.fillRect(0, hz, W, ph + 1);
   const N = 14;
   for (let k = 0; k < N; k++) {                                                 // perspective mowing stripes
     const y0 = hz + ph * Math.pow(k / N, 1.55), y1 = hz + ph * Math.pow((k + 1) / N, 1.55);
-    g.fillStyle = k % 2 ? 'rgba(255,255,200,.07)' : 'rgba(0,30,0,.10)'; g.fillRect(0, y0, W, y1 - y0 + 0.5);
+    g.fillStyle = k % 2 ? 'rgba(255,255,200,.12)' : 'rgba(0,30,0,.025)'; g.fillRect(0, y0, W, y1 - y0 + 0.5);
   }
   for (let i = 0; i < 2200; i++) {                                              // grass blades
     const y = hz + rnd() * ph, x = rnd() * W, s = 1 + ((y - hz) / ph) * 4;
-    g.strokeStyle = rnd() > 0.5 ? 'rgba(210,255,150,.10)' : 'rgba(0,40,0,.12)'; g.lineWidth = 1;
+    g.strokeStyle = rnd() > 0.5 ? 'rgba(230,255,190,.14)' : 'rgba(0,40,0,.035)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 2, y - s); g.stroke();
   }
   // lines: goal line + 6-yard box (perspective)
@@ -144,8 +144,6 @@ export function paintStadium(L, dpr) {
   g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(L.ballX, L.ballY + L.ballR * 1.05, L.ballR * 0.34, L.ballR * 0.12, 0, 0, 6.3); g.fill();
   // light pool + vignette
   const lp = g.createRadialGradient(W / 2, H * 0.62, 0, W / 2, H * 0.62, W * 0.7);
-  lp.addColorStop(0, 'rgba(255,255,190,.14)'); lp.addColorStop(1, 'rgba(255,255,190,0)'); g.fillStyle = lp; g.fillRect(0, hz, W, ph);
-  const vg = g.createLinearGradient(0, 0, W, 0); vg.addColorStop(0, 'rgba(0,0,0,.35)'); vg.addColorStop(0.2, 'rgba(0,0,0,0)'); vg.addColorStop(0.8, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.35)');
-  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  lp.addColorStop(0, 'rgba(255,255,220,.24)'); lp.addColorStop(1, 'rgba(255,255,190,0)'); g.fillStyle = lp; g.fillRect(0, hz, W, ph);
   return c;
 }
