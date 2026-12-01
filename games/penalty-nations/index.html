@@ -74,7 +74,7 @@
       cfg.api = production.api;
       if (cfg.mode !== 'real') throw new Error('DEMO_MODE_FORBIDDEN');
       await new Promise(function (resolve, reject) {
-        var sources = [cfg.pixiLocal || 'vendor/pixi.min.js', cfg.pixiCdn];
+        var sources = [cfg.pixiLocal, cfg.pixiCdn, cfg.pixiCdnFallback].filter(Boolean);
         var index = 0;
         function next() {
           if (window.PIXI) return resolve();
