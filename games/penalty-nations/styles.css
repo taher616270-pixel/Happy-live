@@ -17,6 +17,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;paddin
 #hdr{height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 14px 0;display:flex;align-items:center;justify-content:space-between;background:#1d1f20;border-bottom:1px solid #2c3032;z-index:5;position:relative}
 .bal{position:absolute;left:50%;transform:translateX(-50%);background:#070808;border-radius:9px;padding:9px 16px;font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px;min-width:128px;justify-content:center;box-shadow:inset 0 0 0 1px #262a2c}
 .bal .cur{width:1.2em;height:1.2em;font-size:.8em;margin:0}
+.bal.compact{font-size:14px;padding:8px 10px}
 #menuBtn{width:40px;height:40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:5px}
 #menuBtn span{display:block;height:2.5px;border-radius:2px;background:#d9dddf;width:20px}
 
