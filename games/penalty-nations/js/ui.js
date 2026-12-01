@@ -38,10 +38,16 @@ export class UI {
   fatal(msg) { $('loadText').textContent = msg; $('loadText').style.color = '#ff8a8a'; }
 
   /* ---- wallet */
-  setBalance(n) { this.balance = n; this.balEl.textContent = fmtBal(n); }
+  renderBalance(n) {
+    const value = fmtBal(n);
+    this.balEl.textContent = value;
+    const box = this.balEl.parentElement;
+    if (box) box.classList.toggle('compact', value.length > 9);
+  }
+  setBalance(n) { this.balance = n; this.renderBalance(n); }
   animateBalance(to, dur = 1000) {
     const from = this.balance, t0 = performance.now(); this.balance = to; cancelAnimationFrame(this._raf);
-    const step = (now) => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); this.balEl.textContent = fmtBal(from + (to - from) * e); if (k < 1) this._raf = requestAnimationFrame(step); };
+    const step = (now) => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); this.renderBalance(from + (to - from) * e); if (k < 1) this._raf = requestAnimationFrame(step); };
     this._raf = requestAnimationFrame(step);
   }
 
