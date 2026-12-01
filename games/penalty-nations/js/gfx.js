@@ -4,7 +4,15 @@ export const mkCanvas = (w, h) => { const c = document.createElement('canvas'); 
 export const texFrom = (c) => PIXI.Texture.from(c);
 
 export function loadImage(url) {
-  return new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = () => no(new Error('image failed: ' + url)); i.src = url; });
+  return new Promise((ok, no) => {
+    const i = new Image(); i.decoding = 'async';
+    let settled = false;
+    const finish = (fn, value) => { if (settled) return; settled = true; clearTimeout(timer); fn(value); };
+    const timer = setTimeout(() => { i.onload = i.onerror = null; finish(no, new Error('image timeout: ' + url)); }, 12000);
+    i.onload = () => finish(ok, i);
+    i.onerror = () => finish(no, new Error('image failed: ' + url));
+    i.src = url;
+  });
 }
 /** Loads an SVG/PNG and rasterises it at `scale`x for crisp rendering. Returns { texture, w, h } (w/h = natural size). */
 export async function loadArt(url, ver, scale = 2, fallbackColor = '#888', optional = false) {
