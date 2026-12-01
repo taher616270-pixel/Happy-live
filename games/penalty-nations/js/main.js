@@ -46,7 +46,7 @@ class Game {
       }
     } else {
       this.ui.lock(false);
-      this.ui.setClaim(null);
+      this.ui.setStart(this.bet);
     }
     this.refreshPanel();
   }
@@ -61,25 +61,14 @@ class Game {
   }
   changeBet(dir) {
     if (!this.canEdit()) return; const n = clamp(this.betIdx + dir, 0, CFG.bets.length - 1);
-    if (n === this.betIdx) return; this.betIdx = n; this.audio.play('click'); this.ui.setBet(this.bet);
+    if (n === this.betIdx) return; this.betIdx = n; this.audio.play('click'); this.ui.setBet(this.bet); if (!this.round) this.ui.setStart(this.bet);
   }
 
-  /** One penalty kick at `zone` (0..14). The first kick of a round places the bet. */
+  /** A kick only plays inside a round already started from the CLAIM button. */
   async shoot(zone) {
-    if (this.busy || this.win.active || zone < 0 || zone >= ZONES) return;
+    if (this.busy || this.win.active || !this.round || zone < 0 || zone >= ZONES) return;
     this.busy = true; this.ui.setBusy(true);
     try {
-      if (!this.round) {
-        let r;
-        try { r = await this.backend.start({ bet: this.bet, difficulty: this.diff }); }
-        catch (e) {
-          const nofunds = e.message === 'INSUFFICIENT_FUNDS' || e.code === 'INSUFFICIENT_FUNDS';
-          this.ui.popup(nofunds ? CFG.texts.noFunds : CFG.texts.error, 1500); return;
-        }
-        this.round = { id: r.roundId, step: 0, bet: this.bet, diff: this.diff };
-        this.setBalance(r.balance); this.ui.lock(true); this.audio.play('bet_accept');
-        this.ui.popup(CFG.texts.betAccepted, CFG.timing.betPopupMs);                // centre-screen "bet accepted", 1.5 s
-      }
       const res = await this.backend.shot({ roundId: this.round.id, zone });
       await this.scene.playShot(zone, res.result, res.keeperZone);
       const table = this.backend.table(this.round.diff);
@@ -89,31 +78,43 @@ class Game {
         else { this.setBalance(res.balance); this.ui.setClaim(payout(CFG, this.round.bet, res.multiplier)); }
       } else {
         this.round = null; this.ui.setLadder(table, 0); this.ui.setClaim(null); this.ui.lock(false);
-        this.audio.play('lose'); this.setBalance(res.balance);
+        this.audio.play('lose'); this.setBalance(res.balance); this.ui.setStart(this.bet);
       }
       await this.scene.resetRound();
     } catch (e) {
       console.error('[PNC]', e); this.ui.popup(CFG.texts.error, 1800);
-      this.round = null; this.ui.setClaim(null); this.ui.lock(false); this.refreshPanel(); try { await this.scene.resetRound(); } catch (_) {}
+      this.ui.setClaim(this.round && this.round.step > 0 ? payout(CFG, this.round.bet, this.table()[this.round.step]) : null); if (!this.round) { this.ui.lock(false); this.ui.setStart(this.bet); } try { await this.scene.resetRound(); } catch (_) {}
     } finally { this.busy = false; this.ui.setBusy(false); }
   }
 
   async claim() {
-    if (this.busy || !this.round || this.round.step < 1 || this.win.active) return;
+    if (this.busy || this.win.active) return;
     this.busy = true; this.ui.setBusy(true);
     try {
+      if (!this.round) {
+        const r = await this.backend.start({ bet: this.bet, difficulty: this.diff });
+        this.round = { id: r.roundId, step: 0, bet: this.bet, diff: this.diff };
+        this.setBalance(r.balance); this.ui.lock(true); this.ui.setClaim(null);
+        this.audio.play('bet_accept');
+        this.ui.popup(CFG.texts.betAccepted, CFG.timing.betPopupMs);
+        return;
+      }
+      if (this.round.step < 1) return;
       const r = await this.backend.settle({ roundId: this.round.id });
       await this.finishWin(r.win, r.balance);
       await this.scene.resetRound();
-    } catch (e) { console.error('[PNC]', e); this.ui.popup(CFG.texts.error, 1800); }
-    finally { this.busy = false; this.ui.setBusy(false); }
+    } catch (e) {
+      console.error('[PNC]', e);
+      const nofunds = e.message === 'INSUFFICIENT_FUNDS' || e.code === 'INSUFFICIENT_FUNDS';
+      this.ui.popup(nofunds ? CFG.texts.noFunds : CFG.texts.error, 1800);
+    } finally { this.busy = false; this.ui.setBusy(false); }
   }
 
   /** Pays out: coins fly to the wallet, balance counts up, then the matching win screen (or "YOU WIN"). */
   async finishWin(win, newBalance) {
     const bet = this.round.bet, prev = this.balance, from = this.ui.claimCenter(), to = this.ui.balanceCenter();
     this.round = null; this.balance = newBalance; this.audio.play('claim');
-    this.ui.setClaim(null); this.ui.setLadder(this.table(), 0); this.ui.setLastWin(win); this.ui.lock(false);
+    this.ui.setClaim(null); this.ui.setLadder(this.table(), 0); this.ui.setLastWin(win); this.ui.lock(false); this.ui.setStart(this.bet);
     this.ui.animateBalance(newBalance, 1100);
     await this.scene.flyCoins(from, to, win >= bet * 10 ? 18 : 10, () => this.audio.play('coins_count', { vol: 0.45 }));
     const mult = win / bet, tier = CFG.winTiers.slice().sort((a, b) => b.min - a.min).find((t) => mult >= t.min);
