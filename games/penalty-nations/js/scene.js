@@ -19,14 +19,14 @@ export class Scene {
     this.pointer = { x: 0, y: 0 }; this.netT = 99; this.netAmp = 0; this.netImpact = { x: 0, y: 0 }; this.follow = null;
     this.flashT = 0; this.sparks = []; this.sparkClock = 0; this.touchAimUntil = 0; this.lastSize = '';
     const st = app.stage;
-    this.bg = new Sprite(); this.flashG = new Graphics(); this.netG = new Graphics();
+    this.bg = new Sprite(); this.flashG = new Graphics(); this.netG = new Graphics(); this.targetG = new Graphics();
     this.playerSp = new Sprite(); this.keeperC = new Container(); this.stand = new Sprite(); this.diveSp = new Sprite();
     this.frameG = new Graphics(); this.aimG = new Graphics();
     this.ballC = new Container(); this.shadowG = new Graphics(); this.ballSp = new Sprite(); this.ringG = new Graphics();
     this.fxC = new Container();
     this.keeperC.addChild(this.stand, this.diveSp); this.diveSp.visible = false;
     this.ballC.addChild(this.shadowG, this.ballSp, this.ringG);
-    st.addChild(this.bg, this.flashG, this.netG, this.playerSp, this.keeperC, this.frameG, this.aimG, this.ballC, this.fxC);
+    st.addChild(this.bg, this.flashG, this.netG, this.targetG, this.playerSp, this.keeperC, this.frameG, this.aimG, this.ballC, this.fxC);
     this.stand.anchor.set(0.5, 1); this.ballSp.anchor.set(0.5); this.ballSp.texture = this.A.ball.texture;
     if (CFG.player && CFG.player.enabled && this.A.player) { this.playerSp.texture = this.A.player.texture; this.playerSp.anchor.set(0.5, 1); } else this.playerSp.visible = false;
   }
@@ -58,7 +58,7 @@ export class Scene {
     // keeper + player
     this.setDifficulty(this.diff, true);
     if (this.playerSp.visible) { const ph = ballR * 7, k = this.A.player; this.playerSp.scale.set(ph / k.h / k.k); this.playerSp.position.set(L.ballX, L.ballY + ballR * 2.5); }
-    this.drawFrame(); this.drawNet(0, 0);
+    this.drawFrame(); this.drawNet(0, 0); this.drawTargets();
   }
 
   setDifficulty(key, keepPose) {
@@ -99,6 +99,22 @@ export class Scene {
     for (let i = 0; i <= nx; i++) { const x = lerp(x0, x1, i / nx); for (let s = 0; s <= seg; s++) { const p = disp(x, lerp(y0, y1, s / seg)); s ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } }
     for (let j = 0; j <= ny; j++) { const y = lerp(y0, y1, j / ny); for (let s = 0; s <= seg * 2; s++) { const p = disp(lerp(x0, x1, s / (seg * 2)), y); s ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } }
     g.stroke({ width: 1, color: 0xffffff, alpha: 0.5 });
+  }
+
+  // Six fixed target markers on the goal, visible before every shot.
+  drawTargets() {
+    const g = this.targetG, L = this.L; g.clear();
+    if (!L) return;
+    const radius = Math.max(7, Math.min(L.zoneW, L.zoneH) * 0.105);
+    for (let row = 0; row < 2; row++) {
+      for (let col = 0; col < 3; col++) {
+        const x = L.inner.x0 + L.inner.x1 * 0 + (col + 0.5) * (L.inner.x1 - L.inner.x0) / 3;
+        const y = L.inner.y0 + (row + 0.5) * (L.inner.y1 - L.inner.y0) / 2;
+        g.circle(x, y, radius + 2).fill({ color: 0xffffff, alpha: 0.13 });
+        g.circle(x, y, radius).stroke({ width: 2.5, color: 0xffffff, alpha: 0.95 });
+        g.circle(x, y, Math.max(2, radius * 0.22)).fill({ color: 0xffffff, alpha: 0.95 });
+      }
+    }
   }
 
   /* ------------------------------------------------------------------ zones */
@@ -174,7 +190,7 @@ export class Scene {
   /* -------------------------------------------------------------- the shot */
   async playShot(zone, result, keeperZone) {
     const L = this.L, T = this.zoneCenter(zone), K = this.zoneCenter(keeperZone);
-    this.idle = false; this.ringOn = false; this.aimOn = false; this.ringG.clear();
+    this.idle = false; this.ringOn = false; this.aimOn = false; this.ringG.clear(); this.aimG.clear(); this.targetG.clear();
     const P1 = { x: T.x + (Math.random() - 0.5) * L.zoneW * 0.35, y: T.y + (Math.random() - 0.5) * L.zoneH * 0.3 };
     this.audio.play('kick'); this.audio.play('whoosh', { vol: 0.55 });
     this.kickPlayer();
@@ -247,7 +263,7 @@ export class Scene {
     this.stand.anchor.set(0.5, 1); this.stand.rotation = 0;
     this.ballC.position.set(L.ballX, L.ballY); this.ballSp.rotation = 0; this.shadowG.visible = true; this.ballC.scale.set(0.2);
     await tween(this.CFG.timing.resetMs * 0.45, (k) => { this.keeperC.alpha = k; this.ballC.alpha = k; this.ballC.scale.set(lerp(0.2, 1, ease.outBack(k))); });
-    this.ballC.scale.set(1); this.idle = true; this.ringOn = true;
+    this.ballC.scale.set(1); this.idle = true; this.ringOn = true; this.stand.visible = true; this.diveSp.visible = false; this.stand.alpha = 1; this.diveSp.alpha = 0; this.stand.position.set(L.cx, L.goalBottom - L.goalH * 0.04); this.stand.scale.x = Math.abs(this.stand.scale.x); this.drawTargets();
   }
 
   /* ------------------------------------------------------------------ coins */
