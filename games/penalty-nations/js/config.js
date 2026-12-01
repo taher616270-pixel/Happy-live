@@ -36,7 +36,7 @@ window.GAME_CONFIG = {
   defaultDifficulty: 'easy',
 
   /* ------------------------------- BETS ------------------------------ */
-  bets: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
+  bets: [100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000],
   defaultBet: 100,
   maxWin: 5000000,            // must match the authoritative server payout cap
 
