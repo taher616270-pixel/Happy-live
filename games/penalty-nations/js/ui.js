@@ -58,6 +58,7 @@ export class UI {
   lock(on) { this.panel.classList.toggle('locked', on); }
   setBusy(b) { this.busy = b; this._claimState(); }
   setClaim(amount) { this.claimAmount = amount; this._claimState(); }
+  setStart(amount) { this.claimAmount = amount; this._claimState(); }
   _claimState() {
     const on = this.claimAmount != null && !this.busy, btn = this.claimBtn;
     btn.disabled = !on; btn.classList.toggle('ready', this.claimAmount != null);
