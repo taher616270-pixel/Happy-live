@@ -427,7 +427,7 @@ function json(data: unknown, status = 200, origin?: string, env?: Env): Response
     headers.set("access-control-allow-origin", origin);
     headers.set("vary", "Origin");
     headers.set("access-control-allow-credentials", "true");
-    headers.set("access-control-allow-headers", "Content-Type, Authorization, Range, If-Range");
+    headers.set("access-control-allow-headers", "Content-Type, Authorization, Idempotency-Key, X-Idempotency-Key, Range, If-Range");
     headers.set("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
   }
 
@@ -469,7 +469,7 @@ export default {
         headers.set("access-control-allow-origin", origin);
         headers.set("vary", "Origin");
         headers.set("access-control-allow-credentials", "true");
-        headers.set("access-control-allow-headers", "Content-Type, Authorization, Range, If-Range");
+        headers.set("access-control-allow-headers", "Content-Type, Authorization, Idempotency-Key, X-Idempotency-Key, Range, If-Range");
         headers.set("access-control-allow-methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
       }
       return new Response(null, { status: 204, headers });
