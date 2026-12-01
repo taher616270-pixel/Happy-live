@@ -86,9 +86,14 @@ class RealBackend {
     return data;
   }
   async init() {
-    // Fail closed: a missing API/session must never look like a valid zero/demo wallet.
+    // The exchange endpoint has already authenticated the Happy Live session
+    // and fetched its canonical wallet balance. Use that exact value for the
+    // first render instead of making the UI depend on a second wallet request.
+    const exchangedBalance = Number(window.PNC_EXCHANGE_BALANCE);
     const [wallet, active] = await Promise.all([
-      this._call('GET', this.api.paths.balance),
+      Number.isFinite(exchangedBalance) && exchangedBalance >= 0
+        ? Promise.resolve({ balance: exchangedBalance })
+        : this._call('GET', this.api.paths.balance),
       this.api.paths.active ? this._call('GET', this.api.paths.active) : Promise.resolve({ round: null })
     ]);
     if (!Number.isFinite(Number(wallet.balance)) || Number(wallet.balance) < 0) throw new Error('INVALID_WALLET_BALANCE');
