@@ -41,6 +41,7 @@ class_name = "CrashRocketGame"
 
 [vars]
 APP_ENV = "production"
+PENALTY_NATIONS_API_ORIGIN = "https://happy-live-production.up.railway.app"
 GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
 
 [[d1_databases]]
