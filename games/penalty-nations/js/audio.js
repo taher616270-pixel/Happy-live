@@ -9,19 +9,33 @@ export class AudioManager {
     const AC = window.AudioContext || window.webkitAudioContext;
     const names = Object.keys(this.CFG.sounds);
     if (AC) {
-      this.ctx = new AC();
-      this.sfxGain = this.ctx.createGain(); this.sfxGain.connect(this.ctx.destination);
-      this.musicGain = this.ctx.createGain(); this.musicGain.connect(this.ctx.destination);
-      this._applyGain();
+      try {
+        this.ctx = new AC();
+        this.sfxGain = this.ctx.createGain(); this.sfxGain.connect(this.ctx.destination);
+        this.musicGain = this.ctx.createGain(); this.musicGain.connect(this.ctx.destination);
+        this._applyGain();
+      } catch (e) {
+        console.warn('[PNC] WebAudio unavailable; continuing without sound:', e.message);
+        this.ctx = null;
+      }
     }
     const v = this.CFG.assetVersion ? '?v=' + this.CFG.assetVersion : '';
     await Promise.all(names.map(async (n) => {
+      let timer;
       try {
         if (!this.ctx) throw new Error('no WebAudio');
-        const res = await fetch(this.CFG.sounds[n] + v); const ab = await res.arrayBuffer();
-        this.buf[n] = await new Promise((ok, no) => this.ctx.decodeAudioData(ab, ok, no));   // callback form = works on old Safari too
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        timer = setTimeout(() => { if (controller) controller.abort(); }, 7000);
+        const res = await fetch(this.CFG.sounds[n] + v, controller ? { signal: controller.signal } : {});
+        if (!res.ok) throw new Error('HTTP_' + res.status);
+        const ab = await res.arrayBuffer();
+        const decoded = new Promise((ok, no) => this.ctx.decodeAudioData(ab, ok, no));
+        this.buf[n] = await Promise.race([
+          decoded,
+          new Promise((_, no) => setTimeout(() => no(new Error('audio decode timeout')), 7000))
+        ]);
       } catch (e) { console.warn('[PNC] sound failed:', n, e.message); }
-      onStep && onStep();
+      finally { clearTimeout(timer); if (onStep) onStep(); }
     }));
   }
   _applyGain() {
