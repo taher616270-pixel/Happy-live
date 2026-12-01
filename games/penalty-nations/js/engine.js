@@ -61,9 +61,19 @@ class RealBackend {
     const timer = setTimeout(() => { if (controller) controller.abort(); }, 15000);
     let res;
     try {
+      const requestHeaders = Object.assign(
+        { 'Content-Type': 'application/json' },
+        this.api.headers ? this.api.headers() : {}
+      );
+      // GET requests need the bearer token but never need an idempotency key.
+      // Avoid triggering a needless custom-header preflight on wallet reads.
+      if (method === 'GET') {
+        delete requestHeaders['Idempotency-Key'];
+        delete requestHeaders['X-Idempotency-Key'];
+      }
       res = await fetch(this.api.baseUrl + path, {
         method, credentials: this.api.credentials || 'same-origin',
-        headers: Object.assign({ 'Content-Type': 'application/json' }, this.api.headers ? this.api.headers() : {}),
+        headers: requestHeaders,
         body: method === 'GET' ? undefined : JSON.stringify(body || {}),
         signal: controller ? controller.signal : undefined
       });
