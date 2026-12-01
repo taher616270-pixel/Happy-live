@@ -57,11 +57,20 @@ class RealBackend {
   async _call(method, path, body) {
     if (path !== this.api.paths.refresh) await this._refreshIfNeeded();
     // Production credentials are short-lived and refreshed before they expire.
-    const res = await fetch(this.api.baseUrl + path, {
-      method, credentials: this.api.credentials || 'same-origin',
-      headers: Object.assign({ 'Content-Type': 'application/json' }, this.api.headers ? this.api.headers() : {}),
-      body: method === 'GET' ? undefined : JSON.stringify(body || {})
-    });
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => { if (controller) controller.abort(); }, 15000);
+    let res;
+    try {
+      res = await fetch(this.api.baseUrl + path, {
+        method, credentials: this.api.credentials || 'same-origin',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.api.headers ? this.api.headers() : {}),
+        body: method === 'GET' ? undefined : JSON.stringify(body || {}),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw new Error('PENALTY_NATIONS_API_TIMEOUT');
+      throw error;
+    } finally { clearTimeout(timer); }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { const e = new Error(data.error || 'HTTP_' + res.status); e.code = data.error; throw e; }
     return data;
