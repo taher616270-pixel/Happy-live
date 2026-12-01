@@ -24,8 +24,8 @@ class Game {
   table() { return this.backend.table(this.diff); }
   setBalance(n) { this.balance = n; this.ui.setBalance(n); }
 
-  async init() {
-    const state = await this.backend.init();
+  async init(state) {
+    if (!state) state = await this.backend.init();
     this.setBalance(state.balance);
     if (state.round) {
       const diffIndex = this.order.indexOf(state.round.difficulty);
@@ -133,6 +133,14 @@ async function boot() {
       resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true, preference: 'webgl' });
     ui.stageEl.insertBefore(app.canvas, ui.stageEl.firstChild);
 
+    // Start the real authenticated wallet/session requests immediately.
+    // Media loading must never delay the first balance/active-round requests.
+    const backend = createBackend(CFG);
+    const backendStateResult = backend.init().then(
+      (state) => ({ state }),
+      (error) => ({ error })
+    );
+
     // ---- load artwork (paths come from config.js) + sounds, with one progress bar
     const v = CFG.assetVersion, A = { keeper: {}, dive: {}, win: {} };
     const total = Object.keys(CFG.sounds).length + CFG.difficultyOrder.length * 2 + CFG.winTiers.length + 2 + (CFG.player && CFG.player.enabled ? 1 : 0);
@@ -149,7 +157,8 @@ async function boot() {
     if (CFG.player && CFG.player.enabled) jobs.push(art(CFG.player.src, '#ffffff').then((r) => (A.player = r)));
     await Promise.all(jobs);
 
-    const backend = createBackend(CFG);
+    const backendResult = await backendStateResult;
+    if (backendResult.error) throw backendResult.error;
     const scene = new Scene(app, CFG, A, audio), win = new WinScreen(app, CFG, A, audio);
     const game = new Game(ui, app, scene, win, audio, backend);
     window.PNC = { game, scene, app, backend, ui };                         // handy for debugging in the browser console
@@ -186,7 +195,7 @@ async function boot() {
     document.addEventListener('pointerdown', startMusic, { once: true });
     document.addEventListener('keydown', startMusic, { once: true });
 
-    relayout(); await game.init(); relayout();
+    relayout(); await game.init(backendResult.state); relayout();
     setTimeout(() => ui.hideLoader(), 250);
   } catch (e) {
     console.error('[PNC] boot failed', e); ui.fatal('Error: ' + (e && e.message ? e.message : e));
