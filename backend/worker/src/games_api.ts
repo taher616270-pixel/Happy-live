@@ -889,8 +889,17 @@ export async function handleGamesApiRequest(
     }
     if (isWallet) {
       if (!has("wallet.read")) return reply({ error: "permission_denied" }, 403, origin, env);
+      // Wallet rows were not backfilled for every account when the wallet table
+      // was introduced. Create a zero-balance row for a valid signed-in player
+      // before reading it; INSERT OR IGNORE never overwrites an existing balance.
+      await db.prepare(
+        "INSERT OR IGNORE INTO user_wallets (user_id, balance, updated_at) VALUES (?, 0, ?)"
+      ).bind(session.userId, new Date().toISOString()).run();
       const wallet = await db.prepare("SELECT balance FROM user_wallets WHERE user_id = ? LIMIT 1").bind(session.userId).first<{ balance: number }>();
-      return reply({ ok: true, balance: wallet?.balance ?? 0, currency: "coins" }, 200, origin, env);
+      if (!wallet || !Number.isSafeInteger(Number(wallet.balance)) || Number(wallet.balance) < 0) {
+        return reply({ error: "wallet_unavailable" }, 503, origin, env);
+      }
+      return reply({ ok: true, balance: Number(wallet.balance), currency: "coins" }, 200, origin, env);
     }
     return null;
   } catch (error) {
