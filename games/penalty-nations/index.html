@@ -73,17 +73,10 @@
       cfg.mode = 'real';
       cfg.api = production.api;
       if (cfg.mode !== 'real') throw new Error('DEMO_MODE_FORBIDDEN');
-      await new Promise(function (resolve, reject) {
-        var sources = [cfg.pixiLocal, cfg.pixiCdn, cfg.pixiCdnFallback].filter(Boolean);
-        var index = 0;
-        function next() {
-          if (window.PIXI) return resolve();
-          if (index >= sources.length || !sources[index]) return reject(new Error('PIXIJS_LOAD_FAILED'));
-          var src = sources[index++];
-          script(src).then(function(){ window.PIXI ? resolve() : next(); }).catch(next);
-        }
-        next();
-      });
+      await script('vendor/pixi.min.js?v=' + (cfg.assetVersion || '4'));
+      if (!window.PIXI || typeof window.PIXI.Application !== 'function') {
+        throw new Error('LOCAL_PIXIJS_V8_INVALID_OR_MISSING');
+      }
       await import('./js/main.js?v=' + (cfg.assetVersion || '4'));
       started = true;
       window.parent.postMessage({type:'happy-live-game-session-received'}, window.location.origin);
