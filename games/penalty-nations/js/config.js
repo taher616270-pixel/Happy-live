@@ -119,8 +119,7 @@ window.GAME_CONFIG = {
   },
 
   /* ------------------------------ PIXI LIBRARY ----------------------- */
-  // For 100% offline hosting put pixi.min.js (v8) in /vendor and it is used first. Otherwise the CDN copy is used.
-  pixiLocal: null, // no vendor bundle is committed; avoid a guaranteed local 404
-  pixiCdn: 'https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js',
-  pixiCdnFallback: 'https://unpkg.com/pixi.js@8.6.6/dist/pixi.min.js'
+  // Pinned local browser bundle. Cloudflare Pages build injects the official npm PixiJS 8.6.6 dist file.
+  pixiVersion: '8.6.6',
+  pixiLocal: 'vendor/pixi.min.js'
 };
