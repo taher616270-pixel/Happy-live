@@ -18,7 +18,7 @@ import 'explore_banner_destination_page.dart';
 /// Theme colors kept local so this page can be maintained independently.
 class HappyHomeColors {
   static const background = TgPartyPalette.background;
-  static const surface = TgPartyPalette.surface;
+  static const surface = Colors.white;
   static const gold = TgPartyPalette.accent;
   static const purple = TgPartyPalette.accentPurple;
   static const muted = TgPartyPalette.muted;
@@ -530,7 +530,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               },
               child: searching
                 ? const SizedBox(width: 18, height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: TgPartyPalette.surface))                : const Text('بحث'),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))                : const Text('بحث'),
             ),
           ],
         ),
@@ -670,7 +670,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         return SizedBox(
           width: double.infinity,
           child: Material(
-          color: TgPartyPalette.surface,
+          color: Colors.white,
           borderRadius: BorderRadius.circular(17),
           child: InkWell(
             borderRadius: BorderRadius.circular(17),
@@ -840,7 +840,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     if (index >= _exploreBanners.length) {
       return Container(
         decoration: BoxDecoration(
-          color: TgPartyPalette.surface,
+          color: Colors.white,
           border: Border.all(color: const Color(0xFFE8E4DA)),
           borderRadius: BorderRadius.circular(14),
         ),
@@ -921,7 +921,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     child: Text(
                       labels[index],
                       style: TextStyle(
-                        color: selected ? TgPartyPalette.surface : const Color(0xFF858D8A),
+                        color: selected ? Colors.white : const Color(0xFF858D8A),
                         fontSize: 13,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -1185,7 +1185,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           decoration: BoxDecoration(
-            color: TgPartyPalette.surface,
+            color: Colors.white,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: const Color(0x66D9A93C)),
           ),
@@ -1270,7 +1270,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 180),
                         style: TextStyle(
-                          color: selected ? TgPartyPalette.surface : const Color(0xFF858D8A),
+                          color: selected ? Colors.white : const Color(0xFF858D8A),
                           fontSize: 13.5,
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -1325,7 +1325,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Material(
-                    color: TgPartyPalette.surface,
+                    color: Colors.white,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'البحث عن شخص بواسطة ID',
@@ -1478,7 +1478,7 @@ class _RecommendedRoomCard extends StatelessWidget {
                               Text(
                                 '$membersCount',
                                 style: const TextStyle(
-                                  color: TgPartyPalette.surface,
+                                  color: Colors.white,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
@@ -1640,7 +1640,7 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                 height: 74,
                 padding: const EdgeInsets.only(left: 16, right: 16),
                 decoration: BoxDecoration(
-                  color: TgPartyPalette.surface,
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: const Color(0xFFF0A62B).withOpacity(0.5),
@@ -1782,7 +1782,7 @@ class ExperimentalFeatureButton extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             decoration: BoxDecoration(
-              color: TgPartyPalette.surface,
+              color: Colors.white,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: const Color(0xFFD9A93C).withOpacity(0.75),
@@ -1855,14 +1855,14 @@ class HappyShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
     child: Container(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-      decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: const TgPartyPalette.border)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const TgPartyPalette.border)),
       child: Column(children: [Icon(icon, color: tint, size: 26), const SizedBox(height: 8),
         Text(title, textAlign: TextAlign.center, style: const TextStyle(color: TgPartyPalette.text, fontSize: 11, fontWeight: FontWeight.w800))])));
 }
 
 
 
-const kCardBg = TgPartyPalette.surface;
+const kCardBg = Colors.white;
 const kNeon = Color(0xFFD9A93C);
 const kNeonLight = Color(0xFFE9C26A);
 const kPill = Color(0xFFF6D27A);
