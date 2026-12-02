@@ -18,7 +18,7 @@ class _PermissionPickerPageState extends State<PermissionPickerPage> {
   @override
   Widget build(BuildContext context) {
     final p = widget.permission;
-    return Scaffold(backgroundColor: Colors.white, appBar: RsAppBar(title: p.title), body: Column(children: [
+    return Scaffold(backgroundColor: RS.bg, appBar: RsAppBar(title: p.title), body: Column(children: [
       HintBar(p.hint), const SizedBox(height: 6),
       for (final l in PermissionLevel.values)
         InkWell(onTap: () => setState(() => level = l), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17), child: Row(children: [
