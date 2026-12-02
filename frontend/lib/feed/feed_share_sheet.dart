@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -27,7 +28,7 @@ Future<void> showFeedShare(
       ),
     );
 
-const _ink = Color(0xFF161823);
+const _ink = TgPartyPalette.text;
 
 class _Target {
   final String label;
