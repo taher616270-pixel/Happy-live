@@ -90,13 +90,13 @@ Candidate does not mean approved for a blind schema replay. Every table must be 
 
 ## Database technology decision — isolated D1 path selected
 
-The user has confirmed that Cloudflare D1 is available and instructed execution using a second, isolated D1 database for TGParty. The selected target is therefore a dedicated TGParty D1 database, separate from Happy Live's existing D1.
+The user confirmed Cloudflare D1 and instructed execution using isolated TGParty databases. Dedicated production `tgparty-db` (`4580284c-0fba-48a4-945f-8e6996102825`) and preview `tgparty-db-pnc-preview` (`492e356d-f5c5-4380-8da5-b146ae442481`) now exist separately from Happy Live D1.
 
 TGParty's original Laravel/MySQL backend cannot be pointed at D1 directly. Its 769 module migrations and backend services require a deliberate port to Cloudflare Workers + D1, including SQL/schema translation, service and queue/realtime replacements, and redesign of MySQL-specific behavior. No blind replay of Laravel migrations is permitted.
 
 The first isolated foundation migration is now committed at `backend/worker/tgparty-migrations/0001_tgparty_foundation.sql`. It defines only TGParty-owned identity-link, settings, admin RBAC/audit, idempotency, and module rollout foundations. The implementation baseline is `docs/migration/TGPARTY_D1_IMPLEMENTATION_BASELINE.md`.
 
-The existing Happy Live `DB` binding, production D1 database ID, active migrations directory, tables, data, login, and session flow remain unchanged. The new database has not yet been provisioned or bound: this GitHub integration cannot create Cloudflare D1 resources. A separate binding named `TGPARTY_DB` is planned only after the new database ID is available. The new migration must never be applied through the current `DB` binding.
+The existing Happy Live `DB` binding, production D1 database ID, active migrations directory, tables, data, login, and session flow were not modified. `TGPARTY_DB` is configured with separate production and preview database IDs and `tgparty-migrations` as its migrations directory. The foundation SQL has been applied and verified in both TGParty databases only; never apply it through `DB`.
 
 ## Next engineering gates
 
@@ -110,7 +110,7 @@ The existing Happy Live `DB` binding, production D1 database ID, active migratio
 
 ## Explicitly not done yet
 
-- No migrations have been run.
+- Only `0001_tgparty_foundation.sql` has been applied, to the two dedicated TGParty D1 databases. No TGParty feature/data migrations have been run.
 - No production or hosted database has been created or changed.
 - No credentials or user records have been copied.
 - No TGParty Laravel admin panel or feature code has been claimed as ported.
