@@ -1,0 +1,1005 @@
+{
+  "source": "TGParty@main",
+  "modules": [
+    {
+      "module": "Emoji",
+      "slug": "emoji",
+      "version": "1.1.38",
+      "requires": [
+        "base:users@1",
+        "voice_rooms@^1",
+        "animated_media@^1"
+      ],
+      "tables": [
+        "emojis",
+        "emoji_categories",
+        "f_emoji__emojis_seed_backup",
+        "f_emoji__emoji_categories_seed_backup"
+      ],
+      "screenCount": 2,
+      "screens": [
+        {
+          "id": "admin-emojis",
+          "path": "emojis",
+          "scope": "global",
+          "controller": "Modules\\Emoji\\Http\\Controllers\\web\\EmojiController",
+          "portals": {}
+        },
+        {
+          "id": "admin-emoji-categories",
+          "path": "emoji-categories",
+          "scope": "global",
+          "controller": "Modules\\Emoji\\Http\\Controllers\\web\\EmojiCategoryController",
+          "portals": {}
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "move-switch-emoji",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-emoji-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-emoji-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-emoji-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-emoji-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-emoji-categories",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Emojis",
+          "icon": "fa-smile-o",
+          "after": "Gifts",
+          "children": [
+            {
+              "title": "Emojis",
+              "uri": "emojis",
+              "permission": "browse-emoji"
+            },
+            {
+              "title": "Emoji Categories",
+              "uri": "emoji-categories",
+              "permission": "browse-emoji-categories"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Events",
+      "slug": "events",
+      "version": "1.4.24",
+      "requires": [
+        "base:users@1",
+        "mall@^1",
+        "rewards@^1",
+        "wallet@^1"
+      ],
+      "tables": [
+        "weekly_stars",
+        "weekly_star_gifts",
+        "rewards",
+        "winners",
+        "winner_rewards",
+        "general_roles"
+      ],
+      "screenCount": 2,
+      "screens": [
+        {
+          "id": "admin-general-rols",
+          "path": "general-rols",
+          "scope": "global",
+          "controller": "Modules\\Events\\Http\\Controllers\\web\\GeneralRoleController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "general-rols",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-event-reports",
+          "path": "event-reports",
+          "scope": "global",
+          "controller": "Modules\\Events\\Http\\Controllers\\web\\EventReportController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "event-reports",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-general-roles",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-general-roles",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-general-roles",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-general-roles",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-general-roles",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-event_report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "return-switch-event_report",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Events",
+          "icon": "fa-star",
+          "children": [
+            {
+              "title": "Event Reports",
+              "uri": "event-reports",
+              "permission": "browse-event_report"
+            },
+            {
+              "title": "Event Rules",
+              "uri": "general-rols",
+              "permission": "browse-general-roles"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Gifts",
+      "slug": "gifts",
+      "version": "1.3.11",
+      "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "animated_media@^1"
+      ],
+      "tables": [
+        "gifts",
+        "gift_categories",
+        "gift_logs",
+        "user_gifts",
+        "f_gifts__banner_ranges",
+        "f_gifts__names_backup_20261114",
+        "f_gifts__flowers_backup_20261114",
+        "f_gifts__vip_cp_categories_backup_20261116",
+        "f_gifts__vip_cp_gifts_backup_20261116",
+        "f_gifts__price_backup_20261116"
+      ],
+      "screenCount": 5,
+      "screens": [
+        {
+          "id": "admin-gift",
+          "path": "gifts",
+          "scope": "global",
+          "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "gifts",
+                {
+                  "names": {
+                    "index": "gifts"
+                  },
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ],
+              [
+                "group",
+                {
+                  "middleware": [
+                    "App\\Http\\Middleware\\DisableOctaneCaching"
+                  ]
+                },
+                [
+                  [
+                    "post",
+                    "gifts/clear-cache",
+                    "clearCache",
+                    "gifts.clear-cache"
+                  ],
+                  [
+                    "post",
+                    "gifts/sort-update",
+                    "sortUpdate",
+                    "gifts.sort-update"
+                  ]
+                ]
+              ],
+              [
+                "group",
+                {
+                  "prefix": "gifts"
+                },
+                [
+                  [
+                    "get",
+                    "/{type}/create",
+                    "create"
+                  ],
+                  [
+                    "post",
+                    "/{type}",
+                    "store"
+                  ]
+                ]
+              ],
+              [
+                "post",
+                "close-open-gift",
+                "closeOpenGift"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-gift-category",
+          "path": "gift-categories",
+          "scope": "global",
+          "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftCategoryController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "gift-categories",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ],
+              [
+                "group",
+                {
+                  "middleware": [
+                    "App\\Http\\Middleware\\DisableOctaneCaching"
+                  ]
+                },
+                [
+                  [
+                    "post",
+                    "gift-categories/clear-cache",
+                    "clearCache",
+                    "gift-categories.clear-cache"
+                  ],
+                  [
+                    "post",
+                    "gift-categories/sort-update",
+                    "sortUpdate",
+                    "gift-categories.sort-update"
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-gift-banner-range",
+          "path": "gift-banner-ranges",
+          "scope": "global",
+          "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftBannerRangeController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "gift-banner-ranges",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-gift-log-summary",
+          "path": "gift-summary",
+          "scope": "global",
+          "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftLogSummaryController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "gift-summary",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-gift-settings",
+          "path": "gift-settings",
+          "scope": "global",
+          "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "gift-settings",
+                "giftSettings",
+                "admin.settings.gift"
+              ],
+              [
+                "post",
+                "gift-settings/banner",
+                "saveBanner",
+                "admin.settings.gift.banner"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "move-switch-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-gift-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-gift-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-gift-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-gift-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-gift-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "gifts.browse-banner-ranges",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "gifts.create-banner-ranges",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "gifts.edit-banner-ranges",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "gifts.delete-banner-ranges",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-gift-logs",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Gifts",
+          "icon": "fa-gift",
+          "after": "Music",
+          "children": [
+            {
+              "title": "Gifts",
+              "uri": "gifts",
+              "permission": "browse-gift"
+            },
+            {
+              "title": "Gift Categories",
+              "uri": "gift-categories",
+              "permission": "browse-gift-categories"
+            },
+            {
+              "title": "Gift Summary",
+              "uri": "gift-summary",
+              "permission": "browse-gift-logs"
+            },
+            {
+              "title": "Gift banner ranges",
+              "uri": "gift-banner-ranges",
+              "permission": "gifts.browse-banner-ranges"
+            },
+            {
+              "title": "Gift Settings",
+              "uri": "gift-settings",
+              "permission": "browse-gift"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Levels",
+      "slug": "levels",
+      "version": "2.22.1",
+      "requires": [
+        "base:users@1",
+        "base:notifier@1"
+      ],
+      "tables": [
+        "level_tiers",
+        "f_levels__exp_awards",
+        "f_levels__exp_source_settings",
+        "f_levels__exp_grants",
+        "f_levels__medal_progress",
+        "change_level_histories",
+        "level_intervals",
+        "reward_level_intervals",
+        "winner_level_intervals"
+      ],
+      "screenCount": 5,
+      "screens": [
+        {
+          "id": "admin-vip",
+          "path": "vips",
+          "scope": "global",
+          "controller": "Modules\\Levels\\Admin\\Controllers\\VipController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "vips",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-change-level-history",
+          "path": "change-level-histories",
+          "scope": "global",
+          "controller": "Modules\\Levels\\Admin\\Controllers\\ChangeLevelHistoryController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "change-level-histories",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-level-interval",
+          "path": "level-intervals",
+          "scope": "global",
+          "controller": "Modules\\Levels\\Admin\\Controllers\\LevelIntervalController",
+          "portals": {}
+        },
+        {
+          "id": "admin-level-settings",
+          "path": "level-exp-rates",
+          "scope": "global",
+          "controller": "Modules\\Levels\\Admin\\Controllers\\LevelSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "post",
+                "level-exp-rates",
+                "saveExpRates",
+                "level-exp-rates"
+              ],
+              [
+                "post",
+                "level-exp-sources",
+                "saveExpSources",
+                "level-exp-sources"
+              ],
+              [
+                "post",
+                "level-curve-preview",
+                "curvePreview",
+                "level-curve-preview"
+              ],
+              [
+                "post",
+                "level-curve-apply",
+                "curveApply",
+                "level-curve-apply"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-level-bulk",
+          "path": "level-bulk-images",
+          "scope": "global",
+          "controller": "Modules\\Levels\\Admin\\Controllers\\LevelBulkController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "level-bulk-images",
+                "page",
+                "level-bulk-images"
+              ],
+              [
+                "post",
+                "level-bulk-images",
+                "upload",
+                "level-bulk-images.upload"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-level-user-history",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-reward-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-reward-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-reward-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-reward-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-reward-level-interval",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-level-rewards-history",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-edit-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-edit-level",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "levels.add-exp",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-ovip-settings",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Levels",
+          "icon": "fa-trophy",
+          "after": "Banners & Splash",
+          "children": [
+            {
+              "title": "Level List",
+              "uri": "vips",
+              "permission": "browse-level"
+            },
+            {
+              "title": "Grant level points",
+              "uri": "level-grants",
+              "permission": "levels.add-exp"
+            },
+            {
+              "title": "Level Change History",
+              "uri": "change-level-histories",
+              "permission": "browse-level-user-history"
+            },
+            {
+              "title": "Level Settings",
+              "uri": "level-settings",
+              "permission": "edit-ovip-settings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Live",
+      "slug": "live",
+      "version": "1.0.112",
+      "requires": [
+        "base:users@1",
+        "voice_rooms@^1",
+        "room_data@^1",
+        "pk_room@^1"
+      ],
+      "tables": [
+        "live_tap_totals",
+        "live_session_viewers",
+        "f_live__streams",
+        "f_live__stream_admins",
+        "f_live__stream_seats",
+        "f_live__reports",
+        "f_live__stream_bans"
+      ],
+      "screenCount": 5,
+      "screens": [
+        {
+          "id": "admin-live-engine-settings",
+          "path": "live-engine-settings",
+          "scope": "global",
+          "controller": "Modules\\Live\\Admin\\Controllers\\LiveEngineSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "post",
+                "live-engine-settings",
+                "save",
+                "live-engine-settings.save"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-live-reports",
+          "path": "live-reports",
+          "scope": "global",
+          "controller": "Modules\\Live\\Admin\\Controllers\\LiveReportsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "live-reports",
+                "index",
+                "live-reports.index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-live-room",
+          "path": "live-rooms",
+          "scope": "global",
+          "controller": "Modules\\Live\\Admin\\Controllers\\LiveStreamController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "live-rooms",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "country-live-room",
+          "path": "live-rooms",
+          "scope": "country",
+          "controller": "Modules\\Live\\Admin\\Controllers\\Portal\\CountryLiveStreamController",
+          "portals": {
+            "country": [
+              [
+                "resource",
+                "live-rooms",
+                {
+                  "except": [
+                    "create",
+                    "store"
+                  ],
+                  "reason": "A country does not create live rooms from its panel: the grid has no create button and POST answered 500 (#456 step 4); edit, update and delete stay, scoped to the country by LiveStreamsPortalTrait."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "region-live-room",
+          "path": "live-rooms",
+          "scope": "region",
+          "controller": "Modules\\Live\\Admin\\Controllers\\Portal\\RegionLiveStreamController",
+          "portals": {
+            "region": [
+              [
+                "resource",
+                "live-rooms",
+                {
+                  "all_verbs": "View-only portal screen: LiveStreamsPortalTrait denies every write verb through roomsPortalIsReadOnly (#344), the routes stay so the screen links resolve."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-live-rooms",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "show-live-rooms",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "edit-live-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-live-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "live.browse-reports",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-live-rooms",
+          "default_positions": [
+            "country"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Live Broadcast",
+          "icon": "fa-video-camera",
+          "children": [
+            {
+              "title": "Live Rooms",
+              "uri": "live-rooms",
+              "permission": "browse-rooms"
+            },
+            {
+              "title": "Live Reports",
+              "uri": "live-reports",
+              "permission": "live.browse-reports"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
