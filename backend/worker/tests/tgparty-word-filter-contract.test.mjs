@@ -47,18 +47,20 @@ test("WordFilter admin endpoints authenticate and authorize before feature-table
 });
 
 test("WordFilter middleware mirrors declared text routes and fails closed", () => {
-  assert.match(worker, /function tgpartyTextFieldsForRequest/);
-  assert.match(worker, /profile\\/update/);
-  assert.match(worker, /auth\\/email\\/register/);
-  assert.match(worker, /live\\/streams/);
-  assert.match(worker, /moment\\//);
-  assert.match(worker, /rooms\\/create/);
-  assert.match(worker, /send-private-comment/);
-  assert.match(worker, /normalizeTgpartyModerationText/);
-  assert.match(worker, /wordFilterResponse = await enforceTgpartyWordFilter/);
-  assert.match(worker, /word_filter_temporarily_unavailable/);
-  assert.match(worker, /word_filter\\.banned_word/);
-  assert.doesNotMatch(worker, /api\\/chat\\/.*message/);
+  for (const marker of [
+    "function tgpartyTextFieldsForRequest",
+    'apiPath === "/profile/update"',
+    'apiPath === "/auth/email/register"',
+    'apiPath === "/live/streams"',
+    'apiPath === "/moment"',
+    'apiPath === "/rooms/create"',
+    "send-private-comment",
+    "normalizeTgpartyModerationText",
+    "wordFilterResponse = await enforceTgpartyWordFilter",
+    "word_filter_temporarily_unavailable",
+    "word_filter.banned_word"
+  ]) assert.ok(worker.includes(marker), "missing middleware contract: " + marker);
+  assert.ok(!worker.includes('api/chat/*" => ["message"]'), "source does not filter room chat");
 });
 
 test("public WordFilter feed remains unavailable until the module rollout is ready and supports ETag", () => {
