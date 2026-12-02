@@ -8,6 +8,9 @@ on:
     paths:
       - "backend/worker/**"
       - "frontend/web/admin/**"
+      - "frontend/lib/**"
+      - "frontend/pubspec.yaml"
+      - "frontend/pubspec.lock"
       - "admin/**"
       - ".github/workflows/validate-admin-console.yml"
   pull_request:
