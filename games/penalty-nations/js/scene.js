@@ -7,6 +7,7 @@ import { tween, sleep } from './tween.js';
 import { COLS, ROWS, ZONES } from './engine.js';
 import { paintStadium } from './stadium.js';
 import { texFrom } from './gfx.js';
+import { Keeper3D } from './keeper3d.js';
 
 const PIXI = window.PIXI;
 const { Container, Sprite, Graphics } = PIXI;
@@ -24,6 +25,10 @@ export class Scene {
     this.frameG = new Graphics(); this.aimG = new Graphics();
     this.ballC = new Container(); this.shadowG = new Graphics(); this.ballSp = new Sprite(); this.ringG = new Graphics();
     this.fxC = new Container();
+    this.keeper3d = new Keeper3D(app, 'assets/keeper-3d/Goalkeeper_All_Motions.fbx', () => {
+      if (this.diff === 'hard') { this.stand.visible = false; this.diveSp.visible = false; }
+      if (this.L) this.keeper3d.layout(this.L);
+    });
     this.keeperC.addChild(this.stand, this.diveSp); this.diveSp.visible = false;
     this.ballC.addChild(this.shadowG, this.ballSp, this.ringG);
     st.addChild(this.bg, this.flashG, this.netG, this.targetG, this.playerSp, this.keeperC, this.frameG, this.aimG, this.ballC, this.fxC);
@@ -57,6 +62,7 @@ export class Scene {
     if (this.idle) this.ballC.position.set(L.ballX, L.ballY);
     // keeper + player
     this.setDifficulty(this.diff, true);
+    this.keeper3d.layout(L);
     if (this.playerSp.visible) { const ph = ballR * 7, k = this.A.player; this.playerSp.scale.set(ph / k.h / k.k); this.playerSp.position.set(L.ballX, L.ballY + ballR * 2.5); }
     this.drawFrame(); this.drawNet(0, 0); this.drawTargets();
   }
@@ -65,11 +71,14 @@ export class Scene {
     this.diff = key; const L = this.L; if (!L) return;
     const a = this.A.keeper[key], d = this.A.dive[key] || null;
     this.keeperArt = a; this.diveArt = d; this.scaleU = L.keeperH / a.h;
+    const use3D = key === 'hard' && this.keeper3d && this.keeper3d.ready;
+    if (this.keeper3d) this.keeper3d.setEnabled(key === 'hard');
     this.stand.texture = a.texture;
     if (d) this.diveSp.texture = d.texture;
     if (!keepPose || this.idle) {
       this.stand.anchor.set(0.5, 1); this.stand.rotation = 0; this.stand.visible = true; this.diveSp.visible = false;
       this.stand.scale.set(this.scaleU / a.k); this.keeperC.alpha = 1;
+      if (use3D) { this.stand.visible = false; this.diveSp.visible = false; }
       this.stand.position.set(L.cx, L.goalBottom - L.goalH * 0.04);
     }
     if (d) this.diveSp.scale.set((this.scaleU * this.CFG.sizes.diveSprite) / d.k);
@@ -133,7 +142,7 @@ export class Scene {
     if (!this.L) return;
     this.t += dt; const L = this.L, t = this.t;
     if (this.touchAimUntil && t > this.touchAimUntil) { this.aimOn = false; this.touchAimUntil = 0; }
-    if (this.idle) {                                                             // keeper paces left/right before the shot
+    if (this.idle && this.diff !== 'hard') {                                  // image keepers pace; Hard uses the FBX animation
       const a = Math.sin(t * 0.0011), s = this.stand;
       s.x = L.cx + a * L.goalW * 0.085; s.y = L.goalBottom - L.goalH * 0.04 - Math.abs(Math.sin(t * 0.0033)) * L.goalH * 0.012; s.rotation = Math.cos(t * 0.0011) * 0.035;
     }
@@ -144,6 +153,7 @@ export class Scene {
       if (this.netT > 1.8) { this.netAmp = 0; this.drawNet(0, 0); } else this.drawNet(this.netT, this.netAmp);
     }
     this.drawCrowd(dt);
+    if (this.keeper3d) this.keeper3d.update(dt);
     if (this.playerSp.visible) this.playerSp.alpha = this.idle ? 1 : 0.95;
   }
 
@@ -227,6 +237,7 @@ export class Scene {
   }
 
   async diveKeeper(K, result) {
+    if (this.diff === 'hard' && this.keeper3d && this.keeper3d.ready) { await sleep(1540); return; }
     const L = this.L, hasDive = !!this.diveArt, S = this.CFG.sizes;
     const dir = Math.abs(K.x - L.cx) < L.zoneW * 0.3 ? (Math.random() < 0.5 ? -1 : 1) : K.x > L.cx ? 1 : -1;
     const up = clamp((L.goalBottom - K.y) / L.goalH, 0, 1), hk = L.keeperH;
