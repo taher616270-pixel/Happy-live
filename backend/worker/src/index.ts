@@ -445,9 +445,7 @@ function normalizeTgpartyModerationText(value: string): string {
   return value.normalize("NFKC").replace(/[\p{Cf}\u0640\u064B-\u0652]/gu, "");
 }
 function escapeTgpartyRegex(value: string): string {
-  return value.replace(/[.*+?^$()|[\]\\]/g, "\\
-export default {
-");
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 function buildTgpartyWordFilterPatterns(words: string[]): RegExp[] {
   const normalized = [...new Set(words.map(word => normalizeTgpartyModerationText(word).trim()).filter(Boolean))];
