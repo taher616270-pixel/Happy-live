@@ -10,7 +10,7 @@ Request flow:
 1. The route requires the existing Happy Live Bearer session.
 2. It calls the existing private `authenticatedUser(request, env.DB)` verifier. That verifier hashes the bearer token and checks the current Happy Live session, revocation, expiry, and active account state.
 3. It takes the canonical user ID and Happy ID only from that verified result. No user ID from the request body, query string, or headers is accepted.
-4. It uses the optional `env.TGPARTY_DB` binding to create or read the TGParty identity link.
+4. It uses the dedicated `env.TGPARTY_DB` binding to create or read the TGParty identity link.
 5. It returns the TGParty link identifier and whether the Wallet module has been marked enabled and ready.
 
 ## Security properties
@@ -27,12 +27,13 @@ The route returns `503 tgparty_database_not_configured` if `TGPARTY_DB` is missi
 
 ## Required verification before client integration
 
-- Dedicated production and preview TGParty D1 databases are provisioned and bound as `TGPARTY_DB` in their respective Wrangler environments.
-- `tgparty-migrations/0001_tgparty_foundation.sql` has been applied to both isolated TGParty databases only.
-- Run Worker typecheck and the existing test suite.
-- Exercise: no bearer (401), expired/revoked/inactive Happy Live session (401), no TGParty binding (503), first bootstrap (one link), repeated bootstrap (same link), suspended link (500 currently; improve to explicit 403 before production), and arbitrary client-supplied user ID ignored.
+- Production and preview TGParty D1 databases are provisioned and separately bound as `TGPARTY_DB`.
+- `tgparty-migrations/0001_tgparty_foundation.sql` has been applied and schema-verified in both isolated TGParty databases only.
+- Run Worker typecheck and the existing test suite in the repository environment.
+- Exercise: no bearer (401), expired/revoked/inactive Happy Live session (401), no TGParty binding (503), first bootstrap (one link), repeated bootstrap (same link), suspended link (403), and arbitrary client-supplied user ID ignored.
 - Confirm with D1 queries that no rows or schema changes occurred in the existing Happy Live database.
+- The current identity adapter is in-process inside the authenticated Happy Live Worker. A separate signed assertion is only required if this trust boundary moves to another service.
 
 ## Known follow-up
 
-The identity helper currently raises a generic error for a non-active link, so the route reports a generic 500. Before production, map this domain error to a 403 response and add integration tests. The route must remain unavailable to normal app UI until the dedicated database is provisioned and reviewed.
+The route maps inactive identity links to HTTP 403. Automated tests and Preview runtime verification remain outstanding. The route is not yet integrated into the mobile UI or feature modules.
