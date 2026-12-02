@@ -33,6 +33,6 @@ Before enabling: verify every route-to-field mapping against the final Happy Liv
 
 ## Preview database state
 
-The additive schema `0003_word_filter.sql` was applied directly to the isolated Preview D1 database `tgparty-db-pnc-preview` (ID `492e356d-f5c5-4380-8da5-b146ae442481`). Verification confirmed the new table and indexes, no foreign-key violations, and the WordFilter registry row remains disabled/not-started.
+The additive schema `0003_word_filter.sql` was applied directly to the isolated Preview D1 database `tgparty-db-pnc-preview` (ID `492e356d-f5c5-4380-8da5-b146ae442481`). Verification confirmed the new table and two indexes, zero seeded terms, no foreign-key violations, and the WordFilter registry row remains disabled/not-started. A temporary contract row was inserted and removed; a duplicate normalized (language, term_key) insert was rejected by the unique constraint, and the table returned to zero rows.
 
 The Wrangler migration ledger has not yet been reconciled. The direct D1 API operation does not create a Wrangler `d1_migrations` ledger row. Production TGParty D1 has not received this feature migration.
