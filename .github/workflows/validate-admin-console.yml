@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/tgparty-ui-adaptation
     paths:
       - "backend/worker/**"
       - "frontend/web/admin/**"
@@ -19,9 +20,13 @@ on:
       - ".github/workflows/validate-admin-console.yml"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,7 +38,7 @@ jobs:
 
       - name: Install Worker dependencies
         working-directory: backend/worker
-        run: npm install
+        run: npm install --no-audit --no-fund --no-package-lock
 
       - name: Type-check Worker
         working-directory: backend/worker
