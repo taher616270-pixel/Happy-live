@@ -6,6 +6,7 @@ import { auth as authenticateChickenRoadSession } from "../../../games/chicken-r
 import { addCannonEnergy, handleCannonRequest } from "./cannon_api";
 import { addRoomContribution, handleRoomContrib } from "./room_contrib";
 import { handleRoomTools } from "./room_tools";
+import { createTgpartyStore, getOrCreateIdentityLink, isTgpartyModuleEnabled } from "./tgparty_store";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -509,6 +510,36 @@ export default {
       } catch (error) {
         console.error("[room.contributors] route failed", error instanceof Error ? error.message : "UnknownError");
         return json({ ok: false, error: "contributors_unavailable" }, 500, origin, env);
+      }
+    }
+
+    // TGParty identity bootstrap. Happy Live's existing private session verifier
+    // remains the sole end-user authentication authority; no client-supplied ID is used.
+    if (url.pathname === "/api/v1/tgparty/bootstrap") {
+      if (request.method !== "POST") {
+        return json({ ok: false, error: "method_not_allowed" }, 405, origin, env);
+      }
+      if (!env.DB) return json({ ok: false, error: "happy_live_database_unavailable" }, 503, origin, env);
+      if (!env.TGPARTY_DB) return json({ ok: false, error: "tgparty_database_not_configured" }, 503, origin, env);
+
+      try {
+        const user = await authenticatedUser(request, env.DB);
+        if (!user) return json({ ok: false, error: "authentication_required" }, 401, origin, env);
+
+        const store = createTgpartyStore(env.TGPARTY_DB);
+        const identity = await getOrCreateIdentityLink(store, user.id, user.happy_id);
+        const walletEnabled = await isTgpartyModuleEnabled(store, "Wallet");
+
+        return json({
+          ok: true,
+          linked: true,
+          identity_id: identity.id,
+          status: identity.status,
+          modules: { wallet: walletEnabled }
+        }, 200, origin, env);
+      } catch (error) {
+        console.error("[tgparty.bootstrap] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ ok: false, error: "tgparty_bootstrap_failed" }, 500, origin, env);
       }
     }
 
