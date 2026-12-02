@@ -12,6 +12,7 @@ abstract final class TgPartyPalette {
   static const border = Color(0x26FFFFFF);
   static const text = Color(0xFFF8F5FF);
   static const muted = Color(0xFFAAA2BC);
+  static const textSecondary = muted;
   static const accent = Color(0xFFE94F9A);
   static const accentPurple = Color(0xFF8B5CF6);
   static const success = Color(0xFF39D6A2);
