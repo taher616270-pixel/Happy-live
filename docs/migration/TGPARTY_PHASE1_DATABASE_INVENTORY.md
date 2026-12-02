@@ -156,3 +156,54 @@ The feature registries explicitly show that important application state is curre
 - Gifts: `gold`, `stopshow_gift`, `new_gift`.
 
 These columns must not be added to Happy Live's `users` table. During porting, they need to become feature-owned records keyed by Happy Live's external user ID (or a dedicated per-user feature-state table) with indexes and transactional behavior preserved. This affects wallet/gold, gift and payment logic, so those domains require a deliberate data model and ledger review rather than a mechanical column rename.
+
+
+## Runtime auth and money-domain audit (source code inspected)
+
+### TGParty API authentication is not compatible with Happy Live bearer sessions
+Representative Wallet and PaymentGateway API route groups explicitly require:
+- `auth:sanctum`
+- `checkLatestToken`
+- `generalBan`
+- `update.last.seen`
+
+The TGParty `CheckLatestToken` middleware enforces a one-device/latest-token rule using Sanctum's current access token, token IDs and a cached latest token ID. It also writes device history. This behavior must not be carried over to Happy Live or applied to Happy Live sessions. It is a TGParty session policy, not just a generic authentication check.
+
+**Porting rule:** replace the Sanctum guard and TGParty session middleware at the service boundary with the signed, short-lived Happy Live identity assertion described above. Reimplement only the relevant feature-level ban/authorization behavior against feature-owned records, without touching Happy Live session state or forcing a TGParty single-device login rule.
+
+### Wallet and payment are tightly coupled to TGParty's User model
+The inspected `Modules/Wallet/Entities/UserWallet.php` maps to `users_wallets`, has a `user_id` fillable field, and declares a direct Eloquent `belongsTo(App\\Models\\User::class)` relation. This is representative of the hidden coupling that must be removed across all feature models and services.
+
+The Wallet API exposes coin logs/reports and user-to-user transfers; its admin route group exposes finance dashboard cards, wallet logs and withdrawal screens. PaymentGateway API routes include coin package listing, purchase initiation and payment history; payment initiation is feature-gated. Admin routes include charge-agent switches and regional charge reports.
+
+**Money-domain safety requirements before implementation:**
+- Inventory every balance mutation and identify the authoritative ledger table and all side effects.
+- Preserve decimal precision, transaction boundaries, idempotency keys, duplicate callback protection, refunds, chargebacks, agency commissions and withdrawal state transitions.
+- Never trust a client-provided amount, balance, sender ID, recipient ID, agency role or payment status.
+- Payment provider callbacks must be signature-verified and idempotent, and must remain able to settle already-started payments if a purchase feature is later disabled.
+- No live payment gateway keys, webhook URLs, bank/withdrawal settings, or financial records are copied or activated as part of code migration.
+- Run financial reconciliation tests against synthetic fixtures only before any sandbox provider test.
+
+### Admin panel is a separate application surface, not just a Flutter admin page
+The inspected module admin routes use Laravel web sessions and middleware including `admin`, `admin.access`, `adminIp`, `multiLanguage`, and `admin.rbac`. Wallet's panel includes finance dashboard cards and withdrawal aliases; PaymentGateway's panel includes charge settings and agent controls. These cannot be safely represented by copying route files alone.
+
+**Porting rule:** reproduce the complete admin capability inventory (screens, actions, filters, exports, reports, permissions, audit trail and settings) behind a separately defined admin auth boundary. Keep admin identities/credentials isolated; do not import TGParty staff passwords or sessions, and do not weaken Happy Live's existing admin permission model.
+
+## Implementation gate status
+
+| Gate | Status |
+|---|---|
+| Source/target branch identification | Done |
+| Initial source schema and module migration counts | Done |
+| Happy Live session verifier inspection | Done |
+| Feature-owned user-column examples | Done |
+| Representative API/admin route and middleware audit (Wallet, PaymentGateways, Gifts) | Done |
+| Full 20-module migration dependency graph | Not yet complete |
+| Full admin screen/action/permission/report inventory | Not yet complete |
+| Feature-only MySQL schema and migration rewrite | Not started |
+| Signed identity bridge code and tests | Not started |
+| Laravel service port and admin port | Not started |
+| Flutter API integration | Not started |
+| Build, static analysis, integration and regression tests | Not run |
+
+Do not mark the migration complete or deploy until all remaining gates have been completed and independently reviewed.
