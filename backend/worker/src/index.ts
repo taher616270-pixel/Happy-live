@@ -512,10 +512,14 @@ async function enforceTgpartyWordFilter(request: Request, env: Env, url: URL, or
     if (patterns.length === 0) return null;
     const contentType = request.headers.get("content-type") || "";
     if (!contentType.toLowerCase().includes("application/json")) return null;
-    const length = Number(request.headers.get("content-length") || 0);
-    if (length > 524288) return json({ error: "request_body_too_large" }, 413, origin, env);
+    const declaredLength = Number(request.headers.get("content-length") || 0);
+    if (declaredLength > 524288) return json({ error: "request_body_too_large" }, 413, origin, env);
     let body: unknown;
-    try { body = await request.clone().json(); } catch { return null; }
+    try {
+      const rawBody = await request.clone().text();
+      if (new TextEncoder().encode(rawBody).byteLength > 524288) return json({ error: "request_body_too_large" }, 413, origin, env);
+      body = JSON.parse(rawBody) as unknown;
+    } catch { return null; }
     const selected: string[] = [];
     const root = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
     for (const field of fields) collectTgpartyTextValues(root[field], selected);
