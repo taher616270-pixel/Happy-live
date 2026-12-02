@@ -568,11 +568,13 @@ export default {
             id: string; lang: string; term: string; replacement: string; severity: string;
             action: string; isActive: number; createdAt: string; updatedAt: string;
           }>();
+          const languageRows = await db.prepare("SELECT DISTINCT lang FROM tgparty_sensitive_words ORDER BY lang ASC").all<{ lang: string }>();
           return json({
             ok: true,
             page,
             limit,
             total: Number(count?.total || 0),
+            languages: (languageRows.results || []).map(row => row.lang),
             words: (rows.results || []).map(row => ({ ...row, maskedTerm: maskWord(row.term), term: undefined }))
           }, 200, origin, env);
         }
