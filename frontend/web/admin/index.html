@@ -974,6 +974,7 @@ async function tgpartyWordFilterPage(){
     $("content").innerHTML='<div class="loading">جارٍ تحميل قائمة الكلمات…</div>';
     try{
       const data=await api("/admin/tgparty/word-filter?lang="+encodeURIComponent(lang)+"&q="+encodeURIComponent(q)+"&page="+pageNo+"&limit=50");
+      serverLanguages=data.languages||[];
       const words=data.words||[],total=Number(data.total||0),pages=Math.max(1,Math.ceil(total/50));
       $("content").innerHTML=
         '<div class="section" style="border-color:#594a34;background:linear-gradient(110deg,rgba(232,199,127,.09),rgba(169,130,211,.08))"><div class="section-head"><div><h2>فلتر الكلمات — TGParty</h2><p class="muted">إدارة قوائم الكلمات حسب اللغة. الكلمات مخفية جزئياً في الجدول لحماية المحتوى.</p></div><span class="badge bad">غير مفعّل للمستخدمين حتى اكتمال الاختبارات</span></div><p class="muted">هذا القسم يحفظ إعداداته في قاعدة TGParty المستقلة. لا يغيّر فلتر Happy Live الحالي.</p></div>'+
