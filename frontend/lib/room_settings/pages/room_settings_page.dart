@@ -81,7 +81,7 @@ class _RoomSettingsPageState extends State<RoomSettingsPage> {
 
     return showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: RS.bg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -256,7 +256,7 @@ class _RoomSettingsPageState extends State<RoomSettingsPage> {
     return AnimatedBuilder(
       animation: c,
       builder: (context, _) => Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: RS.bg,
         appBar: const RsAppBar(title: 'الإعدادات'),
         body: c.loading
             ? const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)))
