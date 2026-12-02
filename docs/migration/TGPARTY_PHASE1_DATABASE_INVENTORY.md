@@ -88,11 +88,15 @@ Candidate does not mean approved for a blind schema replay. Every table must be 
 - Do not persist raw bearer tokens, passwords, or session secrets in the feature database or logs.
 - Admin authentication must be designed separately and must not silently inherit TGParty admin credentials.
 
-## Database technology finding
+## Database technology decision — isolated D1 path selected
 
-TGParty's backend code and migrations are designed around Laravel + MySQL 8.0, with MySQL-specific schema and operational assumptions. Replaying 769 module migrations on Cloudflare D1 is not a safe or direct translation. The technically lowest-risk isolated feature database for preserving TGParty backend behavior is a separate MySQL 8-compatible database, provided its hosting, cost, backup, network access and secrets management are approved. Happy Live's current D1 remains untouched.
+The user has confirmed that Cloudflare D1 is available and instructed execution using a second, isolated D1 database for TGParty. The selected target is therefore a dedicated TGParty D1 database, separate from Happy Live's existing D1.
 
-A final choice of provider is still required before provisioning. No remote database was created.
+TGParty's original Laravel/MySQL backend cannot be pointed at D1 directly. Its 769 module migrations and backend services require a deliberate port to Cloudflare Workers + D1, including SQL/schema translation, service and queue/realtime replacements, and redesign of MySQL-specific behavior. No blind replay of Laravel migrations is permitted.
+
+The first isolated foundation migration is now committed at `backend/worker/tgparty-migrations/0001_tgparty_foundation.sql`. It defines only TGParty-owned identity-link, settings, admin RBAC/audit, idempotency, and module rollout foundations. The implementation baseline is `docs/migration/TGPARTY_D1_IMPLEMENTATION_BASELINE.md`.
+
+The existing Happy Live `DB` binding, production D1 database ID, active migrations directory, tables, data, login, and session flow remain unchanged. The new database has not yet been provisioned or bound: this GitHub integration cannot create Cloudflare D1 resources. A separate binding named `TGPARTY_DB` is planned only after the new database ID is available. The new migration must never be applied through the current `DB` binding.
 
 ## Next engineering gates
 
