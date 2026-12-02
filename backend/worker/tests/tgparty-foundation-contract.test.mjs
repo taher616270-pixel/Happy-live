@@ -7,6 +7,7 @@ const root = new URL("../", import.meta.url);
 const worker = await readFile(new URL("src/index.ts", root), "utf8");
 const store = await readFile(new URL("src/tgparty_store.ts", root), "utf8");
 const migration = await readFile(new URL("tgparty-migrations/0001_tgparty_foundation.sql", root), "utf8");
+const moduleSeed = await readFile(new URL("tgparty-migrations/0002_tgparty_module_registry_seed.sql", root), "utf8");
 const wrangler = await readFile(new URL("wrangler.toml", root), "utf8");
 const previewMigrationConfig = await readFile(new URL("wrangler.tgparty-preview-migrations.toml", root), "utf8");
 
@@ -42,6 +43,20 @@ test("foundation migration creates only isolated TGParty-owned tables and is ide
     ]) assert.ok(tables.includes(table), "missing " + table);
     assert.doesNotMatch(migration, /DROP TABLE|CREATE TABLE IF NOT EXISTS (users|sessions|personal_access_tokens|admin_users)\b/i);
     assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+  } finally {
+    db.close();
+  }
+});
+
+test("all 22 TGParty modules are registered disabled until each port is ready", () => {
+  const db = new DatabaseSync(":memory:");
+  try {
+    db.exec(migration);
+    db.exec(moduleSeed);
+    const row = db.prepare("SELECT COUNT(*) AS total, SUM(enabled) AS enabled, SUM(CASE WHEN rollout_state='not_started' THEN 1 ELSE 0 END) AS not_started FROM tgparty_module_registry").get();
+    assert.equal(row.total, 22);
+    assert.equal(row.enabled, 0);
+    assert.equal(row.not_started, 22);
   } finally {
     db.close();
   }
