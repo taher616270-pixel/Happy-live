@@ -16,7 +16,7 @@ Committed implementation:
 - The `/api/v1/tgparty/bootstrap` route calls these primitives only after Happy Live's existing server-side session verifier succeeds. Because the feature database is bound directly to the same Worker, this trusted in-process adapter does not need a separate service-to-service assertion. If TGParty is later split into another service, add a signed short-lived assertion before that boundary.
 - The identity helper is only safe to call after the existing Happy Live server-side session verifier or a future verified signed assertion has established the canonical user ID. Never call it with an ID supplied by a mobile/web client.
 - `TGPARTY_DB` is an optional Worker binding type and is configured separately for production and preview in `wrangler.toml`. It never falls back to the current Happy Live `DB`.
-- Dedicated production and preview TGParty D1 resources have been created. The foundation migration has been applied and schema-verified in both; no Happy Live D1 database was targeted.
+- Dedicated production and preview TGParty D1 resources have been created. Foundation and module-registry seed migrations have been applied and schema-verified in both; all 22 modules are disabled and `not_started`. No Happy Live D1 database was targeted.
 - No login/session code, existing Happy Live migrations, or room UI was changed.
 
 ## Next implementation step
