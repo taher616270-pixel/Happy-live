@@ -1,0 +1,576 @@
+{
+  "source": "TGParty@main",
+  "modules": [
+    {
+      "module": "AdvancedLogin",
+      "slug": "advanced_login",
+      "version": "1.1.19",
+      "requires": [
+        "base:auth@1",
+        "base:users@1"
+      ],
+      "tables": [],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "admin-login-method-setup",
+          "path": "login-methods",
+          "scope": "global",
+          "controller": "Modules\\AdvancedLogin\\Admin\\Controllers\\LoginMethodSetupController",
+          "portals": {
+            "admin": [
+              [
+                "post",
+                "login-methods/{type}/test",
+                "test"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [],
+      "menu": []
+    },
+    {
+      "module": "AnimatedMedia",
+      "slug": "animated_media",
+      "version": "1.1.3",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [],
+      "screenCount": 0,
+      "screens": [],
+      "permissions": [],
+      "menu": []
+    },
+    {
+      "module": "Banners",
+      "slug": "banners_splash",
+      "version": "2.2.13",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [
+        "banners",
+        "user_banner_shows",
+        "home_carousels",
+        "home_carousel_displays",
+        "banner_country",
+        "superadmin_banner_requests",
+        "home_carousels_backup_20261021",
+        "banners_backup_20261021"
+      ],
+      "screenCount": 4,
+      "screens": [
+        {
+          "id": "admin-banner",
+          "path": "banners",
+          "scope": "global",
+          "controller": "Modules\\Banners\\Admin\\Controllers\\BannerController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "banners",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-home-carousel",
+          "path": "home_carousels",
+          "scope": "global",
+          "controller": "Modules\\Banners\\Admin\\Controllers\\HomeCarouselController",
+          "portals": {
+            "admin": [
+              [
+                "post",
+                "home-carousel-display-toggle",
+                "toggleStatus"
+              ],
+              [
+                "get",
+                "home-carousel-settings",
+                "homeCarouselSettings"
+              ],
+              [
+                "resource",
+                "home_carousels",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-banner-requests",
+          "path": "country-banner-requests",
+          "scope": "global",
+          "controller": "Modules\\Banners\\Admin\\Controllers\\BannerRequestController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "country-banner-requests",
+                {
+                  "only": [
+                    "index",
+                    "show"
+                  ],
+                  "reason": "A banner placement request records what a country paid for: it is listed and read, and decided by approve/reject only. It is never created or edited by hand (a typed coins_deducted or status would pass for what was paid). It can be deleted only once it is decided: a request that is waiting and was paid for is refused deletion (by the grid action and by deleting its banner) until it is decided (a rejection gives no coin back)."
+                }
+              ],
+              [
+                "post",
+                "country-banner/{id}/approve",
+                "approve",
+                "country-banner.approve"
+              ],
+              [
+                "post",
+                "country-banner/{id}/reject",
+                "reject",
+                "country-banner.reject"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "country-home-carousel",
+          "scope": "country",
+          "controller": "Modules\\Banners\\Admin\\Controllers\\CountryHomeCarouselController",
+          "portals": {
+            "country": [
+              [
+                "resource",
+                "home-carousel",
+                {
+                  "all_verbs": "The country banner screen keeps every verb: CountryBannerScreenTrait checks every id of a batch against this country and refuses shared banners (#456 step 2)."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "action-switch-banner",
+          "default_positions": [
+            "country"
+          ]
+        },
+        {
+          "key": "add-switch-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-banner",
+          "default_positions": [
+            "admin",
+            "country"
+          ]
+        },
+        {
+          "key": "browse-banner-setting",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-splash",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-banner",
+          "default_positions": [
+            "admin",
+            "country"
+          ]
+        },
+        {
+          "key": "create-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-splash",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-banner",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-splash",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-banner",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-splash",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "history-switch-country-banners",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-banner",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-splash",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Banners & Splash",
+          "icon": "fa-bullhorn",
+          "children": [
+            {
+              "title": "Home Carousels",
+              "uri": "home_carousels",
+              "permission": "browse-banner"
+            },
+            {
+              "title": "Splash",
+              "uri": "banners",
+              "permission": "browse-splash"
+            },
+            {
+              "title": "Banner Requests",
+              "uri": "country-banner-requests",
+              "permission": "browse-country-banners"
+            },
+            {
+              "title": "Carousel Settings",
+              "uri": "home-carousel-settings",
+              "permission": "browse-banner"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Chat",
+      "slug": "chat",
+      "version": "1.21.52",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [
+        "chat_rooms",
+        "chat_messages",
+        "reacts",
+        "message_albums",
+        "message_replays",
+        "chat_room_members",
+        "chat_reports",
+        "chat_blocks",
+        "block_users",
+        "pin_to_tops",
+        "chat_settings",
+        "f_chat__rooms_deleted_backup",
+        "f_chat__blocks_deleted_backup",
+        "f_chat__report_messages",
+        "f_chat__uploads",
+        "f_chat__hide_chat_backup",
+        "f_chat__messages_dead_cols_backup_20261106"
+      ],
+      "screenCount": 4,
+      "screens": [
+        {
+          "id": "admin-chat-conversations",
+          "path": "chat-conversations",
+          "scope": "global",
+          "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatConversationAdminController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "chat-conversations",
+                "index",
+                "chat-conversations.index"
+              ],
+              [
+                "get",
+                "chat-conversations/room",
+                "room",
+                "chat-conversations.room"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-chat-statistics",
+          "path": "chat-activity",
+          "scope": "global",
+          "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatStatisticsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "chat-activity",
+                "index",
+                "chat-activity.index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-chat-reports",
+          "path": "chat-reports",
+          "scope": "global",
+          "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatReportAdminController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "chat-reports",
+                "index",
+                "chat-reports.index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-chat-limits",
+          "path": "chat-limits",
+          "scope": "global",
+          "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatSettingController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "chat-limits",
+                "index",
+                "chat-limits.index"
+              ],
+              [
+                "post",
+                "chat-limits/admin-contact",
+                "saveAdminContact",
+                "chat-limits.admin-contact"
+              ],
+              [
+                "post",
+                "chat-limits/media",
+                "saveMedia",
+                "chat-limits.media"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "chat.browse-statistics",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "chat.browse-conversations",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-chat-report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-updates_group_chat",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Chat",
+          "icon": "fa-comments",
+          "after": "Reports",
+          "children": [
+            {
+              "title": "Conversations",
+              "uri": "chat-conversations",
+              "permission": "chat.browse-conversations"
+            },
+            {
+              "title": "Statistics",
+              "uri": "chat-activity",
+              "permission": "chat.browse-statistics"
+            },
+            {
+              "title": "Chat Reports",
+              "uri": "chat-reports",
+              "permission": "browse-chat-report"
+            },
+            {
+              "title": "Chat Settings",
+              "uri": "chat-limits",
+              "permission": "browse-updates_group_chat"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "DailyPrize",
+      "slug": "daily_prize",
+      "version": "1.4.9",
+      "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "rewards@^1.2"
+      ],
+      "tables": [
+        "daily_gifts",
+        "daily_gift_types",
+        "daily_gift_counts",
+        "daily_user_gifts"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "admin-daily-prize",
+          "path": "daily-gift-types",
+          "scope": "global",
+          "controller": "Modules\\DailyPrize\\Http\\Controllers\\web\\DailyPrizeTypeController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "daily-gift-types",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-daily-prize",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-daily-prize",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-daily-prize",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-daily-prize",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-daily-prize",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-daily-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-daily-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-daily-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-daily-gift",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-daily-gift",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Weekly Check-in",
+          "icon": "fa-gift",
+          "after": "Users",
+          "uri": "daily-gift-types",
+          "permission": "browse-daily-prize"
+        }
+      ]
+    }
+  ]
+}
