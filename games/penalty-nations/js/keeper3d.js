@@ -8,8 +8,8 @@ export const KEEPER_ANIMATION_MAP = {
   highLeft: 'Diving_Save_3',
   highRight: 'Diving_Save_4',
   centerLow: 'Body_Block',
+  centerMid: 'Catch_1',
   centerHigh: 'Catch_2',
-  catchSide: 'Catch_1',
   missLeft: 'Miss_1',
   missRight: 'Miss_2'
 };
@@ -236,7 +236,7 @@ export class Keeper3D {
     let name;
     if (result === 'save') {
       if (side === 'center') {
-        name = height > 0.58 ? KEEPER_ANIMATION_MAP.centerHigh : KEEPER_ANIMATION_MAP.centerLow;
+        name = height > 0.70 ? KEEPER_ANIMATION_MAP.centerHigh : height > 0.35 ? KEEPER_ANIMATION_MAP.centerMid : KEEPER_ANIMATION_MAP.centerLow;
       } else if (height > 0.62) {
         name = side === 'left' ? KEEPER_ANIMATION_MAP.highLeft : KEEPER_ANIMATION_MAP.highRight;
       } else {
