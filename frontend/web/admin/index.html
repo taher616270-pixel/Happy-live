@@ -967,9 +967,9 @@ async function tgpartyWordFilterPage(){
     return;
   }
   const languageNames={ar:"العربية",en:"الإنجليزية",bn:"البنغالية",de:"الألمانية",es:"الإسبانية",fa:"الفارسية",fr:"الفرنسية",hi:"الهندية",id:"الإندونيسية",ko:"الكورية",pt:"البرتغالية",ru:"الروسية",tr:"التركية",ur:"الأردية",zh:"الصينية"};
-  let lang="ar",q="",pageNo=1,editing=null;
+  let lang="ar",q="",pageNo=1,serverLanguages=[];
   const languages=Object.keys(languageNames);
-  const options=(selected)=>languages.map(code=>'<option value="'+code+'" '+(code===selected?"selected":"")+'>'+languageNames[code]+'</option>').join("");
+  const options=(selected)=>[...new Set([...languages,...serverLanguages])].map(code=>'<option value="'+esc(code)+'" '+(code===selected?"selected":"")+' >'+esc(languageNames[code]||code.toUpperCase())+'</option>').join("");
   const load=async()=>{
     $("content").innerHTML='<div class="loading">جارٍ تحميل قائمة الكلمات…</div>';
     try{
