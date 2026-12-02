@@ -30,7 +30,7 @@ class _BlacklistPageState extends State<BlacklistPage> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: RS.bg,
         title: Text(action == 'unban' ? 'رفع الحظر' : 'إلغاء الطرد', style: const TextStyle(color: Colors.black)),
         content: Text('هل تريد تنفيذ الإجراء على $name؟', style: const TextStyle(color: Colors.black87)),
         actions: [
@@ -61,7 +61,7 @@ class _BlacklistPageState extends State<BlacklistPage> {
           return name.toLowerCase().contains(q) || id.toLowerCase().contains(q);
         }).toList();
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: RS.bg,
           appBar: RsAppBar(
             title: 'القائمة السوداء',
             actions: [
