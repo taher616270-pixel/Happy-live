@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/cupertino.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/square_country_flag.dart';
 import 'edit_profile_page.dart' show countryFlagForProfileName;
@@ -42,15 +43,15 @@ class PublicProfilePage extends StatefulWidget {
 
 class _PublicProfilePageState extends State<PublicProfilePage> {
   // ===== الألوان (نفس تصميم الصورة: كريمي + ذهبي) =====
-  static const _brown = Color(0xFF1F1F1F); // لون النص الأساسي
-  static const _brownDark = Color(0xFF3A2A08); // نص فوق الذهبي
-  static const _brownMid = Color(0xFF4A4A4A);
-  static const _brownLight = Color(0xFFD9A93E); // ذهبي غامق (مؤشرات/أزرار)
-  static const _gold = Color(0xFFEFCB77);
-  static const _cream = Color(0xFFFFF3DC);
-  static const _paper = Colors.white;
-  static const _muted = Color(0xFF9A9A9F);
-  static const _chip = Color(0xFFF3F3F3);
+  static const _brown = TgPartyPalette.text; // لون النص الأساسي
+  static const _brownDark = TgPartyPalette.text; // نص فوق الذهبي
+  static const _brownMid = TgPartyPalette.muted;
+  static const _brownLight = TgPartyPalette.accent; // ذهبي غامق (مؤشرات/أزرار)
+  static const _gold = TgPartyPalette.accent;
+  static const _cream = TgPartyPalette.backgroundRaised;
+  static const _paper = TgPartyPalette.surface;
+  static const _muted = TgPartyPalette.muted;
+  static const _chip = TgPartyPalette.surfaceElevated;
 
   // ===== أبعاد الهيدر =====
   static const double _coverH = 300; // ارتفاع الغلاف
