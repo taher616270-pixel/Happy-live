@@ -35,10 +35,7 @@ function unauthorizedChickenRoadSocket(): Response {
 
 export interface Env {
   DB?: D1Database;
-  /**
-   * Separate TGParty feature database. Intentionally not bound in wrangler.toml
-   * until a dedicated D1 database is provisioned and its ID is verified.
-   */
+  /** Dedicated TGParty D1 database; never falls back to Happy Live DB. */
   TGPARTY_DB?: D1Database;
   ROOM_CHAT?: DurableObjectNamespace;
   ROOM_SEATS?: DurableObjectNamespace;
