@@ -2,6 +2,7 @@ import 'dart:convert';
 import '../widgets/centered_notification.dart';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -17,11 +18,11 @@ class CreateRoomPage extends StatefulWidget {
 }
 
 class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProviderStateMixin {
-  static const _background = Color(0xFF09080D);
-  static const _surface = Color(0xFF17131F);
-  static const _gold = Color(0xFFE8C477);
-  static const _purple = Color(0xFFD9A93C);
-  static const _muted = Color(0xFFAAA2B5);
+  static const _background = TgPartyPalette.background;
+  static const _surface = TgPartyPalette.surface;
+  static const _gold = TgPartyPalette.accent;
+  static const _purple = TgPartyPalette.accentPurple;
+  static const _muted = TgPartyPalette.muted;
 
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
