@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key, required this.apiBase, required this.accessToken});
@@ -13,9 +14,9 @@ class WalletPage extends StatefulWidget {
 }
 
 class _WalletPageState extends State<WalletPage> {
-  static const _gold = Color(0xFFE8C477);
-  static const _surface = Color(0xFF17131F);
-  static const _muted = Color(0xFFAAA2B5);
+  static const _gold = TgPartyPalette.accent;
+  static const _surface = TgPartyPalette.surface;
+  static const _muted = TgPartyPalette.muted;
 
   bool _loading = true;
   String? _error;
