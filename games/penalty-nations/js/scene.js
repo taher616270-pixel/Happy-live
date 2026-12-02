@@ -26,7 +26,7 @@ export class Scene {
     this.ballC = new Container(); this.shadowG = new Graphics(); this.ballSp = new Sprite(); this.ringG = new Graphics();
     this.fxC = new Container();
     this.keeper3d = new Keeper3D(app, 'assets/keeper-3d/Goalkeeper_All_Motions.fbx', () => {
-      if (this.diff === 'hard') { this.stand.visible = false; this.diveSp.visible = false; }
+      if (this.diff === 'medium') { this.stand.visible = false; this.diveSp.visible = false; }
       if (this.L) this.keeper3d.layout(this.L);
     });
     this.keeperC.addChild(this.stand, this.diveSp); this.diveSp.visible = false;
