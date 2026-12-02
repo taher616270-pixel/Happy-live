@@ -5,7 +5,7 @@ Source: `taher616270-pixel/TGParty` / `main` (read-only)
 
 ## Database boundary
 
-The existing Happy Live D1 binding `DB` and its migrations are not modified by this phase. The TGParty database must be a separately provisioned D1 database and must be bound under a distinct Worker binding (planned name: `TGPARTY_DB`). No production database has been provisioned or migrated by this commit.
+The existing Happy Live D1 binding `DB` and its migrations are not modified. Two dedicated TGParty D1 databases now exist: production `tgparty-db` (`4580284c-0fba-48a4-945f-8e6996102825`) and preview `tgparty-db-pnc-preview` (`492e356d-f5c5-4380-8da5-b146ae442481`). They are bound separately as `TGPARTY_DB` in the corresponding Wrangler environments.
 
 The initial isolated schema is in `backend/worker/tgparty-migrations/0001_tgparty_foundation.sql`. It creates only TGParty-owned integration foundations:
 - External Happy Live identity links (stores canonical Happy Live IDs as opaque text; no credentials or bearer tokens).
@@ -28,8 +28,8 @@ The initial isolated schema is in `backend/worker/tgparty-migrations/0001_tgpart
 
 ## Migration application gate
 
-Do not add this directory to the current Worker's active `migrations_dir` and do not run `wrangler d1 migrations apply` against the existing `DB` binding. Once the dedicated D1 database is provisioned, create a separate Wrangler config or dedicated Worker binding/configuration that targets only that new database, then apply this migration there and verify its tables.
+Do not point this directory at the existing Happy Live `DB` binding. The foundation SQL was applied directly through Cloudflare's D1 query API to the two dedicated TGParty databases only. Both were verified to contain the 10 TGParty foundation tables and their 4 indexes. The API application did not create Wrangler's migration-history entry; when Wrangler migrations are next used, reconcile the migration ledger carefully before applying, noting the SQL uses `IF NOT EXISTS`. The existing Happy Live databases were not targeted.
 
 ## Completion status
 
-This is the first code artifact for the isolated D1 path, not a completed TGParty port. The application API, bridge, feature modules, admin pages, and source-data migrations remain pending.
+This is still only the foundation of the isolated D1 path, not a completed TGParty port. The current Happy Live bootstrap route creates an identity link in TGParty D1, but the signed service-to-service assertion bridge, full application API, feature modules, admin pages, and feature-data migrations remain pending.
