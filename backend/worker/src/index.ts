@@ -6,7 +6,7 @@ import { auth as authenticateChickenRoadSession } from "../../../games/chicken-r
 import { addCannonEnergy, handleCannonRequest } from "./cannon_api";
 import { addRoomContribution, handleRoomContrib } from "./room_contrib";
 import { handleRoomTools } from "./room_tools";
-import { createTgpartyStore, getOrCreateIdentityLink, isTgpartyModuleEnabled } from "./tgparty_store";
+import { createTgpartyStore, getOrCreateIdentityLink, getOrCreateTgpartyAdminPrincipal, isTgpartyModuleEnabled } from "./tgparty_store";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -326,10 +326,10 @@ async function checkAuthRateLimit(db: D1Database, ip: string): Promise<boolean> 
 
 
 type AdminRole = "owner" | "admin" | "moderator";
-type AdminPermission = "dashboard.read" | "reports.read" | "reports.manage" | "users.read" | "users.manage" | "users.kick" | "users.roles.manage" | "rooms.read" | "rooms.manage" | "rooms.moderate" | "audit.read" | "agora.read" | "agora.manage";
+type AdminPermission = "dashboard.read" | "reports.read" | "reports.manage" | "users.read" | "users.manage" | "users.kick" | "users.roles.manage" | "rooms.read" | "rooms.manage" | "rooms.moderate" | "audit.read" | "agora.read" | "agora.manage" | "word_filter.read" | "word_filter.manage";
 type AdminActor = { id: string; username: string; display_name: string; role: AdminRole };
 const ADMIN_ROLE_PERMISSIONS: Record<Exclude<AdminRole, "owner">, ReadonlySet<AdminPermission>> = {
-  admin: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","users.manage","users.kick","rooms.read","rooms.manage","rooms.moderate","audit.read","agora.read","agora.manage"]),
+  admin: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","users.manage","users.kick","rooms.read","rooms.manage","rooms.moderate","audit.read","agora.read","agora.manage","word_filter.read","word_filter.manage"]),
   moderator: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","rooms.read","audit.read"])
 };
 function hasAdminPermission(actor: AdminActor, permission: AdminPermission): boolean {
@@ -507,6 +507,179 @@ export default {
       } catch (error) {
         console.error("[room.contributors] route failed", error instanceof Error ? error.message : "UnknownError");
         return json({ ok: false, error: "contributors_unavailable" }, 500, origin, env);
+      }
+    }
+
+
+    // TGParty WordFilter admin API. The feature's data stays in TGPARTY_DB;
+    // the administrator identity and authorization come only from Happy Live.
+    const tgpartyWordFilterAdmin = url.pathname.match(/^\/api\/v1\/admin\/tgparty\/word-filter(?:\/([0-9a-f-]{36}))?$/i);
+    if (tgpartyWordFilterAdmin && ["GET", "POST", "PATCH", "DELETE"].includes(request.method)) {
+      if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
+      if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
+      try {
+        const actor = await authenticatedAdmin(request, env.DB);
+        if (!actor) return json({ error: "authentication_required" }, 401, origin, env);
+        const write = request.method !== "GET";
+        if (!hasAdminPermission(actor, write ? "word_filter.manage" : "word_filter.read")) {
+          return json({ error: "permission_denied" }, 403, origin, env);
+        }
+        const db = env.TGPARTY_DB;
+        const store = createTgpartyStore(db);
+        const principalId = await getOrCreateTgpartyAdminPrincipal(store, actor.id, actor.display_name || actor.username);
+        const wordId = tgpartyWordFilterAdmin[1];
+
+        const maskWord = (value: string): string => {
+          const chars = Array.from(value);
+          if (chars.length <= 2) return "*".repeat(chars.length);
+          return chars[0] + "*".repeat(chars.length - 2) + chars[chars.length - 1];
+        };
+        const normalizeWord = (value: string): string =>
+          value.normalize("NFKC").replace(/[\p{Cf}\u0640\u064B-\u0652]/gu, "").trim();
+        const audit = (action: string, targetId: string | null, before: unknown, after: unknown) =>
+          db.prepare(
+            "INSERT INTO tgparty_admin_audit_log (id, actor_admin_id, action, resource_type, resource_id, before_json, after_json) VALUES (?, ?, ?, 'sensitive_word', ?, ?, ?)"
+          ).bind(crypto.randomUUID(), principalId, action, targetId, before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
+
+        if (request.method === "GET" && wordId) {
+          const row = await db.prepare(
+            "SELECT id, lang, term, replacement, severity, action, is_active AS isActive, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_sensitive_words WHERE id = ? LIMIT 1"
+          ).bind(wordId).first();
+          if (!row) return json({ error: "word_not_found" }, 404, origin, env);
+          return json({ ok: true, word: row }, 200, origin, env);
+        }
+
+        if (request.method === "GET") {
+          const lang = (url.searchParams.get("lang") || "").trim().toLowerCase();
+          const q = (url.searchParams.get("q") || "").trim().slice(0, 80);
+          const page = Math.max(1, Math.min(100000, Number(url.searchParams.get("page") || 1) || 1));
+          const limit = Math.max(10, Math.min(100, Number(url.searchParams.get("limit") || 25) || 25));
+          const where: string[] = [];
+          const binds: (string | number)[] = [];
+          if (lang) { where.push("lang = ?"); binds.push(lang); }
+          if (q) { where.push("(term LIKE ? OR lang LIKE ?)"); binds.push("%" + q + "%", "%" + q + "%"); }
+          const clause = where.length ? " WHERE " + where.join(" AND ") : "";
+          const count = await db.prepare("SELECT COUNT(*) AS total FROM tgparty_sensitive_words" + clause)
+            .bind(...binds).first<{ total: number }>();
+          const rows = await db.prepare(
+            "SELECT id, lang, term, replacement, severity, action, is_active AS isActive, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_sensitive_words" +
+            clause + " ORDER BY lang ASC, id DESC LIMIT ? OFFSET ?"
+          ).bind(...binds, limit, (page - 1) * limit).all<{
+            id: string; lang: string; term: string; replacement: string; severity: string;
+            action: string; isActive: number; createdAt: string; updatedAt: string;
+          }>();
+          return json({
+            ok: true,
+            page,
+            limit,
+            total: Number(count?.total || 0),
+            words: (rows.results || []).map(row => ({ ...row, maskedTerm: maskWord(row.term), term: undefined }))
+          }, 200, origin, env);
+        }
+
+        let body: Record<string, unknown>;
+        try { body = await request.json() as Record<string, unknown>; }
+        catch { return json({ error: "invalid_json" }, 400, origin, env); }
+
+        if (request.method === "POST") {
+          const lang = typeof body.lang === "string" ? body.lang.trim().toLowerCase() : "";
+          const rawTerms = typeof body.terms === "string" ? body.terms : "";
+          if (!/^[a-z]{2,3}(-[a-z]{2,4})?$/.test(lang)) return json({ error: "invalid_language" }, 400, origin, env);
+          if (!rawTerms || rawTerms.length > 100000) return json({ error: "invalid_terms" }, 400, origin, env);
+          const terms = new Map<string, string>();
+          for (const raw of rawTerms.split(/\r?\n/)) {
+            const term = normalizeWord(raw);
+            const length = Array.from(term).length;
+            if (!term || length > 191 || /[\u0000-\u001f\u007f]/u.test(term)) continue;
+            const key = term.toLowerCase();
+            if (!terms.has(key)) terms.set(key, term);
+          }
+          if (terms.size === 0) return json({ error: "no_valid_terms" }, 400, origin, env);
+          if (terms.size > 500) return json({ error: "too_many_terms", max: 500 }, 400, origin, env);
+          const now = new Date().toISOString();
+          const statements = [...terms.entries()].map(([termKey, term]) => db.prepare(
+            "INSERT OR IGNORE INTO tgparty_sensitive_words (id, lang, term, term_key, replacement, created_by_admin_id, updated_by_admin_id, created_at, updated_at) VALUES (?, ?, ?, ?, '***', ?, ?, ?, ?)"
+          ).bind(crypto.randomUUID(), lang, term, termKey, principalId, principalId, now, now));
+          statements.push(audit("word_filter.bulk_add", null, null, { lang, submitted: terms.size }));
+          const results = await db.batch(statements);
+          const added = results.slice(0, terms.size).reduce((sum, result) => sum + Number(result.meta?.changes || 0), 0);
+          return json({ ok: true, added, skipped: terms.size - added }, 201, origin, env);
+        }
+
+        if (!wordId) return json({ error: "word_id_required" }, 400, origin, env);
+        const current = await db.prepare(
+          "SELECT id, lang, term, replacement, severity, action, is_active FROM tgparty_sensitive_words WHERE id = ? LIMIT 1"
+        ).bind(wordId).first<{
+          id: string; lang: string; term: string; replacement: string; severity: string; action: string; is_active: number;
+        }>();
+        if (!current) return json({ error: "word_not_found" }, 404, origin, env);
+
+        if (request.method === "PATCH") {
+          const term = typeof body.term === "string" ? normalizeWord(body.term) : current.term;
+          const replacement = typeof body.replacement === "string" ? body.replacement.trim() : current.replacement;
+          const severity = typeof body.severity === "string" ? body.severity : current.severity;
+          const action = typeof body.action === "string" ? body.action : current.action;
+          const isActive = typeof body.isActive === "boolean" ? (body.isActive ? 1 : 0) : current.is_active;
+          if (!term || Array.from(term).length > 191 || /[\u0000-\u001f\u007f]/u.test(term)) return json({ error: "invalid_term" }, 400, origin, env);
+          if (!replacement || replacement.length > 64 || /[\u0000-\u001f\u007f]/u.test(replacement)) return json({ error: "invalid_replacement" }, 400, origin, env);
+          if (!["low", "medium", "high", "critical"].includes(severity)) return json({ error: "invalid_severity" }, 400, origin, env);
+          if (!["filter", "warn", "block"].includes(action)) return json({ error: "invalid_action" }, 400, origin, env);
+          const before = { lang: current.lang, maskedTerm: maskWord(current.term), replacement: current.replacement, severity: current.severity, action: current.action, isActive: current.is_active };
+          const after = { lang: current.lang, maskedTerm: maskWord(term), replacement, severity, action, isActive };
+          try {
+            await db.batch([
+              db.prepare("UPDATE tgparty_sensitive_words SET term = ?, term_key = ?, replacement = ?, severity = ?, action = ?, is_active = ?, updated_by_admin_id = ?, updated_at = ? WHERE id = ?")
+                .bind(term, term.toLowerCase(), replacement, severity, action, isActive, principalId, new Date().toISOString(), wordId),
+              audit("word_filter.update", wordId, before, after)
+            ]);
+          } catch {
+            return json({ error: "word_already_exists_or_update_failed" }, 409, origin, env);
+          }
+          return json({ ok: true, id: wordId }, 200, origin, env);
+        }
+
+        await db.batch([
+          db.prepare("DELETE FROM tgparty_sensitive_words WHERE id = ?").bind(wordId),
+          audit("word_filter.delete", wordId, { lang: current.lang, maskedTerm: maskWord(current.term) }, null)
+        ]);
+        return json({ ok: true, deleted: true }, 200, origin, env);
+      } catch (error) {
+        console.error("[tgparty.word-filter.admin] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ error: "tgparty_word_filter_unavailable" }, 503, origin, env);
+      }
+    }
+
+    // Public active list for app-side checks. The module remains dark until rollout_state=ready.
+    if (url.pathname === "/api/v1/tgparty/bad-words" && request.method === "GET") {
+      if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
+      try {
+        if (!(await isTgpartyModuleEnabled(createTgpartyStore(env.TGPARTY_DB), "WordFilter"))) {
+          return json({ error: "tgparty_module_not_ready" }, 404, origin, env);
+        }
+        const rows = await env.TGPARTY_DB.prepare(
+          "SELECT term, updated_at FROM tgparty_sensitive_words WHERE is_active = 1 ORDER BY lang ASC, id ASC"
+        ).all<{ term: string; updated_at: string }>();
+        const unique = new Map<string, string>();
+        for (const row of rows.results || []) unique.set(row.term.normalize("NFKC").toLowerCase(), row.term);
+        const words = [...unique.values()];
+        const latest = (rows.results || []).reduce((value, row) => row.updated_at > value ? row.updated_at : value, "");
+        const etag = '"' + await sha256(words.length + ":" + latest + ":" + words.join("\n")) + '"';
+        if (request.headers.get("If-None-Match") === etag) {
+          const headers = new Headers({ ETag: etag, "Cache-Control": "public, max-age=60" });
+          if (origin && env && isAllowedOrigin(origin, env)) {
+            headers.set("access-control-allow-origin", origin);
+            headers.set("vary", "Origin");
+            headers.set("access-control-allow-credentials", "true");
+          }
+          return new Response(null, { status: 304, headers });
+        }
+        const response = json({ ok: true, words }, 200, origin, env);
+        response.headers.set("ETag", etag);
+        response.headers.set("Cache-Control", "public, max-age=60");
+        return response;
+      } catch (error) {
+        console.error("[tgparty.word-filter.public] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ error: "tgparty_word_filter_unavailable" }, 503, origin, env);
       }
     }
 
