@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
-const _gold = Color(0xFFF3D9A4);
-const _goldDeep = Color(0xFFD9A86A);
+const _gold = TgPartyPalette.accent;
+const _goldDeep = TgPartyPalette.accentPurple;
 const _copper = Color(0xFF8A4B2E);
 const _textSoft = Color(0xFF9C8F82);
-const _bgTop = Color(0xFF3B2617);
-const _bgBottom = Color(0xFF0F0B09);
+const _bgTop = TgPartyPalette.backgroundRaised;
+const _bgBottom = TgPartyPalette.background;
 
 class RoomLevel {
   const RoomLevel({
