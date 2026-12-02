@@ -27,7 +27,7 @@ class AdminPermissionsPage extends StatelessWidget {
         ));
       }
       children.add(const SizedBox(height: 24));
-      return Scaffold(backgroundColor: Colors.white, appBar: const RsAppBar(title: 'اعدادات صلاحيات المشرفين'), body: ListView(padding: EdgeInsets.zero, children: children));
+      return Scaffold(backgroundColor: RS.bg, appBar: const RsAppBar(title: 'اعدادات صلاحيات المشرفين'), body: ListView(padding: EdgeInsets.zero, children: children));
     },
   );
 }
