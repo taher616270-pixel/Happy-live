@@ -538,7 +538,11 @@ export default {
           modules: { wallet: walletEnabled }
         }, 200, origin, env);
       } catch (error) {
-        console.error("[tgparty.bootstrap] failed", error instanceof Error ? error.message : "UnknownError");
+        const errorCode = error instanceof Error ? error.message : "UnknownError";
+        if (errorCode === "tgparty_identity_link_not_active") {
+          return json({ ok: false, error: "tgparty_identity_link_not_active" }, 403, origin, env);
+        }
+        console.error("[tgparty.bootstrap] failed", errorCode);
         return json({ ok: false, error: "tgparty_bootstrap_failed" }, 500, origin, env);
       }
     }
