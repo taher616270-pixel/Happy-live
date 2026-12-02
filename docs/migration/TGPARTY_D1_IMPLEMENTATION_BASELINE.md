@@ -13,12 +13,12 @@ The initial isolated schema is in `backend/worker/tgparty-migrations/0001_tgpart
 - A separate admin principal / role / permission model.
 - Admin audit records.
 - Generic idempotency records for future state-changing operations.
-- A module rollout registry.
+- A module rollout registry seeded with all 22 source modules disabled and marked `not_started`.
 
 ## Security and compatibility rules
 
 - Happy Live remains the only authority for end-user login and sessions.
-- The future Worker bridge must call the existing Happy Live session verifier before it can derive a canonical user ID. A client-supplied user ID is never authentication.
+- The existing `/api/v1/tgparty/bootstrap` Worker route calls the Happy Live session verifier before it can derive a canonical user ID. A client-supplied user ID is never authentication. A client-supplied user ID is never authentication.
 - Do not forward or persist raw Happy Live bearer tokens in the TGParty service.
 - Admin principals are not provisioned automatically. They must be mapped to a trusted existing admin identity after an explicit authorization design review.
 - Never copy TGParty passwords, password hashes, Sanctum tokens, Laravel sessions, or admin credentials.
@@ -28,8 +28,8 @@ The initial isolated schema is in `backend/worker/tgparty-migrations/0001_tgpart
 
 ## Migration application gate
 
-Do not point this directory at the existing Happy Live `DB` binding. The foundation SQL was applied directly through Cloudflare's D1 query API to the two dedicated TGParty databases only. Both were verified to contain the 10 TGParty foundation tables and their 4 indexes. The API application did not create Wrangler's migration-history entry; when Wrangler migrations are next used, reconcile the migration ledger carefully before applying, noting the SQL uses `IF NOT EXISTS`. The existing Happy Live databases were not targeted.
+Do not point this directory at the existing Happy Live `DB` binding. Foundation and module-seed SQL were applied directly through Cloudflare's D1 query API to the two dedicated TGParty databases only. Both were verified to contain 10 foundation tables, 4 indexes, and 22 disabled module registry entries; foreign-key checks returned no violations. The API application did not create Wrangler's migration-history entries; when Wrangler migrations are next used, reconcile the migration ledger carefully before applying, noting both SQL files are idempotent (`IF NOT EXISTS` / `INSERT OR IGNORE`). The existing Happy Live databases were not targeted.
 
 ## Completion status
 
-This is still only the foundation of the isolated D1 path, not a completed TGParty port. The current Happy Live bootstrap route creates an identity link in TGParty D1, but the signed service-to-service assertion bridge, full application API, feature modules, admin pages, and feature-data migrations remain pending.
+This is still only the foundation of the isolated D1 path, not a completed TGParty port. The current Happy Live bootstrap route creates an identity link in TGParty D1 inside the same trusted Worker. Automated test execution, full application API, feature modules, admin pages, and feature-data migrations remain pending. A signed assertion is only needed if this boundary moves to another service.
