@@ -17,6 +17,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'widgets/custom_bottom_nav.dart';
+import 'widgets/swipe_tab_host.dart';
 import 'widgets/purple_tech_background.dart';
 import 'services/session_token_store.dart';
 import 'services/global_gift_events.dart';
@@ -1696,9 +1697,14 @@ class _SessionHomePageState extends State<SessionHomePage> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: IndexedStack(
+            child: SwipeTabHost(
               index: _currentIndex,
-              children: pages,
+              itemCount: pages.length,
+              onIndexChanged: _selectTab,
+              child: IndexedStack(
+                index: _currentIndex,
+                children: pages,
+              ),
             ),
           ),
           bottomNavigationBar: CustomBottomNav(
