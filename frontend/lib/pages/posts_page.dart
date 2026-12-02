@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'public_profile_page.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
 class HappyPostsPage extends StatefulWidget {
   const HappyPostsPage({super.key, required this.accessToken, required this.name});
@@ -21,10 +22,10 @@ class HappyPostsPage extends StatefulWidget {
 
 class _HappyPostsPageState extends State<HappyPostsPage> {
   static const _api = 'https://happy-live-api.taher616270.workers.dev/api/v1';
-  static const _ink = Color(0xFF1E2233);
-  static const _gold = Color(0xFFD9A93C);
-  static const _muted = Color(0xFF8B899A);
-  static const _cream = Color(0xFFFAF6EA);
+  static const _ink = TgPartyPalette.text;
+  static const _gold = TgPartyPalette.accent;
+  static const _muted = TgPartyPalette.muted;
+  static const _cream = TgPartyPalette.backgroundRaised;
 
   final List<Map<String, dynamic>> _posts = [];
   bool _loading = true;

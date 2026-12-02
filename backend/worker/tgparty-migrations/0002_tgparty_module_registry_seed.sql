@@ -1,0 +1,25 @@
+-- Register every TGParty source module in a disabled state.
+-- No feature is enabled until its schema, backend, admin surface, and tests are ported.
+INSERT OR IGNORE INTO tgparty_module_registry (module_key, enabled, rollout_state) VALUES
+  ('AdvancedLogin', 0, 'not_started'),
+  ('AnimatedMedia', 0, 'not_started'),
+  ('Banners', 0, 'not_started'),
+  ('Chat', 0, 'not_started'),
+  ('DailyPrize', 0, 'not_started'),
+  ('Emoji', 0, 'not_started'),
+  ('Events', 0, 'not_started'),
+  ('Gifts', 0, 'not_started'),
+  ('Levels', 0, 'not_started'),
+  ('Live', 0, 'not_started'),
+  ('Mall', 0, 'not_started'),
+  ('Moment', 0, 'not_started'),
+  ('Music', 0, 'not_started'),
+  ('PaymentGateways', 0, 'not_started'),
+  ('Profile', 0, 'not_started'),
+  ('Ranking', 0, 'not_started'),
+  ('Rewards', 0, 'not_started'),
+  ('SwitchAccount', 0, 'not_started'),
+  ('Themes', 0, 'not_started'),
+  ('VoiceRooms', 0, 'not_started'),
+  ('Wallet', 0, 'not_started'),
+  ('WordFilter', 0, 'not_started');

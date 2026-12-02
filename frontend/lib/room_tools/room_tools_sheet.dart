@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import '../widgets/centered_notification.dart';
 import 'package:flutter/services.dart';
 import '../cannon/cannon_art.dart';
@@ -183,7 +184,7 @@ class _RoomToolsSheet extends StatelessWidget {
               password = fields.map((field) => field.text).join();
               final ready = password.length == 6 && RegExp(r'^[0-9]{6}$').hasMatch(password);
               return Dialog(
-                backgroundColor: Colors.white,
+                backgroundColor: TgPartyPalette.backgroundRaised,
                 insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                 child: Padding(

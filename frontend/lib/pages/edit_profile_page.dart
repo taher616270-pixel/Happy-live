@@ -1,6 +1,7 @@
 import 'dart:convert';
 import '../widgets/centered_notification.dart';
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/square_country_flag.dart';
 import 'package:http/http.dart' as http;
@@ -8,9 +9,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:file_picker/file_picker.dart';
 
-const _ink = Color(0xFF1E2233);
-const _grey = Color(0xFF8E8CA0);
-const _fieldBg = Color(0xFFF2F4F6);
+const _ink = TgPartyPalette.text;
+const _grey = TgPartyPalette.muted;
+const _fieldBg = TgPartyPalette.surfaceElevated;
 
 const List<String> _countryEntries = [
   'SOUTH_ARABIA|South Arabia|الجنوب العربي',
@@ -149,7 +150,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Future<void> _chooseAvatar() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: TgPartyPalette.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -382,7 +383,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<String?> _pick(List<String> items) => showModalBottomSheet<String>(
-    context: context, backgroundColor: Colors.white, isScrollControlled: true,
+    context: context, backgroundColor: TgPartyPalette.background, isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -402,7 +403,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<String?> _pickCountry() async {
     return showModalBottomSheet<String>(
-      context: context, backgroundColor: Colors.white, isScrollControlled: true,
+      context: context, backgroundColor: TgPartyPalette.background, isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -509,12 +510,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: TgPartyPalette.background,
         body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0xFFFAEDC8), Colors.white], stops: [0, .35],
+              colors: [TgPartyPalette.backgroundRaised, TgPartyPalette.background], stops: [0, .35],
             ),
           ),
           child: SafeArea(
@@ -587,7 +588,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   static const _valueStyle = TextStyle(
-    color: Color(0xFF4A4A5C), fontSize: 15, fontWeight: FontWeight.w600,
+    color: TgPartyPalette.text, fontSize: 15, fontWeight: FontWeight.w600,
   );
 
   Widget _appBar() => SizedBox(height: 52, child: Stack(
@@ -598,7 +599,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       )),
       PositionedDirectional(start: 16, child: GestureDetector(
         onTap: widget.onBack ?? () => Navigator.maybePop(context),
-        child: const Icon(Icons.arrow_forward, size: 26, color: Color(0xFF7A7770)),
+        child: const Icon(Icons.arrow_forward, size: 26, color: TgPartyPalette.muted),
       )),
     ],
   ));

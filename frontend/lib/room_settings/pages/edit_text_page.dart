@@ -19,7 +19,7 @@ class _EditTextPageState extends State<EditTextPage> {
   void dispose() { t.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: Colors.white,
+    backgroundColor: RS.bg,
     appBar: RsAppBar(title: widget.title),
     body: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
       Container(padding: const EdgeInsets.fromLTRB(12, 8, 12, 10), decoration: BoxDecoration(color: RS.bg, borderRadius: BorderRadius.circular(12)), child: Column(children: [

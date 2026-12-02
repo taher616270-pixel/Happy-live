@@ -1,0 +1,10 @@
+# Dedicated TGParty preview D1 migration target.
+# This file is for D1 migration commands only; it does not configure/deploy a Worker.
+name = "happy-live-tgparty-preview-migrations"
+account_id = "50079f6f0f22b1f4dbde9cf5029e3073"
+
+[[d1_databases]]
+binding = "TGPARTY_DB"
+database_name = "tgparty-db-pnc-preview"
+database_id = "492e356d-f5c5-4380-8da5-b146ae442481"
+migrations_dir = "tgparty-migrations"

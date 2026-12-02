@@ -34,7 +34,7 @@ class _MutedUsersPageState extends State<MutedUsersPage> {
             return name.toLowerCase().contains(q) || id.toLowerCase().contains(q);
           }).toList();
           return Scaffold(
-            backgroundColor: Colors.white,
+            backgroundColor: RS.bg,
             appBar: RsAppBar(
               title: 'قائمة الكتم',
               actions: [

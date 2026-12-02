@@ -11,7 +11,7 @@ class RsAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(48);
   @override
   Widget build(BuildContext context) => AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: RS.bg,
         elevation: 0,
         toolbarHeight: 48,
         centerTitle: true,
@@ -66,7 +66,7 @@ class PrimaryButton extends StatelessWidget {
           height: h, width: double.infinity,
           child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(label, style: TextStyle(color: enabled ? (textColor ?? Colors.white) : RS.lightGray, fontSize: 15, fontWeight: FontWeight.w800)),
-            if (subtitle != null) Text(subtitle!, style: const TextStyle(color: Colors.white, fontSize: 10)),
+            if (subtitle != null) Text(subtitle!, style: const TextStyle(color: RS.bg, fontSize: 10)),
           ])),
         ),
       ),
@@ -134,7 +134,7 @@ class UserAvatar extends StatelessWidget {
         decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFD9DBE0)),
         clipBehavior: Clip.antiAlias,
         child: url == null || url!.isEmpty
-            ? Icon(Icons.person, color: Colors.white, size: size * .6)
+            ? Icon(Icons.person, color: RS.bg, size: size * .6)
             : HappyNetworkImage(url!, width: size, height: size, fit: BoxFit.cover),
       );
 }
@@ -149,7 +149,7 @@ class LevelBadge extends StatelessWidget {
           gradient: const LinearGradient(colors: [Color(0xFF3E9B6A), Color(0xFF2C7A52)]),
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text('V$level', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+        child: Text('V$level', style: const TextStyle(color: RS.bg, fontSize: 9, fontWeight: FontWeight.w900)),
       );
 }
 
@@ -179,7 +179,7 @@ void showRsToast(BuildContext context, String msg) {
     child: Center(child: Material(color: Colors.transparent, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(color: const Color(0xCC333333), borderRadius: BorderRadius.circular(8)),
-      child: Text(msg, style: const TextStyle(color: Colors.white, fontSize: 13)),
+      child: Text(msg, style: const TextStyle(color: RS.bg, fontSize: 13)),
     ))),
   ));
   overlay.insert(entry);

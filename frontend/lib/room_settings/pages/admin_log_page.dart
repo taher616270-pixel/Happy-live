@@ -36,7 +36,7 @@ class _AdminLogPageState extends State<AdminLogPage> {
           return categoryMatches && queryMatches;
         }).toList();
         return Scaffold(
-          backgroundColor: Colors.white,
+          backgroundColor: RS.bg,
           appBar: RsAppBar(
             title: 'سجل عمليات المشرف',
             actions: [

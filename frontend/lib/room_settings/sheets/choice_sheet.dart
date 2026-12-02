@@ -5,7 +5,7 @@ Future<T?> showChoiceSheet<T>(BuildContext context, {required String title, requ
   return showModalBottomSheet<T>(
     context: context, backgroundColor: Colors.transparent,
     builder: (ctx) => Container(
-      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
+      decoration: const BoxDecoration(color: RS.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(title, style: const TextStyle(color: RS.gray, fontSize: 12))),
         const Divider(height: 1, color: RS.divider),

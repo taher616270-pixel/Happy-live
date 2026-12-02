@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/global_gift_banner.dart';
 import 'package:flutter_svga/flutter_svga.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
 typedef GiftCatalogLoader = Future<List<Map<String, dynamic>>> Function(String category);
 typedef RoomGiftSender = Future<int> Function(Map<String, dynamic> gift, int quantity, String recipientId);
@@ -70,8 +71,8 @@ class _RoomGiftSheet extends StatefulWidget {
 }
 
 class _RoomGiftSheetState extends State<_RoomGiftSheet> {
-  static const _gold = Color(0xFFE8C477);
-  static const _muted = Color(0xFFAAA2B5);
+  static const _gold = TgPartyPalette.accent;
+  static const _muted = TgPartyPalette.muted;
   static const _tabs = <List<String>>[
     ['event', 'حدث'],
     ['trending', 'رائج'],
@@ -292,9 +293,9 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * .56,
         decoration: const BoxDecoration(
-          color: Color(0xF20B0912),
+          color: TgPartyPalette.backgroundRaised,
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          border: Border(top: BorderSide(color: Color(0x33E8C477))),
+          border: Border(top: BorderSide(color: TgPartyPalette.border)),
         ),
         child: SafeArea(
           top: false,
@@ -364,7 +365,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         decoration: BoxDecoration(
-                          color: const Color(0xF02A2530),
+                          color: TgPartyPalette.surfaceElevated,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: const Color(0x55E8C477)),
                           boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
@@ -619,10 +620,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         const Text('إنشاء هدية مخصصة', style: TextStyle(color: _gold, fontSize: 15, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         TextField(controller: _customName, maxLength: 80, style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'اسم الهدية', hintStyle: TextStyle(color: _muted, fontSize: 12), filled: true, fillColor: Color(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
+          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'اسم الهدية', hintStyle: TextStyle(color: _muted, fontSize: 12), filled: true, fillColor: TgPartyPalette.background, border: OutlineInputBorder(borderSide: BorderSide.none))),
         const SizedBox(height: 8),
         TextField(controller: _customDescription, maxLength: 500, maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 12),
-          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'وصف مختصر (اختياري)', hintStyle: TextStyle(color: _muted, fontSize: 11), filled: true, fillColor: Color(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
+          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'وصف مختصر (اختياري)', hintStyle: TextStyle(color: _muted, fontSize: 11), filled: true, fillColor: TgPartyPalette.background, border: OutlineInputBorder(borderSide: BorderSide.none))),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: _requesting ? null : _pickCustomMedia, icon: const Icon(Icons.upload_file, color: _gold),
           label: Text(_customMediaName == null ? 'اختيار ملف GIF أو SVGA' : 'تغيير الملف', style: const TextStyle(color: _gold)),

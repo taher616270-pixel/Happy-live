@@ -3,6 +3,7 @@ import '../widgets/centered_notification.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:http/http.dart' as http;
 
 /// Direct private conversation opened from a public profile.
@@ -243,10 +244,10 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8F5EC),
+        backgroundColor: TgPartyPalette.background,
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1E2233),
+          backgroundColor: TgPartyPalette.surface,
+          foregroundColor: TgPartyPalette.text,
           elevation: 0.5,
           title: Text(
             widget.title,
@@ -281,7 +282,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                           ? const Center(
                               child: Text(
                                 'ابدأ المحادثة بإرسال أول رسالة',
-                                style: TextStyle(color: Color(0xFF888888)),
+                                style: TextStyle(color: TgPartyPalette.muted),
                               ),
                             )
                           : ListView.builder(
@@ -312,14 +313,14 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: mine
-                                              ? const Color(0xFFFFE8B2)
-                                              : Colors.white,
+                                              ? TgPartyPalette.accent
+                                              : TgPartyPalette.surfaceElevated,
                                           borderRadius: BorderRadius.circular(17),
                                         ),
                                         child: Text(
                                           _messageText(message),
                                           style: const TextStyle(
-                                            color: Color(0xFF292929),
+                                            color: TgPartyPalette.text,
                                             fontSize: 14,
                                             height: 1.45,
                                           ),
@@ -347,7 +348,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                         decoration: InputDecoration(
                           hintText: 'اكتب رسالتك...',
                           filled: true,
-                          fillColor: const Color(0xFFF5F3EE),
+                          fillColor: TgPartyPalette.surfaceElevated,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
@@ -364,7 +365,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                       width: 46,
                       height: 46,
                       child: Material(
-                        color: const Color(0xFFD9A93C),
+                        color: TgPartyPalette.accent,
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),
