@@ -3,7 +3,9 @@
  *
  * SECURITY: callers must supply a Happy Live user ID obtained from the trusted
  * server-side session verifier/identity bridge. Never pass a client-supplied ID.
- * This module is deliberately not routed from HTTP until the signed bridge exists.
+ * The current trusted caller is the Happy Live Worker route, which must complete
+ * authenticatedUser() before invoking these primitives. Never expose this store
+ * directly to client-controlled identity values.
  */
 export interface TgpartyIdentity {
   id: string;
