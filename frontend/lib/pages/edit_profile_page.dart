@@ -150,7 +150,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Future<void> _chooseAvatar() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: TgPartyPalette.background,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -383,7 +383,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<String?> _pick(List<String> items) => showModalBottomSheet<String>(
-    context: context, backgroundColor: Colors.white, isScrollControlled: true,
+    context: context, backgroundColor: TgPartyPalette.background, isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -403,7 +403,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<String?> _pickCountry() async {
     return showModalBottomSheet<String>(
-      context: context, backgroundColor: Colors.white, isScrollControlled: true,
+      context: context, backgroundColor: TgPartyPalette.background, isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
