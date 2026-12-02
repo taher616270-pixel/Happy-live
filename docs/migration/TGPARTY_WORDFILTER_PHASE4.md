@@ -24,12 +24,12 @@ This port deliberately does not execute Laravel, use the TGParty MySQL schema, o
 
 This is a first functional admin/storage/API port, not yet feature parity with the Laravel middleware:
 
-1. The public list endpoint is a feed only. It is not yet wired into every Happy Live message creation, room chat, moment, profile, or moderation pipeline.
+1. A server-side request gate is now wired before Worker route dispatch for the matching Happy Live profile update, registration, and room-creation fields. It also carries the source module's Live/Moment/private-room-comment route declarations for when those APIs are ported; those paths are not yet implemented in the current Worker. The source deliberately does not filter room chat.
 2. Source locale seed files and legacy MySQL rows have not been imported. Do not bulk-copy source terms without reviewing licensing, language normalization, and moderation policy.
 3. The current UI exposes a curated language list; server-side storage accepts validated BCP-47-like language tags.
-4. No module is enabled and no message is blocked by this feature in production.
+4. No module is enabled and no message is blocked by this feature in production. The Worker gate returns immediately while the registry is disabled or not ready.
 
-Before enabling: integrate a shared server-side text moderation service into all message write paths, add adversarial Unicode/confusable tests, add request-size and abuse controls, and verify that the moderation behavior is consistent across room chat, private chat, moments, and profile content. The feature must remain disabled until those tasks and CI pass.
+Before enabling: verify every route-to-field mapping against the final Happy Live API contract, port the remaining source Live/Moment/private-comment APIs if they are in scope, add adversarial Unicode/confusable tests and localized error responses, and verify moderation behavior across each supported text surface. Do not add room chat filtering unless the product owner explicitly changes the source behavior. The feature must remain disabled until those tasks and CI pass.
 
 ## Preview database state
 
