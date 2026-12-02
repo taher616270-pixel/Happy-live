@@ -437,6 +437,100 @@ function json(data: unknown, status = 200, origin?: string, env?: Env): Response
   return new Response(JSON.stringify(data), { status, headers });
 }
 
+
+type TgpartyWordFilterPatternCache = { version: string; expiresAt: number; patterns: RegExp[] };
+let tgpartyWordFilterPatternCache: TgpartyWordFilterPatternCache | null = null;
+
+function normalizeTgpartyModerationText(value: string): string {
+  return value.normalize("NFKC").replace(/[\p{Cf}\u0640\u064B-\u0652]/gu, "");
+}
+function escapeTgpartyRegex(value: string): string {
+  return value.replace(/[.*+?^$()|[\]\\]/g, "\\
+export default {
+");
+}
+function buildTgpartyWordFilterPatterns(words: string[]): RegExp[] {
+  const normalized = [...new Set(words.map(word => normalizeTgpartyModerationText(word).trim()).filter(Boolean))];
+  const spaced: string[] = [], unspaced: string[] = [];
+  for (const word of normalized) {
+    const escaped = escapeTgpartyRegex(word);
+    if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(word)) unspaced.push(escaped);
+    else spaced.push(escaped);
+  }
+  const patterns: RegExp[] = [];
+  for (let i = 0; i < spaced.length; i += 120) {
+    patterns.push(new RegExp("(?<![\\p{L}\\p{N}])(?:" + spaced.slice(i, i + 120).join("|") + ")(?![\\p{L}\\p{N}])", "iu"));
+  }
+  for (let i = 0; i < unspaced.length; i += 120) {
+    patterns.push(new RegExp("(?:" + unspaced.slice(i, i + 120).join("|") + ")", "iu"));
+  }
+  return patterns;
+}
+function tgpartyTextFieldsForRequest(method: string, pathname: string): string[] {
+  const apiPath = pathname.replace(/^\/api\/v\d+\/?/, "/").replace(/^\/+/, "/");
+  if (["POST", "PUT", "PATCH"].includes(method) && apiPath === "/profile/update") return ["name", "bio", "chat_id"];
+  if (method === "POST" && (apiPath === "/auth/register" || apiPath === "/auth/email/register")) return ["name"];
+  if (["POST", "PUT", "PATCH"].includes(method) && (apiPath === "/live/streams" || /^\/live\/streams\/[^/]+$/.test(apiPath))) return ["title", "intro"];
+  if (method === "POST" && apiPath === "/moment") return ["contacts"];
+  if (method === "POST" && /^\/moment\/[^/]+\/comment$/.test(apiPath)) return ["comment"];
+  if (method === "POST" && apiPath === "/rooms/create") return ["room_name", "room_description"];
+  if (method === "POST" && /^\/rooms\/[^/]+\/edit$/.test(apiPath)) return ["room_name", "room_description"];
+  if (method === "POST" && /^\/rooms\/[^/]+\/send-private-comment$/.test(apiPath)) return ["message"];
+  return [];
+}
+function collectTgpartyTextValues(value: unknown, output: string[] = []): string[] {
+  if (typeof value === "string") output.push(value);
+  else if (Array.isArray(value)) for (const item of value) collectTgpartyTextValues(item, output);
+  else if (value && typeof value === "object") for (const item of Object.values(value as Record<string, unknown>)) collectTgpartyTextValues(item, output);
+  return output;
+}
+async function enforceTgpartyWordFilter(request: Request, env: Env, url: URL, origin?: string): Promise<Response | null> {
+  const fields = tgpartyTextFieldsForRequest(request.method.toUpperCase(), url.pathname);
+  if (fields.length === 0 || !env.TGPARTY_DB) return null;
+  try {
+    const db = env.TGPARTY_DB;
+    if (!(await isTgpartyModuleEnabled(createTgpartyStore(db), "WordFilter"))) return null;
+    const stamp = await db.prepare(
+      "SELECT COUNT(*) AS total, COALESCE(MAX(updated_at), '') AS latest FROM tgparty_sensitive_words WHERE is_active = 1"
+    ).first<{ total: number; latest: string }>();
+    const version = String(stamp?.total || 0) + ":" + String(stamp?.latest || "");
+    let patterns: RegExp[];
+    if (tgpartyWordFilterPatternCache?.version === version && tgpartyWordFilterPatternCache.expiresAt > Date.now()) {
+      patterns = tgpartyWordFilterPatternCache.patterns;
+    } else {
+      const rows = await db.prepare(
+        "SELECT term FROM tgparty_sensitive_words WHERE is_active = 1 ORDER BY id ASC LIMIT 10001"
+      ).all<{ term: string }>();
+      if ((rows.results || []).length > 10000) {
+        console.error("[tgparty.word-filter] active word count exceeds safe compile limit");
+        return json({ error: "word_filter_temporarily_unavailable" }, 503, origin, env);
+      }
+      patterns = buildTgpartyWordFilterPatterns((rows.results || []).map(row => row.term));
+      tgpartyWordFilterPatternCache = { version, patterns, expiresAt: Date.now() + 30000 };
+    }
+    if (patterns.length === 0) return null;
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.toLowerCase().includes("application/json")) return null;
+    const length = Number(request.headers.get("content-length") || 0);
+    if (length > 524288) return json({ error: "request_body_too_large" }, 413, origin, env);
+    let body: unknown;
+    try { body = await request.clone().json(); } catch { return null; }
+    const selected: string[] = [];
+    const root = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+    for (const field of fields) collectTgpartyTextValues(root[field], selected);
+    for (const rawText of selected) {
+      const normalizedText = normalizeTgpartyModerationText(rawText);
+      if (patterns.some(pattern => pattern.test(normalizedText))) {
+        return json({ error: "word_filter.banned_word", message: "النص يحتوي على كلمة غير مسموح بها." }, 422, origin, env);
+      }
+    }
+    return null;
+  } catch (error) {
+    console.error("[tgparty.word-filter] request check failed", error instanceof Error ? error.message : "UnknownError");
+    return json({ error: "word_filter_temporarily_unavailable" }, 503, origin, env);
+  }
+}
+
 export default {
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     console.log("[food-wheel.cron] tick", controller.cron);
@@ -477,6 +571,9 @@ export default {
       }
       return new Response(null, { status: 204, headers });
     }
+
+    const wordFilterResponse = await enforceTgpartyWordFilter(request, env, url, origin);
+    if (wordFilterResponse) return wordFilterResponse;
 
     const roomToolsResponse = await handleRoomTools(
       request,
