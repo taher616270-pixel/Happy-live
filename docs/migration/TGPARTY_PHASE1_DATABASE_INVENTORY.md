@@ -207,3 +207,25 @@ The inspected module admin routes use Laravel web sessions and middleware includ
 | Build, static analysis, integration and regression tests | Not run |
 
 Do not mark the migration complete or deploy until all remaining gates have been completed and independently reviewed.
+
+
+## Concrete migration samples inspected
+
+The following source migrations were opened and reviewed directly:
+
+| Source migration | Finding | Required treatment |
+|---|---|---|
+| Wallet `2022_11_18_030160_add_the_wallet_columns_to_users.php` | Adds `coin_balance`, `is_leader`, `is_sign`, `img_1`, `points`, `total_points` to TGParty users | Do not add to Happy Live users; move into feature-owned state/ledger model |
+| PaymentGateways `2022_11_18_030168_add_the_payment_gateways_columns_to_users.php` | Adds `total_charge_coins` to TGParty users | Move to payment aggregate keyed by external Happy Live ID |
+| Gifts `2022_11_18_030162_add_the_gifts_columns_to_users.php` | Adds `room_coins`, `flowers`, `flowers_value`, `gold` to TGParty users | Re-model as ledger/aggregates; exact precision and transaction rules required |
+| Wallet `2023_09_13_104046_create_core_wallets_table.php` | Creates wallet definitions with integer coin amounts | Feature-owned table; inspect all related transaction and balance services before port |
+| Wallet `2025_07_08_133452_create_core_wallet_transactions_table.php` | Uses string `from_wallet`, `to_wallet`, `admin_id` with `constrained()` calls | Migration needs schema correction/review; do not blindly replay. Admin references must be re-keyed |
+| VoiceRooms `2022_11_23_043232_create_rooms_table.php` | Room schema contains owner `uid`, status, room configuration, moderation and microphone state | Voice-room UI remains deferred; backend schema and authorization still require later separate approval |
+| Profile `2022_11_23_002846_create_follows_table.php` | Stores `user_id` and `followed_user_id` as unsigned IDs | Convert both to external Happy Live identity IDs and add reviewed composite uniqueness/indexes |
+| Chat `2024_01_08_090959_create_chat_messages_table.php` | Has FK from `chat_messages.user_id` to TGParty `users.id` with cascade delete | Remove cross-auth FK; preserve sender identity as external immutable ID and define deletion/privacy retention behavior explicitly |
+
+### Key data-integrity issue discovered
+
+The original TGParty wallet/gift system stores spendable balances and earnings partly as columns on `users`, while other modules maintain separate transaction/log tables. A safe migration cannot merely create equivalent tables and initialize balances. It must reconstruct the balance authority, identify every writer (gift send/receive, room revenue, top-ups, transfers, withdrawals, admin adjustments, refunds), and prove that the resulting ledger and aggregate reconcile. No balance schema has been generated yet because the source-of-truth and mutation paths must be fully traced first.
+
+Likewise, social graph and chat tables contain user IDs that were meaningful only in TGParty's identity namespace. Reusing those numeric IDs as Happy Live IDs without a verified mapping would risk cross-account data disclosure. All references must be translated using an explicit mapping, never by assuming numeric IDs coincide.
