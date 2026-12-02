@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../widgets/centered_notification.dart';
+import '../widgets/tgparty_skin.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -52,11 +53,11 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  static const _background = Color(0xFF09080D);
-  static const _surface = Color(0xFF17131F);
-  static const _purple = Color(0xFFD9A93C);
-  static const _gold = Color(0xFFE8C477);
-  static const _muted = Color(0xFFAAA2B5);
+  static const _background = TgPartyPalette.background;
+  static const _surface = TgPartyPalette.surface;
+  static const _purple = TgPartyPalette.accentPurple;
+  static const _gold = TgPartyPalette.accent;
+  static const _muted = TgPartyPalette.muted;
   static const String _apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1';
   // Short-lived in-memory room snapshots make recently visited rooms appear immediately.
   // The authenticated seat response is scoped to this session and is always refreshed from the API.
