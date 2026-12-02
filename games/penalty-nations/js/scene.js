@@ -71,8 +71,9 @@ export class Scene {
     this.diff = key; const L = this.L; if (!L) return;
     const a = this.A.keeper[key], d = this.A.dive[key] || null;
     this.keeperArt = a; this.diveArt = d; this.scaleU = L.keeperH / a.h;
-    const use3D = key === 'hard' && this.keeper3d && this.keeper3d.ready;
-    if (this.keeper3d) this.keeper3d.setEnabled(key === 'hard');
+    const use3D = key === 'medium';
+    // Medium uses the single FBX keeper; hide both legacy keeper images even while FBX loads.
+    if (this.keeper3d) this.keeper3d.setEnabled(use3D);
     this.stand.texture = a.texture;
     if (d) this.diveSp.texture = d.texture;
     if (!keepPose || this.idle) {
@@ -142,7 +143,7 @@ export class Scene {
     if (!this.L) return;
     this.t += dt; const L = this.L, t = this.t;
     if (this.touchAimUntil && t > this.touchAimUntil) { this.aimOn = false; this.touchAimUntil = 0; }
-    if (this.idle && this.diff !== 'hard') {                                  // image keepers pace; Hard uses the FBX animation
+    if (this.idle && this.diff !== 'medium') {                                  // image keepers pace; Hard uses the FBX animation
       const a = Math.sin(t * 0.0011), s = this.stand;
       s.x = L.cx + a * L.goalW * 0.085; s.y = L.goalBottom - L.goalH * 0.04 - Math.abs(Math.sin(t * 0.0033)) * L.goalH * 0.012; s.rotation = Math.cos(t * 0.0011) * 0.035;
     }
@@ -205,7 +206,7 @@ export class Scene {
     this.audio.play('kick'); this.audio.play('whoosh', { vol: 0.55 });
     this.kickPlayer();
     const flight = this.flyBall(P1, result);
-    const dive = sleep(this.CFG.timing.keeperReactMs).then(() => this.diveKeeper(K, result));
+    const dive = sleep(this.CFG.timing.keeperReactMs).then(() => this.diveKeeper(K, result, P1));
     await Promise.all([flight, dive]);
   }
 
@@ -230,14 +231,24 @@ export class Scene {
       await tween(300, (k) => { b.y = P1.y + L.goalH * 0.08 * ease.outBounce(k); b.scale.set(lerp(endS, endS * 0.88, k)); this.ballSp.rotation += 0.05; });
     } else {                                                                      // keeper catches it
       this.audio.play('save');
-      const body = this.diveSp.visible ? this.diveSp : this.stand;
-      this.follow = { body, dx: b.x - body.x, dy: b.y - body.y };
+      if (this.diff !== 'medium') {
+        const body = this.diveSp.visible ? this.diveSp : this.stand;
+        this.follow = { body, dx: b.x - body.x, dy: b.y - body.y };
+      }
       await sleep(120);
     }
   }
 
-  async diveKeeper(K, result) {
-    if (this.diff === 'hard' && this.keeper3d && this.keeper3d.ready) { await sleep(1540); return; }
+  async diveKeeper(K, result, ballTarget) {
+    if (this.diff === 'medium') {
+      if (this.keeper3d && this.keeper3d.ready) {
+        const remainingMs = Math.max(120, this.CFG.timing.flightMs - this.CFG.timing.keeperReactMs);
+        this.keeper3d.playForShot(ballTarget, result, remainingMs, this.L);
+      } else {
+        console.warn('[Penalty Nations keeper] 3D goalkeeper is not ready for this shot');
+      }
+      return;
+    }
     const L = this.L, hasDive = !!this.diveArt, S = this.CFG.sizes;
     const dir = Math.abs(K.x - L.cx) < L.zoneW * 0.3 ? (Math.random() < 0.5 ? -1 : 1) : K.x > L.cx ? 1 : -1;
     const up = clamp((L.goalBottom - K.y) / L.goalH, 0, 1), hk = L.keeperH;
@@ -270,11 +281,11 @@ export class Scene {
   async resetRound() {
     await tween(260, (k) => { this.keeperC.alpha = 1 - k; this.ballC.alpha = 1 - k; });
     this.follow = null; const L = this.L;
-    this.diveSp.visible = false; this.stand.visible = true; this.keeperC.alpha = 0;
+    this.diveSp.visible = false; this.stand.visible = this.diff !== 'medium'; this.keeperC.alpha = 0;
     this.stand.anchor.set(0.5, 1); this.stand.rotation = 0;
     this.ballC.position.set(L.ballX, L.ballY); this.ballSp.rotation = 0; this.shadowG.visible = true; this.ballC.scale.set(0.2);
     await tween(this.CFG.timing.resetMs * 0.45, (k) => { this.keeperC.alpha = k; this.ballC.alpha = k; this.ballC.scale.set(lerp(0.2, 1, ease.outBack(k))); });
-    this.ballC.scale.set(1); this.idle = true; this.ringOn = true; this.stand.visible = true; this.diveSp.visible = false; this.stand.alpha = 1; this.diveSp.alpha = 0; this.stand.position.set(L.cx, L.goalBottom - L.goalH * 0.04); this.stand.scale.x = Math.abs(this.stand.scale.x); this.drawTargets();
+    this.ballC.scale.set(1); this.idle = true; this.ringOn = true; this.stand.visible = this.diff !== 'medium'; this.diveSp.visible = false; this.stand.alpha = 1; this.diveSp.alpha = 0; this.stand.position.set(L.cx, L.goalBottom - L.goalH * 0.04); this.stand.scale.x = Math.abs(this.stand.scale.x); this.drawTargets();
   }
 
   /* ------------------------------------------------------------------ coins */
