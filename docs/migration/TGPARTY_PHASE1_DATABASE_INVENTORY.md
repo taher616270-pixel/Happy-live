@@ -28,7 +28,7 @@ TGParty backend is a Laravel application, not a small API module:
 - TGParty's Laravel database config defaults to MySQL and uses utf8mb4.
 
 Inventory counts from the TGParty Git tree:
-- 20 feature modules.
+- 22 feature module directories (20 with migration files; 2 code-only directories).
 - 769 PHP migration files inside module migration directories.
 - 72 PHP files under the base database/migrations path, including retired migrations and migration support helpers; this is not 72 clean, independently runnable schema changes.
 - 201 paths under app/Admin (including directories and files).
