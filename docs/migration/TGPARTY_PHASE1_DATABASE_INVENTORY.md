@@ -134,3 +134,25 @@ The isolated database must be built from a reviewed, feature-only schema—not b
 3. Preserve money values as exact DECIMAL/integer minor units and audit ledger invariants.
 4. Recreate indexes, unique constraints, transaction semantics, and idempotency protections intentionally.
 5. Exclude Laravel session/token/password tables and Happy Live auth data.
+
+
+## Cross-repository identity implementation finding
+
+The actual Happy Live Worker implementation was inspected (not inferred from the Flutter token store):
+- `authenticatedUser(request, db)` is a private Worker-side verifier.
+- It accepts a Bearer token, hashes it with SHA-256, and looks up `user_sessions.token_hash`.
+- It requires `revoked_at IS NULL`, `expires_at > now`, and `users.status = 'active'`; it returns the canonical D1 user ID and Happy ID from the database.
+- This verifier is not exported as a reusable public function. Therefore, a separate Laravel service must not try to decode/verify the token independently or read the D1 database directly.
+- The safest initial bridge is a narrowly scoped authenticated Happy Live Worker route that calls the existing verifier, then sends only a short-lived signed identity assertion (canonical Happy Live user ID, issuer/audience, issued-at, expiry, nonce) to a private TGParty feature API. The shared signing secret belongs in server-side secrets only. The feature API must validate signature, audience, expiry, replay/nonce policy, and authorization before acting. Raw session tokens must never be forwarded to or stored by Laravel.
+- The exact route contract and key rotation/replay protection must be designed and tested before implementation. Do not expose an endpoint that trusts a plain `user_id` request field.
+
+## Feature-owned columns embedded in TGParty users
+
+The feature registries explicitly show that important application state is currently stored as columns on TGParty's shared `users` table:
+- VoiceRooms: `online_time`, `now_room_uid`, `lat`, `long`, `room_coins`.
+- Wallet: `coin_balance`, `is_leader`, `is_sign`, `img_1`, `points`, `earnings_transfer_enabled`.
+- PaymentGateways: `charge_status`, `total_charge_coins`, `sub_charger_coins`, `earnings_transfer_enabled`, `appear_charger_agency`.
+- Profile: social counts, `uid`, `country_id`, `gender_chosen`.
+- Gifts: `gold`, `stopshow_gift`, `new_gift`.
+
+These columns must not be added to Happy Live's `users` table. During porting, they need to become feature-owned records keyed by Happy Live's external user ID (or a dedicated per-user feature-state table) with indexes and transactional behavior preserved. This affects wallet/gold, gift and payment logic, so those domains require a deliberate data model and ledger review rather than a mechanical column rename.
