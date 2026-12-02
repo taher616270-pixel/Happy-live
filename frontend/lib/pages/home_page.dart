@@ -452,7 +452,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                   letterSpacing: 3, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
                   counterText: '', hintText: 'أدخل ID الشخص',
-                  filled: true, fillColor: const TgPartyPalette.backgroundRaised,
+                  filled: true, fillColor: TgPartyPalette.backgroundRaised,
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
                     borderSide: const BorderSide(color: TgPartyPalette.border)),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
@@ -570,7 +570,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const TgPartyPalette.border),
+              border: Border.all(color: TgPartyPalette.border),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -744,7 +744,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
   }
 
   Widget _recentRoomPlaceholder() => Container(
-    color: const TgPartyPalette.backgroundRaised,
+    color: TgPartyPalette.backgroundRaised,
     alignment: Alignment.center,
     child: const Icon(Icons.graphic_eq_rounded, color: HappyHomeColors.gold, size: 22),
   );
@@ -830,7 +830,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
 
   Widget _exploreBannerFallback() => Container(
     decoration: BoxDecoration(
-      color: const TgPartyPalette.backgroundRaised,
+      color: TgPartyPalette.backgroundRaised,
       border: Border.all(color: const Color(0xFFE8E4DA)),
       borderRadius: BorderRadius.circular(14),
     ),
@@ -1536,7 +1536,7 @@ class _RecommendedRoomCard extends StatelessWidget {
   }
 
   Widget _roomFallback() => Container(
-        color: const TgPartyPalette.backgroundRaised,
+        color: TgPartyPalette.backgroundRaised,
         alignment: Alignment.center,
         child: const Icon(
           Icons.graphic_eq_rounded,
@@ -1564,7 +1564,7 @@ class _ExploreTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Material(
-      color: const TgPartyPalette.backgroundRaised,
+      color: TgPartyPalette.backgroundRaised,
       child: child,
     );
   }
@@ -1814,7 +1814,7 @@ class ExperimentalFeatureButton extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: const TgPartyPalette.backgroundRaised,
+                    color: TgPartyPalette.backgroundRaised,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: const Color(0xFFF0A62B).withOpacity(0.8),
@@ -1855,7 +1855,7 @@ class HappyShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
     child: Container(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const TgPartyPalette.border)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: TgPartyPalette.border)),
       child: Column(children: [Icon(icon, color: tint, size: 26), const SizedBox(height: 8),
         Text(title, textAlign: TextAlign.center, style: const TextStyle(color: TgPartyPalette.text, fontSize: 11, fontWeight: FontWeight.w800))])));
 }
@@ -2013,7 +2013,7 @@ class LiveHouseCard extends StatelessWidget {
   Widget _buildCover() {
     if (coverUrl.trim().isEmpty) {
       return Container(
-        color: const TgPartyPalette.backgroundRaised,
+        color: TgPartyPalette.backgroundRaised,
         child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       );
     }
@@ -2023,7 +2023,7 @@ class LiveHouseCard extends StatelessWidget {
       height: 82,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
-        color: const TgPartyPalette.backgroundRaised,
+        color: TgPartyPalette.backgroundRaised,
         child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       ),
     );
@@ -2032,7 +2032,7 @@ class LiveHouseCard extends StatelessWidget {
   Widget _avatarFallback() => Container(
     width: 27,
     height: 27,
-    color: const TgPartyPalette.backgroundRaised,
+    color: TgPartyPalette.backgroundRaised,
     child: const Icon(Icons.person, color: kNeonLight, size: 16),
   );
 }
