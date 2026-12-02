@@ -10,6 +10,12 @@ APP_ENV = "preview"
 GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
 
 [[previews.d1_databases]]
+binding = "TGPARTY_DB"
+database_name = "tgparty-db-pnc-preview"
+database_id = "492e356d-f5c5-4380-8da5-b146ae442481"
+migrations_dir = "tgparty-migrations"
+
+[[previews.d1_databases]]
 binding = "DB"
 database_name = "happy-live-db-pnc-preview"
 database_id = "ab9edfed-6657-473c-9fe3-17defb4cbbbd"
