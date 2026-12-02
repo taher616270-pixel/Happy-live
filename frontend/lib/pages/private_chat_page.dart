@@ -313,14 +313,14 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: mine
-                                              ? const Color(0xFFFFE8B2)
-                                              : Colors.white,
+                                              ? TgPartyPalette.accent
+                                              : TgPartyPalette.surfaceElevated,
                                           borderRadius: BorderRadius.circular(17),
                                         ),
                                         child: Text(
                                           _messageText(message),
                                           style: const TextStyle(
-                                            color: Color(0xFF292929),
+                                            color: TgPartyPalette.text,
                                             fontSize: 14,
                                             height: 1.45,
                                           ),
@@ -365,7 +365,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                       width: 46,
                       height: 46,
                       child: Material(
-                        color: const Color(0xFFD9A93C),
+                        color: TgPartyPalette.accent,
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),
