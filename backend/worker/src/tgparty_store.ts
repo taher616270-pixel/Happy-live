@@ -108,3 +108,29 @@ export async function isTgpartyModuleEnabled(
 
   return row?.enabled === 1 && row.rollout_state === "ready";
 }
+
+/**
+ * Maps an already-authenticated Happy Live administrator into the isolated TGParty
+ * audit namespace. This does not import TGParty passwords, sessions, or roles.
+ */
+export async function getOrCreateTgpartyAdminPrincipal(
+  store: TgpartyStore,
+  externalAdminId: string,
+  displayName: string
+): Promise<string> {
+  if (!externalAdminId || externalAdminId.length > 128) {
+    throw new Error("invalid_external_admin_id");
+  }
+  const safeName = displayName.trim().slice(0, 120) || "Happy Live administrator";
+  await store.db.prepare(
+    "INSERT OR IGNORE INTO tgparty_admin_principals (id, external_admin_id, display_name) VALUES (?, ?, ?)"
+  ).bind(crypto.randomUUID(), externalAdminId, safeName).run();
+  const row = await store.db.prepare(
+    "SELECT id, status FROM tgparty_admin_principals WHERE external_admin_id = ? LIMIT 1"
+  ).bind(externalAdminId).first<{ id: string; status: string }>();
+  if (!row || row.status !== "active") throw new Error("tgparty_admin_principal_not_active");
+  await store.db.prepare(
+    "UPDATE tgparty_admin_principals SET display_name = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ? AND status = 'active'"
+  ).bind(safeName, row.id).run();
+  return row.id;
+}
