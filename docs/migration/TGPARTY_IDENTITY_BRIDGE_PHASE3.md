@@ -23,12 +23,12 @@ Request flow:
 
 ## Runtime gate
 
-The route deliberately returns `503 tgparty_database_not_configured` until `TGPARTY_DB` is bound. It does not fall back to `DB`. The Wrangler config was not changed and no D1 database was created or migrated.
+The route returns `503 tgparty_database_not_configured` if `TGPARTY_DB` is missing. It never falls back to `DB`. Production and preview use separate TGParty D1 databases; the foundation migration was applied to those two databases only. The existing Happy Live D1 databases were not targeted.
 
 ## Required verification before client integration
 
-- Provision a dedicated TGParty D1 database and bind it as `TGPARTY_DB` in a separate, reviewed Wrangler configuration.
-- Apply only `tgparty-migrations/0001_tgparty_foundation.sql` to that new database.
+- Dedicated production and preview TGParty D1 databases are provisioned and bound as `TGPARTY_DB` in their respective Wrangler environments.
+- `tgparty-migrations/0001_tgparty_foundation.sql` has been applied to both isolated TGParty databases only.
 - Run Worker typecheck and the existing test suite.
 - Exercise: no bearer (401), expired/revoked/inactive Happy Live session (401), no TGParty binding (503), first bootstrap (one link), repeated bootstrap (same link), suspended link (500 currently; improve to explicit 403 before production), and arbitrary client-supplied user ID ignored.
 - Confirm with D1 queries that no rows or schema changes occurred in the existing Happy Live database.
