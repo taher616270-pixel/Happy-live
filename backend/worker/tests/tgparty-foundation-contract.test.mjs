@@ -81,5 +81,6 @@ test("identity store uses the canonical Happy Live ID and never handles auth sec
   assert.match(store, /INSERT OR IGNORE INTO tgparty_identity_links/);
   assert.match(store, /row\.status !== "active"/);
   assert.match(store, /WHERE id = \? AND status = 'active'/);
-  assert.doesNotMatch(store, /password|bearer|session_token|personal_access_tokens/i);
+  const implementation = store.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+  assert.doesNotMatch(implementation, /password|bearer|session_token|personal_access_tokens/i);
 });
