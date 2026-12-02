@@ -113,3 +113,24 @@ A final choice of provider is still required before provisioning. No remote data
 - No build or integration test has been claimed as passing.
 
 This document is the first committed engineering artifact and the baseline for the complete migration work; it is not a claim that the requested full transfer is finished.
+
+
+## Schema snapshot and migration hazards (deeper inspection)
+
+TGParty includes a generated MySQL schema snapshot at `assembled/server/database/schema/mysql-schema.sql`:
+- 55 tables in the snapshot.
+- 7 declared foreign-key constraints in that dump.
+- The snapshot contains `DROP TABLE IF EXISTS` statements before table creation. It is a destructive schema-rebuild artifact and MUST NOT be run against Happy Live or treated as a safe additive migration.
+- The snapshot includes identity/auth and panel tables such as `users`, `user_settings`, `admin_users`, `sessions`, `personal_access_tokens`, `password_resets`, `auth_email_codes`, `admin_roles`, `admin_permissions`, and related RBAC tables. These remain excluded from the feature-database port unless an isolated, newly designed admin-auth boundary is explicitly approved.
+- The seven declared foreign keys include references to TGParty `users` (bans, official messages, user counters, device history, user settings) and internal translation/Telescope relations. This proves that user references cannot simply be copied as cross-database foreign keys.
+- The base migration inventory JSON declares 69 migration entries and no known duplicate names. The 72 PHP paths counted earlier also include retired migration files and support PHP helpers, so the two counts intentionally differ.
+- TGParty's `users-columns.json` currently declares 27 base-owned user columns. Module-level `users-columns.json` registries add feature-owned columns. This is another reason to avoid importing TGParty's shared `users` table into Happy Live.
+
+### Important migration conversion rule
+
+The isolated database must be built from a reviewed, feature-only schema—not by applying the raw MySQL schema dump and not by blindly replaying all Laravel migrations. Migration history includes alterations to shared `users`, `user_settings`, and `admin_users`, historical cleanup/replay migrations, menu/permission seed changes, and migrations that assume existing production state. The schema conversion must:
+1. Keep feature-owned tables and their internal relationships.
+2. Replace user/admin foreign keys with explicit external identity columns or isolated admin principals.
+3. Preserve money values as exact DECIMAL/integer minor units and audit ledger invariants.
+4. Recreate indexes, unique constraints, transaction semantics, and idempotency protections intentionally.
+5. Exclude Laravel session/token/password tables and Happy Live auth data.
