@@ -1,0 +1,1538 @@
+{
+  "source": "TGParty@main",
+  "modules": [
+    {
+      "module": "Mall",
+      "slug": "mall",
+      "version": "2.1.128",
+      "requires": [
+        "base:users@1",
+        "animated_media@^1"
+      ],
+      "tables": [
+        "backgrounds",
+        "packs",
+        "pack_logs",
+        "wares",
+        "f_mall__users_dress4_backup_20261107",
+        "f_mall__user_settings_entrance_backup_20261107",
+        "f_mall__wares_name_title_backup_20261108"
+      ],
+      "screenCount": 5,
+      "screens": [
+        {
+          "id": "admin-ware",
+          "path": "wares",
+          "scope": "global",
+          "controller": "Modules\\Mall\\Admin\\Controllers\\WareController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "wares",
+                {
+                  "names": {
+                    "index": "wares"
+                  },
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ],
+              [
+                "put",
+                "wares/toggle-enable/{id}",
+                "toggleEnable"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-dedicate-ware",
+          "path": "wares_dedicate",
+          "scope": "global",
+          "controller": "Modules\\Mall\\Admin\\Controllers\\DedicateWareController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "/wares_dedicate",
+                {
+                  "only": [
+                    "index",
+                    "create",
+                    "store"
+                  ],
+                  "reason": "Narrowing kept as the original route file had it (only: index, create, store); no reason was recorded there - the owners of this screen should document it."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-store-types",
+          "path": "store-types",
+          "scope": "global",
+          "controller": "Modules\\Mall\\Admin\\Controllers\\StoreTypesController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "store-types",
+                "index"
+              ],
+              [
+                "post",
+                "store-types/save",
+                "save",
+                "store-types.save"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-ware-tab",
+          "path": "ware-management",
+          "scope": "global",
+          "controller": "Modules\\Mall\\Admin\\Controllers\\WareTabController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/ware-managements/create/{type}",
+                "create"
+              ],
+              [
+                "post",
+                "/ware-managements/create",
+                "store"
+              ],
+              [
+                "group",
+                {
+                  "prefix": "ware-management"
+                },
+                [
+                  [
+                    "get",
+                    "/{type?}",
+                    "index"
+                  ]
+                ]
+              ],
+              [
+                "resource",
+                "ware-management",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-user-pack",
+          "path": "delete-pack",
+          "scope": "global",
+          "controller": "Modules\\Mall\\Http\\Controllers\\web\\UserPackController",
+          "portals": {
+            "admin": [
+              [
+                "post",
+                "/delete-pack/{id}",
+                "deletePack"
+              ],
+              [
+                "post",
+                "/pack/free",
+                "free",
+                "pack.free"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-wares",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-wares",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-wares",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-wares",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-wares",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-gift-from-the-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-gift-from-the-store",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "gift-switch-gift-from-the-store",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Store",
+          "icon": "fa-shopping-cart",
+          "after": "Withdrawals",
+          "children": [
+            {
+              "title": "Products",
+              "uri": "wares",
+              "permission": "browse-wares"
+            },
+            {
+              "title": "Store Types",
+              "uri": "store-types",
+              "permission": "browse-store"
+            },
+            {
+              "title": "Ware Dedicate",
+              "uri": "wares_dedicate",
+              "permission": "browse-gift-from-the-store"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Moment",
+      "slug": "moments",
+      "version": "1.4.25",
+      "requires": [
+        "base:users@1",
+        "base:notifier@1"
+      ],
+      "tables": [
+        "moment",
+        "moment_galleries",
+        "moment_user_likes",
+        "moment_user_comments",
+        "moment_user_gifts",
+        "f_moments__views",
+        "f_moments__shares",
+        "f_moments__gift_values",
+        "f_moments__scores",
+        "f_moments__shown",
+        "f_moments__gift_num_backup_20261117",
+        "report_moments"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "admin-report-moments",
+          "path": "report-moments",
+          "scope": "global",
+          "controller": "Modules\\Moment\\Http\\Controllers\\web\\ReportMomentController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "report-moments",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-report-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-report-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-report-moment",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-report-moment",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Moments",
+          "icon": "fa-picture-o",
+          "children": [
+            {
+              "title": "Moments List",
+              "uri": "moments",
+              "permission": "browse-moment"
+            },
+            {
+              "title": "Moment Reports",
+              "uri": "report-moments",
+              "permission": "browse-report-moment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Music",
+      "slug": "music",
+      "version": "1.0.21",
+      "requires": [
+        "base:users@1",
+        "voice_rooms@^1"
+      ],
+      "tables": [
+        "music"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "music-user-music",
+          "path": "user-music",
+          "scope": "global",
+          "controller": "Modules\\Music\\Http\\Controllers\\web\\UserMusicController",
+          "portals": {}
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-user-music",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-user-music",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Music",
+          "icon": "fa-music",
+          "after": "Moments",
+          "children": [
+            {
+              "title": "User Music",
+              "uri": "user-music",
+              "permission": "browse-user-music"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "PaymentGateways",
+      "slug": "payment_gateways",
+      "version": "1.10.186",
+      "requires": [
+        "base:users@1",
+        "wallet@^1.25.6"
+      ],
+      "tables": [
+        "coins",
+        "payment_coins",
+        "user_coin_payments",
+        "f_payment_gateways__status_backup",
+        "f_payment_gateways__coin_log_type_backup",
+        "charge_values",
+        "charge_invoices",
+        "return_charges",
+        "payment_gateways",
+        "payment_method_histories",
+        "payment_withdraw_fields",
+        "user_payment_gateways",
+        "f_payment_gateways__charge_agency_payment_methods",
+        "f_payment_gateways__agency_topup_requests",
+        "f_payment_gateways__agency_withdraw_methods",
+        "f_payment_gateways__agency_withdraw_method_fields",
+        "f_payment_gateways__agency_withdraw_requests",
+        "f_payment_gateways__held_order_log",
+        "f_payment_gateways__refunds",
+        "f_payment_gateways__big_numbers_backup_20261116",
+        "user_payment_withdraw_fields",
+        "coin_logs",
+        "payment_withdraw_types",
+        "user_payment_withdraws",
+        "agent_earning_withdrawal_requests",
+        "agent_salary_requests",
+        "charge_countries",
+        "charge_agencies",
+        "agency_countries",
+        "shipping_admin_transactions",
+        "agencies"
+      ],
+      "screenCount": 22,
+      "screens": [
+        {
+          "id": "admin-payment-coin",
+          "path": "payment-coins",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\PaymentCoinController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "payment-coins",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-shipping-agency-payment-coin",
+          "path": "shipping-agency-payment-coins",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ShippingAgencyPaymentCoinController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "shipping-agency-payment-coins",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-coin",
+          "path": "coins",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinController",
+          "portals": {
+            "admin": [
+              [
+                "group",
+                {
+                  "prefix": "coins/{paymentGatwayId}"
+                },
+                [
+                  [
+                    "get",
+                    "/",
+                    "index",
+                    "coins.index"
+                  ],
+                  [
+                    "get",
+                    "/create",
+                    "create",
+                    "coins.create"
+                  ],
+                  [
+                    "post",
+                    "/",
+                    "store",
+                    "coins.store"
+                  ],
+                  [
+                    "get",
+                    "/{id}",
+                    "show",
+                    "coins.show"
+                  ],
+                  [
+                    "get",
+                    "/{id}/edit",
+                    "edit",
+                    "coins.edit"
+                  ],
+                  [
+                    "put",
+                    "/{id}",
+                    "update",
+                    "coins.update"
+                  ],
+                  [
+                    "delete",
+                    "/{id}",
+                    "destroy",
+                    "coins.destroy"
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-user-charge-history",
+          "path": "user-charge-history",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UserChargeHistoryController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "user-charge-history/{User_id}",
+                "indexCharge"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-charges-details",
+          "path": "charges-details",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargesDetailsController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "charges-details",
+                {
+                  "names": {
+                    "index": "charges-details",
+                    "show": "charges-details.show"
+                  },
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-charge-value",
+          "path": "charge_values",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeValueController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "charge_values",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-charges-setting",
+          "path": "charges-settings",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargesSettingController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "charges-settings",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-users-charge",
+          "path": "user-charges",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UsersChargeController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "user-charges",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-coin-log-reports",
+          "path": "coin-logs-reports",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinLogReportsController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "coin-logs-reports",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-coin-log",
+          "path": "trxs",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinLogController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "trxs",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-payment-refunds",
+          "path": "payment-refunds",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\RefundsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/payment-refunds",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-held-orders",
+          "path": "held-orders",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\HeldOrdersController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/held-orders",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-agency-topup-requests",
+          "path": "agency-topup-requests",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyTopupRequestsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/agency-topup-requests",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-agency-withdraw-requests",
+          "path": "agency-withdraw-requests",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyWithdrawRequestsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/agency-withdraw-requests",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-agency-withdraw-methods",
+          "path": "agency-withdraw-methods",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyWithdrawMethodsController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "agency-withdraw-methods",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-manager-setting",
+          "path": "agency-setting-manger",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ManagerSettingController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/agency-setting-manger",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "charge-agent-requests",
+          "path": "agent-earning-withdrawal-requests",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Http\\Controllers\\Panel\\AgentRequestController",
+          "portals": []
+        },
+        {
+          "id": "admin-charge",
+          "path": "charges",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "charges",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-admin-region-charge",
+          "path": "region-charges-reports",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AdminRegionChargeController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/region-charges-reports",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-charge-report",
+          "path": "charges-reports",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeReportController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "charges-reports",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ],
+              [
+                "get",
+                "charge-reports/{agency_id}",
+                "showChargeReports"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-chargers-home",
+          "path": "ch",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargerControllers\\HomeController",
+          "portals": {
+            "admin": [
+              [
+                "group",
+                {
+                  "prefix": "ch",
+                  "as": "charger."
+                },
+                [
+                  [
+                    "get",
+                    "/",
+                    "infoBox",
+                    "home"
+                  ],
+                  [
+                    "get",
+                    "/charges",
+                    "index",
+                    "charges",
+                    "Modules\\PaymentGateways\\Admin\\Controllers\\ChargerControllers\\ChargeController"
+                  ]
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-user-charge-report",
+          "path": "user-charges-report",
+          "scope": "global",
+          "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UserChargeReportController",
+          "portals": {
+            "admin": [
+              [
+                "group",
+                {
+                  "prefix": "user-charges-report"
+                },
+                [
+                  [
+                    "get",
+                    "/{id}",
+                    "index"
+                  ]
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-shipping-agency-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-shipping-agency-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-shipping-agency-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-shipping-agency-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-shipping-agency-payment-coin",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-coins",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-coins",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-coins",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-coins",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-coins",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-charge-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-charge-to-user",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "add-switch-charge-to-user",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "history-switch-charge-to-user",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-charge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-charge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-charge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-charge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-charge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-reset-user-earnings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-agency-manger-setting",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-agency-manger-setting",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-agency-manger-setting",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-charger-reports",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-coin-recharge",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "create-coin-recharge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "add-switch-coin-recharge",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "charge-report-switch-coin-recharge",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-earning-payout-countries",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-earning-payout-countries",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-earning-payout-countries",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-earning-payout-countries",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-earning-payout-countries",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-internal-sales-system-report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "rejected-request-switch-internal-sales-system-report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "accept-request-switch-internal-sales-system-report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-agent-request-history",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "actions-switch-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-Payment-methods-for-shipping-agencies",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-Payment-methods-for-shipping-agencies",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-Payment-methods-for-shipping-agencies",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "charge-switch-users",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "charge-switch-hosts",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "switch-status-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "switch-trusted-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "payment_gateways.deliver-held-orders",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "payment_gateways.browse-refunds",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "payment_gateways.agency-topup-approve",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "payment_gateways.agency-withdraw-approve",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "payment_gateways.add-coins-charge-agency",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Charging",
+          "icon": "fa-credit-card",
+          "children": [
+            {
+              "title": "Recharge Center",
+              "uri": "payment-coins",
+              "permission": "browse-payment-coin"
+            },
+            {
+              "title": "Charge agencies",
+              "uri": "charge-agency",
+              "permission": "browse-charge-agency"
+            },
+            {
+              "title": "Agent withdrawal requests",
+              "uri": "agent-earning-withdrawal-requests",
+              "permission": "browse-internal-sales-system-report"
+            },
+            {
+              "title": "Agency payment methods",
+              "uri": "agency-setting-manger",
+              "permission": "browse-agency-manger-setting"
+            },
+            {
+              "title": "Charge values",
+              "uri": "charge_values",
+              "permission": "browse-charge"
+            },
+            {
+              "title": "Coin purchases",
+              "uri": "trxs",
+              "permission": "browse-coin-logs"
+            },
+            {
+              "title": "Held paid orders",
+              "uri": "held-orders",
+              "permission": "payment_gateways.deliver-held-orders"
+            },
+            {
+              "title": "Payment refunds",
+              "uri": "payment-refunds",
+              "permission": "payment_gateways.browse-refunds"
+            },
+            {
+              "title": "Agency top-up requests",
+              "uri": "agency-topup-requests",
+              "permission": "payment_gateways.agency-topup-approve"
+            },
+            {
+              "title": "Agency withdraw requests",
+              "uri": "agency-withdraw-requests",
+              "permission": "payment_gateways.agency-withdraw-approve"
+            },
+            {
+              "title": "Agency withdraw methods",
+              "uri": "agency-withdraw-methods",
+              "permission": "browse-charge"
+            },
+            {
+              "title": "Coin Log Reports",
+              "uri": "coin-logs-reports",
+              "permission": "browse-charger-reports"
+            },
+            {
+              "title": "Charge settings",
+              "uri": "charges-settings",
+              "permission": "browse-charge-settings"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Profile",
+      "slug": "profile",
+      "version": "2.11.47",
+      "requires": [
+        "base:users@1",
+        "base:notifier@2"
+      ],
+      "tables": [
+        "profiles",
+        "profile_gallaries",
+        "follows",
+        "profile_visitors",
+        "social_blocks",
+        "f_profile__friend_requests",
+        "f_profile__friendships",
+        "f_profile__friend_counts_backup",
+        "f_profile__follow_back_template_backup",
+        "f_profile__follows_duplicates_backup",
+        "f_profile__profile_visitors_duplicates_backup",
+        "countries",
+        "f_profile__countries_names_backup_20261113",
+        "f_profile__reports"
+      ],
+      "screenCount": 4,
+      "screens": [
+        {
+          "id": "admin-country-mode",
+          "path": "profile/country-settings",
+          "scope": "global",
+          "controller": "Modules\\Profile\\PersonalData\\Admin\\Controllers\\CountryModeController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "profile/country-settings",
+                "index"
+              ],
+              [
+                "post",
+                "profile/country-settings",
+                "store"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-profile-settings",
+          "path": "profile/profile-settings",
+          "scope": "global",
+          "controller": "Modules\\Profile\\Admin\\Controllers\\ProfileSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "profile/profile-settings",
+                "index"
+              ],
+              [
+                "post",
+                "profile/profile-settings",
+                "store"
+              ],
+              [
+                "post",
+                "profile/profile-settings/reset",
+                "reset"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-country",
+          "path": "countries",
+          "scope": "global",
+          "controller": "Modules\\Profile\\PersonalData\\Admin\\Controllers\\CountriesController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "countries",
+                {
+                  "only": [
+                    "index",
+                    "create",
+                    "store",
+                    "edit",
+                    "update"
+                  ],
+                  "reason": "the Countries page: list, add, edit; removing a country is a row action with a confirmation (DeleteCountryAction through the handle-action route), not a DELETE resource route"
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-profile-reports",
+          "path": "profile/reports",
+          "scope": "global",
+          "controller": "Modules\\Profile\\Admin\\Controllers\\ProfileReportsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "profile/reports",
+                "index",
+                "profile-reports.index"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "profile.browse-country-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "profile.edit-country-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "profile.browse-profile-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "profile.edit-profile-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "profile.browse-reports",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-profile-switch",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-country",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-country",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-country",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-country",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "status-switch-country",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Support",
+          "icon": "fa-life-ring",
+          "children": [
+            {
+              "title": "Profile Reports",
+              "uri": "profile/reports",
+              "permission": "profile.browse-reports"
+            }
+          ]
+        },
+        {
+          "title": "Settings",
+          "icon": "fa-cogs",
+          "children": [
+            {
+              "title": "Countries",
+              "uri": "countries",
+              "permission": "browse-country"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
