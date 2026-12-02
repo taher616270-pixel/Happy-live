@@ -25,7 +25,7 @@ Source: TGParty `main`; counts are derived from the recursive Git tree. They cou
 | Themes | 4 | 3 | 0 | — | Candidate theme metadata/assets; discover consumers and admin route registration |
 | VoiceRooms | 112 | 21 | 22 | admin, api | Backend later; internal room UI explicitly deferred by user |
 | Wallet | 90 | 11 | 8 | admin, api, withdrawals | Highest risk: balances, ledger, transfers, earnings, withdrawals |
-| WordFilter | 4 | 1 | 2 | api | Candidate moderation dictionary/settings |
+| WordFilter | 4 | 1 | 2 | api | Partial port committed: isolated schema + admin CRUD/UI + gated public feed; middleware route-field integration, source dictionary import, mobile feed integration and remote 0003 application remain outstanding |
 
 ## Counts and interpretation
 
