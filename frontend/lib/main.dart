@@ -17,6 +17,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'dart:convert';
 import 'dart:async';
 import 'widgets/custom_bottom_nav.dart';
+import 'widgets/tgparty_skin.dart';
 import 'widgets/swipe_tab_host.dart';
 import 'widgets/purple_tech_background.dart';
 import 'services/session_token_store.dart';
@@ -79,11 +80,11 @@ Future<void> main() async {
 class HappyLiveApp extends StatelessWidget {
   const HappyLiveApp({super.key});
 
-  static const background = Color(0xFF09080D);
-  static const surface = Color(0xFF17131F);
-  static const gold = Color(0xFFE8C477);
-  static const purple = Color(0xFFD9A93C);
-  static const muted = Color(0xFFAAA2B5);
+  static const background = TgPartyPalette.background;
+  static const surface = TgPartyPalette.surface;
+  static const gold = TgPartyPalette.accent;
+  static const purple = TgPartyPalette.accentPurple;
+  static const muted = TgPartyPalette.muted;
 
   @override
   Widget build(BuildContext context) {
