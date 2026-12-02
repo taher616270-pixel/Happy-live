@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'package:characters/characters.dart';
 import 'feed_icons.dart';
 import 'feed_models.dart';
 import 'feed_repository.dart';
 Future<void> showFeedComments(BuildContext context,FeedRepository repo,FeedVideo video,VoidCallback onChanged)=>showModalBottomSheet<void>(context:context,isScrollControlled:true,backgroundColor:Colors.transparent,builder:(_)=>Directionality(textDirection:TextDirection.rtl,child:_CommentsSheet(repo:repo,video:video,onChanged:onChanged)));
-const _ink=Color(0xFF161823),_gray=Color(0xFF8A8B91),_field=Color(0xFFF1F1F2);
+const _ink=TgPartyPalette.text,_gray=TgPartyPalette.muted,_field=TgPartyPalette.surfaceElevated;
 const _emojis=['👑👑👑','😂😂😂','😁😁😁','🥰🥰🥰','😳😳😳','🔥🔥🔥','❤️❤️❤️'];
 class _CommentsSheet extends StatefulWidget {
  final FeedRepository repo;final FeedVideo video;final VoidCallback onChanged;
@@ -19,7 +20,7 @@ class _CommentsSheetState extends State<_CommentsSheet>{
  Future<void> _send() async {final text=_t.text.trim();if(text.isEmpty)return;_t.clear();try{final c=await widget.repo.addComment(widget.video.id,text);if(!mounted)return;setState((){_list.insert(0,c);widget.video.comments++;});widget.onChanged();}catch(_){}}
  @override Widget build(BuildContext context){
   final mq=MediaQuery.of(context);final kb=mq.viewInsets.bottom;final h=math.min(mq.size.height*.68,mq.size.height-kb-mq.padding.top-20);final hasText=_t.text.trim().isNotEmpty;
-  return Padding(padding:EdgeInsets.only(bottom:kb),child:Container(height:h,decoration:const BoxDecoration(color:Colors.white,borderRadius:BorderRadius.vertical(top:Radius.circular(14))),child:Column(children:[
+  return Padding(padding:EdgeInsets.only(bottom:kb),child:Container(height:h,decoration:const BoxDecoration(color:TgPartyPalette.surface,borderRadius:BorderRadius.vertical(top:Radius.circular(14))),child:Column(children:[
    SizedBox(height:48,child:Stack(alignment:Alignment.center,children:[Text(widget.video.comments==0?'تعليقات':'${fmtCount(widget.video.comments)} تعليقات',style:const TextStyle(color:_ink,fontSize:14.5,fontWeight:FontWeight.w700)),Align(alignment:Alignment.centerLeft,child:IconButton(icon:const Icon(Icons.close_rounded,color:_ink,size:24),onPressed:()=>Navigator.pop(context)))])),
    Expanded(child:_loading?const Center(child:CircularProgressIndicator(strokeWidth:2,color:_gray)):_list.isEmpty?_empty():ListView.builder(padding:const EdgeInsets.fromLTRB(16,4,16,12),itemCount:_list.length,itemBuilder:(_,i)=>_CommentTile(c:_list[i],repo:widget.repo))),
    SizedBox(height:44,child:ListView.separated(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:12,vertical:4),itemCount:_emojis.length,separatorBuilder:(_,__)=>const SizedBox(width:8),itemBuilder:(_,i)=>GestureDetector(onTap:(){final e=_emojis[i].characters.first;_t.text+=e;_t.selection=TextSelection.collapsed(offset:_t.text.length);},child:Container(padding:const EdgeInsets.symmetric(horizontal:14),alignment:Alignment.center,decoration:BoxDecoration(color:_field,borderRadius:BorderRadius.circular(18)),child:Text(_emojis[i],style:const TextStyle(fontSize:18)))))),
