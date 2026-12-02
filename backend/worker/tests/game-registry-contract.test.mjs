@@ -136,7 +136,7 @@ test("Penalty Nations never starts demo mode and requires a real Happy Live sess
   assert.match(penaltyIndex, /PNC_JWT/);
   assert.match(penaltyIndex, /import\('\.\/js\/main\.js/);
   assert.doesNotMatch(penaltyIndex, /bundle\.min\.js/);
-  assert.match(penaltyEngine, /Fail closed/);
+  assert.match(penaltyEngine, /PENALTY_NATIONS_JWT_REQUIRED/);
   assert.doesNotMatch(penaltyEngine, /balance endpoint not available yet/);
   assert.doesNotMatch(penaltyEngine, /class DemoBackend|localStorage/);
   assert.match(penaltyEngine, /PRODUCTION_ONLY_DEMO_MODE_DISABLED/);
