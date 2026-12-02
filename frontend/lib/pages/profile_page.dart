@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
-const _ink = Color(0xFF1E2233);
-const _grey = Color(0xFF9A98AD);
-const _red = Color(0xFFE53E4D);
+const _ink = TgPartyPalette.text;
+const _grey = TgPartyPalette.muted;
+const _red = TgPartyPalette.danger;
 
 // يحتفظ هذا الموديل بالتوافق مع تحميل بيانات الحساب الحالي.
 class ProfileData {
