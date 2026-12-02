@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'room_page.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 
 class VoiceRoomsPage extends StatefulWidget {
   const VoiceRoomsPage({super.key, required this.accessToken});
@@ -13,8 +14,8 @@ class VoiceRoomsPage extends StatefulWidget {
 
 class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   static const String _apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1';
-  static const Color _background = Color(0xFF0D0B13);
-  static const Color _gold = Color(0xFFD9A93C);
+  static const Color _background = TgPartyPalette.background;
+  static const Color _gold = TgPartyPalette.accent;
   List<Map<String, dynamic>> _rooms = [];
   bool _loading = true;
   String? _error;
