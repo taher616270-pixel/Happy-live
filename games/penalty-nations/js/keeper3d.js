@@ -76,6 +76,7 @@ export class Keeper3D {
         }
 
         this.ready = true;
+        this.setEnabled(this.enabled);
         this.layout(this.layoutData);
         if (this.onReady) this.onReady();
       },
