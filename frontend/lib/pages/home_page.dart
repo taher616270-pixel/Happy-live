@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'create_room_page.dart';
+import 'package:happy_live/widgets/tgparty_skin.dart';
 import 'room_page.dart';
 import 'voice_rooms_page.dart';
 import 'public_profile_page.dart';
@@ -16,11 +17,11 @@ import 'explore_banner_destination_page.dart';
 
 /// Theme colors kept local so this page can be maintained independently.
 class HappyHomeColors {
-  static const background = Color(0xFFF6F7FB);
-  static const surface = Colors.white;
-  static const gold = Color(0xFFD9A93C);
-  static const purple = Color(0xFFD9A93C);
-  static const muted = Color(0xFF9A98AD);
+  static const background = TgPartyPalette.background;
+  static const surface = TgPartyPalette.surface;
+  static const gold = TgPartyPalette.accent;
+  static const purple = TgPartyPalette.accentPurple;
+  static const muted = TgPartyPalette.muted;
 }
 
 class HappyHomeTab extends StatefulWidget {
@@ -435,7 +436,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
             side: const BorderSide(color: Color(0x66D9A93C)),
           ),
           title: const Text('البحث عن شخص', textAlign: TextAlign.right,
-            style: TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w800)),
+            style: TextStyle(color: TgPartyPalette.text, fontWeight: FontWeight.w800)),
           content: Directionality(
             textDirection: TextDirection.rtl,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -447,13 +448,13 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 controller: controller, keyboardType: TextInputType.number,
                 maxLength: 8, textAlign: TextAlign.center,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style: const TextStyle(color: Color(0xFF1E2233), fontSize: 20,
+                style: const TextStyle(color: TgPartyPalette.text, fontSize: 20,
                   letterSpacing: 3, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
                   counterText: '', hintText: 'أدخل ID الشخص',
-                  filled: true, fillColor: const Color(0xFFFAF6EA),
+                  filled: true, fillColor: const TgPartyPalette.backgroundRaised,
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Color(0xFFE4E4EC))),
+                    borderSide: const BorderSide(color: TgPartyPalette.border)),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
                     borderSide: const BorderSide(color: HappyHomeColors.gold)),
                 ),
@@ -471,7 +472,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     fallback: const Icon(Icons.person, color: HappyHomeColors.gold),
                   ),
                   title: Text((foundUser!['name'] ?? 'مستخدم').toString(),
-                    style: const TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.bold)),
+                    style: const TextStyle(color: TgPartyPalette.text, fontWeight: FontWeight.bold)),
                   subtitle: Text('ID: ' + (foundUser!['userCode'] ?? controller.text).toString(),
                     style: const TextStyle(color: HappyHomeColors.gold)),
                   trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15,
@@ -529,7 +530,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               },
               child: searching
                 ? const SizedBox(width: 18, height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))                : const Text('بحث'),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: TgPartyPalette.surface))                : const Text('بحث'),
             ),
           ],
         ),
@@ -569,7 +570,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
             decoration: BoxDecoration(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const Color(0xFFE4E4EC)),
+              border: Border.all(color: const TgPartyPalette.border),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -618,7 +619,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
             height: 160,
             child: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(_recentRoomsError!, textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFF9A98AD), fontSize: 11)),
+                style: const TextStyle(color: TgPartyPalette.muted, fontSize: 11)),
               TextButton(onPressed: _loadRecentRooms,
                 child: const Text('إعادة المحاولة', style: TextStyle(color: HappyHomeColors.gold, fontSize: 11))),
             ])),
@@ -633,7 +634,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
             padding: EdgeInsets.only(top: 90),
             child: Center(
               child: Text('لا توجد غرف زرتها مؤخراً',
-                style: TextStyle(color: Color(0xFF9A98AD), fontSize: 12)),
+                style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
             ),
           ),
         ),
@@ -669,7 +670,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         return SizedBox(
           width: double.infinity,
           child: Material(
-          color: Colors.white,
+          color: TgPartyPalette.surface,
           borderRadius: BorderRadius.circular(17),
           child: InkWell(
             borderRadius: BorderRadius.circular(17),
@@ -696,7 +697,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF1E2233), fontSize: 14, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: TgPartyPalette.text, fontSize: 14, fontWeight: FontWeight.w900)),
                     const SizedBox(height: 5),
                     Text(announcement.isEmpty ? 'لا يوجد إعلان للغرفة' : announcement,
                       maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -743,7 +744,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
   }
 
   Widget _recentRoomPlaceholder() => Container(
-    color: const Color(0xFFFAF6EA),
+    color: const TgPartyPalette.backgroundRaised,
     alignment: Alignment.center,
     child: const Icon(Icons.graphic_eq_rounded, color: HappyHomeColors.gold, size: 22),
   );
@@ -829,7 +830,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
 
   Widget _exploreBannerFallback() => Container(
     decoration: BoxDecoration(
-      color: const Color(0xFFFAF6EA),
+      color: const TgPartyPalette.backgroundRaised,
       border: Border.all(color: const Color(0xFFE8E4DA)),
       borderRadius: BorderRadius.circular(14),
     ),
@@ -839,7 +840,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     if (index >= _exploreBanners.length) {
       return Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: TgPartyPalette.surface,
           border: Border.all(color: const Color(0xFFE8E4DA)),
           borderRadius: BorderRadius.circular(14),
         ),
@@ -920,7 +921,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     child: Text(
                       labels[index],
                       style: TextStyle(
-                        color: selected ? Colors.white : const Color(0xFF858D8A),
+                        color: selected ? TgPartyPalette.surface : const Color(0xFF858D8A),
                         fontSize: 13,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -991,7 +992,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
+          colors: [TgPartyPalette.backgroundRaised, TgPartyPalette.background, Color(0xFF08070D)],
           stops: [0.0, 0.3, 0.55],
         ),
       ),
@@ -1046,7 +1047,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         child: Text(
           title,
           style: const TextStyle(
-            color: Color(0xFF9A98AD),
+            color: TgPartyPalette.muted,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -1184,7 +1185,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: TgPartyPalette.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: const Color(0x66D9A93C)),
           ),
@@ -1205,7 +1206,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               const Text(
                 'الدولة',
                 style: TextStyle(
-                  color: Color(0xFF1E2233),
+                  color: TgPartyPalette.text,
                   fontSize: 16,
                   fontWeight: FontWeight.w900,
                 ),
@@ -1232,7 +1233,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
       child: Text(
         emptyMessage,
         textAlign: TextAlign.center,
-        style: const TextStyle(color: Color(0xFF9A98AD), fontSize: 12),
+        style: const TextStyle(color: TgPartyPalette.muted, fontSize: 12),
       ),
     );
   }
@@ -1269,7 +1270,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 180),
                         style: TextStyle(
-                          color: selected ? Colors.white : const Color(0xFF858D8A),
+                          color: selected ? TgPartyPalette.surface : const Color(0xFF858D8A),
                           fontSize: 13.5,
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -1294,7 +1295,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
+        colors: [TgPartyPalette.backgroundRaised, TgPartyPalette.background, Color(0xFF08070D)],
         stops: [0.0, 0.3, 0.55],
       ),
     ),
@@ -1324,7 +1325,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Material(
-                    color: Colors.white,
+                    color: TgPartyPalette.surface,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'البحث عن شخص بواسطة ID',
@@ -1477,7 +1478,7 @@ class _RecommendedRoomCard extends StatelessWidget {
                               Text(
                                 '$membersCount',
                                 style: const TextStyle(
-                                  color: Colors.white,
+                                  color: TgPartyPalette.surface,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   shadows: [Shadow(color: Colors.black54, blurRadius: 3)],
@@ -1504,7 +1505,7 @@ class _RecommendedRoomCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF1E2233),
+                        color: TgPartyPalette.text,
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                       ),
@@ -1535,7 +1536,7 @@ class _RecommendedRoomCard extends StatelessWidget {
   }
 
   Widget _roomFallback() => Container(
-        color: const Color(0xFFFAF6EA),
+        color: const TgPartyPalette.backgroundRaised,
         alignment: Alignment.center,
         child: const Icon(
           Icons.graphic_eq_rounded,
@@ -1563,7 +1564,7 @@ class _ExploreTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Material(
-      color: const Color(0xFFFAF6EA),
+      color: const TgPartyPalette.backgroundRaised,
       child: child,
     );
   }
@@ -1589,7 +1590,7 @@ class _ExploreTabPlaceholder extends StatelessWidget {
             child: Text(
               title,
               style: const TextStyle(
-                color: Color(0xFF9A98AD),
+                color: TgPartyPalette.muted,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -1639,7 +1640,7 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                 height: 74,
                 padding: const EdgeInsets.only(left: 16, right: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: TgPartyPalette.surface,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: const Color(0xFFF0A62B).withOpacity(0.5),
@@ -1663,7 +1664,7 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                               softWrap: true,
                               overflow: TextOverflow.fade,
                               style: const TextStyle(
-                                color: Color(0xFF1E2233),
+                                color: TgPartyPalette.text,
                                 fontSize: 15,
                                 height: 1.15,
                                 fontWeight: FontWeight.bold,
@@ -1675,7 +1676,7 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFF9A98AD),
+                                color: TgPartyPalette.muted,
                                 fontSize: 10,
                               ),
                             ),
@@ -1781,7 +1782,7 @@ class ExperimentalFeatureButton extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: TgPartyPalette.surface,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: const Color(0xFFD9A93C).withOpacity(0.75),
@@ -1802,7 +1803,7 @@ class ExperimentalFeatureButton extends StatelessWidget {
                     'تجريبي',
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                      color: Color(0xFF1E2233),
+                      color: TgPartyPalette.text,
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                     ),
@@ -1813,7 +1814,7 @@ class ExperimentalFeatureButton extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF6EA),
+                    color: const TgPartyPalette.backgroundRaised,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: const Color(0xFFF0A62B).withOpacity(0.8),
@@ -1841,7 +1842,7 @@ class HappySectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(children: [
     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(title, style: const TextStyle(color: Color(0xFF1E2233), fontSize: 16, fontWeight: FontWeight.w900)),
+      Text(title, style: const TextStyle(color: TgPartyPalette.text, fontSize: 16, fontWeight: FontWeight.w900)),
       const SizedBox(height: 3), Text(subtitle, style: const TextStyle(color: HappyHomeColors.muted, fontSize: 10)),
     ])),
     const Icon(Icons.more_horiz_rounded, color: HappyHomeColors.muted),
@@ -1854,19 +1855,19 @@ class HappyShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
     child: Container(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFE4E4EC))),
+      decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: const TgPartyPalette.border)),
       child: Column(children: [Icon(icon, color: tint, size: 26), const SizedBox(height: 8),
-        Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF1E2233), fontSize: 11, fontWeight: FontWeight.w800))])));
+        Text(title, textAlign: TextAlign.center, style: const TextStyle(color: TgPartyPalette.text, fontSize: 11, fontWeight: FontWeight.w800))])));
 }
 
 
 
-const kCardBg = Colors.white;
+const kCardBg = TgPartyPalette.surface;
 const kNeon = Color(0xFFD9A93C);
 const kNeonLight = Color(0xFFE9C26A);
 const kPill = Color(0xFFF6D27A);
 const kPillText = Color(0xFF5A4630);
-const kSubtitle = Color(0xFF9A98AD);
+const kSubtitle = TgPartyPalette.muted;
 
 class LiveHouseCard extends StatelessWidget {
   final String title;
@@ -1935,7 +1936,7 @@ class LiveHouseCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: Color(0xFF1E2233),
+                            color: TgPartyPalette.text,
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                           ),
@@ -2012,7 +2013,7 @@ class LiveHouseCard extends StatelessWidget {
   Widget _buildCover() {
     if (coverUrl.trim().isEmpty) {
       return Container(
-        color: const Color(0xFFFAF6EA),
+        color: const TgPartyPalette.backgroundRaised,
         child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       );
     }
@@ -2022,7 +2023,7 @@ class LiveHouseCard extends StatelessWidget {
       height: 82,
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
-        color: const Color(0xFFFAF6EA),
+        color: const TgPartyPalette.backgroundRaised,
         child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       ),
     );
@@ -2031,7 +2032,7 @@ class LiveHouseCard extends StatelessWidget {
   Widget _avatarFallback() => Container(
     width: 27,
     height: 27,
-    color: const Color(0xFFFAF6EA),
+    color: const TgPartyPalette.backgroundRaised,
     child: const Icon(Icons.person, color: kNeonLight, size: 16),
   );
 }
