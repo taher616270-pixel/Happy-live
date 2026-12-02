@@ -1,0 +1,115 @@
+# TGParty → Happy Live: Phase 1 database and backend migration inventory
+
+Status: discovery baseline only. No production resource, database, credentials, user data, or live deployment was changed.
+
+## Non-negotiable integration boundaries
+
+- Target repository: `taher616270-pixel/Happy-live`, branch `feat/tgparty-ui-adaptation` only.
+- Source repository: `taher616270-pixel/TGParty`, branch `main` (read-only source).
+- Happy Live's existing D1 schema and data must remain unchanged. Do not add, rename, or alter its tables/columns or run its migrations for this port.
+- Happy Live sign-in, session issuance, session storage, and token semantics remain unchanged.
+- Do not copy TGParty users, passwords, password hashes, login-provider IDs, Sanctum tokens, Laravel sessions, or admin credentials into Happy Live.
+- The internal voice-room screen is explicitly out of scope until the user supplies the requested addition and authorizes that phase.
+- No production DB creation, migrations, deployments, secrets, or paid cloud resources without a provider choice and explicit deployment approval.
+
+## Repository facts discovered
+
+Source tree: TGParty `main`, recursive Git tree was not truncated.
+Target tree: Happy Live `feat/tgparty-ui-adaptation`, recursive Git tree was not truncated.
+
+TGParty backend is a Laravel application, not a small API module:
+- PHP requirement: ^8.3.
+- Laravel framework: ^13.0.
+- Laravel Admin panel: encore/laravel-admin ^1.8.
+- Feature modules: nwidart/laravel-modules ^13.0.
+- Authentication dependency includes Laravel Sanctum ^4.0.
+- Runtime/infrastructure dependencies include Octane, Redis/Predis, Pusher, Firebase, filesystem/S3 support, and MySQL PDO.
+- `.env.example` explicitly describes MySQL 8.0 and Redis as required for the documented stack; realtime uses hosted Pusher Channels.
+- TGParty's Laravel database config defaults to MySQL and uses utf8mb4.
+
+Inventory counts from the TGParty Git tree:
+- 20 feature modules.
+- 769 PHP migration files inside module migration directories.
+- 72 PHP files under the base database/migrations path, including retired migrations and migration support helpers; this is not 72 clean, independently runnable schema changes.
+- 201 paths under app/Admin (including directories and files).
+- 35 module route PHP files.
+- 109 module entity PHP files.
+
+Module migration counts:
+| Module | Migration files |
+|---|---:|
+| AdvancedLogin | 4 |
+| Banners | 46 |
+| Chat | 62 |
+| DailyPrize | 16 |
+| Emoji | 9 |
+| Events | 22 |
+| Gifts | 82 |
+| Levels | 37 |
+| Live | 16 |
+| Mall | 60 |
+| Moment | 23 |
+| Music | 8 |
+| PaymentGateways | 111 |
+| Profile | 57 |
+| Ranking | 3 |
+| SwitchAccount | 3 |
+| Themes | 4 |
+| VoiceRooms | 112 |
+| Wallet | 90 |
+| WordFilter | 4 |
+
+## Initial separation classification
+
+### Must not be migrated as TGParty-owned identity/auth data
+- TGParty `users` and `user_settings` alterations/additions.
+- Login provider identity fields and social-login linking tables that assume TGParty login ownership.
+- Laravel/Sanctum personal access tokens, password reset data, login codes, sessions, and account-recovery state.
+- Admin staff accounts/credentials and panel authentication/session state.
+- Any TGParty migration that changes the shape or behavior of Happy Live's existing login or session tables.
+
+### Candidate feature data for the isolated TGParty database
+The feature-owned domains are candidates, subject to a migration-by-migration dependency audit:
+- Gifts, wallet/coin ledger, payments and withdrawals.
+- Voice-room configuration/data (but not the internal voice-room UI phase yet).
+- Chat/private messaging and moderation.
+- Profile social graph, follows, blocks and reports.
+- Live/levels/ranking/rewards/daily prize/events.
+- Banners, emoji, themes, mall/store, music, animated media and word filters.
+
+Candidate does not mean approved for a blind schema replay. Every table must be classified by its columns, indexes, foreign keys, triggers, seeders, model relations, controller usage and admin screens.
+
+## Required identity bridge design
+
+- Preserve Happy Live as the only authority for end-user identity and sessions.
+- A trusted server-side adapter must validate a Happy Live session using Happy Live's existing verification path; it must never accept a client-supplied user ID as proof of identity.
+- After verification, the adapter passes the immutable Happy Live user ID to the isolated feature service.
+- Feature database rows should use a clearly named external identity key such as `happy_live_user_id` (or a mapping table with unique source/target IDs). No cross-database foreign key to Happy Live D1 is assumed.
+- Do not persist raw bearer tokens, passwords, or session secrets in the feature database or logs.
+- Admin authentication must be designed separately and must not silently inherit TGParty admin credentials.
+
+## Database technology finding
+
+TGParty's backend code and migrations are designed around Laravel + MySQL 8.0, with MySQL-specific schema and operational assumptions. Replaying 769 module migrations on Cloudflare D1 is not a safe or direct translation. The technically lowest-risk isolated feature database for preserving TGParty backend behavior is a separate MySQL 8-compatible database, provided its hosting, cost, backup, network access and secrets management are approved. Happy Live's current D1 remains untouched.
+
+A final choice of provider is still required before provisioning. No remote database was created.
+
+## Next engineering gates
+
+1. Build a complete migration dependency map: enumerate every created/altered table and every user/admin/settings reference; inspect migration inventories/replay files and current schema snapshots.
+2. Separate TGParty feature schema from TGParty identity/auth/admin schema; rewrite references to external Happy Live identity keys.
+3. Audit Laravel controllers, models, services, events, jobs, storage and admin modules for assumptions about TGParty users and Sanctum.
+4. Define a server-to-server identity verification contract against Happy Live's actual session implementation before writing the bridge.
+5. Port isolated feature backend and admin functions in dependency order, then integrate Flutter features. Do not touch the deferred internal voice-room screen.
+6. Add automated tests proving Happy Live D1 migrations/schema and login/session behavior are unchanged, plus integration tests for identity mapping and feature authorization.
+7. Only after explicit approval, provision a separate MySQL database and deploy migrations to a non-production environment first.
+
+## Explicitly not done yet
+
+- No migrations have been run.
+- No production or hosted database has been created or changed.
+- No credentials or user records have been copied.
+- No TGParty Laravel admin panel or feature code has been claimed as ported.
+- No build or integration test has been claimed as passing.
+
+This document is the first committed engineering artifact and the baseline for the complete migration work; it is not a claim that the requested full transfer is finished.
