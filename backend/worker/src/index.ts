@@ -468,11 +468,12 @@ function buildTgpartyWordFilterPatterns(words: string[]): RegExp[] {
 }
 function tgpartyTextFieldsForRequest(method: string, pathname: string): string[] {
   const apiPath = pathname.replace(/^\/api\/v\d+\/?/, "/").replace(/^\/+/, "/");
-  if (["POST", "PUT", "PATCH"].includes(method) && apiPath === "/profile/update") return ["name", "bio", "chat_id"];
+  if (["POST", "PUT", "PATCH"].includes(method) && (apiPath === "/profile" || apiPath === "/profile/update")) return ["name", "bio", "chat_id"];
   if (method === "POST" && (apiPath === "/auth/register" || apiPath === "/auth/email/register")) return ["name"];
   if (["POST", "PUT", "PATCH"].includes(method) && (apiPath === "/live/streams" || /^\/live\/streams\/[^/]+$/.test(apiPath))) return ["title", "intro"];
   if (method === "POST" && apiPath === "/moment") return ["contacts"];
   if (method === "POST" && /^\/moment\/[^/]+\/comment$/.test(apiPath)) return ["comment"];
+  if (method === "POST" && apiPath === "/rooms") return ["name", "description"];
   if (method === "POST" && apiPath === "/rooms/create") return ["room_name", "room_description"];
   if (method === "POST" && /^\/rooms\/[^/]+\/edit$/.test(apiPath)) return ["room_name", "room_description"];
   if (method === "POST" && /^\/rooms\/[^/]+\/send-private-comment$/.test(apiPath)) return ["message"];
