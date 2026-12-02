@@ -41,6 +41,17 @@ The source panel has these top-level areas and screens (the menu-order manifest 
 
 The separate deployment manifest also includes queue monitor, app features, app kit library, settings, bans, deleted accounts, statistics, and the RBAC administration URLs. The runtime screen registry and feature gates remain authoritative; manifests are inventory inputs, not a substitute for route authorization.
 
+### Module feature-manifest registry
+
+The 22 module `feature.json` manifests were parsed into four machine-readable registry batches:
+
+- `tgparty-screen-registry-01.json`
+- `tgparty-screen-registry-02.json`
+- `tgparty-screen-registry-03.json`
+- `tgparty-screen-registry-04.json`
+
+Together they declare **79 module-owned admin screens and 248 module permission keys**. These are manifest declarations, not proof that every screen is active or every permission is enforced on every route. The base Laravel Admin platform screens are separate. See `TGPARTY_FEATURE_SCREEN_REGISTRY_INDEX.md` for the index.
+
 ### Module-owned admin surface located in source
 
 Admin code is not limited to the base `app/Admin` directory. The tree includes, among others:
