@@ -1,6 +1,6 @@
 # TGParty → Happy Live: Phase 1 database and backend migration inventory
 
-Status: discovery baseline only. No production resource, database, credentials, user data, or live deployment was changed.
+Status: discovery plus isolated D1 foundation provisioning. Two TGParty-only D1 resources and their foundation schema were created; no Happy Live production database, credentials, user data, or live deployment was changed.
 
 ## Non-negotiable integration boundaries
 
@@ -10,7 +10,7 @@ Status: discovery baseline only. No production resource, database, credentials, 
 - Happy Live sign-in, session issuance, session storage, and token semantics remain unchanged.
 - Do not copy TGParty users, passwords, password hashes, login-provider IDs, Sanctum tokens, Laravel sessions, or admin credentials into Happy Live.
 - The internal voice-room screen is explicitly out of scope until the user supplies the requested addition and authorizes that phase.
-- No production DB creation, migrations, deployments, secrets, or paid cloud resources without a provider choice and explicit deployment approval.
+- No additional production resources, feature-data migrations, deployments, or secrets without explicit review and approval. The user explicitly authorized provisioning the two isolated TGParty D1 databases.
 
 ## Repository facts discovered
 
@@ -111,7 +111,7 @@ The existing Happy Live `DB` binding, production D1 database ID, active migratio
 ## Explicitly not done yet
 
 - Only `0001_tgparty_foundation.sql` has been applied, to the two dedicated TGParty D1 databases. No TGParty feature/data migrations have been run.
-- No production or hosted database has been created or changed.
+- No Happy Live production database has been changed. The only hosted databases created/changed are the two isolated TGParty D1 databases described above.
 - No credentials or user records have been copied.
 - No TGParty Laravel admin panel or feature code has been claimed as ported.
 - No build or integration test has been claimed as passing.
