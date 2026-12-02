@@ -1,0 +1,1064 @@
+{
+  "source": "TGParty@main",
+  "modules": [
+    {
+      "module": "Ranking",
+      "slug": "ranking",
+      "version": "1.8.0",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [],
+      "screenCount": 2,
+      "screens": [
+        {
+          "id": "admin-ranking-frames",
+          "path": "ranking-frames",
+          "scope": "global",
+          "controller": "Modules\\Ranking\\Http\\Controllers\\RankingFramesController",
+          "portals": {}
+        },
+        {
+          "id": "admin-ranking-board",
+          "path": "ranking-board",
+          "scope": "global",
+          "controller": "Modules\\Ranking\\Http\\Controllers\\RankingBoardController",
+          "portals": {}
+        }
+      ],
+      "permissions": [
+        {
+          "key": "ranking.frames.manage",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "ranking.board.view",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Ranking",
+          "icon": "fa-trophy",
+          "children": [
+            {
+              "title": "Podium frames",
+              "uri": "ranking-frames",
+              "permission": "ranking.frames.manage"
+            },
+            {
+              "title": "Ranking board",
+              "uri": "ranking-board",
+              "permission": "ranking.board.view"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Rewards",
+      "slug": "rewards",
+      "version": "1.4.3",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [],
+      "screenCount": 0,
+      "screens": [],
+      "permissions": [],
+      "menu": []
+    },
+    {
+      "module": "SwitchAccount",
+      "slug": "account_switch",
+      "version": "1.1.20",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [
+        "user_accounts",
+        "user_accounts_is_change_backup_20261021"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "admin-account-limit",
+          "path": "account-switch",
+          "scope": "global",
+          "controller": "Modules\\SwitchAccount\\Admin\\Controllers\\AccountLimitController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "account-switch/settings",
+                "index"
+              ],
+              [
+                "post",
+                "account-switch/settings",
+                "store"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "account_switch.browse-account-limit",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "account_switch.edit-account-limit",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Users",
+          "children": [
+            {
+              "title": "Accounts per device",
+              "uri": "account-switch/settings",
+              "permission": "account_switch.browse-account-limit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Themes",
+      "slug": "themes",
+      "version": "1.18.1",
+      "requires": [
+        "base:settings@1"
+      ],
+      "tables": [
+        "f_themes__themes",
+        "f_themes__theme_looks",
+        "f_themes__theme_images",
+        "f_themes__legacy_backup_20261119"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "themes",
+          "path": "themes",
+          "scope": "global",
+          "controller": "Modules\\Themes\\Admin\\Controllers\\ThemesController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "themes",
+                "page",
+                "themes.page"
+              ],
+              [
+                "post",
+                "themes",
+                "save",
+                "themes.save"
+              ],
+              [
+                "post",
+                "themes/from-template",
+                "fromTemplate",
+                "themes.from-template"
+              ],
+              [
+                "post",
+                "themes/deactivate",
+                "deactivate",
+                "themes.deactivate"
+              ],
+              [
+                "post",
+                "themes/{id}/activate",
+                "activate",
+                "themes.activate"
+              ],
+              [
+                "post",
+                "themes/{id}/delete",
+                "delete",
+                "themes.delete"
+              ],
+              [
+                "post",
+                "themes/{id}/image",
+                "image",
+                "themes.image"
+              ],
+              [
+                "post",
+                "themes/{id}/image/remove",
+                "removeImage",
+                "themes.image-remove"
+              ],
+              [
+                "post",
+                "themes/{id}/navbar",
+                "navbarImage",
+                "themes.navbar"
+              ],
+              [
+                "post",
+                "themes/{id}/navbar/remove",
+                "removeNavbar",
+                "themes.navbar-remove"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "themes.manage",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Themes",
+          "icon": "fa-paint-brush",
+          "children": [
+            {
+              "title": "Themes",
+              "uri": "themes",
+              "permission": "themes.manage"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "VoiceRooms",
+      "slug": "voice_rooms",
+      "version": "1.5.201",
+      "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "profile@^2"
+      ],
+      "tables": [
+        "rooms",
+        "entered_rooms",
+        "room_visitors",
+        "room_top_users",
+        "room_private_messages",
+        "room_microphones",
+        "room_administrators",
+        "room_blacklist",
+        "bans_rooms",
+        "room_categories",
+        "kick_records",
+        "live_times",
+        "mics",
+        "streaming_room_sessions",
+        "streaming_participant_sessions",
+        "streaming_tracks",
+        "streaming_analytics",
+        "room_salaries",
+        "user_presence_sessions",
+        "room_targets",
+        "f_voice_rooms__reports",
+        "f_voice_rooms__room_rules",
+        "f_voice_rooms__menu_backup",
+        "f_voice_rooms__role_menu_backup",
+        "f_voice_rooms__room_amounts_backup_20261116",
+        "f_voice_rooms__private_message_price_backup_20261116"
+      ],
+      "screenCount": 9,
+      "screens": [
+        {
+          "id": "admin-room-reports",
+          "path": "room-reports",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomReportController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "room-reports",
+                {
+                  "only": [
+                    "index"
+                  ],
+                  "reason": "The reports are read only: the list is all a person with the right needs."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-room",
+          "path": "rooms",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "rooms/microphones",
+                "getRoomsMicrophones"
+              ],
+              [
+                "resource",
+                "rooms",
+                {
+                  "names": {
+                    "index": "rooms"
+                  },
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ],
+              [
+                "get",
+                "rooms/{room}/microphones",
+                "getRoomMicrophones"
+              ],
+              [
+                "post",
+                "rooms/{id}/remove-admin",
+                "removeAdmin",
+                "rooms.remove-admin"
+              ],
+              [
+                "post",
+                "rooms/{room}/add-visitor",
+                "addVisitor"
+              ],
+              [
+                "post",
+                "rooms/{room}/kick-visitor",
+                "kickVisitor"
+              ],
+              [
+                "post",
+                "/rooms/{room}/unban-visitor",
+                "unbanVisitor"
+              ],
+              [
+                "post",
+                "get-users",
+                "getUsers",
+                "get.users"
+              ],
+              [
+                "put",
+                "rooms/{room}/info",
+                "updateBasicInfo",
+                "rooms.basic_update"
+              ],
+              [
+                "put",
+                "rooms/{id}/update-pin-status",
+                "updatePinStatus"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-room-category",
+          "path": "categories",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomCategoryController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "categories",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-ban-rooms",
+          "path": "bans-rooms",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\BanRoomsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "/bans-rooms",
+                "index"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-room-settings",
+          "path": "room-settings",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "room-settings",
+                {
+                  "only": [
+                    "index",
+                    "store"
+                  ],
+                  "reason": "Narrowing kept as the original route file had it (only: index, store); no reason was recorded there - the owners of this screen should document it."
+                }
+              ],
+              [
+                "post",
+                "room-settings/addons",
+                "saveAddons",
+                "room-settings.addons"
+              ],
+              [
+                "post",
+                "room-settings/modes",
+                "saveModes",
+                "room-settings.modes"
+              ],
+              [
+                "post",
+                "room-settings/reset-mic-image",
+                "resetMicImage",
+                "room-settings.reset-mic-image"
+              ],
+              [
+                "post",
+                "room-settings/reset-mode-mic-image",
+                "resetModeMicImage",
+                "room-settings.reset-mode-mic-image"
+              ],
+              [
+                "post",
+                "room-settings/stream",
+                "saveStream",
+                "room-settings.stream"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "region-room",
+          "scope": "region",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\Screens\\Portal\\RegionPortalRoomController",
+          "portals": {
+            "region": [
+              [
+                "resource",
+                "rooms",
+                {
+                  "all_verbs": "View-only portal screen: RoomsPortalTrait denies every write verb through roomsPortalIsReadOnly (#344), the routes stay so the screen links resolve."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "country-room",
+          "scope": "country",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\Screens\\Portal\\CountryPortalRoomController",
+          "portals": {
+            "country": [
+              [
+                "resource",
+                "rooms",
+                {
+                  "except": [
+                    "create",
+                    "store"
+                  ],
+                  "reason": "A country does not create rooms from its panel: the grid has no create button and POST answered 500 (#456 step 4); edit, update and delete stay, scoped to the country by RoomsPortalTrait."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-room-vip",
+          "path": "room-levels",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomVipController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "room-levels",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-filter-filter",
+          "path": "filter-rooms",
+          "scope": "global",
+          "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\FilterController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "filter-rooms",
+                "rooms",
+                "filter-rooms"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "voice_rooms.browse-room-reports",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-rooms",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "show-rooms",
+          "default_positions": [
+            "admin",
+            "country",
+            "region"
+          ]
+        },
+        {
+          "key": "edit-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "actions-switch-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "pin-switch-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "close-switch-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-categories",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-room-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-room-settings",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-ban-rooms",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-close-room",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-close-room",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-close-room",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-room-vip",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-room-vip",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-room-vip",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-room-vip",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-room-vip",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Rooms",
+          "icon": "fa-microphone",
+          "children": [
+            {
+              "title": "Rooms",
+              "uri": "rooms",
+              "permission": "browse-rooms"
+            },
+            {
+              "title": "Room Categories",
+              "uri": "categories",
+              "permission": "browse-categories"
+            },
+            {
+              "title": "Room Settings",
+              "uri": "room-settings",
+              "permission": "browse-room-settings"
+            },
+            {
+              "title": "Room Levels",
+              "uri": "room-levels",
+              "permission": "browse-room-vip"
+            },
+            {
+              "title": "Banned Rooms",
+              "uri": "bans-rooms",
+              "permission": "browse-close-room"
+            },
+            {
+              "title": "Room Reports",
+              "uri": "room-reports",
+              "permission": "voice_rooms.browse-room-reports"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "Wallet",
+      "slug": "wallet",
+      "version": "1.26.1",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [
+        "charges",
+        "charge_winners",
+        "coin_log_dispatch_claims",
+        "user_coin_logs",
+        "user_coupons",
+        "wallet_idempotency_keys",
+        "feature_settlements",
+        "users_wallets",
+        "wallet_logs",
+        "user_withdrawals",
+        "wallet_templates",
+        "wallet_fields",
+        "usd_transfers",
+        "f_wallet__app_features_backup",
+        "f_wallet__coin_ledger",
+        "f_wallet__coin_rate_history",
+        "f_wallet__diamond_logs",
+        "f_wallet__points_logs"
+      ],
+      "screenCount": 3,
+      "screens": [
+        {
+          "id": "admin-wallet-settings",
+          "path": "wallet-settings",
+          "scope": "global",
+          "controller": "Modules\\Wallet\\Admin\\Controllers\\WalletSettingsController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "wallet-settings",
+                "index",
+                "wallet.settings.index"
+              ],
+              [
+                "post",
+                "wallet-settings/freeze",
+                "freezeAll",
+                "wallet.settings.freeze"
+              ],
+              [
+                "post",
+                "wallet-settings/convert-rates",
+                "convertRates",
+                "wallet.settings.convert-rates"
+              ],
+              [
+                "post",
+                "wallet-settings/coin-rate",
+                "coinRate",
+                "wallet.settings.coin-rate"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-coin-report",
+          "path": "coin-reports",
+          "scope": "global",
+          "controller": "Modules\\Wallet\\Admin\\Controllers\\CoinReportController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "coin-reports",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        },
+        {
+          "id": "admin-app-earned",
+          "path": "app-earned",
+          "scope": "global",
+          "controller": "Modules\\Wallet\\Admin\\Controllers\\AppEarnedController",
+          "portals": {
+            "admin": [
+              [
+                "get",
+                "app-earned",
+                "index",
+                "app-earned"
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "wallet.deduct-user-balance",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-app-earned",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "wallet.view-coin-balance",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-coin-logs",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-core-wallet-transactions",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-core-wallet-transactions",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-core-wallet-transactions",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-core-wallet-transactions",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-user-coin-report",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-wallet-template",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-wallet-template",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-wallet-template",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-wallet-template",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-wallet-template",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-wallet-fields",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-wallet-fields",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-wallet-fields",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-wallet-fields",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-wallet-fields",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "charge-switch-users",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "earnings-transfer-switch-users",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "browse-user-withdrawal",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-user-withdrawal",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-user-withdrawal",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-user-withdrawal",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-user-withdrawal",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Wallet",
+          "icon": "fa-wallet",
+          "after": "Users",
+          "children": [
+            {
+              "title": "App Earnings",
+              "uri": "app-earned",
+              "permission": "browse-app-earned"
+            },
+            {
+              "title": "Wallet settings",
+              "uri": "wallet-settings",
+              "platform_only": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "module": "WordFilter",
+      "slug": "word_filter",
+      "version": "1.1.10",
+      "requires": [
+        "base:users@1"
+      ],
+      "tables": [
+        "sensitive_words"
+      ],
+      "screenCount": 1,
+      "screens": [
+        {
+          "id": "admin-sensitive-word",
+          "path": "sensitive-words",
+          "scope": "global",
+          "controller": "Modules\\WordFilter\\Http\\Controllers\\Admin\\SensitiveWordController",
+          "portals": {
+            "admin": [
+              [
+                "resource",
+                "sensitive-words",
+                {
+                  "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                }
+              ]
+            ]
+          }
+        }
+      ],
+      "permissions": [
+        {
+          "key": "browse-sensitive-word",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "create-sensitive-word",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "delete-sensitive-word",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "edit-sensitive-word",
+          "default_positions": [
+            "admin"
+          ]
+        },
+        {
+          "key": "show-sensitive-word",
+          "default_positions": [
+            "admin"
+          ]
+        }
+      ],
+      "menu": [
+        {
+          "title": "Users",
+          "children": [
+            {
+              "title": "Word Filter",
+              "uri": "sensitive-words",
+              "permission": "browse-sensitive-word"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
