@@ -50,6 +50,12 @@ database_name = "happy-live-db"
 database_id = "ae09430d-71e9-420b-8362-a8e2bb947dff"
 migrations_dir = "migrations"
 
+[[d1_databases]]
+binding = "TGPARTY_DB"
+database_name = "tgparty-db"
+database_id = "4580284c-0fba-48a4-945f-8e6996102825"
+migrations_dir = "tgparty-migrations"
+
 [[durable_objects.bindings]]
 name = "ROOM_CHAT"
 class_name = "RoomChatHub"
