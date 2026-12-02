@@ -28,8 +28,8 @@ The route returns `503 tgparty_database_not_configured` if `TGPARTY_DB` is missi
 ## Required verification before client integration
 
 - Production and preview TGParty D1 databases are provisioned and separately bound as `TGPARTY_DB`.
-- `tgparty-migrations/0001_tgparty_foundation.sql` has been applied and schema-verified in both isolated TGParty databases only.
-- Run Worker typecheck and the existing test suite in the repository environment.
+- `0001_tgparty_foundation.sql` and `0002_tgparty_module_registry_seed.sql` have been applied to both isolated TGParty databases only. Each database verifies 10 foundation tables, 22 module registry entries, zero enabled modules, and no foreign-key violations.
+- A Node contract test was added at `backend/worker/tests/tgparty-foundation-contract.test.mjs`; run Worker typecheck and the complete existing test suite. Test execution has not yet been confirmed.
 - Exercise: no bearer (401), expired/revoked/inactive Happy Live session (401), no TGParty binding (503), first bootstrap (one link), repeated bootstrap (same link), suspended link (403), and arbitrary client-supplied user ID ignored.
 - Confirm with D1 queries that no rows or schema changes occurred in the existing Happy Live database.
 - The current identity adapter is in-process inside the authenticated Happy Live Worker. A separate signed assertion is only required if this trust boundary moves to another service.
