@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feat/tgparty-ui-adaptation
     paths:
       - "backend/worker/**"
       - ".github/workflows/worker-checks.yml"
@@ -35,7 +36,7 @@ jobs:
         with:
           node-version: "24"
 
-      # A package lock is not checked in yet, so install from the declared ranges.
+      # No package lock is checked in; install declared dependency ranges reproducibly per CI run.
       - name: Install dependencies
         run: npm install --no-audit --no-fund --no-package-lock
 
