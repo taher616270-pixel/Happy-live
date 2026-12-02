@@ -7,7 +7,7 @@ const root = new URL("../", import.meta.url);
 const migration = await readFile(new URL("tgparty-migrations/0003_word_filter.sql", root), "utf8");
 const worker = await readFile(new URL("src/index.ts", root), "utf8");
 const store = await readFile(new URL("src/tgparty_store.ts", root), "utf8");
-const admin = await readFile(new URL("../../../frontend/web/admin/index.html", root), "utf8");
+const admin = await readFile(new URL("../../frontend/web/admin/index.html", root), "utf8");
 
 test("TGParty WordFilter schema is isolated, constrained, indexed and idempotent", () => {
   const db = new DatabaseSync(":memory:");
@@ -44,6 +44,21 @@ test("WordFilter admin endpoints authenticate and authorize before feature-table
   assert.match(route, /too_many_terms/);
   assert.match(route, /maskedTerm/);
   assert.doesNotMatch(route, /request\.headers\.get\(["']x-admin-role/i);
+});
+
+test("WordFilter middleware mirrors declared text routes and fails closed", () => {
+  assert.match(worker, /function tgpartyTextFieldsForRequest/);
+  assert.match(worker, /profile\\/update/);
+  assert.match(worker, /auth\\/email\\/register/);
+  assert.match(worker, /live\\/streams/);
+  assert.match(worker, /moment\\//);
+  assert.match(worker, /rooms\\/create/);
+  assert.match(worker, /send-private-comment/);
+  assert.match(worker, /normalizeTgpartyModerationText/);
+  assert.match(worker, /wordFilterResponse = await enforceTgpartyWordFilter/);
+  assert.match(worker, /word_filter_temporarily_unavailable/);
+  assert.match(worker, /word_filter\\.banned_word/);
+  assert.doesNotMatch(worker, /api\\/chat\\/.*message/);
 });
 
 test("public WordFilter feed remains unavailable until the module rollout is ready and supports ETag", () => {
