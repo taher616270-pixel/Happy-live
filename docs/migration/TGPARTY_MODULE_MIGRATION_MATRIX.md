@@ -25,7 +25,7 @@ Source: TGParty `main`; counts are derived from the recursive Git tree. They cou
 | Themes | 4 | 3 | 0 | — | Candidate theme metadata/assets; discover consumers and admin route registration |
 | VoiceRooms | 112 | 21 | 22 | admin, api | Backend later; internal room UI explicitly deferred by user |
 | Wallet | 90 | 11 | 8 | admin, api, withdrawals | Highest risk: balances, ledger, transfers, earnings, withdrawals |
-| WordFilter | 4 | 1 | 2 | api | Partial port committed: isolated schema + admin CRUD/UI + gated public feed; middleware route-field integration, source dictionary import, mobile feed integration and remote 0003 application remain outstanding |
+| WordFilter | 4 | 1 | 2 | api | Partial port committed: isolated schema + admin CRUD/UI + audit + gated public feed + server-side checks on current Happy Live registration/profile/room-create fields; source dictionary import, end-to-end route verification, mobile feed integration and production 0003/Wrangler ledger remain outstanding |
 
 ## Counts and interpretation
 
@@ -38,7 +38,7 @@ Source: TGParty `main`; counts are derived from the recursive Git tree. They cou
 ## Recommended dependency-aware execution order
 
 1. **Shared foundations (no user auth changes):** feature config/settings, asset storage abstractions, external Happy Live identity contract, admin authorization boundary, audit/event infrastructure.
-2. **Low-risk catalogs:** banners, emoji, themes, word filters, music metadata.
+2. **Low-risk catalogs:** banners, emoji, themes, word filters, music metadata. WordFilter is the first partial implementation; keep its registry disabled until end-to-end validation.
 3. **Social/content:** profile graph, moments, chat, moderation, reports, notifications; migrate external IDs and media ownership.
 4. **Progression/rewards:** levels, ranking, daily prizes, events, mall inventory; verify scheduler and cache dependencies.
 5. **Gifts and room economy:** gift catalog/delivery and room revenue only after ledger design and transactional/idempotency tests. Voice-room internal UI remains paused.
