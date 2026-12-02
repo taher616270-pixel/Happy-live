@@ -49,11 +49,11 @@ test("WordFilter admin endpoints authenticate and authorize before feature-table
 test("WordFilter middleware mirrors declared text routes and fails closed", () => {
   for (const marker of [
     "function tgpartyTextFieldsForRequest",
-    'apiPath === "/profile/update"',
+    'apiPath === "/profile" || apiPath === "/profile/update"',
     'apiPath === "/auth/email/register"',
     'apiPath === "/live/streams"',
     'apiPath === "/moment"',
-    'apiPath === "/rooms/create"',
+    'apiPath === "/rooms"',
     "send-private-comment",
     "normalizeTgpartyModerationText",
     "wordFilterResponse = await enforceTgpartyWordFilter",
