@@ -108,6 +108,7 @@ class RealBackend {
 }
 
 export function createBackend(CFG) {
+  // Fail closed: demo or missing configuration must never create a local-money backend.
   if (!CFG || CFG.mode !== 'real') throw new Error('PRODUCTION_ONLY_DEMO_MODE_DISABLED');
   return new RealBackend(CFG);
 }
