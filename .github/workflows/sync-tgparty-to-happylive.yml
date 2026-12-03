@@ -1,0 +1,52 @@
+name: Sync TGParty to Happy Live
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Happy-live
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Clone TGParty
+        run: |
+          set -e
+          echo "Cloning TGParty..."
+          git clone --depth=1 https://github.com/taher616270-pixel/TGParty.git /tmp/tgparty
+          test -d /tmp/tgparty/assembled/mobile
+          test -d /tmp/tgparty/assembled/server
+
+      - name: Sync Mobile and Server directories
+        run: |
+          set -e
+          rm -rf mobile server
+          mkdir -p mobile server
+          cp -a /tmp/tgparty/assembled/mobile/. mobile/
+          cp -a /tmp/tgparty/assembled/server/. server/
+          
+          # Verification
+          test -f mobile/pubspec.yaml
+          test -d mobile/packages/room
+          test -f server/artisan
+          test -f server/composer.json
+          test -d server/Modules/VoiceRooms
+          
+          echo "Source files copied successfully."
+
+      - name: Commit and Push to Happy Live
+        run: |
+          set -e
+          git config user.name "taher616270-pixel"
+          git config user.email "taher616270@gmail.com"
+          git add mobile server
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "feat: Transfer TGParty full mobile app and Laravel server into Happy Live"
+          git push origin main
