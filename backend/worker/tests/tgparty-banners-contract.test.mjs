@@ -8,6 +8,14 @@ const migration = await readFile(new URL("tgparty-migrations/0004_tgparty_splash
 const worker = await readFile(new URL("src/index.ts", root), "utf8");
 const admin = await readFile(new URL("../../frontend/web/admin/index.html", root), "utf8");
 
+test("admin console inline JavaScript parses after feature additions", () => {
+  const scripts = [...admin.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1])
+    .filter(source => source.trim());
+  assert.ok(scripts.length > 0, "expected an inline admin script");
+  for (const source of scripts) assert.doesNotThrow(() => new Function(source));
+});
+
 test("TGParty splash banner schema is isolated, constrained and repeatable", () => {
   const db = new DatabaseSync(":memory:");
   try {
