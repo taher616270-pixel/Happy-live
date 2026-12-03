@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'tgparty_skin.dart';
 
-/// Five primary destinations, ordered to mirror TGParty's classic navigation.
-/// The destination pages and authenticated operations remain Happy Live-owned.
+/// TGParty's original five-tab navigation artwork, rendered from the source
+/// repository so the web build uses the same images without changing auth/API.
 class CustomBottomNav extends StatelessWidget {
   const CustomBottomNav({
     super.key,
@@ -13,12 +13,24 @@ class CustomBottomNav extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const items = <(IconData, String)>[
-    (Icons.home_rounded, 'الغرف'),
-    (Icons.auto_awesome_mosaic_rounded, 'اللحظات'),
-    (Icons.videocam_rounded, 'مقاطع'),
-    (Icons.chat_bubble_rounded, 'الرسائل'),
-    (Icons.person_rounded, 'ملفي'),
+  static const items = <_TgPartyNavItem>[
+    _TgPartyNavItem('الغرف', icon: Icons.home_rounded),
+    _TgPartyNavItem(
+      'اللحظات',
+      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/moment/assets/icons/moment.webp',
+    ),
+    _TgPartyNavItem(
+      'البث',
+      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/live/assets/icons/start_live_broadcast.webp',
+    ),
+    _TgPartyNavItem(
+      'الرسائل',
+      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/chats/assets/icons/chats.webp',
+    ),
+    _TgPartyNavItem(
+      'ملفي',
+      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/layout/assets/icons/profile.webp',
+    ),
   ];
 
   @override
@@ -44,9 +56,9 @@ class CustomBottomNav extends StatelessWidget {
             items: [
               for (final item in items)
                 BottomNavigationBarItem(
-                  icon: Icon(item.$1, size: 25),
-                  activeIcon: Icon(item.$1, size: 27),
-                  label: item.$2,
+                  icon: _buildIcon(item, active: false),
+                  activeIcon: _buildIcon(item, active: true),
+                  label: item.label,
                 ),
             ],
             currentIndex: currentIndex.clamp(0, items.length - 1),
@@ -71,4 +83,42 @@ class CustomBottomNav extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _buildIcon(_TgPartyNavItem item, {required bool active}) {
+    final size = active ? 30.0 : 28.5;
+    if (item.image != null) {
+      return Opacity(
+        opacity: active ? 1 : 0.65,
+        child: Transform.scale(
+          scale: active ? 1.05 : 0.95,
+          child: Image.network(
+            item.image!,
+            width: size,
+            height: size,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Icon(
+              item.fallbackIcon,
+              size: size,
+              color: active ? TgPartyPalette.accent : TgPartyPalette.muted,
+            ),
+          ),
+        ),
+      );
+    }
+    return Icon(
+      item.fallbackIcon,
+      size: size,
+      color: active ? TgPartyPalette.accent : TgPartyPalette.muted,
+    );
+  }
+}
+
+class _TgPartyNavItem {
+  const _TgPartyNavItem(this.label, {this.image, this.icon})
+      : fallbackIcon = icon ?? Icons.circle_outlined;
+
+  final String label;
+  final String? image;
+  final IconData? icon;
+  final IconData fallbackIcon;
 }
