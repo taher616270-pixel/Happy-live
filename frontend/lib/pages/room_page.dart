@@ -1316,7 +1316,7 @@ class _RoomPageState extends State<RoomPage> {
           textDirection: TextDirection.rtl,
           child: StatefulBuilder(
             builder: (context, setDialogState) => Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: TgPartyPalette.surface,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
               child: Padding(
                 padding: const EdgeInsets.all(22),
@@ -2202,7 +2202,7 @@ class _RoomPageState extends State<RoomPage> {
                       if (!sent) _showMessage('انتظر اتصال الغرفة ثم حاول تشغيل العداد');
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.white,
+                      backgroundColor: TgPartyPalette.surface,
                       foregroundColor: TgPartyPalette.surface,
                       elevation: 0,
                       shape: const StadiumBorder(),
