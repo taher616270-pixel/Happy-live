@@ -1,0 +1,106 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "profile_count": {
+            "owner": "profile",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "number_of_fans": {
+            "owner": "profile",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "number_of_followings": {
+            "owner": "profile",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "number_of_friends": {
+            "owner": "profile",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "uid": {
+            "owner": "profile",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "country_id": {
+            "owner": "profile",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "gender_chosen": {
+            "owner": "profile",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": 1,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {
+        "users_uid_unique": {
+            "owner": "profile",
+            "unique": true,
+            "columns": [
+                "uid"
+            ]
+        },
+        "idx_users_country_id": {
+            "owner": "profile",
+            "unique": false,
+            "columns": [
+                "country_id"
+            ]
+        }
+    },
+    "foreign_keys": {}
+}

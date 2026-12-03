@@ -1,0 +1,51 @@
+# Public gateway for the whole deployment: one domain, TLS terminated here.
+#
+#   cp docker/Caddyfile.app.example Caddyfile
+#
+# docker-compose.example.yml mounts ./Caddyfile (the copy, not this file) into
+# the caddy service. The copy is per-server and deliberately not tracked in git.
+#
+# Routing: everything -> appgo-app:8000, the Laravel app (API, /admin, uploads).
+# The realtime channel is the hosted Pusher service: nothing routes to it from here.
+#
+# Requirements before it can get a certificate: ports 80 and 443 reachable from
+# the internet, and a DNS A record for APP_DOMAIN pointing at this server.
+
+{
+	# Let's Encrypt notices (expiry / issuance problems). From .env: ACME_EMAIL.
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# Panel bundle: content-hashed file names (PanelAssets), so a year of
+	# immutable cache is safe. Octane sends no Cache-Control of its own, and
+	# without this every admin navigation re-downloads all of it. The
+	# ">" prefix sets the header after the proxied response, so it also wins
+	# if the upstream ever starts sending one. Same value as the host nginx's asset
+	# cache header. a deploy check can read it.
+	handle /build/panel/* {
+		header >Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy appgo-app:8000
+	}
+
+	# The application: REST API, /admin and the other panels, and the uploaded
+	# media served from public/storage.
+	handle {
+		reverse_proxy appgo-app:8000
+	}
+}
+
+# Caddy adds X-Forwarded-For / -Proto / -Host to every proxied request on its
+# own, and app/Http/Middleware/TrustProxies.php trusts them ('*', correct
+# because only Caddy can reach the app container). That pairing is what makes
+# Laravel generate https:// URLs and log real client IPs instead of the
+# gateway's — do not publish the app port to the host, or a
+# request could arrive without passing through here.

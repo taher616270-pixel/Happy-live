@@ -1,0 +1,26 @@
+pubspec_dependencies: |
+  # Image decoding for the alpha cache
+  image: ^4.10.1
+  # Play SVGA animations
+  flutter_svga: ^0.0.13
+  # Video processing with ffmpeg
+  ffmpeg_kit_flutter_new: ^4.1.0
+  # Vap2 video effects
+  flutter_vap2: ^2.0.1
+  visibility_detector: ^0.4.0+2
+  # Alpha video player (forked with software decoder fallback)
+  alpha_player_plugin: ^0.0.1
+  # Lottie animations
+  lottie: ^3.3.1
+  # Tencent libpag Flutter plugin (v1.0.9+4), vendored with Android fixes (#148).
+  pag:
+    path: packages/animation_player/pag
+pubspec_overrides: |
+  # Local fork of flutter_vap2 that fixes the native "Reply already submitted"
+  # crash (double MethodChannel reply on VAP animation complete).
+  flutter_vap2:
+    path: packages/animation_player/flutter_vap2
+  # Local fork that only replaces `jcenter()` with `mavenCentral()` in the
+  # plugin's own android/build.gradle (#13); upstream is abandoned.
+  alpha_player_plugin:
+    path: packages/animation_player/alpha_player_plugin

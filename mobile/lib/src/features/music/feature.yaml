@@ -1,0 +1,11 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: music
+enabled: true
+paths: [features/music]
+components: []
+requires: [animated_media]
+of: room
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: music ~ music
+modules:
+  - {class: MusicModule, path: features/music/music_module.dart, order: 530}

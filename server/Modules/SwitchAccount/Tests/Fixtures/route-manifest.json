@@ -1,0 +1,38 @@
+{
+    "api/add-account": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/my-accounts": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/switch-account": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    }
+}

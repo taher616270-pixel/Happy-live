@@ -1,0 +1,8 @@
+{
+    "Store Types": "商店类型",
+    "store_types_help": "用箭头调整商店标签的顺序，关闭某个类型即可停止销售：它会从商店和背包中消失，用户已拥有的保持不变。",
+    "Products": "商品",
+    "store_types_up": "上移",
+    "store_types_down": "下移",
+    "Event prize products": "活动奖品商品"
+}

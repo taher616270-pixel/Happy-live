@@ -1,0 +1,14 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+# Google sign-in is part of this feature itself (not an add-on); Apple, Huawei, phone and the social methods are its add-ons.
+id: advanced_login
+enabled: true
+paths: [features/advanced_login]
+components: []
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: google/apple/huawei ~ [Gg]oogle(?!Fonts)|[Aa]pple|[Hh]uawei
+guard_ok: google\.com
+guard_ok: googlePlayUpdate
+guard_ok: google-play
+guard_ok: notification\?\.apple\?
+modules:
+  - {class: AdvancedLoginModule, path: features/advanced_login/advanced_login_module.dart, order: 40}

@@ -1,0 +1,7 @@
+name: x-panel.ban-status-chip
+group: Feedback & states
+when: The state of a ban as a badge: active, lifted, expired or legacy.
+---
+# An active ban
+@php $ban = new \App\Models\Ban(['type' => 'normal', 'created_at' => now()->subHour(), 'expires_at' => now()->addDay()]); @endphp
+<x-panel.ban-status-chip :ban="$ban" />

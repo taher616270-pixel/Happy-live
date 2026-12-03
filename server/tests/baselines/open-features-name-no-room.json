@@ -1,0 +1,40 @@
+{
+    "total": 2619,
+    "features": {
+        "Achievement": 10,
+        "AdvancedLogin": 6,
+        "Badge": 7,
+        "Banners": 15,
+        "CP": 6,
+        "Chat": 1568,
+        "ChatChannels": 310,
+        "ChatGroups": 442,
+        "ChatStories": 3,
+        "CustomerService": 4,
+        "DailyPrize": 7,
+        "Family": 1,
+        "Games": 23,
+        "GamesUtd": 4,
+        "Gifts": 5,
+        "Invitation": 2,
+        "Levels": 6,
+        "LevelsCharge": 2,
+        "LoginApple": 1,
+        "LoginHuawei": 2,
+        "LoginPhone": 11,
+        "LuckyBox": 6,
+        "Mall": 76,
+        "Moment": 2,
+        "PaymentGateways": 32,
+        "PaymentGooglePlay": 2,
+        "Profile": 6,
+        "SpecialId": 8,
+        "Tasks": 1,
+        "Vip": 23,
+        "Wallet": 28
+    },
+    "raised": {
+        "Banners": "12 -> 15 (batch F, 11-09): tests that prove the old in_room row is left untouched; no mention in the feature's code",
+        "LuckyBox": "0 -> 6 (batch F, 11-09): tests that prove room_name, room_session and the like are not leaked; no mention in the feature's code"
+    }
+}

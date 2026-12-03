@@ -1,0 +1,16 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/moment/assets/icons/add_images.png
+  - lib/src/features/moment/assets/icons/comment_icon.png
+  - lib/src/features/moment/assets/icons/danger_icon.png
+  - lib/src/features/moment/assets/icons/empty_state_art.png
+  - lib/src/features/moment/assets/icons/gift_box.webp
+  - lib/src/features/moment/assets/icons/gift_button.svga
+  - lib/src/features/moment/assets/icons/moment.webp
+  - lib/src/features/moment/assets/icons/love_heart_icon.png
+  - lib/src/features/moment/assets/icons/love_heart_icon2.png
+  - lib/src/features/moment/assets/icons/message_icon.png
+  - lib/src/features/moment/assets/icons/gifter_placeholder.png
+  - lib/src/features/moment/assets/icons/send_icon.png
+  - lib/src/features/moment/assets/icons/share_moment.png
+  - lib/src/features/moment/assets/icons/trash_icon.png

@@ -1,0 +1,11 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: live
+enabled: true
+paths: [features/live]
+components: [id_look, partial_ban, payload_flag, person_look, user_tiers, utd_stream, word_filter]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: live ~ (?<![a-zA-Z])[Ll]ive(?![a-z])|LiveRoom|live_
+guard_ok: liveRegion
+modules:
+  - {class: LiveModule, path: features/live/live_module.dart, order: 550}

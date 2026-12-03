@@ -1,0 +1,27 @@
+name: x-panel.tabs
+group: Pages & layout
+when: Tabs of a page (links between pages: underline) or panes inside one page (pill). With tab.
+---
+# Underline tabs that are links
+<x-panel.tabs label="Dashboard">
+    <x-panel.tab href="#overview" icon="fa fa-bar-chart" active>Overview</x-panel.tab>
+    <x-panel.tab href="#reports" icon="fa fa-file-text-o">Reports</x-panel.tab>
+    <x-panel.tab href="#teams" badge="3">Teams</x-panel.tab>
+</x-panel.tabs>
+---
+# Pill tabs that switch panes
+<x-panel.tabs variant="pill" label="Period">
+    <x-panel.tab pane="lib-pane-day" active>Day</x-panel.tab>
+    <x-panel.tab pane="lib-pane-week">Week</x-panel.tab>
+</x-panel.tabs>
+<p id="lib-pane-day">Figures of today</p>
+<p id="lib-pane-week" hidden>Figures of this week</p>
+---
+# Many tabs folded into rows (one per feature)
+<x-panel.tabs label="Features" :wrap="true">
+    <x-panel.tab href="#base" badge="12" active>Base</x-panel.tab>
+    <x-panel.tab href="#chat" badge="4">Chat</x-panel.tab>
+    <x-panel.tab href="#wallet" badge="7">Wallet</x-panel.tab>
+    <x-panel.tab href="#games" badge="3">Games</x-panel.tab>
+    <x-panel.tab href="#gifts" badge="2">Gifts</x-panel.tab>
+</x-panel.tabs>

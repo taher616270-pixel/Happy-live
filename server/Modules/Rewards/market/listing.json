@@ -1,0 +1,167 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "rewards",
+  "feature_slug": "rewards",
+  "kind": "feature",
+  "requires": [],
+  "in_progress": false,
+  "sort": 30,
+  "t": {
+    "en": {
+      "name": "Rewards",
+      "summary": "One list of prizes for every feature that gives rewards: store items, VIP levels, badges, gifts, special IDs and coins.",
+      "what": [
+        "Every feature that can give something as a prize registers its prize type once. Every screen that picks a prize and every payout reads the same list.",
+        "A feature that pays prizes (ranking prizes, events, levels, agency positions) declares where it pays. The engine offers there only the prize types allowed for it, checks each prize before paying, and writes every payment in a ledger, so a payment repeated under the same claim name is applied once.",
+        "A prize type whose feature is not installed disappears from the screens and is never paid; the rest keep working.",
+        "A stopped store item can still be given as a prize, and a store item used as a prize cannot be deleted until it is removed from the prize."
+      ],
+      "addons": null,
+      "deps": "No other feature is required. The wallet adds the coins prize; the store, VIP, badges and gifts add theirs.",
+      "remove": "Disable it with one command (shown on this page) once the features that pay prizes are removed. Nothing is deleted."
+    },
+    "ar": {
+      "name": "المكافآت",
+      "summary": "قائمة جوايز واحدة لكل ميزة بتدّي مكافآت: عناصر المتجر، ومستويات VIP، والشارات، والهدايا، والـID المميز، والكوينز.",
+      "what": [
+        "كل ميزة تقدر تدّي حاجة كجايزة بتسجّل نوع جايزتها مرة واحدة، وكل شاشة بتختار جايزة وكل دفع بيقروا من نفس القائمة.",
+        "الميزة اللي بتدفع جوايز (جوايز الترتيب، الأحداث، المستويات، مناصب الوكالات) بتعلن هي بتدفع فين. والمحرّك بيعرض هناك أنواع الجوايز المسموحة بس، وبيفحص كل جايزة قبل الدفع، وبيكتب كل دفعة في سجل، فالدفعة المتكررة بنفس اسم المطالبة بتتنفذ مرة واحدة.",
+        "نوع الجايزة اللي ميزته مش متركّبة بيختفي من الشاشات ومابيتدفعش؛ والباقي بيشتغل.",
+        "منتج المتجر الموقوف ممكن يتمنح كجايزة عادي، والمنتج المستخدم في جايزة مايتحذفش لحد ما يتشال منها."
+      ],
+      "addons": null,
+      "deps": "مفيش ميزة تانية مطلوبة. المحفظة بتضيف جايزة الكوينز، والمتجر والـVIP والشارات والهدايا بتضيف أنواعها.",
+      "remove": "بتوقّفها بأمر واحد (موضّح في الصفحة) بعد ما تتشال الميزات اللي بتدفع جوايز. مفيش حاجة بتتمسح."
+    },
+    "fr": {
+      "name": "Récompenses",
+      "summary": "Une seule liste de prix pour toutes les fonctionnalités qui donnent des récompenses : objets de la boutique, niveaux VIP, badges, cadeaux, identifiants spéciaux et pièces.",
+      "what": [
+        "Chaque fonctionnalité qui peut offrir un prix enregistre son type de prix une seule fois. Tous les écrans de choix de prix et tous les paiements lisent la même liste.",
+        "Une fonctionnalité qui verse des prix (prix du classement, événements, niveaux, postes d'agence) déclare où elle paie. Le moteur n'y propose que les types de prix autorisés, vérifie chaque prix avant de payer et inscrit chaque paiement dans un registre : un paiement répété sous le même nom de demande n'est appliqué qu'une fois.",
+        "Un type de prix dont la fonctionnalité n'est pas installée disparaît des écrans et n'est jamais payé ; le reste continue de fonctionner.",
+        "Un article de boutique arrêté peut quand même être offert en prix, et un article utilisé comme prix ne peut pas être supprimé tant qu'il n'est pas retiré du prix."
+      ],
+      "addons": null,
+      "deps": "Aucune autre fonctionnalité n'est requise. Le portefeuille ajoute le prix en pièces ; la boutique, VIP, les badges et les cadeaux ajoutent les leurs.",
+      "remove": "Désactivez-la avec une seule commande (indiquée sur cette page) une fois retirées les fonctionnalités qui versent des prix. Rien n'est supprimé."
+    },
+    "hi": {
+      "name": "रिवॉर्ड्स",
+      "summary": "इनाम देने वाले हर फ़ीचर के लिए इनामों की एक ही सूची: स्टोर के आइटम, VIP लेवल, बैज, गिफ़्ट, स्पेशल ID और कॉइन्स।",
+      "what": [
+        "जो भी फ़ीचर इनाम में कुछ दे सकता है, वह अपना इनाम-प्रकार एक बार रजिस्टर करता है। इनाम चुनने वाली हर स्क्रीन और हर भुगतान एक ही सूची पढ़ते हैं।",
+        "इनाम देने वाला फ़ीचर (रैंकिंग इनाम, इवेंट, लेवल, एजेंसी पद) बताता है कि वह कहाँ भुगतान करता है। इंजन वहाँ सिर्फ़ अनुमत इनाम-प्रकार दिखाता है, भुगतान से पहले हर इनाम जाँचता है और हर भुगतान को बही में लिखता है, इसलिए एक ही दावा-नाम से दोहराया गया भुगतान सिर्फ़ एक बार लागू होता है।",
+        "जिस इनाम-प्रकार का फ़ीचर इंस्टॉल नहीं है, वह स्क्रीन से हट जाता है और कभी नहीं दिया जाता; बाकी काम करते रहते हैं।",
+        "रुका हुआ स्टोर आइटम भी इनाम में दिया जा सकता है, और इनाम में इस्तेमाल हो रहा स्टोर आइटम तब तक डिलीट नहीं हो सकता जब तक उसे इनाम से हटा न दिया जाए।"
+      ],
+      "addons": null,
+      "deps": "कोई और फ़ीचर ज़रूरी नहीं। वॉलेट कॉइन्स का इनाम जोड़ता है; स्टोर, VIP, बैज और गिफ़्ट अपने-अपने प्रकार जोड़ते हैं।",
+      "remove": "इनाम देने वाले फ़ीचर हटाने के बाद इसे एक कमांड से बंद करें (इस पेज पर दिखाई गई)। कुछ भी डिलीट नहीं होता।"
+    },
+    "bn": {
+      "name": "রিওয়ার্ডস",
+      "summary": "পুরস্কার দেয় এমন প্রতিটি ফিচারের জন্য পুরস্কারের একটি তালিকা: স্টোরের আইটেম, VIP লেভেল, ব্যাজ, গিফট, স্পেশাল ID ও কয়েন।",
+      "what": [
+        "যে ফিচার পুরস্কার হিসেবে কিছু দিতে পারে, সে তার পুরস্কারের ধরন একবার নিবন্ধন করে। পুরস্কার বাছাইয়ের প্রতিটি স্ক্রিন ও প্রতিটি পেমেন্ট একই তালিকা পড়ে।",
+        "যে ফিচার পুরস্কার দেয় (র‍্যাঙ্কিং পুরস্কার, ইভেন্ট, লেভেল, এজেন্সি পদ) সে ঘোষণা করে কোথায় দেয়। ইঞ্জিন সেখানে শুধু অনুমোদিত পুরস্কারের ধরন দেখায়, পেমেন্টের আগে প্রতিটি পুরস্কার যাচাই করে এবং প্রতিটি পেমেন্ট খাতায় লেখে, তাই একই দাবির নামে পুনরাবৃত্ত পেমেন্ট একবারই কার্যকর হয়।",
+        "যে পুরস্কারের ধরনের ফিচার ইনস্টল নেই সেটি স্ক্রিন থেকে সরে যায় এবং কখনো দেওয়া হয় না; বাকিগুলো চলতে থাকে।",
+        "বন্ধ থাকা স্টোর আইটেমও পুরস্কার হিসেবে দেওয়া যায়, আর পুরস্কারে ব্যবহৃত স্টোর আইটেম পুরস্কার থেকে সরানো না হওয়া পর্যন্ত মুছে ফেলা যায় না।"
+      ],
+      "addons": null,
+      "deps": "অন্য কোনো ফিচার লাগে না। ওয়ালেট কয়েনের পুরস্কার যোগ করে; স্টোর, VIP, ব্যাজ ও গিফট নিজ নিজ ধরন যোগ করে।",
+      "remove": "পুরস্কার দেয় এমন ফিচারগুলো সরানোর পর এক কমান্ডে এটি বন্ধ করুন (এই পেজে দেখানো)। কিছুই মুছে যায় না।"
+    },
+    "ur": {
+      "name": "ریوارڈز",
+      "summary": "انعام دینے والے ہر فیچر کے لیے انعامات کی ایک ہی فہرست: اسٹور کی اشیا، VIP لیول، بیجز، گفٹس، اسپیشل ID اور کوائنز۔",
+      "what": [
+        "جو بھی فیچر انعام میں کچھ دے سکتا ہے وہ اپنی انعامی قسم ایک بار رجسٹر کرتا ہے۔ انعام چننے والی ہر اسکرین اور ہر ادائیگی ایک ہی فہرست پڑھتی ہے۔",
+        "انعام دینے والا فیچر (رینکنگ انعامات، ایونٹس، لیولز، ایجنسی عہدے) اعلان کرتا ہے کہ وہ کہاں ادائیگی کرتا ہے۔ انجن وہاں صرف اجازت یافتہ انعامی اقسام دکھاتا ہے، ادائیگی سے پہلے ہر انعام کو جانچتا ہے اور ہر ادائیگی کو کھاتے میں لکھتا ہے، اس لیے ایک ہی دعوے کے نام سے دہرائی گئی ادائیگی صرف ایک بار لاگو ہوتی ہے۔",
+        "جس انعامی قسم کا فیچر انسٹال نہ ہو وہ اسکرینوں سے غائب ہو جاتی ہے اور کبھی ادا نہیں ہوتی؛ باقی چلتے رہتے ہیں۔",
+        "رکی ہوئی اسٹور آئٹم بھی انعام میں دی جا سکتی ہے، اور انعام میں استعمال ہونے والی اسٹور آئٹم اس وقت تک حذف نہیں ہو سکتی جب تک اسے انعام سے ہٹا نہ دیا جائے۔"
+      ],
+      "addons": null,
+      "deps": "کوئی اور فیچر درکار نہیں۔ والیٹ کوائنز کا انعام شامل کرتا ہے؛ اسٹور، VIP، بیجز اور گفٹس اپنی اپنی اقسام شامل کرتے ہیں۔",
+      "remove": "انعام دینے والے فیچرز ہٹانے کے بعد اسے ایک کمانڈ سے بند کریں (اس صفحے پر دکھائی گئی)۔ کچھ بھی حذف نہیں ہوتا۔"
+    },
+    "tr": {
+      "name": "Ödüller",
+      "summary": "Ödül veren her özellik için tek bir ödül listesi: mağaza ürünleri, VIP seviyeleri, rozetler, hediyeler, özel ID'ler ve jetonlar.",
+      "what": [
+        "Ödül olarak bir şey verebilen her özellik, ödül türünü bir kez kaydeder. Ödül seçen her ekran ve her ödeme aynı listeyi okur.",
+        "Ödül ödeyen bir özellik (sıralama ödülleri, etkinlikler, seviyeler, ajans pozisyonları) nerede ödeme yaptığını bildirir. Motor orada yalnızca izin verilen ödül türlerini sunar, ödemeden önce her ödülü denetler ve her ödemeyi bir deftere yazar; böylece aynı talep adıyla tekrarlanan ödeme yalnızca bir kez uygulanır.",
+        "Özelliği kurulu olmayan ödül türü ekranlardan kalkar ve asla ödenmez; geri kalanlar çalışmaya devam eder.",
+        "Durdurulmuş bir mağaza ürünü yine de ödül olarak verilebilir; ödülde kullanılan bir mağaza ürünü, ödülden çıkarılana kadar silinemez."
+      ],
+      "addons": null,
+      "deps": "Başka hiçbir özellik gerekmez. Cüzdan jeton ödülünü ekler; mağaza, VIP, rozetler ve hediyeler kendi türlerini ekler.",
+      "remove": "Ödül ödeyen özellikler kaldırıldıktan sonra tek bir komutla kapatın (bu sayfada gösterilir). Hiçbir şey silinmez."
+    },
+    "fa": {
+      "name": "پاداش‌ها",
+      "summary": "یک فهرست جایزه برای هر ویژگی که پاداش می‌دهد: آیتم‌های فروشگاه، سطح‌های VIP، نشان‌ها، هدیه‌ها، شناسه ویژه و سکه.",
+      "what": [
+        "هر ویژگی که بتواند چیزی را به‌عنوان جایزه بدهد، نوع جایزه‌اش را یک بار ثبت می‌کند. هر صفحه انتخاب جایزه و هر پرداخت از همان فهرست می‌خواند.",
+        "ویژگی‌ای که جایزه پرداخت می‌کند (جایزه‌های رتبه‌بندی، رویدادها، سطح‌ها، سمت‌های آژانس) اعلام می‌کند کجا پرداخت می‌کند. موتور در آنجا فقط نوع‌های مجاز جایزه را نشان می‌دهد، هر جایزه را پیش از پرداخت بررسی می‌کند و هر پرداخت را در دفتر ثبت می‌کند؛ پس پرداخت تکراری با همان نام درخواست فقط یک بار اعمال می‌شود.",
+        "نوع جایزه‌ای که ویژگی‌اش نصب نیست از صفحه‌ها حذف می‌شود و هرگز پرداخت نمی‌شود؛ بقیه به کار ادامه می‌دهند.",
+        "آیتم متوقف‌شده فروشگاه هم می‌تواند به‌عنوان جایزه داده شود، و آیتم فروشگاهی که در جایزه استفاده شده تا وقتی از جایزه برداشته نشود حذف نمی‌شود."
+      ],
+      "addons": null,
+      "deps": "ویژگی دیگری لازم نیست. کیف پول جایزه سکه را اضافه می‌کند؛ فروشگاه، VIP، نشان‌ها و هدیه‌ها نوع‌های خودشان را اضافه می‌کنند.",
+      "remove": "پس از برداشتن ویژگی‌هایی که جایزه پرداخت می‌کنند، آن را با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). چیزی حذف نمی‌شود."
+    },
+    "de": {
+      "name": "Belohnungen",
+      "summary": "Eine gemeinsame Preisliste für jede Funktion, die Belohnungen vergibt: Shop-Artikel, VIP-Stufen, Abzeichen, Geschenke, Spezial-IDs und Münzen.",
+      "what": [
+        "Jede Funktion, die etwas als Preis vergeben kann, meldet ihre Preisart einmal an. Jeder Bildschirm zur Preisauswahl und jede Auszahlung liest dieselbe Liste.",
+        "Eine Funktion, die Preise auszahlt (Ranglistenpreise, Events, Stufen, Agenturpositionen), gibt an, wo sie zahlt. Die Engine bietet dort nur die erlaubten Preisarten an, prüft jeden Preis vor der Zahlung und schreibt jede Zahlung in ein Journal, sodass eine unter demselben Anspruchsnamen wiederholte Zahlung nur einmal angewendet wird.",
+        "Eine Preisart, deren Funktion nicht installiert ist, verschwindet aus den Bildschirmen und wird nie ausgezahlt; der Rest funktioniert weiter.",
+        "Ein gestoppter Shop-Artikel kann trotzdem als Preis vergeben werden, und ein als Preis verwendeter Shop-Artikel kann erst gelöscht werden, wenn er aus dem Preis entfernt wurde."
+      ],
+      "addons": null,
+      "deps": "Keine weitere Funktion erforderlich. Die Wallet ergänzt den Münzpreis; Shop, VIP, Abzeichen und Geschenke ergänzen ihre eigenen Arten.",
+      "remove": "Nach dem Entfernen der Funktionen, die Preise auszahlen, mit einem Befehl deaktivieren (auf dieser Seite angezeigt). Nichts wird gelöscht."
+    },
+    "ru": {
+      "name": "Награды",
+      "summary": "Единый список призов для каждой функции, которая выдаёт награды: товары из магазина, уровни VIP, значки, подарки, особые ID и монеты.",
+      "what": [
+        "Каждая функция, которая может выдать что-то в качестве приза, один раз регистрирует свой вид приза. Каждый экран выбора приза и каждая выплата читают один и тот же список.",
+        "Функция, которая выплачивает призы (призы рейтинга, события, уровни, должности агентств), объявляет, где она платит. Движок предлагает там только разрешённые виды призов, проверяет каждый приз перед выплатой и записывает каждую выплату в журнал, поэтому повторная выплата с тем же именем заявки применяется один раз.",
+        "Вид приза, чья функция не установлена, исчезает с экранов и никогда не выплачивается; остальное продолжает работать.",
+        "Остановленный товар магазина всё равно можно выдать как приз, а товар, используемый как приз, нельзя удалить, пока его не уберут из приза."
+      ],
+      "addons": null,
+      "deps": "Другие функции не нужны. Кошелёк добавляет приз-монеты; магазин, VIP, значки и подарки добавляют свои виды.",
+      "remove": "После удаления функций, которые выплачивают призы, отключите её одной командой (она показана на этой странице). Ничего не удаляется."
+    },
+    "zh": {
+      "name": "奖励",
+      "summary": "为所有发放奖励的功能提供统一的奖品清单：商店物品、VIP 等级、徽章、礼物、靓号和金币。",
+      "what": [
+        "每个可以把东西当作奖品发放的功能，只需注册一次自己的奖品类型。所有选择奖品的页面和所有发放操作读取的都是同一份清单。",
+        "发放奖品的功能（排行榜奖励、活动、等级、公会职位）会声明自己在哪里发放。引擎在那里只提供被允许的奖品类型，发放前检查每个奖品，并把每次发放写入账本，因此以同一申领名重复的发放只会生效一次。",
+        "对应功能未安装的奖品类型会从页面中消失，也不会被发放；其余功能继续正常工作。",
+        "已停售的商店物品仍可作为奖品发放；被用作奖品的商店物品，在从奖品中移除之前无法删除。"
+      ],
+      "addons": null,
+      "deps": "不需要其他功能。钱包提供金币奖品；商店、VIP、徽章和礼物各自提供自己的类型。",
+      "remove": "在移除所有发放奖品的功能之后，用一条命令停用它（本页有说明）。不会删除任何数据。"
+    },
+    "ko": {
+      "name": "보상",
+      "summary": "보상을 주는 모든 기능이 함께 쓰는 하나의 상품 목록: 스토어 아이템, VIP 등급, 배지, 선물, 특별 ID, 코인.",
+      "what": [
+        "무언가를 상품으로 줄 수 있는 모든 기능은 자신의 상품 종류를 한 번만 등록합니다. 상품을 고르는 모든 화면과 모든 지급이 같은 목록을 읽습니다.",
+        "상품을 지급하는 기능(랭킹 보상, 이벤트, 레벨, 에이전시 직책)은 어디에서 지급하는지 선언합니다. 엔진은 그곳에 허용된 상품 종류만 보여주고, 지급 전에 각 상품을 검사하며, 모든 지급을 장부에 기록하므로 같은 청구 이름으로 반복된 지급은 한 번만 적용됩니다.",
+        "기능이 설치되지 않은 상품 종류는 화면에서 사라지고 지급되지 않으며, 나머지는 계속 동작합니다.",
+        "중지된 스토어 아이템도 상품으로 줄 수 있고, 상품으로 쓰이는 스토어 아이템은 상품에서 제거되기 전에는 삭제할 수 없습니다."
+      ],
+      "addons": null,
+      "deps": "다른 기능은 필요하지 않습니다. 지갑은 코인 상품을 추가하고, 스토어, VIP, 배지, 선물은 각자의 종류를 추가합니다.",
+      "remove": "상품을 지급하는 기능을 제거한 뒤 명령 하나로 비활성화합니다(이 페이지에 표시됨). 아무것도 삭제되지 않습니다."
+    }
+  }
+}

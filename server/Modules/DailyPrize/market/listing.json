@@ -1,0 +1,180 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "daily-prize",
+  "feature_slug": "daily_prize",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 30,
+  "t": {
+    "en": {
+      "name": "Daily Prize",
+      "summary": "Users open the app once a day and claim a gift, building a streak.",
+      "what": [
+        "Once every 24 hours the user opens the daily prize and claims that day's gift from a cycle of weeks (7 gifts per week). You design the weeks and gifts from the control panel.",
+        "A gift can be coins, VIP, a store item or a badge.",
+        "Claiming day after day builds a streak (day 1, 2, 3...). Missing one day is forgiven (up to 48 hours since the last claim); longer than that, the streak starts again from day 1."
+      ],
+      "addons": [
+        "Daily Tasks: a list of daily tasks (add photos, time spent on an activity) whose completed days pay a reward."
+      ],
+      "deps": "The wallet (for coin gifts) and, depending on the gift types you use, VIP, the store and badges.",
+      "remove": "Disable the feature in the base with one command (shown on this page). The claim screen disappears. Saved streaks and claim history are kept for when it returns."
+    },
+    "ar": {
+      "name": "الجائزة اليومية",
+      "summary": "المستخدم بيفتح التطبيق كل يوم ويستلم هدية، وبتتبني له سلسلة أيام.",
+      "what": [
+        "كل 24 ساعة المستخدم بيفتح الجائزة اليومية ويستلم هدية اليوم من دورة أسابيع (7 هدايا في الأسبوع). إنت اللي بتصمّم الأسابيع والهدايا من لوحة التحكم.",
+        "الهدية ممكن تكون كوينز أو VIP أو غرض من المتجر أو ميدالية أو شارة.",
+        "الاستلام يوم ورا يوم بيبني سلسلة (يوم 1، 2، 3...). يوم واحد فايت بيتسامح (لحد 48 ساعة من آخر استلام)، وأكتر من كده السلسلة بترجع لليوم 1."
+      ],
+      "addons": [
+        "المهام اليومية: قايمة مهام يومية (إضافة صور، وقت في نشاط) وكل يوم مكتمل بيدفع مكافأة."
+      ],
+      "deps": "المحفظة (لهدايا الكوينز)، وحسب أنواع الهدايا اللي بتستخدمها: VIP والمتجر والميداليات والشارات.",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). شاشة الاستلام بتختفي، والسلاسل وسجل الاستلام بيفضلوا محفوظين لما ترجع."
+    },
+    "fr": {
+      "name": "Récompense quotidienne",
+      "summary": "Les utilisateurs ouvrent l'app chaque jour et réclament un cadeau, en construisant une série.",
+      "what": [
+        "Toutes les 24 heures, l'utilisateur ouvre la récompense quotidienne et réclame le cadeau du jour dans un cycle de semaines (7 cadeaux par semaine). Vous concevez les semaines et les cadeaux depuis le panneau de contrôle.",
+        "Un cadeau peut être des pièces, un VIP, un article de la boutique, une médaille ou un badge.",
+        "Réclamer jour après jour construit une série (jour 1, 2, 3...). Un jour manqué est toléré (jusqu'à 48 heures après la dernière réclamation) ; au-delà, la série repart du jour 1."
+      ],
+      "addons": [
+        "Tâches quotidiennes : une liste de tâches du jour (entrer dans des salons, temps au micro, ajouter des photos) dont les journées terminées donnent une récompense."
+      ],
+      "deps": "Le portefeuille (pour les cadeaux en pièces) et, selon les types de cadeaux utilisés, le VIP, la boutique, les médailles et les badges.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). L'écran de réclamation disparaît. Les séries et l'historique sont conservés pour son retour."
+    },
+    "hi": {
+      "name": "दैनिक पुरस्कार",
+      "summary": "यूज़र रोज़ ऐप खोलकर एक गिफ़्ट क्लेम करते हैं और उनकी स्ट्रीक बनती है।",
+      "what": [
+        "हर 24 घंटे में यूज़र दैनिक पुरस्कार खोलकर हफ़्तों के चक्र (हर हफ़्ते 7 गिफ़्ट) से उस दिन का गिफ़्ट क्लेम करता है। हफ़्ते और गिफ़्ट आप कंट्रोल पैनल से तय करते हैं।",
+        "गिफ़्ट कॉइन, VIP, स्टोर का आइटम, मेडल या बैज हो सकता है।",
+        "रोज़ क्लेम करने से स्ट्रीक बनती है (दिन 1, 2, 3...)। एक दिन छूटने पर माफ़ी है (पिछले क्लेम से 48 घंटे तक); इससे ज़्यादा होने पर स्ट्रीक फिर दिन 1 से शुरू होती है।"
+      ],
+      "addons": [
+        "दैनिक टास्क: रोज़ के टास्क की सूची (रूम में जाना, माइक पर समय, फ़ोटो जोड़ना) जिनके पूरे दिनों पर इनाम मिलता है।"
+      ],
+      "deps": "वॉलेट (कॉइन गिफ़्ट के लिए) और आप जिन गिफ़्ट प्रकारों का उपयोग करें उनके अनुसार VIP, स्टोर, मेडल और बैज।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। क्लेम स्क्रीन गायब हो जाती है। सहेजी गई स्ट्रीक और क्लेम का इतिहास फ़ीचर लौटने तक सुरक्षित रहते हैं।"
+    },
+    "bn": {
+      "name": "দৈনিক পুরস্কার",
+      "summary": "ইউজাররা প্রতিদিন অ্যাপ খুলে একটি উপহার দাবি করে এবং ধারাবাহিকতা তৈরি করে।",
+      "what": [
+        "প্রতি ২৪ ঘণ্টায় ইউজার দৈনিক পুরস্কার খুলে সপ্তাহের চক্র (প্রতি সপ্তাহে ৭টি উপহার) থেকে সেদিনের উপহার দাবি করে। সপ্তাহ ও উপহার আপনি কন্ট্রোল প্যানেল থেকে ঠিক করেন।",
+        "উপহার কয়েন, VIP, স্টোরের আইটেম, মেডেল বা ব্যাজ হতে পারে।",
+        "প্রতিদিন দাবি করলে ধারাবাহিকতা তৈরি হয় (দিন ১, ২, ৩...)। একদিন বাদ পড়লে ছাড় আছে (শেষ দাবির পর ৪৮ ঘণ্টা পর্যন্ত); এর বেশি হলে ধারাবাহিকতা আবার দিন ১ থেকে শুরু হয়।"
+      ],
+      "addons": [
+        "দৈনিক টাস্ক: প্রতিদিনের টাস্কের তালিকা (রুমে ঢোকা, মাইকে সময়, ছবি যোগ) যার সম্পন্ন দিনগুলোতে পুরস্কার মেলে।"
+      ],
+      "deps": "ওয়ালেট (কয়েন উপহারের জন্য) এবং আপনি যে উপহারের ধরন ব্যবহার করেন সে অনুযায়ী VIP, স্টোর, মেডেল ও ব্যাজ।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। দাবির স্ক্রিন সরে যায়। সংরক্ষিত ধারাবাহিকতা ও দাবির ইতিহাস ফিচার ফিরে আসা পর্যন্ত থাকে।"
+    },
+    "ur": {
+      "name": "روزانہ انعام",
+      "summary": "صارف روزانہ ایپ کھول کر ایک تحفہ کلیم کرتے ہیں اور ان کی لگاتار دنوں کی لڑی بنتی ہے۔",
+      "what": [
+        "ہر 24 گھنٹے میں صارف روزانہ انعام کھول کر ہفتوں کے چکر (ہر ہفتے 7 تحفے) سے اس دن کا تحفہ کلیم کرتا ہے۔ ہفتے اور تحفے آپ کنٹرول پینل سے طے کرتے ہیں۔",
+        "تحفہ کوائنز، VIP، اسٹور کی آئٹم، میڈل یا بیج ہو سکتا ہے۔",
+        "روز کلیم کرنے سے لڑی بنتی ہے (دن 1، 2، 3...)۔ ایک دن چھوٹ جائے تو رعایت ہے (پچھلے کلیم سے 48 گھنٹے تک)؛ اس سے زیادہ ہو تو لڑی دوبارہ دن 1 سے شروع ہوتی ہے۔"
+      ],
+      "addons": [
+        "روزانہ ٹاسکس: روزمرہ ٹاسکس کی فہرست (روم میں داخل ہونا، مائیک پر وقت، تصاویر شامل کرنا) جن کے مکمل دنوں پر انعام ملتا ہے۔"
+      ],
+      "deps": "والیٹ (کوائن تحائف کے لیے) اور آپ جو تحفے کی اقسام استعمال کریں ان کے مطابق VIP، اسٹور، میڈلز اور بیجز۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ کلیم اسکرین غائب ہو جاتی ہے۔ محفوظ لڑیاں اور کلیم کی تاریخ فیچر واپس آنے تک برقرار رہتی ہیں۔"
+    },
+    "tr": {
+      "name": "Günlük Ödül",
+      "summary": "Kullanıcılar her gün uygulamayı açıp bir hediye alır ve seri oluşturur.",
+      "what": [
+        "Kullanıcı 24 saatte bir günlük ödülü açar ve haftalık bir döngüden (haftada 7 hediye) o günün hediyesini alır. Haftaları ve hediyeleri kontrol panelinden siz belirlersiniz.",
+        "Hediye jeton, VIP, mağazadan bir ürün, madalya veya rozet olabilir.",
+        "Her gün almak bir seri oluşturur (1., 2., 3. gün...). Bir gün kaçırmak hoş görülür (son almadan itibaren 48 saate kadar); daha fazlasında seri yeniden 1. günden başlar."
+      ],
+      "addons": [
+        "Günlük Görevler: günlük görev listesi (odalara girmek, mikrofonda süre, fotoğraf eklemek); tamamlanan günler ödül verir."
+      ],
+      "deps": "Cüzdan (jeton hediyeleri için) ve kullandığınız hediye türlerine göre VIP, mağaza, madalyalar ve rozetler.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Alma ekranı kaybolur. Kayıtlı seriler ve alma geçmişi özellik dönene kadar korunur."
+    },
+    "fa": {
+      "name": "جایزه روزانه",
+      "summary": "کاربران هر روز برنامه را باز می‌کنند، هدیه‌ای دریافت می‌کنند و رشته‌ای از روزهای پیاپی می‌سازند.",
+      "what": [
+        "هر ۲۴ ساعت کاربر جایزه روزانه را باز می‌کند و هدیه آن روز را از چرخه‌ای از هفته‌ها (۷ هدیه در هر هفته) دریافت می‌کند. هفته‌ها و هدیه‌ها را شما از پنل کنترل تعیین می‌کنید.",
+        "هدیه می‌تواند سکه، VIP، یک آیتم فروشگاه، مدال یا نشان باشد.",
+        "دریافت روز به روز یک رشته می‌سازد (روز ۱، ۲، ۳...). یک روز جاافتادن بخشیده می‌شود (تا ۴۸ ساعت از آخرین دریافت)؛ بیشتر از آن رشته دوباره از روز ۱ شروع می‌شود."
+      ],
+      "addons": [
+        "وظایف روزانه: فهرستی از وظایف روزانه (ورود به اتاق‌ها، زمان روی میکروفون، افزودن عکس) که روزهای کامل‌شده‌اش پاداش می‌دهد."
+      ],
+      "deps": "کیف پول (برای هدیه‌های سکه) و بسته به نوع هدیه‌هایی که استفاده می‌کنید: VIP، فروشگاه، مدال‌ها و نشان‌ها.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). صفحه دریافت ناپدید می‌شود. رشته‌ها و تاریخچه دریافت ذخیره می‌مانند تا قابلیت برگردد."
+    },
+    "de": {
+      "name": "Tägliche Belohnung",
+      "summary": "Nutzer öffnen die App einmal täglich, holen ein Geschenk ab und bauen eine Serie auf.",
+      "what": [
+        "Alle 24 Stunden öffnet der Nutzer die tägliche Belohnung und holt das Geschenk des Tages aus einem Wochenzyklus ab (7 Geschenke pro Woche). Wochen und Geschenke gestaltest du im Kontrollpanel.",
+        "Ein Geschenk kann aus Münzen, VIP, einem Shop-Artikel, einer Medaille oder einem Abzeichen bestehen.",
+        "Tägliches Abholen baut eine Serie auf (Tag 1, 2, 3...). Ein verpasster Tag wird verziehen (bis 48 Stunden nach dem letzten Abholen); danach beginnt die Serie wieder bei Tag 1."
+      ],
+      "addons": [
+        "Tägliche Aufgaben: eine Liste täglicher Aufgaben (Räume betreten, Zeit am Mikrofon, Fotos hinzufügen), deren abgeschlossene Tage eine Belohnung auszahlen."
+      ],
+      "deps": "Das Wallet (für Münzgeschenke) und je nach verwendeten Geschenktypen VIP, der Shop, Medaillen und Abzeichen.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Der Abholbildschirm verschwindet. Gespeicherte Serien und der Abholverlauf bleiben für die Rückkehr erhalten."
+    },
+    "ru": {
+      "name": "Ежедневная награда",
+      "summary": "Пользователи раз в день открывают приложение, забирают подарок и наращивают серию.",
+      "what": [
+        "Каждые 24 часа пользователь открывает ежедневную награду и забирает подарок дня из цикла недель (7 подарков в неделю). Недели и подарки вы настраиваете в панели управления.",
+        "Подарком может быть монеты, VIP, предмет из магазина, медаль или значок.",
+        "Получение изо дня в день наращивает серию (день 1, 2, 3...). Один пропущенный день прощается (до 48 часов с последнего получения); при большем пропуске серия начинается заново с дня 1."
+      ],
+      "addons": [
+        "Ежедневные задания: список заданий на день (вход в комнаты, время на микрофоне, добавление фото), за завершённые дни выплачивается награда."
+      ],
+      "deps": "Кошелёк (для подарков-монет) и, в зависимости от используемых типов подарков, VIP, магазин, медали и значки.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Экран получения исчезает. Сохранённые серии и история получений остаются до её возвращения."
+    },
+    "zh": {
+      "name": "每日奖励",
+      "summary": "用户每天打开应用领取一份礼物，并累积连续天数。",
+      "what": [
+        "用户每 24 小时打开一次每日奖励，从按周循环的奖励表（每周 7 份礼物）中领取当天礼物。周和礼物由你在控制面板中设计。",
+        "礼物可以是金币、VIP、商店物品、勋章或徽章。",
+        "每天领取会累积连续天数（第 1、2、3 天……）。漏领一天可以容忍（距上次领取不超过 48 小时）；超过则从第 1 天重新开始。"
+      ],
+      "addons": [
+        "每日任务：一份每日任务列表（进入房间、麦上时长、添加照片），完成的日子会发放奖励。"
+      ],
+      "deps": "钱包（用于金币礼物），以及根据你使用的礼物类型而定的 VIP、商店、勋章和徽章。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。领取页面会消失。已保存的连续天数和领取记录会保留，功能恢复后继续使用。"
+    },
+    "ko": {
+      "name": "일일 보상",
+      "summary": "사용자가 하루에 한 번 앱을 열어 선물을 받고 연속 기록을 쌓습니다.",
+      "what": [
+        "사용자는 24시간마다 일일 보상을 열어 주 단위 주기(주당 선물 7개)에서 그날의 선물을 받습니다. 주와 선물은 관리 패널에서 직접 구성합니다.",
+        "선물은 코인, VIP, 상점 아이템, 메달 또는 배지가 될 수 있습니다.",
+        "매일 받으면 연속 기록이 쌓입니다(1일, 2일, 3일...). 하루 놓친 것은 봐줍니다(마지막 수령 후 48시간까지). 그보다 길면 연속 기록이 1일부터 다시 시작됩니다."
+      ],
+      "addons": [
+        "일일 미션: 하루 미션 목록(방 입장, 마이크 사용 시간, 사진 추가)으로, 완료한 날에는 보상이 지급됩니다."
+      ],
+      "deps": "지갑(코인 선물용)과, 사용하는 선물 유형에 따라 VIP, 상점, 메달, 배지.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 수령 화면이 사라집니다. 저장된 연속 기록과 수령 내역은 기능이 돌아올 때까지 유지됩니다."
+    }
+  }
+}

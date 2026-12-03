@@ -1,0 +1,21 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2026_06_11_230000_create_live_tap_totals_table": "91c0a706e50c2a8e2781a3333ab2a23a2ac68cd91dbcc588461a614385b21c43",
+        "2026_06_12_120000_create_live_session_viewers_table": "17d53da7eab3e2aaf63702e792cfd0a11a942956b10ba9180c009d6826eea4bf",
+        "2026_06_12_120100_add_live_viewers_total_to_rooms_table": "cd9f432c613accf646ba6701e1dbc1b3f76cf1f4131312072b06092d02caf6fc",
+        "2026_08_10_120000_add_is_broadcasting_to_rooms": "6d50eff9f93f9b03ef5f29937f79f90b19cf96aba422dbaa9255d29b17635ed6",
+        "2026_08_19_120001_live_replays_add_missing_hotpath_indexes": "246de782f6ee67052f013437c08c2cc6397890d54d3b88fd371a055763a9deee",
+        "2026_10_20_100000_settle_the_live_switch_row": "1970c2a152030c95da9d7ed011200ef35ed7abaff9f7a7aa5b7f74e4c681a250",
+        "2026_10_20_110000_record_the_live_rooms_panel_rows_that_already_exist": "b978d6617a7e3c084e52a5ba6e7b24d95aaf558577580d4bfe7d8654315e8e51",
+        "2026_10_27_100000_create_live_streams_table": "3a4fc90ef2624d49d2ba6f34dc12b682fd3233f3c762c06ecd0305f8534d76b9",
+        "2026_10_27_110000_create_live_stream_admins_table": "00a60682c66cb76ec363d26d01463006a8415c8cc5a84a14f99adfe22b94d592",
+        "2026_10_27_120000_add_chat_tabs_enabled_to_live_streams": "c01e187ae43e261577160f7293383b54c86445a63c433c11866ca7fc6296ff95",
+        "2026_10_27_130000_create_live_stream_seats_table": "de8fc58e076ef24a01f27b83ae72a4f680ac3a2b4225930e18ab060d4c32075b",
+        "2026_10_27_140000_add_session_and_diamonds_to_live_streams": "e397c45d20cd19f87bfcd69a8ef1c386adc900648d577fa9d9fee4503ad367f0",
+        "2026_10_27_150000_start_stream_ids_above_the_rooms": "fe7049dc1ac9da922a856c5335eb5d9a4faebf1f121e742e1ce80b137bc0e2b6",
+        "2026_11_03_100000_create_live_reports_table": "3c489f575e43e28804690929445eaa781e3bfd631addddd26fde590f7c15aa3f",
+        "2026_11_10_200000_move_the_live_menu_rows_into_their_own_section": "12e4604d8bc1a8b82e808ac4f95e5e482813fa78417e04730c7aa43fddc62bda",
+        "2026_11_29_120000_create_live_stream_bans_table": "913342c081985674562f405a679882830df79fc01fadbd71b2196436c6ee76c8"
+    }
+}

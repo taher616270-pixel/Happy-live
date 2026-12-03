@@ -1,0 +1,18 @@
+{
+    "name": "ميكو",
+    "looks": {
+        "profile.me": "mico",
+        "voice_rooms.home": "mico",
+        "ranking.board": "unified",
+        "voice_rooms.card": "mico",
+        "voice_rooms.header": "mico",
+        "layout.bottom_bar": "mico",
+        "layout.shell": "audio_social",
+        "voice_rooms.room_layout": "mico",
+        "sheet.scene": "mico",
+        "voice_rooms.top_bar": "mico",
+        "voice_rooms.comments": "mico",
+        "voice_rooms.bottom_bar": "mico",
+        "themes.palette": "mico"
+    }
+}

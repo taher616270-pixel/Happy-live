@@ -1,0 +1,8 @@
+# The local forks of the animated media players (pag, flutter_vap2, alpha_player_plugin) under packages/animation_player.
+# The code that plays them is the animated_media feature and its deps.yaml names the packages; this component only says whose
+# files they are, so a split (tools/github-split build.py: packages/<id> belongs to the repos of the features that list the
+# component `<id>`) ships them with animated_media instead of leaving them out of every repo.
+id: animation_player
+requires: []
+paths:
+  - packages/animation_player

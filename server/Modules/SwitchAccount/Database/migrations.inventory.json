@@ -1,0 +1,8 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2024_03_24_165757_create_special_user_accounts_table": "bb2baba2e62889a078ccd661ab068cc7981136ba9fa2f10df050420a5d4d23e1",
+        "2026_10_19_100000_open_the_account_switch_row": "ec30c18b36b362fa8314d66297561491792fdafa86e63ca6d0138582a0e4b87a",
+        "2026_10_21_100000_drop_dead_is_change_from_user_accounts": "8efda2fba058e64e45bfeff8c4739cd78c47fda60b51f26c89d4da8d7b619b1f"
+    }
+}

@@ -1,0 +1,9 @@
+name: x-panel.save-bar
+group: Forms
+when: The sticky bar at the end of a form: unsaved changes, Cancel and Save (with Save and keep editing).
+---
+# Attached to its card
+<x-panel.save-bar cancel="/admin/users" message="Nothing changed yet" />
+---
+# A page that sends: the main button says Send, no cancel link, no save menu
+<x-panel.save-bar message="Nothing is sent until you confirm." :more="false" submit="Send" icon="fa fa-paper-plane" />

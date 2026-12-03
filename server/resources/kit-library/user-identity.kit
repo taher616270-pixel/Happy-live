@@ -1,0 +1,9 @@
+name: x-panel.user-identity
+group: People & profiles
+when: The identity of a user: his ID, and under it the lines an add-on gives (its own number, for example). Every place that shows a user draws his identity with it.
+---
+# ID only
+<x-panel.user-identity :id="1" />
+---
+# ID and an add-on line
+<x-panel.user-identity :id="1" :extra="[[__('Phone'), '8831952']]" />

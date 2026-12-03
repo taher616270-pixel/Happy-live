@@ -1,0 +1,177 @@
+{
+  "slug": "wallet",
+  "feature_slug": "wallet",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Wallet",
+      "summary": "The gold coin of the app: every user's balance, a ledger of every movement on it, and a record screen.",
+      "what": [
+        "The Coins screen shows the user's balance, the top-up rows and the tabs other features add, and a \"Record\" button that opens every coin movement, newest first, with search by type or item name. Each user sees only their own entries.",
+        "Every credit and every spend goes through one door with an idempotency key, so a repeated request never moves coins twice. Before a spend, the user confirms the price, the balance and what remains.",
+        "The panel gets the company wallets and their transfers, user balances with a correction that needs a reason and a limit, charge invoices, coin reports (exportable) and the finance section of the dashboard. The app owner can switch the feature off."
+      ],
+      "addons": [],
+      "deps": "Only the Core (users). Personal Data, gifts, agencies and payment gateways are optional: where one is missing, its columns and rows simply do not appear.",
+      "remove": "Remove the feature with one command (shown on this page). The balances, the ledger and the tables stay as they are. Features that move coins must be removed first, or they stop charging."
+    },
+    "ar": {
+      "name": "المحفظة",
+      "summary": "الكوينز في التطبيق: رصيد كل مستخدم، ودفتر بكل حركة عليه، وشاشة سجل.",
+      "what": [
+        "شاشة الكوينز فيها رصيد المستخدم وصفوف الشحن والتابات اللي الميزات التانية بتضيفها، وزرار «سجل» بيفتح كل حركة كوين من الأحدث للأقدم مع بحث بالنوع أو اسم العنصر. كل مستخدم بيشوف حركاته هو بس.",
+        "كل إضافة وكل صرف بيعدّوا من باب واحد بمفتاح عدم تكرار، فالطلب المكرر ما بيحرّكش الكوين مرتين. قبل أي صرف المستخدم بيأكّد السعر والرصيد والباقي.",
+        "اللوحة فيها محافظ الشركة والتحويل بينها، وأرصدة المستخدمين مع تصحيح محتاج سبب وله سقف، وفواتير الشحن، وتقارير الكوين (تتصدّر)، وقسم الفاينانس في الداشبورد. صاحب التطبيق يقدر يقفل الميزة."
+      ],
+      "addons": [
+        "العملات الفضية: إضافة نايمة (مقفولة افتراضيًا) لمعدلات «كوين ⇐ فضة» في لوحة التحكم."
+      ],
+      "deps": "الأساس (المستخدمين) بس. البيانات الشخصية والهدايا والوكالات وبوابات الدفع اختيارية: لو واحدة مش موجودة أعمدتها وصفوفها ببساطة ما بتظهرش.",
+      "remove": "شيل الميزة بأمر واحد (متكتوب في الصفحة دي). الأرصدة والدفتر والجداول بتفضل زي ما هي. الميزات اللي بتحرّك كوين لازم تتشال الأول وإلا بتقف عن الخصم."
+    },
+    "fr": {
+      "name": "Portefeuille",
+      "summary": "La pièce d'or de l'application : le solde de chaque utilisateur, un registre de chaque mouvement et un écran d'historique.",
+      "what": [
+        "L'écran des pièces affiche le solde, les lignes de recharge et les onglets ajoutés par d'autres fonctionnalités, et un bouton « Historique » qui ouvre chaque mouvement, du plus récent au plus ancien, avec recherche par type ou nom d'article. Chaque utilisateur ne voit que ses propres lignes.",
+        "Chaque crédit et chaque dépense passent par une seule porte avec une clé d'idempotence : une requête répétée ne déplace jamais les pièces deux fois. Avant une dépense, l'utilisateur confirme le prix, le solde et ce qui reste.",
+        "Le panneau reçoit les portefeuilles de l'entreprise et leurs transferts, les soldes des utilisateurs avec une correction qui exige un motif et une limite, les factures de recharge, les rapports de pièces (exportables) et la section finance du tableau de bord. Le propriétaire peut désactiver la fonctionnalité."
+      ],
+      "addons": [
+        "Pièces d'argent : une extension en veille (désactivée par défaut) pour les taux pièces-argent dans le panneau d'administration."
+      ],
+      "deps": "Uniquement la base (utilisateurs). Données personnelles, cadeaux, agences et passerelles de paiement sont facultatifs : s'ils manquent, leurs colonnes et lignes n'apparaissent simplement pas.",
+      "remove": "Retirez la fonctionnalité avec une seule commande (indiquée sur cette page). Les soldes, le registre et les tables restent intacts. Les fonctionnalités qui déplacent des pièces doivent être retirées d'abord, sinon elles cessent de débiter."
+    },
+    "hi": {
+      "name": "वॉलेट",
+      "summary": "ऐप का गोल्ड कॉइन: हर यूज़र का बैलेंस, उस पर हर मूवमेंट की लेजर और रिकॉर्ड स्क्रीन।",
+      "what": [
+        "कॉइन स्क्रीन में यूज़र का बैलेंस, टॉप-अप की पंक्तियाँ और दूसरे फ़ीचर के जोड़े टैब दिखते हैं, साथ में \"रिकॉर्ड\" बटन जो हर कॉइन मूवमेंट नए से पुराने क्रम में खोलता है, टाइप या आइटम नाम से खोज के साथ। हर यूज़र सिर्फ़ अपनी एंट्री देखता है।",
+        "हर क्रेडिट और हर खर्च एक ही दरवाज़े से, इडेम्पोटेंसी कुंजी के साथ गुज़रता है, इसलिए दोहराया अनुरोध कॉइन को दो बार नहीं हिलाता। खर्च से पहले यूज़र कीमत, बैलेंस और बचा हुआ कन्फ़र्म करता है।",
+        "पैनल में कंपनी वॉलेट और उनके ट्रांसफ़र, कारण और सीमा वाली सुधार सुविधा के साथ यूज़र बैलेंस, चार्ज इनवॉइस, कॉइन रिपोर्ट (एक्सपोर्ट योग्य) और डैशबोर्ड का फ़ाइनेंस सेक्शन मिलता है। ऐप मालिक फ़ीचर बंद कर सकता है।"
+      ],
+      "addons": [
+        "सिल्वर कॉइन: एक निष्क्रिय ऐड-ऑन (डिफ़ॉल्ट रूप से बंद) जो एडमिन पैनल में कॉइन-से-सिल्वर दरों के लिए है।"
+      ],
+      "deps": "सिर्फ़ कोर (यूज़र)। पर्सनल डेटा, गिफ़्ट, एजेंसी और पेमेंट गेटवे वैकल्पिक हैं: कोई न हो तो उसके कॉलम और पंक्तियाँ बस नहीं दिखतीं।",
+      "remove": "फ़ीचर को एक कमांड से हटाएँ (इसी पेज पर दिखाई गई)। बैलेंस, लेजर और टेबल जैसे के तैसे रहते हैं। कॉइन चलाने वाले फ़ीचर पहले हटाने होंगे, वरना वे चार्ज करना बंद कर देते हैं।"
+    },
+    "bn": {
+      "name": "ওয়ালেট",
+      "summary": "অ্যাপের গোল্ড কয়েন: প্রতিটি ইউজারের ব্যালেন্স, তার প্রতিটি লেনদেনের খতিয়ান এবং রেকর্ড স্ক্রিন।",
+      "what": [
+        "কয়েন স্ক্রিনে ইউজারের ব্যালেন্স, টপ-আপ সারি এবং অন্য ফিচারের যোগ করা ট্যাব দেখা যায়, সঙ্গে \"রেকর্ড\" বোতাম যা সব কয়েন লেনদেন নতুন থেকে পুরনো ক্রমে খোলে, ধরন বা আইটেমের নামে সার্চসহ। প্রতিটি ইউজার শুধু নিজের এন্ট্রি দেখে।",
+        "প্রতিটি ক্রেডিট ও প্রতিটি খরচ একটি দরজা দিয়ে যায়, একটি আইডেমপোটেন্সি কী সহ, তাই পুনরাবৃত্ত অনুরোধ কয়েন দুবার সরায় না। খরচের আগে ইউজার দাম, ব্যালেন্স এবং অবশিষ্ট নিশ্চিত করে।",
+        "প্যানেলে কোম্পানির ওয়ালেট ও তাদের ট্রান্সফার, কারণ ও সীমাসহ সংশোধনের সুবিধাযুক্ত ইউজার ব্যালেন্স, চার্জ ইনভয়েস, কয়েন রিপোর্ট (এক্সপোর্টযোগ্য) এবং ড্যাশবোর্ডের ফাইন্যান্স সেকশন পাওয়া যায়। অ্যাপের মালিক ফিচারটি বন্ধ করতে পারেন।"
+      ],
+      "addons": [
+        "সিলভার কয়েন: একটি নিষ্ক্রিয় অ্যাড-অন (ডিফল্টভাবে বন্ধ), অ্যাডমিন প্যানেলে কয়েন-থেকে-সিলভার রেটের জন্য।"
+      ],
+      "deps": "শুধু কোর (ইউজার)। পার্সোনাল ডেটা, গিফট, এজেন্সি ও পেমেন্ট গেটওয়ে ঐচ্ছিক: না থাকলে তাদের কলাম ও সারি স্রেফ দেখা যায় না।",
+      "remove": "একটি কমান্ডে ফিচারটি সরান (এই পেজে দেখানো আছে)। ব্যালেন্স, খতিয়ান ও টেবিল যেমন ছিল তেমনই থাকে। যে ফিচার কয়েন সরায় তাদের আগে সরাতে হবে, নইলে তারা চার্জ করা বন্ধ করে দেয়।"
+    },
+    "ur": {
+      "name": "والیٹ",
+      "summary": "ایپ کا گولڈ کوائن: ہر صارف کا بیلنس، اس پر ہر حرکت کا کھاتا اور ریکارڈ اسکرین۔",
+      "what": [
+        "کوائن اسکرین پر صارف کا بیلنس، ٹاپ اپ کی قطاریں اور دوسرے فیچرز کے شامل کردہ ٹیب نظر آتے ہیں، ساتھ \"ریکارڈ\" بٹن جو ہر کوائن حرکت نئی سے پرانی ترتیب میں کھولتا ہے، قسم یا آئٹم کے نام سے تلاش کے ساتھ۔ ہر صارف صرف اپنی اندراجات دیکھتا ہے۔",
+        "ہر کریڈٹ اور ہر خرچ ایک ہی دروازے سے گزرتا ہے، ایک آئیڈمپوٹنسی کلید کے ساتھ، اس لیے دہرائی گئی درخواست کوائن کو دو بار نہیں ہلاتی۔ خرچ سے پہلے صارف قیمت، بیلنس اور بچی ہوئی رقم کی تصدیق کرتا ہے۔",
+        "پینل میں کمپنی کے والیٹ اور ان کے ٹرانسفر، وجہ اور حد والی درستی کے ساتھ صارفین کے بیلنس، چارج انوائس، کوائن رپورٹس (ایکسپورٹ ہونے والی) اور ڈیش بورڈ کا فنانس سیکشن ملتا ہے۔ ایپ کا مالک فیچر بند کر سکتا ہے۔"
+      ],
+      "addons": [
+        "سلور کوائنز: ایک غیر فعال ایڈ آن (بطور ڈیفالٹ بند) جو ایڈمن پینل میں کوائن سے سلور کی شرحوں کے لیے ہے۔"
+      ],
+      "deps": "صرف کور (صارفین)۔ پرسنل ڈیٹا، گفٹس، ایجنسیاں اور پیمنٹ گیٹ وے اختیاری ہیں: اگر کوئی نہ ہو تو اس کے کالم اور قطاریں بس نظر نہیں آتیں۔",
+      "remove": "فیچر کو ایک کمانڈ سے ہٹائیں (اسی صفحے پر دکھائی گئی)۔ بیلنس، کھاتا اور ٹیبلز جوں کے توں رہتے ہیں۔ کوائن چلانے والے فیچرز کو پہلے ہٹانا ہوگا ورنہ وہ چارج کرنا بند کر دیتے ہیں۔"
+    },
+    "tr": {
+      "name": "Cüzdan",
+      "summary": "Uygulamanın altın jetonu: her kullanıcının bakiyesi, üzerindeki her hareketin defteri ve kayıt ekranı.",
+      "what": [
+        "Jeton ekranı kullanıcının bakiyesini, yükleme satırlarını ve diğer özelliklerin eklediği sekmeleri gösterir; \"Kayıt\" düğmesi her jeton hareketini yeniden eskiye doğru, tür veya öğe adıyla arama ile açar. Her kullanıcı yalnızca kendi satırlarını görür.",
+        "Her yükleme ve her harcama tek bir kapıdan, bir tekrar-koruma anahtarıyla geçer; tekrarlanan istek jetonu iki kez hareket ettirmez. Harcamadan önce kullanıcı fiyatı, bakiyeyi ve kalanı onaylar.",
+        "Panelde şirket cüzdanları ve aralarındaki transferler, gerekçe ve sınır isteyen düzeltmeli kullanıcı bakiyeleri, yükleme faturaları, jeton raporları (dışa aktarılabilir) ve gösterge panelinin finans bölümü bulunur. Uygulama sahibi özelliği kapatabilir."
+      ],
+      "addons": [
+        "Gümüş Jetonlar: yönetim panelinde jeton-gümüş oranları için uykuda bir eklenti (varsayılan olarak kapalı)."
+      ],
+      "deps": "Yalnızca çekirdek (kullanıcılar). Kişisel Veriler, hediyeler, ajanslar ve ödeme geçitleri isteğe bağlıdır: biri yoksa sütunları ve satırları sadece görünmez.",
+      "remove": "Özelliği tek komutla kaldırın (bu sayfada gösterilir). Bakiyeler, defter ve tablolar olduğu gibi kalır. Jeton hareket ettiren özellikler önce kaldırılmalıdır, yoksa tahsilatı durdururlar."
+    },
+    "fa": {
+      "name": "کیف پول",
+      "summary": "سکه طلای برنامه: موجودی هر کاربر، دفتر هر تراکنش روی آن و صفحه سابقه.",
+      "what": [
+        "صفحه سکه‌ها موجودی کاربر، ردیف‌های شارژ و تب‌هایی را که ویژگی‌های دیگر اضافه می‌کنند نشان می‌دهد، و دکمه «سابقه» که هر تراکنش سکه را از جدید به قدیم باز می‌کند، با جستجو بر اساس نوع یا نام مورد. هر کاربر فقط ردیف‌های خودش را می‌بیند.",
+        "هر افزایش و هر خرج از یک دروازه و با یک کلید جلوگیری از تکرار انجام می‌شود، پس درخواست تکراری سکه را دوبار جابه‌جا نمی‌کند. پیش از خرج، کاربر قیمت، موجودی و باقی‌مانده را تأیید می‌کند.",
+        "پنل کیف‌پول‌های شرکت و انتقال بین آن‌ها، موجودی کاربران با اصلاحی که دلیل و سقف می‌خواهد، فاکتورهای شارژ، گزارش‌های سکه (قابل خروجی) و بخش مالی داشبورد را دارد. مالک برنامه می‌تواند ویژگی را خاموش کند."
+      ],
+      "addons": [
+        "سکه‌های نقره: یک افزونهٔ غیرفعال (به‌طور پیش‌فرض خاموش) برای نرخ‌های سکه به نقره در پنل مدیریت."
+      ],
+      "deps": "فقط هسته (کاربران). داده‌های شخصی، هدایا، آژانس‌ها و درگاه‌های پرداخت اختیاری هستند: اگر یکی نباشد ستون‌ها و ردیف‌هایش فقط نمایش داده نمی‌شوند.",
+      "remove": "ویژگی را با یک دستور حذف کنید (در همین صفحه نشان داده شده). موجودی‌ها، دفتر و جدول‌ها همان‌طور می‌مانند. ویژگی‌هایی که سکه جابه‌جا می‌کنند باید اول حذف شوند، وگرنه کسر کردن را متوقف می‌کنند."
+    },
+    "de": {
+      "name": "Wallet",
+      "summary": "Die Goldmünze der App: das Guthaben jedes Nutzers, ein Hauptbuch aller Bewegungen darauf und ein Verlaufsbildschirm.",
+      "what": [
+        "Der Münzbildschirm zeigt das Guthaben, die Aufladezeilen und die Tabs anderer Funktionen sowie eine Schaltfläche „Verlauf“, die jede Münzbewegung vom Neuesten zum Ältesten öffnet, mit Suche nach Art oder Artikelname. Jeder Nutzer sieht nur seine eigenen Einträge.",
+        "Jede Gutschrift und jede Ausgabe läuft durch eine einzige Tür mit einem Idempotenzschlüssel, sodass eine wiederholte Anfrage Münzen nie doppelt bewegt. Vor einer Ausgabe bestätigt der Nutzer Preis, Guthaben und Rest.",
+        "Das Panel bietet die Firmen-Wallets und ihre Überweisungen, Nutzerguthaben mit einer Korrektur, die Grund und Grenze verlangt, Aufladerechnungen, Münzberichte (exportierbar) und den Finanzbereich des Dashboards. Der App-Inhaber kann die Funktion abschalten."
+      ],
+      "addons": [
+        "Silbermünzen: ein ruhendes Add-on (standardmäßig aus) für Münze-zu-Silber-Kurse im Admin-Panel."
+      ],
+      "deps": "Nur der Kern (Nutzer). Persönliche Daten, Geschenke, Agenturen und Zahlungsgateways sind optional: Fehlt eines, erscheinen seine Spalten und Zeilen einfach nicht.",
+      "remove": "Entfernen Sie die Funktion mit einem Befehl (auf dieser Seite gezeigt). Guthaben, Hauptbuch und Tabellen bleiben unverändert. Funktionen, die Münzen bewegen, müssen zuerst entfernt werden, sonst buchen sie nicht mehr ab."
+    },
+    "ru": {
+      "name": "Кошелёк",
+      "summary": "Золотая монета приложения: баланс каждого пользователя, журнал всех операций по нему и экран истории.",
+      "what": [
+        "Экран монет показывает баланс, строки пополнения и вкладки, добавленные другими функциями, и кнопку «История», которая открывает каждую операцию с монетами от новых к старым, с поиском по типу или названию. Каждый пользователь видит только свои записи.",
+        "Каждое начисление и каждое списание проходят через одну дверь с ключом идемпотентности, поэтому повторный запрос никогда не сдвигает монеты дважды. Перед списанием пользователь подтверждает цену, баланс и остаток.",
+        "В панели есть кошельки компании и переводы между ними, балансы пользователей с исправлением, требующим причину и лимит, счета на пополнение, отчёты по монетам (с экспортом) и финансовый раздел дашборда. Владелец приложения может выключить функцию."
+      ],
+      "addons": [
+        "Серебряные монеты: спящее дополнение (по умолчанию выключено) для курсов «монеты в серебро» в админ-панели."
+      ],
+      "deps": "Только ядро (пользователи). «Личные данные», подарки, агентства и платёжные шлюзы необязательны: если чего-то нет, его столбцы и строки просто не появляются.",
+      "remove": "Удалите функцию одной командой (показана на этой странице). Балансы, журнал и таблицы остаются как есть. Функции, двигающие монеты, нужно удалить первыми, иначе они перестанут списывать."
+    },
+    "zh": {
+      "name": "钱包",
+      "summary": "应用的金币：每位用户的余额、其上每笔变动的账本，以及记录页面。",
+      "what": [
+        "金币页面显示用户余额、充值行和其他功能添加的标签页，还有“记录”按钮，按从新到旧列出每笔金币变动，可按类型或项目名称搜索。每位用户只能看到自己的记录。",
+        "每次入账和每次支出都经过同一个入口并带有幂等键，因此重复请求不会让金币变动两次。支出前，用户会确认价格、余额和剩余金额。",
+        "管理面板提供公司钱包及其转账、需填写原因并有上限的用户余额修正、充值发票、金币报表（可导出）以及仪表盘的财务板块。应用所有者可以关闭该功能。"
+      ],
+      "addons": [
+        "银币：一个休眠中的附加功能（默认关闭），用于在管理后台设置金币兑银币的比率。"
+      ],
+      "deps": "仅依赖核心（用户）。个人资料、礼物、代理和支付网关是可选的：缺少其中一个时，它的列和行只是不会出现。",
+      "remove": "用一条命令移除该功能（本页已列出）。余额、账本和数据表保持原样。会变动金币的功能必须先移除，否则它们将停止扣费。"
+    },
+    "ko": {
+      "name": "지갑",
+      "summary": "앱의 골드 코인: 사용자별 잔액, 그 위의 모든 변동 원장, 그리고 기록 화면.",
+      "what": [
+        "코인 화면에는 사용자 잔액, 충전 행, 다른 기능이 추가한 탭이 표시되고, \"기록\" 버튼이 모든 코인 변동을 최신순으로 열어 줍니다. 유형이나 항목 이름으로 검색할 수 있고 각 사용자는 자신의 기록만 봅니다.",
+        "모든 적립과 모든 사용은 멱등성 키가 있는 하나의 문을 통과하므로 반복된 요청이 코인을 두 번 움직이지 않습니다. 사용 전에 사용자가 가격, 잔액, 남는 금액을 확인합니다.",
+        "패널에는 회사 지갑과 그 사이의 이체, 사유와 한도가 필요한 사용자 잔액 수정, 충전 청구서, 코인 보고서(내보내기 가능), 대시보드의 재무 섹션이 있습니다. 앱 소유자는 기능을 끌 수 있습니다."
+      ],
+      "addons": [
+        "실버 코인: 관리자 패널에서 코인-실버 비율을 설정하는 휴면 애드온(기본값 꺼짐)."
+      ],
+      "deps": "코어(사용자)만 필요합니다. 개인 데이터, 선물, 에이전시, 결제 게이트웨이는 선택 사항이며, 없으면 해당 열과 행이 나타나지 않을 뿐입니다.",
+      "remove": "명령 하나로 기능을 제거합니다(이 페이지에 표시). 잔액, 원장, 테이블은 그대로 남습니다. 코인을 움직이는 기능을 먼저 제거해야 하며, 그렇지 않으면 차감이 중단됩니다."
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# The board standing component: the trailing label of a list row ordered by a figure (the step to the row above, the reader's own total). Used by the agency, cp, family, ranking and room boards; it knows no feature. A feature that imports anything under lib/src/components/board_standing must list board_standing in tools/features.yaml.
+id: board_standing
+requires: []
+paths:
+  - lib/src/components/board_standing
+pubspec_dependencies: |
+pubspec_overrides: |

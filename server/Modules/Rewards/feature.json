@@ -1,0 +1,20 @@
+{
+    "contract": "2.1",
+    "slug": "rewards",
+    "kind": "feature",
+    "version": "1.4.3",
+    "name": {
+        "key": "rewards::feature.name"
+    },
+    "description": {
+        "key": "rewards::feature.description"
+    },
+    "requires": [
+        "base:users@1"
+    ],
+    "optional": [
+        "wallet"
+    ],
+    "namespace": "Modules\\Rewards",
+    "slots": {}
+}

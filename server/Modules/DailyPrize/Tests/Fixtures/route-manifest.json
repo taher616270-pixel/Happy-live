@@ -1,0 +1,24 @@
+{
+    "api/current-day": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "update.last.seen"
+        ]
+    },
+    "api/receive-daily-prize": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "update.last.seen"
+        ]
+    }
+}

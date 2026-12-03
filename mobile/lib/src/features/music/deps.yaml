@@ -1,0 +1,26 @@
+# The room music's own packages (E14, #351), from `--print-dep-usage` (main 35b228ed): imported by music code and not by the base.
+pubspec_dependencies: |
+  # Ripple effect
+  awesome_ripple_animation: ^2.0.0
+  # Blurred background container
+  blurrycontainer: ^2.1.0
+  # Draggable floating widget
+  draggable_float_widget: ^0.1.0
+  flutter_media_metadata: ^1.0.0+1
+  # Query audio files
+  on_audio_query_forked: ^2.9.1
+  # Play audio files
+  audioplayers: ^6.4.0
+pubspec_overrides: |
+  flutter_media_metadata:
+    path: packages/music/flutter_media_metadata
+  # Local fork that fixes the abandoned upstream's own name mismatch (#7):
+  # its `dependencies:` pull in `on_audio_query_android_v1_8` for the real
+  # Android implementation, but its `plugin.platforms.android.default_package`
+  # still says `on_audio_query_android` (no such package resolved in the
+  # graph) — "references on_audio_query_android:android as the default
+  # plugin, but the package does not exist" on every build. One field
+  # corrected to point at the package it actually depends on.
+  on_audio_query_forked:
+    path: packages/music/on_audio_query_forked
+  audioplayers: ^6.4.0

@@ -1,0 +1,80 @@
+{
+    "_about": "The columns of users that this feature owns (read by the feature installer and AddsUsersColumns).",
+    "columns": {
+        "coin_balance": {
+            "owner": "wallet",
+            "renamed_from": "coins",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_leader": {
+            "owner": "wallet",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_sign": {
+            "owner": "wallet",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "img_1": {
+            "owner": "wallet",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "points": {
+            "owner": "wallet",
+            "type": "bigint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "earnings_transfer_enabled": {
+            "owner": "wallet",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {},
+    "foreign_keys": {}
+}

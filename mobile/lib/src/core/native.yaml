@@ -1,0 +1,13 @@
+# What the app itself needs from the phone, whatever features are switched on.
+# The base only picks pictures from the photo library (image_picker, file_picker), so iOS
+# needs that one usage string. A feature that films or takes photos declares the camera
+# in its own native.yaml. (Android needs no permission for the system photo picker.)
+ios_plist:
+  NSPhotoLibraryUsageDescription: "This app needs access to your photo library to attach pictures."
+# Push (data messages).
+ios_background_modes:
+  - remote-notification
+# Push needs the APNs entitlement. "development" is what a debug run signs with; Xcode's
+# automatic signing switches it to production for App Store / TestFlight archives.
+ios_entitlements:
+  aps-environment: "development"

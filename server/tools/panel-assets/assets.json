@@ -1,0 +1,113 @@
+{
+    "outDir": "public/build/panel",
+    "bundles": {
+        "css-pre": {
+            "type": "css",
+            "sources": [
+                "public/css/engine-skin.css"
+            ]
+        },
+        "css-base": {
+            "type": "css",
+            "sources": [
+                "public/css/panel-engine.css",
+                "public/vendor/fontawesome6/css/fa6-panel.css",
+                "public/css/panel-widgets.css"
+            ]
+        },
+        "css-ui": {
+            "type": "css",
+            "sources": [
+                "public/css/panel-kit.css",
+                "public/css/panel-shell.css"
+            ]
+        },
+        "head-js": {
+            "type": "js",
+            "sources": [
+                "public/vendor/laravel-admin/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js",
+                "public/vendor/laravel-admin-ext/grid-sortable/jquery-ui.min.js",
+                "public/js/panel-lazy.js",
+                "public/js/dashboard-batch.js",
+                "public/vendor/select2-4.0.13/js/select2.min.js",
+                "public/vendor/firebase/firebase-app-compat.js",
+                "public/vendor/firebase/firebase-messaging-compat.js",
+                "public/vendor/pusher/pusher.min.js",
+                "public/vendor/viewerjs/viewer.min.js",
+                "public/vendor/intl-tel-input/js/intlTelInput.min.js",
+                "public/js/helpers/admin-utils.js",
+                "public/vendor/sweetalert2/sweetalert2.all.min.js",
+                "public/js/panel-swal-compat.js"
+            ]
+        },
+        "body-js": {
+            "type": "js",
+            "sources": [
+                "public/vendor/laravel-admin/AdminLTE/bootstrap/js/bootstrap.min.js",
+                "public/vendor/laravel-admin/AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js",
+                "public/vendor/laravel-admin/AdminLTE/dist/js/app.min.js",
+                "public/vendor/laravel-admin/jquery-pjax/jquery.pjax.js",
+                "public/vendor/laravel-admin/nprogress/nprogress.js",
+                "public/vendor/laravel-admin/nestable/jquery.nestable.js",
+                "public/vendor/laravel-admin/toastr/build/toastr.min.js",
+                "public/vendor/laravel-admin/bootstrap3-editable/js/bootstrap-editable.min.js",
+                "public/vendor/laravel-admin/laravel-admin/laravel-admin.js",
+                "public/js/laravel_admin.js",
+                "public/js/panel-anim.js",
+                "public/js/admin-mobile.js",
+                "public/js/panel-kit.js"
+            ]
+        },
+        "form-js": {
+            "type": "js",
+            "sources": [
+                "public/vendor/laravel-admin/AdminLTE/plugins/iCheck/icheck.min.js",
+                "public/vendor/laravel-admin/AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js",
+                "public/vendor/laravel-admin/AdminLTE/plugins/input-mask/jquery.inputmask.bundle.min.js",
+                "public/vendor/laravel-admin/moment/min/moment-with-locales.min.js",
+                "public/vendor/laravel-admin/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js",
+                "public/vendor/laravel-admin/bootstrap-fileinput/js/plugins/canvas-to-blob.min.js",
+                "public/vendor/laravel-admin/bootstrap-fileinput/js/fileinput.min.js",
+                "public/vendor/laravel-admin/AdminLTE/plugins/select2/select2.full.min.js",
+                "public/vendor/laravel-admin/number-input/bootstrap-number-input.js",
+                "public/vendor/laravel-admin/bootstrap-switch/dist/js/bootstrap-switch.min.js",
+                "public/vendor/laravel-admin/fontawesome-iconpicker/dist/js/fontawesome-iconpicker.min.js",
+                "public/vendor/laravel-admin/bootstrap-fileinput/js/plugins/sortable.min.js",
+                "public/vendor/laravel-admin/bootstrap-duallistbox/dist/jquery.bootstrap-duallistbox.min.js"
+            ]
+        }
+    },
+    "dropped": {
+        "public/vendor/select2-4.0.13/css/select2.min.css": "the select2 4 default theme is a section of public/css/panel-widgets.css, on tokens; the script stays in head-js",
+        "public/vendor/intl-tel-input/css/intlTelInput.css": "the phone field's markup is styled by a section of public/css/panel-widgets.css; the flag sprites stay in vendor/intl-tel-input/img",
+        "public/vendor/laravel-admin/sweetalert2/dist/sweetalert2.min.js": "SweetAlert2 7.26 (laravel-admin's copy) is replaced by SweetAlert2 11 in head-js; public/js/panel-swal-compat.js keeps laravel-admin's v7-style swal() calls working",
+        "public/vendor/laravel-admin/sweetalert2/dist/sweetalert2.css": "its stylesheet belongs to v7; SweetAlert2 11 injects its own",
+        "public/vendor/laravel-admin/AdminLTE/dist/css/skins/skin-black-light.min.css": "the AdminLTE skin colours are not loaded: the panel's skin is the kit and the theme tokens",
+        "public/vendor/laravel-admin/AdminLTE/bootstrap/css/bootstrap.min.css": "Bootstrap 3 is replaced by public/css/panel-engine.css (the classes the code uses, in tokens)",
+        "public/vendor/laravel-admin/AdminLTE/dist/css/AdminLTE.min.css": "AdminLTE is replaced by public/css/panel-engine.css",
+        "public/vendor/laravel-admin/laravel-admin/laravel-admin.css": "laravel-admin's own rules the engine still needs are in public/css/panel-engine.css",
+        "public/vendor/laravel-admin/font-awesome/css/font-awesome.min.css": "the FA4 font and its glyphs are in fontawesome6/css/fa6-panel.css",
+        "public/vendor/laravel-admin/google-fonts/fonts.css": "Source Sans Pro is not the panel font (--font-sans is)",
+        "public/vendor/laravel-admin/nprogress/nprogress.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/nestable/nestable.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/toastr/build/toastr.min.css": "toastr is routed to the kit toast (public/js/panel-kit.js)",
+        "public/vendor/laravel-admin/bootstrap3-editable/css/bootstrap-editable.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/AdminLTE/plugins/iCheck/all.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/eonasdan-bootstrap-datetimepicker/build/css/bootstrap-datetimepicker.min.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/flatpickr/dist/flatpickr.min.css": "no field of the panel uses flatpickr (only the unused DateMultiple does)",
+        "public/vendor/laravel-admin/flatpickr/dist/shortcut-buttons-flatpickr/themes/light.min.css": "no field of the panel uses flatpickr",
+        "public/vendor/laravel-admin/flatpickr/dist/flatpickr.js": "no field of the panel uses flatpickr",
+        "public/vendor/laravel-admin/flatpickr/dist/shortcut-buttons-flatpickr/shortcut-buttons-flatpickr.min.js": "no field of the panel uses flatpickr",
+        "public/vendor/laravel-admin/flatpickr/dist/l10n/zh.js": "no field of the panel uses flatpickr",
+        "public/vendor/laravel-admin/bootstrap-fileinput/css/fileinput.min.css": "every upload field is drawn on the kit (App\\Admin\\Fields\\RendersUploadOnTheKit)",
+        "public/vendor/laravel-admin/AdminLTE/plugins/select2/select2.min.css": "select2 4 (vendor/select2-4.0.13) is the one select2",
+        "public/vendor/laravel-admin/AdminLTE/plugins/ionslider/ion.rangeSlider.css": "nothing uses the slider field",
+        "public/vendor/laravel-admin/AdminLTE/plugins/ionslider/ion.rangeSlider.skinNice.css": "nothing uses the slider field",
+        "public/vendor/laravel-admin/AdminLTE/plugins/ionslider/ion.rangeSlider.min.js": "nothing uses the slider field",
+        "public/vendor/laravel-admin/bootstrap-switch/dist/css/bootstrap3/bootstrap-switch.min.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/bootstrap-duallistbox/dist/bootstrap-duallistbox.min.css": "public/css/panel-widgets.css",
+        "public/vendor/viewerjs/viewer.min.css": "public/css/panel-widgets.css",
+        "public/vendor/laravel-admin/fontawesome-iconpicker/dist/css/fontawesome-iconpicker.min.css": "public/css/panel-widgets.css"
+    }
+}

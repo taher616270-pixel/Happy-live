@@ -1,0 +1,4 @@
+# Packages this feature imports and the base does not (moved out of the base pubspec).
+pubspec_dependencies: |
+  # Onboarding page dots
+  smooth_page_indicator: ^1.2.0+3

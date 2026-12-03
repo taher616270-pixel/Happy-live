@@ -1,0 +1,10 @@
+name: window.adminToast()
+group: Feedback & states
+when: The one message that disappears by itself after an action: window.adminToast({type, message}). toastr and the flash messages already use it.
+class: adminToast\(|toastr\.
+---
+# Four types (press a button)
+<x-panel.button onclick="window.adminToast({type:'success', message:'Saved'})">Success</x-panel.button>
+<x-panel.button onclick="window.adminToast({type:'info', message:'Copied to the clipboard'})">Info</x-panel.button>
+<x-panel.button onclick="window.adminToast({type:'warning', message:'Two accounts share this device'})">Warning</x-panel.button>
+<x-panel.button onclick="window.adminToast({type:'error', message:'Could not save'})">Error</x-panel.button>

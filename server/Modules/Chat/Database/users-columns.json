@@ -1,0 +1,69 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "chat_id": {
+            "owner": "chat",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "unread_count_message": {
+            "owner": "chat",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "current_room_chat": {
+            "owner": "chat",
+            "type": "bigint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {
+        "users_current_room_chat_foreign": {
+            "owner": "chat",
+            "unique": false,
+            "columns": [
+                "current_room_chat"
+            ]
+        },
+        "users_unread_count_message_index": {
+            "owner": "chat",
+            "unique": false,
+            "columns": [
+                "unread_count_message"
+            ]
+        }
+    },
+    "foreign_keys": {
+        "users_current_room_chat_foreign": {
+            "owner": "chat",
+            "column": "current_room_chat",
+            "references": [
+                "chat_rooms",
+                "id"
+            ],
+            "on_delete": "SET NULL",
+            "on_update": "SET NULL"
+        }
+    }
+}

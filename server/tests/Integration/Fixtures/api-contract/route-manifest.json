@@ -1,0 +1,521 @@
+{
+    "api/account/bind": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/account/delete": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/account/delete-reasons": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/auth/email/forgot": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:5,1"
+        ]
+    },
+    "api/auth/email/register": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:5,1"
+        ]
+    },
+    "api/auth/email/reset": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:10,1"
+        ]
+    },
+    "api/auth/email/verify": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:10,1"
+        ]
+    },
+    "api/auth/login": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:5,1"
+        ]
+    },
+    "api/auth/logout": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/auth/offline": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/auth/ping": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/auth/recall-account": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:3,1"
+        ]
+    },
+    "api/auth/register": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:5,1"
+        ]
+    },
+    "api/auth/restore-account": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth.rate.limit:5,1"
+        ]
+    },
+    "api/broadcasting/auth": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/colors": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/colors/v2": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/community/notifications": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/config/app-check": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/config/features": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/config/keys-values": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/config/settings": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/firebase-config": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/generate-upload-link": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/health": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api"
+        ]
+    },
+    "api/i18n/bundle/{code}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "throttle:60,1"
+        ]
+    },
+    "api/i18n/delta/{code}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "throttle:60,1"
+        ]
+    },
+    "api/i18n/languages": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "throttle:60,1"
+        ]
+    },
+    "api/images": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/legal/{doc}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "throttle:60,1"
+        ]
+    },
+    "api/media/local/{name}": {
+        "methods": [
+            "DELETE",
+            "PUT"
+        ],
+        "name": "media.local.delete",
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "signed",
+            "throttle:120,1"
+        ]
+    },
+    "api/my-data": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/notifications/settings": {
+        "methods": [
+            "GET",
+            "PUT"
+        ],
+        "name": "notifications.settings.update",
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "throttle:30,1",
+            "update.last.seen"
+        ]
+    },
+    "api/profile/notification-id": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/profile/update": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/queue/restart": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "adminIp",
+            "adminOrSanctum",
+            "api",
+            "panelAdmin",
+            "throttle:3,1"
+        ]
+    },
+    "api/search": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/search/language": {
+        "methods": [
+            "GET"
+        ],
+        "name": "search.language",
+        "middleware": [
+            "adminOrSanctum",
+            "api"
+        ]
+    },
+    "api/search/users": {
+        "methods": [
+            "GET"
+        ],
+        "name": "search.users",
+        "middleware": [
+            "adminOrSanctum",
+            "api"
+        ]
+    },
+    "api/search/users2": {
+        "methods": [
+            "GET"
+        ],
+        "name": "search.users2",
+        "middleware": [
+            "adminOrSanctum",
+            "api"
+        ]
+    },
+    "api/user-app-setting": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "http.cache",
+            "update.last.seen"
+        ]
+    },
+    "api/users/details": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/users/online": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/users/v2/{id}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/users/{id}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    }
+}

@@ -1,0 +1,7 @@
+# The person look component: the small marks drawn beside a person's name or avatar (gender and age badge, name plate, plate image, the avatar overlay ratio and the overlay worn over an avatar, the look of a name, the marks over a profile avatar, the capability a user may have). Used by the live, moment, profile, room and the themes; it knows no feature. A feature that imports anything under lib/src/components/person_look must list person_look in tools/features.yaml.
+id: person_look
+requires: []
+paths:
+  - lib/src/components/person_look
+pubspec_dependencies: |
+pubspec_overrides: |

@@ -1,0 +1,611 @@
+{
+    "contract": "2.1",
+    "slug": "gifts",
+    "kind": "feature",
+    "version": "1.3.11",
+    "name": {
+        "key": "gifts::feature.name"
+    },
+    "description": {
+        "key": "gifts::feature.description"
+    },
+    "app_switch": "gifts",
+    "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "animated_media@^1"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "theme_looks": [
+            {
+                "point": "gifts.sheet",
+                "label": "gifts::looks.sheet",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "gifts::looks.sheet_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "modern",
+                        "label": "gifts::looks.sheet_modern"
+                    },
+                    {
+                        "id": "mico",
+                        "label": "gifts::looks.sheet_mico"
+                    },
+                    {
+                        "id": "nuo",
+                        "label": "gifts::looks.sheet_nuo",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "zujaji",
+                        "label": "gifts::looks.sheet_zujaji",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "gifts::looks.sheet_snapy",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "gifts.button",
+                "label": "gifts::looks.button",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "gifts::looks.button_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "picture_icons",
+                        "label": "gifts::looks.button_picture_icons"
+                    }
+                ]
+            }
+        ],
+        "data": {
+            "seeders": [
+                "Modules\\Gifts\\Database\\Seeders\\GiftCatalogAssetFixSeeder",
+                "Modules\\Gifts\\Database\\Seeders\\GiftsMenuSeeder"
+            ],
+            "tables": [
+                "gifts",
+                "gift_categories",
+                "gift_logs",
+                "user_gifts",
+                "f_gifts__banner_ranges",
+                "f_gifts__names_backup_20261114",
+                "f_gifts__flowers_backup_20261114",
+                "f_gifts__vip_cp_categories_backup_20261116",
+                "f_gifts__vip_cp_gifts_backup_20261116",
+                "f_gifts__price_backup_20261116"
+            ],
+            "grandfathered": [
+                "gifts",
+                "gift_categories",
+                "gift_logs",
+                "user_gifts"
+            ],
+            "legacy_migrations": [
+                "2022_11_24_235614_create_gift_logs_table.php",
+                "2022_11_25_021019_create_gifts_table.php",
+                "2023_01_04_180508_add_fields_to_gift_logs.php",
+                "2023_01_04_182637_add_other_fields_to_gift_logs.php",
+                "2023_01_17_124336_create_rooms_view.php",
+                "2023_08_26_141645_add_moment_id_to_gifts_log.php",
+                "2023_08_31_070311_add_muosic_inter_na_to_gift.php",
+                "2024_01_03_104555_add_use_count_table.php",
+                "2024_01_04_095930_add_type_to_gifts.php",
+                "2024_07_08_145131_add-room_id_to_gift_logs.php",
+                "2024_07_11_085324_add_colume_to_gift_logs.php",
+                "2024_07_16_105619_add_status_to_gift_logs.php",
+                "2025_01_12_150217_add_price_to_gifts.php",
+                "2025_03_09_132019_add_created_by_and_updated_by_to_gifts_table.php",
+                "2025_04_03_125710_add_column_to_gift_logs.php",
+                "2025_05_05_062636_change_gift_price_to_gift_logs_table.php",
+                "2025_05_12_064328_update_columns_in_gift_logs_table.php",
+                "2025_05_26_115702_add_agency_id_index_to_gift_logs_table.php",
+                "2025_06_19_110123_add_indexes_to_gift_logs.php",
+                "2025_08_03_105511_add_app_profit_coins_index_to_gift_logs_table.php",
+                "2025_08_12_091145_add_columns_to_gift_logs_table.php",
+                "2025_08_12_130509_create_user_gifts_table.php",
+                "2025_08_13_073503_add_source_type_to_gift_logs_table.php",
+                "2025_08_14_151423_alter_roomowner_obtain_in_gift_logs_table.php",
+                "2025_09_01_101231_add_is_finished_to_gift_logs_table.php",
+                "2025_09_14_115455_create_gift_categories_table.php",
+                "2025_09_14_131431_add_gift_category_id_to_gifts.php",
+                "2025_12_21_075605_add_sort_to_gifts.php",
+                "2025_12_21_114800_add_sort_to_gift_categories.php",
+                "2026_04_16_133200_add_total_to_gift_logs_table.php",
+                "2026_04_18_100000_ensure_total_column_in_gift_logs_table.php",
+                "2026_04_19_000000_fix_gift_logs_total_column.php",
+                "2026_06_03_000002_ensure_cp_id_created_at_index_on_gift_logs.php",
+                "2026_06_08_000001_add_index_gift_logs_agency_created.php",
+                "2026_06_12_160000_rebuild_rooms_view_after_its_columns_were_dropped.php",
+                "2026_06_18_000001_add_supporters_index_to_gift_logs.php",
+                "2026_06_18_000002_add_unique_room_boom_key_receiver_to_gift_logs.php",
+                "2026_06_20_000001_idx_gift_logs_created_agency_receiver_price.php",
+                "2026_06_20_160000_drop_redundant_gift_logs_indexes.php",
+                "2026_08_06_000001_add_cp_id_to_gift_logs_table.php",
+                "2026_08_31_200000_add_receiver_agency_created_index_to_gift_logs.php",
+                "2026_09_04_100000_add_real_id_to_gift_logs_table.php",
+                "2026_09_04_180000_consolidate_gift_settings_menu.php",
+                "2026_10_10_000100_add_quantity_nonnegative_check_to_user_gifts.php",
+                "2025_03_16_111959_change_new_gift_default_value.php",
+                "2024_02_22_153343_add_pk_to_gift_logs",
+                "2026_10_28_000100_optimize_the_gifts_varchar_lengths.php",
+                "2026_11_16_200000_widen_the_gift_price_to_a_big_integer.php"
+            ],
+            "legacy_fk_migrations": [
+                "2025_08_12_130509_create_user_gifts_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_14_300000 drops users.flowers and users.flowers_value (owner, 2026-11-14: the flowers are removed; nothing reads or writes them); every user holding a value other than zero is copied first (id and both values) to f_gifts__flowers_backup_20261114, a column that is not there is skipped, and down puts both columns back with the saved values"
+                },
+                {
+                    "table": "user_settings",
+                    "kind": "other",
+                    "reason": "2026_11_15_110000 gives user_settings.show_entrance back (tinyint(1) DEFAULT 1, the entrance effect and waterfall switch the gifts own; a column that is there is kept) and puts a saved 0 back from f_mall__user_settings_entrance_backup_20261107 (only rows still at 1); nothing is dropped"
+                },
+                {
+                    "table": "configs",
+                    "kind": "dml",
+                    "reason": "2026_11_15_100000 moves the gifts_update_at stamp once (the phones drop their copy of the catalogue, so a price edited before 1.2.141 reaches them); no gift, price or coin is read or changed"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 records the gifts menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000 puts the gifts switch row there (insert-if-missing; an existing row, open or closed, is never touched; a fresh install leaves it CLOSED, a server that already sent gifts gets it OPEN)"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "reviewed: 2026_10_10_000100 builds one ALTER TABLE user_gifts ADD CONSTRAINT (CHECK quantity >= 0) from a class constant, which the scanner cannot read as a plain string; it touches user_gifts only (a moved file must keep its bytes: the migration inventory pins them)"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_10_30_000200 seeds the close_open_gifts kill switch as open (insert-if-missing; a switch an admin already set is never touched; an unset switch reads as stopped, so a fresh install could not send a gift)"
+                },
+                {
+                    "table": "gift_logs",
+                    "kind": "other",
+                    "reason": "2026_10_30_000300 gives the owner-obtain column of gift_logs its default 0 (metadata only, no data touched): the send no longer writes that column, and without a default every send that names no owner failed on a table built from the migrations"
+                },
+                {
+                    "table": "gift_logs",
+                    "kind": "dml",
+                    "reason": "2026_10_28_000099 gives the carried-over rows whose giftName is NULL the empty name, just before 2026_10_28_000100 makes the column NOT NULL (without it that ALTER fails with 1265 on a strict server); a row that has a name is never touched"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_09_04_180000 moves the Gift Settings menu leaf to its page (the feature's own menu; removing the feature hides it)"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_09_04_180000 hands the new Gift Settings leaf to the roles that had the old one"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_14_200000 gives each gift name a translation key (content.gifts.<id>.name), the way the translation screen lists admin text"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_14_200000 writes the old English name of a gift as its English translation (a value somebody already wrote is kept)"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-gift",
+                "path": "gifts",
+                "scope": "global",
+                "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "gifts",
+                            {
+                                "names": {
+                                    "index": "gifts"
+                                },
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "group",
+                            {
+                                "middleware": [
+                                    "App\\Http\\Middleware\\DisableOctaneCaching"
+                                ]
+                            },
+                            [
+                                [
+                                    "post",
+                                    "gifts/clear-cache",
+                                    "clearCache",
+                                    "gifts.clear-cache"
+                                ],
+                                [
+                                    "post",
+                                    "gifts/sort-update",
+                                    "sortUpdate",
+                                    "gifts.sort-update"
+                                ]
+                            ]
+                        ],
+                        [
+                            "group",
+                            {
+                                "prefix": "gifts"
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/{type}/create",
+                                    "create"
+                                ],
+                                [
+                                    "post",
+                                    "/{type}",
+                                    "store"
+                                ]
+                            ]
+                        ],
+                        [
+                            "post",
+                            "close-open-gift",
+                            "closeOpenGift"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "close-open-gift"
+                ],
+                "models": [
+                    "Modules\\Gifts\\Entities\\Gift"
+                ]
+            },
+            {
+                "id": "admin-gift-category",
+                "path": "gift-categories",
+                "scope": "global",
+                "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftCategoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "gift-categories",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "group",
+                            {
+                                "middleware": [
+                                    "App\\Http\\Middleware\\DisableOctaneCaching"
+                                ]
+                            },
+                            [
+                                [
+                                    "post",
+                                    "gift-categories/clear-cache",
+                                    "clearCache",
+                                    "gift-categories.clear-cache"
+                                ],
+                                [
+                                    "post",
+                                    "gift-categories/sort-update",
+                                    "sortUpdate",
+                                    "gift-categories.sort-update"
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Gifts\\Entities\\GiftCategory"
+                ]
+            },
+            {
+                "id": "admin-gift-banner-range",
+                "path": "gift-banner-ranges",
+                "scope": "global",
+                "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftBannerRangeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "gift-banner-ranges",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Gifts\\Entities\\GiftBannerRange"
+                ]
+            },
+            {
+                "id": "admin-gift-log-summary",
+                "path": "gift-summary",
+                "scope": "global",
+                "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftLogSummaryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "gift-summary",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-gift-settings",
+                "path": "gift-settings",
+                "scope": "global",
+                "controller": "Modules\\Gifts\\Http\\Controllers\\Web\\GiftSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "gift-settings",
+                            "giftSettings",
+                            "admin.settings.gift"
+                        ],
+                        [
+                            "post",
+                            "gift-settings/banner",
+                            "saveBanner",
+                            "admin.settings.gift.banner"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Gifts",
+                "icon": "fa-gift",
+                "after": "Music",
+                "children": [
+                    {
+                        "title": "Gifts",
+                        "uri": "gifts",
+                        "permission": "browse-gift"
+                    },
+                    {
+                        "title": "Gift Categories",
+                        "uri": "gift-categories",
+                        "permission": "browse-gift-categories"
+                    },
+                    {
+                        "title": "Gift Summary",
+                        "uri": "gift-summary",
+                        "permission": "browse-gift-logs"
+                    },
+                    {
+                        "title": "Gift banner ranges",
+                        "uri": "gift-banner-ranges",
+                        "permission": "gifts.browse-banner-ranges"
+                    },
+                    {
+                        "title": "Gift Settings",
+                        "uri": "gift-settings",
+                        "permission": "browse-gift"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "move-switch-gift",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-gift-categories",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-gift-categories",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-gift-categories",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-gift-categories",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-gift-categories",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gifts.browse-banner-ranges",
+                "name": "gifts::feature.permission_browse_banner_ranges",
+                "legacy": false,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gifts.create-banner-ranges",
+                "name": "gifts::feature.permission_create_banner_ranges",
+                "legacy": false,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gifts.edit-banner-ranges",
+                "name": "gifts::feature.permission_edit_banner_ranges",
+                "legacy": false,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gifts.delete-banner-ranges",
+                "name": "gifts::feature.permission_delete_banner_ranges",
+                "legacy": false,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-gift-logs",
+                "legacy": true,
+                "category": "Gift",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "schedules": [
+            {
+                "command": "update-gift-weakly:cron",
+                "cron": "0 0 * * 0",
+                "legacy": true
+            }
+        ],
+        "translatable": [
+            {
+                "table": "gift_categories",
+                "column": "title",
+                "label": "Gift category titles",
+                "max_length": 191,
+                "json": true,
+                "written_by": "admin"
+            },
+            {
+                "table": "gifts",
+                "column": "name",
+                "label": "Gift names",
+                "max_length": 191,
+                "written_by": "admin"
+            }
+        ],
+        "events": {
+            "emits": [
+                {
+                    "name": "Modules\\Gifts\\Events\\GiftCredited",
+                    "version": 1,
+                    "payload_schema": {
+                        "kind": "string",
+                        "placeId": "int",
+                        "total": "float"
+                    }
+                },
+                {
+                    "name": "Modules\\Gifts\\Events\\GiftSent",
+                    "version": 1,
+                    "payload_schema": {
+                        "kind": "string",
+                        "placeId": "int",
+                        "senderId": "int",
+                        "receiverIds": "array",
+                        "giftId": "int",
+                        "number": "int",
+                        "total": "float",
+                        "batchKey": "string"
+                    }
+                }
+            ]
+        }
+    }
+}

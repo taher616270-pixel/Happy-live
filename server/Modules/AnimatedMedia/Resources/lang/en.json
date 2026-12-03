@@ -1,0 +1,8 @@
+{
+    "image_type": "image type",
+    "upload an image, svga, vap or alpha file.": "upload an image, svga, vap or alpha file.",
+    "upload a still image (jpg, png, gif, webp) up to 10MB.": "upload a still image (jpg, png, gif, webp) up to 10MB.",
+    "Invalid file type. Allowed: images, svga, vap, alpha, mp4, webp, pag, lottie": "Invalid file type. Allowed: images, svga, vap, alpha, mp4, webp, pag, lottie",
+    "Preview not available for this format": "Preview not available for this format",
+    "Detected format": "Detected format"
+}

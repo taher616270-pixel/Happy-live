@@ -1,0 +1,12 @@
+# Shell tooling must stay LF (CRLF breaks bash on checkout)
+*.sh text eol=lf
+*.sh.example text eol=lf
+tools/brand/*/splash-color text eol=lf
+
+# Font license texts are shipped byte for byte
+**/fonts/OFL.txt -text
+**/fonts/LICENSE.txt -text
+**/fonts/app/OFL.txt -text
+
+# The ui kit guard baseline is read and rewritten by tools/ui_kit_guard.py as LF (sorted, one key per line)
+test/architecture/ui_kit_guard_baseline.json text eol=lf

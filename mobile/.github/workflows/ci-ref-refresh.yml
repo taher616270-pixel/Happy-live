@@ -1,0 +1,17 @@
+# Keeps the signing reference of the backend CI (/srv/ci-ref/app on the test server) equal to int/final-app: every push to it refreshes the reference.
+name: ci-ref-refresh
+on:
+  push:
+    branches: [int/final-app]
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: [self-hosted, appgo-ci-runner, lightnode]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Refresh /srv/ci-ref/app
+        run: sudo -n -u ci /usr/local/sbin/gh-ci.sh ref "$GITHUB_WORKSPACE" -

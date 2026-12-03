@@ -1,0 +1,8 @@
+name: x-panel.kv
+group: Statistics & charts
+when: The standing of one thing in a few label / figure rows: active, banned and deleted accounts.
+---
+# Rows with a hint and a tone
+<x-panel.card title="Accounts" subtitle="Standing of every account">
+    <x-panel.kv :items="[['Active accounts', '46,963'], ['Banned', '212', '0.4% of users, 9 this month', 'danger'], ['Deleted', '1,038', 'closed by the user or an admin']]" />
+</x-panel.card>

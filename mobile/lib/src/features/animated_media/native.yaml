@@ -1,0 +1,44 @@
+# The gift/entry animations (VAP) draw with OpenGL ES 2.0 and MediaCodec: a phone without it cannot play them.
+android_features:
+  - glEsVersion=0x00020000
+# alpha_player_plugin pulls com.github.bytedance:AlphaPlayer from JitPack. Gradle ignores the
+# repository its own library declares, so the app root has to carry it.
+android_repositories: |
+  maven { url 'https://jitpack.io' }
+# Native players that bridge into Java from their own threads.
+android_proguard: |
+  -keep class com.opensource.svga.** { *; }
+  -keep class com.opensource.svga.parser.** { *; }
+
+  -keep class com.nell.flutter_vap.** { *; }
+  -keep class com.example.alpha_player_plugin.** { *; }
+
+  # VAP (Tencent AnimPlayer) is the engine behind gift/entry animations, driven
+  # through flutter_vap2. It drives MediaCodec and GL from its own threads and is
+  # reached through interfaces rather than direct calls, so R8's member-level
+  # shrinking is risky here. Note the `com.opensource.svga.**` rule above matches
+  # nothing in this build -- flutter_svga parses SVGA in Dart -- so VAP was the
+  # only animation engine actually exposed.
+  -keep class com.tencent.qgame.animplayer.** { *; }
+  -keep interface com.tencent.qgame.animplayer.** { *; }
+# ffmpeg_kit_flutter_new (alpha cache) gets the slimmer FFmpeg build; top-level gradle, outside dependencies.
+android_gradle: |
+  // ffmpeg_kit_flutter_new pulls com.antonkarpenko:ffmpeg-kit-full-gpl, a 108.9 MB
+  // AAR carrying every external codec FFmpeg can link. This app drives FFmpeg from
+  // exactly one file (lib/src/features/animated_media/cache/alpha_cache_manager.dart) and the only
+  // external codec any of its three commands names is libx264. ffmpeg-kit-min-gpl
+  // is 48.2 MB, still ships libx264, and keeps every built-in decoder/filter/muxer
+  // those commands rely on (h264/hevc/vp8/vp9/av1 decode, mjpeg encode,
+  // crop/hstack/scale, mp4/image2). Same Java package, same Dart API.
+  // Revisit only if a command starts naming libvpx/libaom/libopus/libmp3lame/
+  // libwebp/libass -- those exist only in the -full variants.
+  configurations.all {
+      resolutionStrategy.eachDependency { details ->
+          if (details.requested.group == "com.antonkarpenko" &&
+              details.requested.name == "ffmpeg-kit-full-gpl") {
+              details.useTarget group: "com.antonkarpenko",
+                                name: "ffmpeg-kit-min-gpl",
+                                version: "2.2.1"
+          }
+      }
+  }

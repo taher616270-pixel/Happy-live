@@ -1,0 +1,22 @@
+{
+    "name": "عصري",
+    "looks": {
+        "profile.me": "grid",
+        "voice_rooms.home": "header_tabs",
+        "ranking.board": "unified",
+        "voice_rooms.card": "flat",
+        "voice_rooms.header": "bar_games",
+        "layout.bottom_bar": "compact",
+        "auth.welcome": "gradient",
+        "auth.login": "gradient",
+        "gifts.sheet": "modern",
+        "live.controls": "side_tools",
+        "layout.shell": "party",
+        "live.list": "list",
+        "sheet.scene": "asri",
+        "voice_rooms.top_bar": "asri",
+        "voice_rooms.comments": "asri",
+        "voice_rooms.bottom_bar": "asri",
+        "themes.palette": "asri"
+    }
+}

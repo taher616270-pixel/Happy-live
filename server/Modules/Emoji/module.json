@@ -1,0 +1,13 @@
+{
+    "name": "Emoji",
+    "alias": "emoji",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Emoji\\Providers\\EmojiServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

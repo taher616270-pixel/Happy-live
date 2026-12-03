@@ -1,0 +1,8 @@
+{
+    "fields": [
+        "Modules/Vip/Support/Privileges/PrivilegeKinds.php|use|name_en",
+        "Modules/Vip/Support/Privileges/PrivilegeKinds.php|use|title_en",
+        "Modules/Vip|migration|en_name",
+        "Modules/Vip|migration|en_title"
+    ]
+}

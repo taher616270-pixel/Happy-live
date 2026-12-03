@@ -1,0 +1,28 @@
+{
+    "api/ranking": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/ranking/top_user_ranking": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    }
+}

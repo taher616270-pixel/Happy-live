@@ -1,0 +1,61 @@
+{
+    "admin": [
+        "app_id",
+        "charge_level",
+        "base_url",
+        "merchant_id",
+        "api_key",
+        "opay",
+        "url",
+        "strip",
+        "cashfree",
+        "paypal",
+        "codapay",
+        "google_pay",
+        "webhook_url",
+        "history",
+        "exportExcel",
+        "ID"
+    ],
+    "api": [
+        "got_coin",
+        "problem_try_again",
+        "notCharge",
+        "yorSelf",
+        "host_earning_deposited",
+        "freez_charge",
+        "freez_charge_user"
+    ],
+    "api_responses": [
+        "agency",
+        "balance_not_enough",
+        "invalid_amount",
+        "requested_data_not_found",
+        "service_unavailable",
+        "agency_not_found",
+        "user_not_found",
+        "agency_app_owner",
+        "freez_charge",
+        "freeze_charge_settings",
+        "charge_user_to_user_disabled",
+        "charge_user_to_agent_disabled",
+        "charge_to_self_disabled",
+        "charge_agent_to_user_disabled",
+        "charge_agent_to_agent_disabled",
+        "freeze_transfer_charger",
+        "freeze_transfer_receiver",
+        "canNotCharge",
+        "withdraw_window_closed",
+        "min_withdraw_shipping_amount",
+        "frozen_agency",
+        "min_withdrawal_amount",
+        "frozenMass",
+        "frozenMassForYou",
+        "shipping_agency_frozen"
+    ],
+    "dashboard": [
+        "add_coins",
+        "login_shipping.subtitle",
+        "login_portal.shipping"
+    ]
+}

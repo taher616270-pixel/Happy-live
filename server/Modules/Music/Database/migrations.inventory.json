@@ -1,0 +1,13 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2025_02_09_083604_create_music_table": "22a277152db1c75d9b5c1074d0e39ba3504af07b66d0564b85cdf5fa8c62d41e",
+        "2025_05_05_111034_add_image_to_music_table": "2196ad60dbb7578831058167c55d0eee8cce929e8d4f427f1493bdd66105168a",
+        "2026_05_17_120002_music_replays_add_all_foreign_key_indexes": "10d4424770c9c7025b0b2c87ada9207e7fd6b396d9585f6e156ccdfea4017ab3",
+        "2026_06_12_000001_add_name_to_music_table": "ed6d17031fb5dce2717188cd1ee15f98f711cbdacfb7d8ab014f74f7304771da",
+        "2026_09_05_230000_add_user_music_admin_page": "07c6f7c0d3e8a57ba96f210e559a0ff90f1b1e243cfc59753780c60ea7e62ece",
+        "2026_09_14_143000_add_unique_url_to_music_table": "240bed770d60c4a5479b300fe010cb63205819422e94799e8d25c71fd39848c3",
+        "2026_10_20_100000_record_the_music_panel_rows_that_already_exist": "8f12cb591d44c523ab58d75b170f5dd23cabc485a63f4e64d57836419b3ef878",
+        "2026_10_20_110000_settle_the_music_switch_row": "57d8280ce3610b289c4bfae35012023a91e36377d1ec76227f583b1cb3968439"
+    }
+}

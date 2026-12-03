@@ -1,0 +1,173 @@
+{
+    "api/coin-reports": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/coins-log": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/event-coin-reports": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/wallets/getTemplate": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/history": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/latest-operations": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/profits": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/transactions": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/transfer": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/user-diamonds": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/user-diamonds/convert": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/user-diamonds/exchange": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/user-diamonds/log": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    },
+    "api/wallets/user-diamonds/quote": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan"
+        ]
+    }
+}

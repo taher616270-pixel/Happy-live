@@ -1,0 +1,51 @@
+{
+    "admin": [
+        "Actions"
+    ],
+    "api": [
+        "freez_charge",
+        "blockRoom",
+        "permanentBanRoom",
+        "youAreBannedFromRoom",
+        "kickedTemporarily",
+        "joinedRoom",
+        "updated_successfully",
+        "ban_expired"
+    ],
+    "api_responses": [
+        "this_user_not_found",
+        "room_not_found",
+        "failed",
+        "you_dont_have_permission",
+        "Successfully_unlocked_the_microphone",
+        "Failed_to_unlock_microphone",
+        "missing_owner_id",
+        "Missing_data",
+        "position_error",
+        "Success_on_the_mic",
+        "Successfully_locked_the_microphone_position",
+        "Failed_to_lock_microphone",
+        "user_already_muted",
+        "user_already_un_muted",
+        "liveTime",
+        "hours",
+        "closedRoom",
+        "success"
+    ],
+    "dashboard": [
+        "all",
+        "popular",
+        "new",
+        "pk",
+        "close_room",
+        "country"
+    ],
+    "messages": [
+        "comment_opened",
+        "comment_closed",
+        "cancel",
+        "confirm_delete",
+        "are_you_sure",
+        "yes_delete"
+    ]
+}

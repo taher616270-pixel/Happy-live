@@ -1,0 +1,6 @@
+name: x-panel.error-summary
+group: Forms
+when: How many things need fixing after a failed save, with a link to each field.
+---
+# Two errors
+<x-panel.error-summary :items="[['message' => 'The name is required', 'target' => 'lib-name'], ['message' => 'The phone is not valid', 'target' => 'lib-phone']]" />

@@ -1,0 +1,3 @@
+# The chat attachment menu can take a photo with the camera.
+ios_plist:
+  NSCameraUsageDescription: "This app needs access to the camera to take photos and record video."

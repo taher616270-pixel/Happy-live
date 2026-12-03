@@ -1,0 +1,13 @@
+{
+    "name": "Gifts",
+    "alias": "gifts",
+    "description": "Gifts: the catalogue and its categories, sending a gift at the places other features offer, the gift log and the bag, the panel screens that manage them.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Gifts\\Providers\\GiftsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

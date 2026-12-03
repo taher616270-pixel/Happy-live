@@ -1,0 +1,156 @@
+{
+    "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+    "slug": "word_filter",
+    "feature_slug": "word_filter",
+    "kind": "feature",
+    "addon_of": [],
+    "requires": [],
+    "in_progress": false,
+    "sort": 20,
+    "t": {
+        "en": {
+            "name": "Word Filter",
+            "summary": "A list of words per language that the server refuses in what people type, and the same list for the app to check.",
+            "what": [
+                "You keep one list of words per language from the control panel (Users > Word Filter): add, edit, switch a word off or delete it.",
+                "When a person types a listed word in a field that a feature has declared as typed text (a profile name, a chat message...), the server refuses it with a clear message in the person's language, before anything is saved.",
+                "The app downloads the same list once (it is public and cached) and tells the person before sending."
+            ],
+            "addons": [],
+            "deps": "The base users only. Chat, Rooms and Live use it to check what people send, and work without it.",
+            "remove": "Disable the feature in the base with one command (shown on this page). Nothing is checked after that. Your word list is kept."
+        },
+        "ar": {
+            "name": "فلتر الكلمات",
+            "summary": "قايمة كلمات لكل لغة السيرفر بيرفضها في اللي الناس بتكتبه، ونفس القايمة التطبيق بيفحص بيها.",
+            "what": [
+                "بتحافظ على قايمة كلمات لكل لغة من لوحة التحكم (المستخدمين > فلتر الكلمات): تضيف وتعدّل وتوقف كلمة أو تمسحها.",
+                "لو حد كتب كلمة من القايمة في حقل نص أي ميزة أعلنت عنه (اسم في البروفايل، رسالة...)، السيرفر بيرفض بنص واضح بلغة الشخص، قبل ما أي حاجة تتحفظ.",
+                "التطبيق بينزّل نفس القايمة مرة واحدة (عامة ومتخزنة) وبينبّه الشخص قبل الإرسال."
+            ],
+            "addons": [],
+            "deps": "المستخدمين بس من الأساس. الدردشة والغرف والبث بيستخدموها يفحصوا اللي الناس بتبعته، وبيشتغلوا من غيرها.",
+            "remove": "بتوقف الميزة من الأساس بأمر واحد (ظاهر في الصفحة دي). مفيش حاجة بتتفحص بعدها. وقايمة كلماتك بتفضل محفوظة."
+        },
+        "fr": {
+            "name": "Filtre de mots",
+            "summary": "Une liste de mots par langue que le serveur refuse dans ce que les gens saisissent, et la même liste pour que l'application la vérifie.",
+            "what": [
+                "Vous gérez une liste de mots par langue depuis le panneau (Utilisateurs > Filtre de mots) : ajouter, modifier, désactiver ou supprimer un mot.",
+                "Si une personne saisit un mot de la liste dans un champ de texte déclaré par une fonctionnalité (nom de profil, message...), le serveur le refuse avec un message clair dans sa langue, avant tout enregistrement.",
+                "L'application télécharge la même liste une fois (publique et mise en cache) et prévient la personne avant l'envoi."
+            ],
+            "addons": [],
+            "deps": "Uniquement les utilisateurs de la base. Chat, Salons et Direct l'utilisent pour vérifier ce qui est envoyé, et fonctionnent sans elle.",
+            "remove": "Désactivez la fonctionnalité dans la base avec une commande (affichée sur cette page). Plus rien n'est vérifié ensuite. Votre liste de mots est conservée."
+        },
+        "hi": {
+            "name": "शब्द फ़िल्टर",
+            "summary": "हर भाषा के लिए शब्दों की सूची जिसे सर्वर लोगों के लिखे में अस्वीकार करता है, और वही सूची ऐप जाँच के लिए इस्तेमाल करता है।",
+            "what": [
+                "आप कंट्रोल पैनल (उपयोगकर्ता > शब्द फ़िल्टर) से हर भाषा की शब्द सूची रखते हैं: शब्द जोड़ें, बदलें, बंद करें या हटाएँ।",
+                "जब कोई व्यक्ति किसी फ़ीचर द्वारा घोषित टेक्स्ट फ़ील्ड (प्रोफ़ाइल नाम, चैट संदेश...) में सूची का शब्द लिखता है, तो सर्वर कुछ भी सहेजने से पहले उसकी भाषा में साफ़ संदेश के साथ उसे अस्वीकार करता है।",
+                "ऐप वही सूची एक बार डाउनलोड करता है (सार्वजनिक और कैश की हुई) और भेजने से पहले व्यक्ति को बताता है।"
+            ],
+            "addons": [],
+            "deps": "सिर्फ़ बेस के उपयोगकर्ता। चैट, रूम और लाइव इसका उपयोग भेजे गए टेक्स्ट की जाँच के लिए करते हैं, और इसके बिना भी चलते हैं।",
+            "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इस पेज पर दिखाई गई)। इसके बाद कुछ भी जाँचा नहीं जाता। आपकी शब्द सूची सुरक्षित रहती है।"
+        },
+        "bn": {
+            "name": "শব্দ ফিল্টার",
+            "summary": "প্রতিটি ভাষার জন্য শব্দের তালিকা, যা মানুষ যা লেখে সার্ভার তাতে প্রত্যাখ্যান করে, এবং অ্যাপ একই তালিকা দিয়ে যাচাই করে।",
+            "what": [
+                "আপনি কন্ট্রোল প্যানেল (ব্যবহারকারী > শব্দ ফিল্টার) থেকে প্রতিটি ভাষার শব্দ তালিকা রাখেন: শব্দ যোগ, সম্পাদনা, বন্ধ বা মুছে ফেলুন।",
+                "কেউ কোনো ফিচারের ঘোষিত টেক্সট ফিল্ডে (প্রোফাইল নাম, চ্যাট বার্তা...) তালিকার শব্দ লিখলে সার্ভার কিছু সংরক্ষণের আগেই তার ভাষায় স্পষ্ট বার্তাসহ তা প্রত্যাখ্যান করে।",
+                "অ্যাপ একই তালিকা একবার ডাউনলোড করে (সর্বজনীন ও ক্যাশ করা) এবং পাঠানোর আগে ব্যক্তিকে জানায়।"
+            ],
+            "addons": [],
+            "deps": "শুধু বেসের ব্যবহারকারী। চ্যাট, রুম ও লাইভ পাঠানো লেখা যাচাইয়ে এটি ব্যবহার করে, এবং এটি ছাড়াও চলে।",
+            "remove": "বেসে একটি কমান্ডে ফিচার বন্ধ করুন (এই পেজে দেখানো)। এরপর কিছুই যাচাই হয় না। আপনার শব্দ তালিকা থেকে যায়।"
+        },
+        "ur": {
+            "name": "لفظ فلٹر",
+            "summary": "ہر زبان کے لیے الفاظ کی فہرست جسے سرور لوگوں کی لکھی ہوئی بات میں رد کرتا ہے، اور وہی فہرست ایپ جانچ کے لیے استعمال کرتی ہے۔",
+            "what": [
+                "آپ کنٹرول پینل (صارفین > لفظ فلٹر) سے ہر زبان کی فہرست رکھتے ہیں: لفظ شامل کریں، بدلیں، بند کریں یا حذف کریں۔",
+                "جب کوئی شخص کسی فیچر کے اعلان کردہ ٹیکسٹ فیلڈ (پروفائل نام، چیٹ پیغام...) میں فہرست کا لفظ لکھتا ہے تو سرور کچھ محفوظ کرنے سے پہلے اس کی زبان میں واضح پیغام کے ساتھ اسے رد کر دیتا ہے۔",
+                "ایپ وہی فہرست ایک بار ڈاؤن لوڈ کرتی ہے (عوامی اور کیش شدہ) اور بھیجنے سے پہلے شخص کو بتاتی ہے۔"
+            ],
+            "addons": [],
+            "deps": "صرف بیس کے صارفین۔ چیٹ، رومز اور لائیو اسے بھیجے گئے متن کی جانچ کے لیے استعمال کرتے ہیں، اور اس کے بغیر بھی چلتے ہیں۔",
+            "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اس صفحے پر دکھائی گئی)۔ اس کے بعد کچھ نہیں جانچا جاتا۔ آپ کی فہرست محفوظ رہتی ہے۔"
+        },
+        "tr": {
+            "name": "Kelime Filtresi",
+            "summary": "Sunucunun insanların yazdıklarında reddettiği, dil başına kelime listesi; uygulama da aynı listeyle kontrol eder.",
+            "what": [
+                "Kontrol panelinden (Kullanıcılar > Kelime Filtresi) dil başına bir kelime listesi tutarsınız: kelime ekleyin, düzenleyin, kapatın veya silin.",
+                "Biri, bir özelliğin yazı alanı olarak bildirdiği bir alana (profil adı, sohbet mesajı...) listedeki bir kelimeyi yazarsa sunucu, hiçbir şey kaydedilmeden önce kişinin dilinde net bir mesajla reddeder.",
+                "Uygulama aynı listeyi bir kez indirir (herkese açık ve önbellekli) ve göndermeden önce kişiyi uyarır."
+            ],
+            "addons": [],
+            "deps": "Yalnızca temel kullanıcılar. Sohbet, Odalar ve Canlı yayın, gönderilenleri kontrol etmek için kullanır ve onsuz da çalışır.",
+            "remove": "Özelliği temelde tek komutla kapatın (bu sayfada gösterilir). Sonrasında hiçbir şey kontrol edilmez. Kelime listeniz saklanır."
+        },
+        "fa": {
+            "name": "فیلتر کلمات",
+            "summary": "فهرستی از کلمات برای هر زبان که سرور در نوشته‌های کاربران رد می‌کند و برنامه با همان فهرست بررسی می‌کند.",
+            "what": [
+                "از پنل کنترل (کاربران > فیلتر کلمات) برای هر زبان یک فهرست نگه می‌دارید: کلمه اضافه، ویرایش، غیرفعال یا حذف کنید.",
+                "وقتی کسی در فیلد متنی که یک ویژگی اعلام کرده (نام پروفایل، پیام چت...) کلمه‌ای از فهرست بنویسد، سرور پیش از ذخیره هر چیزی با پیامی روشن به زبان او آن را رد می‌کند.",
+                "برنامه همان فهرست را یک بار دانلود می‌کند (عمومی و کش‌شده) و پیش از ارسال به کاربر هشدار می‌دهد."
+            ],
+            "addons": [],
+            "deps": "فقط کاربران پایه. گفتگو، اتاق‌ها و پخش زنده برای بررسی پیام‌های ارسالی از آن استفاده می‌کنند و بدون آن هم کار می‌کنند.",
+            "remove": "ویژگی را با یک دستور در پایه غیرفعال کنید (در همین صفحه نشان داده شده). پس از آن چیزی بررسی نمی‌شود. فهرست کلمات شما حفظ می‌شود."
+        },
+        "de": {
+            "name": "Wortfilter",
+            "summary": "Eine Wortliste pro Sprache, die der Server in Eingaben ablehnt, und dieselbe Liste für die App zur Prüfung.",
+            "what": [
+                "Sie pflegen im Kontrollpanel (Benutzer > Wortfilter) eine Liste pro Sprache: Wort hinzufügen, ändern, ausschalten oder löschen.",
+                "Schreibt jemand ein Wort der Liste in ein Textfeld, das eine Funktion angemeldet hat (Profilname, Chatnachricht...), lehnt der Server es vor jedem Speichern mit einer klaren Meldung in der Sprache der Person ab.",
+                "Die App lädt dieselbe Liste einmal herunter (öffentlich und zwischengespeichert) und warnt die Person vor dem Senden."
+            ],
+            "addons": [],
+            "deps": "Nur die Benutzer der Basis. Chat, Räume und Live nutzen ihn, um Gesendetes zu prüfen, und laufen auch ohne ihn.",
+            "remove": "Deaktivieren Sie die Funktion in der Basis mit einem Befehl (auf dieser Seite gezeigt). Danach wird nichts mehr geprüft. Ihre Wortliste bleibt erhalten."
+        },
+        "ru": {
+            "name": "Фильтр слов",
+            "summary": "Список слов для каждого языка, который сервер отклоняет в тексте пользователей, и тот же список для проверки в приложении.",
+            "what": [
+                "Вы ведёте в панели управления (Пользователи > Фильтр слов) список слов для каждого языка: добавляйте, меняйте, отключайте или удаляйте слова.",
+                "Если человек вводит слово из списка в текстовое поле, объявленное функцией (имя профиля, сообщение в чате...), сервер до сохранения отклоняет его понятным сообщением на языке пользователя.",
+                "Приложение один раз скачивает тот же список (публичный, с кешем) и предупреждает человека до отправки."
+            ],
+            "addons": [],
+            "deps": "Только пользователи базы. Чат, Комнаты и Эфир используют его для проверки отправляемого и работают без него.",
+            "remove": "Отключите функцию в базе одной командой (показана на этой странице). После этого ничего не проверяется. Ваш список слов сохраняется."
+        },
+        "zh": {
+            "name": "词语过滤",
+            "summary": "按语言维护的词语列表，服务器会拒绝用户输入中的这些词，应用也用同一列表检查。",
+            "what": [
+                "你在控制面板（用户 > 词语过滤）中为每种语言维护一份列表：添加、编辑、停用或删除词语。",
+                "当有人在某个功能声明的文本字段（资料名称、聊天消息等）中输入列表里的词，服务器会在保存任何内容之前，用对方的语言给出清晰提示并拒绝。",
+                "应用只下载一次同一份列表（公开并缓存），并在发送前提醒用户。"
+            ],
+            "addons": [],
+            "deps": "仅需基础版的用户系统。聊天、房间和直播用它检查发送内容，没有它也能运行。",
+            "remove": "在基础版用一条命令停用该功能（本页会显示）。之后不再检查任何内容，你的词语列表会保留。"
+        },
+        "ko": {
+            "name": "단어 필터",
+            "summary": "언어별 단어 목록으로, 서버가 사람들이 입력한 내용에서 거부하고 앱도 같은 목록으로 검사합니다.",
+            "what": [
+                "제어판(사용자 > 단어 필터)에서 언어별 목록을 관리합니다: 단어 추가, 수정, 끄기, 삭제.",
+                "누군가 기능이 선언한 텍스트 입력란(프로필 이름, 채팅 메시지 등)에 목록의 단어를 입력하면, 서버가 아무것도 저장하기 전에 그 사람의 언어로 분명한 메시지와 함께 거부합니다.",
+                "앱은 같은 목록을 한 번 내려받아(공개, 캐시) 보내기 전에 사용자에게 알려 줍니다."
+            ],
+            "addons": [],
+            "deps": "기본 사용자만 필요합니다. 채팅, 룸, 라이브가 보낸 내용을 검사하는 데 사용하며, 없어도 동작합니다.",
+            "remove": "기본에서 명령 하나로 기능을 끕니다(이 페이지에 표시). 이후에는 아무것도 검사하지 않습니다. 단어 목록은 보존됩니다."
+        }
+    }
+}

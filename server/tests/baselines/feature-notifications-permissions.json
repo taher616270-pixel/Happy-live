@@ -1,0 +1,473 @@
+{
+    "note": "A feature owns its notifications and its panel permissions (owner, 11-15). A ratchet, ONE BLOCK PER FEATURE: a card that fixes something lowers its own block (the list and its max, which must equal what the list holds); a feature that is not here starts from zero. raw_sends = {file::function: how many raw sends it makes} (a push or inbox write that skips slots.notification_types + Notifier::send: Common::sendOfficialMessage, send_firebase_notification, CustomNotification::send*, the Firebase / official-message jobs, a callable or a variable class of them, UserOfficialMessage / CountryNotification writes, ->notify, Notification::send/route, Mail::, a Notification class); type_label_gaps = registered types whose name or description misses en or ar; typeless_user_events = user events with no type (cannot be switched off); permission_names = panel permissions without a translated name (keys; legacy = how many legacy rows have none); ungated_controllers = panel controllers with no gate (#menu-only: only the menu entry is gated).",
+    "modules": {
+        "AdminPositions": {
+            "raw_sends": {
+                "max": 1,
+                "sites": {
+                    "Modules/AdminPositions/Country/Helper/CountryNotificationHelper.php::notify": 1
+                }
+            },
+            "permission_names": {
+                "max": 1,
+                "keys": [
+                    "admin_positions.reduce-entity-coins"
+                ],
+                "legacy": 30
+            },
+            "ungated_controllers": {
+                "max": 1,
+                "files": [
+                    "Modules/AdminPositions/Region/Http/Controllers/DedicateRewardHistoryController.php"
+                ]
+            }
+        },
+        "AgencyApp": {
+            "raw_sends": {
+                "max": 3,
+                "sites": {
+                    "Modules/AgencyApp/Notifications/AcceptAgency.php::(class)": 1,
+                    "Modules/AgencyApp/Notifications/RefuseAgency.php::(class)": 1,
+                    "Modules/AgencyApp/Services/Domain/AgencyJoinRequests.php::announceAgencyDecision": 1
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 96
+            },
+            "ungated_controllers": {
+                "max": 0,
+                "files": []
+            }
+        },
+        "Badge": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/Badge/Services/BadgeNotifier.php::dedicated": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 8
+            }
+        },
+        "Banners": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 18
+            }
+        },
+        "Bd": {
+            "raw_sends": {
+                "max": 1,
+                "sites": {
+                    "Modules/Bd/Http/Controllers/Api/BdWalletController.php::charge": 1
+                }
+            },
+            "permission_names": {
+                "max": 1,
+                "keys": [
+                    "bd.delete-bd"
+                ],
+                "legacy": 16
+            }
+        },
+        "Charizma": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 5
+            }
+        },
+        "Chat": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 2
+            }
+        },
+        "ChatChannels": {
+            "permission_names": {
+                "max": 4,
+                "keys": [
+                    "chat_channels.browse",
+                    "chat_channels.browse-message-content",
+                    "chat_channels.delete",
+                    "chat_channels.edit"
+                ],
+                "legacy": 0
+            }
+        },
+        "ChatGroups": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 4
+            }
+        },
+        "ChatStories": {
+            "permission_names": {
+                "max": 3,
+                "keys": [
+                    "chat_stories.browse-stories",
+                    "chat_stories.delete-stories",
+                    "chat_stories.edit-settings"
+                ],
+                "legacy": 0
+            }
+        },
+        "CustomerService": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 4
+            }
+        },
+        "DailyPrize": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "Emoji": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 11
+            }
+        },
+        "EventChargeKing": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 15
+            }
+        },
+        "EventPk": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/EventPk/Services/PkEventNotifier.php::pkEventWinner": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "EventWeeklyStar": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/EventWeeklyStar/Services/WeeklyStarNotifier.php::weeklyStarWinner": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "Events": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 7
+            }
+        },
+        "Family": {
+            "raw_sends": {
+                "max": 0
+            },
+            "type_label_gaps": {
+                "max": 0
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 19
+            }
+        },
+        "Form": {
+            "raw_sends": {
+                "max": 0,
+                "sites": {}
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 8
+            }
+        },
+        "Games": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 15
+            }
+        },
+        "GamesUtd": {
+            "permission_names": {
+                "max": 1,
+                "keys": [
+                    "games_utd.browse-unmatched-wins"
+                ],
+                "legacy": 0
+            }
+        },
+        "Gifts": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 12
+            }
+        },
+        "HostLevel": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/HostLevel/Http/Services/HostLevelService.php::sendBatchNotifications": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 12
+            }
+        },
+        "Invitation": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 6
+            }
+        },
+        "Live": {
+            "permission_names": {
+                "max": 1,
+                "keys": [
+                    "live.browse-reports"
+                ],
+                "legacy": 5
+            }
+        },
+        "LuckyBox": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/LuckyBox/Services/LuckyBoxNotifier.php::send": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "LuckyGifts": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 2
+            }
+        },
+        "Mall": {
+            "raw_sends": {
+                "max": 8,
+                "sites": {
+                    "Modules/Mall/Services/EloquentPackGrant.php::addEvintsWareToUser": 2,
+                    "Modules/Mall/Services/EloquentPackGrant.php::addWareToUser": 2,
+                    "Modules/Mall/Services/PackNotifier.php::mallSend": 2,
+                    "Modules/Mall/Services/PackNotifier.php::wareVip": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 13
+            }
+        },
+        "Milestones": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 2
+            }
+        },
+        "Music": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 2
+            }
+        },
+        "PaymentGateways": {
+            "raw_sends": {
+                "max": 7,
+                "sites": {
+                    "Modules/PaymentGateways/Admin/Actions/UsersChargeAction.php::handleUserCharge": 1,
+                    "Modules/PaymentGateways/Http/Controllers/Api/V1/ChargeController.php::ChargeDollarForOwner_to_users": 1,
+                    "Modules/PaymentGateways/Http/Controllers/Api/V1/ChargeController.php::chargeToUser": 1,
+                    "Modules/PaymentGateways/Services/ChargeNotifier.php::chargeAction": 2,
+                    "Modules/PaymentGateways/Services/HostSalaryNotifier.php::hostSalary": 2
+                }
+            },
+            "type_label_gaps": {
+                "max": 1,
+                "gaps": {
+                    "notification_types.admin_warning": "en+ar"
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 55
+            }
+        },
+        "RankingReward": {
+            "raw_sends": {
+                "max": 3,
+                "sites": {
+                    "Modules/RankingReward/Console/RankingPayoutCommand.php::dispatchNotification": 1,
+                    "Modules/RankingReward/Jobs/SendFirebaseNotificationIndividualUserJob.php::handle": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "Reals": {
+            "raw_sends": {
+                "max": 1,
+                "sites": {
+                    "Modules/Reals/Services/ReelNotifier.php::send": 1
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 9
+            }
+        },
+        "RoleRewards": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 5
+            }
+        },
+        "RoomBackgrounds": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 5
+            }
+        },
+        "RoomBoom": {
+            "raw_sends": {
+                "max": 6,
+                "sites": {
+                    "Modules/RoomBoom/Jobs/NewRoomBoomRewardJob.php::dispatchCoinNotification": 2,
+                    "Modules/RoomBoom/Jobs/NewRoomBoomRewardJob.php::dispatchGiftNotification": 2,
+                    "Modules/RoomBoom/Jobs/NewRoomBoomRewardJob.php::dispatchWareNotification": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 18
+            }
+        },
+        "RoomTarget": {
+            "raw_sends": {
+                "max": 2,
+                "sites": {
+                    "Modules/RoomTarget/Services/RoomTargetNotifier.php::roomTargetRewardReady": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 13
+            }
+        },
+        "SpecialId": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 14
+            }
+        },
+        "SwitchAccount": {
+            "permission_names": {
+                "max": 2,
+                "keys": [
+                    "account_switch.browse-account-limit",
+                    "account_switch.edit-account-limit"
+                ],
+                "legacy": 0
+            }
+        },
+        "Targets": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 1
+            }
+        },
+        "Tasks": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 10
+            }
+        },
+        "Vip": {
+            "raw_sends": {
+                "max": 4,
+                "sites": {
+                    "Modules/Vip/Helpers/VipCommon.php::createUserVip": 2,
+                    "Modules/Vip/Services/VipNotifier.php::vips": 2
+                }
+            },
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 23
+            }
+        },
+        "VoiceRooms": {
+            "raw_sends": {
+                "max": 4,
+                "sites": {
+                    "Modules/VoiceRooms/Domain/Services/EnteranceRoomServices.php::enterRoom": 1,
+                    "Modules/VoiceRooms/Domain/Services/EnteranceRoomServices.php::handleOwnerLogic": 1,
+                    "Modules/VoiceRooms/Domain/Services/EnteranceRoomServices.php::makeRequestInviteRoom": 1,
+                    "Modules/VoiceRooms/Services/RoomSharePush.php::send": 1
+                }
+            },
+            "permission_names": {
+                "max": 1,
+                "keys": [
+                    "voice_rooms.browse-room-reports"
+                ],
+                "legacy": 23
+            }
+        },
+        "WordFilter": {
+            "permission_names": {
+                "max": 0,
+                "keys": [],
+                "legacy": 5
+            }
+        }
+    }
+}

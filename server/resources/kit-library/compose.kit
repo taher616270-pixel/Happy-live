@@ -1,0 +1,19 @@
+name: x-panel.compose
+group: Pages & layout
+when: A page that writes something and shows how it will look: the form's cards on one side, a sticky preview on the other.
+---
+# Write a notification, preview it, send it
+<x-panel.compose>
+    <x-panel.card title="The message" subtitle="What your users will read on their phones" icon="fa fa-pencil">
+        <div class="pnl-form">
+            <x-panel.field label="Title" for="k-title"><input id="k-title" class="pnl-input" placeholder="A short headline"></x-panel.field>
+            <x-panel.field label="Message text" for="k-body"><textarea id="k-body" class="pnl-textarea pnl-textarea--tall" placeholder="What do you want to tell your users?"></textarea></x-panel.field>
+        </div>
+    </x-panel.card>
+    <x-panel.card title="Who receives it" subtitle="Choose the audience; you confirm before anything is sent" icon="fa fa-users">
+        <x-panel.field label="Audience" for="k-aud"><div class="pnl-selectwrap"><select id="k-aud" class="pnl-select"><option>All users</option><option>By language</option><option>By platform</option></select></div></x-panel.field>
+    </x-panel.card>
+    <x-slot:aside>
+        <x-panel.notification-preview title="New offer for you" body="Open the app today and pick your reward." />
+    </x-slot:aside>
+</x-panel.compose>

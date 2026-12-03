@@ -1,0 +1,12 @@
+{
+    "name": "panel-assets",
+    "private": true,
+    "description": "Builds the admin panel CSS/JS bundles committed under public/build/panel (see README.md).",
+    "scripts": {
+        "build": "node build.mjs",
+        "build:panel": "node build.mjs"
+    },
+    "devDependencies": {
+        "esbuild": "0.28.2"
+    }
+}

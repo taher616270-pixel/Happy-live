@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'name' => 'المستويات',
+    'description' => 'مستوى المستخدم: يرتفع مستوى الثراء مع الهدايا التي يرسلها، ويرتفع مستوى الجاذبية مع الهدايا التي يستلمها. وتشمل الميزة صفحات المستويات والشارات، وإعدادات السلم في لوحة التحكم، وإشعارات الترقية.',
+    'permission_browse_level' => 'عرض المستويات',
+    'permission_create_level' => 'إضافة مستوى',
+    'permission_delete_level' => 'حذف مستوى',
+    'permission_edit_level' => 'تعديل مستوى',
+    'permission_show_level' => 'عرض تفاصيل مستوى',
+    'permission_browse_level_user_history' => 'عرض سجل تغيّر المستويات',
+    'permission_browse_level_interval' => 'عرض فترات المستويات',
+    'permission_create_level_interval' => 'إضافة فترة مستوى',
+    'permission_delete_level_interval' => 'حذف فترة مستوى',
+    'permission_edit_level_interval' => 'تعديل فترة مستوى',
+    'permission_show_level_interval' => 'عرض تفاصيل فترة مستوى',
+    'permission_browse_reward_level_interval' => 'عرض مكافآت فترات المستويات',
+    'permission_create_reward_level_interval' => 'إضافة مكافأة لفترة مستوى',
+    'permission_delete_reward_level_interval' => 'حذف مكافأة فترة مستوى',
+    'permission_edit_reward_level_interval' => 'تعديل مكافأة فترة مستوى',
+    'permission_show_reward_level_interval' => 'عرض تفاصيل مكافأة فترة مستوى',
+    'permission_browse_level_rewards_history' => 'استعرض سجل مكافآت المستوى',
+    'permission_browse_edit_level' => 'عرض التعديل السريع للمستوى',
+    'permission_edit_edit_level' => 'استخدام التعديل السريع للمستوى',
+    'permission_levels_add_exp' => 'منح نقاط المستوى',
+    'permission_edit_ovip_settings' => 'تعديل إعدادات المستويات',
+];

@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: banners_splash
+enabled: true
+paths: [features/banners]
+components: [event_card, web_view]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: banners ~ [Bb]anners?(?![a-z])
+guard_ok: debugShowCheckedModeBanner
+modules:
+  - {class: BannersModule, path: features/banners/banners_module.dart, order: 380}

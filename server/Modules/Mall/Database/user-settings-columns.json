@@ -1,0 +1,4 @@
+{
+    "_about": "The columns of user_settings that this feature owns (merged by UserSettingColumns::registry()); the provider switches them on with UserSettingColumns::enable.",
+    "columns": {}
+}

@@ -1,0 +1,7 @@
+name: x-panel.color-input
+group: Forms
+when: A form asks for a colour as a HEX code: the code is always in view and takes a paste, and the swatch opens the kit's picker (HEX first, with an eyedropper where the browser has one). It posts #RRGGBB.
+note: Validate it with new \App\Admin\Rules\PanelHexColor(); the value to store is PanelHexColor::normalize($value). A laravel-admin form's $form->color() already draws it.
+---
+# A colour by HEX
+<x-panel.field label="Brand colour" for="lib-color"><x-panel.color-input id="lib-color" name="lib_color" value="#1A73E8" /></x-panel.field>

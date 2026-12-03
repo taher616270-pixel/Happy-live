@@ -1,0 +1,22 @@
+name: x-panel.chart-card
+group: Statistics & charts
+when: A card with one chart (Chart.js through PanelChart), a range switch in its header and a legend; donut for a ring with its total in the hole.
+---
+# Bar chart with a range switch
+<x-panel.chart-card icon="fa fa-line-chart" title="Signups" subtitle="Last 7 days" canvas="lib-chart-bars" height="sm">
+    <x-slot:header>
+        <div class="pnl-seg"><button type="button" aria-pressed="true">7d</button><button type="button" aria-pressed="false">30d</button></div>
+    </x-slot:header>
+</x-panel.chart-card>
+---
+# Donut with a legend
+<x-panel.chart-card donut icon="fa fa-pie-chart" title="Users by platform" canvas="lib-chart-donut">
+    <x-slot:center><b>12,480</b><span>users</span></x-slot:center>
+    <x-slot:legend>
+        <ul class="pnl-legend pnl-legend--col">
+            <li style="--c:var(--chart-1)"><span><i></i>Android</span><b>7,480</b></li>
+            <li style="--c:var(--chart-2)"><span><i></i>iOS</span><b>4,200</b></li>
+            <li style="--c:var(--chart-3)"><span><i></i>Website</span><b>800</b></li>
+        </ul>
+    </x-slot:legend>
+</x-panel.chart-card>

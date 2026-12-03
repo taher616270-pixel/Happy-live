@@ -1,0 +1,13 @@
+{
+    "name": "Profile",
+    "alias": "profile",
+    "description": "The profile of a person: opening and editing it (name, photo, covers, bio, date of birth, country, UID), liking and ignoring people, following people and friends, who looked at my profile, the personal block list, the world list of countries, and finding people near you.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Profile\\Providers\\ProfileServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

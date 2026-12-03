@@ -1,0 +1,21 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2024_03_14_112125_create_daily_gifts_table": "4da9909776b528740530aa839573572a1f2d8f3a202e4dc2ed07c2ca3dff43a5",
+        "2024_03_14_123745_create_daily_gift_types_table": "e18d42a348e17ae54875b19aafc4368ae78709fabf899349e0975ae7e4aed8aa",
+        "2024_03_14_124849_create_daily_gift_counts_table": "af72eb0837db0c37f6f81d980397cb1c0d32ab2a0ebcad37adac8a9d89154f99",
+        "2024_03_14_130453_create_daily_user_gifts_table": "a3628d7ac2a82d105b5add167d6ae89882ab0b602b5743fc5748b252364da9c7",
+        "2024_03_14_131355_add_type_to_daily_gifts": "ce8eb810f0ea565c37a3cdd6342f5b19ed958ccceae6a83bd22d41d0c83c8148",
+        "2025_05_06_065245_change_target_column_type_in_daily_user_gifts_table": "7c14d1f2cdb087927961b2fa7df9f208ad9c1972e4f599ec83f78b3a8fa920b0",
+        "2025_08_04_101329_rename_expir_column_in_daily_gifts_table": "e48f588ffa6da1e85fae4c58a5c23d38a2bd70b5c48a3c2db94c898d9d4edb64",
+        "2026_08_18_110000_seed_weekly_checkin_menu_under_users": "384a2366ad5eca93fc9d20727a49cb73515dbf0e6deb6e50f6f6dd869b0b40a2",
+        "2026_09_07_120000_daily_prize_stop_reward_tables_paying_the_same_claim_twice": "b5d017f6468754530426d7ac74ffcd5c21f474a6f6420c73af7046a41555c875",
+        "2026_09_14_181001_daily_prize_replays_drop_exact_duplicate_indexes": "9d30777702966bfea4d4166f26658289d7080dce4225c6151ef848823b08964d",
+        "2026_09_30_130000_add_unique_index_to_daily_gift_counts": "5921e86c5026de451d010e0a526de2336c3d0394ac80bd02350d4e15fd4c6cc7",
+        "2026_10_18_200000_record_the_daily_prize_panel_rows_that_already_exist": "3cf168afd95c4e70e1a46c551965295764d9beb195b11cae4747161bce2a01ca",
+        "2026_10_18_200100_open_the_daily_prize_switch_row": "9be45563285a9a4668727a48876ebc415c107084d4fb1754c8fbe5c7e294bf3e",
+        "2026_11_06_100000_move_the_daily_prize_leaf_into_its_own_section": "ecb8115911a6d2ee54d637115fe09b1d8c3b981df7a1767c4d1dfea73f3f94c3",
+        "2026_11_06_200000_put_the_daily_prize_section_after_users": "f2ef47c312a758651227bf13114c5dfb11d41a8757d582264321082b1272afb5",
+        "2026_11_08_200000_make_the_daily_prize_page_a_direct_menu_item": "e04108fbcf2ccf8ac442b83b26c32b395f3e17805e87703b27cd06d1f1d34d8c"
+    }
+}

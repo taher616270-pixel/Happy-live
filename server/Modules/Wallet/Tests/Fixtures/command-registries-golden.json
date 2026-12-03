@@ -1,0 +1,87 @@
+{
+    "media_audit": {
+        "achievement_levels": [
+            [
+                "valid_image",
+                "image_type",
+                "generic",
+                "Modules\\Achievement\\Entities\\AchievementLevel"
+            ]
+        ],
+        "emojis": [
+            [
+                "emoji",
+                "image_type",
+                "animated_webp",
+                "Modules\\Emoji\\Entities\\Emoji"
+            ]
+        ],
+        "gifts": [
+            [
+                "show_img",
+                "image_type",
+                "generic",
+                "Modules\\Gifts\\Entities\\Gift"
+            ]
+        ],
+        "wares": [
+            [
+                "img2",
+                "image_type",
+                "generic",
+                "Modules\\Mall\\Models\\Ware"
+            ]
+        ],
+        "room_boom_levels": [
+            [
+                "video",
+                "image_type",
+                "generic",
+                "Modules\\RoomBoom\\Entities\\RoomBoomLevel"
+            ],
+            [
+                "background_image",
+                "image_type_background",
+                "generic",
+                "Modules\\RoomBoom\\Entities\\RoomBoomLevel"
+            ],
+            [
+                "boom_image",
+                "image_type_boom",
+                "generic",
+                "Modules\\RoomBoom\\Entities\\RoomBoomLevel"
+            ],
+            [
+                "banner_image",
+                "image_type_banner",
+                "generic",
+                "Modules\\RoomBoom\\Entities\\RoomBoomLevel"
+            ]
+        ],
+        "boom_percentages": [
+            [
+                "image",
+                "image_type",
+                "generic",
+                "Modules\\RoomBoom\\Entities\\BoomPercentage"
+            ]
+        ]
+    },
+    "keep": {
+        "Modules\\AgencyApp\\Jobs\\IncreaseDiamondJob": "kept in failed_jobs as evidence - do NOT queue:retry blindly (NOT idempotent: a plain increment, no dispatch-key claim - see #368); confirm by hand whether monthly_diamond_receives already reflects it before deciding to replay or discard",
+        "Modules\\Invitation\\Jobs\\ApplyChargeInvitationCommissionJob": "still in failed_jobs - the inviter commission on a committed charge may be unpaid; replay with queue:retry <uuid> (idempotent), never credit by hand",
+        "Modules\\LuckyGifts\\Jobs\\FinishLuckyRound": "still in failed_jobs - the exp, medal, ranking or the place frames of a paid round may not be applied; replay with queue:retry <uuid> (idempotent), never apply by hand",
+        "Modules\\RoomBoom\\Jobs\\NewRoomBoomRewardJob": "kept in failed_jobs as evidence — DO NOT queue:retry (would pay current room visitors); compensation reads boomId/userId from these rows",
+        "Modules\\Targets\\Jobs\\SettleTargetSystemSwitch": "still in failed_jobs - the hosts of a target-system switch were not settled; their rows are pending/failed in f_targets__switch_hosts; replay with queue:retry <uuid> (idempotent per host), never pay by hand",
+        "Modules\\Targets\\Jobs\\ReconcileTargetSystemSwitchCarry": "still in failed_jobs - diamonds booked after a target-system switch settled may be uncounted; replay with queue:retry <uuid> (idempotent per host and net figure)",
+        "Modules\\Targets\\Jobs\\AccrueUnitTargetDiamonds": "still in failed_jobs - diamonds a host received were never counted toward a unit and nothing re-derives them; replay with queue:retry <uuid> (idempotent on its accrual key), never credit by hand",
+        "Modules\\Wallet\\Jobs\\LogUserCoinProfit": "still in failed_jobs - a coin ledger entry may be missing; replay with queue:retry <uuid> (idempotent on its dispatch-key claim in coin_log_dispatch_claims), never write the row by hand",
+        "Modules\\Wallet\\Jobs\\LogUserCumulativeCoinProfit": "still in failed_jobs - a cumulative coin ledger entry may be missing or unmerged; replay with queue:retry <uuid> (idempotent on its dispatch-key claim in coin_log_dispatch_claims), never write the row by hand",
+        "Modules\\Wallet\\Jobs\\UpdateUserWalletBalances": "still in failed_jobs - a wallet credit may be missing; replay with queue:retry <uuid> (idempotent on its operationId -> ledgerCredit's operation_key unique index), never credit by hand",
+        "Modules\\WalletDollars\\Jobs\\UpdateUserWalletBalances": "still in failed_jobs - a wallet credit may be missing; replay with queue:retry <uuid> (idempotent on its operationId -> ledgerCredit's operation_key unique index), never credit by hand"
+    },
+    "deny": {
+        "Modules\\AgencyApp\\Jobs\\IncreaseDiamondJob": "a replay adds the diamonds a second time: IncreaseDiamondJob is a plain increment with no dispatch-key claim (#368, #1279); its failed_jobs rows are kept as evidence - confirm by hand whether monthly_diamond_receives already reflects it, then discard or fix by hand",
+        "Modules\\RoomBoom\\Jobs\\NewRoomBoomRewardJob": "a replay pays whoever is in the room now, not who was there (#119); its failed_jobs rows are the evidence for compensation"
+    }
+}

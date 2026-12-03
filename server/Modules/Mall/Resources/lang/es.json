@@ -1,0 +1,8 @@
+{
+    "Store Types": "Tipos de tienda",
+    "store_types_help": "Ordena las pestañas de la tienda con las flechas y desactiva un tipo para dejar de venderlo: desaparece de la tienda y de la mochila, y lo que los usuarios ya tienen se queda.",
+    "Products": "Productos",
+    "store_types_up": "Subir",
+    "store_types_down": "Bajar",
+    "Event prize products": "Productos de premios de eventos"
+}

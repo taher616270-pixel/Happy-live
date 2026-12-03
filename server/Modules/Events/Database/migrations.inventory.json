@@ -1,0 +1,27 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2024_02_19_112917_create_weekly_events_table": "1abb75dc183beb14112b33b985c0aabda20b27b1c1886544645a953320465ac1",
+        "2024_02_19_114116_create_weekly_event_gifts": "eb6420e21a0ae38bb4d5f23ef6e48ebf5d99ade54be5278f072f17caa7b3be8d",
+        "2024_02_19_115357_create_rewards": "1b01ba0b781b8579fb6e09904f16ed6443863b06bca8f85ae92cbe17bb57c4b9",
+        "2024_02_19_115832_create_winners": "3e5ff6eb283f940e6499bda7596f2166d8cdb0cb09f987ae43af11d6ac3014d7",
+        "2024_02_19_120209_create_winner_rewards": "9d3f3a231e1d72efdea2078d13dbbeeecad47615b07302fa4fc75466394a76ac",
+        "2024_02_21_141954_add_type_to_weekly_stars": "8256aa955517459a22b3ac6c1e3d84863eb0ccdb3cf0987c790507876e057044",
+        "2024_02_22_085926_add_expire_to_rewards": "6e47fdf123883195811ca8a3e9e1056af1afdacbfcd27b3145159631a306dabd",
+        "2024_02_22_093850_create_general_roles_table": "7248760e1e2ebad66ae9119e30c81e563a044213f6a928cafaddbc609cdeb6cd",
+        "2024_02_22_121016_update_winner_rewards_table": "652a9c2e97cdc649edc63077972e6981437deffc0aef8ceb93112a1b82a6c77a",
+        "2024_02_28_084000_add_url_to_general_roles": "92fd9048fba3ffb097e3f94a3086b4a250c2fa0ec75110afd0dd0e5698e39f5c",
+        "2024_03_12_141954_add_type_to_weekly_stars": "366c87a34fddf0f2fc194e5e64e636ac163b5923f2fdd60a02da7e051c9aae1d",
+        "2024_03_12_151954_update_type_to_weekly_stars": "08f6acc9915586f9bce46380363fe6fa71e566dbce6d20dee5d02e6de7ecdf82",
+        "2024_03_18_142701_add_type_to_winner_rewards": "db1400bd9170165d1dd9af99d224614367b5966002c09e17840dc7e6a466ac2c",
+        "2025_05_22_132030_add_columns_to_general_roles_table": "18ec856fab2360d70206ec4f941d0051c73f7f3d53cfae58eacf30ac121af83e",
+        "2026_08_12_000000_add_desc_id_to_general_roles_table": "7e1746ddfc3f8a1588f0fa204870be55df89fd85a44df03d68a3a1881bd29736",
+        "2026_08_12_000000_add_unique_weekly_star_user_to_winners": "5cbab52a33c776792520c02ef3373039ee12dc4c408e718adfed88cae0ff5291",
+        "2026_08_12_000001_backfill_winner_rewards_winner_id": "434d8778eb65f4fcbc294e016ad439594f517a41b78f537cc9f9507e0d74a1ca",
+        "2026_09_01_010001_events_replays_widen_remaining_user_id_reference_columns_to_bigint": "5c7a6bac54b8fcec25f5b975f4cd264773b986625bb36137ed434d0ea4cfcbfd",
+        "2026_09_27_090001_events_replays_retire_the_charge_king_rank_rewards": "24a43b75550f264a96bc46efa5fcb2ea2740d2fb6d44d567f545e54e9b8f4db4",
+        "2026_10_20_100000_record_the_events_panel_rows_that_already_exist": "769ab9fa05439255b9142a7c8c1c39f9901d776d08aac838e60d26320b0d3a80",
+        "2026_11_07_100000_retire_the_event_period_add_on": "08b087a7bc16a2aaff8ee6001c35e3a2e3fe98e1a435c16894f0f5239fa20c9a",
+        "2026_11_15_100000_weekly_star_prizes_and_winners_by_side_and_rank_range": "5bb5e9dd5f6cf8badda2e6bdffe7144fc1a36c27d8bb8878ecc3c8df7f0e4006"
+    }
+}

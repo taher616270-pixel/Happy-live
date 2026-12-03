@@ -1,0 +1,8 @@
+{
+    "fields": [
+        "Modules/Wallet/Helpers/WalletHelper.php|use|method_name_en",
+        "Modules/Wallet/Helpers/WalletHelper.php|use|name_en",
+        "Modules/Wallet/Http/Controllers/Web/UserWithdrawalController.php|use|method_name_en",
+        "Modules/Wallet/Http/Controllers/Web/UserWithdrawalController.php|use|name_en"
+    ]
+}

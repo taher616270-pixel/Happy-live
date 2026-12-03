@@ -1,0 +1,8 @@
+{
+    "Store Types": "Typy sklepu",
+    "store_types_help": "Ustaw kolejność kart sklepu strzałkami i wyłącz typ, aby przestać go sprzedawać: znika ze sklepu i plecaka, a to, co użytkownicy już mają, zostaje.",
+    "Products": "Produkty",
+    "store_types_up": "W górę",
+    "store_types_down": "W dół",
+    "Event prize products": "Produkty nagród wydarzeń"
+}

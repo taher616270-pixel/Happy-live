@@ -1,0 +1,30 @@
+{
+    "api/v2/emojis": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:emoji",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/v2/emojis/categories": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:emoji",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    }
+}

@@ -1,0 +1,532 @@
+{
+    "contract": "2.1",
+    "slug": "mall",
+    "kind": "feature",
+    "version": "2.1.128",
+    "name": {
+        "key": "mall::feature.name"
+    },
+    "description": {
+        "key": "mall::feature.description"
+    },
+    "app_switch": "mall",
+    "legacy_switches": [
+        "mall"
+    ],
+    "requires": [
+        "base:users@1",
+        "animated_media@^1"
+    ],
+    "optional": [
+        "rewards"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "panel_assets": {
+            "css": [
+                "css/mall-animated-media.css"
+            ]
+        },
+        "data": {
+            "tables": [
+                "backgrounds",
+                "packs",
+                "pack_logs",
+                "wares",
+                "f_mall__users_dress4_backup_20261107",
+                "f_mall__user_settings_entrance_backup_20261107",
+                "f_mall__wares_name_title_backup_20261108"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "the record_the_store_panel_rows migration records the menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "the settle_the_mall_switch_row migration puts the mall switch row there (insert-if-missing; an existing row, open or closed, is never touched, and a fresh install leaves it CLOSED)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "the Store menu section and its leaves are planted by feature:install (the feature's own menu; removing the feature hides it)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "the store permissions are planted by feature:install on a server that has none"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "the store permissions get their admin type from feature:install"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "feature:install gives the store permissions to the default positions"
+                },
+                {
+                    "table": "configs",
+                    "kind": "dml",
+                    "reason": "the mall_types setting (the order and switches of the store kinds) is written by the Store Types screen"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_11_03_100000 takes the switch rows of the bag and of the four merged add-ons (inventory, mall_frames, mall_bubble, mall_entrance, mall_wabble) out after copying them to a file; down puts them back"
+                },
+                {
+                    "table": "wares",
+                    "kind": "dml",
+                    "reason": "2026_10_21_120000 brings a wares table created after the base's later column migrations to their current types (DECIMAL(8,2) positions, INT expire); only when it still has the old ones"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_10_21_120000 builds its ALTER statements from the constant table name (wares) and column names it checks first; no other table is touched"
+                }
+            ],
+            "grandfathered": [
+                "backgrounds",
+                "packs",
+                "pack_logs",
+                "wares"
+            ],
+            "legacy_migrations": [
+                "2022_11_18_030176_add_the_mall_entrance_column_to_user_settings",
+                "2022_11_30_092333_create_backgrounds_table",
+                "2024_01_03_083531_add_use_count_table",
+                "2024_03_19_102216_update_table_backgrounds",
+                "2022_11_26_035339_create_wares_table",
+                "2022_12_03_230727_create_packs_table",
+                "2022_12_12_192542_create_pack_logs_table",
+                "2023_01_05_114245_add_fields_to_packs",
+                "2023_02_28_115527_add_to_packs",
+                "2023_05_10_112721_add_to_wares",
+                "2023_05_10_114031_add_num_to_packs",
+                "2023_08_28_131909_add_is_active_for_vip",
+                "2024_01_25_161227_add_price_to_packs",
+                "2024_02_04_163616_addtitle_desc_table",
+                "2024_03_19_104629_ensure_wares_value_column",
+                "2024_03_27_131442_add_exp_to_wares",
+                "2024_10_09_135642_add_image2_type_to_wares",
+                "2024_11_12_113950_add_column_to_wares",
+                "2025_01_12_150502_add_price_to_wares",
+                "2025_01_12_151336_add_enable_to_wares",
+                "2025_02_03_150033_add_columns_to_packs",
+                "2025_02_27_105539_add_deleted_at_to_packs_table",
+                "2025_03_09_130924_add_created_by_and_updated_by_to_wares_table",
+                "2025_04_22_144010_add_type_img_profile_to_wares",
+                "2025_04_22_151622_add_type_img_profile_to_wares",
+                "2025_05_01_123628_add_using_to_packs",
+                "2025_05_20_100456_add_key_to_wares",
+                "2025_05_28_083452_add_key_json_to_wares",
+                "2025_05_28_094333_add_column_to_wares",
+                "2025_06_03_081227_add_vip_user_id_to_packs",
+                "2025_06_16_110055_add_columns_to_wares",
+                "2025_06_16_130547_add_colume_to_wares",
+                "2025_06_22_110242_adda-columns_to_wares",
+                "2025_06_30_100234_add_days_to_packs",
+                "2025_07_06_090757_add_dash_user_id_to_packs",
+                "2025_07_29_101955_add_sender_type_to_packs_table",
+                "2026_10_07_100000_add_worn_at_to_packs",
+                "2026_10_21_100000_drop_the_dead_pack_logs_table",
+                "2026_10_21_120000_ensure_the_wares_current_column_types",
+                "2026_11_07_100000_drop_the_dead_users_dress_4_column",
+                "2026_11_07_110000_drop_the_dead_entrance_switch_of_user_settings"
+            ]
+        },
+        "translatable": [
+            {
+                "table": "wares",
+                "column": "name",
+                "label": "Product names",
+                "max_length": 255,
+                "written_by": "admin"
+            },
+            {
+                "table": "wares",
+                "column": "title",
+                "label": "Product titles",
+                "max_length": 255,
+                "written_by": "admin"
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-ware",
+                "path": "wares",
+                "scope": "global",
+                "controller": "Modules\\Mall\\Admin\\Controllers\\WareController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "wares",
+                            {
+                                "names": {
+                                    "index": "wares"
+                                },
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "put",
+                            "wares/toggle-enable/{id}",
+                            "toggleEnable"
+                        ]
+                    ]
+                },
+                "actions": [
+                    "Modules\\Mall\\Admin\\Actions\\WareDedicateAction"
+                ],
+                "models": [
+                    "Modules\\Mall\\Models\\Ware"
+                ],
+                "parameters": [
+                    {
+                        "screen": "rewards",
+                        "param": "type",
+                        "value": "ware",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "rewards-history",
+                        "param": "reward_type",
+                        "value": "ware",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "country-rewards",
+                        "param": "type",
+                        "value": "ware",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "admin-rewards",
+                        "param": "type",
+                        "value": "ware",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "admin-rewards-histories",
+                        "param": "type",
+                        "value": "ware",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    }
+                ],
+                "legacy": true
+            },
+            {
+                "id": "admin-dedicate-ware",
+                "path": "wares_dedicate",
+                "scope": "global",
+                "controller": "Modules\\Mall\\Admin\\Controllers\\DedicateWareController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "/wares_dedicate",
+                            {
+                                "only": [
+                                    "index",
+                                    "create",
+                                    "store"
+                                ],
+                                "reason": "Narrowing kept as the original route file had it (only: index, create, store); no reason was recorded there - the owners of this screen should document it."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-store-types",
+                "path": "store-types",
+                "scope": "global",
+                "controller": "Modules\\Mall\\Admin\\Controllers\\StoreTypesController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "store-types",
+                            "index"
+                        ],
+                        [
+                            "post",
+                            "store-types/save",
+                            "save",
+                            "store-types.save"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-ware-tab",
+                "path": "ware-management",
+                "scope": "global",
+                "controller": "Modules\\Mall\\Admin\\Controllers\\WareTabController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/ware-managements/create/{type}",
+                            "create"
+                        ],
+                        [
+                            "post",
+                            "/ware-managements/create",
+                            "store"
+                        ],
+                        [
+                            "group",
+                            {
+                                "prefix": "ware-management"
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/{type?}",
+                                    "index"
+                                ]
+                            ]
+                        ],
+                        [
+                            "resource",
+                            "ware-management",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "ware-managements"
+                ]
+            },
+            {
+                "id": "admin-user-pack",
+                "path": "delete-pack",
+                "scope": "global",
+                "controller": "Modules\\Mall\\Http\\Controllers\\web\\UserPackController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "/delete-pack/{id}",
+                            "deletePack"
+                        ],
+                        [
+                            "post",
+                            "/pack/free",
+                            "free",
+                            "pack.free"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "mall.menu.icon",
+                "label_key": "mall::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/mall/menu_icon.webp",
+                "asset": "lib/src/features/mall/assets/icons/mall.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Store",
+                "icon": "fa-shopping-cart",
+                "after": "Withdrawals",
+                "children": [
+                    {
+                        "title": "Products",
+                        "uri": "wares",
+                        "permission": "browse-wares"
+                    },
+                    {
+                        "title": "Store Types",
+                        "uri": "store-types",
+                        "permission": "browse-store"
+                    },
+                    {
+                        "title": "Ware Dedicate",
+                        "uri": "wares_dedicate",
+                        "permission": "browse-gift-from-the-store"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-store",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-store",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-store",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-store",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-store",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-wares",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-wares",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-wares",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-wares",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-wares",
+                "legacy": true,
+                "category": "Store",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-gift-from-the-store",
+                "legacy": true,
+                "category": "Fast orders",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-gift-from-the-store",
+                "legacy": true,
+                "category": "Fast orders",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gift-switch-gift-from-the-store",
+                "legacy": true,
+                "category": "Fast orders",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "schedules": [
+            {
+                "command": "packs:delete-expired",
+                "cron": "*/5 * * * *",
+                "legacy": true
+            },
+            {
+                "command": "wear:reconcile",
+                "cron": "0 * * * *",
+                "legacy": true
+            }
+        ]
+    },
+    "namespace": "Modules\\Mall"
+}

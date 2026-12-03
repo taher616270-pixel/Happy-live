@@ -1,0 +1,16 @@
+name: x-panel.table
+group: Tables & lists
+when: A table you write yourself (thead / tbody): the kit's table card with a toolbar, a foot and a card per row on a phone.
+---
+# Rows with a user, a status and a number
+<x-panel.table title="Members" mobile="stack">
+    <x-slot:toolbar><x-panel.button size="sm" icon="fa fa-sliders">Filters</x-panel.button></x-slot:toolbar>
+    <table class="pnl-table">
+        <thead><tr><th>Member</th><th>Status</th><th class="num">Points</th></tr></thead>
+        <tbody>
+            <tr><td data-label="Member">User A</td><td data-label="Status"><x-panel.badge tone="success" dot>Active</x-panel.badge></td><td data-label="Points" class="num"><bdi dir="ltr">12,400</bdi></td></tr>
+            <tr><td data-label="Member">User B</td><td data-label="Status"><x-panel.badge tone="warning" dot>Pending</x-panel.badge></td><td data-label="Points" class="num"><bdi dir="ltr">980</bdi></td></tr>
+        </tbody>
+    </table>
+    <x-slot:foot>Showing 1 to 2 of 2</x-slot:foot>
+</x-panel.table>

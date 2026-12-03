@@ -1,0 +1,8 @@
+{
+    "fields": [
+        "Modules/Mall/Models/Ware.php|use|name_en",
+        "Modules/Mall/Models/Ware.php|use|title_en",
+        "Modules/Mall|migration|name_en",
+        "Modules/Mall|migration|title_en"
+    ]
+}

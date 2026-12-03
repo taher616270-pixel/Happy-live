@@ -1,0 +1,13 @@
+{
+    "name": "VoiceRooms",
+    "alias": "voicerooms",
+    "description": "The voice rooms: rooms, seats, roles, bans, levels, targets, categories, backgrounds. Add-ons: music, emoji, room boom, charisma.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\VoiceRooms\\Providers\\VoiceRoomsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

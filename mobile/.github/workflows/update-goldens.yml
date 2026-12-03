@@ -1,0 +1,63 @@
+# Regenerates the golden pictures of the requested test files ON THE RUNNER (the baseline is Linux; no test runs on a laptop) and hands them back as an ARTIFACT.
+# It never pushes: the branch owner downloads the artifact, looks at every picture, and commits what is right.
+# Run by hand: Actions -> update-goldens -> Run workflow on the branch (or: gh workflow run update-goldens -r <branch> -f paths="test/features/profile/me_looks/me_look_golden_test.dart").
+# The workflow file must exist on the branch you run it on (merge int/final-app into it first).
+# The pictures are written by the test server's script into /srv/goldens-out/<run id>-<attempt> (a directory only the server's CI user can write); this job only reads it.
+name: update-goldens
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'test/..._test.dart files (a golden test each; no folders), separated by spaces or commas'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: update-goldens-${{ github.ref }}-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  goldens:
+    runs-on: [self-hosted, appgo-ci-runner, lightnode]
+    timeout-minutes: 20
+    env:
+      OUT_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: The requested test files
+        env:
+          PATHS: ${{ inputs.paths }}
+        run: |
+          printf '%s' "$PATHS" | tr ', ' '\n\n' | sed '/^$/d' > "$RUNNER_TEMP/changed.txt"
+          [ -s "$RUNNER_TEMP/changed.txt" ] || { echo "the paths input is empty"; exit 1; }
+          echo "requested: $(tr '\n' ' ' < "$RUNNER_TEMP/changed.txt")"
+          chmod 644 "$RUNNER_TEMP/changed.txt"
+      - name: flutter test --update-goldens on the test server
+        id: run
+        run: sudo -n -u ci /usr/local/sbin/gh-ci.sh app "$GITHUB_WORKSPACE" "$RUNNER_TEMP/changed.txt" goldens "$OUT_ID"
+      - name: What came out
+        if: always()
+        env:
+          OUTCOME: ${{ steps.run.outcome }}
+        run: |
+          D="/srv/goldens-out/$OUT_ID"
+          if [ "$OUTCOME" != success ]; then
+            echo "### The run did not finish green (step outcome: $OUTCOME, $(cat "$D/status.txt" 2>/dev/null || echo 'no status: it stopped before or during the tests'))." >> "$GITHUB_STEP_SUMMARY"
+            echo "Read the log of the step above. Pictures that were already written (if any) are in the artifact, but do not commit them before the tests are green." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -s "$D/changed-goldens.txt" ]; then
+            { echo "### Pictures that differ from the branch ($(wc -l < "$D/changed-goldens.txt"))"; echo; echo '```'; cat "$D/changed-goldens.txt"; echo '```'; echo; echo "Download the artifact **goldens**, copy the pictures over the same paths, look at each one, commit."; } >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$OUTCOME" = success ]; then
+            echo "No picture differs from the branch: nothing to commit." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: The pictures (artifact)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: goldens
+          path: /srv/goldens-out/${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 7

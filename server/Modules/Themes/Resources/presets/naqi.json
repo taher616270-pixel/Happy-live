@@ -1,0 +1,20 @@
+{
+    "name": "نقي",
+    "looks": {
+        "profile.me": "header_art",
+        "voice_rooms.home": "sticky_tabs",
+        "voice_rooms.controls": "picture_icons",
+        "voice_rooms.visitors": "pill",
+        "banners_splash.carousel": "compact",
+        "layout.bottom_bar": "icons_only",
+        "layout.shell": "party",
+        "gifts.sheet": "modern",
+        "gifts.button": "picture_icons",
+        "live.controls": "picture_icons",
+        "live.profile_card": "picture_icons",
+        "voice_rooms.top_bar": "naqi",
+        "voice_rooms.comments": "naqi",
+        "voice_rooms.bottom_bar": "naqi",
+        "themes.palette": "naqi"
+    }
+}

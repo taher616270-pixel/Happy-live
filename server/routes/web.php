@@ -1,0 +1,211 @@
+<?php
+
+// A load-test surface was removed (security): its
+// stress-test/* routes carried no auth and minted a Sanctum service
+// token for any user id in the request body. APP_ENV was the only barrier.
+
+use App\Admin\Controllers\AuthController;
+use App\Http\Controllers\AppSettingsController;
+use App\Http\Controllers\Api\V1\ConfigController;
+use App\Http\Controllers\SettingsController;
+
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Route;
+
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+// A hashed panel bundle that a deploy replaced: a page cached before it still asks for the old address (see PanelAssets::currentFileFor).
+Route::get('/build/panel/{file}', function (string $file) {
+    $current = \App\Admin\Support\PanelAssets::currentFileFor($file);
+    abort_if($current === null, 404);
+
+    return response()->file($current, ['Cache-Control' => 'public, max-age=300', 'Content-Type' => str_ends_with($file, '.css') ? 'text/css; charset=UTF-8' : 'application/javascript; charset=UTF-8']);
+})->where('file', '[A-Za-z0-9._-]+')->withoutMiddleware('web')->name('panel.bundle.stale'); // a public asset: no session, no cookie
+
+// the panels' private realtime channels (the notification bells): the staff session, not an app token
+Route::post('/panel-broadcasting/auth', [\App\Http\Controllers\PanelRealtimeAuthController::class, 'auth'])->middleware('throttle:120,1')->name('panel.broadcasting.auth');
+
+Route::get('/page/{name}', [\App\Http\Controllers\PublicPageController::class, 'show'])->middleware(['localization', \App\Http\Middleware\PublicPageHeaders::class])->name('public.page');
+
+// The five fixed public pages live in `pages` (Settings > Pages) and are served by one controller, the same one as /page/{name}; the
+// old links stay because the stores and the e-mails point at them. Google Play requires the privacy policy, the child-safety standards
+// and the account-deletion page at public URLs and refuses the release without them.
+foreach ([
+    '/privacy-policy' => ['privacy', 'public.privacy-policy'],
+    '/terms-of-service' => ['terms', 'public.terms-of-service'],
+    '/about-us' => ['about', 'public.about-us'],
+    '/child-safety' => ['child-safety', 'public.child-safety'],
+    'delete-account' => ['delete-account', 'public.delete-account'],
+] as $uri => [$page, $routeName]) {
+    Route::get($uri, fn () => app(\App\Http\Controllers\PublicPageController::class)->fixed($page))->middleware(\App\Http\Middleware\PublicPageHeaders::class)->name($routeName);
+}
+
+Route::get('/', fn (\Illuminate\Http\Request $request) => app(\App\Contracts\HomePage::class)->response($request));
+
+// Override Grid Sortable Route for Octane compatibility (outside admin group)
+Route::post('admin/_grid-sortable_', [\App\Admin\Controllers\OctaneGridSortableController::class, 'sort'])
+    ->middleware(['web', 'admin'])
+    ->name('laravel-admin-grid-sortable');
+
+Route::group(
+    [
+        'prefix' => config('admin.route.prefix'),
+        'namespace' => config('admin.route.namespace'),
+        'middleware' => [
+            'web',
+            'admin',
+            'adminIp',
+            //            'adminGeneralBan',
+            'multiLanguage',
+        ],
+        'as' => config('admin.route.prefix') . '.',
+    ],
+    function () {
+        Route::post('android-setting', [AppSettingsController::class, 'android'])->name('android-setting');
+        Route::post('ios-setting', [AppSettingsController::class, 'ios'])->name('ios-setting');
+        Route::post('huawi-setting', [AppSettingsController::class, 'hawawi'])->name('huawi-setting');
+
+        Route::post('postAddSitin', [AppSettingsController::class, 'postAddSitin'])->name('postAddSitin');
+        // the configs saver the features' settings screens post to: the keys it takes are the features' ('config.writable_key' slot)
+        Route::post('update-configs', [ConfigController::class, 'updateConfigs'])->name('update-configs');
+        // the third-party settings saver (the Firebase identity, and each feature's own login / video-library / rollout keys: 'settings.third_party_key' slot)
+        Route::post('update-third-party-settings', [ConfigController::class, 'updateThirdPartySettings'])->name('update-third-party-settings');
+
+        Route::post('/app-settings/update', [SettingsController::class, 'update'])->name('app.settings.update');
+        Route::post('/app-config/update', [SettingsController::class, 'updateAppConfig'])->name('app-config.update');
+        Route::post('/app-config/login-video', [SettingsController::class, 'storeLoginVideo'])->name('app-config.login-video.store');
+        Route::post('/app-config/login-video/delete', [SettingsController::class, 'destroyLoginVideo'])->name('app-config.login-video.destroy');
+        Route::post('/app-config/loader', [SettingsController::class, 'storeLoader'])->name('app-config.loader.store');
+        Route::post('/app-colors/update', [\App\Http\Controllers\PanelColorsController::class, 'update'])->name('app-colors.update');
+        Route::post('/app-colors/reset', [\App\Http\Controllers\PanelColorsController::class, 'reset'])->name('app-colors.reset');
+        Route::post('/app-icons/update', [\App\Http\Controllers\AppIconsController::class, 'update'])->name('app-icons.update');
+        Route::post('/app-icons/reset', [\App\Http\Controllers\AppIconsController::class, 'reset'])->name('app-icons.reset');
+
+        Route::resource('auth/users', 'AdminUserController')->names([
+            'index' => 'auth.users.index',
+            'create' => 'auth.users.create',
+            'store' => 'auth.users.store',
+            'show' => 'auth.users.show',
+            'edit' => 'auth.users.edit',
+            'update' => 'auth.users.update',
+            'destroy' => 'auth.users.destroy',
+        ]);
+
+    }
+);
+
+
+// <panel>/auth/setting lives in the scoped portal's own routes (Portal\
+// AuthController@getSetting, behind portal.type). A duplicate here pointed to a
+// non-existent class and, registering later, shadowed the working module route.
+
+// Switches LogApiRequestResponse's full request/response recording on for these
+// user ids (an empty list switches it off). POST so the web group's CSRF check
+// applies; platform admins only via AdminRbacGuard's bare-mount rule; the call is
+// recorded in admin_operation_log by the 'admin' group's admin.log.
+Route::middleware(['admin'])->post('request-log-toggle', function (\Illuminate\Http\Request $request) {
+    $data = $request->validate([
+        'ids'        => ['present', 'array'],
+        'ids.*'      => ['integer', 'min:1'],
+        'header_log' => ['sometimes', 'boolean'],
+    ]);
+
+    $ids = array_values(array_map('intval', $data['ids']));
+    $headerLog = (bool) ($data['header_log'] ?? false);
+
+    settings()->set('debug_ids', $ids);
+    settings()->set('header_log', $headerLog);
+
+    return response()->json(['debug_ids' => $ids, 'header_log' => $headerLog]);
+});
+
+Route::middleware(['admin'])->get('get-setting/{key}', function ($key) {
+    return settings()->get($key);
+});
+
+// In your web.php
+Route::get('/deeplink/{target?}', [\App\Http\Controllers\General\DeepLinkController::class, 'index']);
+
+// The panel as an installable app: its manifest (brand name, logo, colours from the settings) and the square icons it points at; public, nothing private in them.
+Route::get('/manifest.json', [\App\Admin\Controllers\PwaController::class, 'manifest'])->name('manifest.json');
+Route::get('/pwa-icon/{size}.png', [\App\Admin\Controllers\PwaController::class, 'icon'])->whereNumber('size')->name('pwa.icon');
+
+
+Route::middleware(['admin'])->get('/octane', function () {
+    Cache::store('octane')->clear();
+
+    return 'Octane Swoole memory cache cleared!';
+});
+
+// Both queue routes change process state, so they are POST (CSRF-checked) and platform-admin only (AdminRbacGuard::OPS_SUPER_ONLY).
+Route::middleware(['admin'])->post('/restart-queues', function () {
+    try {
+        Artisan::call('queue:restart');
+        return "✅ Artisan queue:restart signaled successfully.";
+    } catch (\Exception $e) {
+        return "❌ Failed to signal queue:restart: " . $e->getMessage();
+    }
+});
+
+
+Route::middleware(['admin'])->post('/queue-control/{queue}', function ($queue) {
+
+    // Hard allow-list of the queues the supervisor programs serve (docker/*-supervisor.conf).
+    // NEVER pass free-form input to the shell: $queue is matched against this static
+    // enum and additionally escaped, so command injection is impossible.
+    $allowedQueues = [
+        'default', 'notification', 'notification_heavy',
+        'heavy1', 'heavy2', 'heavy3',
+        'optimization-images',
+    ];
+    // the queues the installed features serve ('queue.name' panel slot: name)
+    $allowedQueues = array_merge($allowedQueues, array_column(\App\Admin\Support\PanelSlots::all('queue.name'), 'name'));
+
+    if (!in_array($queue, $allowedQueues, true)) {
+        return response()->json(['error' => __('Unknown queue.')], 422);
+    }
+
+    $safeQueue = escapeshellarg($queue);
+
+    $check = shell_exec('ps aux | grep ' . escapeshellarg("queue:work --queue={$queue}") . ' | grep -v grep');
+
+    if ($check) {
+        $output = [];
+        $returnVar = 0;
+        exec('php artisan queue:restart 2>&1', $output, $returnVar);
+        return response()->json([
+            'action' => 'restarted',
+            'queue' => $queue,
+            'return_code' => $returnVar,
+            'output' => $output
+        ]);
+    } else {
+        $output = [];
+        $returnVar = 0;
+        exec('php artisan queue:work --queue=' . $safeQueue . ' --tries=1 2>&1 &', $output, $returnVar);
+
+        return response()->json([
+            'action' => 'started',
+            'queue' => $queue,
+            'return_code' => $returnVar,
+            'output' => $output
+        ]);
+    }
+});
+
+
+// The Queue Monitor is a panel screen: admin/queue-monitor and admin/queue-monitor/status (config/portal_screens.php, row admin-queue-monitor).
+
+// Android App Links. Package + signing fingerprint come from config/applinks.php (env), never the repo; 404 when unset.
+Route::get('.well-known/assetlinks.json', \App\Http\Controllers\Web\AssetLinksController::class)->name('assetlinks');

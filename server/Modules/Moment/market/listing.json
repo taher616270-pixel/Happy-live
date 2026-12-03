@@ -1,0 +1,168 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "moments",
+  "feature_slug": "moments",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Moments",
+      "summary": "Users post photos and text, and friends like, comment, report and send gifts.",
+      "what": [
+        "A user publishes a post with text and/or photos. Others like it, comment on it, view it and can report it. The post owner can delete their own posts and the comments on them.",
+        "The Moments tab shows a feed you can switch between: everything (random), newest, people you follow only, or one user's moments. Every profile also gets its own Moments tab.",
+        "Gifts can be sent on a moment: the sender pays with coins or from their bag and the post owner receives it. The owner is notified of comments, likes and gifts.",
+        "The app owner gets admin screens: a list of moments where one opens to show its pictures, comments and likes, a list of reports to review, and removal of any post, comment or photo."
+      ],
+      "addons": null,
+      "deps": "Users (the base). Gifts (to send gifts on a moment), following (for the followed-only feed) and notifications.",
+      "remove": "Disable the feature in the base with one command (shown on this page). The tab, the screens and the menu disappear. Posts, photos, comments and likes are kept and come back when the feature is re-enabled."
+    },
+    "ar": {
+      "name": "اللحظات",
+      "summary": "المستخدم بينشر صور ونص، وأصحابه بيعملوا إعجاب وتعليق وبلاغ وبيبعتوا هدايا.",
+      "what": [
+        "المستخدم بينشر بوست فيه نص و/أو صور. الباقي بيعمل إعجاب وتعليق ومشاهدة وبلاغ. وصاحب البوست بيمسح بوستاته والتعليقات اللي عليها.",
+        "تاب «لحظة» بيعرض فيد تقدر تبدّله: الكل (عشوائي)، الأحدث، المتابَعين بس، أو لحظات مستخدم معيّن. وكل بروفايل ليه تاب لحظات خاص بيه.",
+        "ممكن تتبعت هدية على اللحظة: المرسل بيدفع كوينز أو من الشنطة وصاحب البوست هو اللي بيستلم. وصاحب البوست بيوصله إشعار بالتعليق والإعجاب والهدية.",
+        "صاحب التطبيق ليه شاشات في اللوحة: قايمة اللحظات (تفتح أي لحظة تشوف صورها وتعليقاتها وإعجاباتها)، ومراجعة البلاغات، ومسح أي بوست أو تعليق أو صورة."
+      ],
+      "addons": null,
+      "deps": "المستخدمين (الأساس). والهدايا (لإرسال هدية على اللحظة) والمتابعة (لفيد المتابَعين) والإشعارات.",
+      "remove": "بتوقّف الميزة من الأساس بأمر واحد (موضّح في الصفحة). التاب والشاشات والمنيو بتختفي، والبوستات والصور والتعليقات والإعجابات بتفضل محفوظة وبترجع لما الميزة ترجع."
+    },
+    "fr": {
+      "name": "Moments",
+      "summary": "Les utilisateurs publient photos et textes, et leurs amis aiment, commentent, signalent et envoient des cadeaux.",
+      "what": [
+        "Un utilisateur publie un post avec du texte et/ou des photos. Les autres peuvent l'aimer, le commenter, le consulter et le signaler. L'auteur peut supprimer ses propres posts et les commentaires qui s'y trouvent.",
+        "L'onglet Moments affiche un fil modifiable : tout (aléatoire), les plus récents, uniquement les personnes suivies, ou les moments d'un utilisateur précis. Chaque profil a aussi son propre onglet Moments.",
+        "Des cadeaux peuvent être envoyés sur un moment : l'expéditeur paie avec des pièces ou depuis son sac et l'auteur du post les reçoit. L'auteur est notifié des commentaires, des mentions j'aime et des cadeaux.",
+        "Le propriétaire de l'application dispose d'écrans d'administration : une liste des moments où l'on ouvre un moment pour voir ses photos, commentaires et mentions j'aime, l'examen des signalements, et la suppression de tout post, commentaire ou photo."
+      ],
+      "addons": null,
+      "deps": "Les utilisateurs (la base). Les cadeaux (pour en envoyer sur un moment), l'abonnement (pour le fil des personnes suivies) et les notifications.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). L'onglet, les écrans et le menu disparaissent. Les posts, photos, commentaires et mentions j'aime sont conservés et reviennent quand la fonctionnalité est réactivée."
+    },
+    "hi": {
+      "name": "मोमेंट्स",
+      "summary": "यूज़र फ़ोटो और टेक्स्ट पोस्ट करते हैं, और दोस्त लाइक, कमेंट, रिपोर्ट और गिफ़्ट भेजते हैं।",
+      "what": [
+        "यूज़र टेक्स्ट और/या फ़ोटो के साथ पोस्ट करता है। बाकी लोग उसे लाइक, कमेंट, व्यू और रिपोर्ट कर सकते हैं। पोस्ट का मालिक अपनी पोस्ट और उन पर आए कमेंट हटा सकता है।",
+        "मोमेंट्स टैब में बदलने लायक फ़ीड दिखती है: सब कुछ (रैंडम), सबसे नए, सिर्फ़ फ़ॉलो किए गए लोग, या किसी एक यूज़र के मोमेंट्स। हर प्रोफ़ाइल का अपना मोमेंट्स टैब भी होता है।",
+        "मोमेंट पर गिफ़्ट भेजे जा सकते हैं: भेजने वाला कॉइन से या अपने बैग से भुगतान करता है और पोस्ट का मालिक उसे पाता है। मालिक को कमेंट, लाइक और गिफ़्ट की सूचना मिलती है।",
+        "ऐप के मालिक को एडमिन स्क्रीन मिलती हैं: मोमेंट्स की सूची जिसमें किसी भी मोमेंट को खोलकर उसकी फ़ोटो, कमेंट और लाइक देखे जा सकते हैं, रिपोर्ट की समीक्षा, और कोई भी पोस्ट, कमेंट या फ़ोटो हटाना।"
+      ],
+      "addons": null,
+      "deps": "यूज़र्स (बेस)। गिफ़्ट्स (मोमेंट पर गिफ़्ट भेजने के लिए), फ़ॉलो (फ़ॉलो किए गए लोगों की फ़ीड के लिए) और नोटिफ़िकेशन।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। टैब, स्क्रीन और मेन्यू गायब हो जाते हैं। पोस्ट, फ़ोटो, कमेंट और लाइक सुरक्षित रहते हैं और फ़ीचर वापस चालू होने पर लौट आते हैं।"
+    },
+    "bn": {
+      "name": "মোমেন্টস",
+      "summary": "ইউজাররা ছবি ও লেখা পোস্ট করে, আর বন্ধুরা লাইক, কমেন্ট, রিপোর্ট ও গিফট পাঠায়।",
+      "what": [
+        "ইউজার লেখা এবং/অথবা ছবিসহ পোস্ট করে। অন্যরা তা লাইক, কমেন্ট, দেখা ও রিপোর্ট করতে পারে। পোস্টের মালিক নিজের পোস্ট এবং তার কমেন্ট মুছতে পারে।",
+        "মোমেন্টস ট্যাবে বদলানো যায় এমন ফিড দেখা যায়: সব (এলোমেলো), সর্বশেষ, শুধু ফলো করা মানুষ, অথবা একজন ইউজারের মোমেন্টস। প্রতিটি প্রোফাইলেরও নিজস্ব মোমেন্টস ট্যাব থাকে।",
+        "মোমেন্টে গিফট পাঠানো যায়: প্রেরক কয়েন বা নিজের ব্যাগ থেকে মূল্য দেয় এবং পোস্টের মালিক তা পায়। কমেন্ট, লাইক ও গিফটের নোটিফিকেশন মালিকের কাছে যায়।",
+        "অ্যাপের মালিক অ্যাডমিন স্ক্রিন পান: মোমেন্টসের তালিকা যেখানে যেকোনো মোমেন্ট খুলে তার ছবি, মন্তব্য ও লাইক দেখা যায়, রিপোর্ট পর্যালোচনা এবং যেকোনো পোস্ট, মন্তব্য বা ছবি মুছে ফেলা।"
+      ],
+      "addons": null,
+      "deps": "ইউজারস (বেস)। গিফটস (মোমেন্টে গিফট পাঠাতে), ফলো (ফলো করা মানুষের ফিডের জন্য) এবং নোটিফিকেশন।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। ট্যাব, স্ক্রিন ও মেনু সরে যায়। পোস্ট, ছবি, কমেন্ট ও লাইক থেকে যায় এবং ফিচার আবার চালু হলে ফিরে আসে।"
+    },
+    "ur": {
+      "name": "موومنٹس",
+      "summary": "صارف تصاویر اور متن پوسٹ کرتے ہیں، اور دوست لائک، تبصرہ، رپورٹ اور تحفے بھیجتے ہیں۔",
+      "what": [
+        "صارف متن اور/یا تصاویر کے ساتھ پوسٹ کرتا ہے۔ باقی لوگ اسے لائک، اس پر تبصرہ، اسے دیکھ اور رپورٹ کر سکتے ہیں۔ پوسٹ کا مالک اپنی پوسٹس اور ان پر آئے تبصرے حذف کر سکتا ہے۔",
+        "موومنٹس ٹیب میں بدلی جانے والی فیڈ دکھائی دیتی ہے: سب کچھ (بے ترتیب)، تازہ ترین، صرف فالو کیے گئے لوگ، یا کسی ایک صارف کے موومنٹس۔ ہر پروفائل کا اپنا موومنٹس ٹیب بھی ہوتا ہے۔",
+        "موومنٹ پر تحفے بھیجے جا سکتے ہیں: بھیجنے والا سکوں سے یا اپنے بیگ سے ادائیگی کرتا ہے اور پوسٹ کا مالک وصول کرتا ہے۔ مالک کو تبصرے، لائک اور تحفے کی اطلاع ملتی ہے۔",
+        "ایپ کے مالک کو ایڈمن اسکرینیں ملتی ہیں: موومنٹس کی فہرست جس میں کسی بھی موومنٹ کو کھول کر اس کی تصاویر، تبصرے اور لائکس دیکھے جا سکتے ہیں، رپورٹس کا جائزہ، اور کوئی بھی پوسٹ، تبصرہ یا تصویر ہٹانا۔"
+      ],
+      "addons": null,
+      "deps": "صارفین (بیس)۔ تحفے (موومنٹ پر تحفہ بھیجنے کے لیے)، فالو (فالو کیے گئے لوگوں کی فیڈ کے لیے) اور نوٹیفیکیشنز۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ ٹیب، اسکرینیں اور مینو غائب ہو جاتے ہیں۔ پوسٹس، تصاویر، تبصرے اور لائکس محفوظ رہتے ہیں اور فیچر دوبارہ چلنے پر واپس آ جاتے ہیں۔"
+    },
+    "tr": {
+      "name": "Anlar",
+      "summary": "Kullanıcılar fotoğraf ve metin paylaşır; arkadaşları beğenir, yorum yapar, şikayet eder ve hediye gönderir.",
+      "what": [
+        "Kullanıcı metin ve/veya fotoğraflı bir gönderi paylaşır. Diğerleri gönderiyi beğenebilir, yorumlayabilir, görüntüleyebilir ve şikayet edebilir. Gönderi sahibi kendi gönderilerini ve üzerindeki yorumları silebilir.",
+        "Anlar sekmesi değiştirilebilen bir akış gösterir: her şey (rastgele), en yeniler, yalnızca takip edilenler veya belirli bir kullanıcının anları. Her profilin kendi Anlar sekmesi de vardır.",
+        "Bir ana hediye gönderilebilir: gönderen jetonla veya çantasından öder, gönderi sahibi hediyeyi alır. Sahibine yorum, beğeni ve hediye bildirimi gelir.",
+        "Uygulama sahibi yönetim ekranlarına sahip olur: bir anı açıp fotoğraflarını, yorumlarını ve beğenilerini gördüğü anılar listesi, şikayetleri inceleme ve herhangi bir gönderiyi, yorumu veya fotoğrafı kaldırma."
+      ],
+      "addons": null,
+      "deps": "Kullanıcılar (temel). Hediyeler (ana hediye göndermek için), takip (takip edilenler akışı için) ve bildirimler.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Sekme, ekranlar ve menü kaybolur. Gönderiler, fotoğraflar, yorumlar ve beğeniler saklanır ve özellik yeniden açılınca geri gelir."
+    },
+    "fa": {
+      "name": "لحظه‌ها",
+      "summary": "کاربران عکس و متن منتشر می‌کنند و دوستانشان لایک، نظر، گزارش و هدیه می‌فرستند.",
+      "what": [
+        "کاربر پستی با متن و/یا عکس منتشر می‌کند. دیگران می‌توانند آن را لایک کنند، زیرش نظر بدهند، ببینند و گزارش کنند. صاحب پست می‌تواند پست‌های خودش و نظرهای زیر آن‌ها را حذف کند.",
+        "تب لحظه‌ها یک فید قابل تغییر نشان می‌دهد: همه (تصادفی)، تازه‌ترین‌ها، فقط دنبال‌شده‌ها یا لحظه‌های یک کاربر مشخص. هر پروفایل هم تب لحظه‌های خودش را دارد.",
+        "روی هر لحظه می‌شود هدیه فرستاد: فرستنده با سکه یا از کیف خودش می‌پردازد و صاحب پست آن را دریافت می‌کند. اعلان نظر، لایک و هدیه به صاحب پست می‌رسد.",
+        "صاحب اپلیکیشن صفحه‌های مدیریت دارد: فهرست لحظه‌ها که با باز کردن هر کدام عکس‌ها، نظرها و پسندهایش دیده می‌شود، بررسی گزارش‌ها و حذف هر پست، نظر یا عکس."
+      ],
+      "addons": null,
+      "deps": "کاربران (پایه). هدیه‌ها (برای فرستادن هدیه روی لحظه)، دنبال‌کردن (برای فید دنبال‌شده‌ها) و اعلان‌ها.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). تب، صفحه‌ها و منو ناپدید می‌شوند. پست‌ها، عکس‌ها، نظرها و لایک‌ها می‌مانند و با فعال‌شدن دوباره قابلیت برمی‌گردند."
+    },
+    "de": {
+      "name": "Momente",
+      "summary": "Nutzer posten Fotos und Text, und Freunde liken, kommentieren, melden und schicken Geschenke.",
+      "what": [
+        "Ein Nutzer veröffentlicht einen Beitrag mit Text und/oder Fotos. Andere können ihn liken, kommentieren, ansehen und melden. Der Verfasser kann seine eigenen Beiträge und die Kommentare darunter löschen.",
+        "Der Tab „Momente“ zeigt einen umschaltbaren Feed: alles (zufällig), neueste, nur Gefolgte oder die Momente eines bestimmten Nutzers. Jedes Profil hat zudem einen eigenen Momente-Tab.",
+        "Auf einen Moment lassen sich Geschenke senden: Der Absender zahlt mit Münzen oder aus seiner Tasche, der Verfasser erhält sie. Der Verfasser wird über Kommentare, Likes und Geschenke benachrichtigt.",
+        "Der App-Betreiber erhält Admin-Bildschirme: eine Liste der Momente, in der sich jeder Moment mit Bildern, Kommentaren und Likes öffnen lässt, die Prüfung von Meldungen und das Entfernen jedes Beitrags, Kommentars oder Fotos."
+      ],
+      "addons": null,
+      "deps": "Nutzer (die Basis). Geschenke (um Geschenke auf einen Moment zu senden), Folgen (für den Feed der Gefolgten) und Benachrichtigungen.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Tab, Bildschirme und Menü verschwinden. Beiträge, Fotos, Kommentare und Likes bleiben erhalten und kehren zurück, wenn die Funktion wieder aktiviert wird."
+    },
+    "ru": {
+      "name": "Моменты",
+      "summary": "Пользователи публикуют фото и текст, а друзья ставят лайки, комментируют, жалуются и дарят подарки.",
+      "what": [
+        "Пользователь публикует пост с текстом и/или фото. Остальные могут лайкать, комментировать, просматривать и жаловаться на него. Автор может удалять свои посты и комментарии под ними.",
+        "Вкладка «Моменты» показывает переключаемую ленту: всё (случайно), новейшие, только подписки или моменты конкретного пользователя. У каждого профиля есть и своя вкладка «Моменты».",
+        "На момент можно отправить подарок: отправитель платит монетами или из своей сумки, а автор поста получает его. Автору приходят уведомления о комментариях, лайках и подарках.",
+        "Владелец приложения получает экраны администратора: список моментов, где можно открыть любой момент и увидеть его фото, комментарии и лайки, разбор жалоб и удаление любого поста, комментария или фото."
+      ],
+      "addons": null,
+      "deps": "Пользователи (база). Подарки (для отправки подарка на момент), подписки (для ленты подписок) и уведомления.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Вкладка, экраны и меню исчезают. Посты, фото, комментарии и лайки сохраняются и возвращаются, когда функцию снова включат."
+    },
+    "zh": {
+      "name": "动态",
+      "summary": "用户发布图片和文字，好友点赞、评论、举报并赠送礼物。",
+      "what": [
+        "用户发布带文字和/或图片的动态。其他人可以点赞、评论、浏览和举报。动态作者可以删除自己的动态以及其下的评论。",
+        "“动态”标签页展示可切换的信息流：全部（随机）、最新、仅关注的人，或某个用户的动态。每个个人主页也有自己的动态标签页。",
+        "可以给动态赠送礼物：赠送者用金币或从背包支付，动态作者收到礼物。评论、点赞和礼物都会通知作者。",
+        "应用所有者可使用后台页面：动态列表（可打开任意动态查看其图片、评论和点赞）、处理举报，以及删除任意动态、评论或图片。"
+      ],
+      "addons": null,
+      "deps": "用户（基础）。礼物（用于给动态赠送礼物）、关注（用于关注者信息流）和通知。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。标签页、后台页面和菜单会消失。动态、图片、评论和点赞会保留，功能重新启用后恢复。"
+    },
+    "ko": {
+      "name": "모먼트",
+      "summary": "사용자가 사진과 글을 올리면 친구들이 좋아요, 댓글, 신고, 선물로 반응합니다.",
+      "what": [
+        "사용자가 글 및/또는 사진이 담긴 게시물을 올립니다. 다른 사람들은 좋아요, 댓글, 조회, 신고를 할 수 있습니다. 작성자는 자신의 게시물과 그 아래 댓글을 삭제할 수 있습니다.",
+        "모먼트 탭에는 전환 가능한 피드가 표시됩니다: 전체(무작위), 최신순, 팔로우한 사람만, 또는 특정 사용자의 모먼트. 모든 프로필에도 자체 모먼트 탭이 생깁니다.",
+        "모먼트에 선물을 보낼 수 있습니다. 보내는 사람은 코인 또는 가방에서 결제하고 게시물 작성자가 받습니다. 작성자에게는 댓글, 좋아요, 선물 알림이 갑니다.",
+        "앱 운영자는 관리자 화면을 사용합니다: 모먼트 목록에서 하나를 열어 사진, 댓글, 좋아요를 보고, 신고를 검토하고, 게시물, 댓글, 사진을 삭제할 수 있습니다."
+      ],
+      "addons": null,
+      "deps": "사용자(기본). 선물(모먼트에 선물을 보내기 위해), 팔로우(팔로우 피드를 위해), 알림.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 탭, 화면, 메뉴가 사라집니다. 게시물, 사진, 댓글, 좋아요는 보존되며 기능을 다시 켜면 돌아옵니다."
+    }
+  }
+}

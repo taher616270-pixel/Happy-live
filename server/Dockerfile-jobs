@@ -1,0 +1,70 @@
+# The stages base / vendor / build / app are the SAME text in Dockerfile-octana (tests/Unit/Deploy/DockerfilesShareTheirStagesTest.php fails when they drift):
+# an identical instruction on an identical parent is one cached layer, so the two images share everything up to `app` and only the last stage differs.
+# The comments of the shared stages are in Dockerfile-octana.
+
+FROM php:8.3.36-cli AS base
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client; \
+    savedAptMark="$(apt-mark showmanual)"; \
+    apt-get install -y --no-install-recommends pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
+    pecl channel-update pecl.php.net; \
+    printf "no\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\n" | pecl install swoole-6.2.1; \
+    pecl install redis-6.3.0; \
+    docker-php-ext-enable redis; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
+    docker-php-source delete; \
+    rm -rf /tmp/pear /tmp/* /root/.pearrc; \
+    apt-mark auto '.*' > /dev/null; \
+    [ -z "$savedAptMark" ] || apt-mark manual $savedAptMark; \
+    find /usr/local -type f -executable -exec ldd '{}' ';' | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' | sort -u | xargs -r dpkg-query --search | grep -v "^diversion by" | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecursiveRemove=true; \
+    rm -rf /var/lib/apt/lists/*; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\n"); exit(1); } }'; \
+    test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
+    ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
+
+FROM base AS vendor
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY composer.json composer.lock /app/
+RUN env REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts
+
+FROM vendor AS build
+COPY . /app
+RUN php tools/feature-packages.php /app
+RUN set -eux; \
+    mkdir -p /app/bootstrap/cache /app/storage/logs /app/storage/jobs-logs /app/storage/app/public /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views; \
+    env CACHE_DRIVER=file SESSION_DRIVER=array QUEUE_CONNECTION=sync composer dump-autoload --optimize; \
+    touch /app/public/settings.json; \
+    ln -sfn /app/storage/app/public /app/public/storage; \
+    chmod -R 777 /app/storage /app/bootstrap/cache; \
+    chmod 777 /app/public/settings.json; \
+    export CACHE_DRIVER=file QUEUE_CONNECTION=sync SESSION_DRIVER=array; \
+    php artisan config:clear; php artisan route:clear; php artisan view:clear; php artisan clear-compiled; \
+    php artisan view:cache; \
+    rm -rf /app/storage/framework/cache/data/*
+
+FROM base AS app
+WORKDIR /app
+COPY --from=build /app /app
+
+FROM app AS jobs-image
+# cron is the only package this image adds on top of the shared base
+RUN apt-get update && apt-get install -y --no-install-recommends cron && rm -rf /var/lib/apt/lists/*
+
+COPY docker/99-appjob-mem.ini /usr/local/etc/php/conf.d/
+COPY docker/99-short-open-tag.ini /usr/local/etc/php/conf.d/
+
+COPY docker/cron /etc/cron.d/app-cron
+RUN chmod 0644 /etc/cron.d/app-cron && touch /var/log/cron.log && crontab -u root /etc/cron.d/app-cron
+
+COPY docker/jobs-supervisor.conf /etc/supervisor/conf.d/supervisord.conf
+# the supervisor programs of the ENABLED modules (Modules/<M>/deploy/supervisor/jobs/*.conf) are gathered when the container STARTS (docker/jobs-entrypoint.sh),
+# from the switch file on the storage volume: at build time that file does not exist yet, so the folder would always be empty
+RUN mkdir -p /etc/supervisor/conf.d/modules && chmod +x /app/docker/jobs-entrypoint.sh
+
+CMD ["/app/docker/jobs-entrypoint.sh"]

@@ -1,0 +1,19 @@
+name: web_view_native
+description: Native side of the web_view component - the Android image chooser a web page's file input opens (channel file_picker_channel, method pickFile). The Dart side is in the web_view component.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.utd.web_view_native
+        pluginClass: WebViewNativePlugin

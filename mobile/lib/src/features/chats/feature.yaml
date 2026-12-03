@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: chat
+enabled: true
+paths: [features/chats, features/messages]
+components: []
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: chat/messages ~ (?<![a-z])[Cc]hats?(?![a-z])|ChatSettings|[Mm]essagesRepo
+modules:
+  - {class: ChatsModule, path: features/chats/chats_module.dart, order: 180}
+  - {class: MessagesModule, path: features/messages/messages_module.dart, order: 190}

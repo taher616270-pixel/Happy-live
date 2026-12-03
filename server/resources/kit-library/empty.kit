@@ -1,0 +1,10 @@
+name: x-panel.empty
+group: Feedback & states
+when: A list with nothing in it: nothing yet (with the add button), nothing matches the filters, or the list could not load.
+---
+# The three states
+<x-panel.empty title="No members yet" icon="fa fa-users">Approved members appear here.
+    <x-slot:action><x-panel.button variant="primary" icon="fa fa-plus">Add a member</x-panel.button></x-slot:action>
+</x-panel.empty>
+<x-panel.empty variant="filtered" clear="#" />
+<x-panel.empty variant="error" retry="#" />

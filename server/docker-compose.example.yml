@@ -1,0 +1,149 @@
+# Reference stack for a self-hosted deployment.
+#
+#   cp docker-compose.example.yml docker-compose.yml
+#
+# docker-compose.yml itself is gitignored (.gitignore:24) because every server
+# ends up with its own edits — image tags, resource limits, an extra volume. This
+# file is the starting point it is copied from.
+#
+# Service names are NOT arbitrary. Files already in this repository resolve each
+# other by these exact names over the docker network, so renaming a service means
+# editing those files too:
+#   mysql       .env.example -> DB_HOST=mysql
+#   caddy       docker/Caddyfile.app.example -> upstreams
+#
+# `name: appgo` keeps the container names at appgo-appgo-app-1 / appgo-appgo-jobs-1 /
+# appgo-appgo-mysql-1.
+#
+# BEFORE THE FIRST `up`: `cp .env.example .env` and fill it in. .env is NOT copied into the
+# images (it is in .dockerignore); `env_file: .env` below passes it to the containers at run
+# time, and `docker compose` also reads it to fill the ${...} values of this file. A missing
+# .env stops `docker compose up` with "env file ... not found".
+
+name: appgo
+
+services:
+  appgo-app:
+    build:
+      context: .
+      dockerfile: Dockerfile-octana
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # Laravel loads .env with Dotenv's immutable mode, which never overwrites a
+      # variable that already exists in the process environment. These two are set
+      # here so the container always talks to the services on this network, no
+      # matter what the .env says — .env.example
+      # ships REDIS_HOST=127.0.0.1, which inside a container means the container
+      # itself.
+      DB_HOST: mysql
+      REDIS_HOST: redis
+      # the feature switches must outlive the container: keep them on the storage volume
+      MODULES_STATUSES_FILE: /app/storage/app/modules_statuses.json
+    volumes:
+      # Uploads (avatars, covers, user media) live on the local disk and
+      # must outlive the container. public/storage -> storage/app/public is baked
+      # into the image, so nothing has to run storage:link here.
+      - app-storage:/app/storage/app
+      - app-logs:/app/storage/logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    # No `ports:` on purpose. Caddy is the only way in; publishing 8000 would let
+    # a request reach the app without the X-Forwarded-* headers TrustProxies
+    # relies on, and would expose /admin bypassing TLS.
+
+  appgo-jobs:
+    build:
+      context: .
+      dockerfile: Dockerfile-jobs
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: mysql
+      REDIS_HOST: redis
+      # the feature switches must outlive the container: keep them on the storage volume
+      MODULES_STATUSES_FILE: /app/storage/app/modules_statuses.json
+    volumes:
+      # Same volume as the app: the media worker writes optimised images that the
+      # app then serves, so they must be the same directory.
+      - app-storage:/app/storage/app
+      - jobs-logs:/app/storage/jobs-logs
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      # .env.example ships DB_USERNAME=root, so the app signs in as root and this
+      # is the only credential MySQL needs. If you switch DB_USERNAME to a
+      # dedicated user, add MYSQL_USER/MYSQL_PASSWORD here as well — the image
+      # rejects MYSQL_USER=root, and it refuses to initialise at all while
+      # MYSQL_ROOT_PASSWORD is empty, so DB_PASSWORD must be a real password.
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-p${DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    # noeviction, NOT allkeys-lru. This one instance carries three different
+    # things (config/database.php): the queue on db 0, the cache on db 1, and
+    # sessions on db 2 — and config/cache.php points lock_connection at db 0 too.
+    # Under an LRU policy a memory spike would silently evict queued jobs, which
+    # on this codebase means dropped jobs and lost transactions. Running out of
+    # memory and refusing writes is loud; losing a queued job is not.
+    command: ["redis-server", "--maxmemory-policy", "noeviction", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Your copy of docker/Caddyfile.app.example. Kept out of the
+      # repository because it is per-server.
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Issued certificates. Losing this volume means re-requesting every
+      # certificate on the next start, which Let's Encrypt rate-limits.
+      - caddy-data:/data
+      - caddy-config:/config
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    depends_on:
+      - appgo-app
+
+volumes:
+  mysql-data:
+  redis-data:
+  app-storage:
+  app-logs:
+  jobs-logs:
+  caddy-data:
+  caddy-config:

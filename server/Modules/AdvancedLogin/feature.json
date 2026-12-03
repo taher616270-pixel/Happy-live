@@ -1,0 +1,69 @@
+{
+    "contract": "2.1",
+    "slug": "advanced_login",
+    "kind": "feature",
+    "version": "1.1.19",
+    "name": {
+        "key": "advanced_login::feature.name"
+    },
+    "description": {
+        "key": "advanced_login::feature.description"
+    },
+    "app_switch": "advanced_login",
+    "requires": [
+        "base:auth@1",
+        "base:users@1"
+    ],
+    "slots": {
+        "data": {
+            "alters": [
+                {
+                    "table": "users",
+                    "kind": "unique_key",
+                    "reason": "2022_11_18_030159 adds users.google_id, huawei_id, facebook_id and apple_id (this add-on's own sign-in ids, all NULL by default) with the unique keys users_google_id_unique and users_facebook_id_unique and the plain indexes of the other two; a base installed alone has none of them, a server that has them keeps them as they are"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_19_100000 inserts the advanced_login switch row, OPEN, when the server has none and its users already signed up by phone or a social account (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_11_02_100000 forgets the login_google add-on, which is part of this feature now: when its switch row was open and this feature has no row, the advanced_login row is inserted open (insert-if-missing; an existing row, open or closed, is never touched), then the login_google row is removed"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_11_02_100000 writes google_login_enabled = 0 when the login_google add-on row was closed (so the upgrade does not open Google); an open or missing row writes nothing (no setting means on)"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "its seeder (GoogleLoginSettingsDefaultsSeeder, slots.data.seeders) inserts its own google_client_id row when the server has none (insert-if-missing; a value the owner set is never overwritten)"
+                }
+            ],
+            "seeders": [
+                "Modules\\AdvancedLogin\\Database\\Seeders\\GoogleLoginSettingsDefaultsSeeder"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-login-method-setup",
+                "path": "login-methods",
+                "scope": "global",
+                "controller": "Modules\\AdvancedLogin\\Admin\\Controllers\\LoginMethodSetupController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "login-methods/{type}/test",
+                            "test"
+                        ]
+                    ]
+                }
+            }
+        ]
+    },
+    "namespace": "Modules\\AdvancedLogin"
+}

@@ -1,0 +1,18 @@
+{
+    "coin_log_item_rewards": "보상",
+    "confirm amount": "금액 확인",
+    "Only for an amount above the ceiling for one correction: type the same amount again.": "1회 수정 한도를 초과하는 금액에만 해당: 같은 금액을 다시 입력하세요.",
+    "Action completed successfully!": "Action completed successfully!",
+    "An error occurred during the operation": "An error occurred during the operation",
+    "Are you sure you want to approve this withdrawal?": "Are you sure you want to approve this withdrawal?",
+    "Deleted successfully": "Deleted successfully",
+    "Do you want to reject this withdrawal request?": "Do you want to reject this withdrawal request?",
+    "The available balance is not enough": "The available balance is not enough",
+    "The request was rejected and the amount removed from pending": "The request was rejected and the amount removed from pending",
+    "The user ID does not exist.": "The user ID does not exist.",
+    "The withdrawal was approved successfully": "The withdrawal was approved successfully",
+    "This operation has already been completed": "This operation has already been completed",
+    "Reject": "Reject",
+    "Phone number": "Phone number",
+    "Earnings": "Earnings"
+}

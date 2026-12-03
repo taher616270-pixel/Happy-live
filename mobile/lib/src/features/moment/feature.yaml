@@ -1,0 +1,12 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: moments
+enabled: true
+paths: [features/moment]
+components: [idempotency_key, payload_flag, person_look]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: moment ~ [Mm]oments?(?![a-z])
+guard_ok: Please wait a moment
+guard_ok: pleaseWaitAMoment
+modules:
+  - {class: MomentModule, path: features/moment/moment_module.dart, order: 300}

@@ -1,0 +1,28 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2023_08_26_112330_add_moment_table": "0517fbf2c252b5fb67e1c379c7f855cd231b75625bb51ff4c497a54444a39c49",
+        "2023_08_26_151557_add_moment_user_likes_table": "dea8b5a322bdd9822c9a9829265e76c764c5705f294a87dd48deaad7ec56663b",
+        "2023_08_26_151610_add_moment_user_comments_table": "0b0b82da09886bc96ea8397d6e0ab62ab2ce466b979e5764a1c513ae188d90a4",
+        "2023_09_25_092107_add_img_to_moment": "25f2e6266a1f4270ce6355b956e71e5b9426cb1dc7cb2055dda4e2e3536c5165",
+        "2023_09_25_122310_ReportMomentMigrationEnd": "38164145db6191221678bf82cfa0c68ba77956f914f9e67ac8211e6fca63cd23",
+        "2023_10_05_080119_create_moment_user_gits_table": "b75c4e1739d766d28c1aa3dbc41054a775ca81f9087183993935c39c9ec15a74",
+        "2023_10_16_092304_alter_moment_column_description": "dd408356971debb2072f48fd187ea42b384416fec2473f6c6bc77c6384b66fad",
+        "2023_10_17_121015_add_description_to_moment_table": "26a569540789948f8ad5fcac7d2cfdeb2bcd6d85929544e808abeb46e4acbe79",
+        "2025_02_18_165926_create_moment_galleries_table": "bc34d44908c4255ab8ed31eb0a3fd36776ac17594f44f6b302b3a5c408e78b24",
+        "2025_02_18_170738_add_column_to_moment": "b63298d9cb5bd7bdc2cb332fee15920a9cf2585e8a601a893f46034bef5d9798",
+        "2026_06_09_000001_add_views_count_to_moment_table": "42edc0c67972a3c75cf0effcab5f89eed34bf402816d753e6aa7f6b6f72d75a3",
+        "2026_06_14_000002_moments_replays_add_hot_path_indexes_for_reals_moment_follows": "a2d3e150728ab6d17b40aa83475f8b56e02e6fe65be5b5b20c618f68c5128f92",
+        "2026_09_05_190000_add_reels_moments_admin_menu_sections": "14145bfdab37f006d37379fe1229d50c6555bba15daa704ebe6dc98eedd1872e",
+        "2026_10_19_000001_add_gift_logs_moent_id_foreign_when_missing": "8bac436176f14baa6ae789c408f6f16440b735ff5d051e6d0a9c0cd0c262dcdd",
+        "2026_10_19_100000_record_the_moment_panel_rows_that_already_exist": "750aaaa9642ae4601266540882a663f3cf1faa0b206d5f059e81aeae8e3e133d",
+        "2026_10_19_110000_settle_the_moment_switch_row": "cb9db847a4766c0d592661c04cf90b160733f3e7ae04eea1d9213196ec246a46",
+        "2026_10_21_100000_drop_the_dead_moment_counter_columns": "f64e1e0aa691fe74853559b10b40ee90a3a0b36a4cd6bddeea8ef04c65654510",
+        "2026_10_21_100100_drop_the_gifts_key_from_moment_user_gifts": "aa1865c0b8fac6a5b7ad2196a64e72b3bd8d8839d873b94b90bb8318b1084390",
+        "2026_11_05_100000_forget_the_moment_viewer_and_settings_rows": "e711972622bb0d9904e3a802967dec0c9fc2a3c6c14778abc996f9b90e477d71",
+        "2026_11_07_100000_f_moments_views_and_image_size": "00aee48015448a85bd9f86e00a8434c3287747d7ccf356ad1afd573109a0c638",
+        "2026_11_08_100000_f_moments_rank_tables": "1c674063ca34c3208132f53d67d57b1ec6b4dda1029a727d2bf7833076a2d6a1",
+        "2026_11_13_100000_f_moments_scores_gifts_n": "75a50a23a7f5a1d7337c489c0c54f62d4068991bfc688c6e9d286e41c13187f0",
+        "2026_11_17_100000_widen_moment_gift_number_to_bigint": "4811a91d0c26d9e6d304a44d61bd1dfa482b2ea598c0c8ffd9a8d194548f2853"
+    }
+}

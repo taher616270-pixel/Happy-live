@@ -1,0 +1,81 @@
+{
+    "UserVip": {
+        "class": "HasOne",
+        "sql": "select * from `users_vips` where `users_vips`.`user_id` = ? and `users_vips`.`user_id` is not null and (`is_used` = ? and (`expire` = ? or `expire` >= ?)) and `users_vips`.`deleted_at` is null order by `level` desc",
+        "bindings": [
+            7,
+            1,
+            0,
+            1893456000
+        ],
+        "eager": [
+            "OVip"
+        ]
+    },
+    "userHaveVip": {
+        "class": "HasMany",
+        "sql": "select * from `users_vips` where `users_vips`.`user_id` = ? and `users_vips`.`user_id` is not null and (`is_used` = ? and (`expire` = ? or `expire` >= ?)) and `users_vips`.`deleted_at` is null order by `level` desc",
+        "bindings": [
+            7,
+            1,
+            0,
+            1893456000
+        ],
+        "eager": [
+            "OVip"
+        ]
+    },
+    "Ovip": {
+        "class": "HasOneThrough",
+        "sql": "select * from `o_vips` inner join `users_vips` on `users_vips`.`vip_id` = `o_vips`.`id` where `users_vips`.`user_id` = ? and `users_vips`.`deleted_at` is null",
+        "bindings": [
+            7
+        ],
+        "eager": [
+            "privilegs"
+        ]
+    },
+    "haveVip": {
+        "class": "HasMany",
+        "sql": "select * from `users_vips` where `users_vips`.`user_id` = ? and `users_vips`.`user_id` is not null and `users_vips`.`deleted_at` is null",
+        "bindings": [
+            7
+        ],
+        "eager": []
+    },
+    "userVips": {
+        "class": "HasMany",
+        "sql": "select * from `users_vips` where `users_vips`.`user_id` = ? and `users_vips`.`user_id` is not null and `users_vips`.`deleted_at` is null",
+        "bindings": [
+            7
+        ],
+        "eager": []
+    },
+    "senderLevel": {
+        "class": "BelongsTo",
+        "sql": "select * from `level_tiers` where `level_tiers`.`level` = ? and `type` = ?",
+        "bindings": [
+            3,
+            2
+        ],
+        "eager": []
+    },
+    "receiverLevel": {
+        "class": "BelongsTo",
+        "sql": "select * from `level_tiers` where `level_tiers`.`level` = ? and `type` = ?",
+        "bindings": [
+            4,
+            1
+        ],
+        "eager": []
+    },
+    "chargeLevel": {
+        "class": "BelongsTo",
+        "sql": "select * from `level_tiers` where `level_tiers`.`level` = ? and `type` = ?",
+        "bindings": [
+            2,
+            5
+        ],
+        "eager": []
+    }
+}

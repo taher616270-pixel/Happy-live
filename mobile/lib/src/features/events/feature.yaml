@@ -1,0 +1,12 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: events
+enabled: true
+paths: [features/events]
+components: [web_view]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: events/targets ~ EventTargets|[Tt]argets?(?![a-z])|[Ww]eeklyStar|[Ww]eeklyCp|ChargeKing
+guard_ok: CompositedTransformTarget
+guard_ok: targetAnchor
+guard_skip: /app_language.dart, /firebase_config_store.dart, /light_theme.dart, /app_button.dart, /custom_progress_indicator.dart, /cache_image_widget.dart, /methods.dart
+modules:
+  - {class: EventsModule, path: features/events/events_module.dart, order: 400}

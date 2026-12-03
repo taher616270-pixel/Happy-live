@@ -1,0 +1,17 @@
+{
+    "_about": "The columns of user_settings that this feature owns (merged by UserSettingColumns::registry()); the provider switches them on with UserSettingColumns::enable.",
+    "columns": {
+        "show_announcement": {
+            "owner": "banners_splash",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    }
+}

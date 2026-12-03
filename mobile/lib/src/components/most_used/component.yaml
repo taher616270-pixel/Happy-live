@@ -1,0 +1,7 @@
+# The most-used component: the per-user, on-device counters behind the Most Used tabs (the gifts, the emoji). Pure client side; it knows no feature. A feature that imports anything under lib/src/components/most_used must list most_used in tools/features.yaml.
+id: most_used
+requires: []
+paths:
+  - lib/src/components/most_used
+pubspec_dependencies: |
+pubspec_overrides: |

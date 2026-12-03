@@ -1,0 +1,8 @@
+{
+    "api_responses": [
+        "requested_data_not_found",
+        "gifImage",
+        "failed",
+        "done"
+    ]
+}

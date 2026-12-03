@@ -1,0 +1,88 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.build/
+.buildlog/
+.history
+.svn/
+.swiftpm/
+migrate_working_dir/
+
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/android/build/
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# FVM Version Cache
+.fvm/
+
+# Local-only brand assets & secrets (never shipped in the app build)
+_local_secrets/
+
+# Local brand source assets (design masters; not shipped)
+_brand/
+
+# Signing & service credentials — never commit; keep local only (rotate if ever exposed)
+android/key.properties
+android/fastlane/*.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+
+# Signing keystores — never commit
+*.jks
+*.keystore
+
+# Internal work files — never commit
+_*.md
+.DS_Store
+
+# Brand vaults: secrets stay local (keystores covered by *.jks above)
+tools/brand/*/key.properties
+tools/brand/*/google-services.json
+tools/brand/*/GoogleService-Info.plist
+
+# Internal scratch notes — never tracked
+scratch/
+
+build-out/
+test/failures/
+**/failures/
+
+# Machine-specific SDK paths written by the Flutter tool
+**/local.properties
+
+
+# written by golden tests at run time
+test/**/goldens/*.thrown.txt

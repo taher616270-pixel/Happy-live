@@ -1,0 +1,17 @@
+name: x-panel.steps
+group: Forms
+when: A long form split into steps (a wizard): the strip shows the step now and the ones done. Without panes the server draws one step per request; with panes the kit's script switches them.
+---
+# Progress of a form (one step per page)
+<x-panel.steps :steps="[['Details', 'Name and contact'], ['Access', 'Role and permissions'], ['Review']]" :current="2" />
+---
+# Steps that switch panes inside the page
+<div class="pnl-stepsform">
+    <x-panel.steps :steps="[['Details', null, 'lib-step-1'], ['Review', null, 'lib-step-2']]" :current="1" />
+    <div id="lib-step-1" data-step-pane>Fields of User A</div>
+    <div id="lib-step-2" data-step-pane hidden>Check User A, then save</div>
+    <div class="pnl-actions">
+        <x-panel.button data-steps-back>Back</x-panel.button>
+        <x-panel.button variant="primary" data-steps-next>Next</x-panel.button>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: room
+enabled: true
+paths: [features/room]
+components: [board_standing, discover, id_look, list_layout, partial_ban, payload_flag, person_look, spend_price, user_tiers, utd_stream, value_format, web_view]
+requires: [animated_media, profile]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: room ~ (?<![a-z])[Rr]oom(?:s|_|[A-Z]|\b)
+modules:
+  - {class: RoomModule, path: features/room/room_module.dart, order: 520}

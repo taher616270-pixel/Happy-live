@@ -1,0 +1,10 @@
+# The agency kit: what the host agency and the shipping (charge) agency screens share: whether the
+# host-agency doors are shown (the panel decides, the agency feature feeds it, the screens read it)
+# and the user-type tab switcher. It knows no feature. A feature that imports anything under
+# lib/src/components/agency_kit must list `agency_kit` in tools/features.yaml.
+id: agency_kit
+requires: [idempotency_key]
+paths:
+  - lib/src/components/agency_kit
+pubspec_dependencies: |
+pubspec_overrides: |

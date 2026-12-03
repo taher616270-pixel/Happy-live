@@ -1,0 +1,6 @@
+name: x-panel.timeline
+group: People & profiles
+when: An activity log grouped by day: the operation log, a complaint's replies, a user's activity.
+---
+# Three entries
+<x-panel.timeline :items="[['time' => now()->subMinutes(5), 'title' => 'Banned for 24 hours', 'body' => 'Spam in a comment', 'tone' => 'danger', 'by' => 'Admin'], ['time' => now()->subHours(3), 'title' => 'Joined a team', 'tone' => 'success'], ['time' => now()->subDays(1), 'title' => 'Signed up', 'tone' => 'neutral']]" />

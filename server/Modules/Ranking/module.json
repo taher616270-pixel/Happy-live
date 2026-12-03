@@ -1,0 +1,13 @@
+{
+    "name": "Ranking",
+    "alias": "ranking",
+    "description": "The ranking boards: wealth, charm, lucky, games and agency, over the day, week and month.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Ranking\\Providers\\RankingServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

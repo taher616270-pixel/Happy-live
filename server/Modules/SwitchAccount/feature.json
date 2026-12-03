@@ -1,0 +1,105 @@
+{
+    "contract": "2.1",
+    "slug": "account_switch",
+    "kind": "feature",
+    "version": "1.1.20",
+    "name": {
+        "key": "account_switch::feature.name"
+    },
+    "description": {
+        "key": "account_switch::feature.description"
+    },
+    "app_switch": "account_switch",
+    "requires": [
+        "base:users@1"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "user_accounts",
+                "user_accounts_is_change_backup_20261021"
+            ],
+            "grandfathered": [
+                "user_accounts",
+                "user_accounts_is_change_backup_20261021"
+            ],
+            "legacy_fk_migrations": [
+                "2024_03_24_165757_create_special_user_accounts_table.php"
+            ],
+            "legacy_migrations": [
+                "2024_03_24_165757_create_special_user_accounts_table.php",
+                "2026_10_21_100000_drop_dead_is_change_from_user_accounts.php"
+            ],
+            "alters": [
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_19_100000 inserts the account_switch switch row, OPEN, when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-account-limit",
+                "path": "account-switch",
+                "scope": "global",
+                "controller": "Modules\\SwitchAccount\\Admin\\Controllers\\AccountLimitController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "account-switch/settings",
+                            "index"
+                        ],
+                        [
+                            "post",
+                            "account-switch/settings",
+                            "store"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Users",
+                "children": [
+                    {
+                        "title": "Accounts per device",
+                        "uri": "account-switch/settings",
+                        "permission": "account_switch.browse-account-limit"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "account_switch.browse-account-limit",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "account_switch.edit-account-limit",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_settings": [
+            {
+                "key": "register_account",
+                "legacy": true,
+                "default": 3
+            }
+        ]
+    },
+    "namespace": "Modules\\SwitchAccount"
+}

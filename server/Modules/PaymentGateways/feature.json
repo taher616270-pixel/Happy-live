@@ -1,0 +1,1577 @@
+{
+    "contract": "2.1",
+    "slug": "payment_gateways",
+    "kind": "feature",
+    "version": "1.10.186",
+    "name": {
+        "key": "payment_gateways::feature.name"
+    },
+    "description": {
+        "key": "payment_gateways::feature.description"
+    },
+    "app_switch": "payment_gateways",
+    "requires": [
+        "base:users@1",
+        "wallet@^1.25.6"
+    ],
+    "account_settlers": ["user", "agency"],
+    "slots": {
+        "app_icons": [
+            {
+                "key": "payment_gateways.menu.charge_agency",
+                "label_key": "payment_gateways::app_icons.charge_agency",
+                "surface": "menu",
+                "default": "app-icons/payment_gateways/charge_agency.webp",
+                "asset": "lib/src/features/payment_gateways/assets/icons/charge_agency.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "coins",
+                "payment_coins",
+                "user_coin_payments",
+                "f_payment_gateways__status_backup",
+                "f_payment_gateways__coin_log_type_backup",
+                "charge_values",
+                "charge_invoices",
+                "return_charges",
+                "payment_gateways",
+                "payment_method_histories",
+                "payment_withdraw_fields",
+                "user_payment_gateways",
+                "f_payment_gateways__charge_agency_payment_methods",
+                "f_payment_gateways__agency_topup_requests",
+                "f_payment_gateways__agency_withdraw_methods",
+                "f_payment_gateways__agency_withdraw_method_fields",
+                "f_payment_gateways__agency_withdraw_requests",
+                "f_payment_gateways__held_order_log",
+                "f_payment_gateways__refunds",
+                "f_payment_gateways__big_numbers_backup_20261116",
+                "user_payment_withdraw_fields",
+                "coin_logs",
+                "payment_withdraw_types",
+                "user_payment_withdraws",
+                "agent_earning_withdrawal_requests",
+                "agent_salary_requests",
+                "charge_countries",
+                "charge_agencies",
+                "agency_countries",
+                "shipping_admin_transactions",
+                "agencies"
+            ],
+            "grandfathered": [
+                "coins",
+                "payment_coins",
+                "user_coin_payments",
+                "charge_values",
+                "charge_invoices",
+                "return_charges",
+                "payment_gateways",
+                "payment_method_histories",
+                "payment_withdraw_fields",
+                "user_payment_gateways",
+                "user_payment_withdraw_fields",
+                "coin_logs",
+                "payment_withdraw_types",
+                "user_payment_withdraws",
+                "agent_earning_withdrawal_requests",
+                "agent_salary_requests",
+                "charge_countries",
+                "charge_agencies",
+                "agency_countries",
+                "shipping_admin_transactions",
+                "agencies"
+            ],
+            "legacy_migrations": [
+                "2026_11_15_100000_charge_invoices_carry_one_admin_note.php",
+                "2026_11_16_300000_widen_the_payment_gateways_coin_columns_to_bigint.php",
+                "2026_11_18_120000_payment_coins_allow_many_manual_transfers.php",
+                "2023_01_25_211902_create_charge_values_table.php",
+                "2023_02_05_235759_create_coin_logs_table.php",
+                "2023_02_06_000553_create_coins_table.php",
+                "2023_02_11_165249_add_trx_to_coin_log.php",
+                "2023_05_08_171949_add_to_coin_logs.php",
+                "2023_08_03_151724_create_user_payments_table.php",
+                "2023_12_27_144357_update_column_user_coin_payments.php",
+                "2023_12_27_151224_add_soft_delete_to_coins_table.php",
+                "2024_03_12_091047_create_payment_gateways_table.php",
+                "2024_03_12_091120_create_userpayment_gateways_table.php",
+                "2024_03_20_123248_update_table_coins.php",
+                "2024_04_22_083927_create_payment_withdraw_types_table.php",
+                "2024_04_22_084135_create_payment_withdraw_fields_table.php",
+                "2024_04_22_084746_create_user_payment_withdraws_table.php",
+                "2024_04_22_084857_create_user_payment_withdraw_fields_table.php",
+                "2024_04_22_100618_add_column_to_payment_withdraw_fields.php",
+                "2024_04_22_111506_add_name_en_to_payment_withdraw_types.php",
+                "2024_04_23_082545_add_name_en_to_payment_withdraw_fields.php",
+                "2024_04_23_082545_add_payment_type_id_to_user_payment_withdraw_fields.php",
+                "2024_04_28_142737_add_min_column_to_payment_withdraw.php",
+                "2024_07_10_161227_add_agency_id_to_user_payment_get_ways.php",
+                "2024_10_31_073718_create_payment_method_histories_table.php",
+                "2024_11_03_085743_add_payment_id_to_coins.php",
+                "2024_11_05_133241_create_payment_coins_table.php",
+                "2025_01_13_080334_add_status_to_payment_coins.php",
+                "2025_01_13_083939_update_status_default_value_in_payment_coins_table.php",
+                "2025_03_25_073535_add_coin_id_to_coin_logs.php",
+                "2025_05_12_075953_add_type_column_to_payment_coins_table.php",
+                "2025_07_10_113227_create_charge_invoices_table.php",
+                "2025_08_05_084537_create_return_charges_table.php",
+                "2025_08_13_105827_add_user_type_to_user_coin_logs_and_package_type_to_payment_coins",
+                "2025_08_20_130012_change_coloum_tabl.php",
+                "2025_09_09_104001_update_user_type_in_coin_logs",
+                "2025_09_09_115435_update_unique_on_payment_coins_table.php",
+                "2025_12_08_070900_add_description_to_payment_coins_table.php",
+                "2026_02_22_065545_add_link_type_to_payment_method_histories_table.php",
+                "2026_08_09_000002_add_created_at_index_to_coin_logs.php",
+                "2026_08_12_000000_add_unique_trx_to_coin_logs_table.php",
+                "2026_08_12_000100_add_unique_reference_id_to_user_coin_payments.php",
+                "2026_09_02_000000_remove_utd_proxied_payment_gateways.php",
+                "2026_09_14_120000_pilot_convert_payment_withdraw_types_min_value_to_decimal.php",
+                "2026_10_29_100500_drop_the_payment_gateway_leaves_of_the_old_charging_section",
+                "2024_05_28_145417_create_agent_salary_requests_table.php",
+                "2024_05_30_141620_create_charge_countries_table.php",
+                "2024_06_02_141620_create_add_agency_salary_id_to_agent.php",
+                "2024_06_03_141620_create_remove_relation_salry_requests.php",
+                "2024_07_10_075158_create_charge_agencies_table.php",
+                "2024_07_10_151524_create_agency_countries_table.php",
+                "2024_07_15_161227_add_coins_to_agencies.php",
+                "2025_05_13_090728_change_coins_column_in_agencies_table.php",
+                "2026_10_30_100000_restore_agencies_coins_default.php",
+                "2026_11_03_150000_shipping_admin_transactions_key_belongs_to_its_actor.php"
+            ],
+            "legacy_fk_migrations": [
+                "2023_08_03_151724_create_user_payments_table.php",
+                "2024_03_12_091120_create_userpayment_gateways_table.php",
+                "2024_04_22_084857_create_user_payment_withdraw_fields_table.php",
+                "2024_04_22_084746_create_user_payment_withdraws_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "f_payment_gateways__refunds",
+                    "kind": "dml",
+                    "reason": "2026_11_25_110000 copies the rows of the Google Play refunds table (f_payment_google_play__refunds, left as it is) into this table as gateway google_pay, once each (insert-if-missing on the unique dedupe_key; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_25_110000 plants the permission payment_gateways.browse-refunds when missing (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_25_110000 gives payment_gateways.browse-refunds to every role that holds payment_google_play.browse-refunds (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "payment_coins",
+                    "kind": "dml",
+                    "reason": "2026_11_13_150000 gives back, closed (status 0), the gateway rows that a server lost (the rows of the JSON backup of the retired gateways, and the row a pack still points at with no row behind it, with the same id); a row that exists is never touched, nothing is deleted"
+                },
+                {
+                    "table": "coins",
+                    "kind": "dml",
+                    "reason": "2026_11_13_150000 inserts again the packs of the retired-gateway backup that are not in the table; no existing row is changed"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_11_13_150000 inserts again the settings of the retired-gateway backup that are not in the table; no existing row is changed"
+                },
+                {
+                    "table": "coin_logs",
+                    "kind": "dml",
+                    "reason": "2026_11_12_300000 repairs the user_type of the purchases: the rows whose type is the broken value AppModelsUser (the default a migration stored without its backslashes) become the class, after their ids are copied to f_payment_gateways__coin_log_type_backup so down() can put them back"
+                },
+                {
+                    "table": "notification_templates",
+                    "kind": "dml",
+                    "reason": "the upgrade task MakeTheHeldOrderNoticeMandatory sets mandatory on the one row payment_gateways.held_order_delivered planted by 1.10.156 without it (no other column or row changes)"
+                },
+                {
+                    "table": "f_payment_gateways__status_backup",
+                    "kind": "dml",
+                    "reason": "2026_11_09_100000 copies every payment_coins row's (id, status) here; the upgrade task CloseTheOpenGatewaysThatCannotSell marks the rows it closed (this feature's own table: nothing outside it is written)"
+                },
+                {
+                    "table": "payment_coins",
+                    "kind": "dml",
+                    "reason": "2026_11_09_100000 reads every payment_coins row (id, status) to copy it to f_payment_gateways__status_backup; the closing is the upgrade task CloseTheOpenGatewaysThatCannotSell"
+                },
+                {
+                    "table": "migrations",
+                    "kind": "dml",
+                    "reason": "2026_11_05_300000 records as ran the agencies feature migrations whose whole effect the agencies table it just created already has (only when it created the table; a record only, no row of another table is touched)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_11_04_100000 re-records the grants charge-switch-users and charge-switch-hosts under this feature when a server recorded them under the wallet or the agencies (a record only; no permission or grant changes)"
+                },
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_04_110000 adds users.earnings_transfer_enabled (tinyint(1) NOT NULL DEFAULT 0) only when the column is missing (the agencies feature declares it too); a server that has it keeps it as it is"
+                },
+                {
+                    "table": "agent_earning_withdrawal_requests",
+                    "kind": "other",
+                    "reason": "2026_11_16_300000 widens agent_earning_withdrawal_requests.coins and .usd and users.sub_charger_coins from INT to BIGINT (9e15 rule); the rows are copied first into f_payment_gateways__big_numbers_backup_20261116; no value is changed"
+                },
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_16_300000 widens agent_earning_withdrawal_requests.coins and .usd and users.sub_charger_coins from INT to BIGINT (9e15 rule); the rows are copied first into f_payment_gateways__big_numbers_backup_20261116; no value is changed"
+                },
+                {
+                    "table": "agencies",
+                    "kind": "other",
+                    "reason": "2026_11_12_100000 adds agencies.pending_coins (BIGINT UNSIGNED NOT NULL DEFAULT 0, the gold coins held for withdrawal requests not decided yet) only when the column is missing; no row is read or changed"
+                },
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_06_100000 adds users.appear_charger_agency (tinyint(1) NOT NULL DEFAULT 1) only when the column is missing (the agencies feature declares it too); a server that has it keeps it as it is"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_09_02_000000 (moved here with the module, same name and bytes) deletes the settings rows of the gateways that were proxied to UTD and are gone; it ran once on every server"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 records the recharge center menu row and the permissions that already exist on a server as the feature own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "coin_logs",
+                    "kind": "dml",
+                    "reason": "2025_09_09_104001_update_user_type_in_coin_logs (moved here from the base, same name and bytes; ran once on every server) back-fills coin_logs.user_type that 2025_08_13 added; a fresh server has no rows to fill"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_08_15_170000_rename_payment_coins_menu_to_recharge_center: renames the Payment Coins menu leaf to Recharge Center (moved here from the base migrations unchanged; it touches rows of base tables only when it runs)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 records the permissions that already exist on a server as the add-on own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "coin_logs",
+                    "kind": "dml",
+                    "reason": "2026_10_29 turns the stored old class names of this feature models in coin_logs.user_type and donor_type into their morph keys (only a value that is still an old class name; any other row is untouched)"
+                },
+                {
+                    "table": "user_coin_logs",
+                    "kind": "dml",
+                    "reason": "2026_10_29 turns the stored old class names of this feature models in user_coin_logs.user_type into their morph keys (only a value that is still an old class name; any other row is untouched)"
+                },
+                {
+                    "table": "user_payment_gateways",
+                    "kind": "other",
+                    "reason": "2024_07_10 adds user_payment_gateways.agency_id and lets user_id be null: a payout method listed by an agent, not a user"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_10_01_110000_grant_shipping_super_admin_accounts_screen_permissions: down() removes the permission type of the shipping portal accounts screen that servers made before 2026-11-05 still hold (up() plants nothing now: the position was cancelled)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_10_01_110000_grant_shipping_super_admin_accounts_screen_permissions: down() removes the grant of that permission to the region and country roles (up() plants nothing now)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_10_01_110000_grant_shipping_super_admin_accounts_screen_permissions: down() removes the screen permission rows that servers made before 2026-11-05 still hold (up() plants nothing now)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_08_100000 plants the permissions switch-status-charge-agency and switch-trusted-charge-agency when missing and grants them to the roles that hold edit-charge-agency (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_11_08_100000 plants the permissions switch-status-charge-agency and switch-trusted-charge-agency when missing and grants them to the roles that hold edit-charge-agency (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_08_100000 plants the permissions switch-status-charge-agency and switch-trusted-charge-agency when missing and grants them to the roles that hold edit-charge-agency (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "charges",
+                    "kind": "other",
+                    "reason": "2026_11_12_200000 adds the panel charge audit columns (balance_after, actor_ip, actor_agent, actor_name) only when missing; no row is read or changed"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_17_110000 plants the permission payment_gateways.deliver-held-orders when missing and grants it to the super admin role only (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_17_110000 plants the permission payment_gateways.deliver-held-orders when missing and grants it to the super admin role only (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 plants the permission payment_gateways.add-coins-charge-agency when missing and grants it to the super admin role only (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 plants the permission payment_gateways.add-coins-charge-agency when missing and grants it to the super admin role only (insert-if-missing; no existing row is changed or removed)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 plants the permission payment_gateways.add-coins-charge-agency when missing and grants it to the super admin role only (insert-if-missing; no existing row is changed or removed)"
+                }
+            ],
+            "seeders": [
+                "Modules\\PaymentGateways\\Database\\Seeders\\PaymentGatewaysSeeder"
+            ],
+            "upgrade_tasks": [
+                "Modules\\PaymentGateways\\Database\\UpgradeTasks\\CloseTheOpenGatewaysThatCannotSell",
+                "Modules\\PaymentGateways\\Database\\UpgradeTasks\\MakeTheHeldOrderNoticeMandatory"
+            ],
+            "reads": [
+                "user_payment_gateways"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-payment-coin",
+                "path": "payment-coins",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\PaymentCoinController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "payment-coins",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\PaymentGateways\\Entities\\PaymentCoin"
+                ]
+            },
+            {
+                "id": "admin-shipping-agency-payment-coin",
+                "path": "shipping-agency-payment-coins",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ShippingAgencyPaymentCoinController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "shipping-agency-payment-coins",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-coin",
+                "path": "coins",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinController",
+                "portals": {
+                    "admin": [
+                        [
+                            "group",
+                            {
+                                "prefix": "coins/{paymentGatwayId}"
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/",
+                                    "index",
+                                    "coins.index"
+                                ],
+                                [
+                                    "get",
+                                    "/create",
+                                    "create",
+                                    "coins.create"
+                                ],
+                                [
+                                    "post",
+                                    "/",
+                                    "store",
+                                    "coins.store"
+                                ],
+                                [
+                                    "get",
+                                    "/{id}",
+                                    "show",
+                                    "coins.show"
+                                ],
+                                [
+                                    "get",
+                                    "/{id}/edit",
+                                    "edit",
+                                    "coins.edit"
+                                ],
+                                [
+                                    "put",
+                                    "/{id}",
+                                    "update",
+                                    "coins.update"
+                                ],
+                                [
+                                    "delete",
+                                    "/{id}",
+                                    "destroy",
+                                    "coins.destroy"
+                                ]
+                            ]
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\PaymentGateways\\Entities\\Coin"
+                ]
+            },
+            {
+                "id": "admin-user-charge-history",
+                "path": "user-charge-history",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UserChargeHistoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "user-charge-history/{User_id}",
+                            "indexCharge"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-charges-details",
+                "path": "charges-details",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargesDetailsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charges-details",
+                            {
+                                "names": {
+                                    "index": "charges-details",
+                                    "show": "charges-details.show"
+                                },
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-charge-value",
+                "path": "charge_values",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeValueController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charge_values",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-charges-setting",
+                "path": "charges-settings",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargesSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charges-settings",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-users-charge",
+                "path": "user-charges",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UsersChargeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "user-charges",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-coin-log-reports",
+                "path": "coin-logs-reports",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinLogReportsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "coin-logs-reports",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-coin-log",
+                "path": "trxs",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\CoinLogController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "trxs",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-payment-refunds",
+                "path": "payment-refunds",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\RefundsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/payment-refunds",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-held-orders",
+                "path": "held-orders",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\HeldOrdersController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/held-orders",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-topup-requests",
+                "path": "agency-topup-requests",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyTopupRequestsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/agency-topup-requests",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-withdraw-requests",
+                "path": "agency-withdraw-requests",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyWithdrawRequestsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/agency-withdraw-requests",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-withdraw-methods",
+                "path": "agency-withdraw-methods",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AgencyWithdrawMethodsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-withdraw-methods",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-manager-setting",
+                "path": "agency-setting-manger",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ManagerSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/agency-setting-manger",
+                            "index"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "create-payment-gateways",
+                    "store-payment-gateways",
+                    "update-payment-gateways",
+                    "edit-payment-gateways",
+                    "delete-payment-gateways"
+                ]
+            },
+            {
+                "id": "charge-agent-requests",
+                "path": "agent-earning-withdrawal-requests",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Http\\Controllers\\Panel\\AgentRequestController",
+                "portals": [],
+                "guard_paths": [
+                    "agent-requests-history",
+                    "agent-salary-requests",
+                    "charge-country",
+                    "agency-country",
+                    "charge-agency"
+                ],
+                "models": [
+                    "Modules\\PaymentGateways\\Entities\\AgentEarningWithdrawalRequest"
+                ]
+            },
+            {
+                "id": "admin-charge",
+                "path": "charges",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charges",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-admin-region-charge",
+                "path": "region-charges-reports",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\AdminRegionChargeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/region-charges-reports",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-charge-report",
+                "path": "charges-reports",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargeReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charges-reports",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "charge-reports/{agency_id}",
+                            "showChargeReports"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "charge-reports"
+                ]
+            },
+            {
+                "id": "admin-chargers-home",
+                "path": "ch",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\ChargerControllers\\HomeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "group",
+                            {
+                                "prefix": "ch",
+                                "as": "charger."
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/",
+                                    "infoBox",
+                                    "home"
+                                ],
+                                [
+                                    "get",
+                                    "/charges",
+                                    "index",
+                                    "charges",
+                                    "Modules\\PaymentGateways\\Admin\\Controllers\\ChargerControllers\\ChargeController"
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-user-charge-report",
+                "path": "user-charges-report",
+                "scope": "global",
+                "controller": "Modules\\PaymentGateways\\Admin\\Controllers\\UserChargeReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "group",
+                            {
+                                "prefix": "user-charges-report"
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/{id}",
+                                    "index"
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Charging",
+                "icon": "fa-credit-card",
+                "children": [
+                    {
+                        "title": "Recharge Center",
+                        "uri": "payment-coins",
+                        "permission": "browse-payment-coin"
+                    },
+                    {
+                        "title": "Charge agencies",
+                        "uri": "charge-agency",
+                        "permission": "browse-charge-agency"
+                    },
+                    {
+                        "title": "Agent withdrawal requests",
+                        "uri": "agent-earning-withdrawal-requests",
+                        "permission": "browse-internal-sales-system-report"
+                    },
+                    {
+                        "title": "Agency payment methods",
+                        "uri": "agency-setting-manger",
+                        "permission": "browse-agency-manger-setting"
+                    },
+                    {
+                        "title": "Charge values",
+                        "uri": "charge_values",
+                        "permission": "browse-charge"
+                    },
+                    {
+                        "title": "Coin purchases",
+                        "uri": "trxs",
+                        "permission": "browse-coin-logs"
+                    },
+                    {
+                        "title": "Held paid orders",
+                        "uri": "held-orders",
+                        "permission": "payment_gateways.deliver-held-orders"
+                    },
+                    {
+                        "title": "Payment refunds",
+                        "uri": "payment-refunds",
+                        "permission": "payment_gateways.browse-refunds"
+                    },
+                    {
+                        "title": "Agency top-up requests",
+                        "uri": "agency-topup-requests",
+                        "permission": "payment_gateways.agency-topup-approve"
+                    },
+                    {
+                        "title": "Agency withdraw requests",
+                        "uri": "agency-withdraw-requests",
+                        "permission": "payment_gateways.agency-withdraw-approve"
+                    },
+                    {
+                        "title": "Agency withdraw methods",
+                        "uri": "agency-withdraw-methods",
+                        "permission": "browse-charge"
+                    },
+                    {
+                        "title": "Coin Log Reports",
+                        "uri": "coin-logs-reports",
+                        "permission": "browse-charger-reports"
+                    },
+                    {
+                        "title": "Charge settings",
+                        "uri": "charges-settings",
+                        "permission": "browse-charge-settings"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-shipping-agency-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-shipping-agency-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-shipping-agency-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-shipping-agency-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-shipping-agency-payment-coin",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-coins",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-coins",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-coins",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-coins",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-coins",
+                "legacy": true,
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-charge-settings",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-charge-to-user",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "add-switch-charge-to-user",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "history-switch-charge-to-user",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-charge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-charge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-charge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-charge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-charge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agency-manger-setting",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-agency-manger-setting",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-agency-manger-setting",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-charger-reports",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-coin-recharge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "create-coin-recharge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "add-switch-coin-recharge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "charge-report-switch-coin-recharge",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-earning-payout-countries",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-earning-payout-countries",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-earning-payout-countries",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-earning-payout-countries",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-earning-payout-countries",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-internal-sales-system-report",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "rejected-request-switch-internal-sales-system-report",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "accept-request-switch-internal-sales-system-report",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agent-request-history",
+                "legacy": true,
+                "category": "Internal Sales System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "actions-switch-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-Payment-methods-for-shipping-agencies",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-Payment-methods-for-shipping-agencies",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-Payment-methods-for-shipping-agencies",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "charge-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "charge-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "switch-status-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "switch-trusted-charge-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "payment_gateways.deliver-held-orders",
+                "name": "paymentgateways::feature.permissions.deliver_held_orders",
+                "category": "Payment gateways",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "payment_gateways.browse-refunds",
+                "name": "paymentgateways::feature.permissions.browse_refunds",
+                "category": "Charging",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "payment_gateways.agency-topup-approve",
+                "name": "paymentgateways::feature.permissions.agency_topup_approve",
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "payment_gateways.agency-withdraw-approve",
+                "name": "paymentgateways::feature.permissions.agency_withdraw_approve",
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "payment_gateways.add-coins-charge-agency",
+                "name": "paymentgateways::feature.permissions.add_coins_charge_agency",
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "payment_gateways.refund_recorded",
+                "audience": "admin",
+                "channels": [
+                    "panel"
+                ],
+                "variables": [
+                    "gateway",
+                    "user",
+                    "coins",
+                    "order"
+                ],
+                "type": "warning",
+                "texts": {
+                    "en": {
+                        "title": "A payment was taken back",
+                        "body": "{gateway} took back the order {order} of user {user} after {coins} coins were delivered. Nothing was taken from the user: see Payment refunds."
+                    },
+                    "ar": {
+                        "title": "استرداد دفعة",
+                        "body": "استردّت {gateway} الطلب {order} للمستخدم {user} بعد تسليم {coins} كوينز. لم يُخصم شيء من المستخدم: راجع استردادات المدفوعات."
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.agency_coins_adjusted",
+                "audience": "admin",
+                "channels": [
+                    "panel"
+                ],
+                "variables": [
+                    "admin",
+                    "agency",
+                    "amount",
+                    "direction"
+                ],
+                "type": "warning",
+                "texts": {
+                    "en": {
+                        "title": "Agency balance changed",
+                        "body": "{admin}: {direction} {amount} coins, {agency}"
+                    },
+                    "ar": {
+                        "title": "تغيّر رصيد وكالة شحن",
+                        "body": "{admin}: {direction} {amount} كوينز، {agency}"
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.user_coins_big_charge",
+                "audience": "admin",
+                "channels": [
+                    "panel"
+                ],
+                "variables": [
+                    "admin",
+                    "user",
+                    "amount",
+                    "direction"
+                ],
+                "type": "warning",
+                "texts": {
+                    "en": {
+                        "title": "A big charge of a user",
+                        "body": "{admin}: {direction} {amount} coins, {user}"
+                    },
+                    "ar": {
+                        "title": "شحن كبير لمستخدم",
+                        "body": "{admin}: {direction} {amount} كوينز، {user}"
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.payment_held_balance_ceiling",
+                "audience": "admin",
+                "channels": [
+                    "panel"
+                ],
+                "variables": [
+                    "user",
+                    "amount",
+                    "method"
+                ],
+                "type": "warning",
+                "texts": {
+                    "en": {
+                        "title": "A paid order is on hold",
+                        "body": "User {user} paid for {amount} coins ({method}) but the balance would pass the largest one: the order is kept pending"
+                    },
+                    "ar": {
+                        "title": "طلب مدفوع متوقف",
+                        "body": "المستخدم {user} دفع مقابل {amount} كوينز ({method}) لكن الرصيد هيعدّي الحد الأقصى: الطلب فضل معلّق"
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.agency_topup_approved",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "coins"
+                ],
+                "type": "agency_wallet",
+                "texts": {
+                    "en": {
+                        "title": "Top-up request approved",
+                        "body": "Your top-up request of {coins} coins was approved and the coins were added to your agency."
+                    },
+                    "ar": {
+                        "title": "تمت الموافقة على طلب الشحن",
+                        "body": "تمت الموافقة على طلب شحن {coins} كوينز وأُضيفت الكوينز إلى وكالتك."
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.agency_topup_rejected",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "coins",
+                    "reason"
+                ],
+                "type": "agency_wallet",
+                "texts": {
+                    "en": {
+                        "title": "Top-up request rejected",
+                        "body": "Your top-up request of {coins} coins was rejected: {reason}"
+                    },
+                    "ar": {
+                        "title": "تم رفض طلب الشحن",
+                        "body": "تم رفض طلب شحن {coins} كوينز: {reason}"
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.agency_withdraw_approved",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "coins"
+                ],
+                "type": "agency_wallet",
+                "texts": {
+                    "en": {
+                        "title": "Withdraw request approved",
+                        "body": "Your withdraw request of {coins} coins was approved."
+                    },
+                    "ar": {
+                        "title": "تمت الموافقة على طلب السحب",
+                        "body": "تمت الموافقة على طلب سحب {coins} كوينز."
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.agency_withdraw_rejected",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "coins",
+                    "reason"
+                ],
+                "type": "agency_wallet",
+                "texts": {
+                    "en": {
+                        "title": "Withdraw request rejected",
+                        "body": "Your withdraw request of {coins} coins was rejected and the coins are back in your agency balance: {reason}"
+                    },
+                    "ar": {
+                        "title": "تم رفض طلب السحب",
+                        "body": "تم رفض طلب سحب {coins} كوينز وعادت الكوينز إلى رصيد وكالتك: {reason}"
+                    }
+                }
+            },
+            {
+                "key": "payment_gateways.held_order_delivered",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "coins"
+                ],
+                "type": "wallet_recharge",
+                "mandatory": true,
+                "texts": {
+                    "en": {
+                        "title": "Your coins have arrived",
+                        "body": "Your paid order of {coins} coins was held because your balance was at the maximum, and it has now been delivered to you."
+                    },
+                    "ar": {
+                        "title": "وصلت كوينزك",
+                        "body": "طلبك المدفوع بـ{coins} كوينز كان محجوزًا لأن رصيدك كان على الحد الأقصى، وتم تسليمه لك الآن."
+                    }
+                }
+            }
+        ]
+    },
+    "namespace": "Modules\\PaymentGateways",
+    "optional": [
+        "agencies@^1.6",
+        "profile"
+    ]
+}

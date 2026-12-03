@@ -1,0 +1,14 @@
+{
+    "Switch Account": "تبديل الحساب",
+    "Add another account": "إضافة حساب آخر",
+    "Current account": "الحساب الحالي",
+    "Switch": "تبديل",
+    "No other accounts linked to this device yet": "لا توجد حسابات أخرى مرتبطة بهذا الجهاز بعد",
+    "Sign in to another account to link it here. Accounts are linked only when you add them yourself.": "سجّل الدخول إلى حساب آخر لربطه هنا. لا تُربط الحسابات إلا عندما تضيفها بنفسك.",
+    "If this account is signed in on another device, it will be signed out there once you add it. An account works on one device at a time.": "إذا كان هذا الحساب مسجّل الدخول على جهاز آخر، فسيتم تسجيل خروجه هناك بمجرد إضافته. يعمل الحساب على جهاز واحد في الوقت نفسه.",
+    "Account added": "تمت إضافة الحساب",
+    "Wrong email or password, or this is the account you are already using.": "البريد الإلكتروني أو كلمة المرور غير صحيحة، أو هذا هو الحساب الذي تستخدمه حاليًا.",
+    "Or sign in with": "أو سجّل الدخول عبر",
+    "Linked Accounts": "الحسابات المرتبطة",
+    "Sign in": "تسجيل الدخول"
+}

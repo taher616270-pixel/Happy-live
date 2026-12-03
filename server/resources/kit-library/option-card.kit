@@ -1,0 +1,9 @@
+name: x-panel.option-card
+group: Forms
+when: One choice drawn as a card; several in choices cards.
+---
+# Two cards
+<div class="pnl-choices pnl-choices--cards">
+    <x-panel.option-card name="lib-oc" value="a" title="Monthly" description="Paid on the 5th" :checked="true" />
+    <x-panel.option-card name="lib-oc" value="b" title="Weekly" description="Paid every Sunday" />
+</div>

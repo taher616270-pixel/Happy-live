@@ -1,0 +1,9 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2026_04_26_053458_create_sensitive_words_table": "642dba75da0ca83b286ed401ee60efedd59c536217b8576a698770159fd34c20",
+        "2026_10_28_200000_record_the_word_filter_panel_rows_that_already_exist": "e18617362bc6196bf7c9beb9da7df83d688401835ab8ba118bdab0fb3a3e5551",
+        "2026_10_28_210000_settle_the_word_filter_switch_row": "660a03b70c5371a66832d532470fbd7aeefbf21cc0a66e2783a7ba0ba2773857",
+        "2026_11_21_100000_one_word_per_language_in_sensitive_words": "49c89fcd451298e7deee962d6f0526034b305556f575358336e3f7019299f0ab"
+    }
+}

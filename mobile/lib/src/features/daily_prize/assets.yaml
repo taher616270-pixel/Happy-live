@@ -1,0 +1,3 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/daily_prize/assets/icons/daily_prize.webp

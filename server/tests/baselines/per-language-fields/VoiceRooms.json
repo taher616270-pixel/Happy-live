@@ -1,0 +1,11 @@
+{
+    "fields": [
+        "Modules/VoiceRooms/Admin/Controllers/RoomCategoryController.php|panel|name_en",
+        "Modules/VoiceRooms/Services/RoomBanEnforcement.php|use|reason_ar",
+        "Modules/VoiceRooms/Services/RoomBanEnforcement.php|use|reason_en",
+        "Modules/VoiceRooms|label|e_name",
+        "Modules/VoiceRooms|label|room_rule_en",
+        "Modules/VoiceRooms|migration|name_ar",
+        "Modules/VoiceRooms|migration|name_en"
+    ]
+}

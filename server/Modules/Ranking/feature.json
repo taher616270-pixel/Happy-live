@@ -1,0 +1,396 @@
+{
+    "contract": "2.1",
+    "slug": "ranking",
+    "kind": "feature",
+    "version": "1.8.0",
+    "name": {
+        "key": "ranking::feature.name"
+    },
+    "description": {
+        "key": "ranking::feature.description"
+    },
+    "app_switch": "ranking",
+    "requires": [
+        "base:users@1"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            },
+            "admin": {
+                "file": "Routes/web.php"
+            }
+        },
+        "panel_screens": [
+            {
+                "id": "admin-ranking-frames",
+                "path": "ranking-frames",
+                "scope": "global",
+                "controller": "Modules\\Ranking\\Http\\Controllers\\RankingFramesController"
+            },
+            {
+                "id": "admin-ranking-board",
+                "path": "ranking-board",
+                "scope": "global",
+                "controller": "Modules\\Ranking\\Http\\Controllers\\RankingBoardController"
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Ranking",
+                "icon": "fa-trophy",
+                "children": [
+                    {
+                        "title": "Podium frames",
+                        "uri": "ranking-frames",
+                        "permission": "ranking.frames.manage"
+                    },
+                    {
+                        "title": "Ranking board",
+                        "uri": "ranking-board",
+                        "permission": "ranking.board.view"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "ranking.frames.manage",
+                "name": "ranking::feature.permission_frames_manage",
+                "category": "Ranking",
+                "default_positions": ["admin"]
+            },
+            {
+                "key": "ranking.board.view",
+                "name": "ranking::feature.permission_board_view",
+                "category": "Ranking",
+                "default_positions": ["admin"]
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "ranking.header.prizes",
+                "label_key": "ranking::app_icons.header_prizes",
+                "surface": "header",
+                "tint": "mono",
+                "formats": ["svg", "webp", "png"],
+                "size": 192
+            },
+            {
+                "key": "ranking.header.ranking",
+                "label_key": "ranking::app_icons.header_ranking",
+                "surface": "header",
+                "default": "app-icons/ranking/header_ranking.svg",
+                "tint": "mono",
+                "formats": ["svg", "webp", "png"],
+                "size": 192
+            },
+            {
+                "key": "ranking.frame.wealth.first",
+                "label_key": "ranking::app_icons.frame_first",
+                "row": "ranking::app_icons.row_wealth",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_first.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (9).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [15, 8],
+                "min_width": 375,
+                "max_width": 1500,
+                "max_kb": 192,
+                "size": 750,
+                "order": 11
+            },
+            {
+                "key": "ranking.frame.wealth.second",
+                "label_key": "ranking::app_icons.frame_second",
+                "row": "ranking::app_icons.row_wealth",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_second.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (10).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 12
+            },
+            {
+                "key": "ranking.frame.wealth.third",
+                "label_key": "ranking::app_icons.frame_third",
+                "row": "ranking::app_icons.row_wealth",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_third.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (11).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 13
+            },
+            {
+                "key": "ranking.frame.charm.first",
+                "label_key": "ranking::app_icons.frame_first",
+                "row": "ranking::app_icons.row_charm",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_first.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (9).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [15, 8],
+                "min_width": 375,
+                "max_width": 1500,
+                "max_kb": 192,
+                "size": 750,
+                "order": 21
+            },
+            {
+                "key": "ranking.frame.charm.second",
+                "label_key": "ranking::app_icons.frame_second",
+                "row": "ranking::app_icons.row_charm",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_second.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (10).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 22
+            },
+            {
+                "key": "ranking.frame.charm.third",
+                "label_key": "ranking::app_icons.frame_third",
+                "row": "ranking::app_icons.row_charm",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_third.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (11).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 23
+            },
+            {
+                "key": "ranking.frame.games.first",
+                "label_key": "ranking::app_icons.frame_first",
+                "row": "ranking::app_icons.row_games",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_first.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (9).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [15, 8],
+                "min_width": 375,
+                "max_width": 1500,
+                "max_kb": 192,
+                "size": 750,
+                "order": 31
+            },
+            {
+                "key": "ranking.frame.games.second",
+                "label_key": "ranking::app_icons.frame_second",
+                "row": "ranking::app_icons.row_games",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_second.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (10).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 32
+            },
+            {
+                "key": "ranking.frame.games.third",
+                "label_key": "ranking::app_icons.frame_third",
+                "row": "ranking::app_icons.row_games",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_third.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (11).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 33
+            },
+            {
+                "key": "ranking.frame.lucky.first",
+                "label_key": "ranking::app_icons.frame_first",
+                "row": "ranking::app_icons.row_lucky",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_first.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (9).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [15, 8],
+                "min_width": 375,
+                "max_width": 1500,
+                "max_kb": 192,
+                "size": 750,
+                "order": 41
+            },
+            {
+                "key": "ranking.frame.lucky.second",
+                "label_key": "ranking::app_icons.frame_second",
+                "row": "ranking::app_icons.row_lucky",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_second.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (10).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 42
+            },
+            {
+                "key": "ranking.frame.lucky.third",
+                "label_key": "ranking::app_icons.frame_third",
+                "row": "ranking::app_icons.row_lucky",
+                "surface": "frame",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_frame_third.webp",
+                "asset": "lib/src/features/ranking/assets/images/frame (11).webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [9, 8],
+                "min_width": 225,
+                "max_width": 900,
+                "max_kb": 192,
+                "size": 450,
+                "order": 43
+            },
+            {
+                "key": "ranking.background.wealth",
+                "label_key": "ranking::app_icons.background",
+                "row": "ranking::app_icons.row_wealth",
+                "surface": "background",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_stage.webp",
+                "asset": "lib/src/features/ranking/assets/images/ranking_stage.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [6, 13],
+                "min_width": 540,
+                "max_width": 1290,
+                "max_kb": 256,
+                "size": 860,
+                "order": 10
+            },
+            {
+                "key": "ranking.background.charm",
+                "label_key": "ranking::app_icons.background",
+                "row": "ranking::app_icons.row_charm",
+                "surface": "background",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_stage.webp",
+                "asset": "lib/src/features/ranking/assets/images/ranking_stage.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [6, 13],
+                "min_width": 540,
+                "max_width": 1290,
+                "max_kb": 256,
+                "size": 860,
+                "order": 20
+            },
+            {
+                "key": "ranking.background.games",
+                "label_key": "ranking::app_icons.background",
+                "row": "ranking::app_icons.row_games",
+                "surface": "background",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_stage.webp",
+                "asset": "lib/src/features/ranking/assets/images/ranking_stage.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [6, 13],
+                "min_width": 540,
+                "max_width": 1290,
+                "max_kb": 256,
+                "size": 860,
+                "order": 30
+            },
+            {
+                "key": "ranking.background.lucky",
+                "label_key": "ranking::app_icons.background",
+                "row": "ranking::app_icons.row_lucky",
+                "surface": "background",
+                "hidden_in_base": true,
+                "default": "app-icons/ranking/podium_stage.webp",
+                "asset": "lib/src/features/ranking/assets/images/ranking_stage.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "ratio": [6, 13],
+                "min_width": 540,
+                "max_width": 1290,
+                "max_kb": 256,
+                "size": 860,
+                "order": 40
+            }
+        ],
+        "theme_looks": [
+            {
+                "point": "ranking.board",
+                "label": "ranking::looks.board",
+                "looks": [
+                    {"id": "classic", "label": "ranking::looks.board_classic", "default": true},
+                    {"id": "unified", "label": "ranking::looks.board_unified"},
+                    {"id": "naddy", "label": "ranking::looks.board_naddy"}
+                ]
+            }
+        ],
+        "data": {
+            "alters": [
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_18_120000 inserts the ranking switch row, OPEN, when an existing server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_06_13_000007 plants and 2026_06_18_000001 deletes the retired direct-write flag rows of the ranking (the old migrations, kept as they ran)"
+                }
+            ]
+        },
+        "schedules": [
+            {
+                "command": "ranking:backfill",
+                "cron": "*/15 * * * *",
+                "legacy": true
+            }
+        ]
+    },
+    "namespace": "Modules\\Ranking"
+}

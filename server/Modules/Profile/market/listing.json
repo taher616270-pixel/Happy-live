@@ -1,0 +1,156 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "profile",
+  "feature_slug": "profile",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 11,
+  "t": {
+    "en": {
+      "name": "Profile",
+      "summary": "A person's profile page: open anyone's profile and edit your own.",
+      "what": [
+        "Open any person's profile card from a list or a search.",
+        "Edit your own profile: name, bio, photo and extra photos, birthday and country. An animated photo needs the animated-photo privilege.",
+        "Follow people, see your friends and who visited your profile, and block a person. Every account gets a short UID."
+      ],
+      "addons": null,
+      "deps": "Users of the base only. Without it the app keeps working: profile endpoints are not there, and the signed-in answer carries no extra profile fields.",
+      "remove": "Turn the feature off with one command (shown on this page). Nothing is deleted; the base keeps the photo and bio of every person."
+    },
+    "ar": {
+      "name": "البروفايل",
+      "summary": "صفحة بروفايل الشخص: افتح بروفايل أي حد وعدّل بروفايلك.",
+      "what": [
+        "افتح كارت بروفايل أي شخص من قايمة أو بحث.",
+        "عدّل بروفايلك: الاسم، النبذة، الصورة وصور إضافية، تاريخ الميلاد والدولة. الصورة المتحركة محتاجة امتياز «الصورة المتحركة».",
+        "تابع ناس، وشوف أصحابك ومين زار بروفايلك، واحظر أي شخص. كل حساب بياخد UID قصير."
+      ],
+      "addons": null,
+      "deps": "مستخدمين الأساس بس. من غيرها التطبيق يشتغل: نهايات البروفايل مش موجودة، وإجابة المستخدم مفيهاش حقول بروفايل إضافية.",
+      "remove": "بتوقّف الميزة بأمر واحد (موضّح في الصفحة). مفيش حاجة بتتمسح؛ والأساس بيحتفظ بصورة ونبذة كل شخص."
+    },
+    "fr": {
+      "name": "Profil",
+      "summary": "La page de profil d'une personne : ouvrir le profil de n'importe qui et modifier le sien.",
+      "what": [
+        "Ouvrir la fiche de profil de n'importe qui depuis une liste, un salon ou une recherche.",
+        "Modifier son profil : nom, bio, photo et photos supplémentaires, date de naissance et pays. Une photo animée demande le privilège correspondant.",
+        "Suivre des personnes, voir ses amis et qui a visité son profil, et bloquer quelqu'un. Chaque compte reçoit un UID court."
+      ],
+      "addons": null,
+      "deps": "Utilisateurs de la base uniquement. Sans elle l'application fonctionne : les points d'accès du profil n'existent pas et la réponse de l'utilisateur ne porte aucun champ de profil en plus.",
+      "remove": "On désactive la fonctionnalité avec une commande (indiquée sur cette page). Rien n'est supprimé ; la base garde la photo, la bio et la date de naissance de chacun."
+    },
+    "hi": {
+      "name": "प्रोफ़ाइल",
+      "summary": "व्यक्ति का प्रोफ़ाइल पेज: किसी का भी प्रोफ़ाइल खोलें और अपना बदलें।",
+      "what": [
+        "किसी लिस्ट, रूम या सर्च से किसी भी व्यक्ति का प्रोफ़ाइल कार्ड खोलें।",
+        "अपना प्रोफ़ाइल बदलें: नाम, बायो, फ़ोटो और अतिरिक्त फ़ोटो, जन्मतिथि और देश। एनिमेटेड फ़ोटो के लिए उसका विशेषाधिकार चाहिए।",
+        "लोगों को फ़ॉलो करें, अपने दोस्त और प्रोफ़ाइल पर आए विज़िटर देखें, और किसी को ब्लॉक करें। हर अकाउंट को एक छोटा UID मिलता है।"
+      ],
+      "addons": null,
+      "deps": "सिर्फ़ बेस के उपयोगकर्ता। इसके बिना ऐप चलता है: प्रोफ़ाइल एंडपॉइंट नहीं होते और उपयोगकर्ता के जवाब में अतिरिक्त प्रोफ़ाइल फ़ील्ड नहीं आते।",
+      "remove": "एक कमांड से फ़ीचर बंद होता है (पेज पर दिखाई गई)। कुछ डिलीट नहीं होता; बेस हर व्यक्ति की फ़ोटो, बायो और जन्मतिथि रखता है।"
+    },
+    "bn": {
+      "name": "প্রোফাইল",
+      "summary": "একজন মানুষের প্রোফাইল পেজ: যে কারও প্রোফাইল খুলুন ও নিজেরটা বদলান।",
+      "what": [
+        "তালিকা, রুম বা সার্চ থেকে যে কারও প্রোফাইল কার্ড খুলুন।",
+        "নিজের প্রোফাইল বদলান: নাম, বায়ো, ছবি ও অতিরিক্ত ছবি, জন্মতারিখ ও দেশ। অ্যানিমেটেড ছবির জন্য সেই সুবিধা লাগে।",
+        "মানুষকে ফলো করুন, বন্ধু ও প্রোফাইলে আসা দর্শক দেখুন, এবং কাউকে ব্লক করুন। প্রতিটি অ্যাকাউন্ট একটি ছোট UID পায়।"
+      ],
+      "addons": null,
+      "deps": "শুধু বেসের ব্যবহারকারী। এটি ছাড়াও অ্যাপ চলে: প্রোফাইল এন্ডপয়েন্ট থাকে না এবং ব্যবহারকারীর উত্তরে বাড়তি প্রোফাইল ফিল্ড থাকে না।",
+      "remove": "একটি কমান্ডে ফিচার বন্ধ হয় (পেজে দেখানো)। কিছু মোছা হয় না; বেস প্রত্যেকের ছবি, বায়ো ও জন্মতারিখ রাখে।"
+    },
+    "ur": {
+      "name": "پروفائل",
+      "summary": "شخص کا پروفائل صفحہ: کسی کا بھی پروفائل کھولیں اور اپنا بدلیں۔",
+      "what": [
+        "فہرست، روم یا تلاش سے کسی کا بھی پروفائل کارڈ کھولیں۔",
+        "اپنا پروفائل بدلیں: نام، بائیو، تصویر اور اضافی تصاویر، تاریخ پیدائش اور ملک۔ متحرک تصویر کے لیے اس کی مراعات چاہئیں۔",
+        "لوگوں کو فالو کریں، اپنے دوست اور پروفائل پر آنے والے وزیٹرز دیکھیں، اور کسی کو بلاک کریں۔ ہر اکاؤنٹ کو ایک مختصر UID ملتا ہے۔"
+      ],
+      "addons": null,
+      "deps": "صرف بیس کے صارفین۔ اس کے بغیر ایپ چلتی ہے: پروفائل کے اینڈ پوائنٹ نہیں ہوتے اور صارف کے جواب میں اضافی پروفائل فیلڈ نہیں آتے۔",
+      "remove": "ایک کمانڈ سے فیچر بند ہوتا ہے (صفحے پر دکھائی گئی)۔ کچھ مٹایا نہیں جاتا؛ بیس ہر شخص کی تصویر، بائیو اور تاریخ پیدائش رکھتا ہے۔"
+    },
+    "tr": {
+      "name": "Profil",
+      "summary": "Kişinin profil sayfası: herkesin profilini aç ve kendininkini düzenle.",
+      "what": [
+        "Bir listeden, odadan veya aramadan herhangi birinin profil kartını aç.",
+        "Kendi profilini düzenle: ad, biyografi, fotoğraf ve ek fotoğraflar, doğum tarihi ve ülke. Hareketli fotoğraf için ilgili ayrıcalık gerekir.",
+        "Kişileri takip et, arkadaşlarını ve profiline bakanları gör, birini engelle. Her hesap kısa bir UID alır."
+      ],
+      "addons": null,
+      "deps": "Yalnızca temel kullanıcılar. O olmadan uygulama çalışır: profil uç noktaları yoktur ve kullanıcı yanıtında ek profil alanı bulunmaz.",
+      "remove": "Özellik tek komutla kapatılır (sayfada gösterilir). Hiçbir şey silinmez; temel her kişinin fotoğrafını, biyografisini ve doğum tarihini tutar."
+    },
+    "fa": {
+      "name": "پروفایل",
+      "summary": "صفحه پروفایل هر فرد: پروفایل هر کسی را باز کنید و پروفایل خودتان را ویرایش کنید.",
+      "what": [
+        "کارت پروفایل هر فرد را از یک فهرست، اتاق یا جستجو باز کنید.",
+        "پروفایل خودتان را ویرایش کنید: نام، بیوگرافی، عکس و عکس‌های اضافی، تاریخ تولد و کشور. عکس متحرک به امتیاز مربوط نیاز دارد.",
+        "افراد را دنبال کنید، دوستان و بازدیدکنندگان پروفایل‌تان را ببینید و کسی را مسدود کنید. هر حساب یک UID کوتاه می‌گیرد."
+      ],
+      "addons": null,
+      "deps": "فقط کاربران پایه. بدون آن برنامه کار می‌کند: نقاط پایانی پروفایل نیستند و پاسخ کاربر فیلد اضافی پروفایل ندارد.",
+      "remove": "ویژگی با یک دستور خاموش می‌شود (در صفحه نشان داده شده). چیزی پاک نمی‌شود؛ پایه عکس، بیوگرافی و تاریخ تولد هر فرد را نگه می‌دارد."
+    },
+    "de": {
+      "name": "Profil",
+      "summary": "Die Profilseite einer Person: jedes Profil öffnen und das eigene bearbeiten.",
+      "what": [
+        "Die Profilkarte jeder Person aus einer Liste, einem Raum oder einer Suche öffnen.",
+        "Das eigene Profil bearbeiten: Name, Bio, Foto und weitere Fotos, Geburtstag und Land. Ein animiertes Foto braucht das passende Privileg.",
+        "Personen folgen, Freunde und Profilbesucher sehen und jemanden blockieren. Jedes Konto erhält eine kurze UID."
+      ],
+      "addons": null,
+      "deps": "Nur Nutzer der Basis. Ohne sie läuft die App weiter: die Profil-Endpunkte fehlen und die Antwort des angemeldeten Nutzers trägt keine zusätzlichen Profilfelder.",
+      "remove": "Die Funktion wird mit einem Befehl abgeschaltet (auf dieser Seite gezeigt). Nichts wird gelöscht; die Basis behält Foto, Bio und Geburtstag jeder Person."
+    },
+    "ru": {
+      "name": "Профиль",
+      "summary": "Страница профиля человека: открывать чужие профили и редактировать свой.",
+      "what": [
+        "Открывать карточку профиля любого человека из списка, комнаты или поиска.",
+        "Редактировать свой профиль: имя, о себе, фото и дополнительные фото, дата рождения и страна. Анимированное фото требует соответствующей привилегии.",
+        "Подписываться на людей, видеть друзей и тех, кто заходил в профиль, и блокировать человека. Каждый аккаунт получает короткий UID."
+      ],
+      "addons": null,
+      "deps": "Только пользователи базы. Без неё приложение работает: конечных точек профиля нет, а ответ пользователя не несёт дополнительных полей профиля.",
+      "remove": "Функция отключается одной командой (показана на странице). Ничего не удаляется; база хранит фото, описание и дату рождения каждого."
+    },
+    "zh": {
+      "name": "个人资料",
+      "summary": "个人资料页:打开任何人的资料并编辑自己的资料。",
+      "what": [
+        "从列表、房间或搜索中打开任何人的资料卡。",
+        "编辑自己的资料:姓名、简介、头像和更多照片、生日和国家。动态头像需要对应特权。",
+        "关注他人,查看好友和访问过你资料的人,并可屏蔽某人。每个账号都有一个简短的UID。"
+      ],
+      "addons": null,
+      "deps": "仅依赖基础版用户。没有它应用仍可运行:没有资料接口,登录用户的返回里也不带额外资料字段。",
+      "remove": "一条命令即可关闭该功能(页面上有说明)。不会删除任何内容;基础版保留每个人的头像、简介和生日。"
+    },
+    "ko": {
+      "name": "프로필",
+      "summary": "사람의 프로필 페이지: 누구의 프로필이든 열고 내 프로필을 수정합니다.",
+      "what": [
+        "목록, 방 또는 검색에서 누구의 프로필 카드든 엽니다.",
+        "내 프로필 수정: 이름, 소개, 사진과 추가 사진, 생일과 국가. 움직이는 사진은 해당 권한이 필요합니다.",
+        "사람을 팔로우하고, 친구와 내 프로필 방문자를 보고, 누군가를 차단합니다. 모든 계정은 짧은 UID를 받습니다."
+      ],
+      "addons": null,
+      "deps": "기본 앱 사용자만 필요합니다. 없어도 앱은 작동합니다: 프로필 엔드포인트가 없고 로그인 사용자의 응답에 추가 프로필 필드가 없습니다.",
+      "remove": "명령 하나로 기능을 끕니다(페이지에 표시). 아무것도 삭제되지 않으며, 기본 앱이 모든 사람의 사진, 소개, 생일을 보관합니다."
+    }
+  }
+}

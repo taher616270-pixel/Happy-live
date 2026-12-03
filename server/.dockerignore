@@ -1,0 +1,71 @@
+# Git
+.git
+.github
+
+# Vendors (rebuilt inside container)
+vendor
+
+# Dockerfiles
+Dockerfile*
+
+# Lock file (not maintained on this branch — causes build failures)
+
+# Storage logs (1.5GB+, not needed in build)
+storage/logs
+storage/jobs-logs
+# Uploads and runtime files of the host (GBs on a live server): the volume carries them, the image must not. Without this line COPY . /app
+# bakes them and the chmod -R 777 /app/storage below copies them again. storage/framework stays: view:cache needs it.
+storage/app
+
+# Tests & docs
+tests
+# `tests` above is root-only, so module suites (Modules/<name>/Tests/) were baked
+# into every image and autoloadable via the root `Modules\` PSR-4 map. Matching is
+# per path segment and case-sensitive, hence the explicit depth and [Tt]. Kept to
+# two segments on purpose: resources/views/test(s)/ are production views.
+Modules/*/[Tt]ests
+Modules/*/[Tt]est
+docs
+.claude
+
+# IDE & OS
+.idea
+.vscode
+*.swp
+.DS_Store
+Thumbs.db
+
+# Node (not used in backend)
+node_modules
+
+# ── Secrets: never copy into an image layer ──────────────────────────────────
+# `COPY . /app` runs against the build context, so a live .env in the context would be baked into the image
+# and stay there for the life of the layer.
+#
+# Nothing in the image needs a .env: every service in docker-compose.yml gets
+# its configuration from `env_file: .env` on the host, which lands in the
+# container environment, and Laravel's Dotenv is immutable — it never overrides
+# a variable that is already set. Values the image itself has to pin are `ENV`
+# instructions in the Dockerfiles instead.
+.env
+.env.*
+!.env.example
+**/*.env
+
+# Service-account and key material (config/firebase.php resolves the service-account path from FILE_NAME).
+storage/*.json
+**/*firebase*.json
+**/*service-account*.json
+**/*serviceaccount*.json
+**/*-sa.json
+**/gcp.json
+**/auth.json
+**/*.pem
+**/*.key
+**/*.p12
+**/*.p8
+**/*.jks
+**/*.keystore
+
+# Deploy tooling: never runs inside a container.
+deploy

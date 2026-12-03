@@ -1,0 +1,6 @@
+# Packages this feature imports and the base does not (moved out of the base pubspec).
+pubspec_dependencies: |
+  # Play SVGA animations
+  flutter_svga: ^0.0.13
+  # Circular percentage indicators
+  percent_indicator: ^4.2.4

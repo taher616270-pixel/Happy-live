@@ -1,0 +1,22 @@
+{
+    "about": "Copy-paste ratchet (a feature with duplication is not shipped). Cloned lines per UI file; only goes down, a new file starts at 0. Rebuild with php tests/Support/clone_baseline.php",
+    "totals": {
+        "files": 333,
+        "kept": 17372,
+        "cloned": 127,
+        "ratio": 0.7
+    },
+    "identical": [],
+    "files": {
+        "app/Admin/Actions/RestoreUserAccount.php": 9,
+        "app/Admin/Actions/SoftDeleteUserAccount.php": 9,
+        "app/Admin/Controllers/AllStatisticController.php": 9,
+        "app/Admin/Controllers/AuthController.php": 12,
+        "app/Admin/Controllers/Concerns/AuthPortalTrait.php": 9,
+        "app/Admin/Controllers/Concerns/HomePortalTrait.php": 9,
+        "app/Admin/Controllers/EncorUsersController.php": 18,
+        "app/Admin/Controllers/PermissionController.php": 26,
+        "app/Admin/Controllers/Screens/PortalEncorUsersController.php": 18,
+        "app/Admin/Controllers/Screens/PortalStaffAuthController.php": 8
+    }
+}

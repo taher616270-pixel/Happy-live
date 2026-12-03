@@ -1,0 +1,48 @@
+# The voice rooms' own packages (E14, #351): written from `--print-dep-usage` (main 35b228ed) - a package is
+# listed when room code imports it and the base does not. `utd_audio_room_kit` is listed because the base
+# stopped importing it (the app-root wrapper is the room's now); `flutter_webrtc` is the UTD Stream fork the
+# kits require (no direct import), kept verbatim with its reason. Versions and refs were copied when listed; a bump is made HERE and tools/apply_features.py writes it into pubspec.yaml (the generated block).
+pubspec_dependencies: |
+  # Play SVGA animations
+  flutter_svga: ^0.0.13
+  # stream_token_service reads the device model/brand
+  device_info_plus: ^12.3.0
+  # Glow effect around avatar (mic speaking indicator)
+  avatar_glow: ^3.0.1
+  # Scrolling text widget
+  text_scroll: ^0.2.0
+  # UTD Stream audio kit 3.14.0 (published on pub.dev): the room list warm-up (warmForRoomList) and the `nameColorName` getter are in it.
+  # utd_media_client (the RTC engine of UTD Stream) resolves transitively from pub.dev.
+  # Imported directly by the room; the live kit (its own feature) is imported `as live`.
+  utd_audio_room_kit: ^4.2.1
+  # Native half of the room (keep-alive service, app-kill quit_room, floating window)
+  room_native:
+    path: packages/room/room_native
+  # Detect file MIME type
+  mime: ^2.0.0
+  # Keep screen awake
+  wakelock_plus: ^1.2.8
+  # Share content (text, files, links)
+  share_plus: ^12.0.1
+  # Runs the room card's small animations only while the card is on screen
+  visibility_detector: ^0.4.0+2
+pubspec_overrides: |
+  audio_session: ^0.2.2
+  # UTD Stream's fork of flutter_webrtc. REQUIRED by utd_live_room_kit 3.9.0 /
+  # utd_media_client 2.9.9 (both still declare flutter_webrtc 1.4.0, verified
+  # against the pub cache on each bump): it exposes the option that turns the handset's
+  # hardware echo canceller and noise suppressor OFF while keeping Android's
+  # call capture path. Without this override the build silently falls back to
+  # the platform canceller and their echo fix has no effect at all — measured
+  # by the Stream team across three phones: 8-12 dB cancelled on one, nothing
+  # on a Redmi Note 9, and both failing handsets transmitting room noise
+  # continuously because the suppressor was not running either.
+  # Pinned to a commit, not HEAD: this is the NATIVE media layer on five
+  # production clients, and an unpinned git ref lets `pub upgrade` swap the
+  # audio engine underneath a release without a single line of our code
+  # changing. Asked the Stream team for a tagged release; bump this ref when
+  # they ship one.
+  flutter_webrtc:
+    git:
+      url: https://github.com/UTD-Stream-Engine/webrtc-utd.git
+      ref: v1.4.0-utd.1

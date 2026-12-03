@@ -1,0 +1,18 @@
+# What the moments keep on the device: one Hive flag (below), no SharedPreferences, no files.
+# The feed, comments and likes live in memory (MomentBloc) for the session only.
+#
+# The one thing the moments keep: the panel switch `moment_status`, in Hive as `is_show_moment`
+# ('is_show_moment', written by momentEnabled in moment_config.dart on every app-check).
+shared_preferences: []
+hive:
+  - box: USER_BOX (KeysManager.USER_BOX)
+    key: is_show_moment
+    type: bool
+    what: The last `moment_status` the server sent; restored at start into momentEnabled, which the moments tab reads.
+    written_by:
+      - lib/src/features/moment/moment_config.dart (every app-check)
+    read_by:
+      - lib/src/features/moment/moment_config.dart (restore, at start)
+    cleared:
+      when: with the rest of USER_BOX on logout
+    purge_on_feature_removal: true

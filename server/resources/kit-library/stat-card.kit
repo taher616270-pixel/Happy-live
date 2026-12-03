@@ -1,0 +1,32 @@
+name: x-panel.stat-card
+group: Statistics & charts
+when: One figure with its label: users, signups, balance. The value is neutral; the tone colours only the icon.
+---
+# Tones
+<x-panel.stat-grid>
+    <x-panel.stat-card label="Users" value="12,480" icon="fa fa-users" delta="+4.2%" hint="vs last week" href="#" />
+    <x-panel.stat-card label="Online" value="342" tone="info" icon="fa fa-signal" />
+    <x-panel.stat-card label="New today" value="86" tone="success" icon="fa fa-user-plus" delta="+12" />
+    <x-panel.stat-card label="Errors" value="9" tone="danger" icon="fa fa-bug" delta="-3" invert />
+    <x-panel.stat-card label="Pending" value="41" tone="warning" icon="fa fa-clock-o" />
+    <x-panel.stat-card label="Neutral" value="7" tone="neutral" icon="fa fa-circle-o" />
+</x-panel.stat-grid>
+---
+# Sparkline, chip and loading
+<x-panel.stat-grid>
+    <x-panel.stat-card label="Signups" value="466" icon="fa fa-line-chart" :spark="[3,5,4,8,6,9,7,12]" />
+    <x-panel.stat-card label="Online now" value="342" variant="chip" />
+    <x-panel.stat-card label="Loading" loading />
+</x-panel.stat-grid>
+---
+# One figure over several periods
+<x-panel.stat-grid>
+    <x-panel.stat-card label="New users" tone="success" :periods="['d' => 'Day', 'w' => 'Week', 'm' => 'Month']" :period-data="['d' => ['value' => 126, 'change' => 14, 'hint' => 'vs yesterday'], 'w' => ['value' => 913, 'change' => 6, 'hint' => 'vs last week'], 'm' => ['value' => 3840, 'change' => -4, 'hint' => 'vs last month']]" />
+</x-panel.stat-grid>
+---
+# Change with a hint, columns and an icon on the period card
+<x-panel.stat-grid>
+    <x-panel.stat-card label="Messages" value="8,214" icon="fa fa-comments" tone="info" delta="+6.4%" hint="vs last week" :bars="[4,7,5,9,6,11,8,12,10]" />
+    <x-panel.stat-card label="Refunds" value="37" icon="fa fa-undo" tone="danger" delta="+9%" invert hint="vs last week" :bars="[2,3,2,5,4,6,5]" />
+    <x-panel.stat-card label="New users" icon="fa fa-user-plus" tone="success" :periods="['d' => 'Day', 'w' => 'Week', 'm' => 'Month']" :period-data="['d' => ['value' => 126, 'change' => 14, 'hint' => 'vs yesterday'], 'w' => ['value' => 913, 'change' => 6, 'hint' => 'vs last week'], 'm' => ['value' => 3840, 'change' => -4, 'hint' => 'vs last month']]" />
+</x-panel.stat-grid>

@@ -1,0 +1,192 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "levels",
+  "feature_slug": "levels",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Levels",
+      "summary": "Users climb wealth and charm levels from what they send and receive, with badges and level-up rewards.",
+      "what": [
+        "Every user has a wealth level (from what they spend on gifts and purchases) and a charm level (from what they receive).",
+        "Experience is earned from actions such as sending and receiving gifts, buying from the store, buying VIP, and reels. Each action checks whether the user moved up a tier.",
+        "Level-up rewards are paid once per level. Level badges show next to names across the app, and the app gets a levels screen and a menu entry in the profile.",
+        "The app owner edits the tier ladders (how much experience each level needs, its badge and its reward) from the control panel, and can adjust a user's level by hand with the change recorded."
+      ],
+      "addons": [
+        "Charge Level: adds a third level ladder based on how much the user tops up."
+      ],
+      "deps": "The base users and the wallet (it pays the level-up rewards). VIP, the store, gifts and reels keep working without it.",
+      "remove": "Disable the feature in the base with one command (shown on this page). No experience is recorded and badges disappear, but nothing breaks. Stored levels are kept as they are."
+    },
+    "ar": {
+      "name": "المستويات",
+      "summary": "المستخدم بيعلّي مستوى ثراء ومستوى جاذبية من اللي بيبعته وبيستلمه، مع شارات ومكافآت ترقية.",
+      "what": [
+        "كل مستخدم له مستوى ثراء (من اللي بيدفعه في الهدايا والمشتريات) ومستوى جاذبية (من اللي بيستلمه).",
+        "الخبرة بتتحسب من أفعال زي إرسال واستقبال الهدايا، والشراء من المتجر، وشراء VIP، والريلز. وكل فعل بيفحص لو المستخدم طلع شريحة.",
+        "مكافآت الترقية بتتصرف مرة واحدة لكل مستوى. شارات المستوى بتظهر جنب الأسماء في التطبيق، والتطبيق بيتضاف له شاشة مستويات وصف في قايمة البروفايل.",
+        "صاحب التطبيق بيعدّل سلالم المستويات (كام خبرة كل مستوى محتاج، وشارته، ومكافأته) من لوحة التحكم، وممكن يعدّل مستوى مستخدم بإيده والتعديل بيتسجّل."
+      ],
+      "addons": [
+        "مستوى الشحن: بيضيف سلم مستوى تالت على حسب اللي المستخدم بيشحنه."
+      ],
+      "deps": "مستخدمين الأساس والمحفظة (هي اللي بتصرف مكافآت الترقية). الـVIP والمتجر والهدايا والريلز بيكملوا من غيرها.",
+      "remove": "بتوقّف الميزة من الأساس بأمر واحد (موضّح في الصفحة). الخبرة مابتتسجّلش والشارات بتختفي، ومفيش حاجة بتقع. المستويات المخزّنة بتفضل زي ما هي."
+    },
+    "fr": {
+      "name": "Niveaux",
+      "summary": "Les utilisateurs montent en niveau de richesse et de charme selon ce qu'ils envoient et reçoivent, avec badges et récompenses de passage de niveau.",
+      "what": [
+        "Chaque utilisateur a un niveau de richesse (selon ce qu'il dépense en cadeaux et achats) et un niveau de charme (selon ce qu'il reçoit). Les salons ont aussi leur propre échelle de niveaux.",
+        "L'expérience provient d'actions comme envoyer et recevoir des cadeaux, acheter dans la boutique, acheter le VIP, les messages du chat mondial et les reels. Chaque action vérifie si l'utilisateur a franchi un palier.",
+        "Les récompenses de niveau sont versées une seule fois par niveau. Les badges de niveau s'affichent à côté des noms dans l'application, qui gagne un écran de niveaux et une entrée dans le menu du profil.",
+        "Le propriétaire de l'application modifie les échelles (l'expérience requise par niveau, son badge et sa récompense) depuis le panneau de contrôle, et peut ajuster à la main le niveau d'un utilisateur, la modification étant enregistrée."
+      ],
+      "addons": [
+        "Niveau de recharge : ajoute une troisième échelle de niveaux fondée sur les recharges de l'utilisateur."
+      ],
+      "deps": "Uniquement les utilisateurs de la base. Le portefeuille verse les récompenses de niveau. Le VIP, la boutique, les cadeaux, le chat mondial et les reels fonctionnent sans elle.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Plus d'expérience enregistrée et les badges disparaissent, sans rien casser. Les niveaux déjà stockés sont conservés."
+    },
+    "hi": {
+      "name": "लेवल",
+      "summary": "यूज़र जो भेजते और पाते हैं, उससे वेल्थ और चार्म लेवल बढ़ाते हैं, बैज और लेवल-अप इनाम के साथ।",
+      "what": [
+        "हर यूज़र का एक वेल्थ लेवल (गिफ़्ट और खरीदारी पर खर्च से) और एक चार्म लेवल (जो वह पाता है उससे) होता है। रूम्स का भी अपना लेवल सिस्टम होता है।",
+        "अनुभव (एक्सपी) गिफ़्ट भेजने-पाने, स्टोर से खरीदने, VIP खरीदने, वर्ल्ड-चैट संदेशों और रील्स जैसे कामों से मिलता है। हर काम जाँचता है कि यूज़र अगले स्तर पर पहुँचा या नहीं।",
+        "लेवल-अप इनाम हर लेवल पर सिर्फ़ एक बार दिया जाता है। लेवल बैज ऐप में नामों के पास दिखते हैं, और ऐप में लेवल स्क्रीन और प्रोफ़ाइल मेनू में एक एंट्री जुड़ जाती है।",
+        "ऐप का मालिक कंट्रोल पैनल से लेवल की सीढ़ी (हर लेवल के लिए कितना अनुभव, उसका बैज और इनाम) बदलता है, और किसी यूज़र का लेवल हाथ से भी बदल सकता है; बदलाव दर्ज होता है।"
+      ],
+      "addons": [
+        "चार्ज लेवल: यूज़र के टॉप-अप के आधार पर तीसरी लेवल सीढ़ी जोड़ता है।"
+      ],
+      "deps": "सिर्फ़ बेस के यूज़र। लेवल-अप इनाम वॉलेट से दिए जाते हैं। VIP, स्टोर, गिफ़्ट, वर्ल्ड चैट और रील्स इसके बिना भी चलते हैं।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। अनुभव दर्ज नहीं होता और बैज गायब हो जाते हैं, पर कुछ टूटता नहीं। जमा लेवल जैसे हैं वैसे रहते हैं।"
+    },
+    "bn": {
+      "name": "লেভেল",
+      "summary": "ইউজাররা যা পাঠায় ও পায় তা থেকে সম্পদ ও আকর্ষণ লেভেলে উঠে, ব্যাজ ও লেভেল-আপ পুরস্কারসহ।",
+      "what": [
+        "প্রতিটি ইউজারের একটি সম্পদ লেভেল (গিফট ও কেনাকাটায় খরচ থেকে) এবং একটি আকর্ষণ লেভেল (যা পায় তা থেকে) আছে। রুমগুলোরও নিজস্ব লেভেল ধাপ আছে।",
+        "অভিজ্ঞতা (এক্সপি) আসে গিফট পাঠানো-পাওয়া, স্টোর থেকে কেনা, VIP কেনা, ওয়ার্ল্ড-চ্যাট বার্তা ও রিলসের মতো কাজ থেকে। প্রতিটি কাজ দেখে ইউজার পরের ধাপে উঠল কি না।",
+        "লেভেল-আপ পুরস্কার প্রতি লেভেলে একবারই দেওয়া হয়। লেভেল ব্যাজ অ্যাপে নামের পাশে দেখা যায়, আর অ্যাপে লেভেল স্ক্রিন ও প্রোফাইল মেনুতে একটি এন্ট্রি যুক্ত হয়।",
+        "অ্যাপের মালিক কন্ট্রোল প্যানেল থেকে লেভেলের ধাপ (প্রতি লেভেলে কত অভিজ্ঞতা, তার ব্যাজ ও পুরস্কার) বদলান এবং হাতে কারও লেভেল সমন্বয় করতে পারেন; পরিবর্তন রেকর্ড হয়।"
+      ],
+      "addons": [
+        "চার্জ লেভেল: ইউজারের টপ-আপের ভিত্তিতে তৃতীয় লেভেল ধাপ যোগ করে।"
+      ],
+      "deps": "শুধু বেসের ইউজার। লেভেল-আপ পুরস্কার ওয়ালেট থেকে দেওয়া হয়। VIP, স্টোর, গিফট, ওয়ার্ল্ড চ্যাট ও রিলস এটি ছাড়াই চলে।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। অভিজ্ঞতা রেকর্ড হয় না ও ব্যাজ মিলিয়ে যায়, কিন্তু কিছু ভাঙে না। জমা লেভেল যেমন আছে তেমনই থাকে।"
+    },
+    "ur": {
+      "name": "لیولز",
+      "summary": "صارفین جو بھیجتے اور وصول کرتے ہیں اس سے دولت اور کشش کے لیول بڑھاتے ہیں، بیجز اور لیول اپ انعامات کے ساتھ۔",
+      "what": [
+        "ہر صارف کا ایک دولت لیول (تحائف اور خریداریوں پر خرچ سے) اور ایک کشش لیول (جو وصول کرے اس سے) ہوتا ہے۔ رومز کی بھی اپنی لیول سیڑھی ہوتی ہے۔",
+        "تجربہ (ایکس پی) تحائف بھیجنے اور وصول کرنے، اسٹور سے خریداری، VIP خریدنے، ورلڈ چیٹ پیغامات اور ریلز جیسے کاموں سے ملتا ہے۔ ہر کام جانچتا ہے کہ صارف اگلے درجے پر پہنچا یا نہیں۔",
+        "لیول اپ انعام ہر لیول پر صرف ایک بار دیا جاتا ہے۔ لیول بیجز ایپ میں ناموں کے ساتھ نظر آتے ہیں، اور ایپ میں لیول اسکرین اور پروفائل مینو میں ایک اندراج شامل ہو جاتا ہے۔",
+        "ایپ کا مالک کنٹرول پینل سے لیول کی سیڑھیاں (ہر لیول کے لیے کتنا تجربہ، اس کا بیج اور انعام) بدلتا ہے، اور کسی صارف کا لیول ہاتھ سے بھی ایڈجسٹ کر سکتا ہے؛ تبدیلی درج ہوتی ہے۔"
+      ],
+      "addons": [
+        "چارج لیول: صارف کی ٹاپ اپ کی بنیاد پر تیسری لیول سیڑھی شامل کرتا ہے۔"
+      ],
+      "deps": "صرف بیس کے صارفین۔ لیول اپ انعامات والیٹ سے ادا ہوتے ہیں۔ VIP، اسٹور، تحائف، ورلڈ چیٹ اور ریلز اس کے بغیر بھی چلتے ہیں۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ تجربہ درج نہیں ہوتا اور بیجز غائب ہو جاتے ہیں، مگر کچھ ٹوٹتا نہیں۔ محفوظ شدہ لیولز جوں کے توں رہتے ہیں۔"
+    },
+    "tr": {
+      "name": "Seviyeler",
+      "summary": "Kullanıcılar gönderdikleri ve aldıkları şeylerle servet ve çekicilik seviyesinde yükselir; rozetler ve seviye atlama ödülleri vardır.",
+      "what": [
+        "Her kullanıcının bir servet seviyesi (hediye ve satın alımlara harcadığından) ve bir çekicilik seviyesi (aldığından) vardır. Odaların da kendi seviye merdiveni bulunur.",
+        "Deneyim; hediye gönderme ve alma, mağazadan satın alma, VIP satın alma, dünya sohbeti mesajları ve reels gibi eylemlerden kazanılır. Her eylem kullanıcının bir basamak çıkıp çıkmadığını kontrol eder.",
+        "Seviye atlama ödülleri her seviye için yalnızca bir kez ödenir. Seviye rozetleri uygulamada isimlerin yanında görünür; uygulamaya bir seviyeler ekranı ve profil menüsüne bir giriş eklenir.",
+        "Uygulama sahibi, seviye merdivenlerini (her seviye için gereken deneyim, rozeti ve ödülü) kontrol panelinden düzenler ve bir kullanıcının seviyesini elle ayarlayabilir; değişiklik kayda geçer."
+      ],
+      "addons": [
+        "Yükleme Seviyesi: kullanıcının yüklemelerine göre üçüncü bir seviye merdiveni ekler."
+      ],
+      "deps": "Yalnızca temeldeki kullanıcılar. Seviye atlama ödüllerini cüzdan öder. VIP, mağaza, hediyeler, dünya sohbeti ve reels bu olmadan da çalışır.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Deneyim kaydedilmez ve rozetler kaybolur, ancak hiçbir şey bozulmaz. Saklanan seviyeler olduğu gibi kalır."
+    },
+    "fa": {
+      "name": "سطح‌ها",
+      "summary": "کاربران با آنچه می‌فرستند و دریافت می‌کنند در سطح ثروت و جذابیت بالا می‌روند، با نشان و پاداش ارتقا.",
+      "what": [
+        "هر کاربر یک سطح ثروت (از آنچه برای هدیه و خرید خرج می‌کند) و یک سطح جذابیت (از آنچه دریافت می‌کند) دارد. اتاق‌ها هم نردبان سطح خودشان را دارند.",
+        "تجربه از کارهایی مثل ارسال و دریافت هدیه، خرید از فروشگاه، خرید VIP، پیام‌های چت جهانی و ریلز به دست می‌آید. هر کار بررسی می‌کند که کاربر یک پله بالا رفته یا نه.",
+        "پاداش ارتقا برای هر سطح فقط یک بار پرداخت می‌شود. نشان‌های سطح در برنامه کنار نام‌ها دیده می‌شوند و برنامه یک صفحهٔ سطح‌ها و یک ورودی در منوی پروفایل می‌گیرد.",
+        "مالک برنامه نردبان سطح‌ها (تجربهٔ لازم برای هر سطح، نشان و پاداش آن) را از پنل کنترل ویرایش می‌کند و می‌تواند سطح یک کاربر را دستی تنظیم کند؛ تغییر ثبت می‌شود."
+      ],
+      "addons": [
+        "سطح شارژ: یک نردبان سطح سوم بر پایهٔ میزان شارژ کاربر اضافه می‌کند."
+      ],
+      "deps": "فقط کاربران پایه. کیف پول پاداش‌های ارتقا را می‌پردازد. VIP، فروشگاه، هدیه‌ها، چت جهانی و ریلز بدون آن هم کار می‌کنند.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). تجربه ثبت نمی‌شود و نشان‌ها ناپدید می‌شوند، اما چیزی خراب نمی‌شود. سطح‌های ذخیره‌شده همان‌طور می‌مانند."
+    },
+    "de": {
+      "name": "Level",
+      "summary": "Nutzer steigen durch Gesendetes und Empfangenes in Reichtums- und Charme-Level auf, mit Abzeichen und Aufstiegsbelohnungen.",
+      "what": [
+        "Jeder Nutzer hat ein Reichtums-Level (aus dem, was er für Geschenke und Käufe ausgibt) und ein Charme-Level (aus dem, was er erhält). Auch Räume haben eine eigene Level-Leiter.",
+        "Erfahrung gibt es für Aktionen wie Geschenke senden und empfangen, Einkäufe im Shop, VIP-Kauf, Weltchat-Nachrichten und Reels. Jede Aktion prüft, ob der Nutzer eine Stufe aufgestiegen ist.",
+        "Aufstiegsbelohnungen werden pro Level nur einmal ausgezahlt. Level-Abzeichen erscheinen in der App neben den Namen, und die App erhält einen Level-Bildschirm und einen Eintrag im Profilmenü.",
+        "Der App-Inhaber bearbeitet die Level-Leitern (wie viel Erfahrung jedes Level braucht, sein Abzeichen und seine Belohnung) im Kontrollpanel und kann das Level eines Nutzers von Hand anpassen; die Änderung wird protokolliert."
+      ],
+      "addons": [
+        "Aufladelevel: fügt eine dritte Level-Leiter hinzu, die auf den Aufladungen des Nutzers basiert."
+      ],
+      "deps": "Nur die Nutzer der Basis. Das Wallet zahlt die Aufstiegsbelohnungen aus. VIP, Shop, Geschenke, Weltchat und Reels laufen auch ohne sie.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Es wird keine Erfahrung mehr erfasst und die Abzeichen verschwinden, aber nichts geht kaputt. Gespeicherte Level bleiben unverändert."
+    },
+    "ru": {
+      "name": "Уровни",
+      "summary": "Пользователи растут в уровнях богатства и обаяния за то, что отправляют и получают, с значками и наградами за повышение.",
+      "what": [
+        "У каждого пользователя есть уровень богатства (за траты на подарки и покупки) и уровень обаяния (за полученное). У комнат тоже своя лестница уровней.",
+        "Опыт начисляется за действия: отправка и получение подарков, покупки в магазине, покупка VIP, сообщения в мировом чате и рилсы. Каждое действие проверяет, не перешёл ли пользователь на новую ступень.",
+        "Награды за повышение выплачиваются один раз за каждый уровень. Значки уровней отображаются рядом с именами в приложении, а в приложении появляются экран уровней и пункт в меню профиля.",
+        "Владелец приложения редактирует лестницы уровней (сколько опыта нужно для уровня, его значок и награда) в панели управления и может вручную изменить уровень пользователя; изменение записывается."
+      ],
+      "addons": [
+        "Уровень пополнений: добавляет третью лестницу уровней на основе пополнений пользователя."
+      ],
+      "deps": "Только пользователи базы. Кошелёк выплачивает награды за повышение. VIP, магазин, подарки, мировой чат и рилсы работают и без неё.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Опыт не записывается, значки исчезают, но ничего не ломается. Сохранённые уровни остаются как есть."
+    },
+    "zh": {
+      "name": "等级",
+      "summary": "用户根据发送和收到的内容提升财富等级和魅力等级，并获得徽章和升级奖励。",
+      "what": [
+        "每位用户都有财富等级（来自送礼和购买的花费）和魅力等级（来自收到的内容）。房间也有自己的等级阶梯。",
+        "经验来自送礼和收礼、商店购买、购买 VIP、世界聊天消息和短视频等行为。每次行为都会检查用户是否升到了新的档位。",
+        "升级奖励每个等级只发放一次。等级徽章显示在应用中的名字旁，应用会新增等级页面和个人资料菜单中的入口。",
+        "应用所有者在控制面板中编辑等级阶梯（每个等级所需经验、徽章和奖励），也可以手动调整某位用户的等级，调整会被记录。"
+      ],
+      "addons": [
+        "充值等级：根据用户的充值额增加第三条等级阶梯。"
+      ],
+      "deps": "仅依赖基础应用的用户。钱包负责发放升级奖励。VIP、商店、礼物、世界聊天和短视频在没有它时照常运行。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。不再记录经验，徽章消失，但不会有任何功能出错。已保存的等级保持不变。"
+    },
+    "ko": {
+      "name": "레벨",
+      "summary": "사용자가 보내고 받은 만큼 부 레벨과 매력 레벨이 오르고, 배지와 레벨업 보상을 받습니다.",
+      "what": [
+        "모든 사용자에게는 부 레벨(선물과 구매에 쓴 금액 기준)과 매력 레벨(받은 것 기준)이 있습니다. 방에도 자체 레벨 단계가 있습니다.",
+        "경험치는 선물 보내기와 받기, 스토어 구매, VIP 구매, 월드 채팅 메시지, 릴스 같은 행동에서 쌓입니다. 행동마다 사용자가 다음 단계로 올라갔는지 확인합니다.",
+        "레벨업 보상은 레벨마다 한 번만 지급됩니다. 레벨 배지는 앱의 이름 옆에 표시되고, 앱에 레벨 화면과 프로필 메뉴 항목이 추가됩니다.",
+        "앱 소유자는 관리 패널에서 레벨 단계(레벨별 필요 경험치, 배지, 보상)를 편집하고, 사용자의 레벨을 수동으로 조정할 수 있으며 변경 내역이 기록됩니다."
+      ],
+      "addons": [
+        "충전 레벨: 사용자의 충전 금액을 기준으로 세 번째 레벨 단계를 추가합니다."
+      ],
+      "deps": "기본 앱의 사용자만 필요합니다. 레벨업 보상은 지갑에서 지급됩니다. VIP, 스토어, 선물, 월드 채팅, 릴스는 이 기능 없이도 동작합니다.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 경험치가 기록되지 않고 배지가 사라지지만 고장 나는 것은 없습니다. 저장된 레벨은 그대로 유지됩니다."
+    }
+  }
+}

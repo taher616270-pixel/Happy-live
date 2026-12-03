@@ -1,0 +1,149 @@
+{
+    "contract": "2.1",
+    "slug": "themes",
+    "kind": "feature",
+    "version": "1.18.1",
+    "name": {
+        "key": "themes::feature.name"
+    },
+    "description": {
+        "key": "themes::feature.description"
+    },
+    "app_switch": "themes",
+    "requires": [
+        "base:settings@1"
+    ],
+    "slots": {
+        "data": {
+            "alters": [
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 inserts the themes switch row, OPEN, when the server has none and already has users (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_11_19_100000 deletes the switch rows of the three old look add-ons (they are gone, owner 2026-11-19); each row is copied first, whole, to f_themes__legacy_backup_20261119 and down puts them back"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_11_19_100000 deletes the two settings rows of the old way of choosing a look (it is gone); each row is copied first to f_themes__legacy_backup_20261119 and down puts them back"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_19_100000 deletes the menu row Theme Settings (themes/settings) with its role links and its feature_panel_rows record; copied first to f_themes__legacy_backup_20261119, down puts them back"
+                },
+                {
+                    "table": "f_themes__themes",
+                    "kind": "other",
+                    "reason": "2026_11_19_100000 drops the column of the old look name (nothing reads it); the values are copied first to f_themes__legacy_backup_20261119 and down adds the column back with them"
+                }
+            ],
+            "tables": [
+                "f_themes__themes",
+                "f_themes__theme_looks",
+                "f_themes__theme_images",
+                "f_themes__legacy_backup_20261119"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "themes",
+                "path": "themes",
+                "scope": "global",
+                "controller": "Modules\\Themes\\Admin\\Controllers\\ThemesController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "themes",
+                            "page",
+                            "themes.page"
+                        ],
+                        [
+                            "post",
+                            "themes",
+                            "save",
+                            "themes.save"
+                        ],
+                        [
+                            "post",
+                            "themes/from-template",
+                            "fromTemplate",
+                            "themes.from-template"
+                        ],
+                        [
+                            "post",
+                            "themes/deactivate",
+                            "deactivate",
+                            "themes.deactivate"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/activate",
+                            "activate",
+                            "themes.activate"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/delete",
+                            "delete",
+                            "themes.delete"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/image",
+                            "image",
+                            "themes.image"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/image/remove",
+                            "removeImage",
+                            "themes.image-remove"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/navbar",
+                            "navbarImage",
+                            "themes.navbar"
+                        ],
+                        [
+                            "post",
+                            "themes/{id}/navbar/remove",
+                            "removeNavbar",
+                            "themes.navbar-remove"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Themes",
+                "icon": "fa-paint-brush",
+                "children": [
+                    {
+                        "title": "Themes",
+                        "uri": "themes",
+                        "permission": "themes.manage"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "themes.manage",
+                "name": "themes::feature.permission_manage",
+                "category": "Themes",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Themes"
+}

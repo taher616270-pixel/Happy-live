@@ -1,0 +1,21 @@
+# The in-app web page: the H5 page host (events, banners' links, the recharge pages) with its bridge to
+# the app (`WebViewBridge`: the commands a page can send and the features that answer them), its
+# loading pages and the event-page opener. It knows no feature; each feature that opens a page or answers a
+# command imports it. A feature that imports anything under lib/src/components/web_view must list
+# `web_view` in tools/features.yaml.
+id: web_view
+requires: []
+paths:
+  - lib/src/components/web_view
+  - packages/web_view
+pubspec_dependencies: |
+  # WebView integration
+  webview_flutter: ^4.13.0
+  webview_flutter_wkwebview: ^3.23.3
+  # Android image chooser for a page's file input (channel file_picker_channel)
+  web_view_native:
+    path: packages/web_view/web_view_native
+pubspec_overrides: |
+  webview_flutter_android: ^3.16.3
+modules:
+  - {class: WebViewModule, path: components/web_view/web_view_module.dart, order: 840}

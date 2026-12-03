@@ -1,0 +1,14 @@
+{
+    "name": "PaymentGateways",
+    "alias": "payment_gateways",
+    "description": "Payment gateways: coin packages, how a purchase is started and settled (each gateway is an add-on), the gateways' settings and the panel's manual charge buttons. Includes the charging agents (who sells coins, their payout methods and the shipping portal).",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PaymentGateways\\Providers\\PaymentGatewaysServiceProvider",
+        "Modules\\PaymentGateways\\Providers\\ChargingAgentsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

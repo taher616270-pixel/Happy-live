@@ -1,0 +1,12 @@
+# The browser page of a social sign-in ends in appgo://social/<platform>; this activity takes that link back to the app.
+android_application: |
+  <activity
+      android:name="com.linusu.flutter_web_auth_2.CallbackActivity"
+      android:exported="true">
+      <intent-filter android:label="social_sign_in">
+          <action android:name="android.intent.action.VIEW"/>
+          <category android:name="android.intent.category.DEFAULT"/>
+          <category android:name="android.intent.category.BROWSABLE"/>
+          <data android:scheme="appgo"/>
+      </intent-filter>
+  </activity>

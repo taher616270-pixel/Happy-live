@@ -1,0 +1,204 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "ranking",
+  "feature_slug": "ranking",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 30,
+  "t": {
+    "en": {
+      "name": "Ranking",
+      "summary": "Leaderboards for wealth, charm, lucky gifts and games, by day, week and month.",
+      "what": [
+        "Leaderboards inside the app: Wealth (top senders), Charm (top receivers), Lucky and Games, each for today, this week and this month.",
+        "The home screen shows a top-users board. The agencies tab appears when the agencies feature is installed.",
+        "Boards update as gifts and games happen, and are rebuilt automatically every 15 minutes so nothing is lost. Scores are shown only to their owner and to the owner's agency manager; everyone else sees the order only.",
+        "The week always runs from Sunday to Saturday; no setting changes it.",
+        "The admin can swap the three podium frames and the background picture of each board from the control panel (Ranking > Podium frames). When Ranking Rewards is installed, a cup button on the page shows the prize of each place."
+      ],
+      "addons": [
+        "Ranking Rewards: pays prizes to the top places of each board every day, week and month."
+      ],
+      "deps": "The users of the base, and the gifts and games that feed the boards. Nothing else.",
+      "remove": "Disable the feature in the base with one command (shown on this page). Gifts and games keep working without any ranking, and the ranking tabs disappear from the app. No data is deleted."
+    },
+    "ar": {
+      "name": "الترتيب",
+      "summary": "لوحات ترتيب للثروة والجاذبية واللاكي والألعاب، باليوم والأسبوع والشهر.",
+      "what": [
+        "لوحات ترتيب جوه التطبيق: الثروة (أكتر المرسلين) والجاذبية (أكتر المستقبلين) واللاكي والألعاب، وكل لوحة لليوم والأسبوع والشهر.",
+        "الرئيسية فيها لوحة أعلى المستخدمين. تاب الوكالات بيظهر لما ميزة الوكالات تتركّب.",
+        "اللوحات بتتحدّث مع كل هدية ولعبة، وبتتبني من جديد لوحدها كل 15 دقيقة فمفيش حاجة بتضيع. الدرجة بتظهر لصاحبها ولمدير وكالته بس، والباقي بيشوفوا الترتيب من غير أرقام.",
+        "الأسبوع دايمًا من الأحد للسبت، ومفيش إعداد بيغيّره.",
+        "الأدمن يقدر يغيّر إطارات البوديوم التلاتة وخلفية كل لوحة من لوحة التحكم (الترتيب > إطارات البوديوم). ولما مكافآت الترتيب تتركّب، بيظهر زرار كأس في الصفحة بيعرض جايزة كل مركز."
+      ],
+      "addons": [
+        "مكافآت الترتيب: بتدفع جوايز لأصحاب المراكز الأولى في كل لوحة كل يوم وأسبوع وشهر."
+      ],
+      "deps": "مستخدمين الأساس، والهدايا والألعاب اللي بتغذّي اللوحات. مفيش غير كده.",
+      "remove": "بتوقّف الميزة من الأساس بأمر واحد (موضّح في الصفحة). الهدايا والألعاب بتكمل عادي من غير ترتيب، وتابات الترتيب بتختفي من التطبيق. مفيش بيانات بتتمسح."
+    },
+    "fr": {
+      "name": "Classement",
+      "summary": "Classements de richesse, de charme, de cadeaux chanceux et de jeux, par jour, semaine et mois.",
+      "what": [
+        "Des classements dans l'application : Richesse (plus gros donateurs), Charme (plus gros receveurs), Chance et Jeux, chacun pour aujourd'hui, la semaine et le mois.",
+        "L'accueil affiche un classement des meilleurs utilisateurs. L'onglet agences apparaît quand la fonctionnalité Agences est installée.",
+        "Les classements se mettent à jour à chaque cadeau ou partie, et sont reconstruits automatiquement toutes les 15 minutes : rien n'est perdu. Les scores ne sont visibles que par leur propriétaire et le responsable de son agence ; les autres ne voient que l'ordre.",
+        "La semaine va toujours du dimanche au samedi ; aucun réglage ne la modifie.",
+        "L'administrateur peut remplacer depuis le panneau de contrôle les trois cadres du podium et l'image de fond de chaque classement (Classement > Cadres du podium). Quand Récompenses du classement est installé, un bouton coupe affiche le prix de chaque place."
+      ],
+      "addons": [
+        "Récompenses du classement : verse des prix aux premières places de chaque classement chaque jour, semaine et mois."
+      ],
+      "deps": "Les utilisateurs de la base, ainsi que les cadeaux et les jeux qui alimentent les classements. Rien d'autre.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les cadeaux et les jeux continuent sans classement, et les onglets disparaissent de l'application. Aucune donnée n'est supprimée."
+    },
+    "hi": {
+      "name": "रैंकिंग",
+      "summary": "दिन, सप्ताह और महीने के हिसाब से दौलत, आकर्षण, लकी और गेम्स की लीडरबोर्ड।",
+      "what": [
+        "ऐप के अंदर लीडरबोर्ड: दौलत (सबसे ज़्यादा भेजने वाले), आकर्षण (सबसे ज़्यादा पाने वाले), लकी और गेम्स, हर एक आज, इस सप्ताह और इस महीने के लिए।",
+        "होम स्क्रीन पर टॉप यूज़र्स का बोर्ड दिखता है। एजेंसी टैब तब दिखता है जब एजेंसी फ़ीचर इंस्टॉल हो।",
+        "हर गिफ़्ट और गेम के साथ बोर्ड अपडेट होते हैं और हर 15 मिनट में अपने-आप दोबारा बनते हैं, इसलिए कुछ खोता नहीं। स्कोर सिर्फ़ उसके मालिक और उसकी एजेंसी के मैनेजर को दिखता है; बाकी सब सिर्फ़ क्रम देखते हैं।",
+        "सप्ताह हमेशा रविवार से शनिवार तक चलता है; कोई सेटिंग इसे नहीं बदलती।",
+        "एडमिन कंट्रोल पैनल से पोडियम के तीनों फ़्रेम और हर बोर्ड की बैकग्राउंड तस्वीर बदल सकता है (Ranking > Podium frames)। रैंकिंग रिवॉर्ड्स इंस्टॉल होने पर पेज पर एक कप बटन हर स्थान का इनाम दिखाता है।"
+      ],
+      "addons": [
+        "रैंकिंग रिवॉर्ड्स: हर बोर्ड के शीर्ष स्थानों को हर दिन, सप्ताह और महीने इनाम देता है।"
+      ],
+      "deps": "बेस के यूज़र्स, और वे गिफ़्ट व गेम जो बोर्ड को डेटा देते हैं। इसके अलावा कुछ नहीं।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इस पेज पर दिखाई गई)। गिफ़्ट और गेम बिना रैंकिंग के चलते रहते हैं और रैंकिंग टैब ऐप से गायब हो जाते हैं। कोई डेटा नहीं मिटता।"
+    },
+    "bn": {
+      "name": "র‍্যাঙ্কিং",
+      "summary": "দিন, সপ্তাহ ও মাস অনুযায়ী সম্পদ, আকর্ষণ, লাকি ও গেমসের লিডারবোর্ড।",
+      "what": [
+        "অ্যাপের ভেতরে লিডারবোর্ড: সম্পদ (সবচেয়ে বেশি প্রেরক), আকর্ষণ (সবচেয়ে বেশি প্রাপক), লাকি ও গেমস, প্রতিটি আজ, এই সপ্তাহ ও এই মাসের জন্য।",
+        "হোম স্ক্রিনে সেরা ইউজারদের বোর্ড দেখা যায়। এজেন্সি ট্যাব তখনই আসে যখন এজেন্সি ফিচার ইনস্টল করা থাকে।",
+        "প্রতিটি গিফট ও গেমের সাথে বোর্ড আপডেট হয় এবং প্রতি ১৫ মিনিটে নিজে থেকে নতুন করে তৈরি হয়, তাই কিছু হারায় না। স্কোর শুধু তার মালিক ও তার এজেন্সি ম্যানেজার দেখতে পান; বাকিরা শুধু ক্রম দেখেন।",
+        "সপ্তাহ সবসময় রবিবার থেকে শনিবার পর্যন্ত চলে; কোনো সেটিং তা বদলায় না।",
+        "অ্যাডমিন কন্ট্রোল প্যানেল থেকে পোডিয়ামের তিনটি ফ্রেম ও প্রতিটি বোর্ডের ব্যাকগ্রাউন্ড ছবি বদলাতে পারেন (Ranking > Podium frames)। র‍্যাঙ্কিং রিওয়ার্ডস ইনস্টল থাকলে পেজে একটি কাপ বোতাম প্রতিটি স্থানের পুরস্কার দেখায়।"
+      ],
+      "addons": [
+        "র‍্যাঙ্কিং রিওয়ার্ডস: প্রতিটি বোর্ডের শীর্ষ স্থানগুলোকে প্রতিদিন, প্রতি সপ্তাহ ও প্রতি মাসে পুরস্কার দেয়।"
+      ],
+      "deps": "বেসের ইউজার, এবং যে গিফট ও গেম বোর্ডে তথ্য দেয়। এর বাইরে কিছু নয়।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজে দেখানো আছে)। গিফট ও গেম র‍্যাঙ্কিং ছাড়াই চলতে থাকে এবং র‍্যাঙ্কিং ট্যাব অ্যাপ থেকে সরে যায়। কোনো ডেটা মোছা হয় না।"
+    },
+    "ur": {
+      "name": "رینکنگ",
+      "summary": "دن، ہفتے اور مہینے کے حساب سے دولت، کشش، لکی اور گیمز کے لیڈر بورڈ۔",
+      "what": [
+        "ایپ کے اندر لیڈر بورڈ: دولت (سب سے زیادہ بھیجنے والے)، کشش (سب سے زیادہ وصول کرنے والے)، لکی اور گیمز، ہر ایک آج، اس ہفتے اور اس مہینے کے لیے۔",
+        "ہوم اسکرین پر ٹاپ صارفین کا بورڈ نظر آتا ہے۔ ایجنسی ٹیب تب آتا ہے جب ایجنسی فیچر انسٹال ہو۔",
+        "ہر گفٹ اور گیم کے ساتھ بورڈ اپ ڈیٹ ہوتے ہیں اور ہر 15 منٹ بعد خود بخود دوبارہ بنتے ہیں، اس لیے کچھ ضائع نہیں ہوتا۔ اسکور صرف اس کے مالک اور اس کی ایجنسی کے مینیجر کو دکھائی دیتا ہے؛ باقی سب صرف ترتیب دیکھتے ہیں۔",
+        "ہفتہ ہمیشہ اتوار سے ہفتے تک چلتا ہے؛ کوئی سیٹنگ اسے نہیں بدلتی۔",
+        "ایڈمن کنٹرول پینل سے پوڈیم کے تینوں فریم اور ہر بورڈ کی بیک گراؤنڈ تصویر بدل سکتا ہے (Ranking > Podium frames)۔ رینکنگ ریوارڈز انسٹال ہو تو صفحے پر ایک کپ کا بٹن ہر پوزیشن کا انعام دکھاتا ہے۔"
+      ],
+      "addons": [
+        "رینکنگ ریوارڈز: ہر بورڈ کی اوپری پوزیشنوں کو ہر دن، ہفتے اور مہینے انعام دیتا ہے۔"
+      ],
+      "deps": "بیس کے صارفین، اور وہ گفٹس اور گیمز جو بورڈز کو ڈیٹا دیتے ہیں۔ اس کے علاوہ کچھ نہیں۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اس صفحے پر دکھائی گئی ہے)۔ گفٹس اور گیمز رینکنگ کے بغیر چلتے رہتے ہیں اور رینکنگ ٹیب ایپ سے غائب ہو جاتے ہیں۔ کوئی ڈیٹا نہیں مٹتا۔"
+    },
+    "tr": {
+      "name": "Sıralama",
+      "summary": "Gün, hafta ve ay bazında servet, çekicilik, şanslı ve oyun liderlik tabloları.",
+      "what": [
+        "Uygulama içinde liderlik tabloları: Servet (en çok gönderenler), Çekicilik (en çok alanlar), Şans ve Oyunlar; her biri bugün, bu hafta ve bu ay için.",
+        "Ana ekranda en iyi kullanıcılar tablosu görünür. Ajans sekmesi, ajans özelliği kuruluysa görünür.",
+        "Tablolar her hediye ve oyunla güncellenir, ayrıca her 15 dakikada bir kendiliğinden yeniden oluşturulur; hiçbir şey kaybolmaz. Puanı yalnızca sahibi ve ajansının yöneticisi görür; diğer herkes sadece sırayı görür.",
+        "Hafta her zaman Pazar'dan Cumartesi'ye sürer; hiçbir ayar bunu değiştirmez.",
+        "Yönetici, kontrol panelinden podyumun üç çerçevesini ve her tablonun arka plan resmini değiştirebilir (Ranking > Podium frames). Sıralama Ödülleri kuruluysa sayfadaki kupa düğmesi her sıranın ödülünü gösterir."
+      ],
+      "addons": [
+        "Sıralama Ödülleri: her tablonun ilk sıralarına her gün, hafta ve ay ödül verir."
+      ],
+      "deps": "Temelin kullanıcıları ile tabloları besleyen hediyeler ve oyunlar. Başka hiçbir şey.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Hediyeler ve oyunlar sıralama olmadan çalışmaya devam eder, sıralama sekmeleri uygulamadan kalkar. Hiçbir veri silinmez."
+    },
+    "fa": {
+      "name": "رتبه‌بندی",
+      "summary": "جدول‌های برترین‌ها در ثروت، جذابیت، شانسی و بازی‌ها، به‌صورت روزانه، هفتگی و ماهانه.",
+      "what": [
+        "جدول‌های رتبه‌بندی داخل برنامه: ثروت (بیشترین فرستنده‌ها)، جذابیت (بیشترین دریافت‌کننده‌ها)، شانسی و بازی‌ها، هر کدام برای امروز، این هفته و این ماه.",
+        "صفحه اصلی جدول برترین کاربران را نشان می‌دهد. زبانه آژانس وقتی ویژگی آژانس نصب باشد ظاهر می‌شود.",
+        "جدول‌ها با هر هدیه و بازی به‌روز می‌شوند و هر ۱۵ دقیقه خودکار دوباره ساخته می‌شوند، پس چیزی از بین نمی‌رود. امتیاز فقط برای صاحبش و مدیر آژانسش نمایش داده می‌شود؛ بقیه فقط ترتیب را می‌بینند.",
+        "هفته همیشه از یکشنبه تا شنبه است و هیچ تنظیمی آن را تغییر نمی‌دهد.",
+        "مدیر می‌تواند از پنل کنترل سه قاب سکوی برندگان و تصویر پس‌زمینه هر جدول را عوض کند (Ranking > Podium frames). وقتی پاداش‌های رتبه‌بندی نصب باشد، دکمه جام در صفحه جایزه هر رتبه را نشان می‌دهد."
+      ],
+      "addons": [
+        "پاداش‌های رتبه‌بندی: هر روز، هفته و ماه به رتبه‌های برتر هر جدول جایزه می‌دهد."
+      ],
+      "deps": "کاربران پایه، و هدیه‌ها و بازی‌هایی که جدول‌ها را تغذیه می‌کنند. چیز دیگری نیست.",
+      "remove": "ویژگی را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). هدیه‌ها و بازی‌ها بدون رتبه‌بندی ادامه می‌دهند و زبانه‌های رتبه‌بندی از برنامه ناپدید می‌شوند. هیچ داده‌ای حذف نمی‌شود."
+    },
+    "de": {
+      "name": "Rangliste",
+      "summary": "Bestenlisten für Reichtum, Charme, Glücksgeschenke und Spiele, nach Tag, Woche und Monat.",
+      "what": [
+        "Bestenlisten in der App: Reichtum (die meisten Sender), Charme (die meisten Empfänger), Glück und Spiele, jeweils für heute, diese Woche und diesen Monat.",
+        "Der Startbildschirm zeigt eine Liste der Top-Nutzer. Der Agentur-Tab erscheint, wenn die Agentur-Funktion installiert ist.",
+        "Die Listen aktualisieren sich bei jedem Geschenk und Spiel und werden alle 15 Minuten automatisch neu aufgebaut, damit nichts verloren geht. Punktzahlen sehen nur ihr Besitzer und der Manager seiner Agentur; alle anderen sehen nur die Reihenfolge.",
+        "Die Woche läuft immer von Sonntag bis Samstag; keine Einstellung ändert das.",
+        "Der Admin kann im Control Panel die drei Podiumsrahmen und das Hintergrundbild jeder Liste austauschen (Ranking > Podium frames). Ist Ranglisten-Belohnungen installiert, zeigt ein Pokal-Button auf der Seite den Preis jedes Platzes."
+      ],
+      "addons": [
+        "Ranglisten-Belohnungen: zahlt jeden Tag, jede Woche und jeden Monat Preise an die vorderen Plätze jeder Liste aus."
+      ],
+      "deps": "Die Nutzer der Basis sowie die Geschenke und Spiele, die die Listen speisen. Sonst nichts.",
+      "remove": "Deaktivieren Sie die Funktion in der Basis mit einem Befehl (auf dieser Seite angezeigt). Geschenke und Spiele laufen ohne Rangliste weiter, und die Ranglisten-Tabs verschwinden aus der App. Es werden keine Daten gelöscht."
+    },
+    "ru": {
+      "name": "Рейтинг",
+      "summary": "Таблицы лидеров по богатству, обаянию, счастливым подаркам и играм: за день, неделю и месяц.",
+      "what": [
+        "Таблицы лидеров в приложении: Богатство (больше всех отправили), Обаяние (больше всех получили), Удача и Игры, каждая за сегодня, эту неделю и этот месяц.",
+        "На главном экране есть таблица лучших пользователей. Вкладка агентств появляется, если установлена функция агентств.",
+        "Таблицы обновляются с каждым подарком и игрой и автоматически пересобираются каждые 15 минут, поэтому ничего не теряется. Очки видны только их владельцу и менеджеру его агентства; остальные видят лишь порядок.",
+        "Неделя всегда идёт с воскресенья по субботу; никакая настройка этого не меняет.",
+        "Администратор может заменить в панели управления три рамки пьедестала и фоновую картинку каждой таблицы (Ranking > Podium frames). Если установлены «Награды рейтинга», кнопка с кубком на странице показывает приз за каждое место."
+      ],
+      "addons": [
+        "Награды рейтинга: выплачивает призы тем, кто занял первые места в каждой таблице, каждый день, неделю и месяц."
+      ],
+      "deps": "Пользователи базы, а также подарки и игры, которые наполняют таблицы. Больше ничего.",
+      "remove": "Отключите функцию в базе одной командой (показана на этой странице). Подарки и игры продолжают работать без рейтинга, а вкладки рейтинга исчезают из приложения. Данные не удаляются."
+    },
+    "zh": {
+      "name": "排行榜",
+      "summary": "按日、周、月统计财富、魅力、幸运礼物和游戏的排行榜。",
+      "what": [
+        "应用内的排行榜：财富（送礼最多）、魅力（收礼最多）、幸运和游戏，每个榜单都有今日、本周和本月。",
+        "首页有一个顶尖用户榜。安装了公会功能后，公会标签页会出现。",
+        "每次送礼和玩游戏榜单都会更新，并且每 15 分钟自动重建一次，所以不会丢失任何数据。分数只有本人及其公会管理员能看到，其他人只能看到名次。",
+        "一周始终从周日到周六，没有任何设置可以更改。",
+        "管理员可以在控制面板中更换领奖台的三个边框和每个榜单的背景图（Ranking > Podium frames）。安装“排行榜奖励”后，页面上的奖杯按钮会显示每个名次的奖品。"
+      ],
+      "addons": [
+        "排行榜奖励：每天、每周、每月向各榜单的前几名发放奖品。"
+      ],
+      "deps": "基础版的用户，以及为榜单提供数据的礼物和游戏。除此之外没有其他依赖。",
+      "remove": "在基础版中用一条命令关闭该功能（页面上有说明）。礼物和游戏在没有排行榜的情况下照常运行，排行榜标签页会从应用中消失。不会删除任何数据。"
+    },
+    "ko": {
+      "name": "랭킹",
+      "summary": "일간·주간·월간 기준으로 부, 매력, 럭키, 게임 순위를 보여주는 리더보드.",
+      "what": [
+        "앱 안의 리더보드: 부(가장 많이 보낸 사람), 매력(가장 많이 받은 사람), 럭키, 게임이며, 각각 오늘, 이번 주, 이번 달 순위가 있습니다.",
+        "홈 화면에는 상위 사용자 보드가 표시됩니다. 에이전시 탭은 에이전시 기능이 설치되어 있을 때 나타납니다.",
+        "선물과 게임이 발생할 때마다 보드가 갱신되며, 15분마다 자동으로 다시 만들어져 아무것도 유실되지 않습니다. 점수는 본인과 소속 에이전시 매니저에게만 보이고, 나머지는 순서만 볼 수 있습니다.",
+        "한 주는 항상 일요일부터 토요일까지이며, 어떤 설정으로도 바꿀 수 없습니다.",
+        "관리자는 컨트롤 패널에서 시상대의 세 가지 프레임과 각 보드의 배경 이미지를 교체할 수 있습니다(Ranking > Podium frames). 랭킹 보상이 설치되어 있으면 페이지의 트로피 버튼이 순위별 상품을 보여줍니다."
+      ],
+      "addons": [
+        "랭킹 보상: 매일, 매주, 매월 각 보드의 상위 순위에 상품을 지급합니다."
+      ],
+      "deps": "베이스의 사용자와, 보드에 데이터를 제공하는 선물 및 게임. 그 외에는 없습니다.",
+      "remove": "베이스에서 명령어 하나로 기능을 끕니다(이 페이지에 안내됨). 선물과 게임은 랭킹 없이 계속 동작하고 랭킹 탭은 앱에서 사라집니다. 삭제되는 데이터는 없습니다."
+    }
+  }
+}

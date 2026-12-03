@@ -1,0 +1,13 @@
+name: x-panel.tab-page
+group: Pages & layout
+when: A page with tabs: its own tabs, and the tabs features add to it; ?tab= opens one.
+---
+# One tab of its own (no strip until a feature adds a tab)
+<x-panel.tab-page place="kit.sample" :base="['main' => ['label' => 'Main', 'icon' => 'fa fa-cog']]">
+    <x-panel.card title="Main tab" icon="fa fa-cog">The body of the page's own tab.</x-panel.card>
+</x-panel.tab-page>
+---
+# Two tabs of its own
+<x-panel.tab-page place="kit.sample" label="Sample" :base="['main' => ['label' => 'Main', 'icon' => 'fa fa-cog'], 'more' => ['label' => 'More', 'icon' => 'fa fa-list-ul']]">
+    <x-panel.card title="Tab body" icon="fa fa-cog">The body of the open tab of its own.</x-panel.card>
+</x-panel.tab-page>

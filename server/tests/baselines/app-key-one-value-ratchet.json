@@ -1,0 +1,23 @@
+{
+    "about": "Ceiling for tests/Unit/I18n/AppKeyOneValueRatchetTest: app keys (database/i18n/app + Modules/*/Resources/i18n/app) that two files spell with different texts, so the app shows a different word depending on the installed features. It only goes down: fix a key (same text in every file, or its own key for a second meaning), then delete its row and lower \"total\" (\"total\" counts \"keys\" only). Never add a row to \"keys\". The one other place is \"exceptions\", for a key whose second text sits in a feature the owner has not opened (owner decision 2026-11-04: nobody opens a feature that is not open, so its line cannot change yet). A row there is {lang, key, files, reason}; the reason is required and says who decided, which feature is closed and when the row leaves. The row leaves when that feature is opened and its line follows the others; it may be written before the branch that brings the second text is merged. The table with the approved text of each key is _ops/certificate/i18n-one-term-2026-11-04.md.",
+    "total": 2,
+    "keys": [
+        {
+            "lang": "ar",
+            "key": "Say something...",
+            "files": [
+                "Modules/Live/Resources/i18n/app/ar.json",
+                "Modules/VoiceRooms/Resources/i18n/app/ar.json"
+            ]
+        },
+        {
+            "lang": "ar",
+            "key": "The image size is too large. Please select an image smaller than 2 MB",
+            "files": [
+                "Modules/RoomBackgrounds/Resources/i18n/app/ar.json",
+                "Modules/VoiceRooms/Resources/i18n/app/ar.json"
+            ]
+        }
+    ],
+    "exceptions": []
+}

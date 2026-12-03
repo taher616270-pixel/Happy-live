@@ -1,0 +1,13 @@
+{
+    "name": "Themes",
+    "alias": "themes",
+    "description": "Themes: a name and a look per page, built in the panel or from a ready-made template; one theme is on and the app is told which.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Themes\\Providers\\ThemesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

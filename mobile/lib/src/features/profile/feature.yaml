@@ -1,0 +1,19 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: profile
+enabled: true
+paths: [features/profile]
+components: [id_look, person_look, user_tiers]
+requires: [animated_media]
+# Words that name what this feature holds (personal data, country, follow/friends/visitors): the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: age gate ~ [Dd]ate of birth|[Uu]nder ?18|isUserUnder18
+guard: country ~ [Cc]ountr(?:y|ies)
+guard: geo/audio/discover/linked accounts ~ ipapi|GeoData|audioplayers|livesPage|buildLivesScreen|[Dd]iscover(?:Section|Style|Body)|[Ll]inkedAccounts?|LOGIN_ACCOUNTS
+guard_ok: countryCode
+guard: social/follow ~ [Ff]ollow(?:s|ers|ing)?(?![a-z])|[Ff]riends?(?![a-z])|[Vv]isitors?(?![a-z])
+guard_ok: Follow the device
+guard_ok: followLinks
+guard_ok: followDevice
+guard_ok: Please confirm the following
+guard_ok: RenderObjectVisitor
+modules:
+  - {class: ProfileModule, path: features/profile/profile_module.dart, order: 60}

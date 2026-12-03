@@ -1,0 +1,587 @@
+{
+    "contract": "2.1",
+    "slug": "levels",
+    "kind": "feature",
+    "version": "2.22.1",
+    "name": {
+        "key": "levels::feature.name"
+    },
+    "description": {
+        "key": "levels::feature.description"
+    },
+    "app_switch": "levels",
+    "requires": [
+        "base:users@1",
+        "base:notifier@1"
+    ],
+    "optional": [
+        "wallet",
+        "achievement"
+    ],
+    "slots": {
+        "events": {
+            "emits": [
+                {
+                    "name": "Modules\\Levels\\Events\\UserLevelChanged",
+                    "version": 1,
+                    "payload_schema": {"userId": "int", "kind": "string (sender|received|charge)", "oldLevel": "int", "newLevel": "int"}
+                }
+            ]
+        },
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "levels_badges",
+                    "max_bytes": 2097152,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+                    "prefix": "levels"
+                }
+            ],
+            "seeders": [
+                "Modules\\Levels\\Database\\Seeders\\LevelTierAssetFixSeeder",
+                "Modules\\Levels\\Database\\Seeders\\ExpConfigsSeeder"
+            ],
+            "tables": [
+                "level_tiers",
+                "f_levels__exp_awards",
+                "f_levels__exp_source_settings",
+                "f_levels__exp_grants",
+                "f_levels__medal_progress",
+                "change_level_histories",
+                "level_intervals",
+                "reward_level_intervals",
+                "winner_level_intervals"
+            ],
+            "grandfathered": [
+                "level_tiers",
+                "change_level_histories",
+                "level_intervals",
+                "reward_level_intervals",
+                "winner_level_intervals",
+                "vips",
+                "user_level_logs",
+                "earned_diamonds"
+            ],
+            "legacy_fk_migrations": [
+                "2024_04_08_135610_create_earned_diamonds_table.php"
+            ],
+            "legacy_migrations": [
+                "2022_11_23_022450_create_vips_table.php",
+                "2022_12_03_211159_modify_vip_table.php",
+                "2023_03_13_145910_create_user_level_logs_table.php",
+                "2024_03_27_093440_create_level_intervals_table.php",
+                "2024_03_27_093946_create_reward_level_intervals_table.php",
+                "2024_03_27_094553_create_winner_level_intervals_table.php",
+                "2024_04_04_091619_add_type_to_level_intervals.php",
+                "2024_04_04_123733_add_level_interval_id_to_winner_level_intervals.php",
+                "2024_04_08_135610_create_earned_diamonds_table.php",
+                "2024_05_19_110127_add_columns_to_vips.php",
+                "2025_02_23_173252_create_change_level_histories_table.php",
+                "2025_02_24_081317_add_colume_to_change_level_histories.php",
+                "2025_02_24_081855_add_colume_to_change_level_histories.php",
+                "2025_03_09_122504_add_created_by_and_updated_by_to_vips.php",
+                "2026_04_06_000000_fix_duplicate_vip_exp_levels.php",
+                "2026_04_06_073331_add_unique_constraint_to_vips_table.php",
+                "2026_08_19_180000_reset_charge_levels_curve_to_ten.php",
+                "2026_09_05_150000_rename_vips_table_to_level_tiers.php",
+                "2026_11_04_120000_remove_created_by_and_updated_by_from_level_tiers.php",
+                "2026_11_13_100000_level_tiers_one_name_column.php"
+            ],
+            "alters": [
+                {
+                    "table": "users",
+                    "kind": "dml",
+                    "reason": "2026_11_04_100000 moves the first step of the wealth and charm ladders off zero experience and sets users.sender_level / received_level from 1 to 0 for the users who sit at level 1 with less experience than that step (owner: the first level is 0 with zero experience); the old exp of the moved steps is saved to a file first and down puts it back"
+                },
+                {
+                    "table": "configs",
+                    "kind": "dml",
+                    "reason": "2026_11_02_220000 removes the three settings rows nobody reads any more (exp_sender_percentage, exp_received_percentage: the multiplier is per exp source now; send_world_chat: the world chat is gone); the values are saved to a backup file first and down restores them"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_18_120000 inserts the levels switch row, OPEN, when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_05_100000 removes the one menu row of the old second-ladder page on a server that still has it (the route it opened is gone from the levels); no other row, no data; 2026_11_16_100000 removes the one menu row Work Settings (uri settings?tab=workSettings) under Levels: the XP settings are a tab of the settings page only (no setting, permission or role is touched)"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 removes the role links of the removed Work Settings menu row (copied to storage/app/backups/levels-removed-menu-*.json first, restored by down)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_05_100000 renames the old winners-page slug (the one that ends in -level-history) to browse-level-rewards-history on the same row (the page lists the winners of every level reward) when the new slug is free; the id and the roles that hold it do not change; 2026_11_05_200000 then changes its display name (the old one ended in level history) to Browse level rewards history, only while the row still has the old name and the new name is free"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_08_110000 removes the permission level-switch-users (nothing asks for it any more: the direct level edit and the old add-exp action are gone) with the role links that hold it and the feature record of it; the rows are copied to storage/app/backups/levels-removed-permission-*.json first and down puts them back"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_08_110000 removes the links of the removed level-switch-users permission to the roles that held it (saved to the same backup file, restored by down)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "the record_the_levels_panel_rows migration records the permissions and menu rows that already exist on a server as the feature own (a record only; nothing is created, changed or removed), and 2026_11_05_100000 forgets the record of the menu row and the permissions the feature no longer owns (the record only; the permissions stay)"
+                },
+                {
+                    "table": "level_tiers_names_backup_20261113",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000_level_tiers_one_name_column copies (id, name_ar, name_en) of every level row here, renames name_ar to name, writes the English name as a translation value and drops name_en only when every English name is in the translation system (the copy is kept)"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000_level_tiers_one_name_column writes the key of the level names it folds (content.level_tiers.<id>.name) and nothing else of this table"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000_level_tiers_one_name_column writes the English (or Arabic) translation of a level name it folds, only where no value exists yet"
+                }
+            ]
+        },
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "translatable": [
+            {
+                "table": "level_tiers",
+                "column": "name",
+                "label": "Level names",
+                "max_length": 191,
+                "written_by": "admin"
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "levels.menu.icon",
+                "label_key": "levels::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/levels/menu_icon.webp",
+                "asset": "lib/src/features/levels/assets/icons/levels.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "levels.level_reward",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "name",
+                    "level",
+                    "reward"
+                ],
+                "type": "level_rewards",
+                "texts": {
+                    "en": {
+                        "title": "Congratulations",
+                        "body": "You reached level {level} and got the reward {reward}"
+                    },
+                    "ar": {
+                        "title": "مبروك",
+                        "body": "وصلت إلى المستوى {level} وحصلت على المكافأة {reward}"
+                    }
+                }
+            },
+            {
+                "key": "levels.sender_level_up",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "name",
+                    "level"
+                ],
+                "type": "level_up",
+                "texts": {
+                    "en": {
+                        "title": "Wealth level upgraded",
+                        "body": "Congratulations {name}, you reached wealth level {level}"
+                    },
+                    "ar": {
+                        "title": "تمت ترقية مستوى الثراء",
+                        "body": "مبروك {name}، وصلت لمستوى الثراء {level}"
+                    }
+                }
+            },
+            {
+                "key": "levels.receiver_level_up",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "name",
+                    "level"
+                ],
+                "type": "level_up",
+                "texts": {
+                    "en": {
+                        "title": "Charm level upgraded",
+                        "body": "Congratulations, you reached charm level {level}"
+                    },
+                    "ar": {
+                        "title": "تمت ترقية مستوى الجاذبية",
+                        "body": "مبروك، وصلت لمستوى الجاذبية {level}"
+                    }
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Levels",
+                "icon": "fa-trophy",
+                "after": "Banners & Splash",
+                "children": [
+                    {
+                        "title": "Level List",
+                        "uri": "vips",
+                        "permission": "browse-level"
+                    },
+                    {
+                        "title": "Grant level points",
+                        "uri": "level-grants",
+                        "permission": "levels.add-exp"
+                    },
+                    {
+                        "title": "Level Change History",
+                        "uri": "change-level-histories",
+                        "permission": "browse-level-user-history"
+                    },
+                    {
+                        "title": "Level Settings",
+                        "uri": "level-settings",
+                        "permission": "edit-ovip-settings"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-level",
+                "name": "levels::feature.permission_browse_level",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-level",
+                "name": "levels::feature.permission_create_level",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-level",
+                "name": "levels::feature.permission_delete_level",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-level",
+                "name": "levels::feature.permission_edit_level",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-level",
+                "name": "levels::feature.permission_show_level",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-level-user-history",
+                "name": "levels::feature.permission_browse_level_user_history",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-level-interval",
+                "name": "levels::feature.permission_browse_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-level-interval",
+                "name": "levels::feature.permission_create_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-level-interval",
+                "name": "levels::feature.permission_delete_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-level-interval",
+                "name": "levels::feature.permission_edit_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-level-interval",
+                "name": "levels::feature.permission_show_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-reward-level-interval",
+                "name": "levels::feature.permission_browse_reward_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-reward-level-interval",
+                "name": "levels::feature.permission_create_reward_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-reward-level-interval",
+                "name": "levels::feature.permission_delete_reward_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-reward-level-interval",
+                "name": "levels::feature.permission_edit_reward_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-reward-level-interval",
+                "name": "levels::feature.permission_show_reward_level_interval",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-level-rewards-history",
+                "name": "levels::feature.permission_browse_level_rewards_history",
+                "legacy": true,
+                "category": "Level",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-edit-level",
+                "name": "levels::feature.permission_browse_edit_level",
+                "legacy": true,
+                "category": "Fast orders",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-edit-level",
+                "name": "levels::feature.permission_edit_edit_level",
+                "legacy": true,
+                "category": "Fast orders",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "levels.add-exp",
+                "name": "levels::feature.permission_levels_add_exp",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-ovip-settings",
+                "name": "levels::feature.permission_edit_ovip_settings",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-vip",
+                "path": "vips",
+                "scope": "global",
+                "controller": "Modules\\Levels\\Admin\\Controllers\\VipController",
+                "models": [
+                    "Modules\\Levels\\Entities\\LevelTier"
+                ],
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "vips",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-change-level-history",
+                "path": "change-level-histories",
+                "scope": "global",
+                "controller": "Modules\\Levels\\Admin\\Controllers\\ChangeLevelHistoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "change-level-histories",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-level-interval",
+                "path": "level-intervals",
+                "scope": "global",
+                "controller": "Modules\\Levels\\Admin\\Controllers\\LevelIntervalController",
+                "guard_paths": [
+                    "reward_level_interval",
+                    "winner-level-intervals",
+                    "winner-level-intervals-rewards"
+                ]
+            },
+            {
+                "id": "admin-level-settings",
+                "path": "level-exp-rates",
+                "scope": "global",
+                "controller": "Modules\\Levels\\Admin\\Controllers\\LevelSettingsController",
+                "guard_paths": [
+                    "level-exp-sources",
+                    "level-curve-preview",
+                    "level-curve-apply"
+                ],
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "level-exp-rates",
+                            "saveExpRates",
+                            "level-exp-rates"
+                        ],
+                        [
+                            "post",
+                            "level-exp-sources",
+                            "saveExpSources",
+                            "level-exp-sources"
+                        ],
+                        [
+                            "post",
+                            "level-curve-preview",
+                            "curvePreview",
+                            "level-curve-preview"
+                        ],
+                        [
+                            "post",
+                            "level-curve-apply",
+                            "curveApply",
+                            "level-curve-apply"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-level-bulk",
+                "path": "level-bulk-images",
+                "scope": "global",
+                "controller": "Modules\\Levels\\Admin\\Controllers\\LevelBulkController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "level-bulk-images",
+                            "page",
+                            "level-bulk-images"
+                        ],
+                        [
+                            "post",
+                            "level-bulk-images",
+                            "upload",
+                            "level-bulk-images.upload"
+                        ]
+                    ]
+                }
+            }
+        ]
+    },
+    "namespace": "Modules\\Levels"
+}

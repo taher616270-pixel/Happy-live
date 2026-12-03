@@ -1,0 +1,22 @@
+{
+    "fields": [
+        "Modules/Events/Database/Replays/2026_09_27_090000_retire_the_charge_king_rank_rewards.php|use|desc_ar",
+        "Modules/Events/Database/Replays/2026_09_27_090000_retire_the_charge_king_rank_rewards.php|use|desc_en",
+        "Modules/Events/Database/Replays/2026_09_27_090000_retire_the_charge_king_rank_rewards.php|use|desc_hi",
+        "Modules/Events/Database/Replays/2026_09_27_090000_retire_the_charge_king_rank_rewards.php|use|desc_tr",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|label-use|Description ar",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|label-use|Description en",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|panel|desc_ar",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|panel|desc_en",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|panel|desc_hi",
+        "Modules/Events/Http/Controllers/web/GeneralRoleController.php|panel|desc_tr",
+        "Modules/Events|label|Description ar",
+        "Modules/Events|label|Description en",
+        "Modules/Events|migration|desc_ar",
+        "Modules/Events|migration|desc_en",
+        "Modules/Events|migration|desc_hi",
+        "Modules/Events|migration|desc_tr",
+        "Modules/Events|migration|description_ar",
+        "Modules/Events|migration|description_en"
+    ]
+}

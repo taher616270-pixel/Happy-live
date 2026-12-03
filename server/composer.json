@@ -1,0 +1,116 @@
+{
+    "name": "appgo/server",
+    "type": "project",
+    "description": "App Go server: a Laravel base with an admin panel, a public API, realtime, notifications and a feature module system.",
+    "keywords": [
+        "framework",
+        "laravel"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "ext-bcmath": "*",
+        "ext-curl": "*",
+        "ext-intl": "*",
+        "ext-openssl": "*",
+        "encore/laravel-admin": "^1.8",
+        "google/apiclient": "^2.18",
+        "guzzlehttp/guzzle": "^7.0.1",
+        "intervention/image": "^2.1",
+        "kreait/firebase-php": "^8.0",
+        "kreait/laravel-firebase": "^7.1",
+        "laravel-admin-ext/grid-sortable": "^1.1",
+        "laravel-admin-extensions/multi-language": "^0.0.6",
+        "laravel/framework": "^13.0",
+        "laravel/octane": "^2.0",
+        "laravel/sanctum": "^4.0",
+        "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.0",
+        "nwidart/laravel-modules": "^13.0",
+        "phpoffice/phpspreadsheet": "^1.30",
+        "predis/predis": "^2.2",
+        "pusher/pusher-php-server": "^7.2",
+        "wikimedia/composer-merge-plugin": "^2.1"
+    },
+    "require-dev": {
+        "barryvdh/laravel-debugbar": "^4.0",
+        "fakerphp/faker": "^1.23",
+        "laravel/telescope": "^5.12",
+        "mockery/mockery": "^1.6",
+        "phpunit/phpunit": "^10.4",
+        "spatie/laravel-ignition": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Modules\\": "Modules/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
+        },
+        "files": [
+            "app/helpers.php",
+            "app/helper/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php tools/panel-assets/publish.php",
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+        ],
+        "pre-autoload-dump": "Google\\Task\\Composer::cleanup",
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php artisan key:generate --ansi"
+        ]
+    },
+    "extra": {
+        "merge-plugin": {
+            "include": [
+                "Modules/*/composer.json"
+            ],
+            "ignore-duplicates": false,
+            "merge-dev": false,
+            "merge-extra": false,
+            "merge-scripts": false
+        },
+        "laravel": {
+            "dont-discover": [
+                "laravel/telescope",
+                "barryvdh/laravel-debugbar"
+            ]
+        },
+        "google/apiclient-services": [
+            "FirebaseCloudMessaging"
+        ]
+    },
+    "config": {
+        "allow-plugins": {
+            "wikimedia/composer-merge-plugin": true
+        },
+         "audit": {
+            "block-insecure": false,
+            "ignore": {
+                "PKSA-fwvh-pm3c-1m7b": "CVE-2023-24249, encore/laravel-admin <=1.8.19 has no fixed release. Arbitrary file upload is closed in our code: every upload field of the panel (File, Image, MultipleFile, MultipleImage) goes through the NamesUploadsByContent field trait (app/Admin/Fields), which takes the extension from the file content and refuses anything that is not media."
+            }
+        },
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "platform": {
+            "php": "8.3.0"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

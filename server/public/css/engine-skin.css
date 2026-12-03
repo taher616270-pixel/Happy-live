@@ -1,0 +1,584 @@
+/* The skin of the laravel-admin engine (Bootstrap 3 / AdminLTE markup the grids, forms and filters still print): the desktop rules, then the phone
+   layer (<= 767px, every rule inside a max-width query). It is the only stylesheet of the base besides the kit's (panel-kit, panel-shell); a rule
+   that is about one feature's screen lives in that feature. */
+
+:root {
+    --bs-breadcrumb-font-size: 14px;
+    --ot-bg-secondary: var(--surface)
+}
+
+.pagination > .active > a, .pagination > .active > a:focus, .pagination > .active > a:hover, .pagination > .active > span, .pagination > .active > span:focus, .pagination > .active > span:hover {
+    z-index: 2;
+    color: var(--on-accent);
+    cursor: default;
+    background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+    border-color: var(--accent)
+}
+
+
+.bootstrap-switch .bootstrap-switch-handle-off.bootstrap-switch-primary, .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent-strong)) !important;
+}
+.bootstrap-switch .bootstrap-switch-handle-off.bootstrap-switch-success, .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-success {
+    color: var(--on-success);
+    background: var(--gradient-4) !important;
+}
+
+
+.breadcrumb>li {
+    display: inline-block;
+    font-size: var(--bs-breadcrumb-font-size) - 2;
+
+}
+.content-header>.breadcrumb>li>a {
+    color: var(--accent-text) !important;
+    text-decoration: none;
+    font-size: var(--bs-breadcrumb-font-size);
+    display: inline-block;
+}
+
+.content-header>.breadcrumb>li+li:before {
+    content: '/\00a0' !important;
+}
+
+
+.content-header{
+    padding: 15px 20px !important;
+    margin: 24px 16px !important;
+    background-color: var(--ot-bg-secondary) !important;
+    filter: drop-shadow(0px 2px 8px color-mix(in srgb, var(--shadow-ink) 5%, transparent)) !important;
+    border-radius: 5px !important;
+    /*padding: 28px;*/
+    border: none !important;
+
+}
+
+.box {
+    border-radius: 20px!important;
+    padding: 15px;
+    border-color: var(--border);
+}
+
+.skin-black-light .main-header>.logo{color:var(--text-primary)!important;}
+
+.content-header>.breadcrumb{
+    background: var(--surface-sunken)!important;
+}
+
+* {
+    scrollbar-color: var(--border-strong) var(--surface-sunken);
+    scrollbar-width: thin;
+    scrollbar-width: thin;
+}
+
+/* ===== Form: Labels above inputs (stacked layout) ===== */
+.form-horizontal .form-group .control-label {
+    text-align: left !important;
+    width: 100% !important;
+    float: none !important;
+    padding-bottom: 5px;
+    font-weight: 600;
+}
+
+.form-horizontal .form-group > .col-sm-8,
+.form-horizontal .form-group > .col-sm-6,
+.form-horizontal .form-group > .col-sm-4,
+.form-horizontal .form-group > .col-sm-10,
+.form-horizontal .form-group > .col-sm-12 {
+    width: 100% !important;
+    float: none !important;
+}
+
+.form-horizontal .form-group > .col-sm-2,
+.form-horizontal .form-group > .col-sm-3,
+.form-horizontal .form-group > .col-sm-4.control-label {
+    width: 100% !important;
+    float: none !important;
+}
+
+/* RTL support */
+.rtl .form-horizontal .form-group .control-label {
+    text-align: right !important;
+}
+
+/* ===== Fix: Widget form layout in menu page ===== */
+.fields-group > .form-group {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0 !important;
+}
+
+/* Label takes full row, input takes full row (stacked) */
+.fields-group > .form-group > .control-label {
+    flex: 0 0 100%;
+    max-width: 100%;
+    float: none !important;
+    padding-bottom: 4px;
+}
+
+.fields-group > .form-group > div[class*="col-sm-"] {
+    flex: 0 0 100%;
+    max-width: 100%;
+    float: none !important;
+    width: 100% !important;
+}
+
+/* ===== Form: validation errors read as errors =====
+   laravel-admin prints a field's validation message as
+   <label class="control-label" for="inputError"> (its form/error.blade.php),
+   and does NOT wrap the field in .has-error - which is the only thing
+   Bootstrap's red comes from. So the message rendered in the same colour as
+   an ordinary field label: the operator was told "too many days for this
+   period" in the same black as "Days" above it, and read past it. Reported
+   by the owner, 2026-09-07.
+
+   for="inputError" is hardcoded by that template and appears nowhere else,
+   so this cannot catch a normal label. */
+.control-label[for="inputError"] {
+    color: var(--danger-text) !important;
+    font-weight: 600;
+    display: block;
+    line-height: 1.6;
+}
+
+.control-label[for="inputError"] .fa {
+    margin-inline-end: 4px;
+}
+
+/* The field itself is what the reader looks at next. */
+.form-group:has(> * > .control-label[for="inputError"]) .form-control,
+.form-group:has(.control-label[for="inputError"]) .form-control {
+    border-color: var(--danger);
+}
+
+/* ---------- the phone layer ---------- */
+@media (max-width: 767px) {
+
+    /* ---------- base document ---------- */
+    html, body {
+        overflow-x: hidden !important;   /* stray bleeders must not create page-level side scroll */
+        display: block !important;
+        width: 100% !important;
+    }
+
+    .wrapper {
+        min-width: 0 !important;
+        width: 100% !important;
+        overflow-x: clip !important;
+    }
+
+    /* ---------- boxes / cards ---------- */
+    .box {
+        padding: 10px !important;
+        border-radius: 12px !important;
+        margin-bottom: 12px !important;
+    }
+
+    .box-header,
+    .box-header.with-border {
+        padding: 10px !important;
+        margin: -10px -10px 10px !important;
+    }
+
+    /* the filter of a kit grid sits inside the flush card: no pull-out margin, the card's own padding */
+    .pnl-card .box-header.with-border.filter-box {
+        padding: 12px !important;
+        margin: 0 !important;
+    }
+
+    .box-header .pull-right,
+    .box-header .pull-left,
+    .rtl .box-header .pull-right,
+    .rtl .box-header .pull-left {
+        float: none !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        justify-content: flex-start !important;
+        text-align: start !important;
+        margin-bottom: 6px;
+    }
+
+    .rtl .box-tools,
+    .box-tools {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        float: none !important;
+    }
+
+    .box-body {
+        padding: 6px !important;
+    }
+
+    /* ---------- grid tables: contained horizontal scroll ---------- */
+    .box-body.table-responsive,
+    .table-responsive {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: 0 !important;
+    }
+
+    /* tables that were rendered without the responsive wrapper still scroll:
+       the box clips, the body pans */
+    .box-body > .table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        width: 100% !important;
+    }
+
+    .grid-table td,
+    .grid-table th {
+        white-space: nowrap;
+    }
+
+    .grid-table img {
+        max-width: 90px;
+        height: auto;
+    }
+
+    /* row action dropdowns must not force page width */
+    .grid-table td .dropdown-menu,
+    .table td .dropdown-menu {
+        left: auto !important;
+        right: 0 !important;
+        max-width: calc(100vw - 30px);
+    }
+
+    /* ---------- filters / quick search ---------- */
+    .filter-box .form-group,
+    .filter-box .col-sm-2,
+    .filter-box .col-sm-3,
+    .filter-box .col-sm-4,
+    .filter-box .col-sm-6,
+    .filter-box .col-sm-8,
+    .filter-box .col-md-2,
+    .filter-box .col-md-3,
+    .filter-box .col-md-4,
+    .filter-box .col-md-6 {
+        width: 100% !important;
+        float: none !important;
+    }
+
+    /* bootstrap negative row margins + responsive-style's zeroed col padding
+       push filter inputs off the screen edge — neutralize inside content */
+    .content .row,
+    .box-header form .row,
+    .filter-box .row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .filter-box [class*="col-"],
+    .box-header form [class*="col-"] {
+        padding-left: 4px !important;
+        padding-right: 4px !important;
+    }
+
+    /* the 150px select2 lock only ever made sense for the header country pick */
+    .box .select2-container,
+    .box-body .select2-container,
+    .modal .select2-container,
+    form .select2-container {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    #region-select,
+    #country-select {
+        width: 100% !important;
+    }
+
+    /* prevent iOS focus zoom, keep fields readable */
+    .form-control,
+    select.form-control,
+    input.form-control {
+        font-size: 16px !important;
+        min-height: 42px;
+    }
+
+    textarea.form-control {
+        min-height: 90px;
+    }
+
+    /* ---------- forms: single column, stacked labels ---------- */
+    /* NOTE: parent is a COLUMN flex container — a flex-basis of 100% here
+       would become a HEIGHT and blow the rows apart. Width only. */
+    .form-horizontal .form-group > [class*="col-"],
+    .fields-group .form-group > [class*="col-"],
+    .fields-group .col-sm-8,
+    .fields-group .col-sm-2.control-label {
+        width: 100% !important;
+        float: none !important;
+        flex: 0 0 auto !important;
+        max-width: 100% !important;
+        min-height: 0 !important;
+        height: auto !important;
+    }
+
+    .fields-group > .form-group,
+    .rtl .fields-group .form-group {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 4px;
+    }
+
+    .form-horizontal .control-label,
+    .rtl .form-horizontal .control-label {
+        text-align: start !important;
+        padding-top: 0 !important;
+        font-size: 13px !important;
+    }
+
+    .form-horizontal .fields-group > .col-md-12 {
+        grid-template-columns: 1fr !important;
+        padding: 4px !important;
+    }
+
+    /* switches: never float over their own label (RTL pull-* games) */
+    .bootstrap-switch,
+    .rtl .bootstrap-switch,
+    .fields-group .switch,
+    .fields-group .slider {
+        float: none !important;
+        display: inline-block !important;
+        margin: 4px 0 !important;
+        max-width: 100%;
+    }
+
+    /* input groups: proper flex row; responsive-style zeroed addon width and
+       dynamic-style forces display:table with a deep selector — match it. */
+    .form-group .input-group,
+    .form-horizontal .fields-group > .col-md-12 > .form-group .input-group,
+    .box-body .form-group .input-group {
+        display: flex !important;
+        width: 100% !important;
+        align-items: stretch;
+    }
+
+    .form-group .input-group .form-control,
+    .form-horizontal .fields-group > .col-md-12 > .form-group .input-group .form-control,
+    .box-body .form-group .input-group .form-control {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        float: none !important;
+    }
+
+    .form-group .input-group .input-group-addon,
+    .form-group .input-group .input-group-btn,
+    .form-horizontal .fields-group > .col-md-12 > .form-group .input-group .input-group-addon,
+    .form-horizontal .fields-group > .col-md-12 > .form-group .input-group .input-group-btn,
+    .box-body .form-group .input-group .input-group-addon,
+    .box-body .form-group .input-group .input-group-btn {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        white-space: nowrap;
+        display: flex !important;
+        align-items: center;
+        position: static !important;
+    }
+
+    .form-group .input-group .input-group-btn > .btn {
+        height: 100%;
+        position: static !important;
+        margin: 0 !important;
+        min-width: 40px;
+    }
+
+    /* select2 must not leave the native select visible underneath */
+    select.form-control.select2-hidden-accessible {
+        display: none !important;
+    }
+
+    /* file pickers: undo the desktop percentage-margin hacks */
+    .file-input .input-group.file-caption-main .btn-file,
+    .rtl .file-input .input-group.file-caption-main .btn-file {
+        margin: 6px 0 0 !important;
+        display: inline-block !important;
+    }
+
+    .file-input,
+    .file-preview,
+    .file-preview img {
+        max-width: 100% !important;
+        height: auto;
+    }
+
+    /* form footer: sticky-feel action bar, big touch targets */
+    .box-footer {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding: 10px !important;
+    }
+
+    .form-horizontal + .box-footer,
+    .form-horizontal .box-footer {
+        display: flex !important;
+        direction: inherit !important;
+    }
+
+    .form-horizontal .box-footer .col-md-8,
+    .form-horizontal + .box-footer .col-md-8 {
+        margin: 0 !important;
+        width: 100% !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    .box-footer .btn,
+    .box-header .btn,
+    .filter-box .btn {
+        min-height: 44px !important;
+        padding: 8px 16px !important;
+    }
+
+    .btn-group-xs > .btn,
+    .btn-xs {
+        min-height: 32px !important;
+        min-width: 32px !important;
+    }
+
+    /* ---------- pagination ---------- */
+    .box-footer {
+        flex-direction: row !important;   /* responsive-style stacks it per word */
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    .pagination-info,
+    .box-footer .pull-right {
+        width: 100% !important;
+        display: block !important;
+        text-align: center !important;
+        white-space: normal !important;
+        float: none !important;
+    }
+
+    .box-footer .pagination {
+        flex-wrap: wrap !important;
+        gap: 4px;
+        justify-content: center;
+    }
+
+    .pagination > li > a,
+    .pagination > li > span {
+        min-width: 38px !important;
+        height: 38px !important;
+    }
+
+    /* ---------- modals ---------- */
+    .modal-dialog {
+        width: auto !important;
+        max-width: calc(100vw - 16px) !important;
+        margin: 56px 8px 16px !important;
+    }
+
+    .modal-content {
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
+    }
+
+    .modal .modal-body img {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+
+    /* ---------- tabs (dashboard & multi-lang tabs) ---------- */
+    .nav-tabs,
+    .nav-pills {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+    }
+
+    .nav-tabs::-webkit-scrollbar,
+    .nav-pills::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-tabs > li,
+    .nav-pills > li,
+    .rtl .nav-tabs > li {
+        float: none !important;
+        flex: 0 0 auto !important;
+    }
+
+    .nav-tabs > li > a,
+    .nav-pills > li > a {
+        white-space: nowrap;
+        min-height: 42px;
+        display: flex;
+        align-items: center;
+    }
+
+    /* ---------- dashboards / stats ---------- */
+    .small-box h3 {
+        font-size: 20px !important;
+    }
+
+    .info-box,
+    .small-box,
+    .card {
+        width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    .rtl .col-md-3 .card,
+    .col-md-3 .card {
+        margin: 0 0 10px !important;
+    }
+
+    canvas {
+        max-width: 100% !important;
+    }
+
+    /* generic media inside content must never widen the page */
+    .content-wrapper img,
+    .content-wrapper video,
+    .content-wrapper iframe {
+        max-width: 100%;
+        height: auto;
+    }
+
+    /* quiet scrollbars on touch */
+    *::-webkit-scrollbar {
+        width: 4px !important;
+        height: 4px !important;
+    }
+
+    *::-webkit-scrollbar-track {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        animation: none !important;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--text-muted) 50%, transparent) !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        animation: none !important;
+        border-radius: 4px !important;
+        min-height: 24px !important;
+        min-width: 24px !important;
+    }
+}
+
+/* tablet: keep the fluid content (the old sheet forced 1160px) */
+@media (min-width: 768px) and (max-width: 1200px) {
+    .content {
+        width: 100% !important;
+    }
+}

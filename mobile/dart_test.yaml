@@ -1,0 +1,4 @@
+tags:
+  # A test that cannot hold with every feature deleted (tool/apply_features.py --base-only
+  # runs with --exclude-tags skip-base-only). The reason sits above the test.
+  skip-base-only:

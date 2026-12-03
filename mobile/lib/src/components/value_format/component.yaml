@@ -1,0 +1,8 @@
+# The value format component: how numbers and dates are written for the screens (abbreviated counts, dates, times, a capitalised word). Pure functions that
+# know no feature. A feature that imports anything under lib/src/components/value_format must list `value_format` in tools/features.yaml.
+id: value_format
+requires: []
+paths:
+  - lib/src/components/value_format
+pubspec_dependencies: |
+pubspec_overrides: |

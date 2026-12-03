@@ -1,0 +1,11 @@
+name: x-panel.page-head
+group: Pages & layout
+when: The line under the breadcrumb of a page: a sentence about the page and its buttons. The title and the breadcrumb are the layout's, never the page's.
+---
+# Description and actions
+<x-panel.page-head title="Members" description="Every member and the team it belongs to">
+    <x-slot:actions>
+        <x-panel.button variant="primary" icon="fa fa-plus">New member</x-panel.button>
+        <x-panel.button icon="fa fa-download">Export</x-panel.button>
+    </x-slot:actions>
+</x-panel.page-head>

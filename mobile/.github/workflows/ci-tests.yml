@@ -1,0 +1,76 @@
+# flutter test of the changed test files (and the test of each changed lib file) on the test server queue (self-hosted runner, no GitHub minutes).
+# Work branches only: int/* and main never trigger it on push.
+# Run by hand (Actions -> ci-tests -> Run workflow, or gh workflow run ci-tests -r <branch> -f paths="test/architecture/fixed_colors_by_folder_test.dart test/features/room_pk"):
+# the job runs exactly the test files or folders in "paths" (each one must be a real path under test/; a typo is an error, never a green run).
+# A push that changes only docs (*.md, docs/), workflows (.github/) or the license has no tests to run: the "tests" JOB is skipped, so its check shows as skipped
+# (only the small "classify" job is green). Any other change that names no test of its own runs the base tests (analyze + the guards); the log says so with a notice.
+name: ci-tests
+on:
+  push:
+    branches-ignore: [main, 'int/**']
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'test/... files or folders, separated by spaces or commas'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ci-tests-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'push' }}
+  cancel-in-progress: true
+jobs:
+  classify:
+    runs-on: [self-hosted, appgo-ci-runner, lightnode]
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Is there anything to test?
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          RUN=true
+          if [ "$EVENT" != workflow_dispatch ]; then
+            BASE=$(git merge-base HEAD origin/int/final-app) || { echo "no merge base with origin/int/final-app"; exit 1; }
+            git -c core.quotepath=false diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed.txt"
+            echo "base $BASE; $(wc -l < "$RUNNER_TEMP/changed.txt") changed file(s)"
+            # no file outside docs / workflows / license: nothing here can break a test
+            if ! grep -qvE '(\.md$|^docs/|^\.github/|^LICENSE)' "$RUNNER_TEMP/changed.txt"; then RUN=false; fi
+          fi
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          if [ "$RUN" = false ]; then echo "No tests ran: this push changes only docs, workflows or the license." >> "$GITHUB_STEP_SUMMARY"; fi
+  tests:
+    needs: classify
+    if: needs.classify.outputs.run == 'true'
+    runs-on: [self-hosted, appgo-ci-runner, lightnode]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Changed files against int/final-app (or the requested paths)
+        env:
+          EVENT: ${{ github.event_name }}
+          PATHS: ${{ inputs.paths }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ]; then
+            printf '%s' "$PATHS" | tr ', ' '\n\n' | sed '/^$/d' > "$RUNNER_TEMP/changed.txt"
+            [ -s "$RUNNER_TEMP/changed.txt" ] || { echo "the paths input is empty"; exit 1; }
+            echo "requested: $(tr '\n' ' ' < "$RUNNER_TEMP/changed.txt")"
+          else
+            BASE=$(git merge-base HEAD origin/int/final-app) || { echo "no merge base with origin/int/final-app"; exit 1; }
+            git -c core.quotepath=false diff --name-only "$BASE" HEAD > "$RUNNER_TEMP/changed.txt"
+            echo "base $BASE; $(wc -l < "$RUNNER_TEMP/changed.txt") changed file(s)"
+          fi
+          chmod 644 "$RUNNER_TEMP/changed.txt"
+      - name: flutter test of the changed files
+        env:
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'dispatch' || 'push' }}
+        run: sudo -n -u ci /usr/local/sbin/gh-ci.sh app "$GITHUB_WORKSPACE" "$RUNNER_TEMP/changed.txt" "$MODE"

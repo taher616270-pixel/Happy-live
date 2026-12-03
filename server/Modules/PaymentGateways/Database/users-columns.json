@@ -1,0 +1,67 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "charge_status": {
+            "owner": "payment_gateways",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "total_charge_coins": {
+            "owner": "payment_gateways",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "sub_charger_coins": {
+            "owner": "payment_gateways",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "earnings_transfer_enabled": {
+            "owner": "payment_gateways",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "appear_charger_agency": {
+            "owner": "payment_gateways",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {},
+    "foreign_keys": {}
+}

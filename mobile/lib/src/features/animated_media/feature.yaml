@@ -1,0 +1,13 @@
+# The animated media feature: every animated asset the app plays (SVGA, VAP, alpha video, PAG, mp4, Lottie)
+# with its cache managers and the trusted origin / kind rules, behind one widget: AnimatedAsset
+# (core/base/animated_asset_renderers.dart is the base's port; this feature registers the players).
+# Without this feature the base draws every asset as a still image. A new format is an update of this feature.
+# A feature that imports anything under lib/src/features/animated_media lists `animated_media` in `requires`.
+id: animated_media
+enabled: true
+paths: [features/animated_media]
+components: [animation_player, list_layout]
+guard: animated media formats ~ [Ss][Vv][Gg][Aa]|VAP|PAG(?![a-z])|[Ll]ottie|[Aa]lphaPlayer|flutter_vap|AnimatedKind|AssetKind
+modules:
+  - {class: AnimationPlayerModule, path: features/animated_media/animation_player_module.dart, order: 800}
+  - {class: PagModule, path: features/animated_media/pag/pag_module.dart, order: 810}

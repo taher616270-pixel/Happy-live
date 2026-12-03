@@ -1,0 +1,35 @@
+# Packages only the live broadcast imports (utd_live_room_kit in 16 files, all
+# under features/live and live_pk; lib/main.dart no longer names the live kit
+# since it forwards PiP through the floating-window flag). utd_video_effects_kit went with the
+# beauty addon (features/live_beauty/deps.yaml).
+# utd_audio_room_kit is the room's kit (room/deps.yaml) - nothing under
+# features/live imports it (live_gift_transport.dart takes the live kit).
+# The versions are the ones pubspec.yaml pins today, copied as they are (the live kit is 4.0.4 from pub.dev).
+pubspec_dependencies: |
+  # Play SVGA animations
+  flutter_svga: ^0.0.13
+  # stream_token_service reads the device model/brand
+  device_info_plus: ^12.3.0
+  utd_live_room_kit: ^4.0.4
+  text_scroll: ^0.2.0
+  # Share content (text, files, links)
+  share_plus: ^12.0.1
+pubspec_overrides: |
+  # UTD Stream's fork of flutter_webrtc. REQUIRED by utd_live_room_kit 3.11.0 /
+  # utd_media_client 2.9.9 (both still declare flutter_webrtc 1.4.0, verified
+  # against the pub cache on each bump): it exposes the option that turns the handset's
+  # hardware echo canceller and noise suppressor OFF while keeping Android's
+  # call capture path. Without this override the build silently falls back to
+  # the platform canceller and their echo fix has no effect at all — measured
+  # by the Stream team across three phones: 8-12 dB cancelled on one, nothing
+  # on a Redmi Note 9, and both failing handsets transmitting room noise
+  # continuously because the suppressor was not running either.
+  # Pinned to a commit, not HEAD: this is the NATIVE media layer on five
+  # production clients, and an unpinned git ref lets `pub upgrade` swap the
+  # audio engine underneath a release without a single line of our code
+  # changing. Asked the Stream team for a tagged release; bump this ref when
+  # they ship one.
+  flutter_webrtc:
+    git:
+      url: https://github.com/UTD-Stream-Engine/webrtc-utd.git
+      ref: v1.4.0-utd.1

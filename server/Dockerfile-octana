@@ -1,0 +1,103 @@
+# The stages base / vendor / build / app are the SAME text in Dockerfile-jobs (tests/Unit/Deploy/DockerfilesShareTheirStagesTest.php fails when they drift):
+# an identical instruction on an identical parent is one cached layer, so the two images share everything up to `app` and only the last stage differs.
+# docker compose build of both services therefore stores the base, the vendor folder and the code ONCE.
+
+FROM php:8.3.36-cli AS base
+
+# Runtime packages first, then the -dev packages and the compilers' helpers, then the extensions, then everything that was only needed to build goes away in
+# the same layer (the pattern of the official php image): the shared libraries the extensions link against are found with ldd and kept, the -dev packages,
+# headers and the PECL/php source are purged, so no package name has to be written for a Debian release.
+# swoole is compiled here but NOT enabled: the app image enables it (docker-php-ext-enable), the jobs image never loads it.
+# default-mysql-client: `php artisan migrate` loads database/schema/mysql-schema.sql through the `mysql` command (Laravel's schema load); without it migrate
+# stops with exit 127 on a fresh database.
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client; \
+    savedAptMark="$(apt-mark showmanual)"; \
+    apt-get install -y --no-install-recommends pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
+    pecl channel-update pecl.php.net; \
+    printf "no\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\n" | pecl install swoole-6.2.1; \
+    pecl install redis-6.3.0; \
+    docker-php-ext-enable redis; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
+    docker-php-source delete; \
+    rm -rf /tmp/pear /tmp/* /root/.pearrc; \
+    apt-mark auto '.*' > /dev/null; \
+    [ -z "$savedAptMark" ] || apt-mark manual $savedAptMark; \
+    find /usr/local -type f -executable -exec ldd '{}' ';' | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' | sort -u | xargs -r dpkg-query --search | grep -v "^diversion by" | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecursiveRemove=true; \
+    rm -rf /var/lib/apt/lists/*; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\n"); exit(1); } }'; \
+    test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
+    ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
+
+# git, unzip and composer live in this stage only: nothing from it reaches the image except /app/vendor.
+FROM base AS vendor
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY composer.json composer.lock /app/
+# No --ignore-platform-reqs: the lock is resolved against the pinned PHP 8.3 platform, so a mismatch must fail the build instead of drifting silently.
+RUN env REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts
+
+FROM vendor AS build
+COPY . /app
+# A feature whose composer packages composer.lock does not list would build fine and fail on the server with "Class not found": stop the build here
+# (docs/MODULES.md, Composer packages).
+RUN php tools/feature-packages.php /app
+# CACHE_DRIVER=file, not array, and that is load-bearing: AppServiceProvider::register() flips an 'array' store over to 'redis' whenever a redis host is
+# configured, and FileRepository::all() reads the module list through that store while the providers register, so every artisan/composer call of the
+# build would open a redis connection where none is listening and the build dies. 'file' is not 'array', so the flip never fires.
+# optimize:clear is not used for the same reason (it flushes the redis store); only the file-based clears run.
+# storage/logs and storage/jobs-logs are not in the build context (.dockerignore) but supervisord refuses to start without them. storage/app is not in the
+# context either (the volume carries it): its folders are made here so a fresh named volume is filled from the image with writable directories.
+# Only storage and bootstrap/cache are made writable: chmod -R on the whole tree copies every file again into a new layer.
+RUN set -eux; \
+    mkdir -p /app/bootstrap/cache /app/storage/logs /app/storage/jobs-logs /app/storage/app/public /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views; \
+    env CACHE_DRIVER=file SESSION_DRIVER=array QUEUE_CONNECTION=sync composer dump-autoload --optimize; \
+    touch /app/public/settings.json; \
+    ln -sfn /app/storage/app/public /app/public/storage; \
+    chmod -R 777 /app/storage /app/bootstrap/cache; \
+    chmod 777 /app/public/settings.json; \
+    export CACHE_DRIVER=file QUEUE_CONNECTION=sync SESSION_DRIVER=array; \
+    php artisan config:clear; php artisan route:clear; php artisan view:clear; php artisan clear-compiled; \
+    php artisan view:cache; \
+    rm -rf /app/storage/framework/cache/data/*
+
+FROM base AS app
+WORKDIR /app
+COPY --from=build /app /app
+
+FROM app AS octane-image
+COPY docker/docker-php-uploads.ini /usr/local/etc/php/conf.d/
+COPY docker/99-myapp-pm.ini /usr/local/etc/php/conf.d/
+COPY docker/99-short-open-tag.ini /usr/local/etc/php/conf.d/
+RUN rm /usr/local/etc/php/conf.d/docker-php-ext-opcache.ini
+COPY docker/docker-php-ext-opcache.ini /usr/local/etc/php/conf.d/
+RUN docker-php-ext-enable swoole && php -m | grep -qix swoole
+
+COPY docker/octana-supervisor.conf /etc/supervisor/conf.d/supervisord.conf
+
+RUN env CACHE_DRIVER=file SESSION_DRIVER=array QUEUE_CONNECTION=sync \
+    php artisan octane:install --server=swoole
+
+ENV OCTANE_WORKERS=8
+ENV OCTANE_MAX_REQUESTS=500
+ENV OCTANE_TASK_WORKERS=4
+ENV OCTANE_SERVER="swoole"
+
+# .env is not in the build context (.dockerignore). Laravel's Dotenv is immutable: a variable already in the process environment is never overwritten from
+# the .env file, so compose's `env_file: .env` still beats these ENV lines, and they apply only when the host's .env says nothing about a key.
+# CACHE_DRIVER is deliberately NOT declared: baking it would move any install whose .env omits it off redis (config/cache.php makes redis the default so
+# Cache::lock() coordinates across every octane worker and the jobs container).
+ENV SESSION_DRIVER=redis
+ENV LOG_LEVEL=error
+
+# config/ is NOT overwritten here, on purpose. A second copy of config/octane.php used to be baked over the repo's, so every rebuilt image ran without the
+# request-reset listeners for as long as the copy stayed behind. Anything the image must pin is an ENV instruction; DockerfilesDoNotOverwriteConfigTest
+# fails a COPY into /app/config.
+
+EXPOSE 8000
+
+CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

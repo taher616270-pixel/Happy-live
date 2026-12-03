@@ -1,0 +1,33 @@
+{
+    "fields": [
+        "app/Admin/Actions/BanUser.php|use|reason_ar",
+        "app/Admin/Actions/BanUser.php|use|reason_en",
+        "app/Admin/Controllers/PageController.php|use|content_en",
+        "app/Features/PanelSlotsApplier.php|use|name_ar",
+        "app/Features/PanelSlotsApplier.php|use|name_en",
+        "app/Http/Controllers/VersionController.php|use|about_us_ar",
+        "app/Http/Controllers/VersionController.php|use|about_us_en",
+        "app/Http/Controllers/VersionController.php|use|app_title_ar",
+        "app/Http/Controllers/VersionController.php|use|app_title_en",
+        "app/Http/Controllers/VersionController.php|use|privacy_policy_ar",
+        "app/Http/Controllers/VersionController.php|use|privacy_policy_en",
+        "app/Http/Controllers/VersionController.php|use|terms_of_service_ar",
+        "app/Http/Controllers/VersionController.php|use|terms_of_service_en",
+        "app/Models/Page.php|use|content_en",
+        "app/Observers/SettingObserver.php|use|app_title_ar",
+        "app/Services/Notifications/FirebaseNotificationService.php|use|title_ar",
+        "app/Services/Pages/EloquentPageCatalog.php|use|content_en",
+        "app/Support/LegalDocuments.php|use|content_en",
+        "app/Support/LegalDocuments.php|use|privacy_policy_ar",
+        "app/Support/LegalDocuments.php|use|privacy_policy_en",
+        "app/Support/LegalDocuments.php|use|terms_of_service_ar",
+        "app/Support/LegalDocuments.php|use|terms_of_service_en",
+        "app|label|Name (Arabic)",
+        "database/seeders/AppFeatureSeeder.php|use|name_ar",
+        "database/seeders/BrandIdentityDefaultsSeeder.php|use|app_title_ar",
+        "database/seeders/BrandIdentityDefaultsSeeder.php|use|app_title_en",
+        "database/seeders/LegalDocumentsDefaultsSeeder.php|use|content_en",
+        "database/seeders/PermissionTypeSeeder.php|use|name_en",
+        "database/seeders/ResourceWriteGateSeeder.php|use|name_en"
+    ]
+}

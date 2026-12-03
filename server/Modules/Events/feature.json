@@ -1,0 +1,198 @@
+{
+    "contract": "2.1",
+    "slug": "events",
+    "kind": "feature",
+    "version": "1.4.24",
+    "name": {
+        "key": "events::feature.name"
+    },
+    "description": {
+        "key": "events::feature.description"
+    },
+    "app_switch": "events",
+    "legacy_switches": ["pk_event"],
+    "requires": [
+        "base:users@1",
+        "mall@^1",
+        "rewards@^1",
+        "wallet@^1"
+    ],
+    "optional": [
+        "banners_splash"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "wallet_credit_types": [{ "type": "weekly_cp" }, { "type": "charge_event" }, { "type": "weekly_star" }],
+        "data": {
+            "tables": [
+                "weekly_stars",
+                "weekly_star_gifts",
+                "rewards",
+                "winners",
+                "winner_rewards",
+                "general_roles"
+            ],
+            "grandfathered": [
+                "weekly_stars",
+                "weekly_star_gifts",
+                "rewards",
+                "winners",
+                "winner_rewards",
+                "general_roles"
+            ],
+            "legacy_migrations": [
+                "2024_02_19_112917_create_weekly_events_table.php",
+                "2024_02_19_114116_create_weekly_event_gifts.php",
+                "2024_02_19_115357_create_rewards.php",
+                "2024_02_19_115832_create_winners.php",
+                "2024_02_19_120209_create_winner_rewards.php",
+                "2024_02_21_141954_add_type_to_weekly_stars.php",
+                "2024_02_22_085926_add_expire_to_rewards.php",
+                "2024_02_22_093850_create_general_roles_table.php",
+                "2024_02_22_121016_update_winner_rewards_table.php",
+                "2024_02_28_084000_add_url_to_general_roles.php",
+                "2024_03_12_141954_add_type_to_weekly_stars.php",
+                "2024_03_12_151954_update_type_to_weekly_stars.php",
+                "2024_03_18_142701_add_type_to_winner_rewards.php",
+                "2025_05_22_132030_add_columns_to_general_roles_table.php",
+                "2026_08_12_000000_add_desc_id_to_general_roles_table.php",
+                "2026_08_12_000000_add_unique_weekly_star_user_to_winners.php",
+                "2026_08_12_000001_backfill_winner_rewards_winner_id.php",
+                "2026_11_07_100000_retire_the_event_period_add_on.php",
+                "2026_11_15_100000_weekly_star_prizes_and_winners_by_side_and_rank_range.php"
+            ],
+            "alters": [
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_08_12_000001_backfill_winner_rewards_winner_id fills winner_rewards.winner_id from the winners table (both are this feature's own tables; the scanner cannot read the aliased table names)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "the record_the_events_panel_rows migration records the permissions and the menu rows that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                }
+            ]
+        },
+        "panel_permissions": [
+            {
+                "key": "browse-general-roles",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-general-roles",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-general-roles",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-general-roles",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-general-roles",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-event_report",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "return-switch-event_report",
+                "legacy": true,
+                "category": "Events",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-general-rols",
+                "path": "general-rols",
+                "scope": "global",
+                "controller": "Modules\\Events\\Http\\Controllers\\web\\GeneralRoleController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "general-rols",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Events\\Entities\\GeneralRole"
+                ]
+            },
+            {
+                "id": "admin-event-reports",
+                "path": "event-reports",
+                "scope": "global",
+                "controller": "Modules\\Events\\Http\\Controllers\\web\\EventReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "event-reports",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Events",
+                "icon": "fa-star",
+                "children": [
+                    {
+                        "title": "Event Reports",
+                        "uri": "event-reports",
+                        "permission": "browse-event_report"
+                    },
+                    {
+                        "title": "Event Rules",
+                        "uri": "general-rols",
+                        "permission": "browse-general-roles"
+                    }
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Events"
+}

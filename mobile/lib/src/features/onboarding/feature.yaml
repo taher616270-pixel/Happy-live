@@ -1,0 +1,7 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: onboarding
+enabled: true
+paths: [features/onboarding]
+components: []
+modules:
+  - {class: OnboardingModule, path: features/onboarding/onboarding_module.dart, order: 220}

@@ -1,0 +1,128 @@
+{
+    "contract": "2.1",
+    "slug": "music",
+    "kind": "addon",
+    "parent": "voice_rooms",
+    "version": "1.0.21",
+    "name": {
+        "key": "music::feature.name"
+    },
+    "description": {
+        "key": "music::feature.description"
+    },
+    "app_switch": "music",
+    "requires": [
+        "base:users@1",
+        "voice_rooms@^1"
+    ],
+    "namespace": "Modules\\Music",
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            },
+            "admin": {
+                "file": "Routes/web.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "music"
+            ],
+            "grandfathered": [
+                "music"
+            ],
+            "legacy_migrations": [
+                "2025_02_09_083604_create_music_table.php",
+                "2025_05_05_111034_add_image_to_music_table.php",
+                "2026_06_12_000001_add_name_to_music_table.php",
+                "2026_09_14_143000_add_unique_url_to_music_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000_record_the_music_panel_rows_that_already_exist records the music menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000_settle_the_music_switch_row inserts the music switch row, OPEN, on a server that already runs rooms and has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                },
+                {
+                    "table": "role_categories",
+                    "kind": "dml",
+                    "reason": "2026_09_05_230000 plants the music moderation page (its menu row, its two permissions and their role grants) on a server that does not have it (insert-if-missing; the feature panel rows)"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "music-user-music",
+                "path": "user-music",
+                "scope": "global",
+                "controller": "Modules\\Music\\Http\\Controllers\\web\\UserMusicController",
+                "models": [
+                    "Modules\\Music\\Entities\\Music"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Music",
+                "icon": "fa-music",
+                "after": "Moments",
+                "children": [
+                    {
+                        "title": "User Music",
+                        "uri": "user-music",
+                        "permission": "browse-user-music"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-user-music",
+                "legacy": true,
+                "category": "Music",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-user-music",
+                "legacy": true,
+                "category": "Music",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    }
+}

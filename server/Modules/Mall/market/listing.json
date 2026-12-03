@@ -1,0 +1,215 @@
+{
+  "slug": "store",
+  "feature_slug": "mall",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Store",
+      "summary": "Sell digital items for coins, for yourself or as a gift; each kind is an add-on.",
+      "what": [
+        "The store only sells: what is on display, its price in coins, buying for yourself, sending an item as a gift to another user, and a best-sellers list.",
+        "The app owner sets the order of the store tabs and switches each kind on or off from the panel. A purchase is refused before any coin moves if the item has no duration, the balance is short, the kind is off, the item is locked to a VIP level, or the user already owns it permanently.",
+        "What is bought is handed over to the Bag. The item's duration starts from its first use, and before first use it can still be sent as a gift."
+      ],
+      "addons": [
+        "Photo frames: avatar and profile frames.",
+        "Chat bubble: the frame around message text.",
+        "Entrance: the effect shown when the user arrives.",
+        "Entrance Banner: the animated banner with your picture and name that plays when you arrive."
+      ],
+      "deps": "The Bag (it receives what is sold) and the users and coins of the base.",
+      "remove": "Remove the feature from the base with one command (shown on this page); its add-ons are removed with it. Store screens and routes disappear, while everything users already bought stays in their bags and ends with its duration."
+    },
+    "ar": {
+      "name": "المتجر",
+      "summary": "بيع إطارات وفقاعات ودخلات ووابل بالكوينز، لنفسك أو كهدية.",
+      "what": [
+        "المتجر بيبيع بس: إيه المعروض، وسعره بالكوينز، والشراء لنفسك، وإرسال حاجة هدية لمستخدم تاني، وقايمة الأكتر مبيعًا.",
+        "صاحب التطبيق بيرتّب تابات المتجر ويفتح ويقفل كل نوع من اللوحة. الشراء بيترفض قبل ما أي كوين يتحرك لو المنتج من غير مدة، أو الرصيد ناقص، أو النوع مقفول، أو المنتج مقفول بمستوى VIP، أو المستخدم عنده الحاجة دي بشكل دايم.",
+        "اللي اتباع بيتسلّم للحقيبة. ومدة الحاجة بتبدأ من أول استخدام، وقبل أول استخدام ينفع تتبعت هدية."
+      ],
+      "addons": [
+        "إطارات الصور: إطار الصورة وإطار البروفايل.",
+        "الفقاعة: الإطار حوالين نص الرسالة.",
+        "الدخلة: المؤثر اللي بيظهر عند دخول المستخدم.",
+        "الوابل: اللافتة المتحركة بصورتك واسمك اللي بتظهر عند وصولك."
+      ],
+      "deps": "الحقيبة (بتستلم اللي اتباع) ومستخدمين الأساس وكوينزهم.",
+      "remove": "بتشيل الميزة من الأساس بأمر واحد (موضّح في الصفحة) والإضافات بتتشال معاها. شاشات المتجر وراوتاته بتختفي، واللي المستخدمين اشتروه قبل كده يفضل في حقايبهم وينتهي بمدته."
+    },
+    "fr": {
+      "name": "Boutique",
+      "summary": "Vendez cadres, bulles, entrées et wabbles contre des pièces, pour soi ou en cadeau.",
+      "what": [
+        "La boutique ne fait que vendre : ce qui est exposé, son prix en pièces, l'achat pour soi, l'envoi d'un article en cadeau à un autre utilisateur et un classement des meilleures ventes.",
+        "Le propriétaire de l'application ordonne les onglets de la boutique et active ou désactive chaque type depuis le panneau. Un achat est refusé avant tout mouvement de pièces si l'article n'a pas de durée, si le solde est insuffisant, si le type est désactivé, si l'article est réservé à un niveau VIP ou si l'utilisateur le possède déjà de façon permanente.",
+        "Ce qui est acheté est remis au Sac. La durée de l'article commence à sa première utilisation, et avant cela il peut encore être offert en cadeau."
+      ],
+      "addons": [
+        "Cadres photo : cadres d'avatar et de profil.",
+        "Bulle de chat : le cadre autour du texte du message.",
+        "Entrée : l'effet affiché à l'entrée dans un salon.",
+        "Wabble : l'animation autour de la photo pendant la prise de parole."
+      ],
+      "deps": "Le Sac (il reçoit ce qui est vendu) ainsi que les utilisateurs et les pièces de la base.",
+      "remove": "Retirez la fonctionnalité de la base avec une seule commande (indiquée sur cette page) ; ses modules complémentaires partent avec elle. Les écrans et routes de la boutique disparaissent, tandis que tout ce que les utilisateurs ont déjà acheté reste dans leur sac et prend fin avec sa durée."
+    },
+    "hi": {
+      "name": "स्टोर",
+      "summary": "कॉइन्स से फ़्रेम, बबल, एंट्री और वाबल बेचें, अपने लिए या गिफ़्ट के रूप में।",
+      "what": [
+        "स्टोर सिर्फ़ बेचता है: क्या दिखाया जाए, कॉइन्स में उसकी कीमत, अपने लिए खरीदना, किसी दूसरे यूज़र को गिफ़्ट भेजना, और सबसे ज़्यादा बिकने वालों की सूची।",
+        "ऐप का मालिक स्टोर के टैब का क्रम तय करता है और पैनल से हर प्रकार को चालू या बंद करता है। अगर आइटम की अवधि नहीं है, बैलेंस कम है, प्रकार बंद है, आइटम किसी VIP स्तर के लिए लॉक है, या यूज़र के पास वह पहले से स्थायी रूप से है, तो कोई कॉइन कटने से पहले ही खरीद अस्वीकार हो जाती है।",
+        "जो खरीदा जाता है वह बैग को सौंप दिया जाता है। आइटम की अवधि उसके पहले इस्तेमाल से शुरू होती है, और पहले इस्तेमाल से पहले उसे गिफ़्ट में भेजा जा सकता है।"
+      ],
+      "addons": [
+        "फ़ोटो फ़्रेम: अवतार और प्रोफ़ाइल फ़्रेम।",
+        "चैट बबल: संदेश के टेक्स्ट के चारों ओर का फ़्रेम।",
+        "एंट्री: रूम में दाखिल होने पर दिखने वाला इफ़ेक्ट।",
+        "वाबल: बोलते समय फ़ोटो के चारों ओर का एनीमेशन।"
+      ],
+      "deps": "बैग (जो बिका हुआ सामान लेता है) और बेस के यूज़र व कॉइन्स।",
+      "remove": "बेस से फ़ीचर को एक कमांड से हटाएँ (इसी पेज पर दिखाई गई है); उसके ऐड-ऑन भी साथ हट जाते हैं। स्टोर की स्क्रीन और रूट गायब हो जाते हैं, जबकि यूज़र पहले जो खरीद चुके हैं वह उनके बैग में रहता है और अपनी अवधि के साथ खत्म होता है।"
+    },
+    "bn": {
+      "name": "স্টোর",
+      "summary": "কয়েনের বিনিময়ে ফ্রেম, বাবল, এন্ট্রি ও ওয়াবল বিক্রি করুন, নিজের জন্য বা উপহার হিসেবে।",
+      "what": [
+        "স্টোর শুধু বিক্রি করে: কী প্রদর্শিত হবে, কয়েনে তার দাম, নিজের জন্য কেনা, অন্য ইউজারকে উপহার পাঠানো, এবং সবচেয়ে বেশি বিক্রিত তালিকা।",
+        "অ্যাপের মালিক স্টোরের ট্যাবের ক্রম ঠিক করেন এবং প্যানেল থেকে প্রতিটি ধরন চালু বা বন্ধ করেন। আইটেমের মেয়াদ না থাকলে, ব্যালেন্স কম হলে, ধরনটি বন্ধ থাকলে, আইটেম কোনো VIP স্তরে লক থাকলে, বা ইউজারের কাছে তা আগে থেকেই স্থায়ীভাবে থাকলে কোনো কয়েন কাটার আগেই কেনা প্রত্যাখ্যাত হয়।",
+        "যা কেনা হয় তা ব্যাগে হস্তান্তর হয়। আইটেমের মেয়াদ প্রথম ব্যবহার থেকে শুরু হয়, আর প্রথম ব্যবহারের আগে তা উপহার হিসেবে পাঠানো যায়।"
+      ],
+      "addons": [
+        "ফটো ফ্রেম: অ্যাভাটার ও প্রোফাইল ফ্রেম।",
+        "চ্যাট বাবল: মেসেজের লেখার চারপাশের ফ্রেম।",
+        "এন্ট্রি: রুমে ঢোকার সময়ের ইফেক্ট।",
+        "ওয়াবল: কথা বলার সময় ছবির চারপাশের অ্যানিমেশন।"
+      ],
+      "deps": "ব্যাগ (যা বিক্রিত জিনিস গ্রহণ করে) এবং বেসের ইউজার ও কয়েন।",
+      "remove": "একটি কমান্ডে বেস থেকে ফিচারটি সরান (এই পেজেই দেখানো আছে); এর অ্যাড-অনও সাথে সরে যায়। স্টোরের স্ক্রিন ও রুট উধাও হয়, আর ইউজাররা আগে যা কিনেছে তা তাদের ব্যাগে থাকে এবং নিজ মেয়াদে শেষ হয়।"
+    },
+    "ur": {
+      "name": "اسٹور",
+      "summary": "کوائنز کے بدلے فریم، بلبلے، انٹری اور وابل بیچیں، اپنے لیے یا تحفے میں۔",
+      "what": [
+        "اسٹور صرف بیچتا ہے: کیا دکھایا جائے، کوائنز میں اس کی قیمت، اپنے لیے خریداری، کسی دوسرے صارف کو تحفہ بھیجنا، اور سب سے زیادہ بکنے والی فہرست۔",
+        "ایپ کا مالک اسٹور کے ٹیبز کی ترتیب طے کرتا ہے اور پینل سے ہر قسم کو چالو یا بند کرتا ہے۔ اگر آئٹم کی مدت نہ ہو، بیلنس کم ہو، قسم بند ہو، آئٹم کسی VIP سطح کے لیے مقفل ہو، یا صارف کے پاس وہ پہلے سے مستقل طور پر ہو تو کوئی کوائن کٹنے سے پہلے ہی خریداری مسترد ہو جاتی ہے۔",
+        "جو خریدا جائے وہ بیگ کے حوالے کر دیا جاتا ہے۔ آئٹم کی مدت پہلے استعمال سے شروع ہوتی ہے، اور پہلے استعمال سے پہلے اسے تحفے میں بھیجا جا سکتا ہے۔"
+      ],
+      "addons": [
+        "فوٹو فریم: اوتار اور پروفائل فریم۔",
+        "چیٹ بلبلہ: پیغام کی تحریر کے گرد فریم۔",
+        "انٹری: کمرے میں داخلے کا ایفیکٹ۔",
+        "وابل: بولتے وقت تصویر کے گرد اینیمیشن۔"
+      ],
+      "deps": "بیگ (جو بکا ہوا سامان وصول کرتا ہے) اور بیس کے صارفین اور کوائنز۔",
+      "remove": "ایک کمانڈ سے بیس میں سے فیچر ہٹائیں (اسی صفحے پر دکھائی گئی ہے)؛ اس کے ایڈ آن بھی ساتھ ہٹ جاتے ہیں۔ اسٹور کی اسکرینیں اور روٹس غائب ہو جاتے ہیں، جبکہ صارفین نے پہلے جو خریدا وہ ان کے بیگ میں رہتا ہے اور اپنی مدت کے ساتھ ختم ہوتا ہے۔"
+    },
+    "tr": {
+      "name": "Mağaza",
+      "summary": "Çerçeve, balon, giriş ve wabble'ı jetonla satın; kendiniz için ya da hediye olarak.",
+      "what": [
+        "Mağaza yalnızca satar: neyin sergilendiği, jeton cinsinden fiyatı, kendine satın alma, başka bir kullanıcıya hediye gönderme ve en çok satanlar listesi.",
+        "Uygulama sahibi mağaza sekmelerinin sırasını belirler ve her türü panelden açıp kapatır. Ürünün süresi yoksa, bakiye yetersizse, tür kapalıysa, ürün bir VIP seviyesine kilitliyse veya kullanıcı onu zaten kalıcı olarak sahipse, hiçbir jeton hareket etmeden satın alma reddedilir.",
+        "Satın alınan, Çanta'ya teslim edilir. Ürünün süresi ilk kullanımda başlar; ilk kullanımdan önce hediye olarak gönderilebilir."
+      ],
+      "addons": [
+        "Fotoğraf çerçeveleri: avatar ve profil çerçeveleri.",
+        "Sohbet balonu: mesaj metnini saran çerçeve.",
+        "Giriş: odaya girerken görünen efekt.",
+        "Wabble: konuşurken fotoğrafın etrafındaki animasyon."
+      ],
+      "deps": "Çanta (satılanı teslim alır) ile temelin kullanıcıları ve jetonları.",
+      "remove": "Özelliği temelden tek komutla kaldırın (bu sayfada gösterilir); eklentileri de onunla kalkar. Mağaza ekranları ve rotaları kaybolur, kullanıcıların daha önce satın aldıkları ise çantalarında kalır ve süresiyle biter."
+    },
+    "fa": {
+      "name": "فروشگاه",
+      "summary": "قاب، حباب، ورودی و وابل را با سکه بفروشید، برای خود یا به‌صورت هدیه.",
+      "what": [
+        "فروشگاه فقط می‌فروشد: آنچه نمایش داده می‌شود، قیمت آن با سکه، خرید برای خود، ارسال یک کالا به‌عنوان هدیه برای کاربری دیگر، و فهرست پرفروش‌ترین‌ها.",
+        "صاحب برنامه ترتیب تب‌های فروشگاه را تعیین می‌کند و هر نوع را از پنل روشن یا خاموش می‌کند. اگر کالا مدت نداشته باشد، موجودی کم باشد، نوع خاموش باشد، کالا روی یک سطح VIP قفل باشد، یا کاربر آن را از قبل برای همیشه داشته باشد، خرید پیش از حرکت هر سکه رد می‌شود.",
+        "آنچه خریداری می‌شود به کیف تحویل داده می‌شود. مدت کالا از اولین استفاده شروع می‌شود و پیش از اولین استفاده می‌توان آن را هدیه فرستاد."
+      ],
+      "addons": [
+        "قاب‌های تصویر: قاب آواتار و قاب پروفایل.",
+        "حباب چت: قاب دور متن پیام.",
+        "ورودی: جلوهٔ هنگام ورود به اتاق.",
+        "وابل: انیمیشن دور تصویر هنگام صحبت."
+      ],
+      "deps": "کیف (که آنچه فروخته شده را تحویل می‌گیرد) و کاربران و سکه‌های پایه.",
+      "remove": "قابلیت را با یک دستور از پایه حذف کنید (در همین صفحه نشان داده شده)؛ افزونه‌هایش هم با آن حذف می‌شوند. صفحه‌ها و مسیرهای فروشگاه ناپدید می‌شوند، اما آنچه کاربران قبلاً خریده‌اند در کیفشان می‌ماند و با مدت خودش تمام می‌شود."
+    },
+    "de": {
+      "name": "Shop",
+      "summary": "Verkaufe Rahmen, Sprechblasen, Auftritte und Wabbles gegen Münzen, für sich selbst oder als Geschenk.",
+      "what": [
+        "Der Shop verkauft nur: was angezeigt wird, den Preis in Münzen, den Kauf für sich selbst, das Senden eines Artikels als Geschenk an einen anderen Nutzer und eine Bestsellerliste.",
+        "Der App-Inhaber legt die Reihenfolge der Shop-Tabs fest und schaltet jede Art im Panel ein oder aus. Ein Kauf wird abgelehnt, bevor sich eine Münze bewegt, wenn der Artikel keine Laufzeit hat, das Guthaben nicht reicht, die Art ausgeschaltet ist, der Artikel an eine VIP-Stufe gebunden ist oder der Nutzer ihn bereits dauerhaft besitzt.",
+        "Das Gekaufte wird an die Tasche übergeben. Die Laufzeit des Artikels beginnt mit der ersten Nutzung, und vor der ersten Nutzung kann er noch verschenkt werden."
+      ],
+      "addons": [
+        "Fotorahmen: Avatar- und Profilrahmen.",
+        "Chat-Sprechblase: der Rahmen um den Nachrichtentext.",
+        "Auftritt: der Effekt beim Betreten eines Raums.",
+        "Wabble: die Animation um das Bild beim Sprechen."
+      ],
+      "deps": "Die Tasche (sie nimmt das Verkaufte entgegen) sowie Nutzer und Münzen der Basis.",
+      "remove": "Entferne die Funktion mit einem einzigen Befehl aus der Basis (auf dieser Seite angezeigt); ihre Add-ons werden mit entfernt. Shop-Bildschirme und -Routen verschwinden, während alles, was Nutzer bereits gekauft haben, in ihrer Tasche bleibt und mit seiner Laufzeit endet."
+    },
+    "ru": {
+      "name": "Магазин",
+      "summary": "Продавайте рамки, пузыри, входы и wabble за монеты, для себя или в подарок.",
+      "what": [
+        "Магазин только продаёт: что выставлено, цена в монетах, покупка для себя, отправка товара в подарок другому пользователю и список самых продаваемых.",
+        "Владелец приложения задаёт порядок вкладок магазина и включает или отключает каждый тип в панели. Покупка отклоняется до списания монет, если у товара нет срока, не хватает баланса, тип отключён, товар закрыт уровнем VIP или у пользователя он уже есть навсегда.",
+        "Купленное передаётся в Сумку. Срок товара начинается с первого использования, а до него его ещё можно отправить в подарок."
+      ],
+      "addons": [
+        "Фоторамки: рамки аватара и профиля.",
+        "Пузырь чата: рамка вокруг текста сообщения.",
+        "Вход: эффект при заходе в комнату.",
+        "Wabble: анимация вокруг фото во время речи."
+      ],
+      "deps": "Сумка (она принимает проданное), а также пользователи и монеты основы.",
+      "remove": "Удалите функцию из основы одной командой (показана на этой странице); её дополнения удаляются вместе с ней. Экраны и маршруты магазина исчезают, а всё, что пользователи уже купили, остаётся в их сумках и заканчивается по своему сроку."
+    },
+    "zh": {
+      "name": "商店",
+      "summary": "用金币出售头像框、气泡、入场特效和 Wabble，可自用或作为礼物赠送。",
+      "what": [
+        "商店只负责出售：展示什么、金币价格、为自己购买、把商品作为礼物送给其他用户，以及热销榜。",
+        "应用所有者在面板中设置商店标签页的顺序，并可逐个开启或关闭每种类型。如果商品没有有效期、余额不足、该类型已关闭、商品被 VIP 等级锁定，或用户已永久拥有它，购买会在扣除任何金币之前被拒绝。",
+        "购买的商品会交给背包。商品的有效期从首次使用开始计算，首次使用前仍可作为礼物赠送。"
+      ],
+      "addons": [
+        "头像框：头像框和个人主页边框。",
+        "聊天气泡：消息文字周围的边框。",
+        "入场特效：进入房间时显示的特效。",
+        "Wabble：说话时围绕头像的动画。"
+      ],
+      "deps": "背包（负责接收已售商品），以及基础应用的用户和金币。",
+      "remove": "用一条命令从基础应用中移除此功能（命令显示在本页），其附加组件会一并移除。商店界面和路由随之消失，而用户此前购买的商品仍保留在背包中，并按各自有效期结束。"
+    },
+    "ko": {
+      "name": "스토어",
+      "summary": "코인으로 프레임, 말풍선, 입장 효과, 와블을 판매하세요. 본인용이나 선물용 모두 가능합니다.",
+      "what": [
+        "스토어는 판매만 합니다: 무엇을 진열할지, 코인 가격, 본인 구매, 다른 사용자에게 상품 선물하기, 그리고 베스트셀러 목록입니다.",
+        "앱 소유자는 스토어 탭의 순서를 정하고 패널에서 종류별로 켜거나 끕니다. 상품에 기간이 없거나, 잔액이 부족하거나, 해당 종류가 꺼져 있거나, 상품이 VIP 등급으로 잠겨 있거나, 사용자가 이미 영구적으로 보유 중이면 코인이 움직이기 전에 구매가 거절됩니다.",
+        "구매한 상품은 가방으로 전달됩니다. 상품의 기간은 첫 사용부터 시작되며, 첫 사용 전에는 선물로 보낼 수 있습니다."
+      ],
+      "addons": [
+        "사진 프레임: 아바타 및 프로필 프레임.",
+        "채팅 말풍선: 메시지 텍스트를 감싸는 프레임.",
+        "입장 효과: 방에 들어올 때 표시되는 효과.",
+        "와블: 말할 때 사진 주위의 애니메이션."
+      ],
+      "deps": "가방(판매된 상품을 받음)과 기본 앱의 사용자 및 코인.",
+      "remove": "명령어 하나로 기본 앱에서 기능을 제거합니다(이 페이지에 표시됨). 애드온도 함께 제거됩니다. 스토어 화면과 경로는 사라지지만, 사용자가 이미 구매한 상품은 가방에 남아 각자의 기간에 따라 종료됩니다."
+    }
+  }
+}

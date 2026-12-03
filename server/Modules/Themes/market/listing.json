@@ -1,0 +1,156 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "themes",
+  "feature_slug": "themes",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 40,
+  "t": {
+    "en": {
+      "name": "Themes",
+      "summary": "Name your own themes from the admin panel: each theme picks one look for every page, and one theme is on at a time.",
+      "what": [
+        "Each theme picks a look for every page a feature offers in more than one way: profile, home, bottom bar, gifts, live and more.",
+        "Start from one of five ready-made templates (Classic, Naqi, Asri, Zujaji, Mico) or build your own, then turn one on.",
+        "With no theme on, every page is drawn in the Classic look. The app is told the active theme and picks up a change by itself."
+      ],
+      "addons": [],
+      "deps": "Base settings only. The pages' looks are declared by the features that own the pages.",
+      "remove": "Remove it with one command (shown on this page). Every page goes back to the Classic look."
+    },
+    "ar": {
+      "name": "الثيمات",
+      "summary": "أنشئ ثيماتك بأسمائك من لوحة التحكم: كل ثيم يختار شكلًا لكل صفحة، وثيم واحد فقط يعمل في كل وقت.",
+      "what": [
+        "كل ثيم يختار شكلًا لكل صفحة تقدّمها الميزة بأكثر من طريقة: الحساب والرئيسية والشريط السفلي والهدايا والبث وغيرها.",
+        "ابدأ من خمسة قوالب جاهزة (كلاسيك، نقي، عصري، زجاجي، ميكو) أو ابنِ ثيمك بنفسك ثم فعّل واحدًا.",
+        "بدون ثيم مفعّل تُعرض كل صفحة بالشكل الكلاسيكي. يعرف التطبيق الثيم المفعّل ويلتقط أي تغيير تلقائيًا."
+      ],
+      "addons": [],
+      "deps": "إعدادات الأساس فقط. أشكال الصفحات تعلنها الميزات المالكة للصفحات.",
+      "remove": "تُزال بأمر واحد (يظهر في هذه الصفحة). تعود كل صفحة إلى الشكل الكلاسيكي."
+    },
+    "fr": {
+      "name": "Thèmes",
+      "summary": "Créez vos propres thèmes depuis le panneau d'administration : chaque thème choisit un style pour chaque page, un seul thème est actif à la fois.",
+      "what": [
+        "Chaque thème choisit un style pour chaque page qu'une fonctionnalité propose de plusieurs façons : profil, accueil, barre du bas, cadeaux, live, etc.",
+        "Partez de l'un des cinq modèles prêts (Classic, Naqi, Asri, Zujaji, Mico) ou créez le vôtre, puis activez-en un.",
+        "Sans thème actif, chaque page s'affiche dans le style Classic. L'application connaît le thème actif et prend en compte tout changement seule."
+      ],
+      "addons": [],
+      "deps": "Réglages de base uniquement. Les styles des pages sont déclarés par les fonctionnalités qui les possèdent.",
+      "remove": "Retirez-la avec une seule commande (affichée sur cette page). Chaque page revient au style Classic."
+    },
+    "hi": {
+      "name": "थीम",
+      "summary": "एडमिन पैनल से अपनी थीम बनाएँ: हर थीम हर पेज के लिए एक लुक चुनती है, और एक समय में एक ही थीम चालू रहती है।",
+      "what": [
+        "हर थीम उन सभी पेजों के लिए एक लुक चुनती है जो किसी फ़ीचर में एक से ज़्यादा तरीकों से दिखते हैं: प्रोफ़ाइल, होम, नीचे की बार, गिफ़्ट, लाइव आदि।",
+        "पाँच तैयार टेम्पलेट (Classic, Naqi, Asri, Zujaji, Mico) से शुरू करें या अपनी बनाएँ, फिर एक चालू करें।",
+        "कोई थीम चालू न हो तो हर पेज Classic लुक में दिखता है। ऐप को सक्रिय थीम पता रहती है और बदलाव अपने आप ले लेता है।"
+      ],
+      "addons": [],
+      "deps": "सिर्फ़ बेस सेटिंग्स। पेजों के लुक वही फ़ीचर घोषित करते हैं जिनके वे पेज हैं।",
+      "remove": "एक कमांड से हटाएँ (इसी पेज पर दिखाई गई)। हर पेज Classic लुक पर लौट आता है।"
+    },
+    "bn": {
+      "name": "থিম",
+      "summary": "অ্যাডমিন প্যানেল থেকে নিজের থিম বানান: প্রতিটি থিম প্রতিটি পেজের জন্য একটি লুক বেছে নেয়, আর একসঙ্গে একটি থিমই চালু থাকে।",
+      "what": [
+        "প্রতিটি থিম সেই সব পেজের জন্য একটি লুক বেছে নেয় যা কোনো ফিচারে একাধিক উপায়ে দেখানো যায়: প্রোফাইল, হোম, নিচের বার, গিফট, লাইভ ইত্যাদি।",
+        "পাঁচটি তৈরি টেমপ্লেট (Classic, Naqi, Asri, Zujaji, Mico) থেকে শুরু করুন বা নিজেরটি বানান, তারপর একটি চালু করুন।",
+        "কোনো থিম চালু না থাকলে প্রতিটি পেজ Classic লুকে দেখায়। অ্যাপ সক্রিয় থিম জানে এবং পরিবর্তন নিজে থেকেই নেয়।"
+      ],
+      "addons": [],
+      "deps": "শুধু বেস সেটিংস। পেজের লুক সেই ফিচারগুলোই ঘোষণা করে যাদের পেজ সেগুলো।",
+      "remove": "একটি কমান্ডে সরান (এই পেজে দেখানো)। প্রতিটি পেজ Classic লুকে ফিরে যায়।"
+    },
+    "ur": {
+      "name": "تھیمز",
+      "summary": "ایڈمن پینل سے اپنے تھیمز بنائیں: ہر تھیم ہر صفحے کے لیے ایک لُک چنتی ہے، اور ایک وقت میں ایک ہی تھیم چالو رہتی ہے۔",
+      "what": [
+        "ہر تھیم ان تمام صفحات کے لیے ایک لُک چنتی ہے جو کسی فیچر میں ایک سے زیادہ طریقوں سے دکھائے جا سکتے ہیں: پروفائل، ہوم، نیچے کی بار، گفٹس، لائیو وغیرہ۔",
+        "پانچ تیار ٹیمپلیٹس (Classic, Naqi, Asri, Zujaji, Mico) سے شروع کریں یا اپنا بنائیں، پھر ایک چالو کریں۔",
+        "کوئی تھیم چالو نہ ہو تو ہر صفحہ Classic لُک میں دکھتا ہے۔ ایپ کو فعال تھیم معلوم رہتی ہے اور تبدیلی خود اٹھا لیتی ہے۔"
+      ],
+      "addons": [],
+      "deps": "صرف بیس سیٹنگز۔ صفحات کے لُک وہی فیچرز ڈیکلیئر کرتے ہیں جن کے وہ صفحات ہیں۔",
+      "remove": "ایک کمانڈ سے ہٹائیں (اسی صفحے پر دکھائی گئی)۔ ہر صفحہ Classic لُک پر واپس آ جاتا ہے۔"
+    },
+    "tr": {
+      "name": "Temalar",
+      "summary": "Yönetim panelinden kendi temalarınızı oluşturun: her tema her sayfa için bir görünüm seçer ve aynı anda tek tema açıktır.",
+      "what": [
+        "Her tema, bir özelliğin birden fazla biçimde sunduğu her sayfa için bir görünüm seçer: profil, ana sayfa, alt çubuk, hediyeler, canlı yayın ve daha fazlası.",
+        "Beş hazır şablondan (Classic, Naqi, Asri, Zujaji, Mico) birinden başlayın ya da kendinizinkini oluşturun, sonra birini açın.",
+        "Hiçbir tema açık değilse her sayfa Classic görünümde çizilir. Uygulama etkin temayı bilir ve değişikliği kendisi alır."
+      ],
+      "addons": [],
+      "deps": "Yalnızca temel ayarlar. Sayfaların görünümlerini, sayfaların sahibi olan özellikler bildirir.",
+      "remove": "Tek komutla kaldırın (bu sayfada gösterilir). Her sayfa Classic görünüme döner."
+    },
+    "fa": {
+      "name": "تم‌ها",
+      "summary": "از پنل مدیریت تم‌های خودتان را بسازید: هر تم برای هر صفحه یک ظاهر انتخاب می‌کند و در هر زمان فقط یک تم روشن است.",
+      "what": [
+        "هر تم برای هر صفحه‌ای که یک قابلیت به چند شکل ارائه می‌دهد یک ظاهر انتخاب می‌کند: پروفایل، خانه، نوار پایین، هدیه‌ها، پخش زنده و غیره.",
+        "از پنج قالب آماده (Classic, Naqi, Asri, Zujaji, Mico) شروع کنید یا تم خودتان را بسازید، سپس یکی را روشن کنید.",
+        "وقتی هیچ تمی روشن نباشد هر صفحه با ظاهر Classic نمایش داده می‌شود. برنامه تم فعال را می‌داند و تغییر را خودش دریافت می‌کند."
+      ],
+      "addons": [],
+      "deps": "فقط تنظیمات پایه. ظاهر صفحه‌ها را قابلیت‌هایی اعلام می‌کنند که مالک آن صفحه‌ها هستند.",
+      "remove": "با یک دستور حذف کنید (در همین صفحه نشان داده شده). هر صفحه به ظاهر Classic برمی‌گردد."
+    },
+    "de": {
+      "name": "Themes",
+      "summary": "Legen Sie im Admin-Panel eigene Themes an: Jedes Theme wählt für jede Seite ein Aussehen, und es ist immer nur ein Theme aktiv.",
+      "what": [
+        "Jedes Theme wählt für jede Seite, die eine Funktion auf mehrere Arten anbietet, ein Aussehen: Profil, Start, untere Leiste, Geschenke, Live und mehr.",
+        "Starten Sie mit einer von fünf fertigen Vorlagen (Classic, Naqi, Asri, Zujaji, Mico) oder bauen Sie eigene, und aktivieren Sie eine.",
+        "Ist kein Theme aktiv, wird jede Seite im Classic-Aussehen gezeichnet. Die App kennt das aktive Theme und übernimmt Änderungen selbst."
+      ],
+      "addons": [],
+      "deps": "Nur die Basiseinstellungen. Die Aussehen der Seiten melden die Funktionen, denen die Seiten gehören.",
+      "remove": "Mit einem Befehl entfernen (auf dieser Seite gezeigt). Jede Seite kehrt zum Classic-Aussehen zurück."
+    },
+    "ru": {
+      "name": "Темы",
+      "summary": "Создавайте свои темы в панели администратора: каждая тема выбирает вид для каждой страницы, а включена всегда одна тема.",
+      "what": [
+        "Каждая тема выбирает вид для каждой страницы, которую функция предлагает в нескольких вариантах: профиль, главная, нижняя панель, подарки, эфир и другое.",
+        "Начните с одного из пяти готовых шаблонов (Classic, Naqi, Asri, Zujaji, Mico) или создайте свой, затем включите один.",
+        "Если ни одна тема не включена, каждая страница рисуется в виде Classic. Приложение знает активную тему и само подхватывает изменение."
+      ],
+      "addons": [],
+      "deps": "Только базовые настройки. Виды страниц объявляют функции, которым эти страницы принадлежат.",
+      "remove": "Удаляется одной командой (показана на этой странице). Каждая страница возвращается к виду Classic."
+    },
+    "zh": {
+      "name": "主题",
+      "summary": "在管理后台创建你自己的主题：每个主题为每个页面选一种外观，同一时间只启用一个主题。",
+      "what": [
+        "每个主题为功能以多种方式提供的每个页面选择一种外观：个人资料、首页、底部栏、礼物、直播等。",
+        "从五个现成模板（Classic、Naqi、Asri、Zujaji、Mico）开始，或自己创建，然后启用其中一个。",
+        "没有启用主题时，每个页面都使用 Classic 外观。应用知道当前启用的主题，并会自动获取变更。"
+      ],
+      "addons": [],
+      "deps": "仅依赖基础设置。页面的外观由拥有这些页面的功能声明。",
+      "remove": "用一条命令即可移除（本页有显示）。每个页面都会回到 Classic 外观。"
+    },
+    "ko": {
+      "name": "테마",
+      "summary": "관리자 패널에서 나만의 테마를 만드세요. 각 테마는 페이지마다 하나의 모양을 고르며, 한 번에 하나의 테마만 켜집니다.",
+      "what": [
+        "각 테마는 기능이 여러 방식으로 제공하는 모든 페이지(프로필, 홈, 하단 바, 선물, 라이브 등)의 모양을 고릅니다.",
+        "준비된 템플릿 5개(Classic, Naqi, Asri, Zujaji, Mico)에서 시작하거나 직접 만든 뒤 하나를 켜세요.",
+        "켜진 테마가 없으면 모든 페이지가 Classic 모양으로 그려집니다. 앱은 활성 테마를 알고 변경을 스스로 반영합니다."
+      ],
+      "addons": [],
+      "deps": "기본 설정만 필요합니다. 페이지의 모양은 그 페이지를 소유한 기능이 선언합니다.",
+      "remove": "명령 한 줄로 제거합니다(이 페이지에 표시). 모든 페이지가 Classic 모양으로 돌아갑니다."
+    }
+  }
+}

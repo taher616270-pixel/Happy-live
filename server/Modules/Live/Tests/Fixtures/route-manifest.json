@@ -1,0 +1,180 @@
+{
+    "api/live-utd-stream-webhook": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "Modules\\Live\\Http\\Middleware\\VerifyLiveStreamWebhook",
+            "api"
+        ]
+    },
+    "api/live/streams": {
+        "methods": [
+            "GET",
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/countries": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/end": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/followed": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/friends": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/taps": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "throttle:120,1",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/{stream_id}": {
+        "methods": [
+            "PATCH"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/{stream_id}/admins": {
+        "methods": [
+            "GET",
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/{stream_id}/admins/{user_id}": {
+        "methods": [
+            "DELETE",
+            "PATCH"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/{stream_id}/enter": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/live/streams/{stream_id}/token": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:live",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/search/users8": {
+        "methods": [
+            "GET"
+        ],
+        "name": "search.users8",
+        "middleware": [
+            "adminOrSanctum",
+            "api"
+        ]
+    }
+}

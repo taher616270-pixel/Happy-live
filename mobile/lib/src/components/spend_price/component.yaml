@@ -1,0 +1,7 @@
+# The spend price component: reads a price the endpoints send as int, numeric string or double (a zero is free, anything unreadable is unknown, never free). Used by every feature that asks the wallet to confirm a spend; it knows no feature. A feature that imports anything under lib/src/components/spend_price must list spend_price in tools/features.yaml.
+id: spend_price
+requires: []
+paths:
+  - lib/src/components/spend_price
+pubspec_dependencies: |
+pubspec_overrides: |

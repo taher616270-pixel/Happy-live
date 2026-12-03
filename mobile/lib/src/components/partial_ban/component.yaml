@@ -1,0 +1,13 @@
+# The partial-ban component: a ban that blocks one action (the server's HTTP 377 and its `restriction_applied` / `ban_lifted` events) while the rest of
+# the app keeps working. It keeps what is restricted and until when, opens the sheet that tells the person why, and lets a feature act when one of
+# its restrictions is applied or ask whether one is on (a composer that is locked while the `write` restriction lists the user). The base bans
+# accounts and devices only and hands every partial ban to this component when it is installed. A feature that imports anything under
+# lib/src/components/partial_ban must list `partial_ban` in tools/features.yaml. It knows no feature.
+id: partial_ban
+requires: []
+paths:
+  - lib/src/components/partial_ban
+pubspec_dependencies: |
+pubspec_overrides: |
+modules:
+  - {class: PartialBanModule, path: components/partial_ban/partial_ban_module.dart, order: 820}

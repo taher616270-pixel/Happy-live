@@ -1,0 +1,14 @@
+{
+    "fields": [
+        "Modules/RoomBoom/Http/Controllers/web/SuperBoomRuleController.php|label-use|Rules (AR)",
+        "Modules/RoomBoom/Http/Controllers/web/SuperBoomRuleController.php|label-use|Rules (EN)",
+        "Modules/RoomBoom/Http/Controllers/web/SuperBoomRuleController.php|panel|rules_ar",
+        "Modules/RoomBoom/Http/Controllers/web/SuperBoomRuleController.php|panel|rules_en",
+        "Modules/RoomBoom/Http/Resources/RoomBoomRuleResource.php|use|rules_ar",
+        "Modules/RoomBoom/Http/Resources/RoomBoomRuleResource.php|use|rules_en",
+        "Modules/RoomBoom|label|Rules (AR)",
+        "Modules/RoomBoom|label|Rules (EN)",
+        "Modules/RoomBoom|migration|rules_ar",
+        "Modules/RoomBoom|migration|rules_en"
+    ]
+}

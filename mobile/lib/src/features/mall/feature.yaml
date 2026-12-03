@@ -1,0 +1,15 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: mall
+enabled: true
+paths: [features/mall]
+components: [id_look, idempotency_key, spend_price, utd_stream]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: mall/store ~ (?<!S)[Mm]all(?![a-z])|(?<![a-z])[Ss]tore[A-Z_]|MyStore|mall_
+guard: frames/bubble/wabble ~ (?<!Post|max|first|Next|crop)[Ff]rames?(?![a-z])|(?<!chat_)[Bb]ubbles?(?![a-z])|[Ww]abbles?|[Ww]appel|[Ww]apple|[Ii]ntro(?![a-z])
+guard_ok: midFrameMicrotasks
+guard_ok: getNextFrame
+guard_ok: frame\.image
+guard_ok: final frame = await codec
+modules:
+  - {class: MallModule, path: features/mall/mall_module.dart, order: 460}

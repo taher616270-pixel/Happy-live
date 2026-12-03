@@ -1,0 +1,599 @@
+{
+    "contract": "2.1",
+    "slug": "profile",
+    "kind": "feature",
+    "version": "2.11.47",
+    "name": {
+        "key": "profile::feature.name"
+    },
+    "description": {
+        "key": "profile::feature.description"
+    },
+    "app_switch": "profile",
+    "requires": [
+        "base:users@1",
+        "base:notifier@2"
+    ],
+    "optional": [
+        "mall",
+        "levels",
+        "vip"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "profile_cover",
+                    "max_bytes": 10485760,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+                    "prefix": "profile"
+                }
+            ],
+            "upgrade_tasks": [
+                "Modules\\Profile\\Database\\UpgradeTasks\\MoveIsraelRowsToPalestine"
+            ],
+            "tables": [
+                "profiles",
+                "profile_gallaries",
+                "follows",
+                "profile_visitors",
+                "social_blocks",
+                "f_profile__friend_requests",
+                "f_profile__friendships",
+                "f_profile__friend_counts_backup",
+                "f_profile__follow_back_template_backup",
+                "f_profile__follows_duplicates_backup",
+                "f_profile__profile_visitors_duplicates_backup",
+                "countries",
+                "f_profile__countries_names_backup_20261113",
+                "f_profile__reports"
+            ],
+            "grandfathered": [
+                "profiles",
+                "profile_gallaries",
+                "follows",
+                "profile_visitors",
+                "social_blocks",
+                "countries",
+                "country_categories"
+            ],
+            "alters": [
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_14_100000 re-parents the one row with uri profile/reports under the Support section (order and parent_id only), and removes the Profile section when that leaves it with no child; a row the owner arranged by hand (arranged = 1) is never moved"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_14_100000 removes the role bindings of the Profile section row only when that empty section is removed after the reports page moved to Support"
+                },
+                {
+                    "table": "official_messages",
+                    "kind": "dml",
+                    "reason": "FriendRequestNotices (run by the friend request actions, and once by 2026_11_08_120000) updates the bell row of a friend request that was answered, declined, taken back or ended by a block: kind/content/data of the rows of kind profile.friend_request only (an accepted one says they are friends now, a refused one is removed; the migration only updates, never deletes)"
+                },
+                {
+                    "table": "notification_templates",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 deletes the one row profile.welcome if an earlier build of this feature planted it (the welcome is the account_welcome of the base now; nothing sends profile.welcome); the row is never one the base owns (feature_slug profile only)"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 deletes the text keys of that one deleted notification_templates row (ref_table notification_templates and its id), the same cleanup the base does when a feature goes"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 deletes the values of those text keys only"
+                },
+                {
+                    "table": "user_notification_prefs",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 deletes the choices of the type profile_welcome (a type that no longer exists), no other type"
+                },
+                {
+                    "table": "notification_templates",
+                    "kind": "dml",
+                    "reason": "2026_11_15_100000 gives the one row profile.visit_profile its type profile_visit when it has none (a row that already has a type is never touched), so the person can switch the visit notice off; down() empties the same row again"
+                },
+                {
+                    "table": "notification_templates",
+                    "kind": "dml",
+                    "reason": "2026_11_03_130000 deletes the one row profile.follow_back (nothing sends it any more) after copying it to f_profile__follow_back_template_backup; down() puts it back"
+                },
+                {
+                    "table": "users",
+                    "kind": "dml",
+                    "reason": "2026_11_03_120000 counts users.number_of_friends again from the friendships (the old numbers are first copied to f_profile__friend_counts_backup, and down() puts them back); no other column is touched"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_25_100000 inserts the profile switch row, OPEN, when a server that had the profile screen has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "users",
+                    "kind": "dml",
+                    "reason": "2026_10_21_110000_drop_the_dead_follow_columns_of_users drops the dead follow-count columns of users (a legacy migration that already ran everywhere; the counts are the follows table now)"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "the legacy migration 2026_10_21_110000_drop_the_dead_follow_columns_of_users builds its statement at run time (drops the dead follow-count columns of users); it already ran on every server, a reviewed declaration"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_08_14_110000 deletes the rows of the two retired admin pages (country-categories, server-country) and of their permissions; every delete is guarded by an existence check and touches only those two pages"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_08_14_110000 deletes the rows of the two retired admin pages (country-categories, server-country) and of their permissions; every delete is guarded by an existence check and touches only those two pages"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_08_14_110000 deletes the rows of the two retired admin pages (country-categories, server-country) and of their permissions; every delete is guarded by an existence check and touches only those two pages"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_08_14_110000 deletes the rows of the two retired admin pages (country-categories, server-country) and of their permissions; every delete is guarded by an existence check and touches only those two pages"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_08_14_110000 deletes the rows of the two retired admin pages (country-categories, server-country) and of their permissions; every delete is guarded by an existence check and touches only those two pages"
+                },
+                {
+                    "table": "users",
+                    "kind": "dml",
+                    "reason": "2026_10_31_090000 gives every person whose uid is empty a drawn UID (a person who has one is never touched)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_11_01_100000 deletes the switch rows of the three folded add-ons (their features are part of the profile now; the profile row decides)"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_01_110000 moves the words an admin wrote under the folded add-ons (social, useruid, personaldata) to the profile namespace and deletes the old rows (only rows of those three namespaces)"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_01_110000 moves the words an admin wrote under the folded add-ons (social, useruid, personaldata) to the profile namespace and deletes the old rows (only rows of those three namespaces)"
+                }
+            ],
+            "legacy_migrations": [
+                "2024_08_15_151042_create_profile_user_likes_table.php",
+                "2024_08_15_153626_create_profile_userignores_table.php",
+                "2024_09_01_102257_create_profile_gallaries_table.php",
+                "2022_11_23_002846_create_follows_table.php",
+                "2022_12_29_115409_create_profile_visitors_table.php",
+                "2025_09_17_201728_add_indexes_to_profile_visitors_table.php",
+                "2026_05_12_100000_add_indexes_to_follows_table.php",
+                "2026_06_12_120200_add_user_followed_index_to_follows_table.php",
+                "2026_10_21_110000_drop_the_dead_follow_columns_of_users.php",
+                "2022_11_28_163306_create_countries_table",
+                "2025_12_29_135641_create_country_categories_table",
+                "2026_08_14_110000_remove_country_categories_and_server_country_admin_pages",
+                "2026_08_14_120001_drop_country_categories",
+                "2022_12_01_221516_add_flag_to_country",
+                "2023_09_07_124533_add_null_to_con_table",
+                "2025_10_21_083044_add_columns_to_countries_table",
+                "2025_12_29_143018_add_country_ctaegory_id_to_countries",
+                "2026_08_19_170000_enable_country_create_delete_and_unique_iso",
+                "2026_10_22_200000_add_translations_to_countries"
+            ],
+            "legacy_fk_migrations": [
+                "2022_11_22_000000_create_profiles_table.php",
+                "2024_08_15_151042_create_profile_user_likes_table.php",
+                "2024_08_15_153626_create_profile_userignores_table.php",
+                "2024_09_01_102257_create_profile_gallaries_table.php"
+            ],
+            "seeders": [
+                "Modules\\Profile\\Database\\Seeders\\WorldCountriesSeeder"
+            ]
+        },
+        "panel_permissions": [
+            {
+                "key": "profile.browse-country-settings",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ],
+                "name": "Browse country settings",
+                "name_ar": "تصفح إعدادات الدولة"
+            },
+            {
+                "key": "profile.edit-country-settings",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ],
+                "name": "Edit country settings",
+                "name_ar": "تعديل إعدادات الدولة"
+            },
+            {
+                "key": "profile.browse-profile-settings",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ],
+                "name": "Browse profile settings",
+                "name_ar": "تصفح إعدادات الملف الشخصي"
+            },
+            {
+                "key": "profile.edit-profile-settings",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ],
+                "name": "Edit profile settings",
+                "name_ar": "تعديل إعدادات الملف الشخصي"
+            },
+            {
+                "key": "profile.browse-reports",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ],
+                "name": "Browse profile reports",
+                "name_ar": "عرض بلاغات البروفايل"
+            },
+            {
+                "key": "delete-profile-switch",
+                "legacy": true,
+                "name": "Delete profile switch",
+                "name_ar": "حذف زر الملف الشخصي",
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-country",
+                "legacy": true,
+                "name": "Browse country",
+                "name_ar": "تصفح الدول",
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-country",
+                "legacy": true,
+                "name": "Create country",
+                "name_ar": "إنشاء الدولة",
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-country",
+                "legacy": true,
+                "name": "Edit country",
+                "name_ar": "تعديل الدولة",
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-country",
+                "legacy": true,
+                "name": "Delete country",
+                "name_ar": "حذف الدولة",
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "status-switch-country",
+                "legacy": true,
+                "name": "Status switch country",
+                "name_ar": "زر الحالة",
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "profile.follow",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "follow",
+                "type": "profile_follow",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} followed you"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{sender} قام بمتابعتك"
+                    }
+                }
+            },
+            {
+                "key": "profile.visit_profile",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "visit-profile",
+                "type": "profile_visit",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} visited your profile"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{sender} قام بزيارة ملفك الشخصي"
+                    }
+                }
+            },
+            {
+                "key": "profile.followers_news",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "text"
+                ],
+                "message_type": "followers-news",
+                "type": "profile_followers_news",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{text}"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{text}"
+                    }
+                }
+            },
+            {
+                "key": "profile.friend_request",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "friend-request",
+                "type": "profile_friend_request",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} sent you a friend request"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{sender} أرسل لك طلب صداقة"
+                    }
+                }
+            },
+            {
+                "key": "profile.friend_request_accepted",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "friend-request-accepted",
+                "type": "profile_friend_request_accepted",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} accepted your friend request"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{sender} قبل طلب الصداقة"
+                    }
+                }
+            }
+        ],
+        "events": {
+            "listens": [
+                "base.user_deleted"
+            ]
+        },
+        "errors": [
+            {
+                "code": "profile.country_already_chosen",
+                "message_key": "profile::errors.already_chosen",
+                "status": 400
+            },
+            {
+                "code": "profile.country_change_failed",
+                "message_key": "profile::errors.change_failed",
+                "status": 400
+            },
+            {
+                "code": "profile.country_locked",
+                "message_key": "profile::errors.country_locked",
+                "status": 403
+            }
+        ],
+        "translatable": [
+            {
+                "table": "countries",
+                "column": "translations",
+                "label": "Country names",
+                "max_length": 255,
+                "json": true,
+                "written_by": "admin"
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-country-mode",
+                "path": "profile/country-settings",
+                "scope": "global",
+                "controller": "Modules\\Profile\\PersonalData\\Admin\\Controllers\\CountryModeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "profile/country-settings",
+                            "index"
+                        ],
+                        [
+                            "post",
+                            "profile/country-settings",
+                            "store"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-profile-settings",
+                "path": "profile/profile-settings",
+                "scope": "global",
+                "controller": "Modules\\Profile\\Admin\\Controllers\\ProfileSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "profile/profile-settings",
+                            "index"
+                        ],
+                        [
+                            "post",
+                            "profile/profile-settings",
+                            "store"
+                        ],
+                        [
+                            "post",
+                            "profile/profile-settings/reset",
+                            "reset"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-country",
+                "path": "countries",
+                "scope": "global",
+                "controller": "Modules\\Profile\\PersonalData\\Admin\\Controllers\\CountriesController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "countries",
+                            {
+                                "only": [
+                                    "index",
+                                    "create",
+                                    "store",
+                                    "edit",
+                                    "update"
+                                ],
+                                "reason": "the Countries page: list, add, edit; removing a country is a row action with a confirmation (DeleteCountryAction through the handle-action route), not a DELETE resource route"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-profile-reports",
+                "path": "profile/reports",
+                "scope": "global",
+                "controller": "Modules\\Profile\\Admin\\Controllers\\ProfileReportsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "profile/reports",
+                            "index",
+                            "profile-reports.index"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_settings": [
+            {
+                "key": "country_mode",
+                "legacy": false,
+                "default": "user"
+            },
+            {
+                "key": "country_optional",
+                "legacy": false,
+                "default": "0"
+            },
+            {
+                "key": "deleted_country_isos",
+                "legacy": false,
+                "default": "[]"
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Support",
+                "icon": "fa-life-ring",
+                "children": [
+                    {
+                        "title": "Profile Reports",
+                        "uri": "profile/reports",
+                        "permission": "profile.browse-reports"
+                    }
+                ]
+            },
+            {
+                "title": "Settings",
+                "icon": "fa-cogs",
+                "children": [
+                    {
+                        "title": "Countries",
+                        "uri": "countries",
+                        "permission": "browse-country"
+                    }
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Profile"
+}

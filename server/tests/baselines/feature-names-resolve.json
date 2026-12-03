@@ -1,0 +1,20 @@
+{
+    "Milestones": [
+        "milestones::feature.name [ar]",
+        "milestones::feature.name [en]",
+        "milestones::feature.description [ar]",
+        "milestones::feature.description [en]"
+    ],
+    "RoleRewards": [
+        "role_rewards::feature.name [ar]",
+        "role_rewards::feature.name [en]",
+        "role_rewards::feature.description [ar]",
+        "role_rewards::feature.description [en]"
+    ],
+    "SwitchAccount": [
+        "account_switch::feature.name [ar]",
+        "account_switch::feature.name [en]",
+        "account_switch::feature.description [ar]",
+        "account_switch::feature.description [en]"
+    ]
+}

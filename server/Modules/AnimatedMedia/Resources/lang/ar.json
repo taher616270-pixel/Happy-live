@@ -1,0 +1,8 @@
+{
+    "image_type": "نوع الصورة",
+    "upload an image, svga, vap or alpha file.": "ارفع صورة أو ملف svga أو vap أو alpha.",
+    "upload a still image (jpg, png, gif, webp) up to 10MB.": "ارفع صورة ثابتة (jpg، png، gif، webp) بحجم لا يتجاوز 10 ميجابايت.",
+    "Invalid file type. Allowed: images, svga, vap, alpha, mp4, webp, pag, lottie": "نوع ملف غير صالح. المسموح: صور، svga، vap، alpha، mp4، webp، pag، lottie",
+    "Preview not available for this format": "المعاينة غير متاحة لهذه الصيغة",
+    "Detected format": "الصيغة المكتشفة"
+}

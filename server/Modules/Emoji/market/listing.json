@@ -1,0 +1,146 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "room-emoji",
+  "feature_slug": "emoji",
+  "kind": "addon",
+  "addon_of": [
+    "voice-rooms"
+  ],
+  "requires": [],
+  "in_progress": false,
+  "sort": 43,
+  "t": {
+    "en": {
+      "name": "Room Emoji",
+      "summary": "Members send emojis inside the room from a catalog you organize.",
+      "what": [
+        "A catalog of emojis grouped into categories; a member picks one and sends it inside the room.",
+        "You, the app owner, arrange the emojis from the admin panel and move them between categories, one at a time or in bulk."
+      ],
+      "addons": null,
+      "deps": "Voice Rooms (the feature this add-on extends).",
+      "remove": "Remove the add-on with one command (shown on this page). The emoji button and the admin entry disappear; your catalog is kept."
+    },
+    "ar": {
+      "name": "إيموجي الغرفة",
+      "summary": "الأعضاء بيبعتوا إيموجي جوه الغرفة من كتالوج إنت اللي بترتّبه.",
+      "what": [
+        "كتالوج إيموجي متقسّم لتصنيفات، والعضو بيختار واحد ويبعته جوه الغرفة.",
+        "إنت صاحب التطبيق بترتّب الإيموجي من لوحة التحكم وتنقلهم بين التصنيفات، واحد واحد أو مرة واحدة."
+      ],
+      "addons": null,
+      "deps": "الغرف الصوتية (الميزة اللي الإضافة دي بتوسّعها).",
+      "remove": "بتشيل الإضافة بأمر واحد (موضّح في الصفحة). زرار الإيموجي وعنصر لوحة التحكم بيختفوا، والكتالوج بيفضل."
+    },
+    "fr": {
+      "name": "Émojis du salon",
+      "summary": "Les membres envoient des émojis dans le salon depuis un catalogue que vous organisez.",
+      "what": [
+        "Un catalogue d'émojis classés par catégories ; un membre en choisit un et l'envoie dans le salon.",
+        "Vous, propriétaire de l'application, organisez les émojis depuis le panneau d'administration et les déplacez entre catégories, un par un ou en lot."
+      ],
+      "addons": null,
+      "deps": "Salons vocaux (la fonctionnalité que cette extension complète).",
+      "remove": "Retirez l'extension avec une seule commande (indiquée sur cette page). Le bouton émoji et l'entrée d'administration disparaissent ; votre catalogue est conservé."
+    },
+    "hi": {
+      "name": "रूम इमोजी",
+      "summary": "सदस्य रूम के अंदर आपके सजाए कैटलॉग से इमोजी भेजते हैं।",
+      "what": [
+        "श्रेणियों में बँटा इमोजी कैटलॉग; सदस्य एक चुनकर रूम में भेजता है।",
+        "आप, ऐप के मालिक, एडमिन पैनल से इमोजी सजाते हैं और उन्हें श्रेणियों के बीच एक-एक करके या एक साथ ले जाते हैं।"
+      ],
+      "addons": null,
+      "deps": "वॉइस रूम्स (वह फ़ीचर जिसे यह ऐड-ऑन बढ़ाता है)।",
+      "remove": "एक कमांड से ऐड-ऑन हटाएँ (इसी पेज पर दिखाई गई है)। इमोजी बटन और एडमिन एंट्री गायब हो जाते हैं; आपका कैटलॉग बना रहता है।"
+    },
+    "bn": {
+      "name": "রুম ইমোজি",
+      "summary": "সদস্যরা আপনার সাজানো ক্যাটালগ থেকে রুমের ভেতরে ইমোজি পাঠায়।",
+      "what": [
+        "ক্যাটাগরিতে ভাগ করা ইমোজি ক্যাটালগ; সদস্য একটি বেছে রুমে পাঠায়।",
+        "আপনি, অ্যাপের মালিক, অ্যাডমিন প্যানেল থেকে ইমোজি সাজান এবং এক এক করে বা একসাথে ক্যাটাগরির মধ্যে সরান।"
+      ],
+      "addons": null,
+      "deps": "ভয়েস রুম (যে ফিচারকে এই অ্যাড-অন বাড়ায়)।",
+      "remove": "একটি কমান্ডে অ্যাড-অন সরান (এই পেজেই দেখানো আছে)। ইমোজি বোতাম ও অ্যাডমিন এন্ট্রি অদৃশ্য হয়; আপনার ক্যাটালগ থেকে যায়।"
+    },
+    "ur": {
+      "name": "روم ایموجی",
+      "summary": "ارکان آپ کے ترتیب دیے ہوئے کیٹلاگ سے روم کے اندر ایموجی بھیجتے ہیں۔",
+      "what": [
+        "زمروں میں بٹا ہوا ایموجی کیٹلاگ؛ رکن ایک چنتا ہے اور روم میں بھیج دیتا ہے۔",
+        "آپ، ایپ کے مالک، ایڈمن پینل سے ایموجی ترتیب دیتے ہیں اور انہیں زمروں کے درمیان ایک ایک کر کے یا اکٹھے منتقل کرتے ہیں۔"
+      ],
+      "addons": null,
+      "deps": "وائس رومز (وہ فیچر جسے یہ ایڈ آن بڑھاتا ہے)۔",
+      "remove": "ایک کمانڈ سے ایڈ آن ہٹائیں (اسی صفحے پر دکھائی گئی ہے)۔ ایموجی بٹن اور ایڈمن اندراج غائب ہو جاتے ہیں؛ آپ کا کیٹلاگ برقرار رہتا ہے۔"
+    },
+    "tr": {
+      "name": "Oda Emojileri",
+      "summary": "Üyeler, sizin düzenlediğiniz bir katalogdan oda içinde emoji gönderir.",
+      "what": [
+        "Kategorilere ayrılmış bir emoji kataloğu; üye birini seçip oda içinde gönderir.",
+        "Siz, uygulama sahibi, emojileri yönetim panelinden düzenler ve tek tek ya da toplu olarak kategoriler arasında taşırsınız."
+      ],
+      "addons": null,
+      "deps": "Sesli Odalar (bu eklentinin genişlettiği özellik).",
+      "remove": "Eklentiyi tek bir komutla kaldırın (bu sayfada gösterilir). Emoji düğmesi ve yönetim girişi kaybolur; kataloğunuz korunur."
+    },
+    "fa": {
+      "name": "ایموجی اتاق",
+      "summary": "اعضا از فهرستی که شما مرتب می‌کنید در اتاق ایموجی می‌فرستند.",
+      "what": [
+        "فهرستی از ایموجی‌ها که در دسته‌ها گروه‌بندی شده؛ عضو یکی را انتخاب می‌کند و در اتاق می‌فرستد.",
+        "شما، صاحب برنامه، ایموجی‌ها را از پنل مدیریت مرتب می‌کنید و یکی‌یکی یا گروهی بین دسته‌ها جابه‌جا می‌کنید."
+      ],
+      "addons": null,
+      "deps": "اتاق‌های صوتی (قابلیتی که این افزونه گسترش می‌دهد).",
+      "remove": "افزونه را با یک دستور حذف کنید (در همین صفحه نشان داده شده). دکمهٔ ایموجی و ورودی مدیریت ناپدید می‌شوند؛ فهرست شما می‌ماند."
+    },
+    "de": {
+      "name": "Raum-Emojis",
+      "summary": "Mitglieder senden im Raum Emojis aus einem Katalog, den Sie selbst ordnen.",
+      "what": [
+        "Ein nach Kategorien gegliederter Emoji-Katalog; ein Mitglied wählt eines aus und sendet es im Raum.",
+        "Sie, als App-Inhaber, ordnen die Emojis im Admin-Panel und verschieben sie einzeln oder gesammelt zwischen Kategorien."
+      ],
+      "addons": null,
+      "deps": "Sprachräume (die Funktion, die dieses Add-on erweitert).",
+      "remove": "Entfernen Sie das Add-on mit einem einzigen Befehl (auf dieser Seite angezeigt). Emoji-Schaltfläche und Admin-Eintrag verschwinden; Ihr Katalog bleibt erhalten."
+    },
+    "ru": {
+      "name": "Эмодзи комнаты",
+      "summary": "Участники отправляют в комнате эмодзи из каталога, который вы упорядочиваете.",
+      "what": [
+        "Каталог эмодзи по категориям: участник выбирает один и отправляет его в комнате.",
+        "Вы, владелец приложения, упорядочиваете эмодзи в панели администратора и переносите их между категориями по одному или группами."
+      ],
+      "addons": null,
+      "deps": "Голосовые комнаты (функция, которую расширяет это дополнение).",
+      "remove": "Удалите дополнение одной командой (она показана на этой странице). Кнопка эмодзи и пункт в админ-панели исчезнут; ваш каталог сохранится."
+    },
+    "zh": {
+      "name": "房间表情",
+      "summary": "成员从你整理的表情库中，在房间里发送表情。",
+      "what": [
+        "按分类整理的表情库，成员选择一个即可在房间里发送。",
+        "作为应用所有者，你在管理后台整理表情，并可逐个或批量在分类间移动。"
+      ],
+      "addons": null,
+      "deps": "语音房（本附加组件所扩展的功能）。",
+      "remove": "用一条命令移除该附加组件（命令显示在本页）。表情按钮和后台入口会消失；你的表情库会保留。"
+    },
+    "ko": {
+      "name": "룸 이모지",
+      "summary": "멤버가 여러분이 정리한 카탈로그에서 방 안에 이모지를 보냅니다.",
+      "what": [
+        "카테고리로 나뉜 이모지 카탈로그에서 멤버가 하나를 골라 방 안에 보냅니다.",
+        "앱 소유자인 당신이 관리자 패널에서 이모지를 정리하고 카테고리 간에 하나씩 또는 한꺼번에 옮길 수 있습니다."
+      ],
+      "addons": null,
+      "deps": "보이스 룸(이 애드온이 확장하는 기능).",
+      "remove": "명령어 하나로 애드온을 제거합니다(이 페이지에 표시됨). 이모지 버튼과 관리자 메뉴가 사라지며 카탈로그는 유지됩니다."
+    }
+  }
+}

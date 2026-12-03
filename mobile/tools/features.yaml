@@ -1,0 +1,17 @@
+# The base of the app: what is always there. Every feature declares itself in its own
+# folder (lib/src/features/<folder>/feature.yaml, see tools/README.md) and tools/apply_features.py
+# finds them by scanning, so nothing here names a feature.
+#   base_components  the lib/src/components/<id> the base still imports
+#   base             the base's own folders under lib/src; a feature path inside one of them
+#                    (the longest path wins) stays with the base
+#   modules          the base's modules in lib/src/app_modules.dart, sorted by `order` together
+#                    with the modules of the features and components
+
+base_components: []
+base: [core, app_modules.dart, features/layout, features/ui_theme, features/user_search, features/auth, features/setting]
+
+modules:
+  - {class: AuthModule, path: features/auth/auth_module.dart, order: 10}
+  - {class: SettingModule, path: features/setting/setting_module.dart, order: 210}
+  - {class: UserSearchModule, path: features/user_search/user_search_module.dart, order: 390}
+  - {class: LayoutModule, path: features/layout/layout_module.dart, order: 750}

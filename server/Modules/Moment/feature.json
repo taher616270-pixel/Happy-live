@@ -1,0 +1,315 @@
+{
+    "contract": "2.1",
+    "slug": "moments",
+    "kind": "feature",
+    "version": "1.4.25",
+    "name": {
+        "key": "moments::feature.name"
+    },
+    "description": {
+        "key": "moments::feature.description"
+    },
+    "app_switch": "moments",
+    "legacy_switches": [
+        "moment"
+    ],
+    "requires": [
+        "base:users@1",
+        "base:notifier@1"
+    ],
+    "optional": [
+        "gifts"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "schedules": [
+            {
+                "command": "moments:rescore",
+                "cron": "*/10 * * * *"
+            }
+        ],
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "moments_image",
+                    "max_bytes": 10485760,
+                    "allowed_mimes": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/gif",
+                        "image/webp"
+                    ],
+                    "prefix": "moments"
+                }
+            ],
+            "tables": [
+                "moment",
+                "moment_galleries",
+                "moment_user_likes",
+                "moment_user_comments",
+                "moment_user_gifts",
+                "f_moments__views",
+                "f_moments__shares",
+                "f_moments__gift_values",
+                "f_moments__scores",
+                "f_moments__shown",
+                "f_moments__gift_num_backup_20261117",
+                "report_moments"
+            ],
+            "grandfathered": [
+                "moment",
+                "moment_galleries",
+                "moment_user_likes",
+                "moment_user_comments",
+                "moment_user_gifts",
+                "report_moments"
+            ],
+            "legacy_fk_migrations": [
+                "2023_08_26_112330_add_moment_table.php",
+                "2023_08_26_151557_add_moment_user_likes_table.php",
+                "2023_08_26_151610_add_moment_user_comments_table.php",
+                "2023_10_05_080119_create_moment_user_gits_table.php"
+            ],
+            "legacy_migrations": [
+                "2023_08_26_112330_add_moment_table.php",
+                "2023_08_26_151557_add_moment_user_likes_table.php",
+                "2023_08_26_151610_add_moment_user_comments_table.php",
+                "2023_09_25_092107_add_img_to_moment.php",
+                "2023_09_25_122310_ReportMomentMigrationEnd.php",
+                "2023_10_05_080119_create_moment_user_gits_table.php",
+                "2023_10_16_092304_alter_moment_column_description.php",
+                "2023_10_17_121015_add_description_to_moment_table.php",
+                "2025_02_18_165926_create_moment_galleries_table.php",
+                "2025_02_18_170738_add_column_to_moment.php",
+                "2026_06_09_000001_add_views_count_to_moment_table.php",
+                "2026_10_21_100000_drop_the_dead_moment_counter_columns.php",
+                "2026_10_21_100100_drop_the_gifts_key_from_moment_user_gifts.php"
+            ],
+            "alters": [
+                {
+                    "table": "gift_logs",
+                    "kind": "foreign_key",
+                    "reason": "2026_10_19_000001 puts the gift_logs.moent_id foreign key (on delete cascade) back when the feature is installed on a server whose gift_logs has the column and no key; a server that already has the key is left untouched"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_19_100000 records the moments menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_19_110000 puts the moment switch row there (insert-if-missing; an existing row, open or closed, is never touched, and a fresh install leaves it CLOSED)"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_10_21_100000 builds its backup copy statement from the constant table names (moment, moment_dead_columns_backup_20261021) and the column names it checked first; no other table is touched"
+                }
+            ]
+        },
+        "notification_types": [
+            {
+                "key": "moments.comment",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "moment-comment",
+                "type": "moment_comments",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} commented on your moment"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "علّق {sender} على لحظتك"
+                    }
+                }
+            },
+            {
+                "key": "moments.like",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender"
+                ],
+                "message_type": "like-moment",
+                "type": "moment_likes",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} liked your moment"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "أعجب {sender} بلحظتك"
+                    }
+                }
+            },
+            {
+                "key": "moments.gift",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "sender",
+                    "gift"
+                ],
+                "message_type": "send-moment-gift",
+                "type": "moment_gifts",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{sender} sent you {gift} on your moment"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "أرسل لك {sender} هدية {gift} على لحظتك"
+                    }
+                }
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-report-moments",
+                "path": "report-moments",
+                "scope": "global",
+                "controller": "Modules\\Moment\\Http\\Controllers\\web\\ReportMomentController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "report-moments",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Moment\\Entities\\ReportMoment"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Moments",
+                "icon": "fa-picture-o",
+                "children": [
+                    {
+                        "title": "Moments List",
+                        "uri": "moments",
+                        "permission": "browse-moment"
+                    },
+                    {
+                        "title": "Moment Reports",
+                        "uri": "report-moments",
+                        "permission": "browse-report-moment"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_browse_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_create_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_edit_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_delete_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_show_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-report-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_browse_report_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-report-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_create_report_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-report-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_edit_report_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-report-moment",
+                "legacy": true,
+                "name": "moments::feature.permission_delete_report_moment",
+                "category": "Moment",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Moment"
+}

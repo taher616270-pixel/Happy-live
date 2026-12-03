@@ -1,0 +1,180 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "gifts",
+  "feature_slug": "gifts",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Gifts",
+      "summary": "Users send gifts to each other at the places other features offer, and the receiver earns from them.",
+      "what": [
+        "The app owner builds the gift catalogue from the dashboard: gifts, categories, prices, and the banner for expensive gifts.",
+        "Users send gifts at the places other features offer (moments, reels, chats and the other places features offer), paying from their coins or from their gift bag. The receiver earns diamonds, and both sender and receiver level up.",
+        "Every gift is recorded in a history the user can open, and the dashboard shows a gifts summary. The owner controls the combo and the platform's share."
+      ],
+      "addons": [
+        "Lucky Gifts: a special gift type where the sender may win coins back."
+      ],
+      "deps": "The wallet (to charge the sender and credit the receiver), users and levels.",
+      "remove": "Disable the feature in the base with one command (shown on this page). Gifts disappear from the app; coins, diamonds and the gift history stay stored and come back when the feature is back."
+    },
+    "ar": {
+      "name": "الهدايا",
+      "summary": "يرسل المستخدمون هدايا بعضهم إلى بعض في الأماكن التي تتيحها الميزات الأخرى، ويكسب المستلم منها.",
+      "what": [
+        "يبني صاحب التطبيق كتالوج الهدايا من لوحة التحكم: الهدايا والفئات والأسعار وبانر الهدية الغالية.",
+        "يرسل المستخدم هدية في الأماكن التي تتيحها الميزات (اللحظات والفيديوهات والمحادثة) ويدفع من كوينزه أو من حقيبة هداياه. يحصل المستلم على الماس، ويترقّى المرسل والمستلم في المستوى.",
+        "تُسجَّل كل هدية في سجل يستطيع المستخدم فتحه، وتضم اللوحة ملخصًا للهدايا. ويتحكم صاحب التطبيق في الكومبو ونسبة المنصة."
+      ],
+      "addons": [
+        "هدايا الحظ: نوع خاص من الهدايا قد يكسب منه المرسل كوينز."
+      ],
+      "deps": "المحفظة (للخصم من المرسل والإضافة إلى المستلم) والمستخدمون والمستويات.",
+      "remove": "يُوقَف تشغيل الميزة من الأساس بأمر واحد (موضّح في الصفحة). تختفي الهدايا من التطبيق، وتبقى الكوينز والماس وسجل الهدايا محفوظة وتعود مع الميزة."
+    },
+    "fr": {
+      "name": "Cadeaux",
+      "summary": "Les utilisateurs s'envoient des cadeaux aux endroits que les autres fonctionnalités ouvrent, et le destinataire en tire un gain.",
+      "what": [
+        "Le propriétaire de l'app construit le catalogue de cadeaux depuis le tableau de bord : cadeaux, catégories, prix et bannière des cadeaux coûteux.",
+        "Les utilisateurs envoient des cadeaux aux endroits que les fonctionnalités ouvrent (moments, reels, discussions), en payant avec leurs pièces ou depuis leur sac de cadeaux. Le destinataire gagne des diamants, et l'expéditeur comme le destinataire montent de niveau.",
+        "Chaque cadeau est enregistré dans un historique que l'utilisateur peut ouvrir, et le tableau de bord affiche un résumé des cadeaux. Le propriétaire gère le combo et la part de la plateforme."
+      ],
+      "addons": [
+        "Cadeaux chanceux : un type de cadeau spécial où l'expéditeur peut regagner des pièces."
+      ],
+      "deps": "Le portefeuille (débit de l'expéditeur, crédit du destinataire), les utilisateurs, et les niveaux.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les cadeaux disparaissent de l'app ; les pièces, les diamants et l'historique restent stockés et reviennent avec la fonctionnalité."
+    },
+    "hi": {
+      "name": "गिफ्ट",
+      "summary": "यूज़र रूम और लाइव में गिफ्ट भेजते हैं, और पाने वाले को उससे कमाई होती है।",
+      "what": [
+        "ऐप का मालिक डैशबोर्ड से गिफ्ट कैटलॉग बनाता है: गिफ्ट, कैटेगरी, कीमतें और महँगे गिफ्ट का बैनर।",
+        "यूज़र रूम और लाइव में गिफ्ट भेजते हैं और अपने कॉइन या अपने गिफ्ट बैग से भुगतान करते हैं। पाने वाले को डायमंड मिलते हैं, और भेजने व पाने वाले दोनों का लेवल बढ़ता है।",
+        "हर गिफ्ट एक हिस्ट्री में दर्ज होता है जिसे यूज़र खोल सकता है, और डैशबोर्ड में गिफ्ट का सारांश दिखता है। मालिक कॉम्बो और प्लेटफ़ॉर्म का हिस्सा तय करता है।"
+      ],
+      "addons": [
+        "लकी गिफ्ट: एक खास तरह का गिफ्ट जिसमें भेजने वाला कॉइन वापस जीत सकता है।"
+      ],
+      "deps": "वॉलेट (भेजने वाले से कटौती और पाने वाले को जमा), यूज़र, लेवल, और रूम/लाइव।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। गिफ्ट ऐप से गायब हो जाते हैं; कॉइन, डायमंड और गिफ्ट हिस्ट्री सुरक्षित रहती है और फ़ीचर लौटने पर वापस दिखती है।"
+    },
+    "bn": {
+      "name": "গিফট",
+      "summary": "ইউজাররা রুম ও লাইভে গিফট পাঠায়, আর প্রাপক তা থেকে আয় করে।",
+      "what": [
+        "অ্যাপের মালিক ড্যাশবোর্ড থেকে গিফট ক্যাটালগ তৈরি করেন: গিফট, ক্যাটাগরি, দাম এবং দামি গিফটের ব্যানার।",
+        "ইউজাররা রুম ও লাইভে গিফট পাঠায় এবং নিজের কয়েন বা গিফট ব্যাগ থেকে পেমেন্ট করে। প্রাপক ডায়মন্ড পায়, আর প্রেরক ও প্রাপক দুজনেরই লেভেল বাড়ে।",
+        "প্রতিটি গিফট একটি হিস্ট্রিতে সংরক্ষিত হয় যা ইউজার খুলে দেখতে পারে, আর ড্যাশবোর্ডে গিফটের সারসংক্ষেপ থাকে। মালিক কম্বো ও প্ল্যাটফর্মের অংশ নিয়ন্ত্রণ করেন।"
+      ],
+      "addons": [
+        "লাকি গিফট: বিশেষ ধরনের গিফট, যাতে প্রেরক কয়েন ফেরত জিততে পারে।"
+      ],
+      "deps": "ওয়ালেট (প্রেরকের কাছ থেকে কেটে নেওয়া ও প্রাপককে জমা দেওয়া), ইউজার, লেভেল এবং রুম/লাইভ।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। অ্যাপ থেকে গিফট সরে যায়; কয়েন, ডায়মন্ড ও গিফট হিস্ট্রি সংরক্ষিত থাকে এবং ফিচার ফিরলে ফিরে আসে।"
+    },
+    "ur": {
+      "name": "گفٹس",
+      "summary": "صارفین رومز اور لائیو میں گفٹ بھیجتے ہیں، اور وصول کرنے والا اس سے کماتا ہے۔",
+      "what": [
+        "ایپ کا مالک ڈیش بورڈ سے گفٹ کیٹلاگ بناتا ہے: گفٹس، کیٹیگریز، قیمتیں اور مہنگے گفٹ کا بینر۔",
+        "صارف رومز اور لائیو میں گفٹ بھیجتے ہیں اور اپنے کوئنز یا اپنے گفٹ بیگ سے ادائیگی کرتے ہیں۔ وصول کرنے والے کو ڈائمنڈز ملتے ہیں، اور بھیجنے اور وصول کرنے والے دونوں کا لیول بڑھتا ہے۔",
+        "ہر گفٹ ایک ہسٹری میں درج ہوتا ہے جسے صارف کھول سکتا ہے، اور ڈیش بورڈ میں گفٹس کا خلاصہ ہوتا ہے۔ مالک کومبو اور پلیٹ فارم کا حصہ طے کرتا ہے۔"
+      ],
+      "addons": [
+        "لکی گفٹس: خاص قسم کا گفٹ جس میں بھیجنے والا کوئنز واپس جیت سکتا ہے۔"
+      ],
+      "deps": "والیٹ (بھیجنے والے سے کٹوتی اور وصول کرنے والے کو جمع)، صارفین، لیولز، اور رومز/لائیو۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ گفٹس ایپ سے غائب ہو جاتے ہیں؛ کوئنز، ڈائمنڈز اور گفٹ ہسٹری محفوظ رہتی ہے اور فیچر کے واپس آنے پر لوٹ آتی ہے۔"
+    },
+    "tr": {
+      "name": "Hediyeler",
+      "summary": "Kullanıcılar diğer özelliklerin açtığı yerlerde birbirine hediye gönderir, alan kişi bundan kazanır.",
+      "what": [
+        "Uygulama sahibi hediye kataloğunu panelden oluşturur: hediyeler, kategoriler, fiyatlar ve pahalı hediyelerin bannerı.",
+        "Kullanıcılar özelliklerin açtığı yerlerde (anlar, reels, sohbet) hediye gönderir; ödemeyi coin'lerinden ya da hediye çantalarından yapar. Alan kişi elmas kazanır, gönderen ve alan kişinin seviyesi yükselir.",
+        "Her hediye, kullanıcının açabildiği bir geçmişe kaydedilir ve panelde hediye özeti görünür. Sahip, kombo ve platformun payını yönetir."
+      ],
+      "addons": [
+        "Şans Hediyeleri: göndericinin coin geri kazanabildiği özel bir hediye türü."
+      ],
+      "deps": "Cüzdan (göndericiden düşme, alana ekleme), kullanıcılar ve seviyeler.",
+      "remove": "Özelliği tabanda tek komutla kapatın (bu sayfada gösterilir). Hediyeler uygulamadan kalkar; coin, elmas ve hediye geçmişi saklı kalır ve özellik geri gelince döner."
+    },
+    "fa": {
+      "name": "هدیه‌ها",
+      "summary": "کاربران در اتاق‌ها و پخش زنده هدیه می‌فرستند و گیرنده از آن درآمد کسب می‌کند.",
+      "what": [
+        "مالک اپ کاتالوگ هدیه‌ها را از داشبورد می‌سازد: هدیه‌ها، دسته‌بندی‌ها، قیمت‌ها و بنر هدیه‌های گران‌قیمت.",
+        "کاربران در اتاق‌ها و پخش زنده هدیه می‌فرستند و از سکه‌های خود یا از کیف هدیه‌شان پرداخت می‌کنند. گیرنده الماس می‌گیرد و سطح فرستنده و گیرنده هر دو بالا می‌رود.",
+        "هر هدیه در تاریخچه‌ای ثبت می‌شود که کاربر می‌تواند باز کند، و داشبورد خلاصه هدیه‌ها را نشان می‌دهد. مالک کمبو و سهم پلتفرم را کنترل می‌کند."
+      ],
+      "addons": [
+        "هدیه‌های شانس: نوع ویژه‌ای از هدیه که فرستنده ممکن است سکه‌ها را پس ببرد."
+      ],
+      "deps": "کیف پول (کسر از فرستنده و واریز به گیرنده)، کاربران، سطح‌ها و اتاق‌ها/پخش زنده.",
+      "remove": "قابلیت را در بیس با یک دستور خاموش کنید (در همین صفحه نشان داده شده). هدیه‌ها از اپ ناپدید می‌شوند؛ سکه‌ها، الماس‌ها و تاریخچهٔ هدیه‌ها ذخیره می‌مانند و با بازگشت قابلیت برمی‌گردند."
+    },
+    "de": {
+      "name": "Geschenke",
+      "summary": "Nutzer verschenken Geschenke an den Orten, die andere Funktionen öffnen, und der Empfänger verdient daran.",
+      "what": [
+        "Der App-Inhaber baut den Geschenkkatalog im Dashboard auf: Geschenke, Kategorien, Preise und das Banner für teure Geschenke.",
+        "Nutzer senden Geschenke an den Orten, die Funktionen öffnen (Momente, Reels, Chat), und zahlen mit ihren Coins oder aus ihrer Geschenktasche. Der Empfänger erhält Diamanten, und Sender wie Empfänger steigen im Level auf.",
+        "Jedes Geschenk wird in einem Verlauf gespeichert, den der Nutzer öffnen kann, und das Dashboard zeigt eine Geschenkübersicht. Der Inhaber steuert die Kombo und den Anteil der Plattform."
+      ],
+      "addons": [
+        "Glücksgeschenke: eine besondere Geschenkart, bei der der Sender Coins zurückgewinnen kann."
+      ],
+      "deps": "Die Wallet (Abbuchung beim Sender, Gutschrift beim Empfänger), Nutzer und Level.",
+      "remove": "Deaktivieren Sie die Funktion in der Basis mit einem Befehl (auf dieser Seite angezeigt). Die Geschenke verschwinden aus der App; Coins, Diamanten und der Geschenkverlauf bleiben gespeichert und kehren mit der Funktion zurück."
+    },
+    "ru": {
+      "name": "Подарки",
+      "summary": "Пользователи дарят друг другу подарки в местах, которые открывают другие функции, а получатель на этом зарабатывает.",
+      "what": [
+        "Владелец приложения собирает каталог подарков в панели: подарки, категории, цены и баннер для дорогих подарков.",
+        "Пользователи отправляют подарки в местах, которые открывают функции (моменты, рилс, чат), оплачивая коинами или из сумки с подарками. Получатель получает алмазы, а уровень растёт и у отправителя, и у получателя.",
+        "Каждый подарок записывается в историю, которую пользователь может открыть, а в панели есть сводка по подаркам. Владелец управляет комбо и долей платформы."
+      ],
+      "addons": [
+        "Счастливые подарки: особый тип подарка, в котором отправитель может выиграть коины обратно."
+      ],
+      "deps": "Кошелёк (списание у отправителя и зачисление получателю), пользователи и уровни.",
+      "remove": "Отключите функцию в базе одной командой (показана на этой странице). Подарки пропадут из приложения; коины, алмазы и история подарков останутся сохранёнными и вернутся вместе с функцией."
+    },
+    "zh": {
+      "name": "礼物",
+      "summary": "用户在房间和直播中送礼物，收礼的人因此获得收益。",
+      "what": [
+        "应用所有者在后台搭建礼物目录：礼物、分类、价格，以及贵重礼物的横幅。",
+        "用户在房间和直播中送礼物，可用自己的金币或礼物背包支付。收礼人获得钻石，送礼人和收礼人都会升级。",
+        "每个礼物都会记入历史，用户可以打开查看，后台也有礼物汇总。所有者可控制连击和平台分成。"
+      ],
+      "addons": [
+        "幸运礼物：一种特殊礼物，送礼人有机会赢回金币。"
+      ],
+      "deps": "钱包（扣除送礼人、入账给收礼人）、用户、等级，以及房间/直播。",
+      "remove": "在基础中用一条命令关闭该功能（本页已列出）。礼物会从应用中消失；金币、钻石和礼物历史仍会保留，功能恢复后会回来。"
+    },
+    "ko": {
+      "name": "선물",
+      "summary": "사용자가 룸과 라이브에서 선물을 보내고, 받는 사람은 그로 수익을 얻습니다.",
+      "what": [
+        "앱 소유자는 대시보드에서 선물 카탈로그를 구성합니다: 선물, 카테고리, 가격, 고가 선물 배너.",
+        "사용자는 룸과 라이브에서 선물을 보내고, 보유한 코인이나 선물 가방으로 결제합니다. 받는 사람은 다이아몬드를 얻고, 보낸 사람과 받는 사람 모두 레벨이 오릅니다.",
+        "모든 선물은 사용자가 열어볼 수 있는 내역에 기록되고, 대시보드에서 선물 요약을 볼 수 있습니다. 소유자는 콤보와 플랫폼 몫을 조절합니다."
+      ],
+      "addons": [
+        "럭키 선물: 보낸 사람이 코인을 되돌려 받을 수 있는 특별한 선물 유형입니다."
+      ],
+      "deps": "지갑(보낸 사람 차감, 받는 사람 적립), 사용자, 레벨, 그리고 룸/라이브.",
+      "remove": "베이스에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 선물이 앱에서 사라지며, 코인·다이아몬드·선물 내역은 그대로 저장되어 기능이 돌아오면 다시 나타납니다."
+    }
+  }
+}

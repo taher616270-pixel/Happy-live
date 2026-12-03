@@ -1,0 +1,20 @@
+{
+    "name": "زجاجي",
+    "looks": {
+        "profile.me": "chips",
+        "voice_rooms.home": "chip_filters",
+        "ranking.board": "unified",
+        "voice_rooms.card": "glass",
+        "voice_rooms.header": "slim",
+        "layout.bottom_bar": "floating",
+        "auth.welcome": "gradient",
+        "auth.login": "gradient",
+        "gifts.sheet": "zujaji",
+        "layout.shell": "party",
+        "live.list": "grid",
+        "voice_rooms.top_bar": "zujaji",
+        "voice_rooms.comments": "zujaji",
+        "voice_rooms.bottom_bar": "zujaji",
+        "themes.palette": "zujaji"
+    }
+}

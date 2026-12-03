@@ -1,0 +1,11 @@
+{
+    "about": "Per-file ceilings for tests/Unit/Audit/PanelTextBlindSpotsRatchetTest. Counts may go down, never up. Regenerate with: php tests/Support/panel_text_blindspots_baseline.php",
+    "totals": {
+        "text_js": 0,
+        "text_markup_blind": 0,
+        "text_php_blind": 0
+    },
+    "text_js": [],
+    "text_markup_blind": [],
+    "text_php_blind": []
+}

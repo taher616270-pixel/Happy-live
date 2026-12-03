@@ -1,0 +1,18 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+concurrency:
+  group: ci-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: [self-hosted, appgo-ci]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: flutter analyze, test/architecture, feature tests
+        run: /opt/appgo-ci/bin/ci-app.sh

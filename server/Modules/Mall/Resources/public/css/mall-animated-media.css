@@ -1,0 +1,13 @@
+/* The SVGA player of a product picture (the store's SVGA picture): drawn like the other pictures of .pnl-pi, and zoom-in on click. */
+.pnl-pi[data-preview-svga] {
+    cursor: zoom-in;
+}
+
+span.pnl-pi > .svga-player {
+    display: block;
+    max-inline-size: 100%;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    direction: ltr;
+}

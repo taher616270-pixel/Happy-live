@@ -1,0 +1,9 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2022_11_18_030159_add_the_advanced_login_columns_to_users": "7072953c7744d71c532db522fabb8b45f71b55c62afa9edf340acbee5f92c097",
+        "2026_10_19_100000_open_the_advanced_login_switch_row": "bd1a1e567a2d30cd17c5f1c7acadbad987f15a4210880c79d9a9f42159bbc6d5",
+        "2026_10_19_120000_open_the_login_google_switch_row": "193db0b3e963db1864dcbab03d7019993a182934cdab789e6f67c28544e4e6de",
+        "2026_11_02_100000_retire_the_folded_login_google": "cc4547f1d24698a9a0f2abc33bca7c944407c5893f59de03f46ac7900a9b04db"
+    }
+}

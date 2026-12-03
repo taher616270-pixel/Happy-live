@@ -1,0 +1,13 @@
+{
+    "name": "Mall",
+    "alias": "mall",
+    "description": "The store and the bag: what is on sale, buying, the items a user owns and wears.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Mall\\Providers\\MallServiceProvider"
+    ],
+    "aliases": [],
+    "files": [],
+    "requires": []
+}

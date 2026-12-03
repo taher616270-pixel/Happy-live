@@ -1,0 +1,108 @@
+# What the room feature keeps on the phone. Paths are under lib/src/features/room/.
+# None of these boxes is cleared by the app on logout, account switch or
+# Settings > clear cache (the only box the app clears is room_users, in
+# core/services/dependency_injection_service.dart). They are device
+# preferences/caches, shared by every account on the device, and go away only
+# when the app data is cleared or the app is uninstalled. Removing the room
+# feature leaves them on the phone unused.
+hive:
+  - box: USER_BOX (KeysManager.USER_BOX)
+    key: audio_room_enabled
+    type: bool
+    what: The last `audio_room_enabled.enable` the server sent; put back at cold start so the home tabs are built before the first answer.
+    written_by:
+      - room_config.dart (RoomConfig.apply, every app-check answer)
+    read_by:
+      - room_config.dart (RoomConfig.restore, through PayloadKeys.restoreAll at start)
+    cleared:
+      when: with the rest of USER_BOX on logout
+    purge_on_feature_removal: true
+  - box: USER_BOX (KeysManager.USER_BOX)
+    key: default_screen
+    type: String
+    what: The last `audio_room_enabled.metadata.default_screen` (the tab the app opens on); read into ConstantsManager.defaultScreen.
+    written_by:
+      - room_config.dart (RoomConfig.apply)
+    read_by:
+      - room_config.dart (RoomConfig.restore)
+    cleared:
+      when: with the rest of USER_BOX on logout
+    purge_on_feature_removal: true
+  - box: games
+    key: games
+    type: String (JSON of SvgaDataModel; the free-game dice/rock-paper-scissors art)
+    what: >
+      Offline copy of the games' SVGA images answer. Shown when the fetch fails
+      and as the first paint of the free games before the network answers.
+    constant: owned by the games feature (games_cache.dart); the room reads and writes it through the games.cache place
+    written_by:
+      - presentation/component/games/paid_games/games_images_bloc.dart (~line 87, only when the fetched data differs from the stored copy; the same handler also stamps gamesStamp with the fetch time)
+    read_by:
+      - presentation/component/games/paid_games/games_images_bloc.dart (~lines 33 and 61: error fallback and the change check)
+    cleared:
+      when: never by the app
+      note: Opened at startup in lib/main.dart (opened by the games module).
+
+  - box: rooms
+    key: last_live_title
+    type: String
+    what: >
+      The title the host last gave a live broadcast, so the next live starts
+      with it. Kept apart from the audio room's name on purpose: the live's
+      backing room is created with a default title.
+    constant: RoomHive.prefsBox / RoomHive.lastLiveTitleKey
+    written_by:
+      - live/presentation/live_room_screen.dart (~line 773, when the host goes live)
+      - live/presentation/widgets/live_broadcast_settings_sheet.dart (~line 108, when the host renames the live)
+    read_by:
+      - live/presentation/live_room_screen.dart (~line 745, initState: pre-fills the title field)
+    cleared:
+      when: never by the app
+
+  - box: user
+    key: accept_youtube_terms
+    type: bool
+    what: >
+      Set to true once the user accepts the YouTube terms dialog in the
+      cinema/YouTube room feature. Absent until then; the dialog shows while
+      it is absent.
+    constant: KeysManager.USER_BOX / CinemaKeys.acceptYoutubeTerms
+    written_by:
+      - presentation/youtube/view/privacy_dialog.dart (~line 107, the accept button)
+    read_by:
+      - presentation/youtube/view/privacy_dialog.dart (~line 102)
+      - presentation/youtube/view/youtube_view.dart (~lines 64 and 224)
+    cleared:
+      when: never by the app
+
+  - box: user
+    key: super_boom_bubble_snap_left
+    type: bool
+    what: >
+      Which screen edge the floating Room Boom bubble was last dropped on
+      (true: left). Absent means the layout direction decides (right in LTR,
+      left in RTL).
+    constant: KeysManager.USER_BOX / KeysManager.SUPER_BOOM_BUBBLE_SNAP_LEFT_KEY
+    written_by:
+      - presentation/super_bomb/view/widgets/draggable_boom_bubble.dart (~line 138, when the drag ends)
+    read_by:
+      - presentation/super_bomb/view/widgets/draggable_boom_bubble.dart (~line 102, when the bubble is placed)
+    cleared:
+      when: never by the app
+
+  - box: user
+    key: super_boom_bubble_y_frac
+    type: double (0..1, the bubble's top as a fraction of the available height)
+    what: >
+      The height the floating Room Boom bubble was last dropped at. Absent
+      means the bubble's default height. Only written when the available height
+      is positive.
+    constant: KeysManager.USER_BOX / KeysManager.SUPER_BOOM_BUBBLE_Y_FRAC_KEY
+    written_by:
+      - presentation/super_bomb/view/widgets/draggable_boom_bubble.dart (~line 144, when the drag ends)
+    read_by:
+      - presentation/super_bomb/view/widgets/draggable_boom_bubble.dart (~line 106, when the bubble is placed)
+    cleared:
+      when: never by the app
+shared_preferences: []
+cache: []

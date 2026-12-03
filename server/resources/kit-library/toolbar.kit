@@ -1,0 +1,11 @@
+name: x-panel.toolbar
+group: Pages & layout
+when: A row of controls above a list or a form (search, filters, buttons) with the panel's one gap; the end slot takes the actions.
+---
+# Search and actions
+<x-panel.toolbar>
+    <x-panel.button icon="fa fa-sliders">Filters</x-panel.button>
+    <x-slot:end>
+        <x-panel.button variant="primary" icon="fa fa-plus">New</x-panel.button>
+    </x-slot:end>
+</x-panel.toolbar>

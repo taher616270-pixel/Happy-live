@@ -1,0 +1,80 @@
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/storage/coverage-report
+/vendor
+.env
+.env.backup
+.env.testing
+.phpunit.result.cache
+*.log
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+.htaccess.swp
+/.htaccess
+
+/config/websockets.php
+docker-compose.yml
+Dockerfile
+docker/supervisor.conf
+/nginx
+/data
+php.ini
+/public/settings.json
+
+/public/images/app-logo.png
+gcp.json
+service-account.json
+AuthKey_*.p8
+/storage/app/credentials/
+/config/theme.php
+/config/laravel-ffmpeg.php
+/config/filesystem.php
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+.claude/
+.DS_Store
+
+# Never ship a live TLS cert bundle
+storage/ca-bundle.crt
+# Internal scratch notes — never tracked
+scratch/
+
+# Regression suite mutex (tests/regression-bootstrap.php)
+storage/framework/regression-suite.lock
+
+# ووركتريهات الوكلاء — �
+ؤقتة، ع�
+رها �
+ا تدخل الريبو
+.claude/worktrees/
+
+# panel asset bundler (tools/panel-assets): the built output in public/build/panel IS committed
+/tools/panel-assets/node_modules
+
+# feature:install lock (F3)
+/modules_statuses.json
+/modules_statuses.json.lock
+/modules_statuses_versions.json
+/resources/kit-library/usage.json
+
+# public files of the features: published from Modules/<X>/Resources/public by feature:install / php artisan feature:assets (App\Features\FeatureAssets).
+# What the base owns in these folders is tracked already (git add -f for a new one); everything else in them is a published copy.
+/public/files/
+/public/modules/
+/public/vendor/jvectormap/
+__pycache__/
+*.pyc
+
+# third-party panel files: published from composer packages by tools/panel-assets/publish.php
+/public/vendor/laravel-admin/
+/public/vendor/laravel-admin-ext/
+
+# dev-channel signatures made by _ops/resign-dev.sh for mutation runs; never committed
+Modules/*/signature.dev.json

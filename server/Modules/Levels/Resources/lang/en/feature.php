@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'name' => 'Levels',
+    'description' => 'The user level: a wealth level that grows with the gifts a person sends and a charm level that grows with the gifts they receive, the level pages and badges, the ladder settings in the panel, and the level-up notifications.',
+    'permission_browse_level' => 'Browse levels',
+    'permission_create_level' => 'Add a level',
+    'permission_delete_level' => 'Delete a level',
+    'permission_edit_level' => 'Edit a level',
+    'permission_show_level' => 'View a level',
+    'permission_browse_level_user_history' => 'Browse the level change history',
+    'permission_browse_level_interval' => 'Browse level intervals',
+    'permission_create_level_interval' => 'Add a level interval',
+    'permission_delete_level_interval' => 'Delete a level interval',
+    'permission_edit_level_interval' => 'Edit a level interval',
+    'permission_show_level_interval' => 'View a level interval',
+    'permission_browse_reward_level_interval' => 'Browse level interval rewards',
+    'permission_create_reward_level_interval' => 'Add a level interval reward',
+    'permission_delete_reward_level_interval' => 'Delete a level interval reward',
+    'permission_edit_reward_level_interval' => 'Edit a level interval reward',
+    'permission_show_reward_level_interval' => 'View a level interval reward',
+    'permission_browse_level_rewards_history' => 'Browse level rewards history',
+    'permission_browse_edit_level' => 'Browse the quick level edit',
+    'permission_edit_edit_level' => 'Use the quick level edit',
+    'permission_levels_add_exp' => 'Grant level points',
+    'permission_edit_ovip_settings' => 'Edit level settings',
+];

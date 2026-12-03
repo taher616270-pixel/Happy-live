@@ -1,0 +1,58 @@
+{
+    "api/levels/badges": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "appFeatureEnable:levels",
+            "update.last.seen"
+        ]
+    },
+    "api/levels/identity": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "appFeatureEnable:levels",
+            "update.last.seen"
+        ]
+    },
+    "api/user-levels": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "appFeatureEnable:levels",
+            "update.last.seen"
+        ]
+    },
+    "api/users/level": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "appFeatureEnable:levels",
+            "update.last.seen"
+        ]
+    }
+}

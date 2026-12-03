@@ -1,0 +1,5 @@
+<?php
+
+return [
+    'coins' => 'Coins',
+];

@@ -1,0 +1,15 @@
+name: x-panel.card
+group: Pages & layout
+when: The container of everything on a page: a title, an optional subtitle and actions, the body, an optional foot. flush when a table or a list fills it.
+---
+# Title, subtitle, actions
+<x-panel.card title="Account" subtitle="Balance and movements" icon="fa fa-id-card">
+    <x-slot:actions><x-panel.button size="sm">Open</x-panel.button></x-slot:actions>
+    The body of the card.
+    <x-slot:foot>Updated a minute ago</x-slot:foot>
+</x-panel.card>
+---
+# Variants and tones
+<x-panel.card title="Muted" variant="muted">A sunken card, no shadow.</x-panel.card>
+<x-panel.card title="Warning" tone="warning">A card with a stripe on its start edge.</x-panel.card>
+<x-panel.card title="A link card" variant="interactive" href="#x">The whole card is a link.</x-panel.card>

@@ -1,0 +1,9 @@
+pubspec_overrides: |
+  readmore: ^3.0.0
+pubspec_dependencies: |
+  # Visibility of a card on screen
+  visibility_detector: ^0.4.0+2
+  # Share content (text, files, links)
+  share_plus: ^12.0.1
+  # Page indicators
+  smooth_page_indicator: ^1.2.0+3

@@ -1,0 +1,4 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/advanced_login/assets/icons/google_intro.png
+  - lib/src/features/advanced_login/assets/icons/google_account.png

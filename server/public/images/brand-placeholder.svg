@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Logo placeholder">
+  <rect width="160" height="160" rx="28" fill="#e9edf2"/>
+  <g fill="none" stroke="#b7c0cc" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="38" y="46" width="84" height="68" rx="10"/>
+    <circle cx="62" cy="70" r="8"/>
+    <path d="M46 106l24-22 16 14 14-12 14 20"/>
+  </g>
+</svg>

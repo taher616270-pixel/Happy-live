@@ -1,0 +1,37 @@
+{
+    "version": 1,
+    "slug": "word_filter",
+    "module": "WordFilter",
+    "feature_version": "1.1.10",
+    "sha256": "2bcbeb18de467b590dbc341a464cb3289c150fae021b941b35aacd19a1a4ea7c",
+    "releases": {
+        "1.0.4": "0e50954c4b7a41bccd09807806fb9b8d61c36e3d1006eb0a96a100be521bd63a",
+        "1.1.0": "f6159bfc22357bd3c26661a16d59e48056f02595b88129da117fa3913fba267c",
+        "1.1.1": "03cd1ab35ea52e289bd2f096379ebe3be66f9477b7bd36a84fbcc3758350acd8",
+        "1.1.2": "9f3b6f147c8e4741892e248a319ecd6e4d46a7bb8b8573d63bcdc157d5a20be2",
+        "1.1.3": "2c51125c32fc9c60afeac177f54e701ddbbab30dd8bf7c5b9c958be85667e44c",
+        "1.1.4": "d00f8cf6c6024c41ac46d8900aeaf4c02e52ab8d1350baf9849615d02531ad5d",
+        "1.1.5": "7557759efa49194e5fd1f76ebd07eabc8de6cc03766b60a8aed130b9199e7374",
+        "1.1.6": "4c11ea5648f63a5ad88dda0bb3b416c1cc418d1e50b94be0806d181327291bed",
+        "1.1.7": "4ea0ce2c341d7383566f3cdd7fe39fb0a92f6a57f580465c7ab76cf1be1faaec",
+        "1.1.8": "728a9c4d324210f89771d9c6180270176fb5586d565f6e33b6d6b9459dc3a091",
+        "1.1.9": "1094386bd32b55009afad7b17b4c2fc2cd0aef9fd523dc221c550a6c4ebef03e",
+        "1.1.10": "2bcbeb18de467b590dbc341a464cb3289c150fae021b941b35aacd19a1a4ea7c"
+    },
+    "changelog": {
+        "1.0.4": "7b8d544eae406a9003175c71fdb16b76334e73e070a2ecab5752a7ba58b38847",
+        "1.1.0": "9edd328dd698fef44e9a1d63aaa48d70c86d96cd3d4ac6c08741c590b35d9899",
+        "1.1.1": "6ee524a4d7bb6d8910cac31625d3c0c4b14489f7a49757acd4551c5b5d9880f0",
+        "1.1.2": "105612be7ecada76abc0fe9e770b2aa16dfc75a199e872926c8b0aec290a282a",
+        "1.1.3": "59db0647c75fc9bec781b8cf9860fb2fc6f6d21c3bd0330357f4963b82b6143f",
+        "1.1.4": "20826cad512a8c38536ec73b4c3ae263e55b00e417b2341829d01f9366df4135",
+        "1.1.5": "61146d01c3df6850a1703288f3a39c8364bc5e4ae1bb1270f8752aed28734f23",
+        "1.1.6": "b00f6bc070428f13741d68938be5110ecc2791832d894203b09906f1d2e4bf19",
+        "1.1.7": "8aa8a71e4550241789229ca7af87fbc7bc1396459add8b47378eb97c8b9c198a",
+        "1.1.8": "938af74148ced59eac4fa7ec867f64de439001b72f76de22931f814cb2e6cb94",
+        "1.1.9": "995e4735508c1e092138187ef09a689f7d20f459df978bb31cbd57adc211f5ba",
+        "1.1.10": "d17b9518a5fa0b518aa1d400770e13e00aa823f0b9e9e6b596f5919e668b716b"
+    },
+    "key_id": "ce76393fa901c372",
+    "signature": "tDKdN5dmewmF9Ofm2cBM76XPk/iJE52AUENpq+PKjQdXPHEVZfdeHXVxgyWdhuiq1bMW83cIvg9ldI0MqcOlAQ=="
+}

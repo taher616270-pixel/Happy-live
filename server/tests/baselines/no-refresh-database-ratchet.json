@@ -1,0 +1,11 @@
+{
+    "about": "Ceiling for tests/Unit/Testing/NoRefreshDatabaseRatchetTest: the test files (tests/ and Modules/*/Tests) that name RefreshDatabase or DatabaseMigrations. Both run migrate:fresh on the shared test database; one killed in the middle leaves it wiped (warning #326, it happened to hind). A new test uses DatabaseTransactions (or LeavesTheDatabaseAsItFoundIt when it must commit). The list only goes down: a file that stops using it must leave the list. Never add a file to make this pass. A row is {file, reason}; the reason says whose file it is (features, not the base: their owners move them).",
+    "ceiling": 5,
+    "files": [
+        {"file": "Modules/AgencyApp/Tests/Feature/CreatingATargetTest.php", "reason": "AgencyApp test (agencies owner) that uses RefreshDatabase; the owner moves it to DatabaseTransactions"},
+        {"file": "Modules/Profile/Tests/Feature/Social/Users/FollowCountersOnAccountDeletionTest.php", "reason": "Profile (social) test that uses RefreshDatabase; the Profile owner moves it to DatabaseTransactions"},
+        {"file": "Modules/Profile/Tests/Unit/Social/Console/RecalcFollowCountersTest.php", "reason": "Profile (social) test that uses RefreshDatabase; the Profile owner moves it to DatabaseTransactions"},
+        {"file": "Modules/Profile/Tests/Unit/Social/Services/FollowCounterConsistencyTest.php", "reason": "Profile (social) test that uses RefreshDatabase; the Profile owner moves it to DatabaseTransactions"},
+        {"file": "Modules/VoiceRooms/Tests/Feature/Gifts/RoomShowEagerLoadIsBoundedTest.php", "reason": "VoiceRooms test that uses RefreshDatabase; the rooms owner moves it to DatabaseTransactions"}
+    ]
+}

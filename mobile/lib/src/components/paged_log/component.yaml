@@ -1,0 +1,8 @@
+# The paged-log component: the page request the money logs of the wallet and of the agency both send. Knows no feature.
+# A feature that imports anything under lib/src/components/paged_log must list `paged_log` in tools/features.yaml.
+id: paged_log
+requires: []
+paths:
+  - lib/src/components/paged_log
+pubspec_dependencies: |
+pubspec_overrides: |

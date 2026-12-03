@@ -1,0 +1,19 @@
+{
+    "coin_log_item_rewards": "Награда",
+    "confirm amount": "подтверждение суммы",
+    "Only for an amount above the ceiling for one correction: type the same amount again.": "Только для суммы выше лимита одной корректировки: введите ту же сумму ещё раз.",
+    "Action completed successfully!": "Action completed successfully!",
+    "An error occurred during the operation": "An error occurred during the operation",
+    "Are you sure you want to approve this withdrawal?": "Are you sure you want to approve this withdrawal?",
+    "Deleted successfully": "Deleted successfully",
+    "Do you want to reject this withdrawal request?": "Do you want to reject this withdrawal request?",
+    "The available balance is not enough": "The available balance is not enough",
+    "The request was rejected and the amount removed from pending": "The request was rejected and the amount removed from pending",
+    "The user ID does not exist.": "The user ID does not exist.",
+    "The withdrawal was approved successfully": "The withdrawal was approved successfully",
+    "This operation has already been completed": "This operation has already been completed",
+    "Reject": "Reject",
+    "Phone number": "Phone number",
+    "Earnings": "Earnings",
+    "Filter": "Фильтровать"
+}

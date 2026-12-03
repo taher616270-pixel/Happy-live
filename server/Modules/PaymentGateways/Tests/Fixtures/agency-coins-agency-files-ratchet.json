@@ -1,0 +1,10 @@
+{
+    "Modules/AgencyApp/Services/Agencies/AgencySettler.php": {
+        "count": 1,
+        "reason": "Deleting an agency zeroes agencies.coins after wallet.record_forfeit books the coins as the app profit (owner decision 2026-11-13); a settling, not a credit."
+    },
+    "Modules/PaymentGateways/Support/ChargeAgencyAccountSettler.php": {
+        "count": 1,
+        "reason": "Deleting a charge agency zeroes agencies.coins/pending_coins after wallet.record_forfeit books the coins as the app profit (owner decision 2026-11-13); a settling, not a credit."
+    }
+}

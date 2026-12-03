@@ -1,0 +1,7 @@
+name: x-panel.fold
+group: Forms
+when: A row that opens to show its fields (a list of modes, a list of options), when a section would be too long open.
+---
+# Two rows
+<x-panel.fold title="Mode A"><p class="pnl-hint">Fields of A</p></x-panel.fold>
+<x-panel.fold title="Mode B" :open="true"><p class="pnl-hint">Fields of B</p></x-panel.fold>

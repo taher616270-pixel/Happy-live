@@ -1,0 +1,35 @@
+# Assets the live broadcast names, from `python tools/apply_features.py
+# --print-asset-usage` (tool: e14a, run on main 35b228ed2). The live feature has
+# no asset of its own: all of these are also named by room, gift, games, moment
+# or reels, so they stay in the build while any of those is enabled. The base
+# assets it uses (logo.png) are not declared here. Nothing live loads has a
+# run-time-built name (the report marks none as dynamic for live).
+assets:
+  - lib/src/features/live/assets/icons/chat_icon.webp
+  - lib/src/features/live/assets/icons/start_live.svg
+  - lib/src/features/live/assets/icons/start_live_broadcast.webp
+  - lib/src/features/live/assets/icons/start_live_mono.svg
+  - lib/src/features/live/assets/icons/empty_live.svg
+  - lib/src/features/live/assets/icons/exit_room_icon.png
+  - lib/src/features/live/assets/icons/family_detail_reward_cup_ic.png
+  - lib/src/features/live/assets/icons/gift_room.svga
+  - lib/src/features/live/assets/icons/gift_room_new.svga
+  - lib/src/features/live/assets/icons/roomIntroMessageIcon.png
+  - lib/src/features/live/assets/images/room_rank_badge.webp
+  - lib/src/features/live/assets/icons/profile_ic_user_info_guild_bg.webp
+  - lib/src/features/live/assets/icons/profile_ban_from_live.png
+  - lib/src/features/live/assets/icons/profile_danger_icon.png
+  - lib/src/features/live/assets/icons/profile_down-arrow.png
+  - lib/src/features/live/assets/icons/profile_down.png
+  - lib/src/features/live/assets/icons/profile_ic_user_info_home.webp
+  - lib/src/features/live/assets/icons/profile_ic_user_info_operator.png
+  - lib/src/features/live/assets/icons/profile_ic_user_info_at_user.webp
+  - lib/src/features/live/assets/icons/profile_ic_user_info_message.webp
+  - lib/src/features/live/assets/icons/profile_mute_user.png
+  - lib/src/features/live/assets/icons/profile_ic_user_info_add_attention.webp
+  - lib/src/features/live/assets/icons/profile_ic_user_info_attentioned.webp
+  - lib/src/features/live/assets/icons/profile_ic_user_info_send_gift.webp
+  - lib/src/features/live/assets/icons/profile_send_gift_live.png
+  - lib/src/features/live/assets/icons/profile_user.png
+  - lib/src/features/live/assets/icons/profile_user-block.png
+  - lib/src/features/live/assets/icons/profile_heart_cp_profile.png

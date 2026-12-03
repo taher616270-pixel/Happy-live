@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <application>
+        <!-- The room floats into picture-in-picture when the app goes to the background.
+             Merged into the app's MainActivity (the app's namespace and applicationId are the same). -->
+        <activity
+            android:name="${applicationId}.MainActivity"
+            android:supportsPictureInPicture="true"
+            tools:node="merge" />
+
+        <!-- Keeps the process (and the room audio) alive while backgrounded, and
+             posts quit_room when the app is swiped away. -->
+        <service
+            android:name=".RoomForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:stopWithTask="false"
+            android:foregroundServiceType="mediaPlayback" />
+    </application>
+</manifest>

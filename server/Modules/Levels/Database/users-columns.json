@@ -1,0 +1,115 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "sub_sender_level": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "sub_receiver_level": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "sub_sender_num": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "sub_receiver_num": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "monthly_diamond_send": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "total_diamond_send": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "total_diamond_received": {
+            "owner": "levels",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "sender_level": {
+            "owner": "levels",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "received_level": {
+            "owner": "levels",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {},
+    "foreign_keys": {}
+}

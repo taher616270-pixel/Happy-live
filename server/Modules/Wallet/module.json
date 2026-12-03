@@ -1,0 +1,13 @@
+{
+    "name": "Wallet",
+    "alias": "wallet",
+    "description": "The wallet: the gold coin (balance, ledger, coin record) and the dollar (balance and log, withdrawal requests and methods, transfers between users).",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Wallet\\Providers\\WalletServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

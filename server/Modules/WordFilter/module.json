@@ -1,0 +1,13 @@
+{
+    "name": "WordFilter",
+    "alias": "wordfilter",
+    "description": "The word filter: a list of words per language that the server refuses in what a person types, and the list the app checks.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\WordFilter\\Providers\\WordFilterServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

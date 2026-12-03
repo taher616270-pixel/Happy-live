@@ -1,0 +1,202 @@
+{
+    "api/Chat-Message": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "banned:write",
+            "generalBan",
+            "idempotency",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/Chat-Message-React": {
+        "methods": [
+            "POST"
+        ],
+        "name": "Chat-Message-React.store",
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/Chat-Message/{Chat_Message}": {
+        "methods": [
+            "PATCH",
+            "PUT"
+        ],
+        "name": "Chat-Message.update",
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/Chat-room/ensure": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "banned:write",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/Chat-room/{id}": {
+        "methods": [
+            "DELETE"
+        ],
+        "name": "Chat-room.destroy",
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/Chat-room/{id}/read": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/chat/report": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "throttle:10,1",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/close-chat": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/contacts/match": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/delete-Chat-Message": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/delete-Chat-Message-ForMe": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/invite-room": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/user-status/{id}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/v1/rooms/{id}/messages": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    },
+    "api/v1/sync/rooms": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "auth:sanctum",
+            "generalBan",
+            "update.last.seen",
+            "verified"
+        ]
+    }
+}

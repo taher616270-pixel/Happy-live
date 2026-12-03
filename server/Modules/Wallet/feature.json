@@ -1,0 +1,609 @@
+{
+    "contract": "2.1",
+    "slug": "wallet",
+    "kind": "feature",
+    "version": "1.26.1",
+    "name": {
+        "key": "wallet::feature.name"
+    },
+    "description": {
+        "key": "wallet::feature.description"
+    },
+    "app_switch": "wallet",
+    "requires": [
+        "base:users@1"
+    ],
+    "account_settlers": ["user"],
+    "manifest_slots": {
+        "ledger_accounts": {"shape": "list"},
+        "wallet_credit_types": {"shape": "list"},
+        "wallet_charge_types": {"shape": "list"}
+    },
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "seeders": [
+                "Modules\\Wallet\\Database\\Seeders\\CoinRateConfigSeeder"
+            ],
+            "tables": [
+                "charges",
+                "charge_winners",
+                "coin_log_dispatch_claims",
+                "user_coin_logs",
+                "user_coupons",
+                "wallet_idempotency_keys",
+                "feature_settlements",
+                "users_wallets",
+                "wallet_logs",
+                "user_withdrawals",
+                "wallet_templates",
+                "wallet_fields",
+                "usd_transfers",
+                "f_wallet__app_features_backup",
+                "f_wallet__coin_ledger",
+                "f_wallet__coin_rate_history",
+                "f_wallet__diamond_logs",
+                "f_wallet__points_logs"
+            ],
+            "alters": [
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_16_100000 widens users.points from int unsigned to bigint unsigned (the big-number standard, 9e15); same default and nullability, no value changes, a column that is bigint already is left alone"
+                },
+                {
+                    "table": "usd_transfers",
+                    "kind": "other",
+                    "reason": "2026_11_16_100000 widens usd_transfers.value from int to bigint (this feature own table); same default, no value changes, a column that is bigint already is left alone"
+                },
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_11_100000 adds users.exchange_diamonds (bigint NOT NULL DEFAULT 0, the user diamond balance) only when the column is missing (the agencies feature declares it too); a server that has it keeps it as it is"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 inserts the wallet switch row, OPEN, when the server has none and the module is already on (insert-if-missing; an existing row, open or closed, is never touched; a fresh install leaves it CLOSED)"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "the legacy migrations of the coin ledger that moved in from the base on 2026-10-23 (same names and bytes, slots.data.legacy_migrations) build their SQL at run time on the feature own user_coin_logs table: the cashback compensation uniqueness and its removal (2026_09_06_180000, 2026_09_06_200000) and the idempotency key backfill (2026_10_11_120000)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_30_100000 inserts the (now retired) wallet_dollars switch row, OPEN, when the server has none and the module is already on (insert-if-missing; an existing row, open or closed, is never touched; the dollar wallet is part of the wallet since 1.15.0: it opens and closes with the wallet, and the closed state of that row, kept in f_wallet__app_features_backup, no longer closes anything)"
+                },
+                {
+                    "table": "users",
+                    "kind": "other",
+                    "reason": "2026_11_04_120000 adds users.earnings_transfer_enabled (tinyint(1) NOT NULL DEFAULT 0) only when the column is missing (payment_gateways and agencies declare it too); a server that has it keeps it as it is"
+                },
+                {
+                    "table": "f_wallet__app_features_backup",
+                    "kind": "dml",
+                    "reason": "2026_11_10_100000 copies the retired wallet_dollars row of app_features here; the upgrade task CloseTheRetiredDollarWalletSwitch marks it closed (this feature's own table)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_11_10_100000 reads the retired wallet_dollars row to copy it to f_wallet__app_features_backup; the upgrade task CloseTheRetiredDollarWalletSwitch sets that one row's status to 0 (never deletes it)"
+                }
+            ],
+            "grandfathered": [
+                "core_wallets",
+                "core_wallet_transactions",
+                "charges",
+                "charge_winners",
+                "coin_log_dispatch_claims",
+                "user_coin_logs",
+                "user_coupons",
+                "wallet_idempotency_keys",
+                "feature_settlements",
+                "users_wallets",
+                "wallet_logs",
+                "user_withdrawals",
+                "wallet_templates",
+                "wallet_fields",
+                "usd_transfers"
+            ],
+            "legacy_migrations": [
+                "2026_11_15_100000_charges_carry_one_admin_note",
+                "2026_11_26_100000_charges_usd_defaults_to_zero",
+                "2022_11_26_033549_create_user_coupons_table",
+                "2023_01_09_193229_create_charges_table",
+                "2023_01_09_235253_add_f_to_charges",
+                "2023_09_13_104046_create_core_wallets_table",
+                "2023_10_09_091339_add_dollars_to_charges_table",
+                "2024_05_29_073504_add_usd_to_charges",
+                "2024_07_15_161228_add_agency_id_to_charegs",
+                "2024_12_02_153932_create_charge_winers_table",
+                "2025_04_29_083045_edit_coins_column_in_core_wallets_table",
+                "2025_05_18_133213_add_user_type_to_charges_table",
+                "2025_06_04_092103_add_action_user_id_to_charges_table",
+                "2025_06_30_105724_create_user_coin_logs_table",
+                "2025_07_08_133452_create_core_wallet_transactions_table",
+                "2025_07_09_133348_add_columns_to_charges",
+                "2025_07_16_113946_add_previous_amount_to_user_coin_logs_table",
+                "2025_07_17_073556_drop_action_type_from_user_coin_logs_table",
+                "2025_07_23_120037_change_amount_before_column_in_user_coin_logs_table",
+                "2025_07_23_120723_change_amount_before_column_in_user_coin_logs_table",
+                "2025_07_29_095359_modify_amount_in_user_coin_logs_table",
+                "2025_07_30_104520_change_from_and_to_date_in_user_coin_logs_table",
+                "2025_09_11_071711_add_is_negative_to_core_wallets_table",
+                "2025_11_26_111617_add_feature_type_to_user_coin_logs",
+                "2025_11_27_093659_create_all_user_logs_view",
+                "2025_12_07_090852_drop_old_tables",
+                "2026_04_21_000001_create_wallet_idempotency_keys_table",
+                "2026_08_10_000000_add_operation_key_to_wallet_logs_table",
+                "2026_08_29_010000_seed_core_wallets",
+                "2026_09_06_160000_seed_the_room_target_core_wallet",
+                "2026_09_06_180000_add_cashback_compensation_uniqueness_to_user_coin_logs",
+                "2026_09_06_200000_drop_cashback_compensation_uniqueness_from_user_coin_logs",
+                "2026_09_17_200000_seed_missing_company_core_wallets_by_name",
+                "2026_09_17_220000_mark_payout_core_wallets_negative",
+                "2026_09_30_120000_create_coin_log_dispatch_claims_table",
+                "2026_10_11_120000_add_idempotency_key_to_user_coin_logs_table",
+                "2026_10_29_100400_drop_the_charging_and_commission_menu_leaves_on_an_old_menu",
+                "2026_10_31_100000_rename_users_coins_to_coin_balance",
+                "2024_05_13_073906_create_usd_transfers_table",
+                "2025_11_26_141626_create_wallet_templates_table",
+                "2025_11_26_142122_create_wallet_fields_table",
+                "2025_11_27_090906_add_columns_to_wallet_templates_table",
+                "2025_11_30_084853_create_wallets_table",
+                "2025_11_30_085016_create_wallet_logs_table",
+                "2025_11_30_132713_create_user_withdrawals_table",
+                "2025_12_07_144801_add_target_id_to_wallet_logs_table",
+                "2025_12_08_144801_add_related_id_to_wallet_logs_table",
+                "2025_12_14_125115_create_wallet_logs_view",
+                "2025_12_23_125115_update_wallet_logs_view",
+                "2025_12_3_085016_chnge_operation_wallet_logs_table",
+                "2026_08_10_000001_add_payment_withdraw_type_id_to_user_withdrawals_table",
+                "2026_08_31_240000_add_agency_id_to_user_withdrawals_table",
+                "2026_09_02_000001_add_bd_id_to_user_withdrawals_table",
+                "2026_09_02_050000_fix_user_withdrawals_agency_id_width_and_foreign_key",
+                "2026_09_06_120000_restore_all_user_logs_view_definition",
+                "2026_09_22_000000_add_related_type_to_wallet_logs_table"
+            ],
+            "legacy_fk_migrations": [
+                "2025_11_30_132713_create_user_withdrawals_table.php"
+            ],
+            "upgrade_tasks": [
+                "Modules\\Wallet\\Database\\UpgradeTasks\\CloseTheRetiredDollarWalletSwitch",
+                "Modules\\Wallet\\Database\\UpgradeTasks\\ForgetTheRetiredDollarSwitchAnswer"
+            ]
+        },
+        "app_icons": [
+            {
+                "key": "wallet.menu.icon",
+                "label_key": "wallet::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/wallet/menu_icon.webp",
+                "asset": "lib/src/features/wallet/assets/icons/wallet.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Wallet",
+                "icon": "fa-wallet",
+                "after": "Users",
+                "children": [
+                    {
+                        "title": "App Earnings",
+                        "uri": "app-earned",
+                        "permission": "browse-app-earned"
+                    },
+                    {
+                        "title": "Wallet settings",
+                        "uri": "wallet-settings",
+                        "platform_only": true
+                    }
+                ]
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "wallet.recharge_succeeded",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [],
+                "type": "wallet_recharge",
+                "mandatory": true,
+                "texts": {
+                    "en": {
+                        "title": "Congratulations",
+                        "body": "Your recharge was successful"
+                    },
+                    "ar": {
+                        "title": "تهانينا",
+                        "body": "تم الشحن بنجاح"
+                    }
+                }
+            },
+            {
+                "key": "wallet.withdrawal_approved",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "amount"
+                ],
+                "message_type": "withdrawal-approved",
+                "type": "wallet_withdrawal",
+                "mandatory": true,
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Your withdrawal request of {amount} has been approved."
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تمت الموافقة على طلب السحب الخاص بك بمبلغ {amount}."
+                    }
+                }
+            },
+            {
+                "key": "wallet.withdrawal_rejected",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "amount"
+                ],
+                "message_type": "withdrawal-rejected",
+                "type": "wallet_withdrawal",
+                "mandatory": true,
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Your withdrawal request of {amount} has been rejected."
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تم رفض طلب السحب الخاص بك بمبلغ {amount}."
+                    }
+                }
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "wallet.deduct-user-balance",
+                "name": "wallet::feature.permissions.deduct_user_balance",
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-app-earned",
+                "name": "wallet::feature.permissions.browse_app_earned",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "wallet.view-coin-balance",
+                "name": "wallet::feature.permissions.view_coin_balance",
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-coin-logs",
+                "name": "wallet::feature.permissions.browse_coin_logs",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-core-wallet-transactions",
+                "name": "wallet::feature.permissions.browse_core_wallet_transactions",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-core-wallet-transactions",
+                "name": "wallet::feature.permissions.edit_core_wallet_transactions",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-core-wallet-transactions",
+                "name": "wallet::feature.permissions.delete_core_wallet_transactions",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-core-wallet-transactions",
+                "name": "wallet::feature.permissions.show_core_wallet_transactions",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-user-coin-report",
+                "name": "wallet::feature.permissions.browse_user_coin_report",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-wallet-template",
+                "name": "wallet::feature.permissions.browse_wallet_template",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-wallet-template",
+                "name": "wallet::feature.permissions.create_wallet_template",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-wallet-template",
+                "name": "wallet::feature.permissions.delete_wallet_template",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-wallet-template",
+                "name": "wallet::feature.permissions.edit_wallet_template",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-wallet-template",
+                "name": "wallet::feature.permissions.show_wallet_template",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-wallet-fields",
+                "name": "wallet::feature.permissions.browse_wallet_fields",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-wallet-fields",
+                "name": "wallet::feature.permissions.create_wallet_fields",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-wallet-fields",
+                "name": "wallet::feature.permissions.delete_wallet_fields",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-wallet-fields",
+                "name": "wallet::feature.permissions.edit_wallet_fields",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-wallet-fields",
+                "name": "wallet::feature.permissions.show_wallet_fields",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "charge-switch-users",
+                "name": "wallet::feature.permissions.charge_switch_users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "earnings-transfer-switch-users",
+                "name": "wallet::feature.permissions.earnings_transfer_switch_users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-user-withdrawal",
+                "name": "wallet::feature.permissions.browse_user_withdrawal",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-user-withdrawal",
+                "name": "wallet::feature.permissions.create_user_withdrawal",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-user-withdrawal",
+                "name": "wallet::feature.permissions.delete_user_withdrawal",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-user-withdrawal",
+                "name": "wallet::feature.permissions.edit_user_withdrawal",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-user-withdrawal",
+                "name": "wallet::feature.permissions.show_user_withdrawal",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-wallet-settings",
+                "path": "wallet-settings",
+                "scope": "global",
+                "controller": "Modules\\Wallet\\Admin\\Controllers\\WalletSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "wallet-settings",
+                            "index",
+                            "wallet.settings.index"
+                        ],
+                        [
+                            "post",
+                            "wallet-settings/freeze",
+                            "freezeAll",
+                            "wallet.settings.freeze"
+                        ],
+                        [
+                            "post",
+                            "wallet-settings/convert-rates",
+                            "convertRates",
+                            "wallet.settings.convert-rates"
+                        ],
+                        [
+                            "post",
+                            "wallet-settings/coin-rate",
+                            "coinRate",
+                            "wallet.settings.coin-rate"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-coin-report",
+                "path": "coin-reports",
+                "scope": "global",
+                "controller": "Modules\\Wallet\\Admin\\Controllers\\CoinReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "coin-reports",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-app-earned",
+                "path": "app-earned",
+                "scope": "global",
+                "controller": "Modules\\Wallet\\Admin\\Controllers\\AppEarnedController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "app-earned",
+                            "index",
+                            "app-earned"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "events": {
+            "emits": [
+                {
+                    "name": "Modules\\Wallet\\Events\\CoinsRecharged",
+                    "version": 1,
+                    "payload_schema": {
+                        "userId": "int",
+                        "amount": "number",
+                        "type": "string",
+                        "source": "string",
+                        "ledgerId": "int",
+                        "idempotencyKey": "?string",
+                        "balanceAfter": "number"
+                    }
+                }
+            ]
+        }
+    },
+    "namespace": "Modules\\Wallet"
+}

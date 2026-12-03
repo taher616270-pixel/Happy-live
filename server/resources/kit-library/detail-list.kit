@@ -1,0 +1,6 @@
+name: x-panel.detail-list
+group: Content & data
+when: The facts of one record as label and value rows: text, number, id (copy), badge, link, yes/no.
+---
+# Two columns
+<x-panel.detail-list :columns="2" :items="[['Name', 'User A'], ['ID', '10482', 'id'], ['Status', ['Active', 'success'], 'badge'], ['Phone', null], ['Profile', ['Open', '#'], 'link']]" />

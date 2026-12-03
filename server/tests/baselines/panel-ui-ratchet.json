@@ -1,0 +1,14 @@
+{
+    "about": "Per-file ceilings for tests/Feature/Audit/PanelUiRatchetTest. Counts may go down, never up. Regenerate with: php tests/Support/panel_ui_baseline.php",
+    "totals": {
+        "colors_markup": 0,
+        "colors_php": 0,
+        "text_markup": 0,
+        "text_php": 0,
+        "colors_markup_panel": 0
+    },
+    "colors_markup": [],
+    "colors_php": [],
+    "text_markup": [],
+    "text_php": []
+}

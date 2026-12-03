@@ -1,0 +1,264 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "voice-rooms",
+  "feature_slug": "voice_rooms",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 30,
+  "t": {
+    "en": {
+      "name": "Voice Rooms",
+      "summary": "Live audio rooms where people gather, talk from seats, and the owner and moderators keep order.",
+      "what": [
+        "A user opens a room, others join and take seats (mics) to talk; every room has a level, a category and its own settings.",
+        "The owner appoints moderators with precise powers: remove people, ban, mute, take someone off the mic, lock seats, play music, handle mic requests, manage chat and invite people to the mic. Each room also keeps its own ban list.",
+        "You, the app owner, control room categories, room bans, room levels, the pictures shown on the mics, the catalog of seat modes and paid-room fees from the admin panel."
+      ],
+      "addons": [
+        "Seat Modes — extra seat layouts: Party (16), 12 seats, 22 seats, 8 seats, Date (2), Couples (CP) and Star (20, 30 or 40 seats, host included); each is its own add-on.",
+        "Charisma — The room owner runs charisma rounds, and members' charisma shows as level badges.",
+        "Room Target — Each room has a recurring gift goal, and reaching its tiers earns the owner a reward.",
+        "Cinema Mode — The whole room watches a YouTube video together.",
+        "Room Emoji — Members send emojis inside the room from a catalog you organize.",
+        "Room Boom — Gifts fill a counter; when it hits a level the room explodes with an animation and rewards for everyone present.",
+        "Room PK — A gift battle between two rooms, or two teams in one room, over a set time.",
+        "Room Music — Users upload songs, and the owner or a moderator plays them for the whole room."
+      ],
+      "deps": "The core's users and wallet (paid-room fees go through it), and UTD Stream for the live audio.",
+      "remove": "Disable the feature with one command (shown on this page); it refuses while add-ons are installed unless you remove them with it. Room screens and lists disappear, nobody is shown inside any room, and the stored rooms and data are kept."
+    },
+    "ar": {
+      "name": "الغرف الصوتية",
+      "summary": "غرف صوتية مباشرة الناس بتتجمّع فيها وتتكلم من مقاعد، وصاحب الغرفة والمشرفين بيحافظوا على النظام.",
+      "what": [
+        "المستخدم بيفتح غرفة، والناس بتدخل وتقعد على مقاعد (مايك) وتتكلم؛ وكل غرفة ليها مستوى وتصنيف وإعدادات خاصة.",
+        "صاحب الغرفة بيعيّن مشرفين بصلاحيات دقيقة: طرد، حظر، كتم، شيل من المايك، قفل مقاعد، تشغيل موسيقى، التعامل مع طلبات المايك، إدارة الشات، ودعوة للمايك. وكل غرفة ليها قائمة حظر خاصة بيها.",
+        "إنت صاحب التطبيق بتتحكم في تصنيفات الغرف وحظر الغرف ومستويات الغرف وصور المايك وكتالوج أوضاع المقاعد ورسوم الغرف المدفوعة من لوحة التحكم."
+      ],
+      "addons": [
+        "أوضاع المقاعد — تخطيطات مقاعد إضافية: الحفلة (16) و12 و22 و8 والموعد (2) والأزواج (CP) وستار (20 أو 30 أو 40 مقعد بالمضيف)؛ كل وضع إضافة لوحده.",
+        "الكاريزما — صاحب الغرفة بيشغّل جولات كاريزما، وكاريزما الأعضاء بتظهر كشارات مستويات.",
+        "تارجت الغرفة — كل غرفة ليها هدف هدايا متكرر، ولما توصل شرايحه صاحب الغرفة بياخد مكافأة.",
+        "وضع السينما — الغرفة كلها بتتفرج على فيديو يوتيوب مع بعض.",
+        "إيموجي الغرفة — الأعضاء بيبعتوا إيموجي جوه الغرفة من كتالوج إنت اللي بترتّبه.",
+        "انفجار الغرفة — الهدايا بتملا عدّاد، ولما يوصل مستوى الغرفة بتنفجر بانيميشن ومكافآت لكل الموجودين.",
+        "PK الغرفة — مواجهة هدايا بين غرفتين، أو فريقين في غرفة واحدة، خلال مدة محددة.",
+        "موسيقى الغرفة — المستخدمين بيرفعوا أغاني، وصاحب الغرفة أو المشرف بيشغّلها للغرفة كلها."
+      ],
+      "deps": "مستخدمين الأساس والمحفظة (رسوم الغرف المدفوعة بتعدّي عليها)، وUTD Stream للصوت المباشر.",
+      "remove": "بتوقّف الميزة بأمر واحد (موضّح في الصفحة)؛ بترفض لو فيه إضافات متركّبة إلا لو شيلتها معاها. شاشات الغرف وقوايمها بتختفي ومفيش حد بيظهر جوه أي غرفة، والغرف والبيانات المخزّنة بتفضل."
+    },
+    "fr": {
+      "name": "Salons vocaux",
+      "summary": "Des salons audio en direct où l'on se retrouve et parle depuis des places, avec un propriétaire et des modérateurs qui font régner l'ordre.",
+      "what": [
+        "Un utilisateur ouvre un salon, les autres le rejoignent et prennent une place (micro) pour parler ; chaque salon a un niveau, une catégorie et ses propres réglages.",
+        "Le propriétaire nomme des modérateurs aux pouvoirs précis : expulser, bannir, couper le micro, retirer du micro, verrouiller des places, lancer la musique, gérer les demandes de micro, gérer le chat et inviter au micro. Chaque salon a aussi sa propre liste de bannis.",
+        "Vous, propriétaire de l'application, gérez depuis le panneau d'administration les catégories de salons, les bannissements de salons, les niveaux, les images des micros, le catalogue des modes de places et les frais des salons payants."
+      ],
+      "addons": [
+        "Modes de places — dispositions supplémentaires : Fête (16), 12 places, 22 places, 8 places, Rendez-vous (2), Couples (CP) et Star (20, 30 ou 40 places, hôte compris) ; chacun est une extension à part.",
+        "Charisme — Le propriétaire lance des manches de charisme, et le charisme des membres s'affiche en badges de niveau.",
+        "Objectif du salon — Chaque salon a un objectif de cadeaux récurrent, et atteindre ses paliers rapporte une récompense au propriétaire.",
+        "Mode Cinéma — Tout le salon regarde une vidéo YouTube ensemble.",
+        "Émojis du salon — Les membres envoient des émojis dans le salon depuis un catalogue que vous organisez.",
+        "Explosion du salon — Les cadeaux remplissent un compteur ; à chaque niveau atteint, le salon explose avec une animation et des récompenses pour tous les présents.",
+        "PK du salon — Un duel de cadeaux entre deux salons, ou entre deux équipes dans un même salon, sur une durée donnée.",
+        "Musique du salon — Les utilisateurs téléversent des morceaux, et le propriétaire ou un modérateur les diffuse à tout le salon."
+      ],
+      "deps": "Les utilisateurs et le portefeuille du socle (les frais des salons payants y transitent), et UTD Stream pour l'audio en direct.",
+      "remove": "Désactivez la fonctionnalité avec une seule commande (indiquée sur cette page) ; elle refuse tant que des extensions sont installées, sauf si vous les retirez en même temps. Les écrans et listes de salons disparaissent, personne n'apparaît dans un salon, et les salons et données enregistrés sont conservés."
+    },
+    "hi": {
+      "name": "वॉइस रूम्स",
+      "summary": "लाइव ऑडियो रूम जहाँ लोग जुटते हैं, सीटों से बोलते हैं, और ओनर व मॉडरेटर व्यवस्था बनाए रखते हैं।",
+      "what": [
+        "यूज़र रूम खोलता है, बाकी जुड़कर सीटों (माइक) पर बैठकर बोलते हैं; हर रूम का एक लेवल, श्रेणी और अपनी सेटिंग्स होती हैं।",
+        "ओनर सटीक अधिकारों वाले मॉडरेटर बनाता है: बाहर निकालना, बैन, म्यूट, माइक से हटाना, सीट लॉक, म्यूज़िक चलाना, माइक रिक्वेस्ट संभालना, चैट मैनेज करना और माइक पर बुलाना। हर रूम की अपनी बैन लिस्ट भी होती है।",
+        "आप, ऐप के मालिक, एडमिन पैनल से रूम श्रेणियाँ, रूम बैन, रूम लेवल, माइक पर दिखने वाली तस्वीरें, सीट मोड का कैटलॉग और पेड रूम की फ़ीस कंट्रोल करते हैं।"
+      ],
+      "addons": [
+        "सीट मोड — अतिरिक्त सीट लेआउट: पार्टी (16), 12 सीट, 22 सीट, 8 सीट, डेट (2), कपल्स (CP) और स्टार (होस्ट समेत 20, 30 या 40 सीट); हर मोड अलग ऐड-ऑन है।",
+        "करिश्मा — रूम ओनर करिश्मा राउंड चलाता है, और सदस्यों का करिश्मा लेवल बैज के रूप में दिखता है।",
+        "रूम टारगेट — हर रूम का एक दोहराया जाने वाला गिफ़्ट लक्ष्य होता है, और उसके स्तर पूरे होने पर ओनर को इनाम मिलता है।",
+        "सिनेमा मोड — पूरा रूम साथ मिलकर YouTube वीडियो देखता है।",
+        "रूम इमोजी — सदस्य रूम के अंदर आपके सजाए कैटलॉग से इमोजी भेजते हैं।",
+        "रूम बूम — गिफ़्ट एक काउंटर भरते हैं; किसी स्तर पर पहुँचते ही रूम एनिमेशन और मौजूद सभी के लिए इनाम के साथ फट पड़ता है।",
+        "रूम PK — दो रूम के बीच, या एक ही रूम की दो टीमों के बीच, तय समय में गिफ़्ट का मुक़ाबला।",
+        "रूम म्यूज़िक — यूज़र गाने अपलोड करते हैं, और ओनर या मॉडरेटर उन्हें पूरे रूम के लिए चलाता है।"
+      ],
+      "deps": "कोर के यूज़र और वॉलेट (पेड रूम की फ़ीस इसी से गुज़रती है), और लाइव ऑडियो के लिए UTD Stream।",
+      "remove": "एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है); ऐड-ऑन लगे हों तो यह मना करता है, जब तक उन्हें साथ में न हटाएँ। रूम की स्क्रीन और सूचियाँ गायब हो जाती हैं, कोई भी किसी रूम में नहीं दिखता, और सहेजे हुए रूम व डेटा बने रहते हैं।"
+    },
+    "bn": {
+      "name": "ভয়েস রুম",
+      "summary": "লাইভ অডিও রুম যেখানে মানুষ জড়ো হয়, সিট থেকে কথা বলে, আর মালিক ও মডারেটররা শৃঙ্খলা রাখে।",
+      "what": [
+        "ইউজার রুম খোলে, অন্যরা যোগ দিয়ে সিটে (মাইক) বসে কথা বলে; প্রতিটি রুমের একটি লেভেল, ক্যাটাগরি ও নিজস্ব সেটিংস থাকে।",
+        "মালিক নির্দিষ্ট ক্ষমতাসহ মডারেটর নিয়োগ করে: বের করা, ব্যান, মিউট, মাইক থেকে নামানো, সিট লক, গান চালানো, মাইক অনুরোধ সামলানো, চ্যাট পরিচালনা ও মাইকে আমন্ত্রণ। প্রতিটি রুমের নিজস্ব ব্যান তালিকাও থাকে।",
+        "আপনি, অ্যাপের মালিক, অ্যাডমিন প্যানেল থেকে রুম ক্যাটাগরি, রুম ব্যান, রুম লেভেল, মাইকে দেখানো ছবি, সিট মোডের ক্যাটালগ ও পেইড রুমের ফি নিয়ন্ত্রণ করেন।"
+      ],
+      "addons": [
+        "সিট মোড — অতিরিক্ত সিট লেআউট: পার্টি (১৬), ১২ সিট, ২২ সিট, ৮ সিট, ডেট (২), কাপল (CP) ও স্টার (হোস্টসহ ২০, ৩০ বা ৪০ সিট); প্রতিটি মোড আলাদা অ্যাড-অন।",
+        "ক্যারিশমা — রুমের মালিক ক্যারিশমা রাউন্ড চালায়, আর সদস্যদের ক্যারিশমা লেভেল ব্যাজ হিসেবে দেখা যায়।",
+        "রুম টার্গেট — প্রতিটি রুমের একটি পুনরাবৃত্ত গিফট লক্ষ্য থাকে, আর তার ধাপ পূরণ হলে মালিক পুরস্কার পায়।",
+        "সিনেমা মোড — পুরো রুম একসাথে একটি YouTube ভিডিও দেখে।",
+        "রুম ইমোজি — সদস্যরা আপনার সাজানো ক্যাটালগ থেকে রুমের ভেতরে ইমোজি পাঠায়।",
+        "রুম বুম — গিফট একটি কাউন্টার ভরে; কোনো লেভেলে পৌঁছালে অ্যানিমেশন ও উপস্থিত সবার জন্য পুরস্কারসহ রুম বিস্ফোরিত হয়।",
+        "রুম PK — নির্দিষ্ট সময়ে দুটি রুমের মধ্যে, বা একই রুমের দুই দলের মধ্যে গিফট প্রতিযোগিতা।",
+        "রুম মিউজিক — ইউজাররা গান আপলোড করে, আর মালিক বা মডারেটর পুরো রুমের জন্য সেগুলো বাজায়।"
+      ],
+      "deps": "কোরের ইউজার ও ওয়ালেট (পেইড রুমের ফি এর মধ্য দিয়ে যায়), এবং লাইভ অডিওর জন্য UTD Stream।",
+      "remove": "একটি কমান্ডে ফিচার বন্ধ করুন (এই পেজেই দেখানো আছে); অ্যাড-অন লাগানো থাকলে এটি অস্বীকার করে, যদি না সেগুলো সাথে সরিয়ে দেন। রুমের স্ক্রিন ও তালিকা অদৃশ্য হয়, কেউ কোনো রুমে দেখা যায় না, আর সংরক্ষিত রুম ও ডেটা থেকে যায়।"
+    },
+    "ur": {
+      "name": "وائس رومز",
+      "summary": "لائیو آڈیو رومز جہاں لوگ جمع ہوتے ہیں، نشستوں سے بولتے ہیں، اور مالک و ماڈریٹرز نظم رکھتے ہیں۔",
+      "what": [
+        "صارف روم کھولتا ہے، دوسرے شامل ہو کر نشستوں (مائیک) پر بیٹھ کر بولتے ہیں؛ ہر روم کا ایک لیول، زمرہ اور اپنی سیٹنگز ہوتی ہیں۔",
+        "مالک مخصوص اختیارات کے ساتھ ماڈریٹرز مقرر کرتا ہے: نکالنا، بین، میوٹ، مائیک سے ہٹانا، نشستیں لاک کرنا، موسیقی چلانا، مائیک کی درخواستیں سنبھالنا، چیٹ مینیج کرنا اور مائیک پر بلانا۔ ہر روم کی اپنی بین لسٹ بھی ہوتی ہے۔",
+        "آپ، ایپ کے مالک، ایڈمن پینل سے روم زمرے، روم بین، روم لیولز، مائیک پر دکھائی جانے والی تصاویر، سیٹ موڈز کا کیٹلاگ اور پیڈ رومز کی فیس کنٹرول کرتے ہیں۔"
+      ],
+      "addons": [
+        "سیٹ موڈز — اضافی نشستوں کے لے آؤٹ: پارٹی (16)، 12 نشستیں، 22 نشستیں، 8 نشستیں، ڈیٹ (2)، جوڑے (CP) اور اسٹار (میزبان سمیت 20، 30 یا 40 نشستیں)؛ ہر موڈ الگ ایڈ آن ہے۔",
+        "کرشمہ — روم کا مالک کرشمہ راؤنڈ چلاتا ہے، اور ارکان کا کرشمہ لیول بیجز کی صورت میں دکھائی دیتا ہے۔",
+        "روم ٹارگٹ — ہر روم کا ایک بار بار آنے والا گفٹ ہدف ہوتا ہے، اور اس کے درجے پورے ہونے پر مالک کو انعام ملتا ہے۔",
+        "سنیما موڈ — پورا روم مل کر YouTube ویڈیو دیکھتا ہے۔",
+        "روم ایموجی — ارکان آپ کے ترتیب دیے ہوئے کیٹلاگ سے روم کے اندر ایموجی بھیجتے ہیں۔",
+        "روم بوم — گفٹس ایک کاؤنٹر بھرتے ہیں؛ کسی لیول پر پہنچتے ہی روم اینیمیشن اور موجود سب کے لیے انعامات کے ساتھ پھٹ پڑتا ہے۔",
+        "روم PK — مقررہ وقت میں دو رومز کے درمیان، یا ایک ہی روم کی دو ٹیموں کے درمیان گفٹ کا مقابلہ۔",
+        "روم میوزک — صارفین گانے اپ لوڈ کرتے ہیں، اور مالک یا ماڈریٹر انہیں پورے روم کے لیے چلاتا ہے۔"
+      ],
+      "deps": "کور کے صارفین اور والیٹ (پیڈ رومز کی فیس اسی سے گزرتی ہے)، اور لائیو آڈیو کے لیے UTD Stream۔",
+      "remove": "ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)؛ ایڈ آنز لگے ہوں تو یہ انکار کرتا ہے جب تک انہیں ساتھ نہ ہٹائیں۔ روم کی اسکرینز اور فہرستیں غائب ہو جاتی ہیں، کوئی کسی روم میں نظر نہیں آتا، اور محفوظ رومز اور ڈیٹا برقرار رہتے ہیں۔"
+    },
+    "tr": {
+      "name": "Sesli Odalar",
+      "summary": "İnsanların toplanıp koltuklardan konuştuğu, oda sahibi ve moderatörlerin düzeni sağladığı canlı sesli odalar.",
+      "what": [
+        "Kullanıcı bir oda açar, diğerleri katılıp konuşmak için koltuklara (mikrofon) oturur; her odanın bir seviyesi, kategorisi ve kendi ayarları vardır.",
+        "Oda sahibi kesin yetkilerle moderatörler atar: çıkarma, yasaklama, susturma, mikrofondan indirme, koltuk kilitleme, müzik çalma, mikrofon taleplerini yönetme, sohbeti yönetme ve mikrofona davet etme. Her odanın kendi yasak listesi de vardır.",
+        "Siz, uygulama sahibi, yönetim panelinden oda kategorilerini, oda yasaklarını, oda seviyelerini, mikrofonlarda görünen görselleri, koltuk modları kataloğunu ve ücretli oda ücretlerini yönetirsiniz."
+      ],
+      "addons": [
+        "Koltuk Modları — ek koltuk düzenleri: Parti (16), 12 koltuk, 22 koltuk, 8 koltuk, Buluşma (2), Çiftler (CP) ve Star (sunucu dahil 20, 30 veya 40 koltuk); her mod ayrı bir eklentidir.",
+        "Karizma — Oda sahibi karizma turları başlatır, üyelerin karizması seviye rozetleri olarak görünür.",
+        "Oda Hedefi — Her odanın yinelenen bir hediye hedefi vardır; basamaklara ulaşılınca oda sahibi ödül kazanır.",
+        "Sinema Modu — Tüm oda birlikte bir YouTube videosu izler.",
+        "Oda Emojileri — Üyeler, sizin düzenlediğiniz bir katalogdan oda içinde emoji gönderir.",
+        "Oda Patlaması — Hediyeler bir sayacı doldurur; bir seviyeye ulaşınca oda animasyonla patlar ve orada bulunan herkese ödül dağıtılır.",
+        "Oda PK — Belirli bir sürede iki oda arasında veya aynı odadaki iki takım arasında hediye yarışı.",
+        "Oda Müziği — Kullanıcılar şarkı yükler; oda sahibi veya moderatör bunları tüm oda için çalar."
+      ],
+      "deps": "Çekirdeğin kullanıcıları ve cüzdanı (ücretli oda ücretleri buradan geçer) ve canlı ses için UTD Stream.",
+      "remove": "Özelliği tek bir komutla kapatın (bu sayfada gösterilir); eklentiler kuruluysa, onları birlikte kaldırmadıkça reddeder. Oda ekranları ve listeleri kaybolur, hiç kimse bir odada görünmez; kayıtlı odalar ve veriler korunur."
+    },
+    "fa": {
+      "name": "اتاق‌های صوتی",
+      "summary": "اتاق‌های صوتی زنده که مردم در آن جمع می‌شوند، از روی صندلی صحبت می‌کنند و صاحب اتاق و ناظمان نظم را حفظ می‌کنند.",
+      "what": [
+        "کاربر یک اتاق باز می‌کند، دیگران می‌پیوندند و برای صحبت روی صندلی (میکروفون) می‌نشینند؛ هر اتاق سطح، دسته و تنظیمات خودش را دارد.",
+        "صاحب اتاق ناظمانی با اختیارات دقیق تعیین می‌کند: اخراج، مسدود کردن، بی‌صدا کردن، برداشتن از میکروفون، قفل صندلی‌ها، پخش موسیقی، رسیدگی به درخواست‌های میکروفون، مدیریت چت و دعوت به میکروفون. هر اتاق فهرست مسدودی خودش را هم دارد.",
+        "شما، صاحب برنامه، از پنل مدیریت دسته‌های اتاق، مسدودسازی اتاق‌ها، سطوح اتاق، تصاویر نمایش‌داده‌شده روی میکروفون‌ها، فهرست حالت‌های صندلی و هزینهٔ اتاق‌های پولی را کنترل می‌کنید."
+      ],
+      "addons": [
+        "حالت‌های صندلی — چیدمان‌های اضافی: مهمانی (۱۶)، ۱۲ صندلی، ۲۲ صندلی، ۸ صندلی، قرار ملاقات (۲)، زوج‌ها (CP) و استار (۲۰، ۳۰ یا ۴۰ صندلی با میزبان)؛ هر حالت یک افزونهٔ جداست.",
+        "کاریزما — صاحب اتاق دورهای کاریزما را اجرا می‌کند و کاریزمای اعضا به‌صورت نشان‌های سطح نمایش داده می‌شود.",
+        "هدف اتاق — هر اتاق یک هدف تکرارشوندهٔ هدیه دارد و با رسیدن به پله‌های آن، صاحب اتاق پاداش می‌گیرد.",
+        "حالت سینما — تمام اتاق با هم یک ویدیوی YouTube تماشا می‌کنند.",
+        "ایموجی اتاق — اعضا از فهرستی که شما مرتب می‌کنید در اتاق ایموجی می‌فرستند.",
+        "انفجار اتاق — هدیه‌ها شمارنده‌ای را پر می‌کنند؛ با رسیدن به یک سطح، اتاق با انیمیشن منفجر می‌شود و به همهٔ حاضران پاداش می‌رسد.",
+        "PK اتاق — رقابت هدیه‌ای بین دو اتاق، یا دو تیم در یک اتاق، در بازه‌ای مشخص.",
+        "موسیقی اتاق — کاربران آهنگ بارگذاری می‌کنند و صاحب اتاق یا ناظم آن‌ها را برای کل اتاق پخش می‌کند."
+      ],
+      "deps": "کاربران و کیف پول پایه (هزینهٔ اتاق‌های پولی از آن می‌گذرد) و UTD Stream برای صدای زنده.",
+      "remove": "قابلیت را با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده)؛ اگر افزونه‌ای نصب باشد رد می‌کند مگر آن‌ها را همراهش حذف کنید. صفحه‌ها و فهرست‌های اتاق ناپدید می‌شوند، هیچ‌کس داخل اتاقی دیده نمی‌شود و اتاق‌ها و داده‌های ذخیره‌شده می‌مانند."
+    },
+    "de": {
+      "name": "Sprachräume",
+      "summary": "Live-Sprachräume, in denen Menschen zusammenkommen, von Plätzen aus sprechen und Besitzer und Moderatoren für Ordnung sorgen.",
+      "what": [
+        "Ein Nutzer eröffnet einen Raum, andere treten bei und nehmen zum Sprechen Plätze (Mikrofone) ein; jeder Raum hat ein Level, eine Kategorie und eigene Einstellungen.",
+        "Der Besitzer ernennt Moderatoren mit genau abgestuften Rechten: entfernen, sperren, stummschalten, vom Mikrofon nehmen, Plätze sperren, Musik abspielen, Mikrofonanfragen bearbeiten, den Chat verwalten und zum Mikrofon einladen. Jeder Raum führt außerdem eine eigene Sperrliste.",
+        "Sie, als App-Inhaber, steuern im Admin-Panel Raumkategorien, Raumsperren, Raum-Level, die auf den Mikrofonen gezeigten Bilder, den Katalog der Sitzmodi und die Gebühren kostenpflichtiger Räume."
+      ],
+      "addons": [
+        "Sitzmodi — zusätzliche Sitzlayouts: Party (16), 12 Plätze, 22 Plätze, 8 Plätze, Date (2), Paare (CP) und Star (20, 30 oder 40 Plätze, Host eingeschlossen); jeder Modus ist ein eigenes Add-on.",
+        "Charisma — Der Raumbesitzer startet Charisma-Runden, und das Charisma der Mitglieder erscheint als Level-Abzeichen.",
+        "Raumziel — Jeder Raum hat ein wiederkehrendes Geschenkziel, und das Erreichen seiner Stufen bringt dem Besitzer eine Belohnung.",
+        "Kino-Modus — Der ganze Raum schaut gemeinsam ein YouTube-Video.",
+        "Raum-Emojis — Mitglieder senden im Raum Emojis aus einem Katalog, den Sie selbst ordnen.",
+        "Raum-Explosion — Geschenke füllen einen Zähler; erreicht er eine Stufe, explodiert der Raum mit einer Animation und Belohnungen für alle Anwesenden.",
+        "Raum-PK — Ein Geschenke-Duell zwischen zwei Räumen oder zwei Teams in einem Raum innerhalb einer festgelegten Zeit.",
+        "Raum-Musik — Nutzer laden Songs hoch, und der Besitzer oder ein Moderator spielt sie für den ganzen Raum ab."
+      ],
+      "deps": "Die Nutzer und das Wallet der Basis (Gebühren kostenpflichtiger Räume laufen darüber) sowie UTD Stream für den Live-Ton.",
+      "remove": "Deaktivieren Sie die Funktion mit einem einzigen Befehl (auf dieser Seite angezeigt); sie wird verweigert, solange Add-ons installiert sind, außer Sie entfernen diese mit. Raumbildschirme und -listen verschwinden, niemand erscheint in einem Raum, und gespeicherte Räume und Daten bleiben erhalten."
+    },
+    "ru": {
+      "name": "Голосовые комнаты",
+      "summary": "Живые голосовые комнаты, где люди собираются и говорят со своих мест, а владелец и модераторы поддерживают порядок.",
+      "what": [
+        "Пользователь открывает комнату, остальные заходят и садятся на места (микрофоны), чтобы говорить; у каждой комнаты есть уровень, категория и свои настройки.",
+        "Владелец назначает модераторов с точными правами: удалять, банить, отключать звук, снимать с микрофона, блокировать места, включать музыку, обрабатывать запросы на микрофон, управлять чатом и приглашать на микрофон. У каждой комнаты также свой список блокировок.",
+        "Вы, владелец приложения, управляете в панели администратора категориями комнат, блокировками комнат, уровнями комнат, картинками на микрофонах, каталогом режимов мест и платой за платные комнаты."
+      ],
+      "addons": [
+        "Режимы мест — дополнительные раскладки: вечеринка (16), 12 мест, 22 места, 8 мест, свидание (2), пары (CP) и Star (20, 30 или 40 мест, включая ведущего); каждый режим — отдельное дополнение.",
+        "Харизма — Владелец комнаты запускает раунды харизмы, а харизма участников показывается значками уровней.",
+        "Цель комнаты — У каждой комнаты есть повторяющаяся цель по подаркам, и за достижение её уровней владелец получает награду.",
+        "Режим кинотеатра — Вся комната вместе смотрит видео с YouTube.",
+        "Эмодзи комнаты — Участники отправляют в комнате эмодзи из каталога, который вы упорядочиваете.",
+        "Взрыв комнаты — Подарки наполняют счётчик; при достижении уровня комната взрывается анимацией и наградами для всех присутствующих.",
+        "PK комнат — Состязание по подаркам между двумя комнатами или двумя командами в одной комнате за заданное время.",
+        "Музыка комнаты — Пользователи загружают песни, а владелец или модератор воспроизводит их для всей комнаты."
+      ],
+      "deps": "Пользователи и кошелёк основы (плата за платные комнаты проходит через него) и UTD Stream для живого звука.",
+      "remove": "Отключите функцию одной командой (она показана на этой странице); она откажет, пока установлены дополнения, если не удалить их вместе с ней. Экраны и списки комнат исчезнут, никто не будет показан в комнатах, а сохранённые комнаты и данные останутся."
+    },
+    "zh": {
+      "name": "语音房",
+      "summary": "实时语音房：大家聚在一起，坐在麦位上说话，房主和管理员维持秩序。",
+      "what": [
+        "用户开设房间，其他人加入并坐上麦位发言；每个房间都有等级、分类和自己的设置。",
+        "房主可为管理员分配精确的权限：踢出、封禁、禁言、下麦、锁定座位、播放音乐、处理上麦申请、管理聊天、邀请上麦。每个房间还有自己的黑名单。",
+        "作为应用所有者，你在管理后台控制房间分类、房间封禁、房间等级、麦位上显示的图片、座位模式目录以及付费房间的费用。"
+      ],
+      "addons": [
+        "座位模式——额外的座位布局：派对（16）、12 座位、22 座位、8 座位、约会（2）、情侣（CP）和 Star（含主持 20、30 或 40 座位）；每种模式是一个独立的附加组件。",
+        "魅力值 — 房主可以开启魅力值回合，成员的魅力值以等级徽章显示。",
+        "房间目标 — 每个房间都有周期性的礼物目标，达到各档位后房主可获得奖励。",
+        "影院模式 — 整个房间一起观看 YouTube 视频。",
+        "房间表情 — 成员从你整理的表情库中，在房间里发送表情。",
+        "房间爆发 — 礼物会填充一个计数器；达到某一等级时，房间触发爆发动画，并向在场所有人发放奖励。",
+        "房间 PK — 两个房间之间，或同一房间内两支队伍之间，在限定时间内比拼礼物。",
+        "房间音乐 — 用户上传歌曲，房主或管理员为整个房间播放。"
+      ],
+      "deps": "基础应用的用户和钱包（付费房间费用经由钱包），以及负责实时音频的 UTD Stream。",
+      "remove": "用一条命令停用该功能（命令显示在本页）；如果已安装附加组件会拒绝，除非一并移除它们。房间页面和列表会消失，任何房间里都不再显示人员，已保存的房间和数据会保留。"
+    },
+    "ko": {
+      "name": "보이스 룸",
+      "summary": "사람들이 모여 좌석에서 이야기하고, 방장과 관리자가 질서를 유지하는 실시간 음성 방.",
+      "what": [
+        "사용자가 방을 열면 다른 사람들이 들어와 좌석(마이크)에 앉아 이야기하며, 방마다 레벨, 카테고리, 자체 설정이 있습니다.",
+        "방장은 세부 권한을 가진 관리자를 임명합니다: 내보내기, 차단, 음소거, 마이크에서 내리기, 좌석 잠금, 음악 재생, 마이크 요청 처리, 채팅 관리, 마이크 초대. 방마다 자체 차단 목록도 있습니다.",
+        "앱 소유자인 당신은 관리자 패널에서 방 카테고리, 방 차단, 방 레벨, 마이크에 표시되는 이미지, 좌석 모드 카탈로그, 유료 방 요금을 관리합니다."
+      ],
+      "addons": [
+        "좌석 모드 — 추가 좌석 배치: 파티(16), 12석, 22석, 8석, 데이트(2), 커플(CP), 스타(호스트 포함 20, 30 또는 40석). 모드마다 별도의 애드온입니다.",
+        "카리스마 — 방장이 카리스마 라운드를 열고, 멤버의 카리스마가 레벨 배지로 표시됩니다.",
+        "룸 타깃 — 각 방에는 반복되는 선물 목표가 있고, 단계를 달성하면 방장이 보상을 받습니다.",
+        "시네마 모드 — 방 전체가 함께 YouTube 영상을 봅니다.",
+        "룸 이모지 — 멤버가 여러분이 정리한 카탈로그에서 방 안에 이모지를 보냅니다.",
+        "룸 붐 — 선물이 카운터를 채우고, 레벨에 도달하면 애니메이션과 함께 방이 폭발하며 그 자리에 있는 모두에게 보상이 지급됩니다.",
+        "룸 PK — 정해진 시간 동안 두 방, 또는 한 방의 두 팀이 선물로 겨루는 대결.",
+        "룸 뮤직 — 사용자가 노래를 올리면 방장이나 관리자가 방 전체에 재생합니다."
+      ],
+      "deps": "코어의 사용자와 지갑(유료 방 요금이 지갑을 거침), 그리고 실시간 오디오를 위한 UTD Stream.",
+      "remove": "명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 애드온이 설치돼 있으면 함께 제거하지 않는 한 거부됩니다. 방 화면과 목록이 사라지고 어떤 방에도 사람이 표시되지 않으며, 저장된 방과 데이터는 유지됩니다."
+    }
+  }
+}

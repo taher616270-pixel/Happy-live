@@ -1,0 +1,155 @@
+{
+  "slug": "banners-splash",
+  "feature_slug": "banners_splash",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 40,
+  "t": {
+    "en": {
+      "name": "Banners & Splash",
+      "summary": "A full-screen opening banner plus promotional banners across the app, all managed from the control panel.",
+      "what": [
+        "An opening screen shows an image or video right after login, once, then the user continues to the home page. You upload and replace it from the control panel.",
+        "Banners appear above the list pages that the installed features offer (a feature that owns a list page announces its place). Each banner has a link, an order, a display time, places and countries, all set from the panel.",
+        "A country manager adds banners for his own country, free of charge. By a setting, a banner shows at once or waits for your approval from the panel."
+      ],
+      "addons": null,
+      "deps": "App Go base users only. When the Personal Data feature is installed, a banner can also be shown per country (the list of countries comes from it in the banner form).",
+      "remove": "Disable the feature in the base with one command (shown on this page). The opening screen and all banners disappear and the app goes straight to home. Stored banners and requests are kept for when the feature returns."
+    },
+    "ar": {
+      "name": "البنرات والسبلاش",
+      "summary": "بنر افتتاح بشاشة كاملة وبنرات ترويجية في أماكن التطبيق، وكلها تُدار من لوحة التحكم.",
+      "what": [
+        "شاشة افتتاح تعرض صورة أو فيديو مرة واحدة بعد الدخول، ثم ينتقل المستخدم إلى الرئيسية. ترفعها وتغيّرها من اللوحة.",
+        "تظهر البنرات أعلى صفحات القوائم التي تعرضها الميزات المركّبة (كل ميزة تملك صفحة قائمة تعلن عن مكانها). لكل بنر رابط وترتيب ومدة عرض وأماكن عرض ودول، وكلها من اللوحة.",
+        "يضيف مدير الدولة بنرات لدولته مجانًا. وبحسب إعداد في اللوحة، يظهر البنر فورًا أو ينتظر موافقتك."
+      ],
+      "addons": null,
+      "deps": "مستخدمو App Go فقط. إذا كانت ميزة البيانات الشخصية مركّبة، يمكن عرض البنر لكل دولة (تأتي قائمة الدول منها في نموذج البنر).",
+      "remove": "توقف الميزة من البيس بأمر واحد (موضّح في الصفحة). تختفي شاشة الافتتاح وكل البنرات ويدخل التطبيق إلى الرئيسية مباشرة. تبقى البنرات والطلبات المخزّنة إلى أن تعود الميزة."
+    },
+    "fr": {
+      "name": "Bannières et écran d'ouverture",
+      "summary": "Une bannière d'ouverture plein écran et des bannières promotionnelles dans l'appli, gérées depuis le panneau de contrôle.",
+      "what": [
+        "Un écran d'ouverture affiche une image ou une vidéo une seule fois après la connexion, puis l'utilisateur passe à l'accueil. Vous la téléversez et la remplacez depuis le panneau.",
+        "Les bannières apparaissent au-dessus des pages de liste que proposent les fonctionnalités installées (une fonctionnalité qui possède une page de liste annonce son emplacement). Chaque bannière a un lien, un ordre, une durée d'affichage, des emplacements et des pays, tous réglés depuis le panneau.",
+        "Un gestionnaire de pays ajoute gratuitement des bannières pour son propre pays. Selon un réglage, une bannière s'affiche tout de suite ou attend votre approbation depuis le panneau."
+      ],
+      "addons": null,
+      "deps": "Uniquement les utilisateurs de la base App Go. Si la fonctionnalité Données personnelles est installée, une bannière peut aussi être affichée par pays (la liste des pays vient d'elle dans le formulaire de bannière).",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). L'écran d'ouverture et toutes les bannières disparaissent et l'appli va directement à l'accueil. Les bannières et demandes enregistrées sont conservées pour le retour de la fonctionnalité."
+    },
+    "hi": {
+      "name": "बैनर और स्प्लैश",
+      "summary": "फ़ुल-स्क्रीन ओपनिंग बैनर और ऐप में प्रचार बैनर, सब कंट्रोल पैनल से मैनेज होते हैं।",
+      "what": [
+        "लॉगिन के तुरंत बाद ओपनिंग स्क्रीन एक बार इमेज या वीडियो दिखाती है, फिर यूज़र होम पर जाता है। आप इसे पैनल से अपलोड और बदलते हैं।",
+        "बैनर उन सूची पेजों के ऊपर दिखते हैं जो इंस्टॉल की गई फ़ीचर्स देती हैं (सूची पेज वाली हर फ़ीचर अपनी जगह घोषित करती है)। हर बैनर का एक लिंक, क्रम, दिखने की अवधि, दिखने की जगहें और देश होते हैं, सब पैनल से तय होते हैं।",
+        "देश का मैनेजर अपने देश के लिए मुफ़्त में बैनर जोड़ता है। एक सेटिंग के अनुसार, बैनर तुरंत दिखता है या पैनल से आपकी मंज़ूरी का इंतज़ार करता है।"
+      ],
+      "addons": null,
+      "deps": "सिर्फ़ App Go बेस के यूज़र। अगर पर्सनल डेटा फ़ीचर इंस्टॉल है, तो बैनर हर देश के लिए भी दिखाया जा सकता है (बैनर फ़ॉर्म में देशों की सूची उसी से आती है)।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। ओपनिंग स्क्रीन और सभी बैनर गायब हो जाते हैं और ऐप सीधे होम पर जाता है। सहेजे गए बैनर और अनुरोध फ़ीचर लौटने तक सुरक्षित रहते हैं।"
+    },
+    "bn": {
+      "name": "ব্যানার ও স্প্ল্যাশ",
+      "summary": "ফুল-স্ক্রিন ওপেনিং ব্যানার এবং অ্যাপজুড়ে প্রচারের ব্যানার, সবই কন্ট্রোল প্যানেল থেকে পরিচালিত।",
+      "what": [
+        "লগইনের পরপরই ওপেনিং স্ক্রিন একবার ছবি বা ভিডিও দেখায়, তারপর ইউজার হোমে যায়। আপনি প্যানেল থেকে এটি আপলোড ও বদলান।",
+        "ইনস্টল করা ফিচারগুলো যে তালিকা পেজ দেয় তার উপরে ব্যানার দেখা যায় (তালিকা পেজের মালিক প্রতিটি ফিচার তার জায়গা ঘোষণা করে)। প্রতিটি ব্যানারের লিংক, ক্রম, দেখানোর সময়কাল, দেখানোর জায়গা ও দেশ থাকে, সবই প্যানেল থেকে ঠিক করা হয়।",
+        "দেশের ম্যানেজার নিজের দেশের জন্য বিনামূল্যে ব্যানার যোগ করেন। একটি সেটিং অনুযায়ী ব্যানার সঙ্গে সঙ্গে দেখা যায় অথবা প্যানেল থেকে আপনার অনুমোদনের অপেক্ষায় থাকে।"
+      ],
+      "addons": null,
+      "deps": "শুধু App Go বেসের ইউজার। পার্সোনাল ডেটা ফিচার ইনস্টল থাকলে ব্যানার প্রতিটি দেশের জন্যও দেখানো যায় (ব্যানার ফর্মে দেশের তালিকা সেখান থেকেই আসে)।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। ওপেনিং স্ক্রিন ও সব ব্যানার উধাও হয়ে যায় এবং অ্যাপ সরাসরি হোমে যায়। সংরক্ষিত ব্যানার ও অনুরোধ ফিচার ফিরে আসা পর্যন্ত থেকে যায়।"
+    },
+    "ur": {
+      "name": "بینرز اور اسپلیش",
+      "summary": "فل اسکرین اوپننگ بینر اور ایپ بھر میں پروموشنل بینرز، سب کنٹرول پینل سے منظم ہوتے ہیں۔",
+      "what": [
+        "لاگ اِن کے فوراً بعد اوپننگ اسکرین ایک بار تصویر یا ویڈیو دکھاتی ہے، پھر صارف ہوم پر جاتا ہے۔ آپ اسے پینل سے اپ لوڈ اور تبدیل کرتے ہیں۔",
+        "بینرز ان فہرست صفحات کے اوپر نظر آتے ہیں جو نصب شدہ فیچرز فراہم کرتے ہیں (فہرست صفحے کا مالک ہر فیچر اپنی جگہ کا اعلان کرتا ہے)۔ ہر بینر کا ایک لنک، ترتیب، دکھانے کی مدت، دکھانے کی جگہیں اور ممالک ہوتے ہیں، سب پینل سے طے ہوتے ہیں۔",
+        "ملک کا مینیجر اپنے ملک کے لیے مفت بینرز شامل کرتا ہے۔ ایک سیٹنگ کے مطابق بینر فوراً نظر آتا ہے یا پینل سے آپ کی منظوری کا انتظار کرتا ہے۔"
+      ],
+      "addons": null,
+      "deps": "صرف App Go بیس کے صارفین۔ اگر پرسنل ڈیٹا فیچر نصب ہو تو بینر ہر ملک کے لیے بھی دکھایا جا سکتا ہے (بینر فارم میں ممالک کی فہرست اسی سے آتی ہے)۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ اوپننگ اسکرین اور تمام بینرز غائب ہو جاتے ہیں اور ایپ سیدھا ہوم پر جاتی ہے۔ محفوظ شدہ بینرز اور درخواستیں فیچر واپس آنے تک برقرار رہتی ہیں۔"
+    },
+    "tr": {
+      "name": "Bannerlar ve Açılış Ekranı",
+      "summary": "Tam ekran açılış bannerı ve uygulama genelinde tanıtım bannerları; hepsi kontrol panelinden yönetilir.",
+      "what": [
+        "Açılış ekranı, girişten hemen sonra bir kez görsel veya video gösterir, ardından kullanıcı ana sayfaya geçer. Bunu panelden yükler ve değiştirirsiniz.",
+        "Bannerlar, kurulu özelliklerin sunduğu liste sayfalarının üstünde görünür (liste sayfasına sahip her özellik kendi yerini duyurur). Her bannerın bir bağlantısı, sırası, gösterim süresi, gösterim yerleri ve ülkeleri vardır; hepsi panelden ayarlanır.",
+        "Ülke yöneticisi kendi ülkesi için ücretsiz banner ekler. Bir ayara göre banner hemen görünür ya da panelden onayınızı bekler."
+      ],
+      "addons": null,
+      "deps": "Yalnızca App Go temel kullanıcıları. Kişisel Veriler özelliği kuruluysa banner ülke bazında da gösterilebilir (banner formundaki ülke listesi ondan gelir).",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Açılış ekranı ve tüm bannerlar kaybolur, uygulama doğrudan ana sayfaya gider. Kayıtlı bannerlar ve talepler özellik geri gelene kadar saklanır."
+    },
+    "fa": {
+      "name": "بنر و صفحهٔ آغازین",
+      "summary": "بنر آغازین تمام‌صفحه و بنرهای تبلیغاتی در سراسر برنامه، همه از پنل کنترل مدیریت می‌شوند.",
+      "what": [
+        "صفحهٔ آغازین بلافاصله پس از ورود یک بار تصویر یا ویدیو نشان می‌دهد و سپس کاربر به صفحهٔ اصلی می‌رود. شما آن را از پنل بارگذاری و عوض می‌کنید.",
+        "بنرها بالای صفحه‌های فهرستی نمایش داده می‌شوند که قابلیت‌های نصب‌شده ارائه می‌دهند (هر قابلیتی که صفحهٔ فهرست دارد جای آن را اعلام می‌کند). هر بنر یک لینک، ترتیب، مدت نمایش، جاهای نمایش و کشورها دارد که همه از پنل تنظیم می‌شود.",
+        "مدیر کشور برای کشور خودش بنر رایگان اضافه می‌کند. بر اساس یک تنظیم، بنر بلافاصله نمایش داده می‌شود یا منتظر تأیید شما از پنل می‌ماند."
+      ],
+      "addons": null,
+      "deps": "فقط کاربران پایهٔ App Go. اگر قابلیت داده‌های شخصی نصب باشد، بنر را می‌توان برای هر کشور هم نمایش داد (فهرست کشورها در فرم بنر از آن می‌آید).",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). صفحهٔ آغازین و همهٔ بنرها ناپدید می‌شوند و برنامه مستقیم به صفحهٔ اصلی می‌رود. بنرها و درخواست‌های ذخیره‌شده تا بازگشت قابلیت می‌مانند."
+    },
+    "de": {
+      "name": "Banner & Startbildschirm",
+      "summary": "Ein Vollbild-Eröffnungsbanner und Werbebanner in der ganzen App, alles über das Control Panel verwaltet.",
+      "what": [
+        "Ein Startbildschirm zeigt direkt nach dem Login einmalig ein Bild oder Video, danach geht der Nutzer zur Startseite. Du lädst es im Panel hoch und tauschst es aus.",
+        "Banner erscheinen über den Listenseiten, die die installierten Funktionen anbieten (jede Funktion mit einer Listenseite meldet ihren Platz an). Jeder Banner hat einen Link, eine Reihenfolge, einen Anzeigezeitraum, Anzeigeorte und Länder, alles im Panel einstellbar.",
+        "Ein Länder-Manager fügt kostenlos Banner für sein eigenes Land hinzu. Je nach Einstellung erscheint ein Banner sofort oder wartet im Panel auf Ihre Genehmigung."
+      ],
+      "addons": null,
+      "deps": "Nur App Go Basis-Nutzer. Ist die Funktion Persönliche Daten installiert, kann ein Banner auch pro Land angezeigt werden (die Länderliste im Banner-Formular kommt von ihr).",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Startbildschirm und alle Banner verschwinden, und die App geht direkt zur Startseite. Gespeicherte Banner und Anfragen bleiben erhalten, bis die Funktion zurück ist."
+    },
+    "ru": {
+      "name": "Баннеры и заставка",
+      "summary": "Полноэкранный баннер при открытии и рекламные баннеры по всему приложению, всё управляется из панели управления.",
+      "what": [
+        "Заставка один раз показывает изображение или видео сразу после входа, затем пользователь переходит на главную. Вы загружаете и заменяете её в панели.",
+        "Баннеры показываются над страницами списков, которые предоставляют установленные функции (каждая функция со страницей списка объявляет своё место). У каждого баннера есть ссылка, порядок, период показа, места показа и страны, всё настраивается в панели.",
+        "Менеджер страны бесплатно добавляет баннеры для своей страны. Согласно настройке, баннер показывается сразу или ждёт вашего одобрения в панели."
+      ],
+      "addons": null,
+      "deps": "Только пользователи базы App Go. Если установлена функция «Личные данные», баннер можно показывать и по странам (список стран в форме баннера берётся из неё).",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Заставка и все баннеры исчезают, приложение сразу открывает главную. Сохранённые баннеры и заявки остаются до возвращения функции."
+    },
+    "zh": {
+      "name": "横幅与开屏",
+      "summary": "全屏开屏横幅和应用内各处的推广横幅，全部在控制面板中管理。",
+      "what": [
+        "开屏页在登录后只展示一次图片或视频，随后用户进入首页。你可在面板中上传和更换。",
+        "横幅显示在已安装功能提供的列表页面上方（拥有列表页面的每个功能都会声明自己的位置）。每个横幅都有链接、顺序、展示时长、展示位置和国家，全部在面板中设置。",
+        "国家管理员可免费为自己的国家添加横幅。根据一项设置，横幅会立即显示，或等待你在面板中批准。"
+      ],
+      "addons": null,
+      "deps": "仅依赖 App Go 基础用户。若已安装个人资料功能，横幅还可按国家展示（横幅表单中的国家列表来自该功能）。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。开屏页和所有横幅都会消失，应用直接进入首页。已保存的横幅和申请会保留，直到功能恢复。"
+    },
+    "ko": {
+      "name": "배너 및 스플래시",
+      "summary": "전체 화면 오프닝 배너와 앱 전반의 홍보 배너를 모두 관리 패널에서 운영합니다.",
+      "what": [
+        "오프닝 화면은 로그인 직후 이미지나 동영상을 한 번만 보여 주고, 이후 사용자는 홈으로 이동합니다. 패널에서 업로드하고 교체합니다.",
+        "배너는 설치된 기능이 제공하는 목록 페이지 위에 표시됩니다(목록 페이지를 가진 각 기능이 자신의 위치를 알립니다). 각 배너에는 링크, 순서, 노출 기간, 노출 위치, 국가가 있으며 모두 패널에서 설정합니다.",
+        "국가 관리자는 자기 국가를 위한 배너를 무료로 추가합니다. 설정에 따라 배너가 바로 표시되거나 패널에서 귀하의 승인을 기다립니다."
+      ],
+      "addons": null,
+      "deps": "App Go 기본 앱의 사용자만 필요합니다. 개인 정보 기능이 설치되어 있으면 배너를 국가별로도 표시할 수 있습니다(배너 양식의 국가 목록은 그 기능에서 옵니다).",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 오프닝 화면과 모든 배너가 사라지고 앱은 바로 홈으로 갑니다. 저장된 배너와 요청은 기능이 돌아올 때까지 유지됩니다."
+    }
+  }
+}

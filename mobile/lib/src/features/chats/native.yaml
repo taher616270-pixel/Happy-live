@@ -1,0 +1,15 @@
+# Contact discovery (flutter_contacts) reads the address book to find friends,
+# and voice messages record from the microphone.
+android_permissions:
+  - android.permission.READ_CONTACTS
+  - android.permission.RECORD_AUDIO
+ios_plist:
+  NSContactsUsageDescription: "This app uses your contacts to help you find friends who are already on the app to chat with."
+  NSMicrophoneUsageDescription: "This app needs access to the microphone for voice broadcasting."
+ios_permissions:
+  - PERMISSION_MICROPHONE
+android_application: |
+  <activity
+      android:name="com.yalantis.ucrop.UCropActivity"
+      android:screenOrientation="portrait"
+      android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>

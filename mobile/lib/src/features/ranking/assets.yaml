@@ -1,0 +1,63 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/ranking/assets/icons/icon_cr_bg.webp
+  - lib/src/features/ranking/assets/icons/icon_cr_crown_1.webp
+  - lib/src/features/ranking/assets/icons/icon_cr_crown_2.webp
+  - lib/src/features/ranking/assets/icons/icon_cr_crown_3.webp
+  - lib/src/features/ranking/assets/icons/icon_wr_bg.webp
+  - lib/src/features/ranking/assets/icons/icon_wr_crown_1.webp
+  - lib/src/features/ranking/assets/icons/icon_wr_crown_2.webp
+  - lib/src/features/ranking/assets/icons/icon_wr_crown_3.webp
+  - lib/src/features/ranking/assets/icons/rank_lucky_icon.webp
+  - lib/src/features/ranking/assets/icons/rank_heart_icon.png
+  - lib/src/features/ranking/assets/icons/rank_wealth_icon.png
+  - lib/src/features/ranking/assets/images/agency_ranking_bg.webp
+  - lib/src/features/ranking/assets/images/background_charm_rank.png
+  - lib/src/features/ranking/assets/images/background_rank_home_charm.webp
+  - lib/src/features/ranking/assets/images/background_rank_home_game.webp
+  - lib/src/features/ranking/assets/images/background_rank_home_wealth.webp
+  - lib/src/features/ranking/assets/images/charm_ranking_bg.webp
+  - lib/src/features/ranking/assets/images/frame (1).webp
+  - lib/src/features/ranking/assets/images/frame (10).webp
+  - lib/src/features/ranking/assets/images/frame (11).webp
+  - lib/src/features/ranking/assets/images/frame (2).webp
+  - lib/src/features/ranking/assets/images/frame (3).webp
+  - lib/src/features/ranking/assets/images/frame (4).webp
+  - lib/src/features/ranking/assets/images/frame (5).webp
+  - lib/src/features/ranking/assets/images/frame (9).webp
+  - lib/src/features/ranking/assets/images/frame.webp
+  - lib/src/features/ranking/assets/images/frame_home_top_one.webp
+  - lib/src/features/ranking/assets/images/frame_home_top_three.webp
+  - lib/src/features/ranking/assets/images/frame_home_top_two.webp
+  - lib/src/features/ranking/assets/images/game-ranking-bg.webp
+  - lib/src/features/ranking/assets/images/hel_home_charm_rank_1.svga
+  - lib/src/features/ranking/assets/images/hel_home_charm_rank_2.svga
+  - lib/src/features/ranking/assets/images/hel_home_charm_rank_3.svga
+  - lib/src/features/ranking/assets/images/hel_home_game_rank_1.svga
+  - lib/src/features/ranking/assets/images/hel_home_game_rank_2.svga
+  - lib/src/features/ranking/assets/images/hel_home_game_rank_3.svga
+  - lib/src/features/ranking/assets/images/hel_home_wealth_rank_1.svga
+  - lib/src/features/ranking/assets/images/hel_home_wealth_rank_2.svga
+  - lib/src/features/ranking/assets/images/hel_home_wealth_rank_3.svga
+  - lib/src/features/ranking/assets/images/naddy_capsule.webp
+  - lib/src/features/ranking/assets/images/naddy_card_blue.webp
+  - lib/src/features/ranking/assets/images/naddy_card_rose.webp
+  - lib/src/features/ranking/assets/images/naddy_frame_1.webp
+  - lib/src/features/ranking/assets/images/naddy_frame_2.webp
+  - lib/src/features/ranking/assets/images/naddy_frame_3.webp
+  - lib/src/features/ranking/assets/images/naddy_gift.webp
+  - lib/src/features/ranking/assets/images/naddy_pill.webp
+  - lib/src/features/ranking/assets/images/naddy_row.webp
+  - lib/src/features/ranking/assets/images/naddy_self.webp
+  - lib/src/features/ranking/assets/images/naddy_stage.webp
+  - lib/src/features/ranking/assets/images/newtop1.png
+  - lib/src/features/ranking/assets/images/newtop2.png
+  - lib/src/features/ranking/assets/images/newtop3.png
+  - lib/src/features/ranking/assets/images/rank_background.webp
+  - lib/src/features/ranking/assets/images/rank_board_image.webp
+  - lib/src/features/ranking/assets/images/ranking_stage.webp
+  - lib/src/features/ranking/assets/images/reciver_image_rank.webp
+  - lib/src/features/ranking/assets/images/top1_bg.png
+  - lib/src/features/ranking/assets/images/top2_bg.png
+  - lib/src/features/ranking/assets/images/top3_bg.png
+  - lib/src/features/ranking/assets/images/wealth_ranking_bg.webp

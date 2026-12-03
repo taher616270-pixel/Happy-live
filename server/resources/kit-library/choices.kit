@@ -1,0 +1,10 @@
+name: x-panel.choices
+group: Forms
+when: A group of radio buttons or checkboxes: inline choices, or option cards when each one needs a line of explanation.
+---
+# Radio and checkbox
+<x-panel.choices name="lib-gender" :options="['f' => 'Female', 'm' => 'Male']" value="f" />
+<x-panel.choices name="lib-days" type="checkbox" :options="['sat' => 'Saturday', 'sun' => 'Sunday', 'mon' => 'Monday']" :value="['sun']" />
+---
+# Cards with a description
+<x-panel.choices name="lib-plan" cards :options="['free' => ['Free', 'Core features'], 'pro' => ['Pro', 'Everything, plus the reports']]" value="pro" />

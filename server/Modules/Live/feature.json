@@ -1,0 +1,318 @@
+{
+    "contract": "2.1",
+    "slug": "live",
+    "kind": "feature",
+    "version": "1.0.112",
+    "name": {
+        "key": "live::feature.name"
+    },
+    "description": {
+        "key": "live::feature.description"
+    },
+    "app_switch": "live",
+    "requires": [
+        "base:users@1",
+        "voice_rooms@^1",
+        "room_data@^1",
+        "pk_room@^1"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "events": {
+            "listens": [
+                "Modules\\Live\\Events\\LiveStreamWebhookReceived",
+                "Modules\\VoiceRooms\\Events\\UtdStreamWebhookReceived"
+            ]
+        },
+        "theme_looks": [
+            {
+                "point": "live.controls",
+                "label": "live::looks.controls",
+                "looks": [
+                    {"id": "classic", "label": "live::looks.controls_classic", "default": true},
+                    {"id": "side_tools", "label": "live::looks.controls_side_tools"},
+                    {"id": "picture_icons", "label": "live::looks.controls_picture_icons"}
+                ]
+            },
+            {
+                "point": "live.profile_card",
+                "label": "live::looks.profile_card",
+                "looks": [
+                    {"id": "classic", "label": "live::looks.profile_card_classic", "default": true},
+                    {"id": "picture_icons", "label": "live::looks.profile_card_picture_icons"}
+                ]
+            },
+            {
+                "point": "live.list",
+                "label": "live::looks.list",
+                "looks": [
+                    {"id": "classic", "label": "live::looks.list_classic", "default": true},
+                    {"id": "list", "label": "live::looks.list_list"},
+                    {"id": "grid", "label": "live::looks.list_grid"}
+                ]
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "live.home.start_live_broadcast",
+                "label_key": "live::app_icons.start_live_broadcast",
+                "surface": "home",
+                "default": "app-icons/live/start_live_broadcast.webp",
+                "asset": "lib/src/features/live/assets/icons/start_live_broadcast.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 256
+            },
+            {
+                "key": "live.nav.live.active",
+                "label_key": "live::app_icons.nav_live_active",
+                "surface": "nav",
+                "default": "app-icons/live/nav_live_active.webp",
+                "asset": "lib/src/features/live/assets/icons/start_live_broadcast.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 256
+            },
+            {
+                "key": "live.nav.live.inactive",
+                "label_key": "live::app_icons.nav_live_inactive",
+                "surface": "nav",
+                "default": "app-icons/live/nav_live_inactive.webp",
+                "asset": "lib/src/features/live/assets/icons/start_live_broadcast.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 256
+            }
+        ],
+        "data": {
+            "secrets": {
+                "settings": [
+                    "live.utd_stream.server_secret",
+                    "live.utd_stream.callback_secret"
+                ]
+            },
+            "upload_scopes": [
+                {
+                    "slug": "live_cover",
+                    "max_bytes": 5242880,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+                    "prefix": "live"
+                }
+            ],
+            "tables": [
+                "live_tap_totals",
+                "live_session_viewers",
+                "f_live__streams",
+                "f_live__stream_admins",
+                "f_live__stream_seats",
+                "f_live__reports",
+                "f_live__stream_bans"
+            ],
+            "grandfathered": [
+                "live_tap_totals",
+                "live_session_viewers"
+            ],
+            "legacy_migrations": [
+                "2026_08_10_120000_add_is_broadcasting_to_rooms.php",
+                "2026_06_11_230000_create_live_tap_totals_table.php",
+                "2026_06_12_120000_create_live_session_viewers_table.php",
+                "2026_06_12_120100_add_live_viewers_total_to_rooms_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "rooms",
+                    "kind": "other",
+                    "reason": "2026_08_10_120000 adds rooms.is_broadcasting (boolean, default 0) with its index, and 2026_06_12_120100 adds rooms.live_viewers_total (unsigned int, default 0): the host-is-publishing flag the lives list gates on and the running broadcast's unique-viewers counter; the base code that reads them checks the column exists"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_10_27_150000 raises the AUTO_INCREMENT of the feature own table to a million above the highest id of the rooms and the streams (only ever raised) so a new stream never takes an id a room has; the statement carries the computed number"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 inserts the live switch row (insert-if-missing): OPEN on a server that already runs the app (it holds rooms or live data), CLOSED on a fresh install; an existing row, open or closed, is never touched"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000 records the live-rooms menu row and permissions that already exist on a server as the feature own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "feature:install plants the Live Rooms menu row inside the Rooms & Live section when the server does not have it (the feature own menu; removing the feature hides it)"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-live-engine-settings",
+                "path": "live-engine-settings",
+                "scope": "global",
+                "controller": "Modules\\Live\\Admin\\Controllers\\LiveEngineSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "live-engine-settings",
+                            "save",
+                            "live-engine-settings.save"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-live-reports",
+                "path": "live-reports",
+                "scope": "global",
+                "controller": "Modules\\Live\\Admin\\Controllers\\LiveReportsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "live-reports",
+                            "index",
+                            "live-reports.index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-live-room",
+                "path": "live-rooms",
+                "scope": "global",
+                "controller": "Modules\\Live\\Admin\\Controllers\\LiveStreamController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "live-rooms",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-live-room",
+                "path": "live-rooms",
+                "scope": "country",
+                "controller": "Modules\\Live\\Admin\\Controllers\\Portal\\CountryLiveStreamController",
+                "portals": {
+                    "country": [
+                        [
+                            "resource",
+                            "live-rooms",
+                            {
+                                "except": [
+                                    "create",
+                                    "store"
+                                ],
+                                "reason": "A country does not create live rooms from its panel: the grid has no create button and POST answered 500 (#456 step 4); edit, update and delete stay, scoped to the country by LiveStreamsPortalTrait."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-live-room",
+                "path": "live-rooms",
+                "scope": "region",
+                "controller": "Modules\\Live\\Admin\\Controllers\\Portal\\RegionLiveStreamController",
+                "portals": {
+                    "region": [
+                        [
+                            "resource",
+                            "live-rooms",
+                            {
+                                "all_verbs": "View-only portal screen: LiveStreamsPortalTrait denies every write verb through roomsPortalIsReadOnly (#344), the routes stay so the screen links resolve."
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Live Broadcast",
+                "icon": "fa-video-camera",
+                "children": [
+                    {
+                        "title": "Live Rooms",
+                        "uri": "live-rooms",
+                        "permission": "browse-rooms"
+                    },
+                    {
+                        "title": "Live Reports",
+                        "uri": "live-reports",
+                        "permission": "live.browse-reports"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-live-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "show-live-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "edit-live-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-live-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "live.browse-reports",
+                "category": "Live",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-live-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "country"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Live"
+}

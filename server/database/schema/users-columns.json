@@ -1,0 +1,390 @@
+{
+    "_about": "N2j 10-11: owner and definition of every column of users. base = every base server has it; any other owner = the feature that adds it with a guarded migration and is the only one that reads/writes it. Owners are PROPOSED until each owner confirms; undecided = unclaimed. A migration that adds a users column must add it here first (UsersColumnsRegistryTest). The columns, indexes and foreign keys of a feature live in Modules/<X>/Database/users-columns.json (UsersColumns::registry() merges them); this file keeps the base ones.",
+    "columns": {
+        "id": {
+            "owner": "base",
+            "type": "bigint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": null,
+            "auto": true,
+            "charset": null,
+            "collation": null
+        },
+        "online": {
+            "owner": "base",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "name": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 200,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "email": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 150,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "email_verified_at": {
+            "owner": "base",
+            "type": "timestamp",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "password": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "remember_token": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 100,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "created_at": {
+            "owner": "base",
+            "type": "timestamp",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "updated_at": {
+            "owner": "base",
+            "type": "timestamp",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "status": {
+            "owner": "base",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_first_login": {
+            "owner": "base",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "system": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 50,
+            "precision": null,
+            "nullable": true,
+            "default": "normal",
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "channel": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 50,
+            "precision": null,
+            "nullable": true,
+            "default": "normal",
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "device_token": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "bio": {
+            "owner": "base",
+            "type": "text",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "notification_id": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "type_user": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "lan": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": false,
+            "default": "en",
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "deleted_at": {
+            "owner": "base",
+            "type": "timestamp",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "android_version": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "ios_version": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "huawei_version": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_logout": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "firebase_uid": {
+            "owner": "base",
+            "type": "char",
+            "unsigned": false,
+            "length": 36,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "last_seen_at": {
+            "owner": "base",
+            "type": "timestamp",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "gender": {
+            "owner": "base",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "search_name": {
+            "owner": "base",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 200,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        }
+    },
+    "indexes": {
+        "idx_device_token": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "device_token"
+            ]
+        },
+        "idx_last_seen": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "last_seen_at",
+                "online"
+            ]
+        },
+        "idx_users_deleted_at": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "deleted_at"
+            ]
+        },
+        "idx_users_online_lastseen": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "online",
+                "last_seen_at"
+            ]
+        },
+        "users_email_unique": {
+            "owner": "base",
+            "unique": true,
+            "columns": [
+                "email"
+            ]
+        },
+        "users_firebase_uid_unique": {
+            "owner": "base",
+            "unique": true,
+            "columns": [
+                "firebase_uid"
+            ]
+        },
+        "users_name_index": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "name"
+            ]
+        },
+        "users_search_name_index": {
+            "owner": "base",
+            "unique": false,
+            "columns": [
+                "search_name"
+            ]
+        }
+    },
+    "foreign_keys": {}
+}

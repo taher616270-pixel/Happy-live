@@ -1,0 +1,7 @@
+name: <select data-navigate-param="status">
+group: Search & filters
+class: data-navigate-param
+when: A drop-down that filters the page by the address: choosing a value puts it in ?name= of the current address, keeps the other parameters and reloads the page (without a full reload where the panel can). An empty value removes the parameter.
+---
+# A status filter
+<select class="pnl-input" data-navigate-param="status" aria-label="Status"><option value="">All</option><option value="open">Open</option><option value="closed">Closed</option></select>

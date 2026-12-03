@@ -1,0 +1,309 @@
+{
+    "ceiling": 76,
+    "files": [
+        {
+            "file": "tests/Feature/Admin/AppIconsTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Admin/MenuPermissionPickerOffersInstalledOnlyTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Admin/PanelHasNoFixedColorsTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Admin/PanelRepeaterRatchetTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Admin/PanelSettingsLastTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Admin/PusherSetupGuideTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Api/ThemeColorsAreServedByTheBaseTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Deploy/EverySupervisorProgramNamesARegisteredCommandTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Deploy/JobsContainerGathersOpenFeatureWorkersTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Features/BaseRequirementsAreComparedTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/DevChannelCommandsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureActivatorTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureAfterInstallHookTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureCommandsModulesPathTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureCommandsRunWhenOffTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallImportsItsTextsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallPackagesTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallSeedsSettingDefaultsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallerClosesUnreleasedTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallerOwnedStructureTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureInstallerTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureJobPipeKeepsMoneyJobsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureLifecycleEndToEndTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeaturePanelHooksTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureRegistryFrozenCacheFollowsStatusesTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureRemoveDropsItsMenuRowsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureRemoveDropsItsPermissionsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureSwitchHardeningTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureSwitchHidesTheFeatureTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureSwitchWrappedJobsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureUpgradeRunsNewMigrationsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureUpgradeTasksTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FeatureVerifyTextsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/FirstPartyNameInstallTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/PanelAssetsSlotTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/PanelScreenIdDeclaredByTwoFeaturesTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/PanelScreensRegistrarTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/PanelSlotsApplierTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Features/PublishedMapLibrariesAreNotTheBasesTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Features/RequiresServicesRuntimeTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Features/RestoreEnabledTypesSkipsARefusedFeatureTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Migrations/BaseOnlyServesItsAppTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Migrations/ClaimTheLegacyParkedMenuRowsTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Migrations/MigrationsDoNotDependOnApplicationCodeTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Migrations/RetiredMigrationsAreInventoriedButNeverRunTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Notifications/AdminOnlyTypesAreNotOnTheUserSettingsTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Notifications/BrowserPushRegistrationTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Notifications/NotificationRowsOfAFeatureNotOnDiskMigrationTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Notifications/NotificationTypesBelongToTheirFeatureTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Notifications/NotificationTypesOfAFeatureSlotTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Queue/NoAfterResponseDispatchGuardTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Rbac/DenyPortalRolesGuardTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Rbac/HandleActionRegistryTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Regression/DeadPagesRemovedTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Rewards/NoRewardGrantOutsideEngineTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Rewards/NoSecondRewardRegistryTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Rewards/RewardEngineTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Secrets/GamesUtdSecretsDeclaredTest.php",
+            "reason": "the methods that need a feature carry a method-level #[Group] (not run in the published base); the others build a fixture of their own and are green on the export with no Modules/"
+        },
+        {
+            "file": "tests/Feature/Users/AccountForfeitersTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Feature/Users/EveryUserDeleteRecordsTheBalancesTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Integration/ApiContract/RouteManifestContractTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/DevChannelTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/FeatureContractTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/FeaturePackagesTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/FeatureRegistryTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/FeatureValidatorTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/LegacyKeysSeamIsTestOnlyTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/PanelScreenNarrowTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/RequiresServicesManifestTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Features/SigningHardeningTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/I18n/AppKeyOneValueRatchetTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/I18n/CompanyNamesAreNeverTranslatedTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Migrations/EveryBaselineTableHasAMigrationTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Secrets/InventoryOfSecretsIsDeclaredTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Support/HelperStaticCallsExistTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        },
+        {
+            "file": "tests/Unit/Support/TestOnlyFlushesAreNeverCalledByTheApplicationTest.php",
+            "reason": "builds a fixture tree of its own or only reads a manifest path when one exists: it is green on the export with no Modules/ (proved by the base run of 2026-11-14)"
+        }
+    ]
+}

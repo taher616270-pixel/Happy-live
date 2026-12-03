@@ -1,0 +1,25 @@
+{
+    "version": 1,
+    "slug": "music",
+    "module": "Music",
+    "feature_version": "1.0.21",
+    "sha256": "f62c96efe0742b88af3951df5cc39b55972ee38b186362846aa3e599e24e23fc",
+    "releases": {
+        "1.0.16": "3656bf9c05c08e1cbc9108fdbaecac908da77bf3155a92570298c2bcbd14383d",
+        "1.0.17": "262b36e31a93487d15c2bd3a5a486404e7790934f07d9254ca2d43300e281ba9",
+        "1.0.18": "6e780c939f46cb31a0855cea5d658178eac7cd725b07aa1527070712eb99052d",
+        "1.0.19": "6a20b19ebe7c5cc5f4cb85e0b6511ff27a25f6440c1872fe2c9512222a938a01",
+        "1.0.20": "aef2330bebc240a635bf2d0163e3d25719bbc48d422e8b02f9164eabffed135e",
+        "1.0.21": "f62c96efe0742b88af3951df5cc39b55972ee38b186362846aa3e599e24e23fc"
+    },
+    "changelog": {
+        "1.0.16": "a122dfc919c0f580c0bfe4bbb185ffd16429a13818ccc7287ed6f30b8f2cd693",
+        "1.0.17": "36f45381dd4c84664b45f63bf89fecd215fc2a7ddade2398535b852eb488bf2f",
+        "1.0.18": "7c127c8525fc95c2ab3fe0579a7de8552892b598af47c3c590fa62abb672ec50",
+        "1.0.19": "b44df68480ab156c0b65c7589d3279c6f102d49627f0f43e09d5225b178cd201",
+        "1.0.20": "2a200ec7e8425889430c4e7686f5d47b773f662d8ae736361c1ec4dde7babfc2",
+        "1.0.21": "501e394c96402493687c9e931866fdf7157b738f874ebede7a9bc45061414177"
+    },
+    "key_id": "ce76393fa901c372",
+    "signature": "Qj4OnvRdF/2m5uACuJDvtCtsb5pr26F12vu0SrDYUvU+ziMDfF1CUxRLZnEpFsXoFW5zpyh5O68ES+pL+fFiAQ=="
+}

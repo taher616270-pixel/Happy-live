@@ -1,0 +1,206 @@
+{
+    "contract": "2.1",
+    "slug": "emoji",
+    "kind": "addon",
+    "parent": "voice_rooms",
+    "version": "1.1.38",
+    "name": {
+        "key": "emoji::feature.name"
+    },
+    "description": {
+        "key": "emoji::feature.description"
+    },
+    "app_switch": "emoji",
+    "requires": [
+        "base:users@1",
+        "voice_rooms@^1",
+        "animated_media@^1"
+    ],
+    "namespace": "Modules\\Emoji",
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            },
+            "admin": {
+                "file": "Routes/web.php"
+            }
+        },
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "emoji_media",
+                    "max_bytes": 20971520,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "image/webp", "video/mp4"],
+                    "prefix": "emoji"
+                }
+            ],
+            "tables": [
+                "emojis",
+                "emoji_categories",
+                "f_emoji__emojis_seed_backup",
+                "f_emoji__emoji_categories_seed_backup"
+            ],
+            "grandfathered": [
+                "emojis",
+                "emoji_categories"
+            ],
+            "legacy_migrations": [
+                "2022_12_16_085233_create_emojis_table.php",
+                "2024_06_09_103907_add_name_en_to_emojis.php",
+                "2025_12_09_073709_create_emoji_categories_table.php",
+                "2025_12_09_083958_add_category_id_to_emojis.php",
+                "2025_12_11_091532_add_image_type_to_emojis.php",
+                "2025_12_21_114828_add_sort_to_emoji_categories.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000_record_the_emoji_panel_rows_that_already_exist records the emoji menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000_settle_the_emoji_switch_row inserts the emoji switch row, OPEN, on a server that already runs rooms and has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                }
+            ],
+            "seeders": [
+                "Modules\\Emoji\\Database\\Seeders\\EmojiCatalogSeeder"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-emojis",
+                "path": "emojis",
+                "scope": "global",
+                "controller": "Modules\\Emoji\\Http\\Controllers\\web\\EmojiController",
+                "models": [
+                    "Modules\\Emoji\\Entities\\Emoji"
+                ],
+                "actions": [
+                    "Modules\\Emoji\\Actions\\MoveEmojiCategoryAction",
+                    "Modules\\Emoji\\Actions\\Grid\\MoveGroupEmoji"
+                ]
+            },
+            {
+                "id": "admin-emoji-categories",
+                "path": "emoji-categories",
+                "scope": "global",
+                "controller": "Modules\\Emoji\\Http\\Controllers\\web\\EmojiCategoryController",
+                "models": [
+                    "Modules\\Emoji\\Entities\\EmojiCategory"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Emojis",
+                "icon": "fa-smile-o",
+                "after": "Gifts",
+                "children": [
+                    {
+                        "title": "Emojis",
+                        "uri": "emojis",
+                        "permission": "browse-emoji"
+                    },
+                    {
+                        "title": "Emoji Categories",
+                        "uri": "emoji-categories",
+                        "permission": "browse-emoji-categories"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "move-switch-emoji",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-emoji-categories",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-emoji-categories",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-emoji-categories",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-emoji-categories",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-emoji-categories",
+                "legacy": true,
+                "category": "emojis",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    }
+}

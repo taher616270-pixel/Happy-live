@@ -1,0 +1,205 @@
+[
+    {
+        "point": "layout.bottom_bar",
+        "label": "themes::looks.bottom_bar",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.bottom_bar_classic",
+                "default": true
+            },
+            {
+                "id": "icons_only",
+                "label": "themes::looks.bottom_bar_icons_only"
+            },
+            {
+                "id": "compact",
+                "label": "themes::looks.bottom_bar_compact"
+            },
+            {
+                "id": "floating",
+                "label": "themes::looks.bottom_bar_floating"
+            },
+            {
+                "id": "mico",
+                "label": "themes::looks.bottom_bar_mico"
+            },
+            {
+                "id": "nuo",
+                "label": "themes::looks.bottom_bar_nuo",
+                "preset_only": true
+            },
+            {
+                "id": "snapy",
+                "label": "themes::looks.bottom_bar_snapy",
+                "preset_only": true
+            }
+        ]
+    },
+    {
+        "point": "layout.shell",
+        "label": "themes::looks.shell",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.shell_classic",
+                "default": true
+            },
+            {
+                "id": "keep_alive",
+                "label": "themes::looks.shell_keep_alive"
+            },
+            {
+                "id": "party",
+                "label": "themes::looks.shell_party"
+            },
+            {
+                "id": "audio_social",
+                "label": "themes::looks.shell_audio_social",
+                "preset_only": true
+            }
+        ]
+    },
+    {
+        "point": "auth.welcome",
+        "label": "themes::looks.welcome",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.welcome_classic",
+                "default": true
+            },
+            {
+                "id": "gradient",
+                "label": "themes::looks.welcome_gradient"
+            }
+        ]
+    },
+    {
+        "point": "auth.login",
+        "label": "themes::looks.login",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.login_classic",
+                "default": true
+            },
+            {
+                "id": "gradient",
+                "label": "themes::looks.login_gradient"
+            }
+        ]
+    },
+    {
+        "point": "profile.me",
+        "label": "themes::looks.profile_me",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.profile_me_classic",
+                "default": true
+            },
+            {
+                "id": "header_art",
+                "label": "themes::looks.profile_me_header_art"
+            },
+            {
+                "id": "grid",
+                "label": "themes::looks.profile_me_grid"
+            },
+            {
+                "id": "chips",
+                "label": "themes::looks.profile_me_chips"
+            },
+            {
+                "id": "mico",
+                "label": "themes::looks.profile_me_mico"
+            },
+            {
+                "id": "nuo",
+                "label": "themes::looks.profile_me_nuo",
+                "preset_only": true
+            },
+            {
+                "id": "snapy",
+                "label": "themes::looks.profile_me_snapy",
+                "preset_only": true
+            }
+        ]
+    },
+    {
+        "point": "sheet.scene",
+        "label": "themes::looks.sheet_scene",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.sheet_scene_classic",
+                "default": true
+            },
+            {
+                "id": "mico",
+                "label": "themes::looks.sheet_scene_mico"
+            },
+            {
+                "id": "asri",
+                "label": "themes::looks.sheet_scene_asri"
+            }
+        ]
+    },
+    {
+        "point": "themes.palette",
+        "label": "themes::looks.palette",
+        "looks": [
+            {
+                "id": "classic",
+                "label": "themes::looks.palette_classic",
+                "default": true
+            },
+            {
+                "id": "nuo",
+                "label": "themes::looks.palette_nuo",
+                "preset_only": true
+            },
+            {
+                "id": "snapy",
+                "label": "themes::looks.palette_snapy",
+                "preset_only": true
+            },
+            {
+                "id": "mico",
+                "label": "themes::looks.palette_mico",
+                "preset_only": true
+            },
+            {
+                "id": "naqi",
+                "label": "themes::looks.palette_naqi",
+                "preset_only": true
+            },
+            {
+                "id": "asri",
+                "label": "themes::looks.palette_asri",
+                "preset_only": true
+            },
+            {
+                "id": "zujaji",
+                "label": "themes::looks.palette_zujaji",
+                "preset_only": true
+            }
+        ]
+    },
+    {
+        "point": "themes.mode",
+        "label": "themes::looks.mode",
+        "looks": [
+            {
+                "id": "follow",
+                "label": "themes::looks.mode_follow",
+                "default": true
+            },
+            {
+                "id": "light",
+                "label": "themes::looks.mode_light"
+            }
+        ]
+    }
+]

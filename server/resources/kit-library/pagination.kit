@@ -1,0 +1,7 @@
+name: x-panel.pagination
+group: Tables & lists
+when: Showing 21 to 40 of 248, a per-page choice and the pager. Takes any Laravel paginator.
+---
+# A paginator of 248
+@php $paginator = new \Illuminate\Pagination\LengthAwarePaginator([], 248, 20, 3, ['path' => '/admin/users']); @endphp
+<x-panel.pagination :paginator="$paginator" :per-page="[20, 50, 100]" />

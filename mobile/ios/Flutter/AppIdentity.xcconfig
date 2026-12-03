@@ -1,0 +1,7 @@
+// Single source for the iOS-native strings that reach the user before any
+// Dart config can load (launcher name, custom URL scheme). Change the lines
+// below to rebrand; PRODUCT_BUNDLE_IDENTIFIER (project.pbxproj) remains the
+// single source for the bundle id itself, referenced from Info.plist via
+// $(PRODUCT_BUNDLE_IDENTIFIER).
+APP_DISPLAY_NAME = App Go
+APP_URL_SCHEME = appgo

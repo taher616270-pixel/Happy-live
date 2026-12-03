@@ -1,0 +1,12 @@
+{
+    "api/bad-words": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "throttle:60,1"
+        ]
+    }
+}

@@ -1,0 +1,13 @@
+{
+    "name": "Levels",
+    "alias": "levels",
+    "description": "User levels: the wealth / charm / charge ladders, the exp that climbs them, the level rewards and the panel that edits them.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Levels\\Providers\\LevelsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

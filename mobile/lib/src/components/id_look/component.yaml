@@ -1,0 +1,9 @@
+# The ID look component: how a user's ID is painted (the colour and the effect of the special ID they wear, the line that carries it) and the reader
+# that takes it from the fields a user keeps raw (`UserExtras`). A feature that imports anything under lib/src/components/id_look must list `id_look`
+# in tools/features.yaml. It knows no feature.
+id: id_look
+requires: []
+paths:
+  - lib/src/components/id_look
+pubspec_dependencies: |
+pubspec_overrides: |

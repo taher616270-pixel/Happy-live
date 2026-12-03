@@ -1,0 +1,7 @@
+{
+    "about": "Per-file ceilings for tests/Unit/Audit/PanelLocationReloadRatchetTest: sites of location.reload( in panel files. Counts may go down, never up; the allow-list lives in tests/Support/PanelReloadScanner.php. Regenerate with: php tests/Support/panel_location_reload_baseline.php",
+    "total": 1,
+    "files": {
+        "public/js/panel-kit.js": 1
+    }
+}

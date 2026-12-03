@@ -1,0 +1,9 @@
+{
+    "about": "Per-file ceilings for tests/Unit/I18n/PanelCalledKeysRatchetTest: (key, language) pairs a panel file calls that the language does not really answer. Counts may go down, never up. Regenerate with: php tests/Support/panel_called_keys_baseline.php",
+    "locales": [
+        "ar",
+        "en"
+    ],
+    "total": 0,
+    "files": []
+}

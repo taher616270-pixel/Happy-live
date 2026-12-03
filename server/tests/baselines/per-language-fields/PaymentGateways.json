@@ -1,0 +1,12 @@
+{
+    "fields": [
+        "Modules/PaymentGateways/Http/Controllers/Panel/ChargeCountryController.php|label-use|arabic name",
+        "Modules/PaymentGateways/Http/Controllers/Panel/ChargeCountryController.php|label-use|english name",
+        "Modules/PaymentGateways/Http/Resources/ChargeCountryResource.php|use|e_name",
+        "Modules/PaymentGateways/Support/WithdrawMethodsAnswer.php|use|name_en",
+        "Modules/PaymentGateways|label|arabic name",
+        "Modules/PaymentGateways|label|e_name",
+        "Modules/PaymentGateways|label|english name",
+        "Modules/PaymentGateways|migration|name_en"
+    ]
+}

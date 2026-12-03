@@ -1,0 +1,11 @@
+name: x-panel.modal
+group: Overlays
+when: A dialog over the page: a form, a confirmation or a picture. Opened by any element with data-modal.
+---
+# A dialog (open)
+<x-panel.modal id="lib-modal" title="Ban user" open>
+    Ban User A for 24 hours?
+</x-panel.modal>
+---
+# A confirmation
+<x-panel.modal id="lib-confirm" variant="confirm" tone="danger" icon="fa fa-trash" title="Delete the item?" open>This cannot be undone.</x-panel.modal>

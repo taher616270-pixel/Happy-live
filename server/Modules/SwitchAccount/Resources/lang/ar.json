@@ -1,0 +1,14 @@
+{
+    "Not Allow to add same account": "غير مسموح بأضافة نفس الحساب!",
+    "Number of accounts that can be registered with same device": "عدد الحسابات التي يمكن تسجيلها بنفس الجهاز",
+    "register accounts": "حسابات مسجّلة",
+    "register account": "حساب مسجّل",
+    "forbidden": "غير مسموح",
+    "addons": "الإضافات",
+    "accounts per device": "حساب لكل جهاز",
+    "receiver_id": "معرّف المستلم",
+    "e_name": "الاسم بالإنجليزية",
+    "img1": "الصورة الاولي",
+    "img2": "الصورة الثانية",
+    "show_img": "عرض الصورة"
+}

@@ -1,0 +1,16 @@
+name: x-panel.board
+group: Statistics & charts
+when: A page of statistics each administrator arranges card by card: drag, move with arrows, hide or show, kept per administrator.
+---
+# A board with one section (Customize is shown when save-url is given)
+<x-panel.board :layout="[]">
+    <section class="pnl-dsec" data-key="lib-demo">
+        <header class="pnl-dsec__head"><h2 class="pnl-dsec__title">Demo section</h2></header>
+        <div class="pnl-dsec__body">
+            <x-panel.stat-grid>
+                <x-panel.stat-card data-card="lib.users" label="Users" value="12,480" icon="fa fa-users" />
+                <x-panel.stat-card data-card="lib.online" label="Online" value="342" tone="info" icon="fa fa-signal" />
+            </x-panel.stat-grid>
+        </div>
+    </section>
+</x-panel.board>

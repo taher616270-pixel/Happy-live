@@ -1,0 +1,6 @@
+{
+    "fields": [
+        "Modules/SwitchAccount/Transformers/AccountResource.php|use|e_name",
+        "Modules/SwitchAccount|label|e_name"
+    ]
+}

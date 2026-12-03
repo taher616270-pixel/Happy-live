@@ -1,0 +1,2 @@
+/* the public form pages (Form's webview/layout.blade.php, a whole document outside the panel): the page's font follows the language */
+body{font-family:var(--font-face)}

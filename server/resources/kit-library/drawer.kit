@@ -1,0 +1,9 @@
+name: x-panel.drawer
+group: Overlays
+when: A panel that slides in from the end edge: a longer form beside the list it belongs to.
+---
+# Open drawer
+<x-panel.drawer id="lib-drawer" title="Ban user" size="sm" open>
+    The ban form goes here.
+    <x-slot:foot><x-panel.button data-drawer-close>Cancel</x-panel.button><x-panel.button variant="danger">Ban</x-panel.button></x-slot:foot>
+</x-panel.drawer>

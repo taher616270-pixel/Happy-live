@@ -1,0 +1,1097 @@
+{
+    "contract": "2.1",
+    "slug": "voice_rooms",
+    "kind": "feature",
+    "version": "1.5.201",
+    "name": {
+        "key": "voice_rooms::feature.name"
+    },
+    "description": {
+        "key": "voice_rooms::feature.description"
+    },
+    "app_switch": "voice_rooms",
+    "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "profile@^2"
+    ],
+    "requires_services": [
+        "pusher"
+    ],
+    "optional": [
+        "animated_media",
+        "vip"
+    ],
+    "namespace": "Modules\\VoiceRooms",
+    "slots": {
+        "app_icons": [
+            {
+                "key": "voice_rooms.card.visitors",
+                "label_key": "voice_rooms::app_icons.card_visitors",
+                "surface": "card",
+                "default": "app-icons/voice_rooms/visitors.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            },
+            {
+                "key": "voice_rooms.bar.games",
+                "label_key": "voice_rooms::app_icons.bar_games",
+                "surface": "bar",
+                "default": "app-icons/voice_rooms/games.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            },
+            {
+                "key": "voice_rooms.home.open_room",
+                "label_key": "voice_rooms::app_icons.home_open_room",
+                "surface": "home",
+                "default": "app-icons/voice_rooms/open_room.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "translatable": [
+            {
+                "table": "f_voice_rooms__room_rules",
+                "column": "rule",
+                "label": "Room rules",
+                "max_length": 2000,
+                "multiline": true,
+                "written_by": "admin"
+            }
+        ],
+        "theme_looks": [
+            {
+                "point": "voice_rooms.home",
+                "label": "voice_rooms::looks.home",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.home_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "sticky_tabs",
+                        "label": "voice_rooms::looks.home_sticky_tabs"
+                    },
+                    {
+                        "id": "header_tabs",
+                        "label": "voice_rooms::looks.home_header_tabs"
+                    },
+                    {
+                        "id": "chip_filters",
+                        "label": "voice_rooms::looks.home_chip_filters"
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.home_mico"
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.home_snapy",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "nuo",
+                        "label": "voice_rooms::looks.home_nuo",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.card",
+                "label": "voice_rooms::looks.card",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.card_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "flat",
+                        "label": "voice_rooms::looks.card_flat"
+                    },
+                    {
+                        "id": "glass",
+                        "label": "voice_rooms::looks.card_glass"
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.card_mico"
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.card_snapy",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.header",
+                "label": "voice_rooms::looks.header",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.header_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "bar_games",
+                        "label": "voice_rooms::looks.header_bar_games"
+                    },
+                    {
+                        "id": "slim",
+                        "label": "voice_rooms::looks.header_slim"
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.header_mico"
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.header_snapy",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "nuo",
+                        "label": "voice_rooms::looks.header_nuo",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.controls",
+                "label": "voice_rooms::looks.controls",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.controls_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "picture_icons",
+                        "label": "voice_rooms::looks.controls_picture_icons"
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.visitors",
+                "label": "voice_rooms::looks.visitors",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.visitors_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "pill",
+                        "label": "voice_rooms::looks.visitors_pill"
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.room_layout",
+                "label": "voice_rooms::looks.room_layout",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.room_layout_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.room_layout_mico"
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.top_bar",
+                "label": "voice_rooms::looks.top_bar",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.top_bar_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "nuo",
+                        "label": "voice_rooms::looks.top_bar_nuo",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "asri",
+                        "label": "voice_rooms::looks.top_bar_asri",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "naqi",
+                        "label": "voice_rooms::looks.top_bar_naqi",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "zujaji",
+                        "label": "voice_rooms::looks.top_bar_zujaji",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.top_bar_mico",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.top_bar_snapy",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.comments",
+                "label": "voice_rooms::looks.comments",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.comments_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "nuo",
+                        "label": "voice_rooms::looks.comments_nuo",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "asri",
+                        "label": "voice_rooms::looks.comments_asri",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "naqi",
+                        "label": "voice_rooms::looks.comments_naqi",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "zujaji",
+                        "label": "voice_rooms::looks.comments_zujaji",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.comments_mico",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.comments_snapy",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.bottom_bar",
+                "label": "voice_rooms::looks.bottom_bar",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.bottom_bar_classic",
+                        "default": true
+                    },
+                    {
+                        "id": "asri",
+                        "label": "voice_rooms::looks.bottom_bar_asri",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "naqi",
+                        "label": "voice_rooms::looks.bottom_bar_naqi",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "zujaji",
+                        "label": "voice_rooms::looks.bottom_bar_zujaji",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "mico",
+                        "label": "voice_rooms::looks.bottom_bar_mico",
+                        "preset_only": true
+                    },
+                    {
+                        "id": "snapy",
+                        "label": "voice_rooms::looks.bottom_bar_snapy",
+                        "preset_only": true
+                    }
+                ]
+            },
+            {
+                "point": "voice_rooms.header_image",
+                "label": "voice_rooms::looks.header_image",
+                "looks": [
+                    {
+                        "id": "classic",
+                        "label": "voice_rooms::looks.header_image_none",
+                        "default": true
+                    },
+                    {
+                        "id": "header",
+                        "label": "voice_rooms::looks.header_image_header"
+                    },
+                    {
+                        "id": "background",
+                        "label": "voice_rooms::looks.header_image_background"
+                    }
+                ]
+            }
+        ],
+        "wallet_charge_types": [{ "type": "create_room" }],
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "events": {
+            "emits": [
+                {
+                    "name": "voice_rooms.utd_stream_webhook_received",
+                    "version": 1,
+                    "payload_schema": {"name": "string (track_published, track_unpublished, pk_started, pk_ended or track)", "data": "array (the engine webhook body as it was sent)"}
+                }
+            ]
+        },
+        "data": {
+            "secrets": {
+                "settings": [
+                    "voice_rooms.utd_stream.server_secret",
+                    "voice_rooms.utd_stream.callback_secret"
+                ]
+            },
+            "upload_scopes": [
+                {
+                    "slug": "voice_rooms_room_cover",
+                    "max_bytes": 8388608,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+                    "prefix": "voice_rooms-cover"
+                },
+                {
+                    "slug": "voice_rooms_mode_image",
+                    "max_bytes": 10485760,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+                    "prefix": "voice_rooms-mode"
+                }
+            ],
+            "tables": [
+                "rooms",
+                "entered_rooms",
+                "room_visitors",
+                "room_top_users",
+                "room_private_messages",
+                "room_microphones",
+                "room_administrators",
+                "room_blacklist",
+                "bans_rooms",
+                "room_categories",
+                "kick_records",
+                "live_times",
+                "mics",
+                "streaming_room_sessions",
+                "streaming_participant_sessions",
+                "streaming_tracks",
+                "streaming_analytics",
+                "room_salaries",
+                "user_presence_sessions",
+                "room_targets",
+                "f_voice_rooms__reports",
+                "f_voice_rooms__room_rules",
+                "f_voice_rooms__menu_backup",
+                "f_voice_rooms__role_menu_backup",
+                "f_voice_rooms__room_amounts_backup_20261116",
+                "f_voice_rooms__private_message_price_backup_20261116"
+            ],
+            "grandfathered": [
+                "rooms",
+                "entered_rooms",
+                "room_visitors",
+                "room_top_users",
+                "room_private_messages",
+                "room_microphones",
+                "room_administrators",
+                "room_blacklist",
+                "bans_rooms",
+                "room_categories",
+                "kick_records",
+                "live_times",
+                "mics",
+                "streaming_room_sessions",
+                "streaming_participant_sessions",
+                "streaming_tracks",
+                "streaming_analytics",
+                "room_salaries",
+                "user_presence_sessions",
+                "room_targets",
+                "silvers",
+                "silver_histories",
+                "charge_winners",
+                "user_payment_withdraws",
+                "user_payment_withdraw_fields",
+                "super_package_rewards",
+                "package_rewards",
+                "game_sessions"
+            ],
+            "legacy_migrations": [
+                "2026_10_29_200000_voice_rooms_converge_users_columns_and_indexes",
+                "2026_10_04_220000_add_lifted_columns_to_bans_rooms.php",
+                "2022_11_23_043232_create_rooms_table.php",
+                "2022_11_28_035656_create_room_categories_table.php",
+                "2022_11_28_145014_change_some_columns_in_rooms.php",
+                "2022_12_01_022801_change_some_other_columns_in_rooms.php",
+                "2023_02_16_110910_add_mode_to_rooms.php",
+                "2023_02_27_194056_add_session_to_rooms.php",
+                "2023_03_12_161832_add_hour_hot_to_rooms.php",
+                "2023_04_05_182654_add_vcount_to_rooms.php",
+                "2023_05_16_192356_add_top_room_to_rooms.php",
+                "2023_05_23_100134_create_entered_rooms_table.php",
+                "2023_05_24_192356_add_max_admin_to_rooms.php",
+                "2023_05_30_192356_add_count_user_socket_to_rooms.php",
+                "2023_06_26_133635_add_no_of_members_to_rooms_table.php",
+                "2023_08_16_120634_add_show_pk_in_room.php",
+                "2023_08_16_122905_add_room_top_user_table.php",
+                "2023_11_04_102838_add_top_user_id_to_room.php",
+                "2023_12_04_125313_add_pin_to_rooms.php",
+                "2023_12_25_104305_create_private_messages_table.php",
+                "2024_02_08_140904_create_kick_records_table.php",
+                "2024_02_13_142153_update_top_user_id_name_table.php",
+                "2024_02_13_143903_add_sort_number_table.php",
+                "2024_03_20_104110_update_table_room_cateories.php",
+                "2024_04_08_140857_create_room_visitors_table.php",
+                "2024_05_09_090120_add_game_id_to_rooms.php",
+                "2024_05_19_105140_add_columns_to_rooms.php",
+                "2024_05_19_113154_add_level_id_to_rooms.php",
+                "2024_05_29_113154_add_coins_game_rooms.php",
+                "2024_06_09_142714_add_name_en_to_room_categories.php",
+                "2024_07_10_134212_add_writing_disabled_to_rooms.php",
+                "2024_07_15_105544_add_is_pk_custom_to_rooms.php",
+                "2024_12_23_131206_alter_type_column_in_room_categories_table.php",
+                "2025_03_10_092302_add_type_and_is_live_to_rooms.php",
+                "2025_03_23_215238_create_bans_rooms_table.php",
+                "2025_04_06_141837_add_is_comment_closed_column_to_rooms_table.php",
+                "2025_07_30_100544_drop_kicked_user_id_constrained_from_kick_records_table.php",
+                "2025_08_28_135540_drop_duplicate_index_in_room_visitors_table.php",
+                "2025_09_07_120332_change_type_column_in_rooms_table.php",
+                "2025_09_30_080952_add_max_to_rooms.php",
+                "2025_10_28_064622_add_additional_admin_to_rooms_table.php",
+                "2025_11_02_120509_create_room_microphones_table.php",
+                "2026_01_28_063551_add_coulomn_to_rooms.php",
+                "2026_05_18_065800_create_room_administrators_table.php",
+                "2026_05_18_070445_create_room_blacklist_table.php",
+                "2026_05_20_052435_enhance_room_visitors_table.php",
+                "2026_06_03_000001_unique_and_dedup_room_visitors_table.php",
+                "2026_06_11_233000_add_permissions_to_room_administrators.php",
+                "2026_06_16_120000_add_popular_rooms_composite_indexes.php",
+                "2026_08_19_122000_add_unique_numid_to_rooms.php",
+                "2026_09_04_140000_add_room_lookup_indexes_to_entered_rooms_table.php",
+                "2026_09_05_220000_add_target_lifetime_diamonds_to_rooms_table.php",
+                "2026_10_09_100000_add_chat_tabs_enabled_to_rooms.php",
+                "2023_11_15_111535_add_microphone_admin_sites_column_in_rooms",
+                "2024_05_29_112915_create_room_salaries_table",
+                "2025_06_29_131626_create_image_size",
+                "2025_08_03_091633_add_indexes_to_tables",
+                "2025_08_05_075309_add_indexes",
+                "2026_05_05_084856_add_columns_to_profiles",
+                "2026_05_18_052949_optimize_status_type_columns",
+                "2026_05_18_053056_optimize_varchar_lengths",
+                "2026_05_25_000001_add_performance_indexes",
+                "2026_09_16_120000_restore_live_feature_tables",
+                "2023_01_10_114400_create_live_times_table.php",
+                "2023_03_29_110018_add_user_id_to_live_times.php",
+                "2026_05_10_130100_fix_live_times_column_types.php",
+                "2022_11_27_014958_create_mics_table.php",
+                "2026_05_14_064136_create_streaming_room_sessions_table.php",
+                "2026_05_14_064138_create_streaming_participant_sessions_table.php",
+                "2026_05_14_064140_create_streaming_tracks_table.php",
+                "2026_05_14_064142_create_streaming_analytics_table.php",
+                "2026_05_14_070015_add_total_messages_to_streaming_analytics_table.php",
+                "2026_10_28_000002_rename_room_intro_to_room_description",
+                "2026_11_12_100000_give_rooms_type_its_audio_default_back"
+            ],
+            "alters": [
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_10_120000 moves the rooms' screens (by uri) from the root Rooms & Live to the root Rooms, made when missing, after a copy of the moved rows to f_voice_rooms__menu_backup; the old root is copied and removed only when nothing is left under it"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_10_120000 binds the new Rooms root to the roles the old Rooms & Live root had (only when it makes the root); removes the old root's role links when the old root goes (copied first to f_voice_rooms__role_menu_backup)"
+                },
+                {
+                    "table": "configs",
+                    "kind": "dml",
+                    "reason": "2026_10_28_000010 inserts the max_room_admin config row (insert-if-missing; a value already saved is never touched)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000_record_the_voice_rooms_panel_rows_that_already_exist records the rooms menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000_settle_the_voice_rooms_switch_row inserts the voice_rooms switch row, OPEN, on a server that already has rooms and none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "user_unions",
+                    "kind": "dml",
+                    "reason": "2026_05_18_052949_optimize_status_type_columns (moved here from the base, same name and bytes; ran once on every server) normalises the status/type columns of the rooms and of the game and union tables it also reaches"
+                },
+                {
+                    "table": "record_room_games",
+                    "kind": "dml",
+                    "reason": "2026_05_18_052949_optimize_status_type_columns (moved here from the base, same name and bytes; ran once on every server) normalises the status/type columns of the rooms and of the game and union tables it also reaches"
+                },
+                {
+                    "table": "user_game_challenges",
+                    "kind": "dml",
+                    "reason": "2026_05_18_052949_optimize_status_type_columns (moved here from the base, same name and bytes; ran once on every server) normalises the status/type columns of the rooms and of the game and union tables it also reaches"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_10_23_200000_drop_the_unread_room_cup_settings_rows: deletes the room_cup and room_cup_setting rows nothing reads (moved here from the base migrations unchanged; it touches rows of base tables only when it runs); 2026_11_13_100000_retire_the_make_rooms_top_setting deletes the make_rooms_top row (logged first): the rooms list shows every open room, so the switch has nothing left to decide; 2026_11_14_100000_move_the_gift_banner_threshold_to_where_it_is_read deletes the total_gift_price row of configs (logged first, never moved): the gift banner threshold is read from settings, so that row was never in force"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_10_29_200000_voice_rooms_converge_users_columns_and_indexes: makes users.now_room_uid bigint unsigned with its index and drops two duplicate users indexes; the statements are guarded by information_schema and SHOW INDEX checks (built at run time), so a database already in that end state is left alone"
+                }
+            ],
+            "legacy_fk_migrations": [
+                "2023_08_16_122905_add_room_top_user_table.php",
+                "2023_11_04_102838_add_top_user_id_to_room.php",
+                "2023_12_25_104305_create_private_messages_table.php",
+                "2024_02_08_140904_create_kick_records_table.php",
+                "2024_02_13_142153_update_top_user_id_name_table.php",
+                "2026_05_18_065800_create_room_administrators_table.php",
+                "2026_05_18_070445_create_room_blacklist_table.php",
+                "2026_09_16_120000_restore_live_feature_tables.php"
+            ],
+            "seeders": [
+                "Modules\\VoiceRooms\\Database\\Seeders\\PkBackgroundAssetFixSeeder",
+                "Modules\\VoiceRooms\\Database\\Seeders\\DefaultRoomCategorySeeder"
+            ]
+        },
+        "schedules": [
+            {"command": "app:reset-top-room-rank", "cron": "0 0 * * *", "legacy": true},
+            {"command": "update-room-ban", "cron": "*/5 * * * *", "legacy": true},
+            {"command": "rooms:probe-seat-mirror", "cron": "*/5 * * * *", "legacy": true},
+            {"command": "rooms:sync-occupancy", "cron": "* * * * *", "legacy": true},
+            {"command": "voice_rooms:room-rank-reconcile", "cron": "7 * * * *"}
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-room-reports",
+                "path": "room-reports",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "room-reports",
+                            {
+                                "only": [
+                                    "index"
+                                ],
+                                "reason": "The reports are read only: the list is all a person with the right needs."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\VoiceRooms\\Entities\\RoomReport"
+                ]
+            },
+            {
+                "id": "admin-room",
+                "path": "rooms",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "rooms/microphones",
+                            "getRoomsMicrophones"
+                        ],
+                        [
+                            "resource",
+                            "rooms",
+                            {
+                                "names": {
+                                    "index": "rooms"
+                                },
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "rooms/{room}/microphones",
+                            "getRoomMicrophones"
+                        ],
+                        [
+                            "post",
+                            "rooms/{id}/remove-admin",
+                            "removeAdmin",
+                            "rooms.remove-admin"
+                        ],
+                        [
+                            "post",
+                            "rooms/{room}/add-visitor",
+                            "addVisitor"
+                        ],
+                        [
+                            "post",
+                            "rooms/{room}/kick-visitor",
+                            "kickVisitor"
+                        ],
+                        [
+                            "post",
+                            "/rooms/{room}/unban-visitor",
+                            "unbanVisitor"
+                        ],
+                        [
+                            "post",
+                            "get-users",
+                            "getUsers",
+                            "get.users"
+                        ],
+                        [
+                            "put",
+                            "rooms/{room}/info",
+                            "updateBasicInfo",
+                            "rooms.basic_update"
+                        ],
+                        [
+                            "put",
+                            "rooms/{id}/update-pin-status",
+                            "updatePinStatus"
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\VoiceRooms\\Entities\\Room"
+                ],
+                "guard_paths": [
+                    "get-users"
+                ]
+            },
+            {
+                "id": "admin-room-category",
+                "path": "categories",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomCategoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "categories",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\VoiceRooms\\Entities\\RoomCategory"
+                ]
+            },
+            {
+                "id": "admin-ban-rooms",
+                "path": "bans-rooms",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\BanRoomsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/bans-rooms",
+                            "index"
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\VoiceRooms\\Entities\\BanRoom"
+                ],
+                "actions": [
+                    "Modules\\VoiceRooms\\Admin\\Actions\\BanRoomAction",
+                    "Modules\\VoiceRooms\\Admin\\Actions\\DeleteBansRoom"
+                ]
+            },
+            {
+                "id": "admin-room-settings",
+                "path": "room-settings",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "room-settings",
+                            {
+                                "only": [
+                                    "index",
+                                    "store"
+                                ],
+                                "reason": "Narrowing kept as the original route file had it (only: index, store); no reason was recorded there - the owners of this screen should document it."
+                            }
+                        ],
+                        [
+                            "post",
+                            "room-settings/addons",
+                            "saveAddons",
+                            "room-settings.addons"
+                        ],
+                        [
+                            "post",
+                            "room-settings/modes",
+                            "saveModes",
+                            "room-settings.modes"
+                        ],
+                        [
+                            "post",
+                            "room-settings/reset-mic-image",
+                            "resetMicImage",
+                            "room-settings.reset-mic-image"
+                        ],
+                        [
+                            "post",
+                            "room-settings/reset-mode-mic-image",
+                            "resetModeMicImage",
+                            "room-settings.reset-mode-mic-image"
+                        ],
+                        [
+                            "post",
+                            "room-settings/stream",
+                            "saveStream",
+                            "room-settings.stream"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-room",
+                "scope": "region",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\Screens\\Portal\\RegionPortalRoomController",
+                "portal_only": true,
+                "portals": {
+                    "region": [
+                        [
+                            "resource",
+                            "rooms",
+                            {
+                                "all_verbs": "View-only portal screen: RoomsPortalTrait denies every write verb through roomsPortalIsReadOnly (#344), the routes stay so the screen links resolve."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-room",
+                "scope": "country",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\Screens\\Portal\\CountryPortalRoomController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "resource",
+                            "rooms",
+                            {
+                                "except": [
+                                    "create",
+                                    "store"
+                                ],
+                                "reason": "A country does not create rooms from its panel: the grid has no create button and POST answered 500 (#456 step 4); edit, update and delete stay, scoped to the country by RoomsPortalTrait."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-room-vip",
+                "path": "room-levels",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomVipController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "room-levels",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "room-vips"
+                ]
+            },
+            {
+                "id": "admin-filter-filter",
+                "path": "filter-rooms",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\FilterController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "filter-rooms",
+                            "rooms",
+                            "filter-rooms"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Rooms",
+                "icon": "fa-microphone",
+                "children": [
+                    {
+                        "title": "Rooms",
+                        "uri": "rooms",
+                        "permission": "browse-rooms"
+                    },
+                    {
+                        "title": "Room Categories",
+                        "uri": "categories",
+                        "permission": "browse-categories"
+                    },
+                    {
+                        "title": "Room Settings",
+                        "uri": "room-settings",
+                        "permission": "browse-room-settings"
+                    },
+                    {
+                        "title": "Room Levels",
+                        "uri": "room-levels",
+                        "permission": "browse-room-vip"
+                    },
+                    {
+                        "title": "Banned Rooms",
+                        "uri": "bans-rooms",
+                        "permission": "browse-close-room"
+                    },
+                    {
+                        "title": "Room Reports",
+                        "uri": "room-reports",
+                        "permission": "voice_rooms.browse-room-reports"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "voice_rooms.browse-room-reports",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "show-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin",
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "edit-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "actions-switch-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "pin-switch-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "close-switch-rooms",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-categories",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-categories",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-categories",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-categories",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-categories",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-room-settings",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-room-settings",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-ban-rooms",
+                "legacy": true,
+                "category": "Bans",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-close-room",
+                "legacy": true,
+                "category": "Bans",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-close-room",
+                "legacy": true,
+                "category": "Bans",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-close-room",
+                "legacy": true,
+                "category": "Bans",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-room-vip",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-room-vip",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-room-vip",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-room-vip",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-room-vip",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    }
+}

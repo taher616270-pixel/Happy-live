@@ -1,0 +1,155 @@
+{
+  "slug": "switch-account",
+  "feature_slug": "account_switch",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Switch Accounts",
+      "summary": "Users keep several accounts and switch between them with one tap, without signing out.",
+      "what": [
+        "A user adds another account by signing in to it once, then taps the arrow next to their name in the profile to see their accounts and jump between them.",
+        "Accounts are linked only when the user adds them on purpose. Signing in never links anything, and a user never sees someone else's accounts.",
+        "The app owner decides how many accounts can be created on one device (3 by default) from the admin panel, under Users, Accounts per device."
+      ],
+      "addons": null,
+      "deps": "Only the base app's users. It also shows unread message counts next to each account and respects bans.",
+      "remove": "Disable the feature in the base with one command (shown on this page). The arrow and the Switch Account row disappear. Signing in and the per-device account limit keep working, and saved links are kept."
+    },
+    "ar": {
+      "name": "تبديل الحسابات",
+      "summary": "المستخدم يشغّل أكتر من حساب ويبدّل بينهم بضغطة من غير ما يطلع.",
+      "what": [
+        "المستخدم بيضيف حساب تاني بإنه يسجّل دخوله مرة، وبعدها يضغط على السهم جنب اسمه في البروفايل فيشوف حساباته ويبدّل بينهم.",
+        "الحسابات بتتربط لما المستخدم يضيفها بنفسه بس. تسجيل الدخول مابيربطش حاجة، ومستخدم عمره ما بيشوف حسابات حد غيره.",
+        "صاحب التطبيق بيحدد من اللوحة (Users ← Accounts per device) كام حساب يتعمل على نفس الجهاز (3 افتراضيًا)."
+      ],
+      "addons": null,
+      "deps": "مستخدمين البيس بس. وبتعرض كمان عدد الرسائل الجديدة جنب كل حساب وبتحترم الحظر.",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). السهم وصف «تبديل الحساب» بيختفوا. تسجيل الدخول وحد الحسابات على الجهاز بيكملوا عادي، والروابط المحفوظة بتفضل."
+    },
+    "fr": {
+      "name": "Changement de compte",
+      "summary": "Les utilisateurs gardent plusieurs comptes et passent de l'un à l'autre d'un geste, sans se déconnecter.",
+      "what": [
+        "Un utilisateur ajoute un autre compte en s'y connectant une fois, puis touche la flèche à côté de son nom dans le profil pour voir ses comptes et basculer de l'un à l'autre.",
+        "Les comptes ne sont liés que lorsque l'utilisateur les ajoute volontairement. Se connecter ne lie jamais rien, et un utilisateur ne voit jamais les comptes d'une autre personne.",
+        "Le propriétaire de l'application décide depuis le panneau d'administration (Users, Accounts per device) combien de comptes peuvent être créés sur un même appareil (3 par défaut)."
+      ],
+      "addons": null,
+      "deps": "Uniquement les utilisateurs de la base. Elle affiche aussi le nombre de messages non lus à côté de chaque compte et respecte les bannissements.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). La flèche et la ligne « Changer de compte » disparaissent. La connexion et la limite de comptes par appareil continuent de fonctionner, et les liens enregistrés sont conservés."
+    },
+    "hi": {
+      "name": "अकाउंट बदलना",
+      "summary": "यूज़र कई अकाउंट रखते हैं और साइन आउट किए बिना एक टैप में उनके बीच बदल सकते हैं।",
+      "what": [
+        "यूज़र दूसरे अकाउंट में एक बार साइन इन करके उसे जोड़ता है, फिर प्रोफ़ाइल में नाम के पास तीर पर टैप करके अपने अकाउंट देखता है और उनके बीच बदलता है।",
+        "अकाउंट तभी जुड़ते हैं जब यूज़र उन्हें जानबूझकर जोड़े। साइन इन करने से कुछ नहीं जुड़ता, और कोई यूज़र कभी किसी और के अकाउंट नहीं देखता।",
+        "ऐप का मालिक एडमिन पैनल (Users, Accounts per device) से तय करता है कि एक डिवाइस पर कितने अकाउंट बन सकते हैं (डिफ़ॉल्ट 3)।"
+      ],
+      "addons": null,
+      "deps": "सिर्फ़ बेस के यूज़र। यह हर अकाउंट के पास अनपढ़े संदेशों की गिनती भी दिखाता है और बैन का सम्मान करता है।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। तीर और «अकाउंट बदलें» वाली पंक्ति गायब हो जाती हैं। साइन इन और प्रति-डिवाइस अकाउंट सीमा चलती रहती हैं, और सहेजे गए लिंक बने रहते हैं।"
+    },
+    "bn": {
+      "name": "অ্যাকাউন্ট পরিবর্তন",
+      "summary": "ইউজার একাধিক অ্যাকাউন্ট রাখে এবং সাইন আউট না করে এক ট্যাপে একটি থেকে আরেকটিতে যায়।",
+      "what": [
+        "ইউজার একবার সাইন ইন করে আরেকটি অ্যাকাউন্ট যোগ করে, তারপর প্রোফাইলে নামের পাশের তীরে ট্যাপ করে নিজের অ্যাকাউন্টগুলো দেখে এবং সেগুলোর মধ্যে বদলায়।",
+        "ইউজার ইচ্ছা করে যোগ করলেই কেবল অ্যাকাউন্ট যুক্ত হয়। সাইন ইন করলে কিছুই যুক্ত হয় না, এবং কোনো ইউজার কখনও অন্যের অ্যাকাউন্ট দেখে না।",
+        "অ্যাপের মালিক অ্যাডমিন প্যানেল (Users, Accounts per device) থেকে ঠিক করেন একটি ডিভাইসে কতগুলো অ্যাকাউন্ট খোলা যাবে (ডিফল্ট ৩)।"
+      ],
+      "addons": null,
+      "deps": "শুধু বেসের ইউজার। এটি প্রতিটি অ্যাকাউন্টের পাশে অপঠিত বার্তার সংখ্যাও দেখায় এবং ব্যান মেনে চলে।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। তীর এবং «অ্যাকাউন্ট পরিবর্তন» সারিটি চলে যায়। সাইন ইন ও প্রতি-ডিভাইস অ্যাকাউন্ট সীমা আগের মতো চলে, আর সংরক্ষিত লিংক থেকে যায়।"
+    },
+    "ur": {
+      "name": "اکاؤنٹ تبدیل کرنا",
+      "summary": "صارف کئی اکاؤنٹ رکھتے ہیں اور سائن آؤٹ کیے بغیر ایک ٹیپ میں ان کے درمیان بدل سکتے ہیں۔",
+      "what": [
+        "صارف دوسرے اکاؤنٹ میں ایک بار سائن اِن کر کے اسے شامل کرتا ہے، پھر پروفائل میں نام کے ساتھ تیر پر ٹیپ کر کے اپنے اکاؤنٹ دیکھتا ہے اور ان کے درمیان بدلتا ہے۔",
+        "اکاؤنٹ صرف تب جُڑتے ہیں جب صارف انہیں جان بوجھ کر شامل کرے۔ سائن اِن کرنے سے کچھ نہیں جُڑتا، اور کوئی صارف کبھی کسی اور کے اکاؤنٹ نہیں دیکھتا۔",
+        "ایپ کا مالک ایڈمن پینل (Users, Accounts per device) سے طے کرتا ہے کہ ایک ڈیوائس پر کتنے اکاؤنٹ بن سکتے ہیں (ڈیفالٹ 3)۔"
+      ],
+      "addons": null,
+      "deps": "صرف بیس کے صارف۔ یہ ہر اکاؤنٹ کے ساتھ نہ پڑھے گئے پیغامات کی تعداد بھی دکھاتی ہے اور پابندی (بین) کا احترام کرتی ہے۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ تیر اور «اکاؤنٹ تبدیل کریں» والی قطار غائب ہو جاتی ہیں۔ سائن اِن اور فی ڈیوائس اکاؤنٹ کی حد چلتی رہتی ہیں، اور محفوظ لنک برقرار رہتے ہیں۔"
+    },
+    "tr": {
+      "name": "Hesap Değiştirme",
+      "summary": "Kullanıcılar birden fazla hesap tutar ve çıkış yapmadan tek dokunuşla aralarında geçiş yapar.",
+      "what": [
+        "Kullanıcı başka bir hesaba bir kez giriş yaparak onu ekler, ardından profilde adının yanındaki oka dokunarak hesaplarını görür ve aralarında geçiş yapar.",
+        "Hesaplar yalnızca kullanıcı bilerek eklediğinde bağlanır. Giriş yapmak hiçbir şeyi bağlamaz ve bir kullanıcı asla başkasının hesaplarını görmez.",
+        "Uygulama sahibi, tek bir cihazda kaç hesap açılabileceğini (varsayılan 3) yönetim panelinden (Users, Accounts per device) belirler."
+      ],
+      "addons": null,
+      "deps": "Yalnızca temel uygulamadaki kullanıcılar. Ayrıca her hesabın yanında okunmamış mesaj sayısını gösterir ve yasaklara uyar.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Ok ve «Hesap Değiştir» satırı kaybolur. Giriş ve cihaz başına hesap sınırı çalışmaya devam eder, kayıtlı bağlantılar korunur."
+    },
+    "fa": {
+      "name": "تعویض حساب",
+      "summary": "کاربران چند حساب نگه می‌دارند و بدون خروج، با یک ضربه بین آن‌ها جابه‌جا می‌شوند.",
+      "what": [
+        "کاربر با یک‌بار ورود به حساب دیگر، آن را اضافه می‌کند و سپس با ضربه روی فلش کنار نامش در پروفایل، حساب‌هایش را می‌بیند و بین آن‌ها جابه‌جا می‌شود.",
+        "حساب‌ها فقط وقتی به هم وصل می‌شوند که کاربر آن‌ها را عمداً اضافه کند. ورود به حساب هیچ چیزی را وصل نمی‌کند و کاربر هرگز حساب‌های دیگران را نمی‌بیند.",
+        "صاحب برنامه از پنل مدیریت (Users, Accounts per device) تعیین می‌کند چند حساب روی یک دستگاه ساخته شود (پیش‌فرض ۳)."
+      ],
+      "addons": null,
+      "deps": "فقط کاربران پایه. همچنین تعداد پیام‌های نخوانده را کنار هر حساب نشان می‌دهد و مسدودسازی‌ها را رعایت می‌کند.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). فلش و ردیف «تعویض حساب» حذف می‌شوند. ورود و سقف حساب برای هر دستگاه به کار خود ادامه می‌دهند و پیوندهای ذخیره‌شده می‌مانند."
+    },
+    "de": {
+      "name": "Kontowechsel",
+      "summary": "Nutzer behalten mehrere Konten und wechseln mit einem Tipp zwischen ihnen, ohne sich abzumelden.",
+      "what": [
+        "Ein Nutzer fügt ein weiteres Konto hinzu, indem er sich einmal darin anmeldet, und tippt dann im Profil auf den Pfeil neben seinem Namen, um seine Konten zu sehen und zwischen ihnen zu wechseln.",
+        "Konten werden nur verknüpft, wenn der Nutzer sie bewusst hinzufügt. Die Anmeldung verknüpft nie etwas, und ein Nutzer sieht nie die Konten einer anderen Person.",
+        "Der App-Betreiber legt im Admin-Panel (Users, Accounts per device) fest, wie viele Konten auf einem Gerät angelegt werden dürfen (standardmäßig 3)."
+      ],
+      "addons": null,
+      "deps": "Nur die Nutzer der Basis. Außerdem zeigt sie ungelesene Nachrichten neben jedem Konto an und beachtet Sperren.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Der Pfeil und die Zeile „Konto wechseln“ verschwinden. Anmeldung und das Kontolimit pro Gerät funktionieren weiter, gespeicherte Verknüpfungen bleiben erhalten."
+    },
+    "ru": {
+      "name": "Переключение аккаунтов",
+      "summary": "Пользователи держат несколько аккаунтов и переключаются между ними одним касанием, не выходя из приложения.",
+      "what": [
+        "Пользователь добавляет другой аккаунт, один раз войдя в него, а затем нажимает на стрелку рядом со своим именем в профиле, чтобы увидеть свои аккаунты и переключаться между ними.",
+        "Аккаунты связываются только тогда, когда пользователь добавляет их сам. Вход ничего не связывает, и пользователь никогда не видит чужие аккаунты.",
+        "Владелец приложения задаёт в админ-панели (Users, Accounts per device), сколько аккаунтов можно создать на одном устройстве (по умолчанию 3)."
+      ],
+      "addons": null,
+      "deps": "Только пользователи базы. Также показывает число непрочитанных сообщений рядом с каждым аккаунтом и учитывает блокировки.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Стрелка и строка «Сменить аккаунт» исчезают. Вход и ограничение числа аккаунтов на устройство продолжают работать, сохранённые связи остаются."
+    },
+    "zh": {
+      "name": "切换账号",
+      "summary": "用户可以保留多个账号，并一键切换，无需退出登录。",
+      "what": [
+        "用户登录一次另一个账号即可添加它，然后点击个人资料中名字旁的箭头，查看自己的账号并在它们之间切换。",
+        "只有用户主动添加时账号才会关联。登录不会关联任何账号，用户也永远看不到别人的账号。",
+        "应用所有者在管理后台（Users，Accounts per device）中设置同一台设备最多可创建多少个账号（默认 3 个）。"
+      ],
+      "addons": null,
+      "deps": "仅依赖基础应用的用户。它还会在每个账号旁显示未读消息数，并遵守封禁。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。箭头和“切换账号”一行会消失。登录和每台设备的账号数量上限照常工作，已保存的关联会保留。"
+    },
+    "ko": {
+      "name": "계정 전환",
+      "summary": "사용자가 여러 계정을 두고 로그아웃 없이 한 번의 탭으로 전환합니다.",
+      "what": [
+        "사용자가 다른 계정에 한 번 로그인해 추가한 뒤, 프로필의 이름 옆 화살표를 눌러 자신의 계정을 보고 서로 전환합니다.",
+        "계정은 사용자가 직접 추가했을 때만 연결됩니다. 로그인만으로는 아무것도 연결되지 않으며, 사용자는 다른 사람의 계정을 절대 볼 수 없습니다.",
+        "앱 소유자가 관리자 패널(Users, Accounts per device)에서 한 기기에서 만들 수 있는 계정 수(기본 3개)를 정합니다."
+      ],
+      "addons": null,
+      "deps": "기본 앱의 사용자만 필요합니다. 또한 각 계정 옆에 읽지 않은 메시지 수를 보여 주고 차단을 따릅니다.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 화살표와 '계정 전환' 항목이 사라집니다. 로그인과 기기당 계정 수 제한은 계속 동작하고, 저장된 연결은 유지됩니다."
+    }
+  }
+}

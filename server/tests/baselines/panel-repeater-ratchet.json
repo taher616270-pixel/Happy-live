@@ -1,0 +1,11 @@
+{
+    "about": "Per-file ceilings for tests/Feature/Admin/PanelRepeaterRatchetTest: own add-row functions, __INDEX__ row templates and BLANK_* constants outside <x-panel.repeater>. Counts may go down, never up. Regenerate with: php tests/Support/panel_repeater_baseline.php",
+    "total": 8,
+    "files": {
+        "Modules/Targets/Resources/views/agency_target_levels.blade.php": 3,
+        "Modules/Targets/Resources/views/partials/agency_target_level_row.blade.php": 1,
+        "Modules/Form/Resources/views/form-templates/_form.blade.php": 2,
+        "Modules/Levels/Resources/views/admin/bulk.blade.php": 1,
+        "Modules/Withdrawal/Admin/Controllers/WithdrawalMethodsController.php": 1
+    }
+}

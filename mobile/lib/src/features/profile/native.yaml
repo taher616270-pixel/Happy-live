@@ -1,0 +1,9 @@
+# image_cropper (the profile photo editor) opens its crop screen in this activity,
+# and the editor can take a new photo with the camera.
+ios_plist:
+  NSCameraUsageDescription: "This app needs access to the camera to take photos and record video."
+android_application: |
+  <activity
+      android:name="com.yalantis.ucrop.UCropActivity"
+      android:screenOrientation="portrait"
+      android:theme="@style/Theme.AppCompat.Light.NoActionBar"/>

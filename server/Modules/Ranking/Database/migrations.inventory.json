@@ -1,0 +1,8 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2026_06_13_000007_seed_ranking_direct_write_flag": "42d73202f289ddf1c02ca603c8c81436e539cbe37fa84e79bc961eaae979a3c4",
+        "2026_06_18_000001_delete_ranking_flag_settings": "a1d26b3a09f1887ee6308af588652525632abb58458041204dd5e71225b65de2",
+        "2026_10_18_120000_open_the_ranking_switch_row": "eccb58d1e1ff0c197d5e1132abde5e4f48f2e8185e68f44e09221111c66bb5c4"
+    }
+}

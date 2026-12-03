@@ -1,0 +1,204 @@
+{
+    "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+    "slug": "chat",
+    "feature_slug": "chat",
+    "kind": "feature",
+    "addon_of": [],
+    "requires": [],
+    "in_progress": false,
+    "sort": 10,
+    "t": {
+        "en": {
+            "name": "Chat",
+            "summary": "Requires a Pusher Channels account (free to start). Private conversations between users: text, photos, video, voice and cards, instantly and offline-safe.",
+            "what": [
+                "Two users chat privately with text, photos, video and voice messages. They can reply to a message, react, edit it for a few minutes, delete it for themselves or for everyone, and pin or clear a conversation.",
+                "Messages are delivered instantly, and nothing is lost or duplicated if the network drops: the app catches up in the right order when it reconnects.",
+                "Links in a message show a preview card, like WhatsApp. People can report a message, and the app owner reviews reports from the control panel. Blocking someone comes from the Profile feature: when it is installed, blocked people cannot message each other.",
+                "Users find friends by matching their phone contacts. Other features can also drop a message or a card (a room invitation, a request waiting for a reply) into a user's chat."
+            ],
+            "addons": [
+                "Groups: invite-only group chats with roles, muting and removal of members.",
+                "Channels: channels any signed-in user can join, where only the owner and the admins post."
+            ],
+            "deps": "The base users and notifications. Requires a Pusher Channels account (free to start): create an app on pusher.com, take its App Keys (app id, key, secret, cluster), paste them in the panel under Third Party Settings > Pusher, and turn on Client events in the Pusher app settings. The free Sandbox plan allows roughly 200k messages a day and 100 simultaneous connections; paid plans raise both: https://pusher.com/channels/pricing . Without Pusher the chat stays unavailable: there is no polling and no fallback mode. In the Pusher app settings turn on Enable client events (needed for \"typing...\") and Enable watchlist events (needed for \"online\"); Force TLS is already on in the app, and Subscription counting can stay off.",
+            "remove": "Disable the feature in the base with one command (shown on this page). The Chat tab and the message buttons disappear from the app. Stored messages are kept. It cannot be removed while Groups is installed."
+        },
+        "ar": {
+            "name": "الدردشة",
+            "summary": "تتطلب حساب Pusher Channels (مجاني للبداية). محادثات خاصة بين المستخدمين: نص وصور وفيديو وصوت وكروت، لحظيًا ومن غير ما حاجة تضيع لو النت قطع.",
+            "what": [
+                "اتنين مستخدمين بيتكلموا خاص بنص وصور وفيديو ورسايل صوتية. يقدروا يردوا على رسالة، ويتفاعلوا، ويعدّلوها لدقايق، ويمسحوها عندهم أو عند الكل، ويثبّتوا المحادثة أو يفضّوها.",
+                "الرسايل بتوصل لحظيًا، ومفيش رسالة بتضيع أو تتكرر لو الشبكة وقعت: التطبيق بيلحق بالترتيب الصح أول ما يرجع.",
+                "الروابط في الرسالة بتظهر ككارت معاينة زي واتساب. والمستخدم يقدر يبلّغ عن رسالة، وصاحب التطبيق بيراجع البلاغات من لوحة التحكم. الحظر من ميزة البروفايل: لو متركّبة، المحظورين مايقدروش يبعتوا لبعض.",
+                "المستخدم يلاقي صحابه من جهات الاتصال بالرقم. وميزات تانية تقدر تبعت رسالة أو كارت (زي طلب مستني رد) في محادثة المستخدم."
+            ],
+            "addons": [
+                "المجموعات: دردشة جماعية بالدعوة فقط بأدوار وكتم وطرد للأعضاء.",
+                "القنوات: قنوات أي مستخدم مسجّل ينضم لها، والمالك والمشرفين بس ينشروا."
+            ],
+            "deps": "مستخدمو الأساس والإشعارات. تتطلب حساب Pusher Channels (مجاني للبداية): اعمل app على pusher.com، وخد منه App Keys (app id وkey وsecret وcluster)، وحطها في لوحة التحكم من إعدادات الطرف التالت > Pusher، وفعّل Client events من إعدادات الـapp في Pusher. خطة Sandbox المجانية حدودها تقريبًا 200 ألف رسالة في اليوم و100 اتصال في نفس الوقت، والخطط المدفوعة بترفع الاتنين: https://pusher.com/channels/pricing . من غير Pusher الدردشة بتفضل غير متاحة: مفيش polling ولا وضع بديل. في إعدادات تطبيق Pusher فعّل Enable client events (لازم عشان \"بيكتب...\") وEnable watchlist events (لازم عشان \"متصل\")؛ Force TLS متفعّل في التطبيق أصلًا، وSubscription counting سيبه مقفول.",
+            "remove": "بتوقّف الميزة من الأساس بأمر واحد (موضّح في الصفحة). تاب الدردشة وأزرار الرسالة بيختفوا من التطبيق، والرسايل المخزّنة بتفضل. مينفعش تتشال وهي متركّب معاها المجموعات ."
+        },
+        "fr": {
+            "name": "Messagerie",
+            "summary": "Nécessite un compte Pusher Channels (gratuit pour commencer). Conversations privées entre utilisateurs : texte, photos, vidéo, voix et cartes, en temps réel et sans perte hors connexion.",
+            "what": [
+                "Deux utilisateurs discutent en privé par texte, photos, vidéo et messages vocaux. Ils peuvent répondre à un message, réagir, le modifier pendant quelques minutes, le supprimer pour eux ou pour tout le monde, et épingler ou vider une conversation.",
+                "Les messages arrivent instantanément, et rien n'est perdu ni dupliqué en cas de coupure réseau : l'application se remet à jour dans le bon ordre à la reconnexion.",
+                "Les liens dans un message affichent une carte d'aperçu, comme WhatsApp. On peut signaler un message, et le propriétaire de l'application examine les signalements depuis le panneau de contrôle. Le blocage vient de la fonction Profil : si elle est installée, les personnes bloquées ne peuvent pas s'écrire.",
+                "Les utilisateurs retrouvent leurs amis grâce à leurs contacts téléphoniques. D'autres fonctionnalités peuvent aussi déposer un message ou une carte (invitation à une salle, demande en attente de réponse) dans la conversation d'un utilisateur."
+            ],
+            "addons": [
+                "Groupes : conversations de groupe sur invitation, avec rôles, sourdine et exclusion de membres.",
+                "Canaux : canaux ouverts à tout utilisateur connecté, où seuls le propriétaire et les admins publient."
+            ],
+            "deps": "Les utilisateurs de la base et les notifications. Nécessite un compte Pusher Channels (gratuit pour commencer) : ajoutez ses App Keys dans le panneau sous Third Party Settings > Pusher et activez Client events dans les réglages de l'app Pusher. Le forfait gratuit Sandbox permet environ 200 000 messages par jour et 100 connexions simultanées : https://pusher.com/channels/pricing . Sans Pusher, la fonctionnalité reste indisponible : pas de polling ni de mode de secours. Dans les réglages de l'application Pusher, activez Enable client events (nécessaire pour « écrit... ») et Enable watchlist events (nécessaire pour « en ligne ») ; Force TLS est déjà activé dans l'application et Subscription counting peut rester désactivé.",
+            "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). L'onglet Messagerie et les boutons de message disparaissent de l'application. Les messages enregistrés sont conservés. Impossible de la retirer tant que Groupes ou Chat mondial est installé."
+        },
+        "hi": {
+            "name": "चैट",
+            "summary": "Pusher Channels खाता आवश्यक है (शुरू करने के लिए मुफ़्त)। यूज़र्स के बीच निजी बातचीत: टेक्स्ट, फ़ोटो, वीडियो, वॉइस और कार्ड, तुरंत और ऑफ़लाइन में भी सुरक्षित।",
+            "what": [
+                "दो यूज़र टेक्स्ट, फ़ोटो, वीडियो और वॉइस मैसेज से निजी चैट करते हैं। वे किसी संदेश का जवाब दे सकते हैं, रिएक्ट कर सकते हैं, कुछ मिनट तक उसे एडिट कर सकते हैं, अपने लिए या सबके लिए डिलीट कर सकते हैं, और किसी बातचीत को पिन या साफ़ कर सकते हैं।",
+                "संदेश तुरंत पहुँचते हैं, और नेटवर्क टूटने पर भी कुछ खोता या दोहराया नहीं जाता: दोबारा कनेक्ट होते ही ऐप सही क्रम में अपडेट हो जाता है।",
+                "संदेश में लिंक WhatsApp की तरह प्रीव्यू कार्ड के रूप में दिखते हैं। लोग किसी संदेश की रिपोर्ट कर सकते हैं, और ऐप का मालिक रिपोर्ट कंट्रोल पैनल से देखता है। ब्लॉक करना प्रोफ़ाइल फ़ीचर से आता है: वह इंस्टॉल हो तो ब्लॉक किए गए लोग एक-दूसरे को संदेश नहीं भेज सकते।",
+                "यूज़र फ़ोन कॉन्टैक्ट से दोस्तों को ढूँढ सकते हैं। दूसरे फ़ीचर भी यूज़र की चैट में संदेश या कार्ड (रूम का न्योता, जवाब का इंतज़ार करता अनुरोध) डाल सकते हैं।"
+            ],
+            "addons": [
+                "ग्रुप: सिर्फ़ निमंत्रण से जुड़ने वाले ग्रुप चैट, भूमिकाओं, म्यूट और सदस्य हटाने के साथ।",
+                "चैनल: ऐसे चैनल जिनमें कोई भी साइन-इन यूज़र जुड़ सकता है, सिर्फ़ मालिक और एडमिन पोस्ट करते हैं।"
+            ],
+            "deps": "बेस के यूज़र और नोटिफ़िकेशन। Pusher Channels खाता आवश्यक है (शुरू करने के लिए मुफ़्त): पैनल में Third Party Settings > Pusher के अंतर्गत उसकी App Keys जोड़ें और Pusher app settings में Client events चालू करें। मुफ़्त Sandbox प्लान में लगभग 2 लाख संदेश प्रतिदिन और 100 एक साथ कनेक्शन मिलते हैं: https://pusher.com/channels/pricing । Pusher के बिना यह उपलब्ध नहीं रहता: न polling है और न कोई वैकल्पिक मोड। Pusher ऐप की सेटिंग्स में Enable client events (\"टाइप कर रहा है...\" के लिए ज़रूरी) और Enable watchlist events (\"ऑनलाइन\" के लिए ज़रूरी) चालू करें; Force TLS ऐप में पहले से चालू है और Subscription counting बंद रह सकता है।",
+            "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। चैट टैब और मैसेज बटन ऐप से हट जाते हैं। जमा संदेश सुरक्षित रहते हैं। ग्रुप या वर्ल्ड चैट इंस्टॉल होने पर इसे हटाया नहीं जा सकता।"
+        },
+        "bn": {
+            "name": "চ্যাট",
+            "summary": "Pusher Channels অ্যাকাউন্ট প্রয়োজন (শুরুতে বিনামূল্যে)। ইউজারদের মধ্যে ব্যক্তিগত কথোপকথন: টেক্সট, ছবি, ভিডিও, ভয়েস ও কার্ড, তাৎক্ষণিক এবং অফলাইনেও নিরাপদ।",
+            "what": [
+                "দুজন ব্যবহারকারী লেখা, ছবি, ভিডিও ও ভয়েস মেসেজে ব্যক্তিগতভাবে চ্যাট করেন। তারা কোনো বার্তার উত্তর দিতে, রিঅ্যাক্ট করতে, কয়েক মিনিট তা এডিট করতে, নিজের জন্য বা সবার জন্য মুছতে এবং কোনো কথোপকথন পিন বা ক্লিয়ার করতে পারেন।",
+                "মেসেজ তাৎক্ষণিক পৌঁছায়, আর নেটওয়ার্ক কেটে গেলেও কিছু হারায় না বা দ্বিগুণ হয় না: আবার সংযোগ হলে অ্যাপ সঠিক ক্রমে হালনাগাদ হয়ে যায়।",
+                "বার্তার লিংক WhatsApp-এর মতো প্রিভিউ কার্ড হিসেবে দেখায়। মানুষ কোনো বার্তা রিপোর্ট করতে পারে, আর অ্যাপের মালিক কন্ট্রোল প্যানেল থেকে রিপোর্ট দেখেন। ব্লক করা প্রোফাইল ফিচার থেকে আসে: সেটি ইনস্টল থাকলে ব্লক করা মানুষ একে অপরকে বার্তা পাঠাতে পারে না।",
+                "ইউজাররা ফোনের কন্টাক্ট থেকে বন্ধুদের খুঁজে পায়। অন্য ফিচারও ইউজারের চ্যাটে মেসেজ বা কার্ড (রুমের আমন্ত্রণ, উত্তরের অপেক্ষায় থাকা অনুরোধ) পাঠাতে পারে।"
+            ],
+            "addons": [
+                "গ্রুপ: শুধু আমন্ত্রণে যোগ দেওয়া গ্রুপ চ্যাট, ভূমিকা, মিউট ও সদস্য সরানোসহ।",
+                "চ্যানেল: সাইন-ইন করা যে কেউ যোগ দিতে পারে এমন চ্যানেল, শুধু মালিক ও অ্যাডমিনরা পোস্ট করেন।"
+            ],
+            "deps": "বেসের ইউজার এবং নোটিফিকেশন। Pusher Channels অ্যাকাউন্ট প্রয়োজন (শুরুতে বিনামূল্যে): প্যানেলের Third Party Settings > Pusher-এ এর App Keys যোগ করুন এবং Pusher app settings-এ Client events চালু করুন। বিনামূল্যের Sandbox প্ল্যানে দিনে প্রায় ২ লক্ষ বার্তা এবং একসঙ্গে ১০০টি সংযোগ মেলে: https://pusher.com/channels/pricing । Pusher ছাড়া এটি অনুপলব্ধ থাকে: কোনো polling বা বিকল্প মোড নেই। Pusher অ্যাপ সেটিংসে Enable client events (\"টাইপ করছে...\" দেখানোর জন্য প্রয়োজন) এবং Enable watchlist events (\"অনলাইন\" দেখানোর জন্য প্রয়োজন) চালু করুন; Force TLS অ্যাপে আগে থেকেই চালু আছে এবং Subscription counting বন্ধ রাখা যায়।",
+            "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। চ্যাট ট্যাব ও মেসেজ বোতাম অ্যাপ থেকে সরে যায়। জমা মেসেজ থেকে যায়। গ্রুপ বা ওয়ার্ল্ড চ্যাট ইনস্টল থাকলে এটি সরানো যায় না।"
+        },
+        "ur": {
+            "name": "چیٹ",
+            "summary": "Pusher Channels اکاؤنٹ درکار ہے (شروع کرنے کے لیے مفت)۔ صارفین کے درمیان نجی گفتگو: ٹیکسٹ، تصاویر، ویڈیو، آواز اور کارڈ، فوری اور آف لائن میں بھی محفوظ۔",
+            "what": [
+                "دو صارف متن، تصاویر، ویڈیو اور وائس میسج کے ساتھ نجی چیٹ کرتے ہیں۔ وہ کسی پیغام کا جواب دے سکتے ہیں، ری ایکٹ کر سکتے ہیں، کچھ منٹ تک اسے ایڈٹ کر سکتے ہیں، اپنے لیے یا سب کے لیے حذف کر سکتے ہیں، اور کسی گفتگو کو پن یا صاف کر سکتے ہیں۔",
+                "پیغامات فوراً پہنچتے ہیں، اور نیٹ ورک ٹوٹنے پر بھی کچھ ضائع یا دہرا نہیں ہوتا: دوبارہ جڑتے ہی ایپ درست ترتیب میں اپ ڈیٹ ہو جاتی ہے۔",
+                "پیغام میں لنکس WhatsApp کی طرح پریویو کارڈ کی صورت میں نظر آتے ہیں۔ لوگ کسی پیغام کی رپورٹ کر سکتے ہیں، اور ایپ کا مالک رپورٹس کنٹرول پینل سے دیکھتا ہے۔ بلاک کرنا پروفائل فیچر سے آتا ہے: وہ انسٹال ہو تو بلاک کیے گئے لوگ ایک دوسرے کو پیغام نہیں بھیج سکتے۔",
+                "صارف فون کے کانٹیکٹس سے دوستوں کو ڈھونڈ سکتے ہیں۔ دوسرے فیچر بھی صارف کی چیٹ میں پیغام یا کارڈ (روم کی دعوت، جواب کا منتظر درخواست) ڈال سکتے ہیں۔"
+            ],
+            "addons": [
+                "گروپس: صرف دعوت سے شامل ہونے والے گروپ چیٹس، کرداروں، میوٹ اور ارکان کو ہٹانے کے ساتھ۔",
+                "چینلز: ایسے چینلز جن میں سائن ان صارف کوئی بھی شامل ہو سکتا ہے، صرف مالک اور ایڈمن پوسٹ کرتے ہیں۔"
+            ],
+            "deps": "بیس کے صارفین اور نوٹیفیکیشنز۔ Pusher Channels اکاؤنٹ درکار ہے (شروع کرنے کے لیے مفت): پینل میں Third Party Settings > Pusher کے تحت اس کی App Keys شامل کریں اور Pusher app settings میں Client events آن کریں۔ مفت Sandbox پلان میں تقریباً 2 لاکھ پیغامات روزانہ اور 100 بیک وقت کنکشن ملتے ہیں: https://pusher.com/channels/pricing ۔ Pusher کے بغیر یہ دستیاب نہیں رہتا: نہ polling ہے اور نہ کوئی متبادل موڈ۔ Pusher ایپ کی سیٹنگز میں Enable client events (\"ٹائپ کر رہا ہے...\" کے لیے ضروری) اور Enable watchlist events (\"آن لائن\" کے لیے ضروری) آن کریں؛ Force TLS ایپ میں پہلے سے آن ہے اور Subscription counting بند رہ سکتا ہے۔",
+            "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ چیٹ ٹیب اور میسج بٹن ایپ سے ہٹ جاتے ہیں۔ جمع شدہ پیغامات محفوظ رہتے ہیں۔ گروپس یا ورلڈ چیٹ انسٹال ہونے پر اسے ہٹایا نہیں جا سکتا۔"
+        },
+        "tr": {
+            "name": "Sohbet",
+            "summary": "Pusher Channels hesabı gerekir (başlamak için ücretsiz). Kullanıcılar arasında özel konuşmalar: metin, fotoğraf, video, ses ve kartlar; anında ve çevrimdışıyken de güvenli.",
+            "what": [
+                "İki kullanıcı metin, fotoğraf, video ve sesli mesajlarla özel olarak sohbet eder. Bir mesaja yanıt verebilir, tepki gösterebilir, birkaç dakika boyunca düzenleyebilir, kendileri veya herkes için silebilir ve bir sohbeti sabitleyebilir veya temizleyebilir.",
+                "Mesajlar anında iletilir; ağ kesilse bile hiçbir şey kaybolmaz veya tekrarlanmaz: uygulama yeniden bağlandığında doğru sırayla güncellenir.",
+                "Mesajdaki bağlantılar WhatsApp gibi bir önizleme kartı olarak görünür. Kişiler bir mesajı şikayet edebilir ve uygulama sahibi şikayetleri kontrol panelinden inceler. Engelleme Profil özelliğinden gelir: kuruluysa engellenen kişiler birbirine mesaj gönderemez.",
+                "Kullanıcılar telefon rehberinden arkadaşlarını bulabilir. Diğer özellikler de kullanıcının sohbetine mesaj veya kart (oda daveti, yanıt bekleyen istek) bırakabilir."
+            ],
+            "addons": [
+                "Gruplar: yalnızca davetle katılınan grup sohbetleri; roller, sessize alma ve üye çıkarma ile.",
+                "Kanallar: oturum açan herkesin katılabildiği, yalnızca sahip ve yöneticilerin paylaşım yaptığı kanallar."
+            ],
+            "deps": "Temeldeki kullanıcılar ve bildirimler. Pusher Channels hesabı gerekir (başlamak için ücretsiz): App Keys değerlerini panelde Third Party Settings > Pusher altına ekleyin ve Pusher app settings içinde Client events seçeneğini açın. Ücretsiz Sandbox planı günde yaklaşık 200 bin mesaja ve 100 eşzamanlı bağlantıya izin verir: https://pusher.com/channels/pricing . Pusher olmadan kullanılamaz: polling ya da yedek mod yoktur. Pusher uygulama ayarlarında Enable client events (\"yazıyor...\" için gerekli) ve Enable watchlist events (\"çevrimiçi\" için gerekli) seçeneklerini açın; Force TLS uygulamada zaten açıktır ve Subscription counting kapalı kalabilir.",
+            "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Sohbet sekmesi ve mesaj düğmeleri uygulamadan kalkar. Saklanan mesajlar korunur. Gruplar kuruluyken kaldırılamaz."
+        },
+        "fa": {
+            "name": "چت",
+            "summary": "به حساب Pusher Channels نیاز دارد (شروع رایگان). گفت‌وگوی خصوصی میان کاربران: متن، عکس، ویدیو، صدا و کارت، لحظه‌ای و ایمن در حالت آفلاین.",
+            "what": [
+                "دو کاربر با متن، عکس، ویدیو و پیام صوتی به‌صورت خصوصی گفتگو می‌کنند. آن‌ها می‌توانند به پیامی پاسخ دهند، واکنش نشان دهند، آن را تا چند دقیقه ویرایش کنند، برای خود یا برای همه حذف کنند و یک گفتگو را سنجاق یا پاک کنند.",
+                "پیام‌ها لحظه‌ای می‌رسند و با قطع شدن شبکه هم چیزی گم یا تکراری نمی‌شود: برنامه پس از اتصال دوباره به ترتیب درست به‌روز می‌شود.",
+                "پیوندهای داخل پیام مانند واتس‌اپ به‌صورت کارت پیش‌نمایش نشان داده می‌شوند. افراد می‌توانند پیامی را گزارش کنند و مالک برنامه گزارش‌ها را از پنل کنترل بررسی می‌کند. مسدود کردن از ویژگی پروفایل می‌آید: اگر نصب باشد، افراد مسدودشده نمی‌توانند به یکدیگر پیام بدهند.",
+                "کاربران می‌توانند دوستان را از مخاطبان تلفن پیدا کنند. قابلیت‌های دیگر هم می‌توانند پیام یا کارت (دعوت به اتاق، درخواست منتظر پاسخ) را در چت کاربر بگذارند."
+            ],
+            "addons": [
+                "گروه‌ها: گروه‌های گفتگوی فقط با دعوت، با نقش‌ها، بی‌صدا کردن و حذف اعضا.",
+                "کانال‌ها: کانال‌هایی که هر کاربر واردشده می‌تواند عضو شود و فقط مالک و مدیران پست می‌گذارند."
+            ],
+            "deps": "کاربران پایه و اعلان‌ها. به حساب Pusher Channels نیاز دارد (شروع رایگان): App Keys آن را در پنل از Third Party Settings > Pusher وارد کنید و Client events را در Pusher app settings روشن کنید. طرح رایگان Sandbox حدود ۲۰۰ هزار پیام در روز و ۱۰۰ اتصال همزمان می‌دهد: https://pusher.com/channels/pricing . بدون Pusher در دسترس نیست: نه polling وجود دارد و نه حالت جایگزین. در تنظیمات برنامه Pusher گزینه‌های Enable client events (برای «در حال نوشتن...» لازم است) و Enable watchlist events (برای «آنلاین» لازم است) را روشن کنید؛ Force TLS در برنامه از قبل روشن است و Subscription counting می‌تواند خاموش بماند.",
+            "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). تب چت و دکمه‌های پیام از برنامه برداشته می‌شوند. پیام‌های ذخیره‌شده می‌مانند. تا زمانی که گروه‌ها یا چت جهانی نصب است، حذف نمی‌شود."
+        },
+        "de": {
+            "name": "Chat",
+            "summary": "Erfordert ein Pusher-Channels-Konto (der Einstieg ist kostenlos). Private Unterhaltungen zwischen Nutzern: Text, Fotos, Video, Sprache und Karten, sofort und auch offline sicher.",
+            "what": [
+                "Zwei Nutzer chatten privat mit Text, Fotos, Video und Sprachnachrichten. Sie können auf eine Nachricht antworten, reagieren, sie einige Minuten lang bearbeiten, für sich oder für alle löschen sowie eine Unterhaltung anheften oder leeren.",
+                "Nachrichten kommen sofort an, und bei einem Netzausfall geht nichts verloren und nichts wird doppelt zugestellt: Die App holt beim erneuten Verbinden alles in der richtigen Reihenfolge nach.",
+                "Links in einer Nachricht zeigen wie bei WhatsApp eine Vorschaukarte. Nutzer können eine Nachricht melden, und der App-Besitzer prüft die Meldungen im Kontrollpanel. Das Blockieren kommt aus der Profil-Funktion: Ist sie installiert, können blockierte Personen einander nicht schreiben.",
+                "Nutzer finden Freunde über ihre Telefonkontakte. Auch andere Funktionen können eine Nachricht oder Karte (Raumeinladung, Anfrage mit offener Antwort) in den Chat eines Nutzers legen."
+            ],
+            "addons": [
+                "Gruppen: Gruppenchats nur per Einladung, mit Rollen, Stummschaltung und Entfernen von Mitgliedern.",
+                "Kanäle: Kanäle, denen jeder angemeldete Nutzer beitreten kann und in denen nur Eigentümer und Admins veröffentlichen."
+            ],
+            "deps": "Die Nutzer der Basis und Benachrichtigungen. Erfordert ein Pusher-Channels-Konto (der Einstieg ist kostenlos): Tragen Sie dessen App Keys im Panel unter Third Party Settings > Pusher ein und aktivieren Sie Client events in den Pusher-App-Einstellungen. Der kostenlose Sandbox-Plan erlaubt rund 200.000 Nachrichten pro Tag und 100 gleichzeitige Verbindungen: https://pusher.com/channels/pricing . Ohne Pusher bleibt die Funktion nicht verfügbar: es gibt weder Polling noch einen Ersatzmodus. Aktiviere in den Pusher-App-Einstellungen Enable client events (nötig für „schreibt...“) und Enable watchlist events (nötig für „online“); Force TLS ist in der App bereits aktiv, und Subscription counting kann ausgeschaltet bleiben.",
+            "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Der Chat-Tab und die Nachrichten-Buttons verschwinden aus der App. Gespeicherte Nachrichten bleiben erhalten. Solange Gruppen installiert ist, lässt sie sich nicht entfernen."
+        },
+        "ru": {
+            "name": "Чат",
+            "summary": "Нужен аккаунт Pusher Channels (для старта бесплатно). Личные переписки между пользователями: текст, фото, видео, голос и карточки, мгновенно и надёжно даже офлайн.",
+            "what": [
+                "Два пользователя общаются приватно текстом, фото, видео и голосовыми сообщениями. Они могут отвечать на сообщение, ставить реакции, редактировать его в течение нескольких минут, удалять у себя или у всех, закреплять и очищать переписку.",
+                "Сообщения доходят мгновенно, а при обрыве сети ничто не теряется и не дублируется: после восстановления связи приложение догружает всё в правильном порядке.",
+                "Ссылки в сообщении показываются карточкой предпросмотра, как в WhatsApp. Люди могут пожаловаться на сообщение, а владелец приложения рассматривает жалобы в панели управления. Блокировка приходит из функции «Профиль»: если она установлена, заблокированные люди не могут писать друг другу.",
+                "Пользователи находят друзей по контактам телефона. Другие функции тоже могут положить сообщение или карточку (приглашение в комнату, запрос, ожидающий ответа) в чат пользователя."
+            ],
+            "addons": [
+                "Группы: групповые чаты только по приглашению, с ролями, отключением звука и удалением участников.",
+                "Каналы: каналы, в которые вступает любой авторизованный пользователь, а публикуют только владелец и админы."
+            ],
+            "deps": "Пользователи базы и уведомления. Нужен аккаунт Pusher Channels (для старта бесплатно): добавьте его App Keys в панели в разделе Third Party Settings > Pusher и включите Client events в настройках приложения Pusher. Бесплатный план Sandbox допускает около 200 тысяч сообщений в день и 100 одновременных соединений: https://pusher.com/channels/pricing . Без Pusher функция недоступна: ни polling, ни резервного режима нет. В настройках приложения Pusher включите Enable client events (нужно для «печатает...») и Enable watchlist events (нужно для «в сети»); Force TLS в приложении уже включён, а Subscription counting можно оставить выключенным.",
+            "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Вкладка чата и кнопки сообщений исчезнут из приложения. Сохранённые сообщения остаются. Пока установлены Группы или Мировой чат, удалить функцию нельзя."
+        },
+        "zh": {
+            "name": "聊天",
+            "summary": "需要 Pusher Channels 账号（起步免费）。用户之间的私密对话：文字、图片、视频、语音和卡片，即时送达，离线也不丢消息。",
+            "what": [
+                "两位用户通过文字、照片、视频和语音消息私聊。他们可以回复消息、做出回应、在几分钟内编辑消息、仅为自己或为所有人删除，并置顶或清空对话。",
+                "消息即时送达；网络中断时不会丢失也不会重复，重新连接后应用会按正确顺序补齐。",
+                "消息中的链接会像 WhatsApp 一样显示预览卡片。用户可以举报消息，应用所有者在控制面板中查看举报。拉黑功能来自个人资料功能：安装后，被拉黑的人无法互相发消息。",
+                "用户可通过手机通讯录找到好友。其他功能也可以向用户的聊天中投递消息或卡片（房间邀请、等待回复的请求）。"
+            ],
+            "addons": [
+                "群组：仅限邀请加入的群聊，支持角色、禁言和移除成员。",
+                "频道：任何已登录用户都可加入，只有所有者和管理员可以发布。"
+            ],
+            "deps": "基础应用的用户和通知。 需要 Pusher Channels 账号（起步免费）：在面板的 Third Party Settings > Pusher 中填入其 App Keys，并在 Pusher 应用设置中开启 Client events。免费的 Sandbox 套餐每天约允许 20 万条消息和 100 个同时连接：https://pusher.com/channels/pricing 。没有 Pusher 时该功能不可用：没有 polling，也没有备用模式。 在 Pusher 应用设置中开启 Enable client events（显示“正在输入...”所需）和 Enable watchlist events（显示“在线”所需）；应用已启用 Force TLS，Subscription counting 保持关闭即可。",
+            "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。聊天标签页和消息按钮会从应用中消失，已保存的消息会保留。安装了群组时无法移除。"
+        },
+        "ko": {
+            "name": "채팅",
+            "summary": "Pusher Channels 계정이 필요합니다(시작은 무료). 사용자 간 1:1 대화: 텍스트, 사진, 영상, 음성, 카드를 즉시 전달하고 오프라인에서도 안전합니다.",
+            "what": [
+                "두 사용자가 텍스트, 사진, 동영상, 음성 메시지로 비공개 채팅을 합니다. 메시지에 답장하고, 반응하고, 몇 분 동안 수정하고, 나에게만 또는 모두에게서 삭제하고, 대화를 고정하거나 비울 수 있습니다.",
+                "메시지는 즉시 전달되며, 네트워크가 끊겨도 유실되거나 중복되지 않습니다. 다시 연결되면 앱이 올바른 순서로 따라잡습니다.",
+                "메시지 속 링크는 WhatsApp처럼 미리보기 카드로 표시됩니다. 메시지를 신고할 수 있고, 앱 소유자는 관리 패널에서 신고를 검토합니다. 차단은 프로필 기능에서 오며, 설치되어 있으면 차단된 사람끼리는 메시지를 보낼 수 없습니다.",
+                "사용자는 전화 연락처로 친구를 찾을 수 있고. 다른 기능도 사용자의 채팅에 메시지나 카드(방 초대, 답변을 기다리는 요청)를 넣을 수 있습니다."
+            ],
+            "addons": [
+                "그룹: 초대로만 참여하는 그룹 채팅, 역할, 음소거, 멤버 제거 기능 포함.",
+                "채널: 로그인한 누구나 참여할 수 있고 소유자와 관리자만 게시하는 채널."
+            ],
+            "deps": "기본 앱의 사용자, 알림. Pusher Channels 계정이 필요합니다(시작은 무료): 패널의 Third Party Settings > Pusher에 App Keys를 입력하고 Pusher 앱 설정에서 Client events를 켜세요. 무료 Sandbox 플랜은 하루 약 20만 건의 메시지와 동시 연결 100개를 허용합니다: https://pusher.com/channels/pricing . Pusher가 없으면 사용할 수 없습니다: polling도 대체 모드도 없습니다. Pusher 앱 설정에서 Enable client events(\"입력 중...\" 표시에 필요)와 Enable watchlist events(\"온라인\" 표시에 필요)를 켜세요. Force TLS는 앱에서 이미 켜져 있고 Subscription counting은 꺼 두면 됩니다.",
+            "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 채팅 탭과 메시지 버튼이 앱에서 사라지고, 저장된 메시지는 유지됩니다. 그룹이 설치되어 있으면 제거할 수 없습니다."
+        }
+    }
+}

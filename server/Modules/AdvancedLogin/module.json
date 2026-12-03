@@ -1,0 +1,13 @@
+{
+    "name": "AdvancedLogin",
+    "alias": "advancedlogin",
+    "description": "Sign in: Google sign-in itself, and the home of the other sign-in methods that are not email + password (phone, Apple, Huawei, Facebook, TikTok, X, Snapchat). Each of those is its own add-on.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AdvancedLogin\\Providers\\AdvancedLoginServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

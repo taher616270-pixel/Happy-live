@@ -1,0 +1,201 @@
+{
+    "contract": "2.1",
+    "slug": "daily_prize",
+    "kind": "feature",
+    "version": "1.4.9",
+    "name": {
+        "key": "daily_prize::feature.name"
+    },
+    "description": {
+        "key": "daily_prize::feature.description"
+    },
+    "app_switch": "daily_prize",
+    "requires": [
+        "base:users@1",
+        "wallet@^1",
+        "rewards@^1.2"
+    ],
+    "slots": {
+        "wallet_credit_types": [{ "type": "daily_gift" }],
+        "app_icons": [
+            {
+                "key": "daily_prize.menu.icon",
+                "label_key": "daily_prize::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/daily_prize/menu_icon.webp",
+                "asset": "lib/src/features/daily_prize/assets/icons/daily_prize.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "data": {
+            "tables": [
+                "daily_gifts",
+                "daily_gift_types",
+                "daily_gift_counts",
+                "daily_user_gifts"
+            ],
+            "grandfathered": [
+                "daily_gifts",
+                "daily_gift_types",
+                "daily_gift_counts",
+                "daily_user_gifts"
+            ],
+            "legacy_fk_migrations": [
+                "2024_03_14_124849_create_daily_gift_counts_table.php",
+                "2024_03_14_130453_create_daily_user_gifts_table.php"
+            ],
+            "legacy_migrations": [
+                "2024_03_14_112125_create_daily_gifts_table.php",
+                "2024_03_14_123745_create_daily_gift_types_table.php",
+                "2024_03_14_124849_create_daily_gift_counts_table.php",
+                "2024_03_14_130453_create_daily_user_gifts_table.php",
+                "2024_03_14_131355_add_type_to_daily_gifts.php",
+                "2025_05_06_065245_change_target_column_type_in_daily_user_gifts_table.php",
+                "2025_08_04_101329_rename_expir_column_in_daily_gifts_table.php",
+                "2026_09_30_130000_add_unique_index_to_daily_gift_counts.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "the record_the_*_panel_rows migration records the menu rows and permissions that already exist on a server as the feature own (a record only; nothing is created, changed or removed) | 2026_11_08_200000_make_the_daily_prize_page_a_direct_menu_item: removes the one 'section:Daily Prize' record of this feature when it removes that section row"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "the open_the_*_switch_row migration inserts the daily_prize switch row, OPEN, when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_08_18_110000_seed_weekly_checkin_menu_under_users: plants the weekly check-in leaf of the Users section (moved here from the base migrations unchanged; it touches rows of base tables only when it runs) | 2026_11_06_100000_move_the_daily_prize_leaf_into_its_own_section: moves the 'daily-gift-types' leaf of the panel menu into the feature's own 'Daily Prize' section (the same row; the section is inserted when missing) and gives the section to the roles that already see the leaf; no other row is touched | 2026_11_06_200000_put_the_daily_prize_section_after_users: changes only the order column of the top-level 'Daily Prize' section row and of the sections below it (one place down), so the section stands right after 'Users'; nothing is created, deleted or reparented | 2026_11_08_200000_make_the_daily_prize_page_a_direct_menu_item: moves the 'daily-gift-types' row to the top level (same row, id, permission and role bindings, the section's place and icon) and removes the 'Daily Prize' section row, its role bindings and its feature_panel_rows record, only when the page is still called 'Weekly Check-in' inside that section and the section holds nothing else; an admin-renamed or moved page is left alone; it also gives the page row the permission 'browse-daily-prize' while that row has none (a direct item planted by an install carries none)"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_06_100000_move_the_daily_prize_leaf_into_its_own_section: inserts the section row for each role that already holds the moved leaf (insert-if-missing; nothing is changed or removed) | 2026_11_08_200000_make_the_daily_prize_page_a_direct_menu_item: removes the role bindings of the 'Daily Prize' section row it removes (the bindings of the page row stay)"
+                }
+            ]
+        },
+        "panel_permissions": [
+            {
+                "key": "browse-daily-prize",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-daily-prize",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-daily-prize",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-daily-prize",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-daily-prize",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-daily-gift",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-daily-gift",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-daily-gift",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-daily-gift",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-daily-gift",
+                "legacy": true,
+                "category": "System Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-daily-prize",
+                "path": "daily-gift-types",
+                "scope": "global",
+                "controller": "Modules\\DailyPrize\\Http\\Controllers\\web\\DailyPrizeTypeController",
+                "models": [
+                    "Modules\\DailyPrize\\Entities\\DailyGiftType",
+                    "Modules\\DailyPrize\\Entities\\DailyGift"
+                ],
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "daily-gift-types",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "daily-gifts"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Weekly Check-in",
+                "icon": "fa-gift",
+                "after": "Users",
+                "uri": "daily-gift-types",
+                "permission": "browse-daily-prize"
+            }
+        ]
+    }
+}

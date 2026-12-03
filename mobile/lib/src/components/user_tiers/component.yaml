@@ -1,0 +1,10 @@
+# The user tiers: the two ranks a person wears next to the name (what they send, what they receive),
+# read from the user's extras through the `user.tiers` place that the feature owning the ranks fills.
+# A feature that imports anything under lib/src/components/user_tiers must list `user_tiers` in
+# tools/features.yaml. It knows no feature.
+id: user_tiers
+requires: []
+paths:
+  - lib/src/components/user_tiers
+pubspec_dependencies: |
+pubspec_overrides: |

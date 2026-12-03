@@ -1,0 +1,10 @@
+{
+    "about": "Per-file ceilings of CSS rules that style a local table class (anything table-named that is not .table*, .grid-table, or the central .data-table/.empty-table in theme-tokens). Every file that still has some carries the reason. Counts may go down, never up. Regenerate with: php tests/Support/panel_table_baseline.php",
+    "totals": {
+        "tables": 2
+    },
+    "tables": {
+        "public/css/panel-kit.css": 2
+    },
+    "reasons": []
+}

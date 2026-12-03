@@ -1,0 +1,5 @@
+pubspec_dependencies: |
+  # Skeleton loading
+  skeletonizer: ^2.1.0+1
+  # Detect file MIME type
+  mime: ^2.0.0

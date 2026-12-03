@@ -1,0 +1,13 @@
+{
+    "name": "Live",
+    "alias": "live",
+    "description": "Live video broadcast: the live list, ending a live, tap-hearts, the unique-viewers count and the live-rooms panel screens. Rooms of type live stay rows of the rooms table.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Live\\Providers\\LiveServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

@@ -1,0 +1,9 @@
+name: x-panel.image-slot
+group: Forms
+when: A picture the admin can replace (a cover picture, a card): the current one, a Default badge, choose file and reset.
+---
+# Default picture and an upload
+<div class="pnl-imgslots">
+    <x-panel.image-slot label="Light" name="lib-light" :is-default="true"><img class="pnl-img" style="--w:64px;--h:64px" src="/images/brand-placeholder.svg" alt=""></x-panel.image-slot>
+    <x-panel.image-slot label="Dark" name="lib-dark" reset-form="lib-reset" hint="PNG, up to 300 KB"><img class="pnl-img" style="--w:64px;--h:64px" src="/images/brand-placeholder.svg" alt=""></x-panel.image-slot>
+</div>

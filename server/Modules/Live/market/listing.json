@@ -1,0 +1,203 @@
+{
+  "slug": "live-streaming",
+  "feature_slug": "live",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "Live Streaming",
+      "summary": "Hosts go live on video, and viewers watch, chat, send gifts and tap hearts.",
+      "what": [
+        "A host starts a live video broadcast; viewers join, write in the chat and send gifts.",
+        "The live list shows only broadcasts that are really on air right now, ordered by top then most watched, filtered by country and by blocked users. The host can end the broadcast instantly.",
+        "Viewers tap hearts: everyone sees one running total per second however big the crowd is, with protection against auto-clickers. Each viewer is counted once per broadcast. The admin panel gets a Live Rooms screen (admin and country can manage it, region is read-only)."
+      ],
+      "addons": [
+        "PK between two broadcasts: two hosts compete and gifts become points.",
+        "Team PK challenge: teams of broadcasters invite each other and compete in sessions.",
+        "Filters and beauty on the host camera."
+      ],
+      "deps": "Users, voice rooms (a broadcast is built on top of a room), and the UTD Stream engine that carries the video.",
+      "remove": "Disable the feature in the base with one command (shown on this page). Voice rooms keep working; the live list, hearts and the Live Rooms screen disappear. Stored data is kept. Its add-ons go with it."
+    },
+    "ar": {
+      "name": "البث المباشر",
+      "summary": "المضيف بيفتح بث فيديو مباشر، والمشاهدين بيتفرجوا ويكتبوا ويبعتوا هدايا ويدوسوا قلوب.",
+      "what": [
+        "المضيف بيفتح بث فيديو مباشر، والمشاهدين بيدخلوا ويكتبوا في الشات ويبعتوا هدايا.",
+        "قايمة البث بتعرض البثوث اللي شغالة فعلًا دلوقتي بس، مرتبة بالتوب وبعدين الأكتر مشاهدة، ومفلترة بالدولة وبالمحظورين. والمضيف يقدر يقفل بثّه فورًا.",
+        "المشاهدين بيدوسوا قلوب: الكل بيشوف إجمالي واحد كل ثانية مهما كان عدد الناس، وفيه حماية من الضغط الآلي. كل مشاهد بيتعدّ مرة واحدة في البث. ولوحة التحكم فيها شاشة «Live Rooms» (الأدمن والدولة بيديروها، والريجن قراية بس)."
+      ],
+      "addons": [
+        "PK بين بثّين: مضيفين بيتنافسوا والهدايا بتتحوّل نقاط.",
+        "تحدي PK متعدد: فرق مذيعين بيدعوا بعض وبيتنافسوا في جلسات.",
+        "الفلاتر والتجميل على كاميرا المضيف."
+      ],
+      "deps": "المستخدمين، والغرف الصوتية (البث مبني فوق الغرفة)، ومحرّك UTD Stream اللي بينقل الفيديو.",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). الغرف الصوتية بتكمّل عادي، وقايمة البث والقلوب وشاشة Live Rooms بيختفوا. البيانات المخزّنة بتفضل. وإضافاتها بتروح معاها."
+    },
+    "fr": {
+      "name": "Live en direct",
+      "summary": "Les hôtes diffusent en vidéo en direct ; les spectateurs regardent, discutent, envoient des cadeaux et des cœurs.",
+      "what": [
+        "Un hôte lance une diffusion vidéo en direct ; les spectateurs rejoignent, écrivent dans le chat et envoient des cadeaux.",
+        "La liste des lives n'affiche que les diffusions réellement en cours, classées par top puis par audience, filtrées par pays et par utilisateurs bloqués. L'hôte peut terminer sa diffusion immédiatement.",
+        "Les spectateurs tapent des cœurs : tout le monde voit un seul total par seconde, quelle que soit la foule, avec une protection contre les clics automatiques. Chaque spectateur est compté une fois par diffusion. Le panneau d'administration a un écran Live Rooms (géré par l'admin et le pays, lecture seule pour la région)."
+      ],
+      "addons": [
+        "PK entre deux lives : deux hôtes s'affrontent et les cadeaux deviennent des points.",
+        "Défi PK en équipes : des équipes de diffuseurs s'invitent et s'affrontent en sessions.",
+        "Filtres et beauté sur la caméra de l'hôte."
+      ],
+      "deps": "Les utilisateurs, les salons vocaux (un live repose sur un salon) et le moteur UTD Stream qui transporte la vidéo.",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les salons vocaux continuent ; la liste des lives, les cœurs et l'écran Live Rooms disparaissent. Les données stockées sont conservées. Ses add-ons partent avec elle."
+    },
+    "hi": {
+      "name": "लाइव स्ट्रीमिंग",
+      "summary": "होस्ट वीडियो पर लाइव आते हैं, और दर्शक देखते हैं, चैट करते हैं, गिफ़्ट भेजते हैं और दिल टैप करते हैं।",
+      "what": [
+        "होस्ट लाइव वीडियो प्रसारण शुरू करता है; दर्शक जुड़ते हैं, चैट में लिखते हैं और गिफ़्ट भेजते हैं।",
+        "लाइव सूची में सिर्फ़ वही प्रसारण दिखते हैं जो अभी सच में चल रहे हैं, टॉप और फिर सबसे ज़्यादा देखे गए के क्रम में, देश और ब्लॉक किए गए यूज़र के हिसाब से फ़िल्टर होकर। होस्ट प्रसारण तुरंत खत्म कर सकता है।",
+        "दर्शक दिल टैप करते हैं: भीड़ कितनी भी हो, सबको हर सेकंड एक ही कुल संख्या दिखती है, और ऑटो-क्लिकर से सुरक्षा है। हर दर्शक प्रति प्रसारण एक बार गिना जाता है। एडमिन पैनल में Live Rooms स्क्रीन है (एडमिन और देश संभालते हैं, रीजन केवल देख सकता है)।"
+      ],
+      "addons": [
+        "दो प्रसारणों के बीच PK: दो होस्ट मुक़ाबला करते हैं और गिफ़्ट अंक बन जाते हैं।",
+        "टीम PK चैलेंज: प्रसारकों की टीमें एक-दूसरे को बुलाती हैं और सेशन में मुक़ाबला करती हैं।",
+        "होस्ट कैमरे पर फ़िल्टर और ब्यूटी।"
+      ],
+      "deps": "यूज़र, वॉइस रूम (प्रसारण रूम के ऊपर बना है) और वीडियो ले जाने वाला UTD Stream इंजन।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। वॉइस रूम चलते रहते हैं; लाइव सूची, दिल और Live Rooms स्क्रीन गायब हो जाते हैं। जमा डेटा सुरक्षित रहता है। इसके ऐड-ऑन भी साथ जाते हैं।"
+    },
+    "bn": {
+      "name": "লাইভ স্ট্রিমিং",
+      "summary": "হোস্ট ভিডিওতে লাইভ আসে, আর দর্শকেরা দেখে, চ্যাট করে, গিফট পাঠায় এবং হার্ট ট্যাপ করে।",
+      "what": [
+        "হোস্ট লাইভ ভিডিও সম্প্রচার শুরু করে; দর্শকেরা যোগ দেয়, চ্যাটে লেখে এবং গিফট পাঠায়।",
+        "লাইভ তালিকায় শুধু এখন সত্যিই চলমান সম্প্রচার দেখায়, টপ এবং তারপর সবচেয়ে বেশি দেখা অনুযায়ী সাজানো, দেশ ও ব্লক করা ইউজার অনুযায়ী ফিল্টার করা। হোস্ট সঙ্গে সঙ্গে সম্প্রচার শেষ করতে পারে।",
+        "দর্শকেরা হার্ট ট্যাপ করে: ভিড় যত বড়ই হোক, সবাই প্রতি সেকেন্ডে একটি মোট সংখ্যা দেখে, অটো-ক্লিকার থেকে সুরক্ষাসহ। প্রতিটি দর্শক প্রতি সম্প্রচারে একবার গণনা হয়। অ্যাডমিন প্যানেলে Live Rooms স্ক্রিন আছে (অ্যাডমিন ও দেশ পরিচালনা করে, রিজিয়ন শুধু দেখতে পারে)।"
+      ],
+      "addons": [
+        "দুই সম্প্রচারের মধ্যে PK: দুই হোস্ট প্রতিযোগিতা করে এবং গিফট পয়েন্ট হয়।",
+        "টিম PK চ্যালেঞ্জ: সম্প্রচারকদের দল একে অপরকে আমন্ত্রণ জানায় এবং সেশনে প্রতিযোগিতা করে।",
+        "হোস্টের ক্যামেরায় ফিল্টার ও বিউটি।"
+      ],
+      "deps": "ইউজার, ভয়েস রুম (সম্প্রচার রুমের উপর তৈরি) এবং ভিডিও বহনকারী UTD Stream ইঞ্জিন।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। ভয়েস রুম চলতে থাকে; লাইভ তালিকা, হার্ট এবং Live Rooms স্ক্রিন সরে যায়। জমা ডেটা থেকে যায়। এর অ্যাড-অনগুলোও সঙ্গে যায়।"
+    },
+    "ur": {
+      "name": "لائیو اسٹریمنگ",
+      "summary": "میزبان ویڈیو پر لائیو آتے ہیں، اور ناظرین دیکھتے ہیں، چیٹ کرتے ہیں، تحفے بھیجتے ہیں اور دل ٹیپ کرتے ہیں۔",
+      "what": [
+        "میزبان لائیو ویڈیو نشریات شروع کرتا ہے؛ ناظرین شامل ہوتے ہیں، چیٹ میں لکھتے ہیں اور تحفے بھیجتے ہیں۔",
+        "لائیو فہرست میں صرف وہی نشریات دکھائی دیتی ہیں جو واقعی ابھی چل رہی ہیں، ٹاپ اور پھر سب سے زیادہ دیکھے جانے کی ترتیب میں، ملک اور بلاک کیے گئے صارفین کے مطابق فلٹر شدہ۔ میزبان نشریات فوراً ختم کر سکتا ہے۔",
+        "ناظرین دل ٹیپ کرتے ہیں: ہجوم کتنا بھی ہو، سب کو ہر سیکنڈ ایک ہی کل تعداد نظر آتی ہے، اور آٹو کلکر سے تحفظ موجود ہے۔ ہر ناظر ہر نشریات میں ایک بار گنا جاتا ہے۔ ایڈمن پینل میں Live Rooms اسکرین ہے (ایڈمن اور ملک سنبھالتے ہیں، ریجن صرف دیکھ سکتا ہے)۔"
+      ],
+      "addons": [
+        "دو نشریات کے درمیان PK: دو میزبان مقابلہ کرتے ہیں اور تحفے پوائنٹس بن جاتے ہیں۔",
+        "ٹیم PK چیلنج: نشر کنندگان کی ٹیمیں ایک دوسرے کو مدعو کرتی ہیں اور سیشنز میں مقابلہ کرتی ہیں۔",
+        "میزبان کے کیمرے پر فلٹرز اور بیوٹی۔"
+      ],
+      "deps": "صارفین، وائس رومز (نشریات روم کے اوپر بنی ہے) اور ویڈیو لے جانے والا UTD Stream انجن۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ وائس رومز چلتے رہتے ہیں؛ لائیو فہرست، دل اور Live Rooms اسکرین غائب ہو جاتے ہیں۔ جمع شدہ ڈیٹا محفوظ رہتا ہے۔ اس کے ایڈ آنز بھی ساتھ جاتے ہیں۔"
+    },
+    "tr": {
+      "name": "Canlı Yayın",
+      "summary": "Yayıncılar canlı video yapar; izleyiciler izler, sohbet eder, hediye gönderir ve kalp atar.",
+      "what": [
+        "Yayıncı canlı video yayını başlatır; izleyiciler katılır, sohbete yazar ve hediye gönderir.",
+        "Canlı listesi yalnızca şu anda gerçekten yayında olan yayınları gösterir; önce top, sonra en çok izlenene göre sıralanır, ülkeye ve engellenen kullanıcılara göre filtrelenir. Yayıncı yayınını anında bitirebilir.",
+        "İzleyiciler kalp atar: kalabalık ne kadar büyük olursa olsun herkes saniyede tek bir toplam görür, otomatik tıklayıcılara karşı koruma vardır. Her izleyici yayın başına bir kez sayılır. Yönetim panelinde Live Rooms ekranı bulunur (yönetici ve ülke yönetir, bölge salt okunur)."
+      ],
+      "addons": [
+        "İki yayın arasında PK: iki yayıncı yarışır ve hediyeler puana dönüşür.",
+        "Takım PK mücadelesi: yayıncı takımları birbirini davet eder ve oturumlarda yarışır.",
+        "Yayıncı kamerasında filtreler ve güzellik."
+      ],
+      "deps": "Kullanıcılar, sesli odalar (yayın bir odanın üzerine kurulur) ve videoyu taşıyan UTD Stream altyapısı.",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Sesli odalar çalışmaya devam eder; canlı listesi, kalpler ve Live Rooms ekranı kaybolur. Saklanan veriler korunur. Eklentileri de onunla birlikte gider."
+    },
+    "fa": {
+      "name": "پخش زنده",
+      "summary": "میزبان‌ها ویدیویی زنده می‌شوند و بینندگان تماشا می‌کنند، چت می‌کنند، هدیه می‌فرستند و قلب می‌زنند.",
+      "what": [
+        "میزبان پخش زندهٔ ویدیویی را شروع می‌کند؛ بینندگان وارد می‌شوند، در چت می‌نویسند و هدیه می‌فرستند.",
+        "فهرست پخش‌های زنده فقط پخش‌هایی را نشان می‌دهد که همین الان واقعاً روی آنتن‌اند، به ترتیب تاپ و سپس بیشترین بیننده، با فیلتر کشور و کاربران مسدود. میزبان می‌تواند پخش را فوراً پایان دهد.",
+        "بینندگان قلب می‌زنند: هرچقدر جمعیت بزرگ باشد همه در هر ثانیه یک مجموع واحد می‌بینند، همراه با محافظت در برابر کلیک خودکار. هر بیننده در هر پخش یک بار شمرده می‌شود. پنل مدیریت صفحهٔ Live Rooms دارد (ادمین و کشور مدیریت می‌کنند و منطقه فقط‌خواندنی است)."
+      ],
+      "addons": [
+        "PK بین دو پخش: دو میزبان رقابت می‌کنند و هدیه‌ها به امتیاز تبدیل می‌شوند.",
+        "چالش PK تیمی: تیم‌های پخش‌کننده یکدیگر را دعوت می‌کنند و در نشست‌ها رقابت می‌کنند.",
+        "فیلتر و زیباسازی روی دوربین میزبان."
+      ],
+      "deps": "کاربران، اتاق‌های صوتی (پخش روی یک اتاق ساخته شده) و موتور UTD Stream که ویدیو را منتقل می‌کند.",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). اتاق‌های صوتی ادامه می‌دهند؛ فهرست پخش زنده، قلب‌ها و صفحهٔ Live Rooms ناپدید می‌شوند. داده‌های ذخیره‌شده می‌مانند. افزونه‌های آن هم با آن می‌روند."
+    },
+    "de": {
+      "name": "Live-Streaming",
+      "summary": "Hosts gehen per Video live, und Zuschauer schauen zu, chatten, senden Geschenke und tippen Herzen.",
+      "what": [
+        "Ein Host startet eine Live-Videoübertragung; Zuschauer treten bei, schreiben im Chat und senden Geschenke.",
+        "Die Live-Liste zeigt nur Übertragungen, die gerade wirklich laufen, sortiert nach Top und dann nach den meisten Zuschauern, gefiltert nach Land und blockierten Nutzern. Der Host kann seine Übertragung sofort beenden.",
+        "Zuschauer tippen Herzen: Alle sehen pro Sekunde eine einzige Gesamtzahl, egal wie groß die Menge ist, mit Schutz vor Auto-Klickern. Jeder Zuschauer wird pro Übertragung einmal gezählt. Das Admin-Panel hat einen Live-Rooms-Bildschirm (Admin und Land verwalten, die Region nur lesend)."
+      ],
+      "addons": [
+        "PK zwischen zwei Übertragungen: Zwei Hosts treten gegeneinander an, Geschenke werden zu Punkten.",
+        "Team-PK-Challenge: Teams von Streamern laden einander ein und treten in Sitzungen an.",
+        "Filter und Beauty auf der Host-Kamera."
+      ],
+      "deps": "Nutzer, Sprachräume (eine Übertragung baut auf einem Raum auf) und die UTD-Stream-Engine, die das Video überträgt.",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Sprachräume laufen weiter; Live-Liste, Herzen und der Live-Rooms-Bildschirm verschwinden. Gespeicherte Daten bleiben erhalten. Die zugehörigen Add-ons gehen mit."
+    },
+    "ru": {
+      "name": "Прямые эфиры",
+      "summary": "Ведущие выходят в прямой видеоэфир, а зрители смотрят, общаются в чате, отправляют подарки и нажимают сердечки.",
+      "what": [
+        "Ведущий запускает прямую видеотрансляцию; зрители заходят, пишут в чат и отправляют подарки.",
+        "Список эфиров показывает только те трансляции, которые идут прямо сейчас, в порядке топа, затем по числу зрителей, с фильтром по стране и заблокированным пользователям. Ведущий может завершить эфир мгновенно.",
+        "Зрители нажимают сердечки: независимо от размера аудитории все видят одну общую цифру раз в секунду, есть защита от автокликеров. Каждый зритель считается один раз за эфир. В админ-панели есть экран Live Rooms (админ и страна управляют, регион только просматривает)."
+      ],
+      "addons": [
+        "PK между двумя эфирами: два ведущих соревнуются, подарки превращаются в очки.",
+        "Командный PK-челлендж: команды ведущих приглашают друг друга и соревнуются в сессиях.",
+        "Фильтры и бьюти на камере ведущего."
+      ],
+      "deps": "Пользователи, голосовые комнаты (эфир строится поверх комнаты) и движок UTD Stream, который передаёт видео.",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Голосовые комнаты продолжают работать; список эфиров, сердечки и экран Live Rooms исчезают. Сохранённые данные остаются. Её дополнения уходят вместе с ней."
+    },
+    "zh": {
+      "name": "直播",
+      "summary": "主播开启视频直播，观众观看、聊天、送礼物并点击爱心。",
+      "what": [
+        "主播开启视频直播；观众进入直播间、在聊天中发言并送礼物。",
+        "直播列表只显示此刻真正在播的直播，按置顶再按观看人数排序，并按国家和被屏蔽用户过滤。主播可以立即结束直播。",
+        "观众点击爱心：无论人多人少，所有人每秒只看到一个总数，并有防自动连点保护。每位观众每场直播只计一次。管理后台有 Live Rooms 页面（管理员和国家可管理，地区只读）。"
+      ],
+      "addons": [
+        "双直播间 PK：两位主播对战，礼物变成积分。",
+        "团队 PK 挑战：主播团队互相邀请，并在场次中对战。",
+        "主播摄像头的滤镜与美颜。"
+      ],
+      "deps": "用户、语音房（直播建立在房间之上）以及传输视频的 UTD Stream 引擎。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。语音房继续正常使用；直播列表、爱心和 Live Rooms 页面会消失。已存数据保留。它的附加组件会随之一起移除。"
+    },
+    "ko": {
+      "name": "라이브 방송",
+      "summary": "호스트가 영상으로 라이브를 시작하면 시청자가 보고, 채팅하고, 선물을 보내고, 하트를 누릅니다.",
+      "what": [
+        "호스트가 라이브 영상 방송을 시작하면 시청자가 입장해 채팅을 쓰고 선물을 보냅니다.",
+        "라이브 목록에는 지금 실제로 방송 중인 방송만 표시되며, 탑 순서 다음으로 시청자가 많은 순으로 정렬되고 국가와 차단된 사용자 기준으로 필터링됩니다. 호스트는 방송을 즉시 종료할 수 있습니다.",
+        "시청자가 하트를 누르면 인원이 아무리 많아도 모두에게 초당 하나의 합계만 보이며, 자동 클릭 방지가 적용됩니다. 시청자는 방송당 한 번만 집계됩니다. 관리자 패널에 Live Rooms 화면이 있습니다(관리자와 국가는 관리, 지역은 읽기 전용)."
+      ],
+      "addons": [
+        "두 방송 간 PK: 두 호스트가 대결하고 선물이 점수가 됩니다.",
+        "팀 PK 챌린지: 방송인 팀들이 서로 초대하고 세션에서 대결합니다.",
+        "호스트 카메라의 필터와 뷰티."
+      ],
+      "deps": "사용자, 보이스 룸(방송은 룸 위에 만들어짐), 그리고 영상을 전달하는 UTD Stream 엔진.",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 보이스 룸은 계속 동작하며, 라이브 목록·하트·Live Rooms 화면은 사라집니다. 저장된 데이터는 유지됩니다. 딸린 애드온도 함께 빠집니다."
+    }
+  }
+}

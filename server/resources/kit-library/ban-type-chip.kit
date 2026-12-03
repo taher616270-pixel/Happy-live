@@ -1,0 +1,7 @@
+name: x-panel.ban-type-chip
+group: Feedback & states
+when: The kind of a ban as a badge: account, device or a custom restriction.
+---
+# An account ban
+@php $ban = new \App\Models\Ban(['type' => 'normal']); @endphp
+<x-panel.ban-type-chip :ban="$ban" />

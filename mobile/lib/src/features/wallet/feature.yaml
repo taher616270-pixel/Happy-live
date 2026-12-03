@@ -1,0 +1,9 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: wallet
+enabled: true
+paths: [features/wallet]
+components: [paged_log, spend_price, web_view]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: wallet/coins/diamonds ~ [Ww]allet|[Cc]oins?(?![a-z])|[Dd]iamonds?(?![a-z])
+modules:
+  - {class: WalletModule, path: features/wallet/wallet_module.dart, order: 320}

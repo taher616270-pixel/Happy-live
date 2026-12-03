@@ -1,0 +1,10 @@
+{
+    "inputs": {
+        "primary":    {"label": "Primary color",   "hint": "Buttons, the selected tab and everything that carries the brand", "default": "#047857"},
+        "secondary":  {"label": "Secondary color", "hint": "The second brand color: links, information and the button gradient", "default": "#1D4ED8"},
+        "background": {"label": "Page background", "hint": "Behind every screen", "default": "#F6F8FC"},
+        "card":       {"label": "Card",            "hint": "Cards, dialogs, sheets and the bottom bar", "default": "#FFFFFF"},
+        "text":       {"label": "Text",            "hint": "Titles, body text and icons", "default": "#0B1020"},
+        "header":     {"label": "Top bar",         "hint": "The bar at the top of the screens", "default": "#FFFFFF"}
+    }
+}

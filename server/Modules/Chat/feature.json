@@ -1,0 +1,381 @@
+{
+    "contract": "2.1",
+    "slug": "chat",
+    "kind": "feature",
+    "version": "1.21.52",
+    "name": {
+        "key": "chat::feature.name"
+    },
+    "description": {
+        "key": "chat::feature.description"
+    },
+    "app_switch": "chat",
+    "requires": [
+        "base:users@1"
+    ],
+    "requires_services": [
+        "pusher"
+    ],
+    "optional": [
+        "mall",
+        "profile",
+        "vip"
+    ],
+    "slots": {
+        "notification_types": [
+            {
+                "key": "chat.message",
+                "audience": "user",
+                "channels": [
+                    "push"
+                ],
+                "variables": [
+                    "sender",
+                    "message"
+                ],
+                "type": "chat.message",
+                "texts": {
+                    "en": {
+                        "title": "{sender}",
+                        "body": "{message}"
+                    },
+                    "ar": {
+                        "title": "{sender}",
+                        "body": "{message}"
+                    }
+                }
+            }
+        ],
+        "events": {
+            "emits": [
+                {
+                    "name": "Modules\\Chat\\Events\\SharedToChats",
+                    "version": 1,
+                    "payload_schema": {"type": "string", "targetId": "int", "count": "int", "sharerId": "int"}
+                }
+            ]
+        },
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "chat_media",
+                    "max_bytes": 524288000,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/gif", "video/mp4", "audio/mpeg", "audio/wav", "application/pdf"],
+                    "prefix": "chat"
+                },
+                {
+                    "slug": "chat_admin_contact",
+                    "max_bytes": 2097152,
+                    "allowed_mimes": ["image/jpeg", "image/png", "image/webp"],
+                    "prefix": "chat-admin-contact"
+                }
+            ],
+            "tables": [
+                "chat_rooms",
+                "chat_messages",
+                "reacts",
+                "message_albums",
+                "message_replays",
+                "chat_room_members",
+                "chat_reports",
+                "chat_blocks",
+                "block_users",
+                "pin_to_tops",
+                "chat_settings",
+                "f_chat__rooms_deleted_backup",
+                "f_chat__blocks_deleted_backup",
+                "f_chat__report_messages",
+                "f_chat__uploads",
+                "f_chat__hide_chat_backup",
+                "f_chat__messages_dead_cols_backup_20261106"
+            ],
+            "grandfathered": [
+                "chat_rooms",
+                "chat_messages",
+                "reacts",
+                "message_albums",
+                "message_replays",
+                "chat_room_members",
+                "chat_reports",
+                "chat_blocks",
+                "block_users",
+                "pin_to_tops",
+                "chat_settings"
+            ],
+            "legacy_fk_migrations": [
+                "2023_12_21_162124_create_block_users_table.php",
+                "2024_01_08_083301_create_chat_rooms_table.php",
+                "2024_01_08_090959_create_chat_messages_table.php",
+                "2024_01_08_091059_create_reacts_table.php",
+                "2024_01_08_091133_create_message_albums_table.php",
+                "2024_01_08_091232_create_pin_to_tops_table.php",
+                "2024_01_18_084933_create_chat_settings_table.php",
+                "2026_06_01_100003_create_chat_room_members_table.php",
+                "2026_09_29_160000_create_chat_reports_table.php"
+            ],
+            "legacy_migrations": [
+                "2023_12_21_162124_create_block_users_table.php",
+                "2024_01_08_083301_create_chat_rooms_table.php",
+                "2024_01_08_090959_create_chat_messages_table.php",
+                "2024_01_08_091059_create_reacts_table.php",
+                "2024_01_08_091133_create_message_albums_table.php",
+                "2024_01_08_091209_create_message_replays_table.php",
+                "2024_01_08_091232_create_pin_to_tops_table.php",
+                "2024_01_18_084933_create_chat_settings_table.php",
+                "2025_03_09_112205_update_duration_column_in_chat_messages.php",
+                "2025_04_07_091006_room_id_to_owner_id_in_chat_messages_table.php",
+                "2025_05_13_121008_change_message_column_in_chat_messages_table.php",
+                "2026_06_01_100001_add_offline_sync_to_chat_messages_table.php",
+                "2026_06_01_100002_add_sequence_to_chat_rooms_table.php",
+                "2026_06_01_100003_create_chat_room_members_table.php",
+                "2026_09_29_160000_create_chat_reports_table.php",
+                "2026_10_21_100000_drop_the_dead_chat_tables_and_columns.php",
+                "2026_10_28_000001_rename_client_uuid_to_client_key.php",
+                "2026_11_03_100000_let_a_report_point_at_any_room_kind.php",
+                "2026_11_14_000100_drop_the_deleted_room_columns.php",
+                "2026_11_14_000200_let_a_report_have_no_reason_and_a_room.php",
+                "2026_11_14_000400_drop_the_chat_blocks_table.php",
+                "2026_11_15_000100_add_forwarded_to_chat_messages.php",
+                "2026_11_16_000100_add_link_preview_to_chat_messages.php",
+                "2026_11_17_000100_add_link_preview_image_to_chat_messages.php",
+                "2026_11_18_000100_backfill_link_preview_image_of_chat_messages.php",
+                "2026_11_19_000100_remove_the_hide_chat_switch.php",
+                "2026_11_20_000200_chat_messages_drop_two_dead_columns.php"
+            ],
+            "alters": [
+                {"table": "social_blocks", "kind": "dml", "reason": "2026_11_14_000400 gives the profile's block table the blocks that were made in the chat after the profile copied them (INSERT IGNORE, never a self-block, a pair held OFF is turned ON) and then drops chat_blocks after copying it to f_chat__blocks_deleted_backup; it does nothing when social_blocks is not there"},
+                {"table": "chat_reports", "kind": "other", "reason": "2026_11_03_100000 widens chat_reports.target_type from an enum to a string so a report can point at the entity of any room kind an add-on registered (down puts the enum back, mapping a target it does not know to group)"},
+                {
+                    "table": "users",
+                    "kind": "foreign_key",
+                    "reason": "2024_01_09_122614 adds users.current_room_chat (the chat room the user has open, nullable) with a foreign key to chat_rooms ON DELETE SET NULL; the column is the chat's own (only the chat reads and writes it) and a server without the chat has no such column"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 records the chat menu rows and permissions that already exist on a server as the feature's own (a record only); 2026_11_02_110000 deletes the chat_world records of the deleted world chat"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_11_02_110000 removes the rows of the deleted world chat (the World Chat menu leaf and its five group-chat permissions with their grants), copying them to a *_world_chat_backup_20261102 table first; nothing else is touched"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_02_110000 removes the rows of the deleted world chat (the World Chat menu leaf and its five group-chat permissions with their grants), copying them to a *_world_chat_backup_20261102 table first; nothing else is touched"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_11_02_110000 removes the rows of the deleted world chat (the World Chat menu leaf and its five group-chat permissions with their grants), copying them to a *_world_chat_backup_20261102 table first; nothing else is touched"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_02_110000 removes the rows of the deleted world chat (the World Chat menu leaf and its five group-chat permissions with their grants), copying them to a *_world_chat_backup_20261102 table first; nothing else is touched"
+                },
+                {
+                    "table": "admin_user_permissions",
+                    "kind": "dml",
+                    "reason": "2026_11_02_110000 removes the rows of the deleted world chat (the World Chat menu leaf and its five group-chat permissions with their grants), copying them to a *_world_chat_backup_20261102 table first; nothing else is touched"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000 inserts the chat switch row, OPEN, when the server has chat data and no row (insert-if-missing; an existing row, open or closed, is never touched); 2026_11_02_110000 deletes the chat_world switch row of the deleted world chat"
+                },
+                {"table": "official_messages", "kind": "dml", "reason": "the 2026_11_10_000200 migration removes the rows of chat messages from the notifications list, after copying them to the backup table (down puts them back)"},
+                {"table": "official_messages_chat_message_backup_20261102", "kind": "dml", "reason": "the 2026_11_10_000200 migration removes the rows of chat messages from the notifications list, after copying them to the backup table (down puts them back)"},
+                {"table": "notification_templates", "kind": "dml", "reason": "the 2026_11_10_000300 migration sets the type of the chat.message row (only where none is set) so the message has its switch in the notification settings; down puts it back"},
+                {"table": "user_settings", "kind": "other", "reason": "2026_11_19_000100 drops user_settings.hide_chat (the panel's hide-chat switch is gone: nothing read it) after copying the people whose chat it had switched off to f_chat__hide_chat_backup; down adds the column (default 1) and puts those values back"},
+                {"table": "settings", "kind": "dml", "reason": "2026_11_19_000100 deletes the chat_status row (the Enable Chat switch of the old Custom Settings screen, read by nothing) after copying its value to f_chat__hide_chat_backup; down puts the row back"}
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-chat-conversations",
+                "path": "chat-conversations",
+                "scope": "global",
+                "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatConversationAdminController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "chat-conversations",
+                            "index",
+                            "chat-conversations.index"
+                        ],
+                        [
+                            "get",
+                            "chat-conversations/room",
+                            "room",
+                            "chat-conversations.room"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-chat-statistics",
+                "path": "chat-activity",
+                "scope": "global",
+                "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatStatisticsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "chat-activity",
+                            "index",
+                            "chat-activity.index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-chat-reports",
+                "path": "chat-reports",
+                "scope": "global",
+                "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatReportAdminController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "chat-reports",
+                            "index",
+                            "chat-reports.index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-chat-limits",
+                "path": "chat-limits",
+                "scope": "global",
+                "controller": "Modules\\Chat\\Http\\Controllers\\web\\ChatSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "chat-limits",
+                            "index",
+                            "chat-limits.index"
+                        ],
+                        [
+                            "post",
+                            "chat-limits/admin-contact",
+                            "saveAdminContact",
+                            "chat-limits.admin-contact"
+                        ],
+                        [
+                            "post",
+                            "chat-limits/media",
+                            "saveMedia",
+                            "chat-limits.media"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Chat",
+                "icon": "fa-comments",
+                "after": "Reports",
+                "children": [
+                    {
+                        "title": "Conversations",
+                        "uri": "chat-conversations",
+                        "permission": "chat.browse-conversations"
+                    },
+                    {
+                        "title": "Statistics",
+                        "uri": "chat-activity",
+                        "permission": "chat.browse-statistics"
+                    },
+                    {
+                        "title": "Chat Reports",
+                        "uri": "chat-reports",
+                        "permission": "browse-chat-report"
+                    },
+                    {
+                        "title": "Chat Settings",
+                        "uri": "chat-limits",
+                        "permission": "browse-updates_group_chat"
+                    }
+                ]
+            }
+        ],
+        "panel_settings": [
+            {
+                "key": "media_types",
+                "legacy": false,
+                "default": "image,gif,video,audio,pdf"
+            },
+            {
+                "key": "max_file_mb",
+                "legacy": false,
+                "default": 10
+            },
+            {
+                "key": "max_video_mb",
+                "legacy": false,
+                "default": 200
+            },
+            {
+                "key": "forward_per_minute",
+                "legacy": false,
+                "default": 30
+            },
+            {
+                "key": "link_preview",
+                "legacy": false,
+                "default": 1
+            },
+            {
+                "key": "edit_window_minutes",
+                "legacy": false,
+                "default": 15
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "chat.browse-statistics",
+                "name": "chat::feature.permissions.browse_statistics",
+                "category": "Chat",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "chat.browse-conversations",
+                "name": "chat::feature.permissions.browse_conversations",
+                "category": "Chat",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-chat-report",
+                "legacy": true,
+                "category": "Group chat",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-updates_group_chat",
+                "legacy": true,
+                "category": "Group chat",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Chat"
+}

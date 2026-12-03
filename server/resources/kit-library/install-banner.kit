@@ -1,0 +1,9 @@
+name: x-panel.install-banner
+group: Feedback & states
+when: The banner that offers to install the panel as an app. The layout puts it once; it shows itself only where it can help and never inside the installed app. Schedule from the first time the browser saw it: every visit for 5 days, once a day until day 15, then once every 5 days.
+---
+# Where the browser offers the install (Chrome, Edge, Android)
+<x-panel.install-banner preview />
+---
+# On an iPhone or iPad Safari, which only has Share and Add to Home Screen
+<x-panel.install-banner preview ios />

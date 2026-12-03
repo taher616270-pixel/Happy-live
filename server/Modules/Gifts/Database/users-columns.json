@@ -1,0 +1,46 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "gold": {
+            "owner": "gifts",
+            "type": "decimal",
+            "unsigned": false,
+            "length": null,
+            "precision": [
+                20,
+                4
+            ],
+            "nullable": true,
+            "default": "0.0000",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "stopshow_gift": {
+            "owner": "gifts",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "new_gift": {
+            "owner": "gifts",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {},
+    "foreign_keys": {}
+}

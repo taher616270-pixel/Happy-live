@@ -1,0 +1,7 @@
+{
+    "fields": [
+        "Modules/Games/Http/Controllers/Web/AllGameController.php|use|name_en",
+        "Modules/Games/Providers/GamesServiceProvider.php|use|name_en",
+        "Modules/Games|migration|name_en"
+    ]
+}

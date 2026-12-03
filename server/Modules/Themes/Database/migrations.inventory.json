@@ -1,0 +1,9 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2026_10_20_100000_open_the_themes_switch_row": "26e6db6e03a45e059e9a3c3cd5372ab25b04c14d8beb0e14c4c13626dd1af67d",
+        "2026_11_12_100000_create_the_themes_tables": "6875e4e4382767dd7b5eefe8673471aca72795f5e7954ca3d134791d3b917c3e",
+        "2026_11_19_100000_drop_the_legacy_look_picker": "d0731ed61f45afc4d817826f7ce4f5764fa7dbe8960e140ea231dd6642dd3c52",
+        "2026_11_25_100000_create_the_theme_images_table": "4752fd799fe6a7fe83403920be5656dee3e5b4555d12e77a12f413cd522ff12e"
+    }
+}

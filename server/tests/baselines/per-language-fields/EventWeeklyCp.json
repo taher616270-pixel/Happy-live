@@ -1,0 +1,6 @@
+{
+    "fields": [
+        "Modules/EventWeeklyCp/Resources/views/weeklyCpRole.blade.php|use|desc_ar",
+        "Modules/EventWeeklyCp/Resources/views/weeklyCpRole.blade.php|use|desc_en"
+    ]
+}

@@ -1,0 +1,21 @@
+name: room_native
+description: Native side of the room feature - the keep-alive foreground service, the app-kill quit_room call and the floating (picture-in-picture) window. The Dart side is in the room feature; the channels are room_service_channel and pip_state_channel.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.utd.room_native
+        pluginClass: RoomNativePlugin
+      ios:
+        pluginClass: RoomNativePlugin

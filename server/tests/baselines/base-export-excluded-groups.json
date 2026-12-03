@@ -1,0 +1,4 @@
+{
+    "note": "PHPUnit groups of tests that run in this repository only. tools/export-base.php removes every test file whose class carries one of them (a class-level #[Group]) and writes the rest into the shipped phpunit.xml as <groups><exclude>, so a test method with the group stays in its file and is not run in the published base. monorepo: a check across the whole repository (every module's files, baselines, ratchets) that has nothing to look at in a base alone. needs-features: a test that uses a real feature (Modules/<X>) as its fixture; it belongs with that feature.",
+    "groups": ["monorepo", "needs-features"]
+}

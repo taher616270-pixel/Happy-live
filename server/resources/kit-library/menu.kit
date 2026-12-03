@@ -1,0 +1,18 @@
+name: x-panel.menu
+group: Buttons & menus
+when: A kebab menu of row actions (view, edit, ban): links and buttons, a dangerous one in red after a divider.
+---
+# Row actions
+<x-panel.menu label="Actions">
+    <a href="#"><i class="fa fa-eye"></i>View</a>
+    <a href="#"><i class="fa fa-pencil"></i>Edit</a>
+    <hr>
+    <button type="button" class="danger"><i class="fa fa-ban"></i>Ban</button>
+</x-panel.menu>
+---
+# With your own trigger
+<x-panel.menu>
+    <x-slot:trigger><x-panel.button icon="fa fa-ellipsis-h">More</x-panel.button></x-slot:trigger>
+    <a href="#">Export</a>
+    <a href="#">Import</a>
+</x-panel.menu>

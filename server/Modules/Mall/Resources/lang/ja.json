@@ -1,0 +1,8 @@
+{
+    "Store Types": "ストアの種類",
+    "store_types_help": "矢印でストアのタブを並べ替え、販売を止めたい種類はオフにします。ストアとバッグから消えますが、ユーザーがすでに持っているものは残ります。",
+    "Products": "商品",
+    "store_types_up": "上へ移動",
+    "store_types_down": "下へ移動",
+    "Event prize products": "イベント賞品"
+}

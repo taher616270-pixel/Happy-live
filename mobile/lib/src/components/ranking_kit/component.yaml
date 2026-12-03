@@ -1,0 +1,10 @@
+# The ranking kit: the request a leaderboard screen sends (who sent or received, which period,
+# home preview or full list), shared by the features that show a top list. It knows no feature.
+# A feature that imports anything under lib/src/components/ranking_kit must list `ranking_kit`
+# in tools/features.yaml.
+id: ranking_kit
+requires: []
+paths:
+  - lib/src/components/ranking_kit
+pubspec_dependencies: |
+pubspec_overrides: |

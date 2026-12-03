@@ -1,0 +1,9 @@
+name: x-panel.data-table
+group: Tables & lists
+when: A table built from data: columns, rows (a list or a paginator), its empty state and its pager are drawn for you.
+---
+# From arrays
+<x-panel.data-table title="Teams" :columns="['name' => 'Team', 'members' => ['label' => 'Members', 'num' => true], 'status' => 'Status']" :rows="[['name' => 'Blue Team', 'members' => 24, 'status' => 'Active'], ['name' => 'Green Team', 'members' => 9, 'status' => 'Paused']]" />
+---
+# Empty
+<x-panel.data-table title="Teams" :columns="['name' => 'Team']" :rows="[]" empty-title="No teams yet" empty-text="Approved teams appear here." />

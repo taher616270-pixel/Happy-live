@@ -1,0 +1,13 @@
+name: x-panel.stat-grid
+group: Statistics & charts
+when: The grid that lays stat cards out: 4 columns on a wide screen, 2 on a tablet, 1 on a phone. dense (six cards or more) keeps two columns on a phone.
+---
+# Dense grid of six
+<x-panel.stat-grid dense>
+    <x-panel.stat-card label="Users" value="12,480" icon="fa fa-users" />
+    <x-panel.stat-card label="Online" value="342" tone="info" icon="fa fa-signal" />
+    <x-panel.stat-card label="Today" value="86" tone="success" icon="fa fa-user-plus" />
+    <x-panel.stat-card label="This week" value="466" tone="success" icon="fa fa-calendar" />
+    <x-panel.stat-card label="Peak hour" value="21:00" tone="warning" icon="fa fa-clock-o" />
+    <x-panel.stat-card label="Banned" value="41" tone="danger" icon="fa fa-ban" />
+</x-panel.stat-grid>

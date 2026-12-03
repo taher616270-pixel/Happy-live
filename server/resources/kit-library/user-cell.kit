@@ -1,0 +1,7 @@
+name: x-panel.user-cell
+group: Tables & lists
+when: A person in a table cell: the picture, the name and the id. Link it to his profile.
+---
+# With a link
+@php $person = new \App\Models\User(['name' => 'User A', 'uuid' => '10482']); @endphp
+<x-panel.user-cell :user="$person" href="#" />

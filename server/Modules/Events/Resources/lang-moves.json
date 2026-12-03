@@ -1,0 +1,9 @@
+{
+    "admin": [
+        "Labels"
+    ],
+    "dashboard": [
+        "insufficient_balance_for_take_back",
+        "reward_winner_not_found"
+    ]
+}

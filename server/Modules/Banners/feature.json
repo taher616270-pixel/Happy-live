@@ -1,0 +1,451 @@
+{
+    "contract": "2.1",
+    "slug": "banners_splash",
+    "kind": "feature",
+    "version": "2.2.13",
+    "name": {
+        "key": "banners_splash::feature.name"
+    },
+    "description": {
+        "key": "banners_splash::feature.description"
+    },
+    "app_switch": "banners_splash",
+    "requires": [
+        "base:users@1"
+    ],
+    "slots": {
+        "theme_looks": [
+            {
+                "point": "banners_splash.carousel",
+                "label": "banners_splash::feature.look_carousel",
+                "looks": [
+                    {"id": "classic", "label": "banners_splash::feature.look_carousel_classic", "default": true},
+                    {"id": "compact", "label": "banners_splash::feature.look_carousel_compact"}
+                ]
+            }
+        ],
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "events": {
+            "emits": [
+                {
+                    "name": "banners_splash.request_approved",
+                    "version": 1,
+                    "payload_schema": {"request_id": "int", "banner_id": "int", "requester_id": "int (admin_users.id the request was filed under)", "coins_paid": "int", "hours": "int", "placement": "string", "decided_by_id": "int", "decided_by_name": "string", "decided_at": "string (Y-m-d H:i:s.u)"}
+                },
+                {
+                    "name": "banners_splash.request_rejected",
+                    "version": 1,
+                    "payload_schema": {"request_id": "int", "banner_id": "int", "requester_id": "int (admin_users.id the request was filed under)", "coins_paid": "int", "hours": "int", "placement": "string", "decided_by_id": "int", "decided_by_name": "string", "decided_at": "string (Y-m-d H:i:s.u)"}
+                }
+            ]
+        },
+        "data": {
+            "tables": [
+                "banners",
+                "user_banner_shows",
+                "home_carousels",
+                "home_carousel_displays",
+                "banner_country",
+                "superadmin_banner_requests",
+                "home_carousels_backup_20261021",
+                "banners_backup_20261021"
+            ],
+            "grandfathered": [
+                "banners",
+                "user_banner_shows",
+                "home_carousels",
+                "home_carousel_displays",
+                "banner_country",
+                "superadmin_banner_requests",
+                "home_carousels_backup_20261021",
+                "banners_backup_20261021"
+            ],
+            "legacy_migrations": [
+                "2022_12_20_132847_create_home_carousels_table.php",
+                "2023_04_23_010359_add_type_to_home_carousels.php",
+                "2023_10_25_095132_add_owner_id_to_home_carousels.php",
+                "2023_10_30_150635_change_url_to_home_carousels_table.php",
+                "2023_11_15_162541_add_duration_to_home_carousels.php",
+                "2023_11_16_093716_add_duration_to_home_carousels.php",
+                "2023_11_16_132325_add_input_to_home_carousels.php",
+                "2024_01_24_075406_create_banners_table.php",
+                "2024_01_24_131929_create_user_banner_shows_table.php",
+                "2024_01_24_144410_remove_image_url_table.php",
+                "2024_02_26_153906_add_expire_to_banners.php",
+                "2024_03_14_104628_add_event_type_to_home_carousels.php",
+                "2024_03_26_115823_update_table_banners.php",
+                "2025_03_10_071602_add_created_by_and_updated_by_to_banners_table.php",
+                "2025_07_21_213148_add_event_in_banner.php",
+                "2025_09_07_100345_add_type_to_banners_table.php",
+                "2025_09_07_114816_remove_type_from_banners_table.php",
+                "2025_09_07_114852_add_display_at_column_to_home_carousels_table.php",
+                "2025_09_28_063655_add_display_columns_to_home_carousel_table.php",
+                "2025_09_28_063655_create_banner_country_table.php",
+                "2025_10_05_115724_create_super_admin_banner_requests_table.php",
+                "2025_10_07_083414_create_home_carousel_displays_table.php",
+                "2025_10_07_115109_add_hours_to_superadmin_banner_requests_table.php",
+                "2025_10_12_071245_change_input_column_in_home_carousels_table.php",
+                "2025_10_12_115109_ch_to_home_carousel_displays_table.php",
+                "2025_12_30_095203_add_status_to_home_carousel_displays.php",
+                "2025_12_30_123536_update_duration_unit_enum_on_home_carousel_displays.php",
+                "2026_08_07_000000_add_form_and_duration_to_home_carousels.php",
+                "2026_08_12_000001_add_in_room_display_type_to_home_carousel_displays.php",
+                "2026_09_15_210000_point_banner_request_user_id_at_admin_users.php",
+                "2026_10_21_100000_drop_the_dead_banner_columns.php",
+                "2026_11_06_300000_drop_the_dead_banner_owner_column.php",
+                "2026_11_09_100000_move_the_banner_places_to_the_two_list_pages.php",
+                "2026_11_09_200000_record_which_country_booked_a_banner_row.php",
+                "2026_11_17_100000_banner_request_coins_hold_big_numbers.php"
+            ],
+            "legacy_fk_migrations": [
+                "2024_01_24_131929_create_user_banner_shows_table.php",
+                "2025_10_05_115724_create_super_admin_banner_requests_table.php",
+                "2026_09_15_210000_point_banner_request_user_id_at_admin_users.php"
+            ],
+            "alters": [
+                {
+                    "table": "superadmin_banner_requests_backup_20261117",
+                    "kind": "dml",
+                    "reason": "2026_11_17_100000 copies the id and coins_deducted of the banner requests here before it widens the column to bigint (a table of its own, created only when the table has rows)"
+                },
+                {
+                    "table": "home_carousels_backup_20261021",
+                    "kind": "dml",
+                    "reason": "2026_10_21_100000 copies the values of the dead home_carousels columns here before it drops them (a table of its own, created only when the table has rows)"
+                },
+                {
+                    "table": "home_carousels_backup_20261106",
+                    "kind": "dml",
+                    "reason": "2026_11_06_300000 copies the values of home_carousels.owner_id here before it drops the column (a table of its own, created only when a row holds a value)"
+                },
+                {
+                    "table": "home_carousel_displays_backup_20261109",
+                    "kind": "dml",
+                    "reason": "2026_11_09_100000 copies the placement rows it moves or merges here before it changes them (a table of its own, created only when a row is moved)"
+                },
+                {
+                    "table": "superadmin_banner_requests_backup_20261109",
+                    "kind": "dml",
+                    "reason": "2026_11_09_100000 copies the notes of the requests it moves to the new place here before it changes them (a table of its own, created only when a request is moved)"
+                },
+                {
+                    "table": "banners_backup_20261021",
+                    "kind": "dml",
+                    "reason": "2026_10_21_100000 copies the values of the dead banners columns here before it drops them (a table of its own, created only when the table has rows)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_18_100000 records the banner menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_18_110000 inserts the banners_splash switch row, OPEN, when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                }
+            ]
+        },
+        "panel_assets": {
+            "js": [
+                "js/banners-request-actions.js",
+                "js/banners-display-switch.js",
+                "js/banners-carousel-form.js"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-banner",
+                "path": "banners",
+                "scope": "global",
+                "controller": "Modules\\Banners\\Admin\\Controllers\\BannerController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "banners",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Banners\\Entities\\Banner"
+                ]
+            },
+            {
+                "id": "admin-home-carousel",
+                "path": "home_carousels",
+                "scope": "global",
+                "controller": "Modules\\Banners\\Admin\\Controllers\\HomeCarouselController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "home-carousel-display-toggle",
+                            "toggleStatus"
+                        ],
+                        [
+                            "get",
+                            "home-carousel-settings",
+                            "homeCarouselSettings"
+                        ],
+                        [
+                            "resource",
+                            "home_carousels",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "home-carousel-display-toggle",
+                    "home-carousel-settings",
+                    "home-carousel",
+                    "banner-request"
+                ],
+                "models": [
+                    "Modules\\Banners\\Entities\\HomeCarousel"
+                ]
+            },
+            {
+                "id": "admin-banner-requests",
+                "path": "country-banner-requests",
+                "scope": "global",
+                "controller": "Modules\\Banners\\Admin\\Controllers\\BannerRequestController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "country-banner-requests",
+                            {
+                                "only": [
+                                    "index",
+                                    "show"
+                                ],
+                                "reason": "A banner placement request records what a country paid for: it is listed and read, and decided by approve/reject only. It is never created or edited by hand (a typed coins_deducted or status would pass for what was paid). It can be deleted only once it is decided: a request that is waiting and was paid for is refused deletion (by the grid action and by deleting its banner) until it is decided (a rejection gives no coin back)."
+                            }
+                        ],
+                        [
+                            "post",
+                            "country-banner/{id}/approve",
+                            "approve",
+                            "country-banner.approve"
+                        ],
+                        [
+                            "post",
+                            "country-banner/{id}/reject",
+                            "reject",
+                            "country-banner.reject"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "country-banner"
+                ],
+                "models": [
+                    "Modules\\Banners\\Entities\\BannerRequest"
+                ]
+            },
+            {
+                "id": "country-home-carousel",
+                "scope": "country",
+                "controller": "Modules\\Banners\\Admin\\Controllers\\CountryHomeCarouselController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "resource",
+                            "home-carousel",
+                            {
+                                "all_verbs": "The country banner screen keeps every verb: CountryBannerScreenTrait checks every id of a batch against this country and refuses shared banners (#456 step 2)."
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Banners & Splash",
+                "icon": "fa-bullhorn",
+                "children": [
+                    {
+                        "title": "Home Carousels",
+                        "uri": "home_carousels",
+                        "permission": "browse-banner"
+                    },
+                    {
+                        "title": "Splash",
+                        "uri": "banners",
+                        "permission": "browse-splash"
+                    },
+                    {
+                        "title": "Banner Requests",
+                        "uri": "country-banner-requests",
+                        "permission": "browse-country-banners"
+                    },
+                    {
+                        "title": "Carousel Settings",
+                        "uri": "home-carousel-settings",
+                        "permission": "browse-banner"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "action-switch-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "country"
+                ]
+            },
+            {
+                "key": "add-switch-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin",
+                    "country"
+                ]
+            },
+            {
+                "key": "browse-banner-setting",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-splash",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin",
+                    "country"
+                ]
+            },
+            {
+                "key": "create-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-splash",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-splash",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-splash",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "history-switch-country-banners",
+                "legacy": true,
+                "category": "countries system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-banner",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-splash",
+                "legacy": true,
+                "category": "Banners & Splash",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Banners"
+}

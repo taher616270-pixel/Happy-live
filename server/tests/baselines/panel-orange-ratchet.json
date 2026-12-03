@@ -1,0 +1,8 @@
+{
+    "about": "Per-file ceilings of orange colour literals (any spelling) for tests/Unit/Audit/NoOrangeInPanelCssTest. Every file that still has some carries the reason it is allowed to (reasons); a file without a reason fails the test. Counts may go down, never up. Regenerate with: php tests/Support/panel_orange_baseline.php",
+    "totals": {
+        "orange": 0
+    },
+    "orange": [],
+    "reasons": []
+}

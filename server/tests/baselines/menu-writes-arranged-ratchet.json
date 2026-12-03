@@ -1,0 +1,16 @@
+{
+    "about": "Ratchet: migrations/upgrade tasks dated 2026_11_05_000000 or later that move admin_menu rows without filtering on arranged (owner rule 11-27). Only goes down: fix the file, then remove it here. Owners: see _ops/handoffs/appgo/MENU-PRESERVE-1127.md",
+    "files": [
+        "Modules/CustomPages/Database/Migrations/2026_11_08_100000_make_the_custom_pages_screen_a_direct_menu_item.php",
+        "Modules/DailyPrize/Database/Migrations/2026_11_06_100000_move_the_daily_prize_leaf_into_its_own_section.php",
+        "Modules/DailyPrize/Database/Migrations/2026_11_06_200000_put_the_daily_prize_section_after_users.php",
+        "Modules/DailyPrize/Database/Migrations/2026_11_08_200000_make_the_daily_prize_page_a_direct_menu_item.php",
+        "Modules/Games/Database/Migrations/2026_11_08_100000_put_the_games_settings_page_inside_the_games_section.php",
+        "Modules/Live/Database/Migrations/2026_11_10_200000_move_the_live_menu_rows_into_their_own_section.php",
+        "Modules/LuckyBox/Database/Migrations/2026_11_07_110000_put_the_box_settings_last_in_the_menu.php",
+        "Modules/SpecialId/Database/Migrations/2026_11_05_120000_move_the_special_id_leaves_out_of_the_store_menu.php",
+        "Modules/Tasks/Database/Migrations/2026_11_06_100100_move_the_daily_tasks_leaf_into_its_own_section.php",
+        "Modules/Tasks/Database/Migrations/2026_11_06_200100_put_the_daily_tasks_section_after_the_daily_prize_one.php",
+        "Modules/VoiceRooms/Database/Migrations/2026_11_10_120000_give_the_rooms_their_own_menu_section.php"
+    ]
+}

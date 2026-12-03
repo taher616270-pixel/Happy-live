@@ -1,0 +1,1079 @@
+{
+    "note": "Test files that skip where another feature is missing and do not carry #[Group('needs:<Module>')] yet. files: file => the modules it asks for with a literal (requireFeatures, needsFeatures, $needsFeatures, Module::has + markTestSkipped, a helper or a trait of a support file that names them). outOfCoverage: file => the skips the scan cannot name a module for (a variable, a helper that skips for a table, a route or a view, a trait that skips): any needs: group in the file covers them. The owner of the feature turns a test over in a card and takes the row out; the list only goes down (tests/Unit/Testing/TestsThatNeedFeaturesCarryTheirGroupRatchetTest.php). A test of Modules/<X>/Tests that asks for X itself is not listed.",
+    "ceiling": 427,
+    "files": {
+        "Modules/Achievement/Tests/Feature/Models/EventsUserSurfaceTest.php": [
+            "CP"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Admin/RolePortalTraitDestroyFlushesAndRevokesTest.php": [
+            "RoleRewards"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/BatchDestroyScopeGuardTest.php": [
+            "RoleRewards",
+            "VoiceRooms"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/CoinRewardTypeSpellingInPackageViewsTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/CountryPortalScopeAndRewardGrantTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/CountryRewardDedicateAuthorizesLikeItsButtonTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/HandleActionModelFromRequestTest.php": [
+            "RoleRewards"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/PortalScopeAuthorizeTest.php": [
+            "VoiceRooms"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/RegionRewardGrantTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/RegionRewardRecipientScopeTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/RewardDedicateStrictPoolTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/RewardPoolsPinnedRootTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Portal/SeatAliasHooksTest.php": [
+            "Badge",
+            "RoleRewards"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Rbac/AdminRewardsIsPoolWritersTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Rbac/DedicateAdminPackageRewardGuardsTest.php": [
+            "Badge"
+        ],
+        "Modules/AdminPositions/Tests/Feature/Regression/HomeControllerDedupRegressionTest.php": [
+            "VoiceRooms"
+        ],
+        "Modules/AgencyApp/Tests/Feature/Upgrade/OldSalaryWithdrawalIsGoneTest.php": [
+            "Withdrawal"
+        ],
+        "Modules/Banners/Tests/Feature/BannerRequestMoneyAttackTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/Banners/Tests/Feature/Regression/BannerRequestStateGuardTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/Chat/Tests/Feature/ChatBootTranslatorTest.php": [
+            "Profile"
+        ],
+        "Modules/Chat/Tests/Feature/ChatGiftPlaceTest.php": [
+            "Gifts"
+        ],
+        "Modules/ChatStories/Tests/Feature/ChatStoriesApiTest.php": [
+            "Profile"
+        ],
+        "Modules/CustomerService/Tests/Feature/SendMessagesTest.php": [
+            "Profile"
+        ],
+        "Modules/DailyPrize/Tests/Feature/Admin/DailyGiftFormKeepsTheChosenTypesValuesTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/DailyPrize/Tests/Feature/DailyPrizeAndTasksPanelNamesTest.php": [
+            "Tasks"
+        ],
+        "Modules/DailyPrize/Tests/Feature/DailyPrizeAndTasksStandAloneTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/DailyPrize/Tests/Feature/Localization/DailyGiftPayloadSpeaksTheReadersLanguageTest.php": [
+            "Badge",
+            "Mall",
+            "Vip"
+        ],
+        "Modules/Events/Tests/Feature/Admin/EventPrizeListsRenderTest.php": [
+            "EventPk",
+            "Vip"
+        ],
+        "Modules/Events/Tests/Feature/Admin/EventRoleBoxViewsTest.php": [
+            "HostLevel"
+        ],
+        "Modules/Events/Tests/Feature/EventRegistriesTest.php": [
+            "EventPk"
+        ],
+        "Modules/Events/Tests/Feature/EventRewardReportsServiceReclaimTest.php": [
+            "EventPk"
+        ],
+        "Modules/Events/Tests/Feature/EventsConcurrencyTest.php": [
+            "EventPk"
+        ],
+        "Modules/Events/Tests/Feature/EventsLifecycleCatchUpTest.php": [
+            "EventPk"
+        ],
+        "Modules/Events/Tests/Feature/EventsRunWithoutTheirNeighboursTest.php": [
+            "EventPk"
+        ],
+        "Modules/Games/Tests/Feature/Admin/RequiredFieldsAreRequiredOnCreateTest.php": [
+            "AdminPositions",
+            "AgencyApp",
+            "Bd",
+            "Charizma",
+            "Gifts",
+            "PaymentGateways"
+        ],
+        "Modules/Games/Tests/Feature/GamesDashboardCountryScopeTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/Games/Tests/Feature/GamesStatusPortsTest.php": [
+            "Ranking"
+        ],
+        "Modules/Games/Tests/Feature/Ranking/ScoreHistoriesOfTheProducersTest.php": [
+            "Gifts",
+            "LuckyGifts",
+            "Ranking"
+        ],
+        "Modules/Games/Tests/Feature/Regression/TestChargeRouteIsGoneTest.php": [
+            "Wallet"
+        ],
+        "Modules/Games/Tests/Feature/ThrottleMessageIsNotAboutGiftsEverywhereTest.php": [
+            "Gifts"
+        ],
+        "Modules/GiftMedals/Tests/Feature/GiftMedalsSwitchRowNeedsTheGiftsTest.php": [
+            "Gifts"
+        ],
+        "Modules/Gifts/Tests/Feature/GiftRoutesAreRateLimitedTest.php": [
+            "LuckyGifts"
+        ],
+        "Modules/Levels/Tests/Feature/LevelRewardBadgeRelationTest.php": [
+            "Badge"
+        ],
+        "Modules/Levels/Tests/Feature/Models/UserVipPortsTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Models/VipBasePortsTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Models/VipLevelConsumersTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Models/VipUserRelationsTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Ports/K1PortsTest.php": [
+            "Ranking"
+        ],
+        "Modules/Levels/Tests/Feature/Ports/LevelRewardsAreGivenForRealTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Ports/LevelRewardsGoThroughTheEngineTest.php": [
+            "Wallet"
+        ],
+        "Modules/Levels/Tests/Feature/Vip/VipWorksWhileLevelsAreClosedTest.php": [
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Wallet/LevelRewardsAreAtomicTest.php": [
+            "AdminPositions",
+            "Vip"
+        ],
+        "Modules/Levels/Tests/Feature/Wallet/LevelRewardsAreGivenOnceTest.php": [
+            "Wallet"
+        ],
+        "Modules/Levels/Tests/Feature/Wallet/LevelRewardsRaceTest.php": [
+            "Wallet"
+        ],
+        "Modules/Levels/Tests/Feature/Wallet/LevelRewardsTakenBeforeTheEngineAreNotGivenAgainTest.php": [
+            "Wallet"
+        ],
+        "Modules/Live/Tests/Feature/Payment/GatewaySecretsHiddenTest.php": [
+            "PaymentGateways"
+        ],
+        "Modules/Live/Tests/Feature/Regression/EnterRoomOwnerFieldsAndRedisResilienceTest.php": [
+            "Charizma",
+            "Levels"
+        ],
+        "Modules/Live/Tests/Feature/Regression/LiveStreamPortalGridRendersWithRowsTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/Live/Tests/Feature/Regression/LiveStreamsListFiguresAndTerritoryTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/LivePk/Tests/Feature/Pk/GiftLogServiceStaleActiveBattleStillScoresEveryGiftTest.php": [
+            "Gifts"
+        ],
+        "Modules/LivePk/Tests/Feature/Pk/GiftLogServiceStaleBattleRejectionTest.php": [
+            "Gifts"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/AdminAddsToAnEmptyStoreTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/AdminFormsDoNotWriteWornItemsTest.php": [
+            "AgencyApp",
+            "Gifts",
+            "Profile",
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/ProductImageColumnsRenderTest.php": [
+            "Gifts",
+            "Vip"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/ProductsScreenKnowsEveryKindTest.php": [
+            "SpecialId"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/RewardFormsBelongsToSelectorTest.php": [
+            "Profile"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/StoreTypesTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/SuperPackageHasNoCoinTest.php": [
+            "Profile"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/SuperPackageRewardsTableColumnsTest.php": [
+            "Profile"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/WareFormShowsOnlyTheTypesFieldsTest.php": [
+            "Vip"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/WareInUseByRankingRewardTest.php": [
+            "RankingReward",
+            "Rewards"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/WareInUseDeleteDoorsTest.php": [
+            "Vip"
+        ],
+        "Modules/Mall/Tests/Feature/Admin/WarePicturesGoWithTheProductTest.php": [
+            "Vip"
+        ],
+        "Modules/Mall/Tests/Feature/BagDeliveryPortTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/BagItemsTest.php": [
+            "VoiceRooms"
+        ],
+        "Modules/Mall/Tests/Feature/MallPurchaseFlowTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/OwnedWaresPortTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Providers/MallBootTranslatorTest.php": [
+            "Profile"
+        ],
+        "Modules/Mall/Tests/Feature/Providers/ProfileReadsWithoutRoomsTest.php": [
+            "Profile",
+            "VoiceRooms"
+        ],
+        "Modules/Mall/Tests/Feature/Purchases/PurchaseAwardsWealthExpTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/AdminItemGrantsUseTheSharedGrantTest.php": [
+            "Profile"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/MallAttackSurfaceTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/MallBuyConcurrentSameWareTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/MallBuyLevelAndIdGuardsTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/MallChargeIsOneTransactionTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/PurchaseQuantityDurationTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/PurchaseRaceTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/SeatsCardExtensionTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/SeatsCardRaceTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/SendWareGuardsTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Regression/VipOnlyItemIsNotSoldByTheStoreTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Store/SendPackGoesByTheSmallIdTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Store/StoreShipsEmptyTest.php": [
+            "Wallet"
+        ],
+        "Modules/Mall/Tests/Feature/Vip/StoreVipPrivilegesTest.php": [
+            "Vip"
+        ],
+        "Modules/Mall/Tests/Feature/Wallet/MallPurchaseAbsoluteWritesTest.php": [
+            "Wallet"
+        ],
+        "Modules/Moment/Tests/Feature/Bans/BannedAccountReceivesNoGiftsTest.php": [
+            "Gifts",
+            "Reals"
+        ],
+        "Modules/Moment/Tests/Feature/MomentAndGiftsInstalledTogetherTest.php": [
+            "Gifts"
+        ],
+        "Modules/Moment/Tests/Feature/MomentBaseAnswersTest.php": [
+            "Gifts"
+        ],
+        "Modules/Moment/Tests/Feature/MomentDeadColumnsAndGiftKeyMigrationsTest.php": [
+            "Gifts"
+        ],
+        "Modules/Moment/Tests/Feature/MomentGiftsAreTheGiftsFeaturesTest.php": [
+            "Gifts"
+        ],
+        "Modules/Moment/Tests/Feature/Regression/AdamFeedGiftNotificationFailureTest.php": [
+            "Gifts",
+            "Reals"
+        ],
+        "Modules/Moment/Tests/Feature/Regression/FeedGiftDebitAndCreditAreOneTransactionTest.php": [
+            "Gifts",
+            "Reals"
+        ],
+        "Modules/Moment/Tests/Feature/Security/MediaTakedownRoutesNeedLoginAndPermissionTest.php": [
+            "Reals"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/AppearChargerAgencyOneCopyTest.php": [
+            "AdminPositions",
+            "AgencyApp"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/ChargeAgencyFormAndRowSwitchesTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/ChargeReportTilesFollowTheGridTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/ChargerScreenHostileManagerTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/PaymentCenterOwnerTest.php": [
+            "PaymentNowPayments",
+            "PaymentPayPal"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/PaymentCoinScreensTest.php": [
+            "PaymentOpay"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Admin/WithdrawalsSectionRenameTest.php": [
+            "AgencyApp",
+            "Wallet"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Agency/AddTargetCannotWriteGatewayKeysTest.php": [
+            "AgencyApp",
+            "PaymentPayPal"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/ApiContract/DecimalColumnsReachTheWireAsNumbersTest.php": [
+            "AgencyApp",
+            "PaymentNowPayments"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/ApiContract/RetiredGatewayRoutesGoneTest.php": [
+            "PaymentCashFree",
+            "PaymentCodapay",
+            "PaymentPayPal"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/MaintenanceExceptListTest.php": [
+            "PaymentNowPayments"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Payment/GatewayActivationNeedsSecretsTest.php": [
+            "PaymentCashFree",
+            "PaymentCodapay",
+            "PaymentOpay",
+            "PaymentPayPal"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/PaymentGatewaysFeatureTest.php": [
+            "PaymentCashFree",
+            "PaymentCodapay",
+            "PaymentGooglePlay",
+            "PaymentNowPayments",
+            "PaymentOpay",
+            "PaymentPayPal",
+            "PaymentStripe"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Purchases/PendingCoinLogOwnerIsStoredByKeyTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Rbac/RowActionWithoutKeyIsRefusedTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Regression/UserGridColumnsSlotTest.php": [
+            "AgencyApp",
+            "Family"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Security/CashfreeWebhookTest.php": [
+            "PaymentCashFree"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Security/GatewayMoneyRefusalsTest.php": [
+            "PaymentCashFree",
+            "PaymentCodapay",
+            "PaymentNowPayments",
+            "PaymentPayPal"
+        ],
+        "Modules/PaymentGateways/Tests/Feature/Settings/SettingsGuardTest.php": [
+            "PaymentPayPal"
+        ],
+        "Modules/Profile/Tests/Feature/Api/MiniUserCardTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/Profile/Tests/Feature/Ports/UserServiceFeaturePortsTest.php": [
+            "Achievement",
+            "AgencyApp",
+            "Family",
+            "Gifts",
+            "Levels",
+            "LevelsCharge",
+            "Mall",
+            "Milestones",
+            "Vip"
+        ],
+        "Modules/Profile/Tests/Feature/ProfileRegistersItsVipPrivilegesTest.php": [
+            "Vip"
+        ],
+        "Modules/Profile/Tests/Feature/Regression/AvatarGifPaywallContentGuardTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/Profile/Tests/Feature/Social/Api/WornItemsPayloadGoldenTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/Profile/Tests/Feature/Social/BlockGuardsAndSearchFilterTest.php": [
+            "Chat"
+        ],
+        "Modules/Profile/Tests/Feature/Social/Notifications/MassSendersSkipLoggedOutUsersTest.php": [
+            "Mall"
+        ],
+        "Modules/Profile/Tests/Feature/Social/PeopleListsShowTheRightLevelBadgesTest.php": [
+            "Levels"
+        ],
+        "Modules/Profile/Tests/Feature/Social/Providers/RelationsListScreenLoadTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/Ranking/Tests/Feature/AgencyRankingOwnerlessAgencyTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/Ranking/Tests/Feature/RankingScoreLeakTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingClosedStorePrizeTest.php": [
+            "Mall"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingFormWithTheRealFeaturesTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingPayoutGuardsTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingPrizeClaimTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingPrizeNotGivenReachesTheLogOfAClientTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingPrizeWithoutDaysTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingRefusedGrantLeavesNoWinRowTest.php": [
+            "Badge",
+            "Vip",
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingRewardStandsAloneTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RankingRewardsThroughRewardsTest.php": [
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Ranking/RewardUsageReportTest.php": [
+            "Mall"
+        ],
+        "Modules/RankingReward/Tests/Feature/Regression/RankingPrizeCommittedTest.php": [
+            "Mall",
+            "Wallet"
+        ],
+        "Modules/RankingReward/Tests/Feature/Regression/RankingWarePrizeTest.php": [
+            "Mall"
+        ],
+        "Modules/RankingReward/Tests/Feature/Wallet/CoinCreditPhase1cSitesTest.php": [
+            "Wallet"
+        ],
+        "Modules/Reals/Tests/Feature/Reels/ReelGiftSendsAtItsPlaceTest.php": [
+            "Gifts"
+        ],
+        "Modules/Reals/Tests/Feature/Reels/ReelsFeedCursorsTest.php": [
+            "Profile"
+        ],
+        "Modules/Reals/Tests/Feature/Reels/ReelsStandAloneTest.php": [
+            "Gifts"
+        ],
+        "Modules/Rewards/Tests/Feature/RewardsTest.php": [
+            "Mall"
+        ],
+        "Modules/RoomBoom/Tests/Feature/Admin/RoomBoomRewardGuardCoversAllDeleteRoutesTest.php": [
+            "Mall",
+            "SpecialId",
+            "Vip"
+        ],
+        "Modules/RoomBoom/Tests/Feature/Console/QueueRetryHonoursTheNeverReplayRulesTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/RoomBoom/Tests/Feature/Room/RoomBoomPresenterTest.php": [
+            "LuckyBox"
+        ],
+        "Modules/RoomMedals/Tests/Feature/RoomAchievementWearTest.php": [
+            "VoiceRooms"
+        ],
+        "Modules/RoomMedals/Tests/Feature/RoomBoomAchievementsShapeTest.php": [
+            "VoiceRooms"
+        ],
+        "Modules/TaskStream/Tests/Feature/Live/LiveTeamPkStandsAloneTest.php": [
+            "Gifts",
+            "Mall"
+        ],
+        "Modules/TaskStream/Tests/Feature/Live/TaskStreamInvitationRoutesTest.php": [
+            "Live"
+        ],
+        "Modules/Vip/Tests/Feature/Admin/VipGiftOvipLookupTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Admin/VipLevelPrivilegePageUsesTheKitTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Admin/VipPanelReviewNotesTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Admin/VipPrivilegeNamesAndStoreMenuTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Rbac/VipHandleActionsAreRegisteredByTheFeatureTest.php": [
+            "Levels"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/BuyWareVipLevelGateTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/StoreItemsAlwaysHaveADurationTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/StoreItemsDurationActivationAndAnnouncementsTest.php": [
+            "HostLevel",
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/PrivilegeSwitchesTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipCanGrantAStoreItemTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipGrantStartsTheClockTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipPackageRewardKindTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipRewardGrantTest.php": [
+            "Levels"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipStagedItemsAreNotLooseStockTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/MyPackIsTheCallersOwnTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/VipMainSwitchRaceTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/VipMainSwitchTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/WearBatch3WritersTest.php": [
+            "Mall",
+            "SpecialId"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/WearReviewFollowUpsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/WearWritersTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/WearingAVipItemStartsTheVipTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Api/ProfileFrameReadsTheWornPackTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Packs/VipParentReaderTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/AdminItemGrantsVipPacksTest.php": [
+            "Mall",
+            "Profile"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/GrantAnnouncementFailureCannotUndoTheGrantTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/MallBuyAndSendJudgeTheVipLevelTest.php": [
+            "Mall",
+            "Wallet"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/PackExpiryEnforcementTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/SendWareToAVipReceiverTest.php": [
+            "Mall",
+            "Wallet"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipLevelDeleteKeepsItsFilesWhileItsProductIsAPrizeTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipLevelFormKeepsItsKindsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipLevelOwnImagesGoWithTheRowTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipProductDeleteTakesNoFileBeforeTheRowTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipProductFormHasOneNameAndNoEmptyIdTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipProductFormSavesWhatTheAdminTypedTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Regression/VipProductSaveWritesTheRowAndItsFilesTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Store/NoStoreHidesNothingTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Store/StorePackGrantRealRowsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Store/StoreUserExtensionsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Vip/OwnerPrivilegeScenarioTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Vip/VipCardFeatureCallsRealRowsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Vip/VipCardReturnShapeContractTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Vip/VipImagesAndWornVipRealRowsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Vip/VipUseAndDeleteWithStoreItemsTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Wear/WabbleWearTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Wear/WearReconcileTest.php": [
+            "Mall"
+        ],
+        "Modules/Vip/Tests/Feature/WithStore/Wear/WearServiceTest.php": [
+            "Mall"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Admin/AdminSaveDoesNotSignTheUserOutTest.php": [
+            "AgencyApp",
+            "Family"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Admin/PortalOnlyScreensTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Admin/RoomBoomWinnersPageTest.php": [
+            "RoomBoom"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Agency/UserLiveTimeExtensionTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Bans/BanEnforcerAttacksTest.php": [
+            "Chat",
+            "Events",
+            "Gifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Bans/BanEnforcerTest.php": [
+            "Chat",
+            "Events"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Bans/BansGridShowsEveryBanTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Bans/EnterRoomsRestrictionTest.php": [
+            "Live"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Chat/InviteRoomUsesTheChatPortTest.php": [
+            "Chat"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/CloseTodayTimerTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/DailyPrize/UserActivityIsRaisedWhereItHappensTest.php": [
+            "DailyPrize",
+            "Events"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Live/LiveTeamPkAddOnTest.php": [
+            "TaskStream"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Migrations/RestoreLiveFeatureTablesTest.php": [
+            "PaymentGateways"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Perf/ActivePrivilegeQueryCountTest.php": [
+            "Badge",
+            "Levels"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Portal/PortalScopedReadsParityTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Portal/RoomScreensCharacterizationTest.php": [
+            "AdminPositions"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Portal/ScopedModelsRegistrationTest.php": [
+            "AdminPositions",
+            "Bd"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Ports/RoomPresencePortTest.php": [
+            "Chat",
+            "Events"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Ports/VoiceRoomsRegistrationsMatchTheOldBehaviourTest.php": [
+            "Profile"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Privileges/PrivilegeGateTest.php": [
+            "Mall",
+            "Vip"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomCoverImagePathXssTest.php": [
+            "Gifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/GiftComboDurationsFromPanelTest.php": [
+            "Gifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/IdentifierCollisionGuardTest.php": [
+            "Mall"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/Issue380ModulesExceptionLeakTest.php": [
+            "Chat",
+            "Family",
+            "Gifts",
+            "LuckyGifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/OneOffRepairRoutesPurgeTest.php": [
+            "Gifts",
+            "Levels",
+            "LuckyGifts",
+            "Mall",
+            "RoomBoom",
+            "Vip"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/LegacyRoomOpsCharacterizationTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/LiveStreamHasNoRoomModesTest.php": [
+            "Live"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/PaidRoomCreateChargeTest.php": [
+            "Live"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/ProfileFrameInRoomTest.php": [
+            "Mall"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/RoomCreateRequiresCoverTest.php": [
+            "Live"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/RoomCreateTypeShapeTest.php": [
+            "Live"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/RoomLevelOwnedByRoomsTest.php": [
+            "Badge",
+            "Levels"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/StreamTokenNamelessUserTest.php": [
+            "Profile"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Room/UtdStreamWebhookDeferredEventsTest.php": [
+            "Events"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/RoomBoomRewardMissingTargetTest.php": [
+            "Chat",
+            "Events",
+            "Mall",
+            "RoomBoom"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/RoomChatTabsSettingTest.php": [
+            "Chat"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Rooms/BaseAsksTheRoomsWhereAUserIsTest.php": [
+            "Achievement"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Rooms/RoomCardsWornLookGoldenTest.php": [
+            "Vip"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Rooms/RoomHandsTest.php": [
+            "AgencyApp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Rooms/RoomPrivilegeFlagsParityTest.php": [
+            "Vip"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Rooms/RoomSearchOwnerFrameTest.php": [
+            "Mall"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/VoiceRooms/RoomCountersAreIncrementedAtomicallyTest.php": [
+            "Gifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/VoiceRooms/RoomDashboardCardsTest.php": [
+            "Gifts"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Wallet/DiAtomicWritesTest.php": [
+            "DailyPrize",
+            "Family"
+        ],
+        "Modules/Wallet/Tests/Feature/Api/U3PrivilegeNumbersAndMovedEndpointsTest.php": [
+            "Achievement",
+            "AgencyApp",
+            "Mall",
+            "PaymentGateways",
+            "Vip"
+        ],
+        "Modules/Wallet/Tests/Feature/ConvertSwitchesTest.php": [
+            "Bd"
+        ],
+        "Modules/Wallet/Tests/Unit/JobsQueuedBeforeTheMoveStillRunTest.php": [
+            "AgencyApp"
+        ],
+        "tests/Feature/Deploy/EverySupervisorProgramNamesARegisteredCommandTest.php": [
+            "VoiceRooms"
+        ],
+        "tests/Feature/Regression/DeadPagesRemovedTest.php": [
+            "LoginPhone"
+        ],
+        "tests/Unit/Testing/TestsThatNeedFeaturesCarryTheirGroupRatchetTest.php": [
+            "Alpha",
+            "Badge",
+            "Beta",
+            "Gifts",
+            "Mall",
+            "Vip",
+            "Wallet"
+        ]
+    },
+    "outOfCoverage": {
+        "Modules/AdminPositions/Tests/Feature/StandsAloneTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/AgencyApp/Tests/Feature/Admin/UsdModelReviewProbesTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/AgencyApp/Tests/Feature/Regression/AgencyProfileBdCardLinkTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/AgencyApp/Tests/Feature/Targets/UsdModelReviewKillersTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Chat/Tests/Feature/ContactsMatchByIdentityTest.php": [
+            "helper requireColumn()"
+        ],
+        "Modules/Events/Tests/Feature/EventCreditReasonsOwnTypeTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/Gifts/Tests/Feature/Admin/GiftsCanaryGateOverHttpTest.php": [
+            "trait GatesCanaryOverHttp"
+        ],
+        "Modules/Rewards/Tests/Feature/RewardsClosedOwnerTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/SpecialId/Tests/Feature/Rewards/SpecialIdRankingPrizeTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/AdamSwitchOrderTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/AdamSwitchRaceTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryConcurrentGiftsTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryFailureAndIdempotencyTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryLateDiamondsReconcileTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryOwnerExampleTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryReviewFixesTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarryRoundTripTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchCarrySupersededAndMultiWindowTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Targets/Tests/Feature/Targets/SwitchQueueClaimTest.php": [
+            "helper buildTheWorld()"
+        ],
+        "Modules/Tasks/Tests/Feature/Admin/RewardFormsKeepTheChosenTypesValuesTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/Vip/Tests/Feature/Api/PrivilegeFlagsFromVipWithoutPackTest.php": [
+            "helper needsTables()"
+        ],
+        "Modules/Vip/Tests/Feature/Install/VipWithoutStoreTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/Vip/Tests/Feature/Purchases/BuyVipQuantityValidationTest.php": [
+            "helper needsTheWallet()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/BuyWareVipLevelGateTest.php": [
+            "helper needsTheWallet()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/MilestoneVipRewardArrivesUnopenedTest.php": [
+            "helper needsTables()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/SpecialIdVipAdminCpDurationsTest.php": [
+            "Module::has(variable) with a skip",
+            "helper needsTables()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/VipBuyNotificationFailureStillDeliversTest.php": [
+            "helper needsTheWallet()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/VipPurchaseExpIsAtomicTest.php": [
+            "helper needsTables()",
+            "helper needsTheWallet()"
+        ],
+        "Modules/Vip/Tests/Feature/Regression/VipPurchaseNeverGrantsLessThanPaidTest.php": [
+            "helper needsTheWallet()"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipKindTest.php": [
+            "helper needsTables()"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipRewardGrantTest.php": [
+            "helper needsTables()"
+        ],
+        "Modules/Vip/Tests/Feature/Vip/VipWorksWhileTheBagIsClosedTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "Modules/Vip/Tests/Feature/Wear/MyPackIsTheCallersOwnTest.php": [
+            "helper needsTables()"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Admin/RoomsCanaryGateOverHttpTest.php": [
+            "trait GatesCanaryOverHttp"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomCoverImagePathXssTest.php": [
+            "helper requireTables()"
+        ],
+        "Modules/VoiceRooms/Tests/Feature/Regression/RoomGridEscapesUserControlledFieldsTest.php": [
+            "helper requireTables()"
+        ],
+        "Modules/Wallet/Tests/Feature/Admin/CoinLogReportOnTheKitTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Admin/MoneyStageBigintFormValidationTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Admin/ReportUserCoinAdjustmentLogTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Admin/ReportUserFormWriteTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Admin/UserIdentityAndEarningsSwitchGateTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Audit/CommandRegistriesGoldenTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/CoinBalanceTest.php": [
+            "helper skipUnlessThere()"
+        ],
+        "Modules/Wallet/Tests/Feature/CoinCreditPhase1bSitesTest.php": [
+            "helper skipUnlessThere()"
+        ],
+        "Modules/Wallet/Tests/Feature/CoinCreditTest.php": [
+            "helper skipUnlessThere()"
+        ],
+        "Modules/Wallet/Tests/Feature/DiamondCreditRaceTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Events/UserCoinReportDailyPrizeRowsTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/FinanceCardsSlotTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/GamesRechargeConditionTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Migrations/FeatureIndexMigrationsTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/PanelHostMoveRaisesTargetTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Payment/PayPalReturnRequiresSignedLinkTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/PaymentGateways/PaymentControllerSuccessTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Ports/RechargeCommissionPortTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/PrizeRetractionGuardTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/ProfileLogsTabKitTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Regression/AdamAdminFinancialScreensPermissionGateTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Regression/AdminDashboardFinanceNeedsFinancePermissionTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Regression/DashboardBundleRefusedPartTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Regression/EarningsLogEndpointsIsolationTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/Regression/StripeWebhookSignatureTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/ShippingAgencyCoinClaimTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/ShippingAgencyGatewayCreditTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/WalletReadApiShapeTest.php": [
+            "helper needs()"
+        ],
+        "Modules/Wallet/Tests/Feature/WebhookOrphanOwnerTest.php": [
+            "helper needs()"
+        ],
+        "tests/Feature/Admin/AdminCanaryGatesOverHttpTest.php": [
+            "trait GatesCanaryOverHttp"
+        ],
+        "tests/Feature/Admin/MenuPermissionPickerOffersInstalledOnlyTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "tests/Feature/Deploy/EverySupervisorProgramNamesARegisteredCommandTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "tests/Unit/Testing/TestsThatNeedFeaturesCarryTheirGroupRatchetTest.php": [
+            "dynamic requireFeatures()",
+            "helper needs()",
+            "helper needsTables()"
+        ]
+    }
+}

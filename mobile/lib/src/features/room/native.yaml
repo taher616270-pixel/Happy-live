@@ -1,0 +1,27 @@
+# What the room (audio room, live, calls, video effects) needs from the phone.
+# tools/apply-features.sh copies it into AndroidManifest.xml, proguard-rules.pro
+# and Info.plist while `room` is enabled in tools/features.yaml.
+android_permissions:
+  - android.permission.RECORD_AUDIO
+  - android.permission.CAMERA
+  - android.permission.BLUETOOTH
+  - android.permission.BLUETOOTH_CONNECT
+  - android.permission.MODIFY_AUDIO_SETTINGS
+android_features:
+  - android.hardware.camera
+  - android.hardware.camera.autofocus
+android_proguard: |
+  # Optional vendor classes the bundled WebRTC audio module names; absent on other devices.
+  -dontwarn com.huawei.android.os.BuildEx$VERSION
+  -dontwarn com.huawei.libcore.io.ExternalStorageFile
+  -dontwarn com.huawei.libcore.io.ExternalStorageFileInputStream
+  -dontwarn com.huawei.libcore.io.ExternalStorageFileOutputStream
+  -dontwarn com.huawei.libcore.io.ExternalStorageRandomAccessFile
+  -dontwarn com.itgsa.opensdk.mediaunit.KaraokeMediaHelper
+ios_plist:
+  NSCameraUsageDescription: "This app needs access to the camera to take photos and record video."
+  NSMicrophoneUsageDescription: "This app needs access to the microphone for voice broadcasting."
+ios_background_modes:
+  - audio
+ios_permissions:
+  - PERMISSION_MICROPHONE

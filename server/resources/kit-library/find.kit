@@ -1,0 +1,12 @@
+name: x-panel.find
+group: Search & filters
+when: The ONE search-and-filter bar of every table: a search field, a Filters button with its count, the fields in a panel with Apply and Reset, and the filters that are on as chips.
+---
+# Search with two filters on
+<x-panel.find id="lib-find" action="/admin/users" search="__search__" value="layla" placeholder="Search by name, email or ID" :chips="[[__('Country'), 'Country A', '#'], [__('Status'), 'Active', '#']]" clear="/admin/users">
+    <div class="filter-field"><label>Country</label><div class="filter-field__control"><div class="pnl-selectwrap"><select class="pnl-select"><option>Country A</option><option>Country B</option></select></div></div></div>
+    <div class="filter-field"><label>Status</label><div class="filter-field__control"><div class="pnl-selectwrap"><select class="pnl-select"><option>Active</option><option>Banned</option></select></div></div></div>
+</x-panel.find>
+---
+# Search only
+<x-panel.find id="lib-find-2" action="/admin/bans" search="q" placeholder="Search by name, ID or UUID" />

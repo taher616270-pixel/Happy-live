@@ -1,0 +1,6 @@
+name: x-panel.lang-tabs
+group: Forms
+when: One long text in several languages (a system page, a notification template): a tab per language, the first one required. Never for a short field.
+---
+# Two languages
+<x-panel.lang-tabs name="lib_body" label="Message" :errors="[]" :languages="['en' => 'English', 'ar' => 'العربية']" :values="['en' => 'Welcome', 'ar' => 'مرحبا']" />

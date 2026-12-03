@@ -1,0 +1,147 @@
+{
+    "api/moment": {
+        "methods": [
+            "GET",
+            "POST"
+        ],
+        "name": "moment.store",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "banned:moments",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{id}/view": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment_id}/comment": {
+        "methods": [
+            "GET",
+            "POST"
+        ],
+        "name": "comment.store",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "banned:moments",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment_id}/comment/{comment}": {
+        "methods": [
+            "DELETE"
+        ],
+        "name": "comment.destroy",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "banned:moments",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment_id}/gift": {
+        "methods": [
+            "POST"
+        ],
+        "name": "store",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "moment.gift_ban",
+            "checkLatestToken",
+            "generalBan",
+            "idempotent:moment.gift",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment_id}/like": {
+        "methods": [
+            "GET",
+            "POST"
+        ],
+        "name": "like.store",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "banned:moments",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment_id}/report": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moment/{moment}": {
+        "methods": [
+            "DELETE"
+        ],
+        "name": "moment.destroy",
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "banned:moments",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    },
+    "api/moments/users/{id}/gifts": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:moments",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "moment.allowed",
+            "update.last.seen"
+        ]
+    }
+}

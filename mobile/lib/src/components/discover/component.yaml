@@ -1,0 +1,11 @@
+# The home's tab for recommended blocks: its body (the blocks other features add, then the banners place),
+# the tab's registration and the block slot (`homeDiscoverSections`). It knows no feature that fills it.
+# A feature that imports anything under lib/src/components/discover must list `discover` in tools/features.yaml.
+id: discover
+requires: []
+paths:
+  - lib/src/components/discover
+pubspec_dependencies: |
+pubspec_overrides: |
+modules:
+  - {class: DiscoverModule, path: components/discover/discover_module.dart, order: 850}

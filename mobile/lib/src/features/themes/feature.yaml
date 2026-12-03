@@ -1,0 +1,7 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: themes
+enabled: true
+paths: [features/themes]
+components: [list_layout]
+modules:
+  - {class: ThemesModule, path: features/themes/themes_module.dart, order: 760}

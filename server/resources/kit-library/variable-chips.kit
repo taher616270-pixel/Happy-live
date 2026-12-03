@@ -1,0 +1,6 @@
+name: x-panel.variable-chips
+group: Forms
+when: The variables a text may use, as buttons above its fields; a click puts the {variable} where the cursor is in the last field touched inside the same [data-var-scope]. The tooltip says what each one stands for.
+---
+# Two variables with their meaning
+<div data-var-scope><x-panel.variable-chips :variables="['id' => 'A number', 'to' => 'A name']" /><input type="text" class="pnl-input"></div>

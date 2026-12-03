@@ -1,0 +1,99 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "mykeep": {
+            "owner": "mall",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "is_gold_id": {
+            "owner": "mall",
+            "type": "tinyint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "image_color_id": {
+            "owner": "mall",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "color_id": {
+            "owner": "mall",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "dress_1": {
+            "owner": "mall",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "dress_2": {
+            "owner": "mall",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "dress_3": {
+            "owner": "mall",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {
+        "idx_users_image_color_id": {
+            "owner": "mall",
+            "unique": false,
+            "columns": [
+                "image_color_id"
+            ]
+        }
+    },
+    "foreign_keys": []
+}

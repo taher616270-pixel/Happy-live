@@ -1,0 +1,20 @@
+{
+    "about": "Per-file ceilings for tests/Unit/Audit/PanelPrimitivesRatchetTest. Counts may go down, never up. Regenerate with: php tests/Support/panel_primitives_baseline.php",
+    "totals": {
+        "empty": 0,
+        "badge": 3,
+        "card": 19
+    },
+    "empty": [],
+    "badge": {
+        "public/css/pages/login.css": 1,
+        "public/css/panel-shell.css": 1,
+        "resources/views/panel/login.blade.php": 1
+    },
+    "card": {
+        "app/Admin/Presenters/UserPresenter.php": 1,
+        "public/css/panel-kit.css": 15,
+        "resources/views/admin/app_features_cards.blade.php": 1,
+        "resources/views/css/theme-tokens.blade.php": 2
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "admin": [
+        "Actions",
+        "gift_combo_normal_invalid",
+        "gift_combo_lucky_invalid"
+    ],
+    "api": [
+        "sendGift",
+        "value",
+        "to",
+        "gift_no_receiver",
+        "gift_receiver_banned",
+        "gift_unavailable",
+        "gift_needs_vip"
+    ],
+    "api_responses": [
+        "giftNotFound"
+    ]
+}

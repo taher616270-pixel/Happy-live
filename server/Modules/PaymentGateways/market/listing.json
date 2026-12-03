@@ -1,0 +1,227 @@
+{
+  "slug": "payment-gateways",
+  "feature_slug": "payment_gateways",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 40,
+  "t": {
+    "en": {
+      "name": "Payment Gateways",
+      "summary": "Users buy coins through payment gateways; every confirmed payment adds the coins exactly once.",
+      "what": [
+        "The owner sets up coin packs for each gateway, separate for regular users and for charging agents.",
+        "The app lists the open gateways with their packs; choosing one starts the payment, and the order stays pending until the gateway confirms.",
+        "One shared delivery step for every gateway: a confirmed payment adds the coins once, updates the user's charge level and charging medals, and is recorded in the wallet ledger.",
+        "Manual charge and deduct buttons in the users panel, so the admin can correct a wrong charge."
+      ],
+      "addons": [
+        "Stripe: Users buy coins with a bank card through Stripe.",
+        "Google Pay: Users buy coins from the Google Play store on Android.",
+        "Codapay: Users buy coins with local wallets and payment methods through Codapay.",
+        "Charging Agencies: Agents who sell coins to users, with their own payment methods."
+      ],
+      "deps": "The wallet (balance and ledger) and the app's users. Each gateway is a separate add-on.",
+      "remove": "Remove the gateway add-ons first, then the feature, with one command each (shown on this page). Orders, ledger and balances stay as they are; a pending order is not delivered after removal, so let pending payments finish first."
+    },
+    "ar": {
+      "name": "بوابات الدفع",
+      "summary": "يشتري المستخدمون الكوينز من بوابات الدفع، وكل دفعة مؤكَّدة تضيف الكوينز مرة واحدة فقط.",
+      "what": [
+        "يُنشئ مستخدم لوحة التحكم باقات كوينز لكل بوابة: باقات للمستخدمين وباقات منفصلة لوكلاء الشحن.",
+        "يعرض التطبيق البوابات المفتوحة مع باقاتها، واختيار إحداها يبدأ الدفع، ويبقى الطلب معلّقًا إلى أن تؤكّده البوابة.",
+        "خطوة تسليم واحدة مشتركة لكل البوابات: الدفع المؤكَّد يضيف الكوينز مرة واحدة، ويحدّث مستوى الشحن وأوسمة الشحن، ويُسجَّل في دفتر المحفظة.",
+        "زرّان في لوحة المستخدمين للشحن اليدوي والإنقاص، ليصحّح مستخدم لوحة التحكم أي شحنة خاطئة."
+      ],
+      "addons": [
+        "Stripe: يشتري المستخدم الكوينز بالبطاقة البنكية عبر Stripe.",
+        "Google Pay: يشتري المستخدم الكوينز من متجر Google Play على Android.",
+        "Codapay: يشتري المستخدم الكوينز بالمحافظ الإلكترونية وطرق الدفع المحلية عبر Codapay.",
+        "وكالات الشحن: وكلاء يبيعون الكوينز للمستخدمين بطرق الدفع الخاصة بهم."
+      ],
+      "deps": "المحفظة (الرصيد والدفتر) والمستخدمون. وكل بوابة إضافة مستقلة.",
+      "remove": "أزل إضافات البوابات أولًا ثم الميزة، بأمر لكل واحدة (موضّح في الصفحة). تبقى الطلبات والدفتر والأرصدة كما هي، ولا يُسلَّم الطلب المعلّق بعد الإزالة، فاترك الدفعات المعلّقة تنتهي أولًا."
+    },
+    "fr": {
+      "name": "Passerelles de paiement",
+      "summary": "Les utilisateurs achètent des pièces via des passerelles de paiement ; chaque paiement confirmé ajoute les pièces exactement une fois.",
+      "what": [
+        "L'administrateur définit des offres de pièces pour chaque passerelle, séparées pour les utilisateurs et pour les agents de recharge.",
+        "L'application affiche les passerelles ouvertes avec leurs offres ; en choisir une lance le paiement, et la commande reste en attente jusqu'à la confirmation de la passerelle.",
+        "Une seule étape de livraison pour toutes les passerelles : un paiement confirmé ajoute les pièces une seule fois, met à jour le niveau de recharge et les médailles de recharge, et s'inscrit dans le registre du portefeuille.",
+        "Boutons de recharge manuelle et de déduction dans le panneau des utilisateurs, pour corriger une recharge erronée."
+      ],
+      "addons": [
+        "Stripe: Les utilisateurs achètent des pièces par carte bancaire via Stripe.",
+        "Google Pay: Les utilisateurs achètent des pièces depuis la boutique Google Play sur Android.",
+        "Codapay: Les utilisateurs achètent des pièces avec des portefeuilles et moyens de paiement locaux via Codapay.",
+        "Agences de recharge: Des agents qui vendent des pièces aux utilisateurs, avec leurs propres moyens de paiement."
+      ],
+      "deps": "Le portefeuille (solde et registre) et les utilisateurs. Chaque passerelle est un add-on séparé.",
+      "remove": "Retirez d'abord les add-ons de passerelle, puis la fonctionnalité, avec une commande chacun (indiquée sur cette page). Commandes, registre et soldes restent tels quels ; une commande en attente n'est plus livrée après le retrait, laissez donc les paiements en attente se terminer."
+    },
+    "hi": {
+      "name": "पेमेंट गेटवे",
+      "summary": "यूज़र पेमेंट गेटवे से कॉइन खरीदते हैं; हर पुष्ट भुगतान कॉइन ठीक एक बार जोड़ता है।",
+      "what": [
+        "एडमिन हर गेटवे के लिए कॉइन पैक बनाता है, यूज़र के लिए अलग और चार्ज एजेंट के लिए अलग।",
+        "ऐप खुले गेटवे उनके पैक के साथ दिखाता है; एक चुनने पर भुगतान शुरू होता है, और गेटवे की पुष्टि तक ऑर्डर लंबित रहता है।",
+        "सभी गेटवे के लिए एक साझा डिलीवरी चरण: पुष्ट भुगतान कॉइन एक ही बार जोड़ता है, यूज़र का चार्ज लेवल और चार्ज मेडल अपडेट करता है, और वॉलेट खाते में दर्ज होता है।",
+        "यूज़र पैनल में मैन्युअल चार्ज और घटाने के बटन, ताकि एडमिन गलत चार्ज सुधार सके।"
+      ],
+      "addons": [
+        "Stripe: यूज़र Stripe के ज़रिए बैंक कार्ड से कॉइन खरीदते हैं।",
+        "Google Pay: यूज़र Android पर Google Play स्टोर से कॉइन खरीदते हैं।",
+        "Codapay: यूज़र Codapay के ज़रिए स्थानीय वॉलेट और भुगतान तरीकों से कॉइन खरीदते हैं।",
+        "चार्जिंग एजेंसी: एजेंट जो यूज़र को कॉइन बेचते हैं, अपने भुगतान तरीकों के साथ।"
+      ],
+      "deps": "वॉलेट (बैलेंस और खाता) और यूज़र। हर गेटवे एक अलग ऐड-ऑन है।",
+      "remove": "पहले गेटवे ऐड-ऑन हटाएँ, फिर फ़ीचर, हर एक के लिए एक कमांड (इसी पेज पर दिखाई गई)। ऑर्डर, खाता और बैलेंस जैसे हैं वैसे रहते हैं; हटाने के बाद लंबित ऑर्डर में कॉइन नहीं जुड़ते, इसलिए पहले लंबित भुगतान पूरे होने दें।"
+    },
+    "bn": {
+      "name": "পেমেন্ট গেটওয়ে",
+      "summary": "ইউজাররা পেমেন্ট গেটওয়ের মাধ্যমে কয়েন কেনে; প্রতিটি নিশ্চিত পেমেন্ট ঠিক একবারই কয়েন যোগ করে।",
+      "what": [
+        "অ্যাডমিন প্রতিটি গেটওয়ের জন্য কয়েন প্যাক বানায়, ইউজারদের জন্য আলাদা এবং চার্জ এজেন্টদের জন্য আলাদা।",
+        "অ্যাপ খোলা গেটওয়েগুলো তাদের প্যাকসহ দেখায়; একটি বেছে নিলে পেমেন্ট শুরু হয়, আর গেটওয়ে নিশ্চিত না করা পর্যন্ত অর্ডার অপেক্ষমাণ থাকে।",
+        "সব গেটওয়ের জন্য একটিই ভাগ করা ডেলিভারি ধাপ: নিশ্চিত পেমেন্ট কয়েন একবারই যোগ করে, ইউজারের চার্জ লেভেল ও চার্জ মেডেল আপডেট করে, এবং ওয়ালেট খাতায় লেখা হয়।",
+        "ইউজার প্যানেলে ম্যানুয়াল চার্জ ও কমানোর বোতাম, যাতে অ্যাডমিন ভুল চার্জ ঠিক করতে পারে।"
+      ],
+      "addons": [
+        "Stripe: ইউজার Stripe-এর মাধ্যমে ব্যাংক কার্ডে কয়েন কেনে।",
+        "Google Pay: ইউজার Android-এ Google Play স্টোর থেকে কয়েন কেনে।",
+        "Codapay: ইউজার Codapay-এর মাধ্যমে স্থানীয় ওয়ালেট ও পেমেন্ট পদ্ধতিতে কয়েন কেনে।",
+        "চার্জিং এজেন্সি: এজেন্ট যারা ইউজারদের কয়েন বিক্রি করে, নিজস্ব পেমেন্ট পদ্ধতিসহ।"
+      ],
+      "deps": "ওয়ালেট (ব্যালেন্স ও খাতা) এবং ইউজার। প্রতিটি গেটওয়ে আলাদা অ্যাড-অন।",
+      "remove": "আগে গেটওয়ে অ্যাড-অনগুলো সরান, তারপর ফিচারটি, প্রতিটির জন্য একটি কমান্ড (এই পেজেই দেখানো)। অর্ডার, খাতা ও ব্যালেন্স যেমন আছে তেমনই থাকে; সরানোর পর অপেক্ষমাণ অর্ডারে কয়েন যোগ হয় না, তাই আগে অপেক্ষমাণ পেমেন্ট শেষ হতে দিন।"
+    },
+    "ur": {
+      "name": "پیمنٹ گیٹ ویز",
+      "summary": "صارف پیمنٹ گیٹ ویز سے کوائن خریدتے ہیں؛ ہر تصدیق شدہ ادائیگی کوائن ٹھیک ایک بار شامل کرتی ہے۔",
+      "what": [
+        "ایڈمن ہر گیٹ وے کے لیے کوائن پیک بناتا ہے، صارفین کے لیے الگ اور چارج ایجنٹس کے لیے الگ۔",
+        "ایپ کھلے گیٹ ویز ان کے پیکس کے ساتھ دکھاتی ہے؛ ایک چننے پر ادائیگی شروع ہوتی ہے، اور گیٹ وے کی تصدیق تک آرڈر زیرِ التوا رہتا ہے۔",
+        "تمام گیٹ ویز کے لیے ایک مشترکہ ڈیلیوری مرحلہ: تصدیق شدہ ادائیگی کوائن صرف ایک بار شامل کرتی ہے، صارف کا چارج لیول اور چارج میڈلز اپڈیٹ کرتی ہے، اور والیٹ کھاتے میں درج ہوتی ہے۔",
+        "یوزر پینل میں دستی چارج اور کمی کے بٹن، تاکہ ایڈمن غلط چارج درست کر سکے۔"
+      ],
+      "addons": [
+        "Stripe: صارف Stripe کے ذریعے بینک کارڈ سے کوائن خریدتا ہے۔",
+        "Google Pay: صارف Android پر Google Play اسٹور سے کوائن خریدتا ہے۔",
+        "Codapay: صارف Codapay کے ذریعے مقامی والیٹس اور ادائیگی کے طریقوں سے کوائن خریدتا ہے۔",
+        "چارجنگ ایجنسیاں: ایجنٹ جو صارفین کو کوائن بیچتے ہیں، اپنے ادائیگی کے طریقوں کے ساتھ۔"
+      ],
+      "deps": "والیٹ (بیلنس اور کھاتا) اور صارفین۔ ہر گیٹ وے الگ ایڈ آن ہے۔",
+      "remove": "پہلے گیٹ وے ایڈ آنز ہٹائیں، پھر فیچر، ہر ایک کے لیے ایک کمانڈ (اسی صفحے پر دکھائی گئی)۔ آرڈر، کھاتا اور بیلنس جوں کے توں رہتے ہیں؛ ہٹانے کے بعد زیرِ التوا آرڈر میں کوائن شامل نہیں ہوتے، اس لیے پہلے زیرِ التوا ادائیگیاں مکمل ہونے دیں۔"
+    },
+    "tr": {
+      "name": "Ödeme Ağ Geçitleri",
+      "summary": "Kullanıcılar ödeme ağ geçitleriyle coin satın alır; onaylanan her ödeme coinleri tam olarak bir kez ekler.",
+      "what": [
+        "Yönetici her ağ geçidi için coin paketi tanımlar; kullanıcılar ve şarj ajanları için ayrı.",
+        "Uygulama açık ağ geçitlerini paketleriyle listeler; birini seçmek ödemeyi başlatır ve sipariş ağ geçidi onaylayana kadar beklemede kalır.",
+        "Tüm ağ geçitleri için tek ortak teslim adımı: onaylanan ödeme coinleri yalnızca bir kez ekler, kullanıcının yükleme seviyesini ve yükleme madalyalarını günceller ve cüzdan defterine kaydedilir.",
+        "Kullanıcı panelinde elle yükleme ve düşme düğmeleri; yönetici hatalı bir yüklemeyi düzeltebilir."
+      ],
+      "addons": [
+        "Stripe: Kullanıcılar Stripe üzerinden banka kartıyla coin satın alır.",
+        "Google Pay: Kullanıcılar Android'de Google Play mağazasından coin satın alır.",
+        "Codapay: Kullanıcılar Codapay ile yerel cüzdan ve ödeme yöntemleriyle coin satın alır.",
+        "Şarj Ajansları: Kullanıcılara coin satan ajanlar, kendi ödeme yöntemleriyle."
+      ],
+      "deps": "Cüzdan (bakiye ve defter) ve kullanıcılar. Her ağ geçidi ayrı bir eklentidir.",
+      "remove": "Önce ağ geçidi eklentilerini, sonra özelliği kaldırın; her biri için tek komut (bu sayfada gösterilir). Siparişler, defter ve bakiyeler olduğu gibi kalır; bekleyen sipariş kaldırmadan sonra teslim edilmez, bu yüzden önce bekleyen ödemelerin bitmesini bekleyin."
+    },
+    "fa": {
+      "name": "درگاه‌های پرداخت",
+      "summary": "کاربران از طریق درگاه‌های پرداخت سکه می‌خرند؛ هر پرداخت تأییدشده سکه را دقیقاً یک بار اضافه می‌کند.",
+      "what": [
+        "ادمین برای هر درگاه بسته‌های سکه تعریف می‌کند، جدا برای کاربران و جدا برای نمایندگان شارژ.",
+        "برنامه درگاه‌های فعال را با بسته‌هایشان نشان می‌دهد؛ انتخاب یکی پرداخت را شروع می‌کند و سفارش تا تأیید درگاه در انتظار می‌ماند.",
+        "یک مرحله تحویل مشترک برای همه درگاه‌ها: پرداخت تأییدشده سکه را فقط یک بار اضافه می‌کند، سطح شارژ و مدال‌های شارژ کاربر را به‌روز می‌کند و در دفتر کیف پول ثبت می‌شود.",
+        "دکمه‌های شارژ دستی و کسر در پنل کاربران، تا ادمین بتواند شارژ اشتباه را اصلاح کند."
+      ],
+      "addons": [
+        "Stripe: کاربران با کارت بانکی از طریق Stripe سکه می‌خرند.",
+        "Google Pay: کاربران از فروشگاه Google Play در اندروید سکه می‌خرند.",
+        "Codapay: کاربران با کیف پول‌ها و روش‌های پرداخت محلی از طریق Codapay سکه می‌خرند.",
+        "نمایندگی‌های شارژ: نمایندگانی که به کاربران سکه می‌فروشند، با روش‌های پرداخت خودشان."
+      ],
+      "deps": "کیف پول (موجودی و دفتر) و کاربران. هر درگاه یک افزونه جداست.",
+      "remove": "ابتدا افزونه‌های درگاه و سپس ویژگی را با یک دستور برای هرکدام حذف کنید (در همین صفحه نشان داده شده). سفارش‌ها، دفتر و موجودی‌ها همان‌طور می‌مانند؛ سفارش در انتظار پس از حذف تحویل نمی‌شود، پس ابتدا بگذارید پرداخت‌های در انتظار تمام شوند."
+    },
+    "de": {
+      "name": "Zahlungsanbieter",
+      "summary": "Nutzer kaufen Coins über Zahlungsanbieter; jede bestätigte Zahlung schreibt die Coins genau einmal gut.",
+      "what": [
+        "Der Admin legt für jeden Anbieter Coin-Angebote an, getrennt für Nutzer und für Aufladeagenten.",
+        "Die App zeigt die aktiven Anbieter mit ihren Angeboten; die Auswahl startet die Zahlung, und die Bestellung bleibt offen, bis der Anbieter bestätigt.",
+        "Ein gemeinsamer Gutschrift-Schritt für alle Anbieter: Eine bestätigte Zahlung schreibt die Coins nur einmal gut, aktualisiert Aufladestufe und Aufladeabzeichen und wird im Wallet-Buch erfasst.",
+        "Schaltflächen für manuelles Aufladen und Abziehen im Nutzer-Panel, damit der Admin eine falsche Aufladung korrigieren kann."
+      ],
+      "addons": [
+        "Stripe: Nutzer kaufen Coins per Bankkarte über Stripe.",
+        "Google Pay: Nutzer kaufen Coins über den Google Play Store auf Android.",
+        "Codapay: Nutzer kaufen Coins mit lokalen Wallets und Zahlungsmethoden über Codapay.",
+        "Aufladeagenturen: Agenten, die Nutzern Coins verkaufen, mit eigenen Zahlungsmethoden."
+      ],
+      "deps": "Das Wallet (Guthaben und Buch) und die Nutzer. Jeder Anbieter ist ein eigenes Add-on.",
+      "remove": "Zuerst die Anbieter-Add-ons entfernen, dann die Funktion, jeweils mit einem Befehl (auf dieser Seite gezeigt). Bestellungen, Buch und Guthaben bleiben unverändert; eine offene Bestellung wird nach dem Entfernen nicht mehr gutgeschrieben, daher offene Zahlungen zuerst abschließen lassen."
+    },
+    "ru": {
+      "name": "Платёжные шлюзы",
+      "summary": "Пользователи покупают монеты через платёжные шлюзы; каждый подтверждённый платёж зачисляет монеты ровно один раз.",
+      "what": [
+        "Админ создаёт для каждого шлюза наборы монет: отдельно для пользователей и для агентов пополнения.",
+        "Приложение показывает включённые шлюзы с их наборами; выбор шлюза запускает оплату, а заказ остаётся ожидающим до подтверждения шлюзом.",
+        "Один общий шаг зачисления для всех шлюзов: подтверждённый платёж зачисляет монеты один раз, обновляет уровень и награды за пополнение и записывается в книгу кошелька.",
+        "Кнопки ручного пополнения и списания в панели пользователей, чтобы админ мог исправить ошибочное пополнение."
+      ],
+      "addons": [
+        "Stripe: Пользователи покупают монеты банковской картой через Stripe.",
+        "Google Pay: Пользователи покупают монеты через магазин Google Play на Android.",
+        "Codapay: Пользователи покупают монеты через локальные кошельки и способы оплаты Codapay.",
+        "Агентства пополнения: Агенты, продающие пользователям монеты, со своими способами оплаты."
+      ],
+      "deps": "Кошелёк (баланс и книга) и пользователи. Каждый шлюз — отдельное дополнение.",
+      "remove": "Сначала удалите дополнения шлюзов, затем функцию, по одной команде на каждое (показаны на этой странице). Заказы, книга и балансы остаются; ожидающий заказ после удаления не зачисляется, поэтому сначала дайте завершиться ожидающим платежам."
+    },
+    "zh": {
+      "name": "支付网关",
+      "summary": "用户通过支付网关购买金币;每笔确认的支付恰好入账一次。",
+      "what": [
+        "管理员为每个支付渠道设置金币套餐,用户和充值代理分开设置。",
+        "应用展示已开启的支付渠道及其套餐;选择后开始支付,订单在渠道确认前保持待处理。",
+        "所有支付渠道共用同一个入账步骤:确认的支付只入账一次,更新用户的充值等级和充值勋章,并记入钱包账本。",
+        "用户面板中有手动充值和扣减按钮,管理员可借此纠正错误的充值。"
+      ],
+      "addons": [
+        "Stripe: 用户通过 Stripe 使用银行卡购买金币。",
+        "Google Pay: 用户在 Android 上通过 Google Play 商店购买金币。",
+        "Codapay: 用户通过 Codapay 使用本地钱包和支付方式购买金币。",
+        "充值代理: 向用户出售金币的代理,可使用各自的收款方式。"
+      ],
+      "deps": "钱包(余额和账本)与用户。每个支付渠道都是独立的扩展。",
+      "remove": "先移除各支付渠道扩展,再移除本功能,每个一条命令(见本页)。订单、账本和余额保持不变;移除后待处理订单不会再入账,所以请先让待处理支付完成。"
+    },
+    "ko": {
+      "name": "결제 게이트웨이",
+      "summary": "사용자는 결제 게이트웨이로 코인을 구매하며, 확인된 결제마다 코인이 정확히 한 번 지급됩니다.",
+      "what": [
+        "관리자가 결제 수단마다 코인 상품을 만들며, 사용자용과 충전 대행용을 따로 둡니다.",
+        "앱은 열려 있는 결제 수단을 상품과 함께 보여 주고, 하나를 고르면 결제가 시작되며 결제 수단이 확인할 때까지 주문은 대기 상태로 남습니다.",
+        "모든 결제 수단이 하나의 공통 지급 단계를 사용합니다. 확인된 결제는 코인을 한 번만 지급하고, 충전 레벨과 충전 메달을 갱신하며, 지갑 장부에 기록됩니다.",
+        "사용자 패널의 수동 충전·차감 버튼으로 관리자가 잘못된 충전을 바로잡을 수 있습니다."
+      ],
+      "addons": [
+        "Stripe: 사용자가 Stripe를 통해 은행 카드로 코인을 구매합니다.",
+        "Google Pay: 사용자가 Android의 Google Play 스토어에서 코인을 구매합니다.",
+        "Codapay: 사용자가 Codapay를 통해 현지 지갑과 결제 수단으로 코인을 구매합니다.",
+        "충전 대행사: 사용자에게 코인을 판매하는 대행사로, 각자의 결제 수단을 사용합니다."
+      ],
+      "deps": "지갑(잔액과 장부)과 사용자. 각 결제 수단은 별도의 애드온입니다.",
+      "remove": "먼저 결제 수단 애드온을 제거한 뒤 기능을 제거하며, 각각 명령어 하나입니다(이 페이지에 표시). 주문·장부·잔액은 그대로 남고, 대기 중인 주문은 제거 후 지급되지 않으므로 대기 중인 결제를 먼저 끝내세요."
+    }
+  }
+}

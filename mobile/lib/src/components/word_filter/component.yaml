@@ -1,0 +1,12 @@
+# The word filter: the forbidden-word list the server serves (`GET /bad-words`) and the check the
+# send paths of the features that let people type to others read (`WordFilter.allows`). It knows no
+# feature; each feature that sends text loads it once from its own module. A feature that imports
+# anything under lib/src/components/word_filter must list `word_filter` in tools/features.yaml.
+id: word_filter
+requires: []
+paths:
+  - lib/src/components/word_filter
+pubspec_dependencies: |
+pubspec_overrides: |
+modules:
+  - {class: WordFilterModule, path: components/word_filter/word_filter_module.dart, order: 850}

@@ -1,0 +1,7 @@
+pubspec_dependencies: |
+  # Google sign-in
+  google_sign_in: ^6.2.1
+  # HTTP requests (Google profile)
+  http: ^1.2.2
+  # Social sign-in by the platform's page in the browser (Facebook, TikTok, X, Snapchat)
+  flutter_web_auth_2: ^4.1.0

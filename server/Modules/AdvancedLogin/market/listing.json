@@ -1,0 +1,204 @@
+{
+    "_help": "market listing: see market-listing-howto.md. price and images are not here.",
+    "slug": "advanced-login",
+    "feature_slug": "advanced_login",
+    "kind": "feature",
+    "addon_of": [],
+    "requires": [],
+    "in_progress": false,
+    "sort": 20,
+    "t": {
+        "en": {
+            "name": "Advanced Login",
+            "summary": "More ways to sign in: phone number, Google, Apple and Huawei, each as its own add-on.",
+            "what": [
+                "Works on top of the email and password sign-in every app already has, and lets the app owner choose which extra sign-in methods users see.",
+                "Each method is a separate add-on you install on its own. The sign-in screen shows only the buttons of the methods that are installed and switched on.",
+                "The app owner switches each method on or off from the dashboard without touching the others. Existing accounts keep working."
+            ],
+            "addons": [
+                "Phone Sign-in: Users sign up and sign in with their phone number and a password.",
+                "Apple Sign-in: Sign in with Apple on iPhone.",
+                "Huawei Sign-in: Sign in with a Huawei account on Huawei phones."
+            ],
+            "deps": "The Core sign-in and users. Email sign-in always stays.",
+            "remove": "Remove its add-ons first, then remove it with one command (shown on this page). Email sign-in keeps working and no account or data is deleted."
+        },
+        "ar": {
+            "name": "تسجيل الدخول المتقدم",
+            "summary": "طرق دخول زيادة: رقم الهاتف وGoogle وApple وHuawei، كل طريقة إضافة لوحدها.",
+            "what": [
+                "بيشتغل فوق الدخول بالبريد الإلكتروني وكلمة المرور اللي كل تطبيق عنده، وصاحب التطبيق يختار طرق الدخول الزيادة اللي تظهر للمستخدمين.",
+                "كل طريقة إضافة مستقلة بتركّبها لوحدها. شاشة الدخول بتعرض أزرار الطرق المركّبة والمفتوحة بس.",
+                "صاحب التطبيق بيفتح أو يقفل كل طريقة من اللوحة من غير ما يلمس الباقي. والحسابات الموجودة بتفضل شغالة."
+            ],
+            "addons": [
+                "الدخول بالهاتف: المستخدم بيسجّل ويدخل برقم هاتفه وكلمة مرور.",
+                "الدخول عبر Apple: الدخول بحساب Apple على الأيفون.",
+                "الدخول عبر Huawei: الدخول بحساب Huawei على هواتف Huawei."
+            ],
+            "deps": "الدخول والمستخدمين في الأساس. والدخول بالبريد الإلكتروني دايمًا موجود.",
+            "remove": "شيل إضافاته الأول، وبعدها شيله بأمر واحد (موضّح في الصفحة). الدخول بالبريد الإلكتروني بيفضل شغال ومفيش حساب ولا بيانات بتتمسح."
+        },
+        "fr": {
+            "name": "Connexion avancée",
+            "summary": "Plus de façons de se connecter : numéro de téléphone, Google, Apple et Huawei, chacune en module complémentaire.",
+            "what": [
+                "Elle s'ajoute à la connexion par e-mail et mot de passe que toute application possède déjà, et permet au propriétaire de choisir les méthodes supplémentaires proposées aux utilisateurs.",
+                "Chaque méthode est un module complémentaire distinct, installé séparément. L'écran de connexion n'affiche que les boutons des méthodes installées et activées.",
+                "Le propriétaire active ou désactive chaque méthode depuis le tableau de bord sans toucher aux autres. Les comptes existants continuent de fonctionner."
+            ],
+            "addons": [
+                "Connexion par téléphone: Les utilisateurs s'inscrivent et se connectent avec leur numéro de téléphone et un mot de passe.",
+                "Connexion Apple: Se connecter avec Apple sur iPhone.",
+                "Connexion Huawei: Se connecter avec un compte Huawei sur les téléphones Huawei."
+            ],
+            "deps": "La connexion et les utilisateurs du Core. La connexion par e-mail reste toujours disponible.",
+            "remove": "Retirez d'abord ses modules complémentaires, puis la fonctionnalité avec une seule commande (indiquée sur cette page). La connexion par e-mail continue et aucun compte ni donnée n'est supprimé."
+        },
+        "hi": {
+            "name": "एडवांस्ड लॉगिन",
+            "summary": "साइन-इन के और तरीके: फ़ोन नंबर, Google, Apple और Huawei, हर तरीका अपना अलग ऐड-ऑन।",
+            "what": [
+                "यह हर ऐप में पहले से मौजूद ईमेल और पासवर्ड लॉगिन के ऊपर काम करता है, और ऐप मालिक तय करता है कि यूज़र को कौन-से अतिरिक्त तरीके दिखें।",
+                "हर तरीका अलग ऐड-ऑन है जिसे आप अलग से इंस्टॉल करते हैं। लॉगिन स्क्रीन पर सिर्फ़ इंस्टॉल और चालू किए गए तरीकों के बटन दिखते हैं।",
+                "ऐप मालिक डैशबोर्ड से हर तरीके को बाकी को छुए बिना चालू या बंद करता है। मौजूदा अकाउंट पहले की तरह चलते रहते हैं।"
+            ],
+            "addons": [
+                "फ़ोन लॉगिन: यूज़र अपने फ़ोन नंबर और पासवर्ड से साइन-अप और लॉगिन करते हैं।",
+                "Apple लॉगिन: iPhone पर Apple से साइन इन।",
+                "Huawei लॉगिन: Huawei फ़ोन पर Huawei अकाउंट से साइन इन।"
+            ],
+            "deps": "Core का लॉगिन और यूज़र। ईमेल लॉगिन हमेशा बना रहता है।",
+            "remove": "पहले इसके ऐड-ऑन हटाएँ, फिर एक कमांड से इसे हटाएँ (इसी पेज पर दिखाई गई)। ईमेल लॉगिन चलता रहता है और कोई अकाउंट या डेटा नहीं मिटता।"
+        },
+        "bn": {
+            "name": "অ্যাডভান্সড লগইন",
+            "summary": "সাইন-ইনের আরও উপায়: ফোন নম্বর, Google, Apple ও Huawei, প্রতিটি আলাদা অ্যাড-অন।",
+            "what": [
+                "প্রতিটি অ্যাপে আগে থেকেই থাকা ইমেইল ও পাসওয়ার্ড লগইনের ওপরে কাজ করে, আর অ্যাপ মালিক ঠিক করেন ব্যবহারকারীরা কোন অতিরিক্ত উপায়গুলো দেখবে।",
+                "প্রতিটি উপায় আলাদা অ্যাড-অন, আলাদাভাবে ইনস্টল করতে হয়। লগইন স্ক্রিনে শুধু ইনস্টল করা ও চালু থাকা উপায়ের বোতাম দেখায়।",
+                "অ্যাপ মালিক ড্যাশবোর্ড থেকে অন্যগুলো না ছুঁয়ে প্রতিটি উপায় চালু বা বন্ধ করেন। বিদ্যমান অ্যাকাউন্ট আগের মতোই চলে।"
+            ],
+            "addons": [
+                "ফোন লগইন: ব্যবহারকারীরা ফোন নম্বর ও পাসওয়ার্ড দিয়ে সাইন-আপ ও লগইন করেন।",
+                "Apple লগইন: iPhone-এ Apple দিয়ে সাইন ইন।",
+                "Huawei লগইন: Huawei ফোনে Huawei অ্যাকাউন্ট দিয়ে সাইন ইন।"
+            ],
+            "deps": "Core-এর লগইন ও ব্যবহারকারী। ইমেইল লগইন সবসময় থাকে।",
+            "remove": "আগে এর অ্যাড-অনগুলো সরান, তারপর একটি কমান্ডে এটি সরান (এই পাতায় দেখানো আছে)। ইমেইল লগইন চলতে থাকে এবং কোনো অ্যাকাউন্ট বা ডেটা মুছে যায় না।"
+        },
+        "ur": {
+            "name": "ایڈوانسڈ لاگ اِن",
+            "summary": "سائن اِن کے مزید طریقے: فون نمبر، Google، Apple اور Huawei، ہر طریقہ اپنا الگ ایڈ آن۔",
+            "what": [
+                "یہ ہر ایپ میں پہلے سے موجود ای میل اور پاس ورڈ لاگ اِن کے اوپر کام کرتا ہے، اور ایپ کا مالک طے کرتا ہے کہ صارفین کو کون سے اضافی طریقے نظر آئیں۔",
+                "ہر طریقہ الگ ایڈ آن ہے جسے آپ الگ سے انسٹال کرتے ہیں۔ لاگ اِن اسکرین پر صرف انسٹال شدہ اور آن کیے گئے طریقوں کے بٹن نظر آتے ہیں۔",
+                "ایپ کا مالک ڈیش بورڈ سے باقی کو چھیڑے بغیر ہر طریقہ آن یا آف کرتا ہے۔ موجودہ اکاؤنٹس پہلے کی طرح چلتے رہتے ہیں۔"
+            ],
+            "addons": [
+                "فون لاگ اِن: صارفین اپنے فون نمبر اور پاس ورڈ سے سائن اپ اور لاگ اِن کرتے ہیں۔",
+                "Apple لاگ اِن: iPhone پر Apple سے سائن اِن۔",
+                "Huawei لاگ اِن: Huawei فون پر Huawei اکاؤنٹ سے سائن اِن۔"
+            ],
+            "deps": "Core کا لاگ اِن اور صارفین۔ ای میل لاگ اِن ہمیشہ موجود رہتا ہے۔",
+            "remove": "پہلے اس کے ایڈ آنز ہٹائیں، پھر ایک کمانڈ سے اسے ہٹائیں (اسی صفحے پر دکھائی گئی ہے)۔ ای میل لاگ اِن چلتا رہتا ہے اور کوئی اکاؤنٹ یا ڈیٹا نہیں مٹتا۔"
+        },
+        "tr": {
+            "name": "Gelişmiş Giriş",
+            "summary": "Daha fazla giriş yolu: telefon numarası, Google, Apple ve Huawei; her biri ayrı bir eklenti.",
+            "what": [
+                "Her uygulamada zaten bulunan e-posta ve parola girişinin üzerinde çalışır; uygulama sahibi kullanıcıların hangi ek giriş yöntemlerini göreceğini seçer.",
+                "Her yöntem ayrı bir eklentidir ve tek tek kurulur. Giriş ekranı yalnızca kurulu ve açık yöntemlerin düğmelerini gösterir.",
+                "Uygulama sahibi her yöntemi diğerlerine dokunmadan panelden açar veya kapatır. Mevcut hesaplar çalışmaya devam eder."
+            ],
+            "addons": [
+                "Telefonla Giriş: Kullanıcılar telefon numarası ve parola ile kaydolur ve giriş yapar.",
+                "Apple ile Giriş: iPhone'da Apple ile giriş.",
+                "Huawei ile Giriş: Huawei telefonlarda Huawei hesabıyla giriş."
+            ],
+            "deps": "Core'un girişi ve kullanıcıları. E-posta girişi her zaman kalır.",
+            "remove": "Önce eklentilerini kaldırın, sonra tek komutla bu özelliği kaldırın (bu sayfada gösterilir). E-posta girişi çalışmaya devam eder ve hiçbir hesap ya da veri silinmez."
+        },
+        "fa": {
+            "name": "ورود پیشرفته",
+            "summary": "راه‌های بیشتر برای ورود: شماره تلفن، Google، Apple و Huawei، هر روش یک افزونهٔ جداگانه.",
+            "what": [
+                "روی ورود با ایمیل و رمز عبور که هر اپلیکیشن از قبل دارد کار می‌کند و صاحب اپلیکیشن انتخاب می‌کند کاربران کدام روش‌های اضافی را ببینند.",
+                "هر روش یک افزونهٔ جداگانه است که جدا نصب می‌شود. صفحهٔ ورود فقط دکمهٔ روش‌های نصب‌شده و روشن را نشان می‌دهد.",
+                "صاحب اپلیکیشن هر روش را بدون دست زدن به بقیه از داشبورد روشن یا خاموش می‌کند. حساب‌های موجود مثل قبل کار می‌کنند."
+            ],
+            "addons": [
+                "ورود با تلفن: کاربران با شماره تلفن و رمز عبور ثبت‌نام می‌کنند و وارد می‌شوند.",
+                "ورود با Apple: ورود با Apple روی آیفون.",
+                "ورود با Huawei: ورود با حساب Huawei روی گوشی‌های Huawei."
+            ],
+            "deps": "ورود و کاربران Core. ورود با ایمیل همیشه می‌ماند.",
+            "remove": "ابتدا افزونه‌های آن را بردارید، سپس با یک دستور آن را بردارید (در همین صفحه نشان داده شده است). ورود با ایمیل ادامه می‌دهد و هیچ حساب یا دیتایی پاک نمی‌شود."
+        },
+        "de": {
+            "name": "Erweiterte Anmeldung",
+            "summary": "Mehr Anmeldewege: Telefonnummer, Google, Apple und Huawei, jeder als eigenes Add-on.",
+            "what": [
+                "Sie setzt auf der E-Mail-und-Passwort-Anmeldung auf, die jede App bereits hat, und der App-Betreiber wählt, welche zusätzlichen Anmeldemethoden die Nutzer sehen.",
+                "Jede Methode ist ein eigenes Add-on und wird einzeln installiert. Der Anmeldebildschirm zeigt nur die Schaltflächen der installierten und eingeschalteten Methoden.",
+                "Der App-Betreiber schaltet jede Methode im Dashboard ein oder aus, ohne die anderen anzufassen. Bestehende Konten funktionieren weiter."
+            ],
+            "addons": [
+                "Anmeldung per Telefon: Nutzer registrieren sich und melden sich mit Telefonnummer und Passwort an.",
+                "Anmeldung mit Apple: Mit Apple auf dem iPhone anmelden.",
+                "Anmeldung mit Huawei: Mit einem Huawei-Konto auf Huawei-Telefonen anmelden."
+            ],
+            "deps": "Die Anmeldung und die Nutzer des Core. Die E-Mail-Anmeldung bleibt immer erhalten.",
+            "remove": "Entfernen Sie zuerst ihre Add-ons, dann sie selbst mit einem Befehl (auf dieser Seite angezeigt). Die E-Mail-Anmeldung funktioniert weiter, und kein Konto und keine Daten werden gelöscht."
+        },
+        "ru": {
+            "name": "Расширенный вход",
+            "summary": "Больше способов входа: номер телефона, Google, Apple и Huawei, каждый как отдельное дополнение.",
+            "what": [
+                "Работает поверх входа по e-mail и паролю, который уже есть в каждом приложении, а владелец приложения выбирает, какие дополнительные способы входа увидят пользователи.",
+                "Каждый способ это отдельное дополнение, которое устанавливается отдельно. На экране входа показываются только кнопки установленных и включённых способов.",
+                "Владелец приложения включает или отключает каждый способ в панели, не затрагивая остальные. Существующие аккаунты продолжают работать."
+            ],
+            "addons": [
+                "Вход по телефону: Пользователи регистрируются и входят по номеру телефона и паролю.",
+                "Вход через Apple: Вход через Apple на iPhone.",
+                "Вход через Huawei: Вход через аккаунт Huawei на телефонах Huawei."
+            ],
+            "deps": "Вход и пользователи Core. Вход по e-mail остаётся всегда.",
+            "remove": "Сначала удалите его дополнения, затем удалите саму функцию одной командой (показана на этой странице). Вход по e-mail продолжает работать, ни один аккаунт и никакие данные не удаляются."
+        },
+        "zh": {
+            "name": "高级登录",
+            "summary": "更多登录方式：手机号、Google、Apple 和 Huawei，每种方式都是独立的附加组件。",
+            "what": [
+                "它建立在每个应用本来就有的邮箱加密码登录之上，由应用所有者选择用户能看到哪些额外的登录方式。",
+                "每种方式都是单独的附加组件，需要分别安装。登录页面只显示已安装并已开启的登录方式按钮。",
+                "应用所有者可在后台单独开启或关闭每种方式，不影响其他方式。已有账号照常使用。"
+            ],
+            "addons": [
+                "手机号登录：用户用手机号和密码注册并登录。",
+                "Apple 登录：在 iPhone 上使用 Apple 登录。",
+                "Huawei 登录：在 Huawei 手机上使用 Huawei 账号登录。"
+            ],
+            "deps": "Core 的登录和用户。邮箱登录始终保留。",
+            "remove": "先移除它的附加组件，再用一条命令移除它（命令显示在本页）。邮箱登录继续可用，不会删除任何账号或数据。"
+        },
+        "ko": {
+            "name": "고급 로그인",
+            "summary": "더 많은 로그인 방법: 전화번호, Google, Apple, Huawei. 각 방법이 별도의 애드온입니다.",
+            "what": [
+                "모든 앱에 이미 있는 이메일과 비밀번호 로그인 위에서 동작하며, 앱 소유자가 사용자에게 보일 추가 로그인 방법을 고릅니다.",
+                "각 방법은 따로 설치하는 별도의 애드온입니다. 로그인 화면에는 설치되고 켜진 방법의 버튼만 표시됩니다.",
+                "앱 소유자는 대시보드에서 다른 방법에 영향을 주지 않고 각 방법을 켜거나 끕니다. 기존 계정은 그대로 작동합니다."
+            ],
+            "addons": [
+                "전화번호 로그인: 사용자가 전화번호와 비밀번호로 가입하고 로그인합니다.",
+                "Apple 로그인: iPhone에서 Apple로 로그인합니다.",
+                "Huawei 로그인: Huawei 휴대폰에서 Huawei 계정으로 로그인합니다."
+            ],
+            "deps": "Core의 로그인과 사용자. 이메일 로그인은 항상 유지됩니다.",
+            "remove": "먼저 애드온을 제거한 뒤 명령어 한 줄로 제거합니다(이 페이지에 표시됨). 이메일 로그인은 계속 작동하며 계정과 데이터는 삭제되지 않습니다."
+        }
+    }
+}

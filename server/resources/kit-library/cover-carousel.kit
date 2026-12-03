@@ -1,0 +1,9 @@
+name: x-panel.cover-carousel
+group: People & profiles
+when: Every cover picture of a person in one band: the arrows, a swipe or the dots move between them. One picture has no controls; none draws nothing.
+---
+# Three pictures
+<div style="height:160px"><x-panel.cover-carousel :images="[asset('images/brand-placeholder.svg'), asset('images/huawel.jpg'), asset('images/Apple-IOS-jpg.png')]" alt="User A" /></div>
+---
+# One picture
+<div style="height:160px"><x-panel.cover-carousel :images="[asset('images/brand-placeholder.svg')]" alt="User A" /></div>

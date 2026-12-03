@@ -1,0 +1,37 @@
+{
+    "api": [
+        "buyVip",
+        "pack_not_allow_yet",
+        "has_color_name_title",
+        "country_title",
+        "last_active_title",
+        "visit_title",
+        "has_color_name_description",
+        "country_description",
+        "last_active_description",
+        "visit_description",
+        "has_color_name_description_allow",
+        "country_description_allow",
+        "last_active_description_allow",
+        "visit_description_allow",
+        "wareVips",
+        "gift_aristocracy"
+    ],
+    "dashboard": [
+        "successful",
+        "userNotFound",
+        "chickTaken",
+        "adminDaysInvalid",
+        "adminDaysHelp",
+        "wareHasNoDuration",
+        "error",
+        "wareNotFound",
+        "delete",
+        "free",
+        "raise",
+        "lower",
+        "taken",
+        "packNotStarted",
+        "packDurationRefused"
+    ]
+}

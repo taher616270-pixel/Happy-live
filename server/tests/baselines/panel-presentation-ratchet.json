@@ -1,0 +1,132 @@
+{
+    "about": "docs/PANEL-UI-KIT.md: the panel has ONE presentation, the kit. injections = Admin::style/script/css/js calls per file; libraries = the directories allowed under public/vendor; views = legacy markers per admin view. Ceilings only go down. Rebuild with php tests/Support/panel_presentation_baseline.php",
+    "exception": {
+        "app/Admin/bootstrap.php": "Admin::js(asset('js/laravel_admin.js')) is the panel registering its own script (PanelAssets drops it from the page for the body-js bundle), not a screen injecting one"
+    },
+    "engine": {
+        "bootstrap 3 (css + js)": "the laravel-admin engine: its own classes and widgets (modals, dropdowns, tabs) call it - stays until the base and the features are done; a base view may not use more of it than its ceiling",
+        "jQuery 2.1.4 + jquery-ui": "the laravel-admin engine: laravel-admin.js, jquery-pjax, the form widgets and select2 / toastr / SweetAlert / datetimepicker run on it - same rule",
+        "iCheck": "inside the laravel-admin package (RowSelector, Form Footer, CheckFilter, BelongsTo, the checkbox / radio presenters): not touched, so the grid row selection and the bulk actions stay safe - same rule",
+        "AdminLTE (css, skin, app.min.js, slimscroll)": "the laravel-admin shell the kit still sits in - same rule",
+        "public/css/engine-skin.css": "the skin of the laravel-admin engine: the rules that restyle the Bootstrap 3 / AdminLTE markup it prints (pagination, boxes, form-horizontal, filter box, modals, the phone layer). The one stylesheet of the base besides the kit; a rule about one feature screen lives in that feature",
+        "font-awesome 4": "the glyph names the package and the features print - same rule"
+    },
+    "libraries": [
+        "aos",
+        "bootstrap-icons",
+        "chartjs",
+        "firebase",
+        "fontawesome6",
+        "fonts",
+        "intl-tel-input",
+        "jquery",
+        "jvectormap",
+        "laravel-admin",
+        "laravel-admin-ext",
+        "pusher",
+        "select2-4.0.13",
+        "sweetalert2",
+        "telescope",
+        "viewerjs"
+    ],
+    "injections": {
+        "app/Admin/bootstrap.php": {
+            "css": 1,
+            "js": 1
+        }
+    },
+    "css": [],
+    "views": {
+        "resources/views/admin/users/add_user.blade.php": {
+            "hex_colour": 3
+        },
+        "resources/views/panel/login.blade.php": {
+            "bootstrap_js": 2
+        },
+        "resources/views/vendor/admin/actions/form/modal.blade.php": {
+            "bootstrap_js": 2
+        },
+        "resources/views/vendor/admin/components/column-modal.blade.php": {
+            "bootstrap_js": 3,
+            "jquery": 5
+        },
+        "resources/views/vendor/admin/components/filepicker.blade.php": {
+            "icheck": 7,
+            "bootstrap_js": 4,
+            "jquery": 20
+        },
+        "resources/views/vendor/admin/filter/checkbox.blade.php": {
+            "icheck": 2
+        },
+        "resources/views/vendor/admin/filter/modal.blade.php": {
+            "bootstrap_js": 3
+        },
+        "resources/views/vendor/admin/filter/radio.blade.php": {
+            "icheck": 2
+        },
+        "resources/views/vendor/admin/grid/batch-actions.blade.php": {
+            "icheck": 4,
+            "bootstrap_js": 1,
+            "jquery": 9
+        },
+        "resources/views/vendor/admin/grid/inline-edit/belongsto.blade.php": {
+            "icheck": 7,
+            "bootstrap_js": 6,
+            "jquery": 14
+        },
+        "resources/views/vendor/admin/grid/inline-edit/checkbox.blade.php": {
+            "icheck": 1,
+            "jquery": 4
+        },
+        "resources/views/vendor/admin/grid/inline-edit/comm.blade.php": {
+            "bootstrap_js": 7,
+            "jquery": 7
+        },
+        "resources/views/vendor/admin/grid/inline-edit/multiple-select.blade.php": {
+            "jquery": 4
+        },
+        "resources/views/vendor/admin/grid/inline-edit/partials/popover.blade.php": {
+            "bootstrap_js": 4,
+            "jquery": 14
+        },
+        "resources/views/vendor/admin/grid/inline-edit/partials/submit.blade.php": {
+            "bootstrap_js": 4,
+            "jquery": 4
+        },
+        "resources/views/vendor/admin/grid/inline-edit/radio.blade.php": {
+            "icheck": 1,
+            "jquery": 2
+        },
+        "resources/views/vendor/admin/grid/inline-edit/select.blade.php": {
+            "jquery": 2
+        },
+        "resources/views/vendor/admin/grid/inline-edit/switch-group.blade.php": {
+            "jquery": 4
+        },
+        "resources/views/vendor/admin/grid/inline-edit/switch.blade.php": {
+            "jquery": 4
+        },
+        "resources/views/vendor/admin/grid/inline-edit/upload.blade.php": {
+            "bootstrap_js": 1,
+            "jquery": 5
+        },
+        "resources/views/vendor/admin/grid/table.blade.php": {
+            "adminlte_box": 1
+        },
+        "resources/views/vendor/admin/partials/exception.blade.php": {
+            "bootstrap_js": 1,
+            "jquery": 2
+        },
+        "resources/views/vendor/admin/partials/header.blade.php": {
+            "bootstrap_js": 2,
+            "jquery": 2
+        },
+        "resources/views/vendor/admin/partials/toastr.blade.php": {
+            "jquery": 1
+        },
+        "resources/views/vendor/multi-language/language-menu.blade.php": {
+            "bootstrap_js": 1,
+            "jquery": 4
+        }
+    }
+}

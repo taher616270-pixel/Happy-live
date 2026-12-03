@@ -1,0 +1,14 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2022_12_16_085233_create_emojis_table": "4ed280c9d1302a066f1d170e355551dd4563d573efbe20a15b61f393a4d4a7dc",
+        "2024_06_09_103907_add_name_en_to_emojis": "1de32142503128b52f6200d640cb69fe3aa242b39e0a8f5fa2aa98d2079dec65",
+        "2025_12_09_073709_create_emoji_categories_table": "75a33049099190c7b36bccbf85e07744c64b1bbb5a44cbccc4e15649dc9993cd",
+        "2025_12_09_083958_add_category_id_to_emojis": "02a19d43197e30638e03bb0dd0d72eedafbca523e5c7b259e4e45c969e11b1a0",
+        "2025_12_11_091532_add_image_type_to_emojis": "370925c6e8d36534c038a1ccdb72b5c2181687483979afbb0f1ce555d9b0c330",
+        "2025_12_21_114828_add_sort_to_emoji_categories": "9ae00eec24c6ed72aec309afe4e58df5bec687b392339745c6028c5baad6c25b",
+        "2026_10_20_100000_record_the_emoji_panel_rows_that_already_exist": "b828c3edda789e855c86865d300c6ec2dbb146a878c4ebfd5210b2ef65bbbe7b",
+        "2026_10_20_110000_settle_the_emoji_switch_row": "9d45f05982f84926dfec655454a94a205b49c8da923f262ced3fc1702dd967c8",
+        "2026_11_10_100000_create_the_emoji_seed_backup_tables": "10388a4dea18ef3ac164415a08bce9df9aea323ae72dc1f3fd6bcd72b3ee1aeb"
+    }
+}

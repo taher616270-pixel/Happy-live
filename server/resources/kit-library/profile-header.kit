@@ -1,0 +1,36 @@
+name: x-panel.profile-header
+group: People & profiles
+when: The head of a user, team or group profile: picture, name, meta line, badges, actions and a stat strip.
+---
+# A user
+<x-panel.profile-header title="User A" :meta="[['fa fa-id-badge', '10482', true], ['fa fa-map-marker', 'Country A']]" :badges="[['Pro', 'accent'], ['Member', 'success']]" :stats="[['Followers', '1,240'], ['Posts', '12,400']]">
+    <x-slot:actions><x-panel.button variant="primary" icon="fa fa-pencil">Edit</x-panel.button></x-slot:actions>
+</x-panel.profile-header>
+---
+# A full user profile (identity, tabs, overview, device)
+<x-panel.profile-header title="User A" :meta="[['fa fa-id-badge', '10482', true], ['fa fa-envelope', 'user.a@example.com', true], ['fa fa-calendar', 'Registered 2026-01-14']]" :badges="[['Online now', 'success']]" :stats="[['Followers', '1,240'], ['Posts', '12,400']]">
+    <x-slot:actions>
+        <x-panel.button icon="fa fa-arrow-left" href="#users">Go Back</x-panel.button>
+        <x-panel.button variant="primary" icon="fa fa-edit">Edit</x-panel.button>
+    </x-slot:actions>
+</x-panel.profile-header>
+<x-panel.tabs label="Profile">
+    <x-panel.tab href="#overview" :active="true" icon="fa fa-user">Overview</x-panel.tab>
+    <x-panel.tab href="#devices" icon="fa fa-mobile">Devices</x-panel.tab>
+    <x-panel.tab href="#bans" icon="fa fa-ban">Bans</x-panel.tab>
+    <x-panel.tab href="#more">A feature's section</x-panel.tab>
+</x-panel.tabs>
+<div class="pnl-grid pnl-grid--even">
+    <x-panel.card title="General information" icon="fa fa-id-card">
+        <x-panel.detail-list :items="[['Email', 'user.a@example.com'], ['Email verified', true, 'bool'], ['Language', 'English'], ['Sign-in method', 'Email and password'], ['Registered', '2026-01-14 09:30', 'number'], ['Bio', 'A short line the user wrote about himself.', 'long']]" />
+    </x-panel.card>
+    <x-panel.card title="Current device" icon="fa fa-mobile">
+        <x-panel.detail-list :items="[['Device', 'Phone A'], ['Platform', 'Android'], ['App version (build)', 'Android 412', 'number'], ['Device ID', 'a1b2c3d4e5f60718', 'id'], ['Last used', '2026-10-28 21:05', 'number'], ['Accounts on this device', 2, 'number']]" />
+    </x-panel.card>
+</div>
+<x-panel.card title="Account status" icon="fa fa-shield">
+    <x-panel.detail-list :columns="3" :items="[['Account', ['Active', 'success'], 'badge'], ['Presence', ['Online now', 'success'], 'badge'], ['Bans in force', ['Not banned', 'success'], 'badge']]" />
+</x-panel.card>
+---
+# The device history (a table inside a tab)
+<x-panel.data-table title="Sign-in devices" :columns="['name' => 'Device', 'token' => 'Device ID', 'first' => 'First seen', 'last' => 'Last used', 'others' => 'Other accounts']" :rows="[['name' => 'Phone A', 'token' => 'a1b2c3d4e5f60718', 'first' => '2026-01-14 09:30', 'last' => '2026-10-28 21:05', 'others' => 1], ['name' => 'Phone B', 'token' => '99aa88bb77cc6600', 'first' => '2026-03-02 18:12', 'last' => '2026-04-19 07:44', 'others' => null]]" />

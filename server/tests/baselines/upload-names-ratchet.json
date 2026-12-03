@@ -1,0 +1,48 @@
+{
+    "about": "Per-file ceilings for tests/Unit/Support/UploadNamesRatchetTest (see tests/Support/UploadNameScanner): fixed_write = a store call with a literal file name; coin_path = a literal fixed path of the coin/diamond pictures. Counts may go down, never up; a new file starts at zero. Regenerate with: php tests/Support/upload_names_baseline.php",
+    "fixed_write": {
+        "total": 1,
+        "files": {
+            "Modules/CustomerService/deploy/oneoff/drop-send-leftovers-from-base.php": 1
+        }
+    },
+    "coin_path": {
+        "total": 43,
+        "files": {
+            "Modules/AgencyApp/Admin/Controllers/ExchangeController.php": 1,
+            "Modules/AgencyApp/Http/Controllers/Admin/HostEarningsController.php": 1,
+            "Modules/AgencyApp/Http/Controllers/Admin/RemainingDiamondHistoryController.php": 2,
+            "Modules/AgencyApp/Http/Controllers/Admin/ReportController.php": 1,
+            "Modules/AgencyApp/Resources/views/partials/agency-profile-page.blade.php": 1,
+            "Modules/DailyPrize/Http/Controllers/web/DailyPrizeController.php": 1,
+            "Modules/DailyPrize/Transformers/DailyGiftResource.php": 1,
+            "Modules/Events/Transformers/RewardCardResource.php": 1,
+            "Modules/GiftMedals/Admin/Selectables/GiftPicker.php": 1,
+            "Modules/Gifts/Http/Controllers/Web/GiftController.php": 1,
+            "Modules/Gifts/Http/Controllers/Web/GiftLogSummaryController.php": 1,
+            "Modules/Gifts/Resources/views/partials/gift_log.blade.php": 2,
+            "Modules/Gifts/Selectables/Gifts.php": 1,
+            "Modules/HostLevel/Http/Controllers/web/HostLevelController.php": 1,
+            "Modules/HostLevel/Http/Controllers/web/HostLevelRewardController.php": 1,
+            "Modules/Levels/Admin/Controllers/RewardLevelHistoryController.php": 1,
+            "Modules/Levels/Admin/Controllers/RewardLevelIntervalController.php": 1,
+            "Modules/LuckyBox/Http/Controllers/Web/BoxUseController.php": 1,
+            "Modules/LuckyBox/Http/Controllers/Web/LuckyBoxController.php": 1,
+            "Modules/Mall/Admin/Selectables/WaresByType.php": 1,
+            "Modules/Milestones/Http/Controllers/web/MilestoneRewardController.php": 2,
+            "Modules/PaymentGateways/Admin/Controllers/ChargeReportController.php": 1,
+            "Modules/RankingReward/Http/Controllers/RankingTypeController.php": 3,
+            "Modules/RankingReward/Http/Controllers/WinnerRankingController.php": 1,
+            "Modules/RoleRewards/Http/Controllers/web/RoleRewardsController.php": 1,
+            "Modules/RoleRewards/Http/Controllers/web/UserHistoryRewardController.php": 1,
+            "Modules/RoomBoom/Http/Controllers/web/RoomBoomRewardController.php": 1,
+            "Modules/RoomBoom/Http/Controllers/web/RoomBoomWinnerController.php": 1,
+            "Modules/RoomBoom/Transformers/RoomBoomRewardResource.php": 1,
+            "Modules/RoomTarget/Admin/Controllers/RoomTargetLevelController.php": 2,
+            "Modules/Vip/Resources/views/admin/partials/price_coin.blade.php": 1,
+            "Modules/VoiceRooms/Resources/views/admin/room_boxes.blade.php": 1,
+            "Modules/VoiceRooms/Resources/views/room_profile.blade.php": 1,
+            "Modules/Wallet/Support/CoinImageMirror.php": 4
+        }
+    }
+}

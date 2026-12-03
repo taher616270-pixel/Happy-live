@@ -1,0 +1,8 @@
+{
+    "Store Types": "상점 유형",
+    "store_types_help": "화살표로 상점 탭 순서를 정하고, 판매를 중단할 유형은 끄세요. 상점과 가방에서 사라지며 사용자가 이미 보유한 항목은 그대로 유지됩니다.",
+    "Products": "상품",
+    "store_types_up": "위로 이동",
+    "store_types_down": "아래로 이동",
+    "Event prize products": "이벤트 상품 보상"
+}

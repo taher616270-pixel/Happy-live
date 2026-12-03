@@ -1,0 +1,27 @@
+# Assets the gift feature names, from `python tools/apply_features.py
+# --print-asset-usage`. The combo/banner SVGA animations and the banner backgrounds
+# are the gift feature's alone; the rest are also named by room, live, moment,
+# reels, games, mall_bag or music, so they stay in the build while any of those
+# is enabled. The lucky win/reback animations moved to the lucky gifts add-on
+# (features/lucky_gift/assets.yaml). Base assets the gift screens use are not
+# declared here.
+assets:
+  - lib/src/features/gift/assets/icons/briefcase.png
+  - lib/src/features/gift/assets/icons/gifts_192.webp
+  - lib/src/features/gift/assets/icons/coin_payment.png
+  - lib/src/features/gift/assets/icons/gift_button.svga
+  - lib/src/features/gift/assets/icons/gift_button_new.svga
+  - lib/src/features/gift/assets/icons/music.png
+  - lib/src/features/gift/assets/icons/search (1).png
+  - lib/src/features/gift/assets/icons/tiger_coin_icon.png
+  - lib/src/features/gift/assets/images/banner_bg_1.svga
+  - lib/src/features/gift/assets/images/banner_bg_2.svga
+  - lib/src/features/gift/assets/images/banner_bg_3.svga
+  - lib/src/features/gift/assets/images/crown.webp
+  - lib/src/features/gift/assets/images/ic_gift_broadcast_lucky_bg.webp
+
+fonts: |
+  - family: BungeeSpice
+    fonts:
+      - asset: lib/src/features/gift/assets/fonts/BungeeSpice-Regular.ttf
+        weight: 400

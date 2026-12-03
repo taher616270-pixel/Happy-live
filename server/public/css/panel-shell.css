@@ -1,0 +1,220 @@
+/* The panel shell on the kit's tokens (design system): header 60, sidebar 256 (rail 72 collapsed), content offset, the drawer under 992px.
+   It replaces dynamic-style / responsive-style / dark_mode / select_menu_style and the shell parts of admin-mobile and desktop.css.
+   Logical properties only: the same rules serve LTR and RTL. */
+
+html, body { font-family: var(--font-sans); font-size: var(--fs-md); line-height: var(--lh-body); }
+body { background: var(--app-bg); color: var(--text-primary); -webkit-font-smoothing: antialiased; }
+[dir=rtl] body { line-height: var(--lh-ar); }
+[dir=rtl] body * { letter-spacing: 0; }
+a { color: var(--accent-text); }
+button {
+    background: var(--btn-accent-bg);
+    color: var(--on-btn-accent);
+    font-family: inherit;
+}
+h1, h2, h3, h4, h5, h6 { font-family: inherit; font-weight: var(--fw-bold); }
+
+/* ---------- header ---------- */
+.wrapper .main-header {
+    position: fixed; top: 0; inset-inline: 0; z-index: 1030; height: var(--header-h); max-height: none; margin: 0;
+    display: flex; align-items: stretch; background: var(--surface); border-bottom: 1px solid var(--border); box-shadow: none;
+}
+.wrapper .main-header .logo {
+    border-block: 0; border-inline-start: 0;
+    float: none; flex: 0 0 var(--sidebar-w); width: var(--sidebar-w); height: var(--header-h); padding: 0 18px; margin: 0;
+    display: flex; align-items: center; gap: 10px; overflow: hidden;
+    background: var(--sidebar-bg); border-bottom: 0; border-inline-end: 1px solid var(--sidebar-border);
+    color: var(--sidebar-text-strong); font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1; text-decoration: none; transition: flex-basis .2s, width .2s;
+}
+.wrapper .main-header .logo:hover { background: var(--sidebar-bg); }
+.main-header .logo-icon { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; }
+.main-header .logo-icon img { max-width: 32px; max-height: 32px; border-radius: var(--radius-sm); object-fit: contain; }
+.main-header .logo-letter { width: 32px; height: 32px; border-radius: var(--radius-sm); display: grid; place-items: center; background: var(--logo-bg); color: var(--on-logo); font-size: var(--fs-md); font-weight: var(--fw-bold); }
+.main-header .logo-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sidebar-text-strong); }
+.wrapper .main-header .navbar {
+    flex: 1 1 auto; min-width: 0; margin: 0; width: auto; min-height: 0; height: var(--header-h); padding: 0 16px 0 12px;
+    display: flex; align-items: center; gap: 8px; background: var(--surface); border: 0; box-shadow: none;
+}
+[dir=rtl] .wrapper .main-header .navbar { padding: 0 12px 0 16px; }
+.main-header .navbar .nav { float: none; margin: 0; display: flex; align-items: center; gap: 4px; }
+.main-header .navbar .nav > li { float: none; position: relative; display: flex; align-items: center; }
+.main-header .navbar-left-nav:empty { display: none; }
+.main-header .navbar-custom-menu { float: none; margin-inline-start: auto; display: flex; align-items: center; gap: 4px; }
+.main-header .navbar-custom-menu > .navbar-nav { height: var(--header-h); }
+
+.main-header .sidebar-toggle, .main-header #theme-toggle-btn, .main-header #fullscreen-btn, .main-header .navbar-custom-menu .nav > li:not(.user-menu) > a {
+    display: inline-flex; align-items: center; justify-content: center; position: relative; float: none;
+    min-width: var(--ctl-h); height: var(--ctl-h); padding: 0 8px; margin: 0; border: 0 !important; border-radius: var(--radius-sm);
+    background: transparent !important; color: var(--text-secondary) !important; font-size: 16px; line-height: 1; cursor: pointer; transition: background .15s, color .15s;
+}
+.main-header .sidebar-toggle::before { content: "\f0c9"; font-family: FontAwesome; font-size: 18px; }
+.main-header .sidebar-toggle:hover, .main-header #theme-toggle-btn:hover, .main-header #fullscreen-btn:hover, .main-header .navbar-custom-menu .nav > li:not(.user-menu) > a:hover { background: var(--tint-1) !important; color: var(--text-primary) !important; }
+.main-header #theme-toggle-btn, .main-header #fullscreen-btn { margin: 0; width: var(--ctl-h); padding: 0; }
+.main-header #fullscreen-item[hidden] { display: none !important; }
+.main-header #fullscreen-btn .fs-exit { display: none; }
+.main-header #fullscreen-btn.is-fullscreen .fs-enter { display: none; }
+.main-header #fullscreen-btn.is-fullscreen .fs-exit { display: inline; }
+.main-header .navbar-custom-menu .nav > li:not(.user-menu) > a .fa, .main-header .navbar-custom-menu .nav > li:not(.user-menu) > a i { font-size: 16px; line-height: 1; }
+.main-header #theme-toggle-btn .tt-sun { display: none; }
+.main-header #theme-toggle-btn .tt-moon { display: inline; }
+.dark-mode .main-header #theme-toggle-btn .tt-sun { display: inline; }
+.dark-mode .main-header #theme-toggle-btn .tt-moon { display: none; }
+
+.main-header .user-menu > .dropdown-toggle {
+    border: 0 !important; outline: 0;
+    display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 8px; margin: 0; border-radius: var(--radius-sm);
+    background: transparent !important; color: var(--text-primary) !important; font-size: var(--fs-sm); font-weight: var(--fw-semibold);
+}
+.main-header .user-menu > .dropdown-toggle:hover { background: var(--tint-1) !important; }
+.main-header .user-menu .user-image { width: 32px; height: 32px; margin: 0; border-radius: 50%; object-fit: cover; float: none; }
+.wrapper .main-header .navbar-custom-menu > .navbar-nav > .user-menu > .dropdown-menu { inset-inline-end: 0 !important; inset-inline-start: auto !important; width: 280px; max-width: calc(100vw - 16px); margin-top: 6px; padding: 0; border-radius: var(--radius-md); overflow: hidden; }
+.main-header .user-menu .user-header { height: auto; padding: 20px 16px; background: var(--surface-raised) !important; color: var(--text-primary); text-align: center; }
+.main-header .user-menu .user-header p { color: var(--text-primary) !important; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+.main-header .user-menu .user-header small { display: block; margin-top: 4px; color: var(--text-secondary) !important; font-size: var(--fs-xs); font-weight: var(--fw-regular); }
+.main-header .user-menu .dropdown-menu > .user-footer { display: flex; gap: 8px; padding: 12px 16px; background-color: var(--surface); border-top: 1px solid var(--border); }
+.main-header .user-menu .user-footer .pull-left, .main-header .user-menu .user-footer .pull-right { float: none; flex: 1; }
+.main-header .user-menu .user-footer .btn { width: 100%; }
+
+@media (max-width: 991px) {
+    /* the account menu is anchored to the screen, not to its narrow list item: it cannot leave the screen in either direction */
+    .main-header .user-menu > .dropdown-menu { position: fixed; top: calc(var(--header-h) + 4px); width: min(280px, calc(100vw - 16px)); }
+    html[dir=rtl] .main-header .user-menu > .dropdown-menu { left: 8px; right: auto; }
+    html:not([dir=rtl]) .main-header .user-menu > .dropdown-menu { right: 8px; left: auto; }
+}
+
+/* ---------- sidebar ---------- */
+.wrapper .main-sidebar {
+    position: fixed; top: var(--header-h); bottom: 0; inset-inline-start: 0; z-index: 1020; width: var(--sidebar-w); padding: 0; margin: 0;
+    background: var(--sidebar-bg); border-inline-end: 1px solid var(--sidebar-border); box-shadow: none; overflow-y: auto; overflow-x: hidden;
+    transform: none; transition: width .2s, transform .2s;
+}
+.wrapper .main-sidebar { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; min-height: 0; }   /* top + bottom give its height: the engine's min-height:100% pushed its last 60px under the screen */
+.wrapper .main-sidebar .sidebar { padding: 12px 12px 32px; }
+.main-sidebar .crs-menu { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* ---------- content ---------- */
+.wrapper .content-wrapper {
+    border: 0;
+    margin-inline-start: var(--sidebar-w); margin-inline-end: 0; padding-top: var(--header-h); min-height: 100vh; background: var(--app-bg); transition: margin .2s;
+}
+/* The page is as tall as the screen and no taller, until its content is. AdminLTE's layout.fix() (app.min.js) writes an inline min-height into .content-wrapper: the height of the
+   menu when the menu is taller than the window, so a short page scrolled as far as a long menu, with an empty screen under the content. The menu scrolls on its own (.main-sidebar),
+   so it must never lengthen the page: the inline value is beaten here, not removed (the script runs again on every resize). */
+.wrapper .content-wrapper { min-height: 100vh !important; min-height: 100dvh !important; }
+.wrapper .content-wrapper > #app, .wrapper .content-wrapper .app-class { margin-top: 0; padding: 24px; max-width: var(--content-max); margin-inline: auto; }
+.wrapper .main-footer { margin-inline-start: var(--sidebar-w); background: transparent; border-top: 1px solid var(--border); color: var(--text-secondary); font-size: var(--fs-xs); }
+.wrapper .content-header {
+    position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px;
+    padding: 0 !important; margin: 0 0 20px !important; background: transparent !important; border: 0 !important; box-shadow: none !important;
+}
+.wrapper .content-header > h1 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.wrapper .content-header > h1 > small { display: block; margin: 4px 0 0; font-size: var(--fs-sm); font-weight: var(--fw-regular); color: var(--text-secondary) !important; }
+.wrapper .content-header > .breadcrumb {
+    position: static; float: none; order: -1; flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 4px !important; padding: 0; font-size: var(--fs-xs); background: transparent !important;
+}
+.wrapper .content-header > .breadcrumb > li { float: none; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
+.wrapper .content-header > .breadcrumb > li > a { color: var(--text-secondary) !important; }
+.wrapper .content-header > .breadcrumb > li > a:hover { color: var(--text-primary) !important; }
+.wrapper .content-header > .breadcrumb > li + li::before { content: none; }
+.wrapper .content-header > .breadcrumb > b { color: var(--text-muted); font-weight: var(--fw-regular); }
+.wrapper .content-header > .breadcrumb > .active { color: var(--text-primary) !important; font-weight: var(--fw-semibold); }
+.wrapper .content { padding: 0; min-height: 0; }
+.wrapper .box { border-radius: var(--radius-md); border: 1px solid var(--border); border-top: 1px solid var(--border); margin-bottom: 24px; }
+
+/* ---------- collapsed: rail ---------- */
+@media (min-width: 992px) {
+    body.sidebar-collapse .wrapper .main-header .logo { flex-basis: var(--sidebar-w-rail); width: var(--sidebar-w-rail); padding: 0; justify-content: center; }
+    body.sidebar-collapse .main-header .logo-name { display: none; }
+    body.sidebar-collapse .wrapper .main-sidebar { width: var(--sidebar-w-rail); overflow: visible; }
+    body.sidebar-collapse .wrapper .content-wrapper, body.sidebar-collapse .wrapper .main-footer { margin-inline-start: var(--sidebar-w-rail); }
+}
+
+/* ---------- drawer under 992px ---------- */
+.mobile-nav-backdrop { display: none; position: fixed; inset: 0; z-index: 1035; background: color-mix(in srgb, var(--shadow-ink) 55%, transparent); }
+@media (max-width: 991px) {
+    .wrapper .main-header .logo { flex: 0 0 auto; width: auto; padding-inline: 14px; background: var(--surface); border-inline-end: 0; }
+    .main-header .logo-name { display: none; }
+    .wrapper .main-sidebar { top: 0; z-index: 1040; width: min(86vw, var(--sidebar-w)); padding-top: var(--header-h); box-shadow: var(--shadow-pop); transform: translateX(-102%); }
+    [dir=rtl] .wrapper .main-sidebar { transform: translateX(102%); }
+    body.mobile-nav-open .wrapper .main-sidebar, .wrapper .main-sidebar.active { transform: none; }
+    body.mobile-nav-open .mobile-nav-backdrop { display: block; }
+    body.mobile-nav-open { overflow: hidden; }
+    .wrapper .content-wrapper, .wrapper .main-footer, body.sidebar-open .wrapper .content-wrapper { margin-inline-start: 0; margin-inline-end: 0; transform: none; width: auto; }
+    .wrapper .content-wrapper > #app, .wrapper .content-wrapper .app-class { padding: 16px 12px; }
+    .wrapper .main-header .navbar, [dir=rtl] .wrapper .main-header .navbar { padding: 0 8px; }
+    .main-header .user-menu > .dropdown-toggle > span { display: none; }
+}
+@media (max-width: 480px) {
+    .wrapper .main-header .logo { display: none; }
+}
+
+@media print { .wrapper .main-header, .wrapper .main-sidebar { display: none; } .wrapper .content-wrapper { margin: 0; padding: 0; } }
+
+/* ---------- the sidebar menu (was admin-menu.css, linked by the sidebar fragment; it ships in the shell bundle now) ---------- */
+/* The sidebar menu (the design system's shell): one 40px row per item, a 20px icon, an accent strip on the active item, a quiet indented
+   submenu. admin-menu.js opens/closes a submenu by inline max-height/opacity and adds .crs-open, .active, and the popover / tooltip
+   fly-outs in the collapsed rail. Tokens and logical properties only: light, dark and RTL need no rule of their own. */
+.crs-menu, .crs-submenu { list-style: none; margin: 0; padding: 0; }
+.crs-item { list-style: none; margin: 0; padding: 0; position: relative; }
+
+.crs-link {
+    position: relative; display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--radius-sm);
+    color: var(--sidebar-text) !important; font-size: var(--fs-md); font-weight: 500; line-height: 1.3; text-decoration: none; cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.crs-link:hover, .crs-link:focus { background: var(--sidebar-hover); color: var(--sidebar-text-strong) !important; text-decoration: none; outline: 0; }
+.crs-link:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.crs-icon { flex: 0 0 20px; width: 20px; text-align: center; font-size: 16px; line-height: 1; opacity: .85; }
+.crs-icon .fa { width: 20px; text-align: center; }
+.crs-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crs-toggle > .fa:last-child { flex: 0 0 auto; margin-inline-start: auto; font-size: 12px; opacity: .6; transition: transform .15s; }
+[dir=rtl] .crs-toggle > .fa:last-child { transform: scaleX(-1); }
+.crs-tree.crs-open > .crs-toggle > .fa:last-child { transform: rotate(90deg); }
+[dir=rtl] .crs-tree.crs-open > .crs-toggle > .fa:last-child { transform: rotate(-90deg); }
+
+.crs-link.active { background: var(--accent-pill); color: var(--active-text) !important; font-weight: var(--fw-semibold); }
+.crs-link.active .crs-icon { opacity: 1; }
+.crs-link.active::before { content: ""; position: absolute; inset-inline-start: -12px; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent-edge); }
+[dir=rtl] .crs-link.active::before { border-radius: 3px 0 0 3px; }
+
+.crs-submenu { max-height: 0; opacity: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; padding-inline-start: 32px; transition: max-height .25s ease, opacity .2s ease; }
+.crs-tree.crs-open > .crs-submenu { max-height: none; opacity: 1; margin: 2px 0 4px; }
+.crs-submenu .crs-link { min-height: 34px; font-size: var(--fs-sm); }
+.crs-submenu .crs-link.active::before { inset-inline-start: -44px; }
+.crs-submenu .crs-icon { flex-basis: 16px; width: 16px; font-size: 13px; }
+.crs-nav-restore .crs-submenu { transition: none; }
+
+/* collapsed rail: icons only; a submenu opens as a popover, a leaf shows its title as a tooltip (both drawn by admin-menu.js) */
+body.sidebar-collapse .main-sidebar .crs-title, body.sidebar-collapse .main-sidebar .crs-toggle > .fa:last-child, body.sidebar-collapse .main-sidebar .crs-submenu { display: none; }
+body.sidebar-collapse .main-sidebar .crs-link { justify-content: center; padding: 0; }
+body.sidebar-collapse .main-sidebar .crs-link.active::before { inset-inline-start: -12px; }
+@media (max-width: 991px) {
+    body.sidebar-collapse .main-sidebar .crs-title, body.sidebar-collapse .main-sidebar .crs-toggle > .fa:last-child { display: block; }
+    body.sidebar-collapse .main-sidebar .crs-submenu { display: flex; }
+    body.sidebar-collapse .main-sidebar .crs-link { justify-content: flex-start; padding: 0 12px; }
+    .crs-link { min-height: 44px; }
+}
+
+.crs-popover, .crs-tooltip {
+    position: fixed; z-index: 1050; background: var(--surface); color: var(--text-primary); border: 1px solid var(--border);
+    border-radius: var(--radius-md); box-shadow: var(--shadow-pop); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s, visibility .15s;
+}
+.crs-popover { min-width: 220px; max-width: 280px; padding: 8px; }
+.crs-popover.show, .crs-tooltip.show { opacity: 1; visibility: visible; }
+.crs-popover.show { pointer-events: auto; }
+/* the 12px between the icon and the panel is part of the panel for the mouse (physical sides: the script places the panel left or right of the icon) */
+.crs-popover::before { content: ""; position: absolute; top: 0; bottom: 0; width: 16px; }
+.crs-popover.from-left::before { left: -16px; }
+.crs-popover.from-right::before { right: -16px; }
+.crs-popover__title { padding: 6px 12px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--border); color: var(--text-secondary, var(--text-primary)); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.crs-tooltip { padding: 6px 10px; border-radius: var(--radius-sm); font-size: var(--fs-sm); font-weight: var(--fw-semibold); white-space: nowrap; }
+.crs-popover .crs-item { margin: 0; }
+.crs-popover .crs-link { color: var(--text-primary) !important; min-height: 36px; font-size: var(--fs-sm); }
+.crs-popover .crs-link:hover { background: var(--row-hover); }
+.crs-popover .crs-title { display: block; }
+.crs-popover .crs-toggle > .fa:last-child { display: inline-block; }
+
+.crs-badge {
+    display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--radius-pill);
+    background: var(--danger); color: var(--on-danger); font-size: 11px; font-weight: var(--fw-bold); line-height: 1; margin-inline-start: auto;
+}

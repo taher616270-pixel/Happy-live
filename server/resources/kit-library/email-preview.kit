@@ -1,0 +1,6 @@
+name: x-panel.email-preview
+group: Content & data
+when: How a notification email will look: the subject and the email's own HTML in a sandboxed frame, drawn by the server from the named form fields and refreshed while the admin types.
+---
+# Follows the fields named in fields
+<x-panel.email-preview url="" :fields="['email_subject', 'email_header', 'email_body']" logo-field="email_logo" />

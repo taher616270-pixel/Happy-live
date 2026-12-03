@@ -1,0 +1,7 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: account_switch
+enabled: true
+paths: [features/account_switch]
+components: []
+modules:
+  - {class: AccountSwitchModule, path: features/account_switch/account_switch_module.dart, order: 240}

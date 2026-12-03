@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: daily_prize
+enabled: true
+paths: [features/daily_prize]
+components: []
+requires: [animated_media, wallet]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: daily_prize ~ [Dd]aily[_]?[Pp]rize
+modules:
+  - {class: DailyPrizeModule, path: features/daily_prize/daily_prize_module.dart, order: 170}

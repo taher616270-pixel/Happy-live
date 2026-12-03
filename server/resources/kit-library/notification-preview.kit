@@ -1,0 +1,9 @@
+name: x-panel.notification-preview
+group: Content & data
+when: How a push notification looks on a phone, drawn beside the form that writes it; live follows the form's fields as the admin types.
+---
+# A notification as it will arrive
+<x-panel.notification-preview title="New offer for you" body="Open the app today and pick your reward." link="https://example.com/offer" />
+---
+# Empty (placeholders) and live (follows the fields named in sources)
+<x-panel.notification-preview :live="true" :sources="['title' => 'title', 'body' => 'content', 'image' => 'img', 'link' => 'url']" />

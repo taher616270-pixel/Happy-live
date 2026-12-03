@@ -1,0 +1,14 @@
+name: x-panel.field
+group: Forms
+when: A labelled form field: the label with its description right under it, then the control (one input size; one textarea of about three lines that grows with its text), then the error. Every input of a form sits in one.
+---
+# Input, select, textarea
+<x-panel.field label="Name" for="lib-name" required hint="Shown on the member's card">
+    <input id="lib-name" class="pnl-input" value="User A">
+</x-panel.field>
+<x-panel.field label="Country" for="lib-country">
+    <div class="pnl-selectwrap"><select id="lib-country" class="pnl-select"><option>Country A</option><option>Country B</option></select></div>
+</x-panel.field>
+<x-panel.field label="About" for="lib-about" error="Too long: 200 characters at most">
+    <textarea id="lib-about" class="pnl-textarea is-invalid">Hello</textarea>
+</x-panel.field>

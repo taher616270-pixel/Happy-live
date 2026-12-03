@@ -1,0 +1,4 @@
+# Packages this feature imports and the base does not (moved out of the base pubspec).
+pubspec_dependencies: |
+  # Carousel slider
+  carousel_slider: ^5.0.0

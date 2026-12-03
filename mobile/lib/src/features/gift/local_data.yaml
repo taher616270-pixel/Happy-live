@@ -1,0 +1,27 @@
+# What the gift feature keeps on the phone.
+hive:
+  - box: user
+    key: minimize_gift
+    type: bool
+    what: >
+      The user's choice to show the "famous gift" animation small (true) or
+      full size (false). Absent until the user taps the toggle once; absent
+      means the default.
+    constant: KeysManager.USER_BOX / gift_minimize_pref.dart storeKey
+    written_by:
+      - lib/src/features/gift/domain/gift_minimize_pref.dart (GiftMinimizePref.toggle, called by the toggle buttons in gift_overlays.dart and the normal-gift view)
+      - lib/src/features/gift/presentation/view/widgets/show_normal_gift.dart (same toggle on the normal-gift view)
+    read_by:
+      - lib/src/features/gift/domain/gift_minimize_pref.dart (read once, the first time the gift views ask; no other feature copies it)
+    cleared:
+      when: never by the app
+      note: >
+        The "rooms" box is not cleared on logout, on account switch or by
+        Settings > clear cache (only room_users is cleared, in
+        dependency_injection_service.dart). The flag is a device preference, not
+        account data, so it survives logout and is shared by every account on
+        the device. It goes away only when the app data is cleared or the app
+        is uninstalled. Removing the gift feature leaves the value on the phone
+        unused (harmless, one bool).
+shared_preferences: []
+cache: []

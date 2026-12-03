@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: payment_gateways
+enabled: true
+paths: [features/payment_gateways]
+components: [agency_kit, id_look, idempotency_key, payload_flag, value_format, web_view]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: charge_agency/shipping ~ [Ss]hipping|[Cc]hargeAgenc
+modules:
+  - {class: PaymentGatewaysModule, path: features/payment_gateways/payment_gateways_module.dart, order: 340}
+  - {class: ChargeAgencyModule, path: features/payment_gateways/charge_agency_module.dart, order: 360}

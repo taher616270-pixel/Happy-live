@@ -1,0 +1,6 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/payment_gateways/assets/icons/copy_whit 1.png
+  - lib/src/features/payment_gateways/assets/icons/charge_coin.png
+  - lib/src/features/payment_gateways/assets/icons/charge_agency.webp
+  - lib/src/features/payment_gateways/assets/icons/info_charge_agency.png

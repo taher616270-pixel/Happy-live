@@ -1,0 +1,42 @@
+/* The SVGA player of a product picture (GridImage kind svga): drawn like the other pictures of .pnl-pi, and zoom-in on click. */
+.pnl-pi[data-preview-svga] {
+    cursor: zoom-in;
+}
+
+span.pnl-pi > .svga-player {
+    display: block;
+    max-inline-size: 100%;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    direction: ltr;
+}
+
+/* the preview of an upload field (AnimatedMedia::preview): the picture or the animation, and the format detected */
+.am-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-inline-size: 320px;
+}
+
+.am-preview__stage img,
+.am-preview__stage video,
+.am-preview__svga {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+    direction: ltr;
+}
+
+.am-preview__svga {
+    inline-size: 240px;
+    block-size: 240px;
+}
+
+.am-preview__na,
+.am-preview__type {
+    margin: 0;
+    opacity: .75;
+    font-size: 12px;
+}

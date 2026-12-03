@@ -1,0 +1,8 @@
+{
+  "Your message was not sent: \"{word}\" is not allowed.": "لم تُرسل رسالتك: كلمة «{word}» غير مسموح بها.",
+  "\"{word}\" is not allowed here. Please change it and try again.": "كلمة «{word}» غير مسموح بها هنا. عدّلها وحاول مرة أخرى.",
+  "The name has a word that is not allowed: \"{word}\". Please change it.": "الاسم فيه كلمة غير مسموح بها: «{word}». عدّلها من فضلك.",
+  "Your comment was not posted: \"{word}\" is not allowed.": "لم يُنشر تعليقك: كلمة «{word}» غير مسموح بها.",
+  "Your reel was not posted: \"{word}\" is not allowed in its caption.": "لم يُنشر الريل: كلمة «{word}» غير مسموح بها في وصفه.",
+  "Your moment was not posted: \"{word}\" is not allowed.": "لم تُنشر لحظتك: كلمة «{word}» غير مسموح بها."
+}

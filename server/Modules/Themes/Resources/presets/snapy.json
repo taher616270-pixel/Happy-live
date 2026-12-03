@@ -1,0 +1,18 @@
+{
+    "name": "V-One",
+    "looks": {
+        "profile.me": "snapy",
+        "layout.bottom_bar": "snapy",
+        "layout.shell": "party",
+        "themes.palette": "snapy",
+        "themes.mode": "light",
+        "voice_rooms.home": "snapy",
+        "voice_rooms.card": "snapy",
+        "voice_rooms.header": "snapy",
+        "voice_rooms.top_bar": "snapy",
+        "voice_rooms.comments": "snapy",
+        "voice_rooms.bottom_bar": "snapy",
+        "gifts.sheet": "snapy",
+        "ranking.board": "classic"
+    }
+}

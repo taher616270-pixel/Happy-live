@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: ranking
+enabled: true
+paths: [features/ranking]
+components: [board_standing, ranking_kit]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: ranking ~ [Rr]ank(?:ing)?s?(?![a-z])
+modules:
+  - {class: RankingModule, path: features/ranking/ranking_module.dart, order: 740}

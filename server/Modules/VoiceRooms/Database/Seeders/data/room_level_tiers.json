@@ -1,0 +1,112 @@
+[
+  {
+    "level": 0,
+    "exp": 0,
+    "img": "files/1786185350535.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 0",
+      "ar": "المستوى 0"
+    }
+  },
+  {
+    "level": 1,
+    "exp": 10000,
+    "img": "files/1786185387581.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 1",
+      "ar": "المستوى 1"
+    }
+  },
+  {
+    "level": 2,
+    "exp": 50000,
+    "img": "files/1786185445279.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 2",
+      "ar": "المستوى 2"
+    }
+  },
+  {
+    "level": 3,
+    "exp": 150000,
+    "img": "files/1786185481848.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 3",
+      "ar": "المستوى 3"
+    }
+  },
+  {
+    "level": 4,
+    "exp": 300000,
+    "img": "files/1786185530472.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 4",
+      "ar": "المستوى 4"
+    }
+  },
+  {
+    "level": 5,
+    "exp": 400000,
+    "img": "files/1786185574484.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 5",
+      "ar": "المستوى 5"
+    }
+  },
+  {
+    "level": 6,
+    "exp": 500000,
+    "img": "files/1786185604415.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 6",
+      "ar": "المستوى 6"
+    }
+  },
+  {
+    "level": 7,
+    "exp": 700000,
+    "img": "files/1786185656494.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 7",
+      "ar": "المستوى 7"
+    }
+  },
+  {
+    "level": 8,
+    "exp": 1000000,
+    "img": "files/1786185697538.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 8",
+      "ar": "المستوى 8"
+    }
+  },
+  {
+    "level": 9,
+    "exp": 2000000,
+    "img": "files/1786185737944.png",
+    "di": 0,
+    "co": 0,
+    "names": {
+      "en": "Level 9",
+      "ar": "المستوى 9"
+    }
+  }
+]

@@ -1,0 +1,406 @@
+{
+    "total": 155,
+    "groups": [
+        {
+            "kind": "closed",
+            "reason": "closed feature (owner decision 11-04, nobody edits a closed feature)",
+            "pairs": {
+                "ar": {
+                    "Action completed successfully!": [
+                        "Form"
+                    ],
+                    "Add": [
+                        "Form"
+                    ],
+                    "An error occurred!": [
+                        "Form"
+                    ],
+                    "Are you sure you want to approve this request?": [
+                        "Form"
+                    ],
+                    "Are you sure you want to reject this request?": [
+                        "Form"
+                    ],
+                    "Back": [
+                        "Form"
+                    ],
+                    "Base": [
+                        "Form"
+                    ],
+                    "Bio": [
+                        "AgencyApp"
+                    ],
+                    "Checkbox": [
+                        "Form"
+                    ],
+                    "Contents": [
+                        "AgencyApp"
+                    ],
+                    "Copy": [
+                        "Form"
+                    ],
+                    "Country": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Details": [
+                        "AgencyApp"
+                    ],
+                    "Edit": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Example": [
+                        "AgencyApp"
+                    ],
+                    "File": [
+                        "Form"
+                    ],
+                    "General Statistics": [
+                        "Bd"
+                    ],
+                    "Inactive": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Level": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "Member": [
+                        "AgencyApp"
+                    ],
+                    "Members": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Monthly": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "More": [
+                        "AgencyApp",
+                        "Bd"
+                    ],
+                    "No data available": [
+                        "AgencyApp"
+                    ],
+                    "None": [
+                        "AgencyApp"
+                    ],
+                    "Owner": [
+                        "AgencyApp"
+                    ],
+                    "Pending": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Phone": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Points": [
+                        "AgencyApp"
+                    ],
+                    "Remove": [
+                        "Form"
+                    ],
+                    "Selected": [
+                        "Form"
+                    ],
+                    "Sender": [
+                        "AgencyApp"
+                    ],
+                    "Shipping agency": [
+                        "AgencyApp"
+                    ],
+                    "Text": [
+                        "Form"
+                    ],
+                    "Updated": [
+                        "Bd"
+                    ],
+                    "User ID": [
+                        "AgencyApp"
+                    ],
+                    "View": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Warning": [
+                        "AgencyApp"
+                    ],
+                    "Weekly": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "WhatsApp": [
+                        "AgencyApp"
+                    ],
+                    "You cannot use this special ID": [
+                        "AgencyApp"
+                    ],
+                    "admin_actions_column": [
+                        "EventPk"
+                    ],
+                    "agency_image": [
+                        "AgencyApp"
+                    ],
+                    "amount_type": [
+                        "AgencyApp"
+                    ],
+                    "balance_before": [
+                        "AgencyApp"
+                    ],
+                    "earnings_transfer_enabled": [
+                        "AgencyApp"
+                    ],
+                    "gift_price": [
+                        "AgencyApp"
+                    ],
+                    "img1": [
+                        "SwitchAccount"
+                    ],
+                    "label_unknown": [
+                        "Bd",
+                        "Form"
+                    ],
+                    "lose": [
+                        "AgencyApp"
+                    ],
+                    "members": [
+                        "AgencyApp"
+                    ],
+                    "old": [
+                        "AgencyApp",
+                        "Targets"
+                    ],
+                    "procedures": [
+                        "HostLevel"
+                    ],
+                    "reject": [
+                        "Form"
+                    ],
+                    "start": [
+                        "AgencyApp"
+                    ],
+                    "total_days": [
+                        "AgencyApp"
+                    ],
+                    "user days": [
+                        "AgencyApp"
+                    ],
+                    "years": [
+                        "Form"
+                    ]
+                },
+                "en": {
+                    "Action completed successfully!": [
+                        "Form"
+                    ],
+                    "Add": [
+                        "Form"
+                    ],
+                    "An error occurred!": [
+                        "Form"
+                    ],
+                    "Are you sure you want to approve this request?": [
+                        "Form"
+                    ],
+                    "Are you sure you want to reject this request?": [
+                        "Form"
+                    ],
+                    "Back": [
+                        "Form"
+                    ],
+                    "Base": [
+                        "Form"
+                    ],
+                    "Bio": [
+                        "AgencyApp"
+                    ],
+                    "Checkbox": [
+                        "Form"
+                    ],
+                    "Contents": [
+                        "AgencyApp"
+                    ],
+                    "Copy": [
+                        "Form"
+                    ],
+                    "Country": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Details": [
+                        "AgencyApp"
+                    ],
+                    "Edit": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Example": [
+                        "AgencyApp"
+                    ],
+                    "File": [
+                        "Form"
+                    ],
+                    "General Statistics": [
+                        "Bd"
+                    ],
+                    "Inactive": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Level": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "Member": [
+                        "AgencyApp"
+                    ],
+                    "Members": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Monthly": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "More": [
+                        "AgencyApp",
+                        "Bd"
+                    ],
+                    "No data available": [
+                        "AgencyApp"
+                    ],
+                    "None": [
+                        "AgencyApp"
+                    ],
+                    "Owner": [
+                        "AgencyApp"
+                    ],
+                    "Pending": [
+                        "AgencyApp",
+                        "Bd",
+                        "Form"
+                    ],
+                    "Phone": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Points": [
+                        "AgencyApp"
+                    ],
+                    "Remove": [
+                        "Form"
+                    ],
+                    "Selected": [
+                        "Form"
+                    ],
+                    "Sender": [
+                        "AgencyApp"
+                    ],
+                    "Shipping agency": [
+                        "AgencyApp"
+                    ],
+                    "Text": [
+                        "Form"
+                    ],
+                    "Updated": [
+                        "Bd"
+                    ],
+                    "User ID": [
+                        "AgencyApp"
+                    ],
+                    "View": [
+                        "AgencyApp",
+                        "Form"
+                    ],
+                    "Warning": [
+                        "AgencyApp"
+                    ],
+                    "Weekly": [
+                        "AgencyApp",
+                        "HostLevel"
+                    ],
+                    "WhatsApp": [
+                        "AgencyApp"
+                    ],
+                    "You cannot use this special ID": [
+                        "AgencyApp"
+                    ],
+                    "admin_actions_column": [
+                        "EventPk"
+                    ],
+                    "agency_image": [
+                        "AgencyApp"
+                    ],
+                    "amount_type": [
+                        "AgencyApp"
+                    ],
+                    "balance_before": [
+                        "AgencyApp"
+                    ],
+                    "earnings_transfer_enabled": [
+                        "AgencyApp"
+                    ],
+                    "gift_price": [
+                        "AgencyApp"
+                    ],
+                    "img1": [
+                        "SwitchAccount"
+                    ],
+                    "label_unknown": [
+                        "Bd",
+                        "Form"
+                    ],
+                    "lose": [
+                        "AgencyApp"
+                    ],
+                    "members": [
+                        "AgencyApp"
+                    ],
+                    "old": [
+                        "AgencyApp",
+                        "Targets"
+                    ],
+                    "procedures": [
+                        "HostLevel"
+                    ],
+                    "reject": [
+                        "Form"
+                    ],
+                    "start": [
+                        "AgencyApp"
+                    ],
+                    "total_days": [
+                        "AgencyApp"
+                    ],
+                    "user days": [
+                        "AgencyApp"
+                    ],
+                    "years": [
+                        "Form"
+                    ]
+                }
+            }
+        },
+        {
+            "kind": "identical",
+            "reason": "legacy copy, identical text, cleanup J-1110",
+            "pairs": {
+                "en": {
+                    "get_type": [
+                        "RoomBoom"
+                    ]
+                }
+            }
+        }
+    ]
+}

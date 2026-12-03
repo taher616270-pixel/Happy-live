@@ -1,0 +1,11 @@
+# The idempotency key component: one fresh key per purchase or charge attempt, sent as the Idempotency-Key header so the
+# server can tell a retried tap from a new purchase. It knows no feature. A feature that imports anything under
+# lib/src/components/idempotency_key must list `idempotency_key` in tools/features.yaml.
+id: idempotency_key
+requires: []
+paths:
+  - lib/src/components/idempotency_key
+pubspec_dependencies: |
+  # Client-generated UUID used as the Idempotency-Key
+  uuid: ^4.5.1
+pubspec_overrides: |

@@ -1,0 +1,12 @@
+{
+    "Google sign-in canceled by user.": "ألغى المستخدم الدخول بـGoogle.",
+    "Google sign-in failed, please try again.": "فشل الدخول بـGoogle، حاول مرة أخرى.",
+    "Google sign-in failed: Network error, check your internet connection.": "فشل الدخول بـGoogle: خطأ في الشبكة، تحقق من اتصالك بالإنترنت.",
+    "Sign in with Google": "تسجيل الدخول بـGoogle",
+    "Google Account": "حساب Google",
+    "Unknown Google sign-in error.": "خطأ غير معروف في الدخول بـGoogle.",
+    "Your account is linked to:": "حسابك مربوط بـ:",
+    "Link another sign-in": "ربط طريقة دخول أخرى",
+    "Email": "البريد الإلكتروني",
+    "Phone number": "رقم الهاتف"
+}

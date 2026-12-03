@@ -1,0 +1,134 @@
+{
+    "contract": "2.1",
+    "slug": "word_filter",
+    "kind": "feature",
+    "version": "1.1.10",
+    "name": {
+        "key": "word_filter::feature.name"
+    },
+    "description": {
+        "key": "word_filter::feature.description"
+    },
+    "app_switch": "word_filter",
+    "requires": [
+        "base:users@1"
+    ],
+    "namespace": "Modules\\WordFilter",
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "sensitive_words"
+            ],
+            "grandfathered": [
+                "sensitive_words"
+            ],
+            "legacy_migrations": [
+                "2026_04_26_053458_create_sensitive_words_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_28_200000_record_the_word_filter_panel_rows_that_already_exist records the word filter menu row and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_28_210000_settle_the_word_filter_switch_row inserts the word_filter switch row, OPEN, on a server that already holds words and has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                }
+            ],
+            "seeders": [
+                "Modules\\WordFilter\\Database\\Seeders\\SensitiveWordsSeeder"
+            ]
+        },
+        "errors": [
+            {
+                "code": "word_filter.banned_word",
+                "message_key": "word_filter::errors.banned_word",
+                "status": 422
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-sensitive-word",
+                "narrow": "none",
+                "path": "sensitive-words",
+                "scope": "global",
+                "controller": "Modules\\WordFilter\\Http\\Controllers\\Admin\\SensitiveWordController",
+                "models": [
+                    "Modules\\WordFilter\\Entities\\SensitiveWord"
+                ],
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "sensitive-words",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Users",
+                "children": [
+                    {
+                        "title": "Word Filter",
+                        "uri": "sensitive-words",
+                        "permission": "browse-sensitive-word"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-sensitive-word",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-sensitive-word",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-sensitive-word",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-sensitive-word",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-sensitive-word",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    }
+}

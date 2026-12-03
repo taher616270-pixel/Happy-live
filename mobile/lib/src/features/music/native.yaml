@@ -1,0 +1,16 @@
+# Photos and video go through the system picker and need no permission. The
+# in-room music feature reads the device's audio library through on_audio_query,
+# and no system picker covers that: this is the case Play's policy carves out.
+# READ_EXTERNAL_STORAGE is the pre-13 equivalent of READ_MEDIA_AUDIO, capped so it
+# stops applying where the granular permission takes over. WRITE_EXTERNAL_STORAGE
+# is ignored from API 29 and only capped to say so out loud.
+android_permissions:
+  - android.permission.READ_EXTERNAL_STORAGE max_sdk=32
+  - android.permission.WRITE_EXTERNAL_STORAGE max_sdk=28
+  - android.permission.READ_MEDIA_AUDIO
+android_proguard: |
+  -keep class com.alexmercerind.flutter_media_metadata.** { *; }
+ios_plist:
+  NSAppleMusicUsageDescription: "This app requires access to your music library to allow sharing your favorite songs."
+ios_background_modes:
+  - audio

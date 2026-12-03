@@ -1,0 +1,146 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "room-music",
+  "feature_slug": "music",
+  "kind": "addon",
+  "addon_of": [
+    "voice-rooms"
+  ],
+  "requires": [],
+  "in_progress": false,
+  "sort": 46,
+  "t": {
+    "en": {
+      "name": "Room Music",
+      "summary": "Users upload songs, and the owner or a moderator plays them for the whole room.",
+      "what": [
+        "A user uploads a song, sees their own library and can delete their songs.",
+        "The owner, and any moderator allowed to, plays music for everyone in the room, kept in sync for all listeners."
+      ],
+      "addons": null,
+      "deps": "Voice Rooms (the feature this add-on extends).",
+      "remove": "Remove the add-on with one command (shown on this page). The music button and the admin entry disappear; uploaded songs are kept."
+    },
+    "ar": {
+      "name": "موسيقى الغرفة",
+      "summary": "المستخدمين بيرفعوا أغاني، وصاحب الغرفة أو المشرف بيشغّلها للغرفة كلها.",
+      "what": [
+        "المستخدم بيرفع أغنية، وبيشوف مكتبته، وبيقدر يمسح أغانيه.",
+        "صاحب الغرفة، وأي مشرف مسموح له، بيشغّل الموسيقى للكل في الغرفة ومتزامنة عند كل السامعين."
+      ],
+      "addons": null,
+      "deps": "الغرف الصوتية (الميزة اللي الإضافة دي بتوسّعها).",
+      "remove": "بتشيل الإضافة بأمر واحد (موضّح في الصفحة). زرار الموسيقى وعنصر لوحة التحكم بيختفوا، والأغاني المرفوعة بتفضل."
+    },
+    "fr": {
+      "name": "Musique du salon",
+      "summary": "Les utilisateurs téléversent des morceaux, et le propriétaire ou un modérateur les diffuse à tout le salon.",
+      "what": [
+        "Un utilisateur téléverse un morceau, consulte sa bibliothèque et peut supprimer ses morceaux.",
+        "Le propriétaire, et tout modérateur autorisé, diffuse la musique à tout le salon, synchronisée pour tous les auditeurs."
+      ],
+      "addons": null,
+      "deps": "Salons vocaux (la fonctionnalité que cette extension complète).",
+      "remove": "Retirez l'extension avec une seule commande (indiquée sur cette page). Le bouton musique et l'entrée d'administration disparaissent ; les morceaux téléversés sont conservés."
+    },
+    "hi": {
+      "name": "रूम म्यूज़िक",
+      "summary": "यूज़र गाने अपलोड करते हैं, और ओनर या मॉडरेटर उन्हें पूरे रूम के लिए चलाता है।",
+      "what": [
+        "यूज़र गाना अपलोड करता है, अपनी लाइब्रेरी देखता है और अपने गाने हटा सकता है।",
+        "ओनर, और अनुमति प्राप्त कोई भी मॉडरेटर, रूम में सभी के लिए संगीत चलाता है, जो सभी श्रोताओं के लिए सिंक रहता है।"
+      ],
+      "addons": null,
+      "deps": "वॉइस रूम्स (वह फ़ीचर जिसे यह ऐड-ऑन बढ़ाता है)।",
+      "remove": "एक कमांड से ऐड-ऑन हटाएँ (इसी पेज पर दिखाई गई है)। म्यूज़िक बटन और एडमिन एंट्री गायब हो जाते हैं; अपलोड किए गाने बने रहते हैं।"
+    },
+    "bn": {
+      "name": "রুম মিউজিক",
+      "summary": "ইউজাররা গান আপলোড করে, আর মালিক বা মডারেটর পুরো রুমের জন্য সেগুলো বাজায়।",
+      "what": [
+        "ইউজার গান আপলোড করে, নিজের লাইব্রেরি দেখে এবং নিজের গান মুছতে পারে।",
+        "মালিক, এবং অনুমতিপ্রাপ্ত যেকোনো মডারেটর, রুমের সবার জন্য গান বাজায়, যা সব শ্রোতার কাছে সিঙ্কে থাকে।"
+      ],
+      "addons": null,
+      "deps": "ভয়েস রুম (যে ফিচারকে এই অ্যাড-অন বাড়ায়)।",
+      "remove": "একটি কমান্ডে অ্যাড-অন সরান (এই পেজেই দেখানো আছে)। মিউজিক বোতাম ও অ্যাডমিন এন্ট্রি অদৃশ্য হয়; আপলোড করা গান থেকে যায়।"
+    },
+    "ur": {
+      "name": "روم میوزک",
+      "summary": "صارفین گانے اپ لوڈ کرتے ہیں، اور مالک یا ماڈریٹر انہیں پورے روم کے لیے چلاتا ہے۔",
+      "what": [
+        "صارف گانا اپ لوڈ کرتا ہے، اپنی لائبریری دیکھتا ہے اور اپنے گانے حذف کر سکتا ہے۔",
+        "مالک، اور اجازت یافتہ کوئی بھی ماڈریٹر، روم میں سب کے لیے موسیقی چلاتا ہے جو تمام سامعین کے لیے ہم آہنگ رہتی ہے۔"
+      ],
+      "addons": null,
+      "deps": "وائس رومز (وہ فیچر جسے یہ ایڈ آن بڑھاتا ہے)۔",
+      "remove": "ایک کمانڈ سے ایڈ آن ہٹائیں (اسی صفحے پر دکھائی گئی ہے)۔ میوزک بٹن اور ایڈمن اندراج غائب ہو جاتے ہیں؛ اپ لوڈ کیے گئے گانے برقرار رہتے ہیں۔"
+    },
+    "tr": {
+      "name": "Oda Müziği",
+      "summary": "Kullanıcılar şarkı yükler; oda sahibi veya moderatör bunları tüm oda için çalar.",
+      "what": [
+        "Kullanıcı şarkı yükler, kendi kitaplığını görür ve şarkılarını silebilir.",
+        "Oda sahibi ve izni olan her moderatör, odadaki herkes için müzik çalar; tüm dinleyicilerde senkron kalır."
+      ],
+      "addons": null,
+      "deps": "Sesli Odalar (bu eklentinin genişlettiği özellik).",
+      "remove": "Eklentiyi tek bir komutla kaldırın (bu sayfada gösterilir). Müzik düğmesi ve yönetim girişi kaybolur; yüklenen şarkılar korunur."
+    },
+    "fa": {
+      "name": "موسیقی اتاق",
+      "summary": "کاربران آهنگ بارگذاری می‌کنند و صاحب اتاق یا ناظم آن‌ها را برای کل اتاق پخش می‌کند.",
+      "what": [
+        "کاربر آهنگ بارگذاری می‌کند، کتابخانهٔ خودش را می‌بیند و می‌تواند آهنگ‌هایش را حذف کند.",
+        "صاحب اتاق و هر ناظمی که مجوز داشته باشد، موسیقی را برای همه در اتاق پخش می‌کند و برای همهٔ شنوندگان هماهنگ می‌ماند."
+      ],
+      "addons": null,
+      "deps": "اتاق‌های صوتی (قابلیتی که این افزونه گسترش می‌دهد).",
+      "remove": "افزونه را با یک دستور حذف کنید (در همین صفحه نشان داده شده). دکمهٔ موسیقی و ورودی مدیریت ناپدید می‌شوند؛ آهنگ‌های بارگذاری‌شده می‌مانند."
+    },
+    "de": {
+      "name": "Raum-Musik",
+      "summary": "Nutzer laden Songs hoch, und der Besitzer oder ein Moderator spielt sie für den ganzen Raum ab.",
+      "what": [
+        "Ein Nutzer lädt einen Song hoch, sieht seine eigene Bibliothek und kann seine Songs löschen.",
+        "Der Besitzer und jeder berechtigte Moderator spielt Musik für alle im Raum ab, synchron bei allen Zuhörern."
+      ],
+      "addons": null,
+      "deps": "Sprachräume (die Funktion, die dieses Add-on erweitert).",
+      "remove": "Entfernen Sie das Add-on mit einem einzigen Befehl (auf dieser Seite angezeigt). Musik-Schaltfläche und Admin-Eintrag verschwinden; hochgeladene Songs bleiben erhalten."
+    },
+    "ru": {
+      "name": "Музыка комнаты",
+      "summary": "Пользователи загружают песни, а владелец или модератор воспроизводит их для всей комнаты.",
+      "what": [
+        "Пользователь загружает песню, видит свою библиотеку и может удалять свои песни.",
+        "Владелец и любой модератор с разрешением воспроизводят музыку для всех в комнате, синхронно у всех слушателей."
+      ],
+      "addons": null,
+      "deps": "Голосовые комнаты (функция, которую расширяет это дополнение).",
+      "remove": "Удалите дополнение одной командой (она показана на этой странице). Кнопка музыки и пункт в админ-панели исчезнут; загруженные песни сохранятся."
+    },
+    "zh": {
+      "name": "房间音乐",
+      "summary": "用户上传歌曲，房主或管理员为整个房间播放。",
+      "what": [
+        "用户可以上传歌曲、查看自己的曲库并删除自己的歌曲。",
+        "房主和获得授权的管理员为房间里所有人播放音乐，所有听众保持同步。"
+      ],
+      "addons": null,
+      "deps": "语音房（本附加组件所扩展的功能）。",
+      "remove": "用一条命令移除该附加组件（命令显示在本页）。音乐按钮和后台入口会消失；已上传的歌曲会保留。"
+    },
+    "ko": {
+      "name": "룸 뮤직",
+      "summary": "사용자가 노래를 올리면 방장이나 관리자가 방 전체에 재생합니다.",
+      "what": [
+        "사용자는 노래를 올리고, 자기 라이브러리를 보고, 자기 노래를 삭제할 수 있습니다.",
+        "방장과 권한이 있는 관리자가 방의 모두에게 음악을 재생하며, 모든 청취자에게 동기화됩니다."
+      ],
+      "addons": null,
+      "deps": "보이스 룸(이 애드온이 확장하는 기능).",
+      "remove": "명령어 하나로 애드온을 제거합니다(이 페이지에 표시됨). 음악 버튼과 관리자 메뉴가 사라지며 업로드된 노래는 유지됩니다."
+    }
+  }
+}

@@ -1,0 +1,4 @@
+assets:
+  - lib/src/components/board_standing/assets/icons/podium_first.png
+  - lib/src/components/board_standing/assets/icons/podium_second.png
+  - lib/src/components/board_standing/assets/icons/podium_third.png

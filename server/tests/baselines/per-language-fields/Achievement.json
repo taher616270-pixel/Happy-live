@@ -1,0 +1,15 @@
+{
+    "fields": [
+        "Modules/Achievement/Entities/AchievementLevel.php|use|ar_description",
+        "Modules/Achievement/Http/Controllers/web/AchievementsLevelsController.php|panel|ar_description",
+        "Modules/Achievement/Providers/AchievementServiceProvider.php|use|en_description",
+        "Modules/Achievement/Transformers/AchievementDetailResource.php|use|ar_description",
+        "Modules/Achievement/Transformers/AchievementDetailResource.php|use|description_en",
+        "Modules/Achievement/Transformers/AchievementDetailResource.php|use|en_description",
+        "Modules/Achievement/Transformers/AchievementOneLevelsResource.php|use|ar_description",
+        "Modules/Achievement/Transformers/AchievementOneLevelsResource.php|use|description_en",
+        "Modules/Achievement/Transformers/AchievementOneLevelsResource.php|use|en_description",
+        "Modules/Achievement|migration|ar_description",
+        "Modules/Achievement|migration|en_description"
+    ]
+}

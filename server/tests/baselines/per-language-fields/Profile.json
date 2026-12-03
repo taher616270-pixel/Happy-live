@@ -1,0 +1,10 @@
+{
+    "fields": [
+        "Modules/Profile/PersonalData/Admin/Controllers/CountriesController.php|panel|e_name",
+        "Modules/Profile/PersonalData/Entities/Country.php|use|e_name",
+        "Modules/Profile/PersonalData/Services/CountryService.php|use|e_name",
+        "Modules/Profile/PersonalData/Services/EloquentCountryCatalog.php|use|e_name",
+        "Modules/Profile/PersonalData/Support/CountryResourceParts.php|use|e_name",
+        "Modules/Profile|migration|e_name"
+    ]
+}

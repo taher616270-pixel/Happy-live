@@ -1,0 +1,244 @@
+{
+  "_help": "اقرا market-listing-howto.md. السعر والصور مش هنا.",
+  "slug": "events",
+  "feature_slug": "events",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [
+    "store",
+    "rewards",
+    "wallet"
+  ],
+  "in_progress": false,
+  "sort": 40,
+  "t": {
+    "en": {
+      "name": "Events",
+      "summary": "The shared core for every kind of event: the events tab in the app, prize reports, rules pages and winners on the home banner.",
+      "what": [
+        "Adds the events tab to the app: a card for each event that is on, live ones first, then the coming ones, then the ones that ended in the last 7 days. A card opens the event's page.",
+        "Gives the admin panel two screens: Event Reports (every prize paid out, with a button to revoke a prize) and Event Rules (the rules text of each event, translated per language).",
+        "Pays every event prize through the Rewards feature, and shows the latest winner of each event on the home banner card.",
+        "Does not run any event by itself: each kind of event is an add-on that plugs into it. Without an add-on, that event's card, page and report simply do not exist."
+      ],
+      "addons": [
+        "Weekly Star: a weekly gift contest with two boards (senders and receivers) and prizes for the top 10 of each.",
+        "Official PK Tournament: a weekly PK championship with three titles.",
+        "Charge King: monthly top-up levels; each user claims the prizes of the levels reached.",
+        "Weekly CP: a weekly ranking of the CPs who exchanged the most gifts, with prizes for the top 3.",
+        "Game Welfare: a daily event on the room games, with prizes by level of coins bet."
+      ],
+      "deps": "Users, the store, the wallet and Rewards (coin prizes, and VIP, store items and badges as prize types).",
+      "remove": "Disable the feature in the base with one command (shown on this page). Add-ons that need it must be removed first. Recorded winners and paid prizes are kept."
+    },
+    "ar": {
+      "name": "الفعاليات",
+      "summary": "الأساس المشترك لكل أنواع الفعاليات: تاب الفعاليات في التطبيق وتقارير الجوايز وصفحات القواعد والفايزين على بانر الرئيسية.",
+      "what": [
+        "بيضيف تاب الفعاليات في التطبيق: كارت لكل فعالية شغّالة، الشغّالة دلوقتي الأول وبعدها الجاية وبعدها اللي خلصت في آخر 7 أيام. والكارت بيفتح صفحة الفعالية.",
+        "بيدّي لوحة التحكم شاشتين: تقارير الفعاليات (كل جايزة اتدفعت، وفيها زرار تسحب الجايزة) وقواعد الفعاليات (نص قواعد كل فعالية بكل لغة).",
+        "بيدفع جوايز كل الفعاليات من ميزة Rewards، وبيعرض آخر فايز في كل فعالية على كارت البانر في الرئيسية.",
+        "مابيشغّلش فعالية لوحده: كل نوع فعالية إضافة بتتركّب عليه. من غير الإضافة، الكارت والصفحة والتقرير بتاعها مش موجودين."
+      ],
+      "addons": [
+        "Weekly Star: مسابقة هدايا أسبوعية بلوحتين (المرسلين والمستلمين) وجوايز لأعلى 10 في كل لوحة.",
+        "الـPK الرسمي: بطولة PK أسبوعية بتلات ألقاب.",
+        "ملك الشحن: مستويات شحن شهرية، وكل مستخدم بيستلم جوايز المستويات اللي وصلها.",
+        "الـCP الأسبوعي: ترتيب أسبوعي لأكتر CP اتبادلوا هدايا، وجوايز لأول 3.",
+        "رفاهية الألعاب: فعالية يومية على ألعاب الغرف بجوايز حسب مستوى الكوينز اللي اتراهن بيها."
+      ],
+      "deps": "المستخدمين، والمتجر، والمحفظة، وRewards (جوايز الكوينز، وVIP وعناصر المتجر والشارات كأنواع جوايز).",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). الإضافات اللي بتعتمد عليها لازم تتشال الأول. الفايزين المسجّلين والجوايز المدفوعة بتفضل."
+    },
+    "fr": {
+      "name": "Événements",
+      "summary": "Le socle commun à tous les types d'événements : l'onglet des événements de l'application, les rapports de prix, les pages de règles et les gagnants sur la bannière d'accueil.",
+      "what": [
+        "Ajoute l'onglet des événements à l'application : une carte pour chaque événement actif, d'abord ceux en cours, puis ceux à venir, puis ceux terminés depuis moins de 7 jours. Une carte ouvre la page de l'événement.",
+        "Ajoute deux écrans au panneau d'administration : Rapports d'événements (chaque prix versé, avec un bouton pour retirer un prix) et Règles d'événements (le texte des règles de chaque événement, traduit par langue).",
+        "Verse tous les prix des événements via la fonctionnalité Récompenses et affiche le dernier gagnant de chaque événement sur la carte de la bannière d'accueil.",
+        "Ne lance aucun événement seul : chaque type d'événement est une extension qui s'y branche. Sans extension, sa carte, sa page et son rapport n'existent tout simplement pas."
+      ],
+      "addons": [
+        "Étoile de la semaine : concours hebdomadaire de cadeaux avec deux classements (donateurs et receveurs) et des prix pour les 10 premiers de chacun.",
+        "Tournoi PK officiel : championnat PK hebdomadaire avec trois titres.",
+        "Roi de la recharge : niveaux de recharge mensuels dont chaque utilisateur réclame les prix.",
+        "CP hebdomadaire : classement hebdomadaire des CP ayant échangé le plus de cadeaux, avec des prix pour les 3 premiers.",
+        "Bien-être des jeux : événement quotidien sur les jeux des salons, avec des prix par niveau de pièces misées."
+      ],
+      "deps": "Les utilisateurs, la boutique, le portefeuille et Récompenses (prix en pièces, et VIP, articles de la boutique et badges comme types de prix).",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les extensions qui en dépendent doivent être retirées d'abord. Les gagnants enregistrés et les prix versés sont conservés."
+    },
+    "hi": {
+      "name": "इवेंट्स",
+      "summary": "हर तरह के इवेंट का साझा कोर: ऐप में इवेंट्स टैब, पुरस्कार रिपोर्ट, नियमों के पेज और होम बैनर पर विजेता।",
+      "what": [
+        "ऐप में इवेंट्स टैब जोड़ता है: हर चालू इवेंट का एक कार्ड, पहले जो अभी चल रहे हैं, फिर आने वाले, फिर वे जो पिछले 7 दिनों में खत्म हुए। कार्ड इवेंट का पेज खोलता है।",
+        "एडमिन पैनल को दो स्क्रीन देता है: इवेंट रिपोर्ट्स (दिया गया हर पुरस्कार, पुरस्कार रद्द करने के बटन के साथ) और इवेंट नियम (हर इवेंट के नियमों का पाठ, भाषा के अनुसार अनुवादित)।",
+        "सारे इवेंट पुरस्कार रिवॉर्ड्स फ़ीचर से देता है, और होम बैनर कार्ड पर हर इवेंट का ताज़ा विजेता दिखाता है।",
+        "यह खुद कोई इवेंट नहीं चलाता: हर तरह का इवेंट एक ऐड-ऑन है जो इससे जुड़ता है। ऐड-ऑन के बिना उसका कार्ड, पेज और रिपोर्ट मौजूद ही नहीं होते।"
+      ],
+      "addons": [
+        "वीकली स्टार: साप्ताहिक गिफ़्ट प्रतियोगिता, दो बोर्ड (भेजने वाले और पाने वाले) और हर बोर्ड के टॉप 10 के लिए पुरस्कार।",
+        "आधिकारिक PK टूर्नामेंट: तीन खिताबों वाली साप्ताहिक PK चैंपियनशिप।",
+        "चार्ज किंग: मासिक टॉप-अप स्तर; हर उपयोगकर्ता अपने पहुँचे स्तरों के पुरस्कार लेता है।",
+        "वीकली CP: सबसे ज़्यादा गिफ़्ट बदलने वाले CP की साप्ताहिक रैंकिंग, टॉप 3 के लिए पुरस्कार।",
+        "गेम कल्याण: कमरों के गेम पर रोज़ाना इवेंट, दांव पर लगे कॉइन्स के स्तर के हिसाब से पुरस्कार।"
+      ],
+      "deps": "उपयोगकर्ता, स्टोर, वॉलेट और रिवॉर्ड्स (कॉइन पुरस्कार, और पुरस्कार के प्रकार के रूप में VIP, स्टोर आइटम और बैज)।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। इस पर निर्भर ऐड-ऑन पहले हटाने होंगे। दर्ज विजेता और दिए जा चुके इनाम सुरक्षित रहते हैं।"
+    },
+    "bn": {
+      "name": "ইভেন্টস",
+      "summary": "সব ধরনের ইভেন্টের সম্মিলিত কোর: অ্যাপে ইভেন্ট ট্যাব, পুরস্কার রিপোর্ট, নিয়মের পেজ এবং হোম ব্যানারে বিজয়ী।",
+      "what": [
+        "অ্যাপে ইভেন্ট ট্যাব যোগ করে: চালু প্রতিটি ইভেন্টের একটি কার্ড, আগে চলমানগুলো, তারপর আসন্নগুলো, তারপর গত ৭ দিনে শেষ হওয়াগুলো। কার্ড ইভেন্টের পেজ খোলে।",
+        "অ্যাডমিন প্যানেলে দুটি স্ক্রিন দেয়: ইভেন্ট রিপোর্টস (দেওয়া প্রতিটি পুরস্কার, পুরস্কার প্রত্যাহারের বোতামসহ) এবং ইভেন্ট রুলস (প্রতিটি ইভেন্টের নিয়মের লেখা, ভাষা অনুযায়ী অনূদিত)।",
+        "সব ইভেন্টের পুরস্কার রিওয়ার্ডস ফিচারের মাধ্যমে দেয় এবং হোম ব্যানার কার্ডে প্রতিটি ইভেন্টের সর্বশেষ বিজয়ী দেখায়।",
+        "এটি নিজে কোনো ইভেন্ট চালায় না: প্রতিটি ইভেন্ট ধরন একটি অ্যাড-অন যা এতে যুক্ত হয়। অ্যাড-অন ছাড়া তার কার্ড, পেজ ও রিপোর্ট থাকেই না।"
+      ],
+      "addons": [
+        "উইকলি স্টার: সাপ্তাহিক গিফট প্রতিযোগিতা, দুটি বোর্ড (প্রেরক ও প্রাপক) এবং প্রতিটির সেরা ১০ জনের জন্য পুরস্কার।",
+        "অফিশিয়াল PK টুর্নামেন্ট: তিনটি খেতাবসহ সাপ্তাহিক PK চ্যাম্পিয়নশিপ।",
+        "চার্জ কিং: মাসিক টপ-আপ স্তর; প্রতিটি ব্যবহারকারী পৌঁছানো স্তরের পুরস্কার দাবি করে।",
+        "উইকলি CP: যারা সবচেয়ে বেশি গিফট বিনিময় করেছে সেই CP-দের সাপ্তাহিক র‍্যাংকিং, সেরা ৩ জনের জন্য পুরস্কার।",
+        "গেম কল্যাণ: রুমের গেমে দৈনিক ইভেন্ট, বাজি ধরা কয়েনের স্তর অনুযায়ী পুরস্কার।"
+      ],
+      "deps": "ব্যবহারকারী, স্টোর, ওয়ালেট এবং রিওয়ার্ডস (কয়েন পুরস্কার, আর পুরস্কারের ধরন হিসেবে VIP, স্টোর আইটেম ও ব্যাজ)।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। যে অ্যাড-অনগুলো এর ওপর নির্ভর করে সেগুলো আগে সরাতে হবে। নথিভুক্ত বিজয়ী ও পরিশোধিত পুরস্কার থেকে যায়।"
+    },
+    "ur": {
+      "name": "ایونٹس",
+      "summary": "ہر قسم کے ایونٹ کا مشترکہ کور: ایپ میں ایونٹس ٹیب، انعامات کی رپورٹیں، اصولوں کے صفحات اور ہوم بینر پر فاتح۔",
+      "what": [
+        "ایپ میں ایونٹس ٹیب شامل کرتا ہے: ہر چالو ایونٹ کا ایک کارڈ، پہلے جاری ایونٹس، پھر آنے والے، پھر وہ جو پچھلے 7 دنوں میں ختم ہوئے۔ کارڈ ایونٹ کا صفحہ کھولتا ہے۔",
+        "ایڈمن پینل کو دو اسکرینیں دیتا ہے: ایونٹ رپورٹس (دیا گیا ہر انعام، انعام منسوخ کرنے کے بٹن کے ساتھ) اور ایونٹ رولز (ہر ایونٹ کے اصولوں کا متن، ہر زبان میں ترجمہ شدہ)۔",
+        "تمام ایونٹ انعامات ریوارڈز فیچر کے ذریعے دیتا ہے، اور ہوم بینر کارڈ پر ہر ایونٹ کا تازہ ترین فاتح دکھاتا ہے۔",
+        "یہ خود کوئی ایونٹ نہیں چلاتا: ہر قسم کا ایونٹ ایک ایڈ آن ہے جو اس سے جڑتا ہے۔ ایڈ آن کے بغیر اس کا کارڈ، صفحہ اور رپورٹ موجود ہی نہیں ہوتے۔"
+      ],
+      "addons": [
+        "ویکلی اسٹار: ہفتہ وار گفٹ مقابلہ، دو بورڈ (بھیجنے والے اور وصول کرنے والے) اور ہر بورڈ کے ٹاپ 10 کے لیے انعامات۔",
+        "آفیشل PK ٹورنامنٹ: تین خطابات والی ہفتہ وار PK چیمپئن شپ۔",
+        "چارج کنگ: ماہانہ ٹاپ اپ درجے؛ ہر صارف اپنے پہنچے ہوئے درجوں کے انعامات لیتا ہے۔",
+        "ویکلی CP: سب سے زیادہ گفٹ کا تبادلہ کرنے والے CP کی ہفتہ وار درجہ بندی، ٹاپ 3 کے لیے انعامات۔",
+        "گیم ویلفیئر: کمروں کے گیمز پر روزانہ ایونٹ، شرط لگائے گئے کوائنز کے درجے کے مطابق انعامات۔"
+      ],
+      "deps": "صارفین، اسٹور، والٹ اور ریوارڈز (کوائن انعامات، اور انعام کی اقسام کے طور پر VIP، اسٹور آئٹمز اور بیجز)۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ جو ایڈ آن اس پر منحصر ہیں انہیں پہلے ہٹانا ہوگا۔ درج شدہ فاتحین اور ادا شدہ انعامات محفوظ رہتے ہیں۔"
+    },
+    "tr": {
+      "name": "Etkinlikler",
+      "summary": "Her tür etkinlik için ortak çekirdek: uygulamadaki etkinlikler sekmesi, ödül raporları, kural sayfaları ve ana sayfa bannerında kazananlar.",
+      "what": [
+        "Uygulamaya etkinlikler sekmesini ekler: açık her etkinlik için bir kart; önce devam edenler, sonra yaklaşanlar, sonra son 7 günde bitenler. Kart etkinliğin sayfasını açar.",
+        "Yönetim paneline iki ekran verir: Etkinlik Raporları (ödenen her ödül, ödülü iptal etme düğmesiyle) ve Etkinlik Kuralları (her etkinliğin kural metni, dillere göre çevrilmiş).",
+        "Tüm etkinlik ödüllerini Ödüller özelliği üzerinden öder ve her etkinliğin son kazananını ana sayfa banner kartında gösterir.",
+        "Kendi başına hiçbir etkinlik çalıştırmaz: her etkinlik türü ona takılan bir eklentidir. Eklenti yoksa kartı, sayfası ve raporu da yoktur."
+      ],
+      "addons": [
+        "Haftanın Yıldızı: iki sıralamalı (gönderenler ve alanlar) haftalık hediye yarışması; her sıralamanın ilk 10'una ödül.",
+        "Resmi PK Turnuvası: üç unvanlı haftalık PK şampiyonası.",
+        "Yükleme Kralı: aylık yükleme seviyeleri; her kullanıcı ulaştığı seviyelerin ödüllerini alır.",
+        "Haftalık CP: en çok hediye alışverişi yapan CP'lerin haftalık sıralaması, ilk 3'e ödül.",
+        "Oyun Refahı: oda oyunlarında günlük etkinlik; bahis yapılan jeton seviyesine göre ödüller."
+      ],
+      "deps": "Kullanıcılar, mağaza, cüzdan ve Ödüller (jeton ödülleri; ödül türü olarak VIP, mağaza öğeleri ve rozetler).",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Buna bağlı eklentiler önce kaldırılmalıdır. Kayıtlı kazananlar ve ödenmiş ödüller korunur."
+    },
+    "fa": {
+      "name": "رویدادها",
+      "summary": "هستهٔ مشترک همهٔ انواع رویداد: تب رویدادها در برنامه، گزارش جوایز، صفحه‌های قوانین و برندگان روی بنر صفحهٔ اصلی.",
+      "what": [
+        "تب رویدادها را به برنامه اضافه می‌کند: یک کارت برای هر رویداد فعال، اول رویدادهای در جریان، بعد آینده‌ها، بعد آن‌هایی که در ۷ روز گذشته تمام شده‌اند. کارت صفحهٔ رویداد را باز می‌کند.",
+        "دو صفحه به پنل مدیریت می‌دهد: گزارش رویدادها (هر جایزهٔ پرداخت‌شده، با دکمهٔ لغو جایزه) و قوانین رویدادها (متن قوانین هر رویداد، ترجمه‌شده برای هر زبان).",
+        "همهٔ جوایز رویدادها را از طریق قابلیت پاداش‌ها می‌پردازد و آخرین برندهٔ هر رویداد را روی کارت بنر صفحهٔ اصلی نشان می‌دهد.",
+        "خودش هیچ رویدادی اجرا نمی‌کند: هر نوع رویداد یک افزونه است که به آن وصل می‌شود. بدون افزونه، کارت و صفحه و گزارش آن اصلاً وجود ندارد."
+      ],
+      "addons": [
+        "ستارهٔ هفته: مسابقهٔ هفتگی هدیه با دو جدول (فرستنده‌ها و گیرنده‌ها) و جایزه برای ۱۰ نفر برتر هر جدول.",
+        "تورنمنت رسمی PK: قهرمانی هفتگی PK با سه عنوان.",
+        "پادشاه شارژ: سطح‌های شارژ ماهانه؛ هر کاربر جوایز سطح‌هایی را که به آن‌ها رسیده می‌گیرد.",
+        "CP هفتگی: رتبه‌بندی هفتگی CPهایی که بیشترین هدیه را رد و بدل کرده‌اند، با جایزه برای ۳ نفر برتر.",
+        "رفاه بازی‌ها: رویداد روزانه روی بازی‌های اتاق‌ها با جوایز بر اساس سطح سکه‌های شرط‌بندی‌شده."
+      ],
+      "deps": "کاربران، فروشگاه، کیف پول و پاداش‌ها (جوایز سکه‌ای، و VIP و آیتم‌های فروشگاه و نشان‌ها به‌عنوان انواع جایزه).",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). افزونه‌هایی که به آن وابسته‌اند باید ابتدا حذف شوند. برندگان ثبت‌شده و جوایز پرداخت‌شده می‌مانند."
+    },
+    "de": {
+      "name": "Events",
+      "summary": "Der gemeinsame Kern aller Event-Arten: der Event-Tab in der App, Preisberichte, Regelseiten und Gewinner auf dem Startseiten-Banner.",
+      "what": [
+        "Fügt der App den Event-Tab hinzu: eine Karte für jedes aktive Event, zuerst laufende, dann kommende, dann solche, die in den letzten 7 Tagen endeten. Eine Karte öffnet die Seite des Events.",
+        "Gibt dem Admin-Panel zwei Bildschirme: Event-Berichte (jeder ausgezahlte Preis, mit einer Schaltfläche zum Entziehen) und Event-Regeln (der Regeltext jedes Events, pro Sprache übersetzt).",
+        "Zahlt alle Event-Preise über die Funktion Rewards aus und zeigt den letzten Gewinner jedes Events auf der Banner-Karte der Startseite.",
+        "Startet selbst kein Event: Jede Event-Art ist ein Add-on, das sich einklinkt. Ohne Add-on gibt es dessen Karte, Seite und Bericht einfach nicht."
+      ],
+      "addons": [
+        "Weekly Star: wöchentlicher Geschenkwettbewerb mit zwei Ranglisten (Sender und Empfänger) und Preisen für die Top 10 jeder Liste.",
+        "Offizielles PK-Turnier: wöchentliche PK-Meisterschaft mit drei Titeln.",
+        "Charge King: monatliche Aufladestufen; jeder Nutzer holt die Preise der erreichten Stufen ab.",
+        "Weekly CP: wöchentliche Rangliste der CPs, die die meisten Geschenke getauscht haben, mit Preisen für die Top 3.",
+        "Spiele-Wohlfahrt: tägliches Event zu den Raumspielen mit Preisen nach Stufe der gesetzten Münzen."
+      ],
+      "deps": "Nutzer, der Shop, die Wallet und Rewards (Münzpreise sowie VIP, Shop-Artikel und Badges als Preisarten).",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Add-ons, die davon abhängen, müssen zuerst entfernt werden. Erfasste Gewinner und ausgezahlte Preise bleiben erhalten."
+    },
+    "ru": {
+      "name": "События",
+      "summary": "Общее ядро для всех видов событий: вкладка событий в приложении, отчёты о призах, страницы правил и победители на баннере главной.",
+      "what": [
+        "Добавляет в приложение вкладку событий: карточка для каждого включённого события, сначала идущие, потом будущие, потом закончившиеся за последние 7 дней. Карточка открывает страницу события.",
+        "Даёт панели администратора два экрана: «Отчёты о событиях» (каждый выплаченный приз, с кнопкой отзыва приза) и «Правила событий» (текст правил каждого события, переведённый на каждый язык).",
+        "Выплачивает все призы событий через функцию «Награды» и показывает последнего победителя каждого события на карточке баннера главной.",
+        "Само ничего не запускает: каждый вид события — это дополнение, которое к нему подключается. Без дополнения его карточки, страницы и отчёта просто нет."
+      ],
+      "addons": [
+        "Звезда недели: еженедельный конкурс подарков с двумя таблицами (отправители и получатели) и призами для первой десятки каждой.",
+        "Официальный турнир PK: еженедельный чемпионат PK с тремя титулами.",
+        "Король пополнений: ежемесячные уровни пополнения; каждый пользователь забирает призы достигнутых уровней.",
+        "Недельный CP: еженедельный рейтинг пар CP, обменявшихся наибольшим числом подарков, с призами для первой тройки.",
+        "Благосостояние игр: ежедневное событие в играх комнат с призами по уровню поставленных монет."
+      ],
+      "deps": "Пользователи, магазин, кошелёк и «Награды» (призы-монеты, а также VIP, товары магазина и значки как виды призов).",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Зависящие от неё дополнения нужно удалить заранее. Записанные победители и выплаченные призы сохраняются."
+    },
+    "zh": {
+      "name": "活动",
+      "summary": "所有活动类型的共用核心：应用内的活动标签页、奖励报告、规则页面，以及首页横幅上的获奖者。",
+      "what": [
+        "为应用添加活动标签页：每个已开启的活动一张卡片，先是进行中的，再是即将开始的，再是最近 7 天内已结束的。点击卡片打开活动页面。",
+        "为管理后台提供两个页面：活动报告（每一笔已发放的奖励，带有撤销奖励的按钮）和活动规则（每个活动的规则文本，按语言翻译）。",
+        "所有活动奖励都通过奖励功能发放，并在首页横幅卡片上显示每个活动最近的获奖者。",
+        "它自己不运行任何活动：每种活动都是接入它的插件。没有插件，该活动的卡片、页面和报告就根本不存在。"
+      ],
+      "addons": [
+        "每周之星：每周礼物比赛，设有两个榜单（送出者和收到者），每个榜单前 10 名有奖励。",
+        "官方 PK 锦标赛：每周 PK 冠军赛，设三个称号。",
+        "充值之王：每月充值档位；每位用户领取自己已达到档位的奖励。",
+        "每周 CP：每周按互送礼物最多排名的 CP 榜，前 3 名有奖励。",
+        "游戏福利：房间游戏的每日活动，按投注金币档位发放奖励。"
+      ],
+      "deps": "用户、商店、钱包和奖励功能（金币奖励，以及作为奖励类型的 VIP、商店物品和徽章）。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。依赖它的扩展必须先移除。已记录的获奖者和已发放的奖品会保留。"
+    },
+    "ko": {
+      "name": "이벤트",
+      "summary": "모든 이벤트 종류의 공통 코어: 앱의 이벤트 탭, 보상 보고서, 규칙 페이지, 홈 배너의 우승자.",
+      "what": [
+        "앱에 이벤트 탭을 추가합니다: 켜진 이벤트마다 카드가 하나씩, 진행 중인 것이 먼저, 그다음 예정된 것, 그다음 최근 7일 안에 끝난 것 순서입니다. 카드를 누르면 이벤트 페이지가 열립니다.",
+        "관리자 패널에 두 화면을 제공합니다: 이벤트 보고서(지급된 모든 보상, 보상 취소 버튼 포함)와 이벤트 규칙(이벤트마다의 규칙 문구, 언어별 번역).",
+        "모든 이벤트 보상을 리워드 기능으로 지급하고, 홈 배너 카드에 각 이벤트의 최근 우승자를 보여 줍니다.",
+        "스스로 이벤트를 실행하지 않습니다: 각 이벤트 종류는 여기에 연결되는 애드온입니다. 애드온이 없으면 그 이벤트의 카드, 페이지, 보고서도 없습니다."
+      ],
+      "addons": [
+        "위클리 스타: 두 개의 순위표(보낸 사람과 받은 사람)가 있는 주간 선물 대회, 각 순위표 상위 10명에게 보상.",
+        "공식 PK 토너먼트: 세 가지 타이틀이 있는 주간 PK 챔피언십.",
+        "충전 킹: 월별 충전 단계; 사용자마다 도달한 단계의 보상을 수령.",
+        "위클리 CP: 선물을 가장 많이 주고받은 CP의 주간 순위, 상위 3팀에게 보상.",
+        "게임 복지: 룸 게임의 일일 이벤트, 베팅한 코인 단계별 보상."
+      ],
+      "deps": "사용자, 스토어, 지갑, 리워드(코인 보상, 그리고 보상 종류로서의 VIP, 스토어 아이템, 배지).",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 이 기능에 의존하는 애드온은 먼저 제거해야 합니다. 기록된 우승자와 지급된 상품은 유지됩니다."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+name: x-panel.remote-select
+group: Forms
+when: Choosing one user, account or record out of thousands: it searches a url while you type (a list that long never goes in a plain select).
+---
+# A user search
+<x-panel.remote-select id="lib-remote" name="lib_user" url="/api/search/users" :placeholder="__('Search')" :min="1" />

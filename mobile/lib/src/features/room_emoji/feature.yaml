@@ -1,0 +1,9 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: room_emoji
+enabled: true
+paths: [features/room_emoji]
+components: [most_used, person_look, user_tiers, value_format]
+requires: [animated_media]
+of: room
+modules:
+  - {class: RoomEmojiModule, path: features/room_emoji/room_emoji_module.dart, order: 610}

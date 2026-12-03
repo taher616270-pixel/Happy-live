@@ -1,0 +1,17 @@
+{
+    "name": "Naddy Star",
+    "looks": {
+        "profile.me": "nuo",
+        "layout.bottom_bar": "nuo",
+        "layout.shell": "party",
+        "ranking.board": "naddy",
+        "themes.palette": "nuo",
+        "themes.mode": "light",
+        "voice_rooms.header_image": "header",
+        "voice_rooms.home": "nuo",
+        "voice_rooms.header": "nuo",
+        "voice_rooms.top_bar": "nuo",
+        "voice_rooms.comments": "nuo",
+        "gifts.sheet": "nuo"
+    }
+}

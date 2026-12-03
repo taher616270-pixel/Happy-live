@@ -1,0 +1,38 @@
+pubspec_dependencies: |
+  # Relational local database (drift over SQLite): the message content type is a drift converter
+  drift: ^2.21.0
+  sqlite3_flutter_libs: ^0.5.24
+  # Reaction widget (like emojis, likes)
+  reaction_askany: ^0.1.2
+  # Send voice messages
+  voice_message_package: ^2.2.1
+  # Read the device address book for WhatsApp-style contact discovery (chat §3)
+  flutter_contacts: ^1.1.9+2
+  # Audio waveform visualizer
+  audio_waveforms: ^1.1.1
+  # Skeleton loading
+  skeletonizer: ^2.1.0+1
+  # Detect file MIME type
+  mime: ^2.0.0
+  # Share content (text, files, links)
+  share_plus: ^12.0.1
+  # Play audio files
+  audioplayers: ^6.4.0
+  # Client-generated UUID used as the dedup key across the outbox -> REST send -> realtime publication
+  uuid: ^4.5.1
+  # Crop a photo in the preview (its crop screen is the UCropActivity the profile's native.yaml declares)
+  image_cropper: ^12.1.1
+  # Cut the length of a video in the preview (native trimmer, no ffmpeg) and take its first frame
+  video_trimmer: ^5.0.0
+  flutter_video_thumbnail_plus: ^1.0.5
+pubspec_dev_dependencies: |
+  # Code generation for the local chat database (drift) and its generated *.g.dart files
+  build_runner: ^2.4.9
+  drift_dev: ^2.20.0
+pubspec_overrides: |
+  # Local fork of voice_message_package that makes VoiceController.dispose
+  # idempotent (double dispose hit AnimationController's null _ticker —
+  # Null check crash at voice_controller.dart:187, Wats Jo voice notes).
+  voice_message_package:
+    path: packages/chats/voice_message_package
+  audioplayers: ^6.4.0

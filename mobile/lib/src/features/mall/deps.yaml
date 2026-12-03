@@ -1,0 +1,4 @@
+pubspec_dependencies: |
+  bloc_concurrency: ^0.3.0
+  # Skeleton loading
+  skeletonizer: ^2.1.0+1

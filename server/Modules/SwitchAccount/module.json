@@ -1,0 +1,13 @@
+{
+    "name": "SwitchAccount",
+    "alias": "switchaccount",
+    "description": "Linking accounts by adding one with its token, listing them and switching between them, and the page of the accounts-per-device setting.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SwitchAccount\\Providers\\SwitchAccountServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

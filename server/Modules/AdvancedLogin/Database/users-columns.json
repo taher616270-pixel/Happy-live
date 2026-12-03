@@ -1,0 +1,84 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "google_id": {
+            "owner": "advanced_login",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "huawei_id": {
+            "owner": "advanced_login",
+            "type": "text",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "facebook_id": {
+            "owner": "advanced_login",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "apple_id": {
+            "owner": "advanced_login",
+            "type": "longtext",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        }
+    },
+    "indexes": {
+        "idx_users_apple_id": {
+            "owner": "advanced_login",
+            "unique": false,
+            "columns": [
+                "apple_id(191)"
+            ]
+        },
+        "idx_users_huawei_id": {
+            "owner": "advanced_login",
+            "unique": false,
+            "columns": [
+                "huawei_id(191)"
+            ]
+        },
+        "users_facebook_id_unique": {
+            "owner": "advanced_login",
+            "unique": true,
+            "columns": [
+                "facebook_id"
+            ]
+        },
+        "users_google_id_unique": {
+            "owner": "advanced_login",
+            "unique": true,
+            "columns": [
+                "google_id"
+            ]
+        }
+    },
+    "foreign_keys": {}
+}

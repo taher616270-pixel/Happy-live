@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: gift
+enabled: true
+paths: [features/gift]
+components: [board_standing, idempotency_key, most_used, utd_stream, value_format]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: gift ~ [Gg]ifts?(?![a-z])
+modules:
+  - {class: GiftModule, path: features/gift/gift_module.dart, order: 290}

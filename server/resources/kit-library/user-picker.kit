@@ -1,0 +1,7 @@
+name: x-panel.user-picker
+group: Forms
+when: A form asks for a user: the admin types the UID the app shows, sees the picture and name of that person to be sure, and the form posts users.id (checked again on the server).
+note: Validate the field with new \App\Admin\Rules\PanelUser() so an id posted by hand is refused. The typed UID is posted as name_uid.
+---
+# A user by UID
+<x-panel.field label="Owner" for="lib-user"><x-panel.user-picker id="lib-user" name="lib_owner_id" /></x-panel.field>

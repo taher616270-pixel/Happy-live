@@ -1,0 +1,164 @@
+{
+    "files": {
+        "Modules/AdminPositions/Country/Actions/Admin/DedicateCountryRewardAction.php": {
+            "patterns": [
+                "credit_call"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/AdminPositions/Support/RewardItems.php": {
+            "patterns": [
+                "medal_call",
+                "ware_call"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/CP/Services/CpCards.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "the coins an older paid CP request gave to the sender go back when it is declined or cancelled (one ledger line per request: key cp:refund:<id>): a refund of a payment, not a prize"
+        },
+        "Modules/EventPk/Console/PKEventWinnerCommand.php": {
+            "patterns": [
+                "badge_call",
+                "coin_credit",
+                "prize_kind_grant"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/HostLevel/Http/Services/HostLevelService.php": {
+            "patterns": [
+                "badge_call",
+                "coin_credit",
+                "prize_kind_grant"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/Invitation/Services/InvitationEarnings.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "withdrawal of earned invitation money under the user lock and the withdrawal limit: a money flow, reviewed 2026-10-11 (plan 3-c)"
+        },
+        "Modules/LuckyBox/Http/Controllers/BoxController.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "a box payout or refund: a game outcome with its own ledger line type (LUCK_BOX), not a prize the admin picks (rewards-engine plan 3-c)"
+        },
+        "Modules/LuckyBox/Jobs/NormalBoxRtmJob.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "a box payout or refund: a game outcome with its own ledger line type (LUCK_BOX), not a prize the admin picks (rewards-engine plan 3-c)"
+        },
+        "Modules/LuckyBox/Jobs/NormalLuckyBoxJob.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "a box payout or refund: a game outcome with its own ledger line type (LUCK_BOX), not a prize the admin picks (rewards-engine plan 3-c)"
+        },
+        "Modules/LuckyBox/Jobs/SuperLuckyBoxJob.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "a box payout or refund: a game outcome with its own ledger line type (LUCK_BOX), not a prize the admin picks (rewards-engine plan 3-c)"
+        },
+        "Modules/Mall/Providers/MallServiceProvider.php": {
+            "patterns": [
+                "ware_call"
+            ],
+            "kind": "pending",
+            "reason": "the owner of the wares: its own give-call, which becomes its part of the engine in P2"
+        },
+        "Modules/Milestones/Helpers/MilestoneHelper.php": {
+            "patterns": [
+                "achievement_granted",
+                "badge_call",
+                "prize_kind_grant",
+                "reward_grant_for"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/PaymentGateways/Services/ChargeRepoService.php": {
+            "patterns": [
+                "coin_credit",
+                "credit_call"
+            ],
+            "kind": "permanent",
+            "reason": "a paid charge credits the coins that were bought: money in, not a reward"
+        },
+        "Modules/PaymentGateways/Traits/PaymentTrait.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "a paid charge credits the coins that were bought: money in, not a reward"
+        },
+        "Modules/RoleRewards/Helpers/UserRoleRewardHelper.php": {
+            "patterns": [
+                "achievement_granted",
+                "badge_call",
+                "prize_kind_grant",
+                "reward_grant_for"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/RoomBoom/Jobs/NewRoomBoomRewardJob.php": {
+            "patterns": [
+                "credit_call",
+                "ware_call"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/RoomTarget/Domain/Services/RoomTargetService.php": {
+            "patterns": [
+                "credit_call"
+            ],
+            "kind": "pending",
+            "reason": "moves to Rewards::give with its feature (P3 of the rewards engine plan)"
+        },
+        "Modules/Vip/Admin/Actions/DedicateVipLevelAction.php": {
+            "patterns": [
+                "vip_create"
+            ],
+            "kind": "pending",
+            "reason": "an admin gives a level by hand: moves to the admin_dedicate surface of the engine in P4 (the plan keeps the dedicate actions out of P2 and P3)"
+        },
+        "Modules/Vip/Admin/Actions/VipDedicateAction.php": {
+            "patterns": [
+                "vip_create"
+            ],
+            "kind": "pending",
+            "reason": "an admin gives a level by hand: moves to the admin_dedicate surface of the engine in P4 (the plan keeps the dedicate actions out of P2 and P3)"
+        },
+        "Modules/Vip/Services/Api/VipService.php": {
+            "patterns": [
+                "vip_create"
+            ],
+            "kind": "permanent",
+            "reason": "a level BOUGHT in the store: a purchase with its charge (one transaction with the ledger), not a reward; the engine gives prizes, it never sells"
+        },
+        "Modules/VoiceRooms/Services/RoomEarningsToCoins.php": {
+            "patterns": [
+                "coin_credit"
+            ],
+            "kind": "permanent",
+            "reason": "conversion of room earnings the user already owns: a money flow, not a reward"
+        }
+    }
+}

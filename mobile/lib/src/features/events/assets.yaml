@@ -1,0 +1,7 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/events/assets/icons/event_ranking.webp
+  - lib/src/features/events/assets/icons/event_rewards.webp
+  - lib/src/features/events/assets/icons/event_cp.webp
+  - lib/src/features/events/assets/icons/event_events.webp
+  - lib/src/features/events/assets/icons/event_pk.webp

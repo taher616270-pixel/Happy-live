@@ -1,0 +1,11 @@
+# The stream component: what the audio rooms and the live broadcast share because both run on the
+# UTD Stream engine: the live session port (what the room asks of a broadcast it shares its lifecycle
+# with), the engine's recoverable error signatures, and the local cache of the room data both read.
+# A feature that imports anything under lib/src/components/utd_stream must list `utd_stream` in
+# tools/features.yaml. It knows no feature.
+id: utd_stream
+requires: [id_look, partial_ban, person_look, user_tiers]
+paths:
+  - lib/src/components/utd_stream
+pubspec_dependencies: |
+pubspec_overrides: |

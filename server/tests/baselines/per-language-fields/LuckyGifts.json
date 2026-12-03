@@ -1,0 +1,6 @@
+{
+    "fields": [
+        "Modules/LuckyGifts/Providers/LuckyGiftsServiceProvider.php|use|name_ar",
+        "Modules/LuckyGifts|label|e_name"
+    ]
+}

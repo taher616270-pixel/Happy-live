@@ -1,0 +1,25 @@
+/queue-monitor||Task Queue
+/||Dashboard
+NULL||For Developers
+NULL||Notifications
+NULL||Settings
+NULL||Users
+NULL||Users & Permissions
+account-settings||Account Settings
+app-features||App Features
+app-kit-library||App Kit Library
+auth/logs||Operation Log
+auth/menu||Menu Order
+auth/roles||Roles
+auth/users||Admin Users
+bans||Bans
+default-app-screen-settings||Default Screen Settings
+kit-library||Kit Library (Dashboard Elements)
+languages||Languages
+notification-templates||Notification Templates
+pages||Pages
+settings||General Settings
+third-party-settings||Third Party Settings
+trashed-users||Deleted Accounts
+user-statistics||User Statistics
+users||Users

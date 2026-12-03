@@ -1,0 +1,32 @@
+{
+    "admin": [
+        "no_data",
+        "app_profit",
+        "app_profit_desc",
+        "app_profit_monthly",
+        "app_profit_rate",
+        "month",
+        "coins_sold",
+        "sales_revenue",
+        "total_payout",
+        "net_profit",
+        "target_app_share",
+        "game_profit",
+        "gift_app_share",
+        "current",
+        "net_profit_note"
+    ],
+    "api_responses": [
+        "insufficient_balance",
+        "agency",
+        "freeze_charge_settings",
+        "freeze_transfer_charger",
+        "freeze_transfer_receiver",
+        "withdraw_window_closed",
+        "min_withdrawal_amount",
+        "withdraw_not_allowed"
+    ],
+    "dashboard": [
+        "frazeCharge"
+    ]
+}

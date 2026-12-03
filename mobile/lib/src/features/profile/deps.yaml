@@ -1,0 +1,12 @@
+# Packages this feature imports and the base does not (moved out of the base pubspec).
+pubspec_dependencies: |
+  # Image cropper
+  image_cropper: ^12.1.1
+  # Circular percentage indicators
+  percent_indicator: ^4.2.4
+  # Carousel slider
+  carousel_slider: ^5.0.0
+  # Country flags (the flag next to a name and in the country list)
+  country_flags: ^4.1.2
+  # The device's location, sent as request headers (the country the account starts with)
+  ipapi: ^2.0.1

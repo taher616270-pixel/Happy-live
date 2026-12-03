@@ -1,0 +1,13 @@
+{
+    "name": "Banners",
+    "alias": "banners",
+    "description": "Banners and splash: the opening banner, the in-app placements, the country banner purchase, and their panel screens.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Banners\\Providers\\BannersServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

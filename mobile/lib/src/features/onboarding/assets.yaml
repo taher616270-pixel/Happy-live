@@ -1,0 +1,5 @@
+# Assets this feature owns.
+assets:
+  - lib/src/features/onboarding/assets/images/onboarding1.png
+  - lib/src/features/onboarding/assets/images/onboarding2.webp
+  - lib/src/features/onboarding/assets/images/onboarding3.png

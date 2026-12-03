@@ -1,0 +1,9 @@
+# The card of one kind of event on the home carousel and the launch banner: its data, its slot
+# (`homeEventCards`) and the lookups. It knows no event; each add-on registers the card of its own kind.
+# A feature that imports anything under lib/src/components/event_card must list `event_card` in tools/features.yaml.
+id: event_card
+requires: []
+paths:
+  - lib/src/components/event_card
+pubspec_dependencies: |
+pubspec_overrides: |

@@ -1,0 +1,8 @@
+# Assets the room music's code references and the base does not (E14, #351), from `--print-asset-usage` (main 35b228ed).
+# An asset also used by another feature is listed by each of them (union). Paths built at run time are not here.
+assets:
+  - lib/src/features/music/assets/icons/icon_music.png
+  - lib/src/features/music/assets/icons/music.png
+  - lib/src/features/music/assets/icons/ui_music_icon.svga
+  - lib/src/features/music/assets/images/backgroun_music_dialog.webp
+  - lib/src/features/music/assets/images/no_data.png
