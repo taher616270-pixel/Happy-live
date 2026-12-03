@@ -293,6 +293,7 @@ async function render(){
     else if(page==="pk")await pkAdminPage();
     else if(page==="mic-style")await micStyleAdminPage();
     else if(page==="cannon")await cannonAdminPage();
+    else if(page==="banners")await tgpartySplashBannersPage();
     else if(page==="tgparty-word-filter")await tgpartyWordFilterPage();
     else if(page==="games")await gamesPage();
     else if(page==="rooms")rooms((await api("/admin/rooms")).rooms||[]);
@@ -960,6 +961,79 @@ async function loadRoomModeration(roomId,roomName,q=""){
   }catch(error){root.innerHTML='<div class="section"><p class="error">'+esc(error.message)+'</p></div>'}
 }
 
+
+
+async function tgpartySplashBannersPage(){
+  if(admin.role!=="owner"&&admin.role!=="admin"){
+    $("content").innerHTML='<div class="section"><p class="notice">إدارة بنرات TGParty متاحة للمالك ومدير التطبيق فقط.</p></div>';
+    return;
+  }
+  let q="",pageNo=1,total=0,editing=null;
+  const load=async()=>{
+    const data=await api("/admin/tgparty/banners/splash?q="+encodeURIComponent(q)+"&page="+pageNo+"&limit=25");
+    total=Number(data.total||0);
+    const banners=data.banners||[];
+    const pages=Math.max(1,Math.ceil(total/25));
+    $("content").innerHTML=
+      '<div class="section" style="border-color:#594a34;background:linear-gradient(110deg,rgba(232,199,127,.09),rgba(169,130,211,.08))"><div class="section-head"><div><h2>بنرات TGParty — السبلاش</h2><p class="muted">المرحلة الأولى من نقل إدارة البنرات. البيانات محفوظة في قاعدة TGParty المستقلة.</p></div><span class="badge bad">غير منشور للمستخدمين</span></div><p class="muted">هذه الصفحة لا تغيّر بنرات Happy Live الحالية. لا يتم عرض بنرات TGParty في التطبيق حتى اكتمال جميع شاشات الوحدة واختبارها.</p></div>'+
+      '<div class="section"><div class="section-head"><h2>'+(editing?"تعديل بنر":"إضافة بنر")+'</h2><span class="badge">'+total.toLocaleString("en-US")+' بنر</span></div>'+
+      '<form id="tgpartySplashForm" class="form-grid"><label class="form-wide">رابط الصورة (HTTPS)<input id="tgpartySplashImage" type="url" maxlength="2048" dir="ltr" placeholder="https://..." required></label>'+
+      '<label>مدة العرض بالأيام<input id="tgpartySplashExpire" type="number" min="0" max="3650" value="0" required><span class="muted">0 = بدون انتهاء</span></label>'+
+      '<label class="checkbox-label"><input id="tgpartySplashPublish" type="checkbox"> نشر الآن</label>'+
+      '<label class="checkbox-label"><input id="tgpartySplashActive" type="checkbox" checked> تفعيل البنر</label>'+
+      '<div class="form-actions form-wide"><button class="primary" type="submit">'+(editing?"حفظ التعديلات":"حفظ البنر")+'</button><button class="action hidden" type="button" id="tgpartySplashCancel">إلغاء التعديل</button><span class="muted" id="tgpartySplashStatus"></span></div></form></div>'+
+      '<div class="section"><div class="section-head"><h2>قائمة البنرات</h2><div class="dashboard-actions"><input class="search" id="tgpartySplashSearch" value="'+esc(q)+'" placeholder="بحث برابط الصورة"><button class="action" id="tgpartySplashSearchBtn">بحث</button></div></div>'+
+      '<div class="table-wrap"><table><thead><tr><th>الصورة</th><th>النشر</th><th>المدة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+
+      (banners.length?banners.map(b=>'<tr><td><a href="'+esc(b.imageUrl)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(b.imageUrl)+'" alt="" style="width:86px;height:48px;object-fit:cover;border-radius:8px"></a></td><td>'+(b.publishAt?'<span class="badge good">منشور</span>':'<span class="badge">مسودة</span>')+'</td><td>'+((Number(b.expireDays)||0)===0?"دائم":Number(b.expireDays)+" يوم")+'</td><td>'+(Number(b.isActive)===1?'<span class="badge good">مفعّل</span>':'<span class="badge">متوقف</span>')+'</td><td><div class="dashboard-actions"><button class="action" data-splash-edit="'+esc(b.id)+'">تعديل</button><button class="action" data-splash-toggle="'+esc(b.id)+'" data-active="'+(Number(b.isActive)===1?"1":"0")+'">'+(Number(b.isActive)===1?"إيقاف":"تفعيل")+'</button><button class="action" data-splash-publish="'+esc(b.id)+'" data-published="'+(b.publishAt?"1":"0")+'">'+(b.publishAt?"إلغاء النشر":"نشر")+'</button><button class="action danger" data-splash-delete="'+esc(b.id)+'">حذف</button></div></td></tr>').join(""):'<tr><td colspan="5" class="muted">لا توجد بنرات بعد.</td></tr>')+
+      '</tbody></table></div><div class="form-actions"><button class="action" id="tgpartySplashPrev" '+(pageNo<=1?"disabled":"")+'>السابق</button><span class="muted">صفحة '+pageNo+' من '+pages+'</span><button class="action" id="tgpartySplashNext" '+(pageNo>=pages?"disabled":"")+'>التالي</button></div></div>';
+    $("tgpartySplashForm").onsubmit=async e=>{
+      e.preventDefault();
+      const status=$("tgpartySplashStatus");
+      const payload={imageUrl:$("tgpartySplashImage").value.trim(),publishNow:$("tgpartySplashPublish").checked,expireDays:Number($("tgpartySplashExpire").value),isActive:$("tgpartySplashActive").checked};
+      status.textContent="جارٍ الحفظ…";
+      try{
+        await api("/admin/tgparty/banners/splash"+(editing?"/"+editing:""),{method:editing?"PATCH":"POST",body:JSON.stringify(payload)});
+        editing=null;pageNo=1;await load();
+      }catch(error){status.textContent=error.message}
+    };
+    $("tgpartySplashSearchBtn").onclick=()=>{q=$("tgpartySplashSearch").value.trim();pageNo=1;load()};
+    $("tgpartySplashSearch").onkeydown=e=>{if(e.key==="Enter")$("tgpartySplashSearchBtn").click()};
+    $("tgpartySplashPrev").onclick=()=>{if(pageNo>1){pageNo--;load()}};
+    $("tgpartySplashNext").onclick=()=>{if(pageNo<pages){pageNo++;load()}};
+    $("tgpartySplashCancel").onclick=()=>{editing=null;load()};
+    document.querySelectorAll("[data-splash-edit]").forEach(button=>button.onclick=async()=>{
+      try{
+        const result=await api("/admin/tgparty/banners/splash/"+button.dataset.splashEdit),b=result.banner;
+        editing=b.id;
+        $("tgpartySplashImage").value=b.imageUrl||"";
+        $("tgpartySplashExpire").value=Number(b.expireDays||0);
+        $("tgpartySplashPublish").checked=Boolean(b.publishAt);
+        $("tgpartySplashActive").checked=Number(b.isActive)===1;
+        $("tgpartySplashCancel").classList.remove("hidden");
+        $("content").scrollIntoView({behavior:"smooth",block:"start"});
+      }catch(error){alert(error.message)}
+    });
+    document.querySelectorAll("[data-splash-toggle]").forEach(button=>button.onclick=async()=>{
+      try{
+        const result=await api("/admin/tgparty/banners/splash/"+button.dataset.splashToggle);
+        await api("/admin/tgparty/banners/splash/"+button.dataset.splashToggle,{method:"PATCH",body:JSON.stringify({isActive:button.dataset.active!=="1"})});
+        await load();
+      }catch(error){alert(error.message)}
+    });
+    document.querySelectorAll("[data-splash-publish]").forEach(button=>button.onclick=async()=>{
+      try{
+        await api("/admin/tgparty/banners/splash/"+button.dataset.splashPublish,{method:"PATCH",body:JSON.stringify({publishNow:button.dataset.published!=="1"})});
+        await load();
+      }catch(error){alert(error.message)}
+    });
+    document.querySelectorAll("[data-splash-delete]").forEach(button=>button.onclick=async()=>{
+      if(!confirm("هل تريد حذف هذا البنر من قاعدة TGParty؟"))return;
+      try{await api("/admin/tgparty/banners/splash/"+button.dataset.splashDelete,{method:"DELETE"});await load()}
+      catch(error){alert(error.message)}
+    });
+  };
+  try{await load()}catch(error){$("content").innerHTML='<div class="section"><p class="error">'+esc(error.message)+'</p></div>'}
+}
 
 async function tgpartyWordFilterPage(){
   if(admin.role!=="owner"&&admin.role!=="admin"){
