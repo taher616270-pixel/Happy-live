@@ -6,7 +6,7 @@ Source: TGParty `main`; counts are derived from the recursive Git tree. They cou
 |---|---:|---:|---:|---|---|
 | AdvancedLogin | 4 | 0 | 2 | api | Exclude TGParty social-login account linking; replace only if Happy Live explicitly requests new provider functionality |
 | AnimatedMedia | 0 | 0 | 0 | — | Asset/runtime dependency audit; no migration inventory |
-| Banners | 46 | 6 | 2 | api | Partial: isolated TGParty splash schema, owner/admin CRUD API, audit and first admin screen added; carousel, country-scoped banners and paid banner requests remain blocked/incomplete; module stays disabled |
+| Banners | 46 | 6 | 2 | api | Partial: isolated TGParty splash schema + CRUD/admin screen; isolated home-carousel/display/country-assignment foundation added and contract-tested; carousel CRUD, dynamic placements, country manager workflows, paid request history, full source parity and end-to-end app integration remain incomplete; module stays disabled |
 | Chat | 62 | 8 | 12 | api, channels | Candidate feature; user IDs and broadcasting/auth must be redesigned |
 | DailyPrize | 16 | 4 | 3 | api, web | Candidate rewards feature + admin screens |
 | Emoji | 9 | 2 | 3 | api, web | Candidate catalog + admin screens |
