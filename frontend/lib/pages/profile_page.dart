@@ -158,13 +158,13 @@ class ProfilePage extends StatelessWidget {
           statusBarBrightness: Brightness.light,
         ),
         child: Scaffold(
-        backgroundColor: const Color(0xFFF6F7FB),
+        backgroundColor: TgPartyPalette.background,
         body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
+              colors: [TgPartyPalette.backgroundRaised, TgPartyPalette.background, Color(0xFF08070D)],
               stops: [0.0, 0.3, 0.55],
             ),
           ),
@@ -188,8 +188,8 @@ class ProfilePage extends StatelessWidget {
                         icon: const Icon(Icons.edit_rounded, size: 17),
                         label: const Text('تعديل الملف الشخصي'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFD9A93C),
-                          side: const BorderSide(color: Color(0xFFE9C26A)),
+                          foregroundColor: TgPartyPalette.accent,
+                          side: const BorderSide(color: TgPartyPalette.accentPurple),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                         ),
                       ),
@@ -409,7 +409,7 @@ class ProfilePage extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFD9A93C), width: 2),
+            border: Border.all(color: TgPartyPalette.accent, width: 2),
             gradient: LinearGradient(colors: colors),
           ),
           child: ClipRRect(
@@ -423,7 +423,7 @@ class ProfilePage extends StatelessWidget {
                 child: Text(
                   text,
                   style: const TextStyle(
-                    color: Color(0xFFE9C26A),
+                    color: TgPartyPalette.accentPurple,
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
@@ -474,7 +474,7 @@ class ProfilePage extends StatelessWidget {
             width: 40,
             height: 40,
             errorBuilder: (_, __, ___) =>
-                Icon(fallback, size: 40, color: const Color(0xFFD9A93C)),
+                Icon(fallback, size: 40, color: TgPartyPalette.accent),
           ),
           const SizedBox(height: 6),
           Text(
@@ -536,7 +536,7 @@ class ProfilePage extends StatelessWidget {
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Color(0xFFF6D27A), Color(0xFFD9A93C)],
+                    colors: [Color(0xFFF6D27A), TgPartyPalette.accent],
                   ),
                 ),
               ),
@@ -575,7 +575,7 @@ class _ProfileSettingsPage extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F7FB),
+        backgroundColor: TgPartyPalette.background,
         body: SafeArea(
           child: Column(
             children: [
