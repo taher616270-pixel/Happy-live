@@ -1,4 +1,5 @@
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:audio_session/audio_session.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class AgoraRoomBridge {
@@ -22,6 +23,11 @@ class AgoraRoomBridge {
     _activeAppId = appId;
     _localUid = uid;
     try {
+      // Configure the handset for two-way voice and Bluetooth headset routing
+      // before Agora starts its capture/playback devices.
+      final audioSession = await AudioSession.instance;
+      await audioSession.configure(const AudioSessionConfiguration.speech());
+      await audioSession.setActive(true);
       await engine.initialize(RtcEngineContext(appId: appId, channelProfile: ChannelProfileType.channelProfileLiveBroadcasting));
       engine.registerEventHandler(RtcEngineEventHandler(
         onAudioVolumeIndication: (connection, speakers, speakerNumber, totalVolume) {
@@ -61,6 +67,7 @@ class AgoraRoomBridge {
       _muted = false;
     } catch (_) {
       try { await engine.release(); } catch (_) {}
+      try { await (await AudioSession.instance).setActive(false); } catch (_) {}
       _engine = null; _activeAppId = null; _joined = false; _localUid = 0; _volumeLevels.clear();
       _volumeSeenAt.clear();
       rethrow;
@@ -73,6 +80,7 @@ class AgoraRoomBridge {
     if (engine == null) return;
     try { await engine.leaveChannel(); } catch (_) {}
     try { await engine.release(); } catch (_) {}
+    try { await (await AudioSession.instance).setActive(false); } catch (_) {}
   }
 
   static Future<void> setPublishing(bool enabled, {String token = ''}) async {
@@ -129,6 +137,7 @@ class AgoraRoomBridge {
   static Future<void> resumeAudio() async {
     final engine = _engine;
     if (engine == null || !_joined) return;
+    await (await AudioSession.instance).setActive(true);
     await engine.enableAudio();
     await engine.adjustPlaybackSignalVolume(100);
     if (_muted) await engine.muteLocalAudioStream(true);
