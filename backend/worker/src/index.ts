@@ -746,7 +746,7 @@ export default {
         }
         const now = new Date().toISOString();
         const rows = await env.TGPARTY_DB.prepare(
-          "SELECT id, image_url AS imageUrl, publish_at AS publishAt, expire_days AS expireDays, is_event AS isEvent, event_type AS eventType FROM tgparty_splash_banners WHERE is_active = 1 AND publish_at IS NOT NULL AND publish_at <= ? AND (expire_days = 0 OR datetime(created_at, '+' || expire_days || ' days') > datetime(?)) ORDER BY publish_at DESC, created_at DESC LIMIT 20"
+          "SELECT id, image_url AS imageUrl, publish_at AS publishAt, expire_days AS expireDays, is_event AS isEvent, event_type AS eventType FROM tgparty_splash_banners WHERE is_active = 1 AND publish_at IS NOT NULL AND publish_at <= ? AND (expire_days = 0 OR datetime(publish_at, '+' || expire_days || ' days') > datetime(?)) ORDER BY publish_at DESC, created_at DESC LIMIT 20"
         ).bind(now, now).all();
         return json({ ok: true, banners: rows.results || [] }, 200, origin, env);
       } catch (error) {
