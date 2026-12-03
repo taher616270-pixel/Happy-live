@@ -18,7 +18,7 @@ import 'explore_banner_destination_page.dart';
 /// Theme colors kept local so this page can be maintained independently.
 class HappyHomeColors {
   static const background = TgPartyPalette.background;
-  static const surface = Colors.white;
+  static const surface = TgPartyPalette.surface;
   static const gold = TgPartyPalette.accent;
   static const purple = TgPartyPalette.accentPurple;
   static const muted = TgPartyPalette.muted;
@@ -433,7 +433,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
           backgroundColor: HappyHomeColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x66D9A93C)),
+            side: const BorderSide(color: TgPartyPalette.border),
           ),
           title: const Text('البحث عن شخص', textAlign: TextAlign.right,
             style: TextStyle(color: TgPartyPalette.text, fontWeight: FontWeight.w800)),
@@ -679,7 +679,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0x66D9A93C), width: 1.2),
+                border: Border.all(color: TgPartyPalette.border, width: 1.2),
                 boxShadow: const [BoxShadow(color: Color(0x0AD9A93C), blurRadius: 8, offset: Offset(0, 2))],
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
@@ -708,14 +708,14 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF3D5),
+                          color: TgPartyPalette.surfaceElevated,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFD9A93C).withOpacity(0.65)),
+                          border: Border.all(color: TgPartyPalette.accent.withOpacity(0.65)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const Icon(Icons.workspace_premium_rounded, size: 13, color: HappyHomeColors.gold),
                           const SizedBox(width: 4),
-                          Text('Lv.$level', style: const TextStyle(color: Color(0xFF8A6420), fontSize: 10, fontWeight: FontWeight.w900)),
+                          Text('Lv.$level', style: const TextStyle(color: TgPartyPalette.textSecondary, fontSize: 10, fontWeight: FontWeight.w900)),
                         ]),
                       ),
                     ),
@@ -725,15 +725,15 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3D5),
+                    color: TgPartyPalette.surfaceElevated,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x66D9A93C)),
+                    border: Border.all(color: TgPartyPalette.border),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const _RoomMemberWave(count: 3),
                     const SizedBox(width: 4),
                     Text('$membersCount',
-                      style: const TextStyle(color: Color(0xFF8A6420), fontSize: 11, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: TgPartyPalette.textSecondary, fontSize: 11, fontWeight: FontWeight.w900)),
                   ]),
                 ),
               ]),
@@ -1187,7 +1187,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x66D9A93C)),
+            border: Border.all(color: TgPartyPalette.border),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -1643,7 +1643,7 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFFF0A62B).withOpacity(0.5),
+                    color: TgPartyPalette.accentPurple.withOpacity(0.5),
                     width: 1,
                   ),
                 ),
@@ -1688,10 +1688,10 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAEDC8),
+                        color: TgPartyPalette.surfaceElevated,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFD9A93C),
+                          color: TgPartyPalette.accent,
                           width: 1.8,
                         ),
                       ),
@@ -1700,12 +1700,12 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                               padding: EdgeInsets.all(8),
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFFD9A93C),
+                                color: TgPartyPalette.accent,
                               ),
                             )
                           : Icon(
                               hasRoom ? Icons.arrow_forward_ios_rounded : Icons.add,
-                              color: const Color(0xFFD9A93C),
+                              color: TgPartyPalette.accent,
                               size: hasRoom ? 15 : 21,
                             ),
                     ),
@@ -1730,21 +1730,21 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                                 height: 58,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
-                                  color: const Color(0xFFFAEDC8),
+                                  color: TgPartyPalette.surfaceElevated,
                                   alignment: Alignment.center,
                                   child: const Icon(
                                     Icons.meeting_room_rounded,
-                                    color: Color(0xFFD9A93C),
+                                    color: TgPartyPalette.accent,
                                     size: 34,
                                   ),
                                 ),
                               )
                             : Container(
-                                color: const Color(0xFFFAEDC8),
+                                color: TgPartyPalette.surfaceElevated,
                                 alignment: Alignment.center,
                                 child: const Icon(
                                   Icons.meeting_room_rounded,
-                                  color: Color(0xFFD9A93C),
+                                  color: TgPartyPalette.accent,
                                   size: 34,
                                 ),
                               ),
@@ -1785,12 +1785,12 @@ class ExperimentalFeatureButton extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: const Color(0xFFD9A93C).withOpacity(0.75),
+                color: TgPartyPalette.accent.withOpacity(0.75),
                 width: 1.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFD9A93C).withOpacity(0.14),
+                  color: TgPartyPalette.accent.withOpacity(0.14),
                   blurRadius: 14,
                   spreadRadius: 1,
                 ),
@@ -1817,13 +1817,13 @@ class ExperimentalFeatureButton extends StatelessWidget {
                     color: TgPartyPalette.backgroundRaised,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0xFFF0A62B).withOpacity(0.8),
+                      color: TgPartyPalette.accentPurple.withOpacity(0.8),
                       width: 1.2,
                     ),
                   ),
                   child: const Icon(
                     Icons.image_outlined,
-                    color: Color(0xFFF0A62B),
+                    color: TgPartyPalette.accentPurple,
                     size: 30,
                   ),
                 ),
@@ -1863,7 +1863,7 @@ class HappyShortcut extends StatelessWidget {
 
 
 const kCardBg = Colors.white;
-const kNeon = Color(0xFFD9A93C);
+const kNeon = TgPartyPalette.accent;
 const kNeonLight = Color(0xFFE9C26A);
 const kPill = Color(0xFFF6D27A);
 const kPillText = Color(0xFF5A4630);
@@ -2069,11 +2069,11 @@ class _FiveBarRefreshAnimationState extends State<_FiveBarRefreshAnimation>
     const heights = [9.0, 15.0, 21.0, 15.0, 9.0];
     // Alternate gold and cream across the five moving bars.
     const colors = [
-      Color(0xFFD9A93C),
+      TgPartyPalette.accent,
       Color(0xFFFFF3D6),
-      Color(0xFFD9A93C),
+      TgPartyPalette.accent,
       Color(0xFFFFF3D6),
-      Color(0xFFD9A93C),
+      TgPartyPalette.accent,
     ];
     return AnimatedBuilder(
       animation: _controller,
