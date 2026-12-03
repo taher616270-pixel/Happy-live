@@ -1,10 +1,8 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'tgparty_skin.dart';
 
-/// TGParty-style floating navigation, retaining Happy Live's five destinations
-/// and the exact tab indices expected by the existing app shell.
+/// TGParty classic bottom navigation, adapted to Happy Live's existing five
+/// destinations. Destination indices and callbacks remain owned by Happy Live.
 class CustomBottomNav extends StatelessWidget {
   const CustomBottomNav({
     super.key,
@@ -25,144 +23,49 @@ class CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.paddingOf(context).bottom;
-    return SizedBox(
-      height: 88 + bottom,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.topCenter,
-        children: [
-          Positioned(
-            left: 12,
-            right: 12,
-            top: 18,
-            bottom: bottom > 0 ? bottom : 8,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(30),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xE8171422),
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Colors.white.withValues(alpha: .10)),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0x55000000),
-                        blurRadius: 22,
-                        offset: Offset(0, 8),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < 2; i++)
-                        Expanded(child: _item(items[i], i)),
-                      const Expanded(child: SizedBox()),
-                      for (var i = 3; i < items.length; i++)
-                        Expanded(child: _item(items[i], i)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            child: _centerItem(items[2]),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _item((int, IconData, String) item, int index) {
-    final selected = currentIndex == index;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.$3,
-      child: InkWell(
-        onTap: () {
-          if (!selected) onTap(index);
-        },
-        child: SizedBox.expand(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: selected
-                      ? TgPartyPalette.accent.withValues(alpha: .16)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Icon(
-                  item.$2,
-                  size: 21,
-                  color: selected
-                      ? TgPartyPalette.accent
-                      : TgPartyPalette.muted,
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                item.$3,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: selected
-                      ? TgPartyPalette.text
-                      : TgPartyPalette.muted,
-                  fontSize: 9.5,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                ),
-              ),
-            ],
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: TgPartyPalette.surface,
+        border: Border(
+          top: BorderSide(
+            width: 0.5,
+            color: TgPartyPalette.border.withValues(alpha: .75),
           ),
         ),
       ),
-    );
-  }
-
-  Widget _centerItem((int, IconData, String) item) {
-    final selected = currentIndex == item.$1;
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: item.$3,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (!selected) onTap(item.$1);
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 240),
-          curve: Curves.easeOutBack,
-          width: selected ? 62 : 56,
-          height: selected ? 62 : 56,
-          decoration: BoxDecoration(
-            gradient: TgPartyPalette.accentGradient,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: TgPartyPalette.background,
-              width: 4,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: TgPartyPalette.accent.withValues(alpha: .38),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: MediaQuery.removePadding(
+          context: context,
+          removeBottom: true,
+          child: BottomNavigationBar(
+            items: [
+              for (final item in items)
+                BottomNavigationBarItem(
+                  icon: Icon(item.$2),
+                  activeIcon: Icon(item.$2),
+                  label: item.$3,
+                ),
             ],
-          ),
-          child: Icon(
-            item.$2,
-            color: Colors.white,
-            size: selected ? 27 : 25,
+            currentIndex: currentIndex.clamp(0, items.length - 1),
+            type: BottomNavigationBarType.fixed,
+            onTap: onTap,
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: TgPartyPalette.accent,
+            unselectedItemColor: TgPartyPalette.muted,
+            selectedLabelStyle: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+            showSelectedLabels: true,
+            showUnselectedLabels: true,
           ),
         ),
       ),
