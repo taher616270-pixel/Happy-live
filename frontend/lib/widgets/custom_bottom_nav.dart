@@ -41,8 +41,11 @@ class _CustomBottomNavState extends State<CustomBottomNav> {
   Future<void> _loadLook() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString(_preferenceKey);
-    final look = TgPartyBarLook.values.where((e) => e.name == saved).firstOrNull;
-    if (mounted && look != null) setState(() => _look = look);
+    final look = TgPartyBarLook.values.firstWhere(
+      (e) => e.name == saved,
+      orElse: () => TgPartyBarLook.classic,
+    );
+    if (mounted && saved != null) setState(() => _look = look);
   }
 
   Future<void> _chooseLook() async {
