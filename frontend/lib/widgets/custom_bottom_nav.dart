@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'tgparty_skin.dart';
 
-/// TGParty's original five-tab navigation artwork, rendered from the source
-/// repository so the web build uses the same images without changing auth/API.
+/// Five destination tabs in TGParty order, adapted to Happy Live screens.
 class CustomBottomNav extends StatelessWidget {
   const CustomBottomNav({
     super.key,
@@ -15,22 +14,10 @@ class CustomBottomNav extends StatelessWidget {
 
   static const items = <_TgPartyNavItem>[
     _TgPartyNavItem('الغرف', icon: Icons.home_rounded),
-    _TgPartyNavItem(
-      'اللحظات',
-      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/moment/assets/icons/moment.webp',
-    ),
-    _TgPartyNavItem(
-      'البث',
-      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/live/assets/icons/start_live_broadcast.webp',
-    ),
-    _TgPartyNavItem(
-      'الرسائل',
-      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/chats/assets/icons/chats.webp',
-    ),
-    _TgPartyNavItem(
-      'ملفي',
-      image: 'https://raw.githubusercontent.com/taher616270-pixel/TGParty/20ebc44d6bcda0b17239b4eb81efc85380fa8e3d/assembled/mobile/lib/src/features/layout/assets/icons/profile.webp',
-    ),
+    _TgPartyNavItem('البث قريباً', icon: Icons.live_tv_rounded),
+    _TgPartyNavItem('اللحظات', icon: Icons.auto_awesome_rounded),
+    _TgPartyNavItem('المحادثات', icon: Icons.chat_bubble_rounded),
+    _TgPartyNavItem('أنا', icon: Icons.person_rounded),
   ];
 
   @override
@@ -54,11 +41,11 @@ class CustomBottomNav extends StatelessWidget {
           removeBottom: true,
           child: BottomNavigationBar(
             items: [
-              for (final item in items)
+              for (var index = 0; index < items.length; index++)
                 BottomNavigationBarItem(
-                  icon: _buildIcon(item, active: false),
-                  activeIcon: _buildIcon(item, active: true),
-                  label: item.label,
+                  icon: _buildIcon(items[index], active: false, enabled: index != 1),
+                  activeIcon: _buildIcon(items[index], active: true, enabled: index != 1),
+                  label: items[index].label,
                 ),
             ],
             currentIndex: currentIndex.clamp(0, items.length - 1),
@@ -84,41 +71,27 @@ class CustomBottomNav extends StatelessWidget {
     );
   }
 
-  static Widget _buildIcon(_TgPartyNavItem item, {required bool active}) {
+  static Widget _buildIcon(
+    _TgPartyNavItem item, {
+    required bool active,
+    required bool enabled,
+  }) {
     final size = active ? 30.0 : 28.5;
-    if (item.image != null) {
-      return Opacity(
-        opacity: active ? 1 : 0.65,
-        child: Transform.scale(
-          scale: active ? 1.05 : 0.95,
-          child: Image.network(
-            item.image!,
-            width: size,
-            height: size,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => Icon(
-              item.fallbackIcon,
-              size: size,
-              color: active ? TgPartyPalette.accent : TgPartyPalette.muted,
-            ),
-          ),
-        ),
-      );
-    }
     return Icon(
-      item.fallbackIcon,
+      item.icon,
       size: size,
-      color: active ? TgPartyPalette.accent : TgPartyPalette.muted,
+      color: !enabled
+          ? TgPartyPalette.muted.withValues(alpha: .55)
+          : active
+              ? TgPartyPalette.accent
+              : TgPartyPalette.muted,
     );
   }
 }
 
 class _TgPartyNavItem {
-  const _TgPartyNavItem(this.label, {this.image, this.icon})
-      : fallbackIcon = icon ?? Icons.circle_outlined;
+  const _TgPartyNavItem(this.label, {required this.icon});
 
   final String label;
-  final String? image;
-  final IconData? icon;
-  final IconData fallbackIcon;
+  final IconData icon;
 }

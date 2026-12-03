@@ -1647,25 +1647,19 @@ class _SessionHomePageState extends State<SessionHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    // TGParty destination order adapted to Happy Live's existing screens:
-    // Rooms -> Moments -> Video feed -> Messages -> My profile.
+    // Navigation order: Rooms -> Broadcast (coming soon) -> Moments -> Messages -> Profile.
+    // The short-video feed is intentionally not used as a substitute for live broadcast.
     final pages = <Widget>[
       HappyHomeTab(
         name: _name,
         accessToken: widget.accessToken,
-        onDiscover: () => setState(() => _currentIndex = 1),
+        onDiscover: () => setState(() => _currentIndex = 2),
         onSoon: _soon,
       ),
+      const _BroadcastComingSoonPage(),
       HappyPostsPage(
         accessToken: widget.accessToken,
         name: _name,
-      ),
-      FeedScreen(
-        repo: _feedRepository,
-        showBottomNav: false,
-        isActive: _currentIndex == 2,
-        onNavTap: _selectTab,
-        onLiveTap: () => _selectTab(2),
       ),
       _HappyMessagesTab(apiBase: _apiBase, accessToken: widget.accessToken),
       HappyProfilePage(
@@ -1720,6 +1714,43 @@ class _SessionHomePageState extends State<SessionHomePage> {
             currentIndex: _currentIndex,
             onTap: _selectTab,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BroadcastComingSoonPage extends StatelessWidget {
+  const _BroadcastComingSoonPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Center(
+      child: Padding(
+        padding: EdgeInsets.all(28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.live_tv_rounded, size: 54, color: TgPartyPalette.accent),
+            SizedBox(height: 16),
+            Text(
+              'البث المباشر',
+              style: TextStyle(
+                color: TgPartyPalette.textPrimary,
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'قريباً',
+              style: TextStyle(
+                color: TgPartyPalette.accent,
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ],
         ),
       ),
     );
