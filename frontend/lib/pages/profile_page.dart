@@ -559,8 +559,8 @@ class ProfilePage extends StatelessWidget {
   }
 
   BoxDecoration _cardDeco() => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
+        color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(24),
       );
 }
 
