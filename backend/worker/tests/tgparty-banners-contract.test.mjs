@@ -55,6 +55,7 @@ test("TGParty splash public feed stays dark until Banners is ready", () => {
   assert.match(route, /"Banners"/);
   assert.match(route, /is_active = 1/);
   assert.match(route, /publish_at IS NOT NULL/);
+  assert.match(route, /datetime\(publish_at, \x27\+\x27 \|\| expire_days/);
 });
 
 test("Happy Live admin page exposes TGParty splash management without changing login", () => {
