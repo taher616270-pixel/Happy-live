@@ -803,7 +803,7 @@ export default {
           const where = q ? " WHERE image_url LIKE ? OR url LIKE ?" : "";
           const binds: (string | number)[] = q ? ["%" + q + "%", "%" + q + "%"] : [];
           const count = await db.prepare("SELECT COUNT(*) AS total FROM tgparty_home_carousels" + where).bind(...binds).first<{ total: number }>();
-          const rows = await db.prepare("SELECT id, image_url AS imageUrl, url, is_enabled AS isEnabled, sort_order AS sortOrder, content_type AS contentType, input_value AS inputValue, duration_unit AS durationUnit, event_type AS eventType, is_event AS isEvent, (SELECT group_concat(display_type, \,\u0027) FROM tgparty_home_carousel_displays WHERE home_carousel_id = tgparty_home_carousels.id AND status = 1) AS displayTypes, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_home_carousels" + where + " ORDER BY sort_order ASC, created_at DESC LIMIT ? OFFSET ?")
+          const rows = await db.prepare("SELECT id, image_url AS imageUrl, url, is_enabled AS isEnabled, sort_order AS sortOrder, content_type AS contentType, input_value AS inputValue, duration_unit AS durationUnit, event_type AS eventType, is_event AS isEvent, (SELECT group_concat(display_type) FROM tgparty_home_carousel_displays WHERE home_carousel_id = tgparty_home_carousels.id AND status = 1) AS displayTypes, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_home_carousels" + where + " ORDER BY sort_order ASC, created_at DESC LIMIT ? OFFSET ?")
             .bind(...binds, limit, (page - 1) * limit).all();
           return json({ ok: true, page, limit, total: Number(count?.total || 0), carousels: rows.results || [] }, 200, origin, env);
         }
