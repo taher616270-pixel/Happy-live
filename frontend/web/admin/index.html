@@ -975,7 +975,7 @@ async function tgpartySplashBannersPage(){
     const banners=data.banners||[];
     const pages=Math.max(1,Math.ceil(total/25));
     $("content").innerHTML=
-      '<div class="section" style="border-color:#594a34;background:linear-gradient(110deg,rgba(232,199,127,.09),rgba(169,130,211,.08))"><div class="section-head"><div><h2>بنرات TGParty — السبلاش</h2><p class="muted">المرحلة الأولى من نقل إدارة البنرات. البيانات محفوظة في قاعدة TGParty المستقلة.</p></div><span class="badge bad">غير منشور للمستخدمين</span></div><p class="muted">هذه الصفحة لا تغيّر بنرات Happy Live الحالية. لا يتم عرض بنرات TGParty في التطبيق حتى اكتمال جميع شاشات الوحدة واختبارها.</p></div>'+
+      '<div class="section" style="border-color:#594a34;background:linear-gradient(110deg,rgba(232,199,127,.09),rgba(169,130,211,.08))"><div class="section-head"><div><h2>بنرات TGParty — السبلاش</h2><p class="muted">المرحلة الأولى من نقل إدارة البنرات. البيانات محفوظة في قاعدة TGParty المستقلة.</p></div><span class="badge bad">غير منشور للمستخدمين</span><button class="action" type="button" id="tgpartySplashOpenCarousel">إدارة البنرات الداخلية</button></div><p class="muted">هذه الصفحة لا تغيّر بنرات Happy Live الحالية. لا يتم عرض بنرات TGParty في التطبيق حتى اكتمال جميع شاشات الوحدة واختبارها.</p></div>'+
       '<div class="section"><div class="section-head"><h2>'+(editing?"تعديل بنر":"إضافة بنر")+'</h2><span class="badge">'+total.toLocaleString("en-US")+' بنر</span></div>'+
       '<form id="tgpartySplashForm" class="form-grid"><label class="form-wide">رابط الصورة (HTTPS)<input id="tgpartySplashImage" type="url" maxlength="2048" dir="ltr" placeholder="https://..." required></label>'+
       '<label>مدة العرض بالأيام<input id="tgpartySplashExpire" type="number" min="0" max="3650" value="0" required><span class="muted">0 = بدون انتهاء</span></label>'+
@@ -986,6 +986,7 @@ async function tgpartySplashBannersPage(){
       '<div class="table-wrap"><table><thead><tr><th>الصورة</th><th>النشر</th><th>المدة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+
       (banners.length?banners.map(b=>'<tr><td><a href="'+esc(b.imageUrl)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(b.imageUrl)+'" alt="" style="width:86px;height:48px;object-fit:cover;border-radius:8px"></a></td><td>'+(b.publishAt?'<span class="badge good">منشور</span>':'<span class="badge">مسودة</span>')+'</td><td>'+((Number(b.expireDays)||0)===0?"دائم":Number(b.expireDays)+" يوم")+'</td><td>'+(Number(b.isActive)===1?'<span class="badge good">مفعّل</span>':'<span class="badge">متوقف</span>')+'</td><td><div class="dashboard-actions"><button class="action" data-splash-edit="'+esc(b.id)+'">تعديل</button><button class="action" data-splash-toggle="'+esc(b.id)+'" data-active="'+(Number(b.isActive)===1?"1":"0")+'">'+(Number(b.isActive)===1?"إيقاف":"تفعيل")+'</button><button class="action" data-splash-publish="'+esc(b.id)+'" data-published="'+(b.publishAt?"1":"0")+'">'+(b.publishAt?"إلغاء النشر":"نشر")+'</button><button class="action danger" data-splash-delete="'+esc(b.id)+'">حذف</button></div></td></tr>').join(""):'<tr><td colspan="5" class="muted">لا توجد بنرات بعد.</td></tr>')+
       '</tbody></table></div><div class="form-actions"><button class="action" id="tgpartySplashPrev" '+(pageNo<=1?"disabled":"")+'>السابق</button><span class="muted">صفحة '+pageNo+' من '+pages+'</span><button class="action" id="tgpartySplashNext" '+(pageNo>=pages?"disabled":"")+'>التالي</button></div></div>';
+    $("tgpartySplashOpenCarousel").onclick=()=>tgpartyHomeCarouselPage();
     $("tgpartySplashForm").onsubmit=async e=>{
       e.preventDefault();
       const status=$("tgpartySplashStatus");
@@ -1030,6 +1031,74 @@ async function tgpartySplashBannersPage(){
       try{await api("/admin/tgparty/banners/splash/"+button.dataset.splashDelete,{method:"DELETE"});await load()}
       catch(error){alert(error.message)}
     });
+  };
+  try{await load()}catch(error){$("content").innerHTML='<div class="section"><p class="error">'+esc(error.message)+'</p></div>'}
+}
+
+
+async function tgpartyHomeCarouselPage(){
+  if(admin.role!=="owner"&&admin.role!=="admin"){
+    $("content").innerHTML='<div class="section"><p class="notice">إدارة البنرات متاحة للمالك ومدير التطبيق فقط.</p></div>';
+    return;
+  }
+  let q="",pageNo=1,total=0,editing=null,loaded=null;
+  const placements=[["discover","اكتشاف"],["home_top","أعلى الرئيسية"],["home_middle","وسط الرئيسية"],["live","صفحة البث"]]; 
+  const load=async()=>{
+    const data=await api("/admin/tgparty/banners/carousel?q="+encodeURIComponent(q)+"&page="+pageNo+"&limit=25");
+    total=Number(data.total||0);
+    const rows=data.carousels||[],pages=Math.max(1,Math.ceil(total/25));
+    $("content").innerHTML=
+      '<div class="section" style="border-color:#594a34;background:linear-gradient(110deg,rgba(232,199,127,.09),rgba(169,130,211,.08))"><div class="section-head"><div><h2>بنرات TGParty الداخلية</h2><p class="muted">إدارة أساسية محفوظة في قاعدة TGParty المنفصلة، ولا تظهر داخل Happy Live بعد.</p></div><button class="action" id="tgpartyCarouselBack">العودة إلى السبلاش</button></div><p class="muted">أماكن العرض المتاحة حاليًا محدودة. حجز الدول والطلبات المدفوعة والحذف مؤجلة حتى نقل حماية الطلبات بالكامل.</p></div>'+
+      '<div class="section"><div class="section-head"><h2>'+(editing?"تعديل بنر داخلي":"إضافة بنر داخلي")+'</h2><span class="badge">'+total.toLocaleString("en-US")+' بنر</span></div>'+
+      '<form id="tgpartyCarouselForm" class="form-grid"><label class="form-wide">رابط الصورة HTTPS<input id="tgpartyCarouselImage" type="url" maxlength="2048" dir="ltr" required></label>'+
+      '<label class="form-wide">الرابط (اختياري)<input id="tgpartyCarouselUrl" type="text" maxlength="2048" dir="ltr" placeholder="https://... أو مسار داخل التطبيق"></label>'+
+      '<label>نوع المحتوى<select id="tgpartyCarouselType"><option value="normal">عادي</option><option value="link">رابط</option><option value="event">حدث (غير مفعّل في التطبيق بعد)</option></select></label>'+
+      '<label>ترتيب العرض<input id="tgpartyCarouselSort" type="number" min="0" max="255" value="1" required></label>'+
+      '<label>مدة العرض<input id="tgpartyCarouselDuration" type="number" min="0" max="105192" value="0" required><span class="muted">0 = دائم</span></label>'+
+      '<label>وحدة المدة<select id="tgpartyCarouselUnit"><option value="hours">ساعات</option><option value="days">أيام</option><option value="months">أشهر</option><option value="lifetime">دائم</option></select></label>'+
+      '<label class="form-wide">أماكن العرض (محدودة حاليًا)<div class="form-grid">'+placements.map(p=>'<label class="checkbox-label"><input type="checkbox" name="tgpartyCarouselPlacement" value="'+p[0]+'">'+p[1]+'</label>').join("")+'</div></label>'+
+      '<label class="form-wide">نوع الحدث (اختياري)<input id="tgpartyCarouselEventType" maxlength="120" placeholder="يُستخدم بعد ربط ميزة الأحداث"></label>'+
+      '<label class="checkbox-label"><input id="tgpartyCarouselEvent" type="checkbox"> بنر حدث</label><label class="checkbox-label"><input id="tgpartyCarouselActive" type="checkbox" checked> تفعيل البنر</label>'+
+      '<div class="form-actions form-wide"><button class="primary" type="submit">'+(editing?"حفظ التعديلات":"حفظ البنر")+'</button><button class="action hidden" type="button" id="tgpartyCarouselCancel">إلغاء التعديل</button><span class="muted" id="tgpartyCarouselStatus"></span></div></form></div>'+
+      '<div class="section"><div class="section-head"><h2>قائمة البنرات</h2><div class="dashboard-actions"><input class="search" id="tgpartyCarouselSearch" value="'+esc(q)+'" placeholder="بحث بالصورة أو الرابط"><button class="action" id="tgpartyCarouselSearchBtn">بحث</button></div></div>'+
+      '<div class="table-wrap"><table><thead><tr><th>الصورة</th><th>النوع</th><th>أماكن العرض</th><th>المدة</th><th>الحالة</th><th>الإجراءات</th></tr></thead><tbody>'+
+      (rows.length?rows.map(b=>'<tr><td><a href="'+esc(b.imageUrl)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(b.imageUrl)+'" alt="" style="width:86px;height:48px;object-fit:cover;border-radius:8px"></a></td><td>'+esc(b.contentType||"normal")+'</td><td>'+Number(b.sortOrder||0)+'</td><td>'+((Number(b.inputValue)||0)===0?"دائم":Number(b.inputValue)+" "+esc(b.durationUnit||"hours"))+'</td><td>'+(Number(b.isEnabled)===1?'<span class="badge good">مفعّل</span>':'<span class="badge">متوقف</span>')+'</td><td><div class="dashboard-actions"><button class="action" data-carousel-edit="'+esc(b.id)+'">تعديل</button><button class="action" data-carousel-toggle="'+esc(b.id)+'" data-active="'+(Number(b.isEnabled)===1?"1":"0")+'">'+(Number(b.isEnabled)===1?"إيقاف":"تفعيل")+'</button><button class="action danger" data-carousel-delete="'+esc(b.id)+'">حذف (مؤجل)</button></div></td></tr>').join(""):'<tr><td colspan="6" class="muted">لا توجد بنرات داخلية بعد.</td></tr>')+
+      '</tbody></table></div><div class="form-actions"><button class="action" id="tgpartyCarouselPrev" '+(pageNo<=1?"disabled":"")+'>السابق</button><span class="muted">صفحة '+pageNo+' من '+pages+'</span><button class="action" id="tgpartyCarouselNext" '+(pageNo>=pages?"disabled":"")+'>التالي</button></div></div>';
+    $("tgpartyCarouselBack").onclick=()=>tgpartySplashBannersPage();
+    $("tgpartyCarouselForm").onsubmit=async e=>{
+      e.preventDefault();
+      const status=$("tgpartyCarouselStatus");
+      const unit=$("tgpartyCarouselUnit").value;
+      const duration=Number($("tgpartyCarouselDuration").value);
+      const payload={imageUrl:$("tgpartyCarouselImage").value.trim(),url:$("tgpartyCarouselUrl").value.trim()||null,contentType:$("tgpartyCarouselType").value,sortOrder:Number($("tgpartyCarouselSort").value),inputValue:unit==="lifetime"?0:duration,durationUnit:unit,isEnabled:$("tgpartyCarouselActive").checked,isEvent:$("tgpartyCarouselEvent").checked,eventType:$("tgpartyCarouselEventType").value.trim()||null,placements:[...document.querySelectorAll('input[name="tgpartyCarouselPlacement"]:checked')].map(x=>x.value)};
+      status.textContent="جارٍ الحفظ…";
+      try{await api("/admin/tgparty/banners/carousel"+(editing?"/"+editing:""),{method:editing?"PATCH":"POST",body:JSON.stringify(payload)});editing=null;loaded=null;pageNo=1;await load()}
+      catch(error){status.textContent=error.message}
+    };
+    $("tgpartyCarouselSearchBtn").onclick=()=>{q=$("tgpartyCarouselSearch").value.trim();pageNo=1;load()};
+    $("tgpartyCarouselSearch").onkeydown=e=>{if(e.key==="Enter")$("tgpartyCarouselSearchBtn").click()};
+    $("tgpartyCarouselPrev").onclick=()=>{if(pageNo>1){pageNo--;load()}};
+    $("tgpartyCarouselNext").onclick=()=>{if(pageNo<pages){pageNo++;load()}};
+    $("tgpartyCarouselCancel").onclick=()=>{editing=null;loaded=null;load()};
+    document.querySelectorAll("[data-carousel-edit]").forEach(button=>button.onclick=async()=>{
+      try{
+        const result=await api("/admin/tgparty/banners/carousel/"+button.dataset.carouselEdit);const b=result.carousel;editing=b.id;loaded=b;
+        $("tgpartyCarouselImage").value=b.imageUrl||"";$("tgpartyCarouselUrl").value=b.url||"";$("tgpartyCarouselType").value=b.contentType||"normal";
+        $("tgpartyCarouselSort").value=Number(b.sortOrder||1);$("tgpartyCarouselDuration").value=Number(b.inputValue||0);$("tgpartyCarouselUnit").value=b.durationUnit||"hours";
+        $("tgpartyCarouselEventType").value=b.eventType||"";$("tgpartyCarouselEvent").checked=Number(b.isEvent)===1;$("tgpartyCarouselActive").checked=Number(b.isEnabled)===1;
+        document.querySelectorAll('input[name="tgpartyCarouselPlacement"]').forEach(x=>x.checked=(b.displays||[]).some(d=>d.displayType===x.value&&Number(d.status)===1));
+        $("tgpartyCarouselCancel").classList.remove("hidden");
+        $("content").scrollIntoView({behavior:"smooth",block:"start"});
+      }catch(error){alert(error.message)}
+    });
+    document.querySelectorAll("[data-carousel-toggle]").forEach(button=>button.onclick=async()=>{
+      try{
+        const result=await api("/admin/tgparty/banners/carousel/"+button.dataset.carouselToggle),b=result.carousel;
+        await api("/admin/tgparty/banners/carousel/"+b.id,{method:"PATCH",body:JSON.stringify({imageUrl:b.imageUrl,url:b.url,contentType:b.contentType,sortOrder:b.sortOrder,inputValue:b.inputValue,durationUnit:b.durationUnit,isEnabled:button.dataset.active!=="1",isEvent:Number(b.isEvent)===1,eventType:b.eventType,placements:(b.displays||[]).filter(d=>Number(d.status)===1).map(d=>d.displayType)})});
+        await load();
+      }catch(error){alert(error.message)}
+    });
+    document.querySelectorAll("[data-carousel-delete]").forEach(button=>button.onclick=()=>alert("الحذف مؤجل حتى نقل نظام الطلبات المدفوعة وحماية البنرات المحجوزة بالكامل."));
   };
   try{await load()}catch(error){$("content").innerHTML='<div class="section"><p class="error">'+esc(error.message)+'</p></div>'}
 }
