@@ -613,7 +613,7 @@ export default {
 
 
     // TGParty Banners splash admin API. It uses only the isolated TGParty database.
-    const tgpartySplashAdmin = url.pathname.match(/^\\/api\\/v1\\/admin\\/tgparty\\/banners\\/splash(?:\\/([0-9a-f-]{36}))?$/i);
+    const tgpartySplashAdmin = url.pathname.match(/^\/api\/v1\/admin\/tgparty\/banners\/splash(?:\/([0-9a-f-]{36}))?$/i);
     if (tgpartySplashAdmin && ["GET", "POST", "PATCH", "DELETE"].includes(request.method)) {
       if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
       if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
