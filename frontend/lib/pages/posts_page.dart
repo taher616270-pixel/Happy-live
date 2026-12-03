@@ -855,8 +855,8 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
+                            color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(14),
                             border: Border.all(color: const Color(0xFFE8D8B5)),
                           ),
                           child: const Icon(Icons.auto_awesome_rounded, color: _gold, size: 21),
@@ -894,7 +894,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                     else if (_error != null && _posts.isEmpty)
                       Container(
                         padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                        decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(18)),
                         child: Column(
                           children: [
                             const Icon(Icons.cloud_off_rounded, color: _gold, size: 32),
@@ -908,8 +908,8 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                       Container(
                         padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 18),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(19),
+                          color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(19),
                           border: Border.all(color: const Color(0xFFE9DFC9)),
                         ),
                         child: Column(
@@ -1555,7 +1555,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
           textDirection: TextDirection.rtl,
           child: Container(
             padding: EdgeInsets.fromLTRB(20, 12, 20, 20 + MediaQuery.of(context).viewPadding.bottom),
-            decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+            decoration: const BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Stack(alignment: Alignment.center, children: [
                 const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('من يمكنه الرؤية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink))),
@@ -1687,8 +1687,8 @@ class _CreatePostPageState extends State<_CreatePostPage> {
           ),
           SizedBox(height: 46, child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
+              color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFEDEDED), width: 1),
             ),
             child: Padding(
