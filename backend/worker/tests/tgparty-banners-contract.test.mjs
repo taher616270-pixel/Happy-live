@@ -9,7 +9,7 @@ const worker = await readFile(new URL("src/index.ts", root), "utf8");
 const admin = await readFile(new URL("../../frontend/web/admin/index.html", root), "utf8");
 
 test("admin console inline JavaScript parses after feature additions", () => {
-  const scripts = [...admin.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  const scripts = [...admin.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1])
     .filter(source => source.trim());
   assert.ok(scripts.length > 0, "expected an inline admin script");
