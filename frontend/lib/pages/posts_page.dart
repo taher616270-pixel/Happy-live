@@ -507,8 +507,8 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFF2EBDD),
-                                    foregroundColor: const Color(0xFF6F6047),
+                                    backgroundColor: TgPartyPalette.surfaceElevated,
+                                    foregroundColor: TgPartyPalette.textSecondary,
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                   ),
@@ -599,7 +599,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(7),
                                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  InkWell(onTap: () => _openUserProfile(reply), child: HappyNetworkAvatar(url: avatar, size: 28, backgroundColor: const Color(0xFFF3F0E8), fallback: Text(replyName.isEmpty ? 'م' : replyName.characters.first, style: const TextStyle(color: TgPartyPalette.textSecondary, fontSize: 10, fontWeight: FontWeight.w900)))),
+                                  InkWell(onTap: () => _openUserProfile(reply), child: HappyNetworkAvatar(url: avatar, size: 28, backgroundColor: TgPartyPalette.surfaceElevated, fallback: Text(replyName.isEmpty ? 'م' : replyName.characters.first, style: const TextStyle(color: TgPartyPalette.textSecondary, fontSize: 10, fontWeight: FontWeight.w900)))),
                                   const SizedBox(width: 8),
                                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     InkWell(onTap: () => _openUserProfile(reply), child: Text(replyName, style: const TextStyle(color: _ink, fontSize: 11, fontWeight: FontWeight.w900))),
@@ -651,7 +651,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                 child: HappyNetworkAvatar(
                                   url: commenterAvatar,
                                   size: 36,
-                                  backgroundColor: const Color(0xFFF3F3F3),
+                                  backgroundColor: TgPartyPalette.surfaceElevated,
                                   fallback: Text(commenterName.isEmpty ? 'م' : commenterName.characters.first,
                                     style: const TextStyle(color: TgPartyPalette.textSecondary, fontWeight: FontWeight.w900)),
                                 ),
@@ -674,8 +674,8 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFFFE7A8),
-                                            border: Border.all(color: const Color(0xFFD6A642), width: 0.8),
+                                            color: TgPartyPalette.surfaceElevated,
+                                            border: Border.all(color: TgPartyPalette.accent, width: 0.8),
                                             borderRadius: BorderRadius.circular(6),
                                           ),
                                           child: const Text('كاتب المنشور',
@@ -1289,7 +1289,7 @@ class CustomConfirmDialog extends StatelessWidget {
             width: MediaQuery.of(context).size.width * 0.85,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFFFFF),
+              color: TgPartyPalette.surface,
               borderRadius: BorderRadius.circular(24),
               boxShadow: const [
                 BoxShadow(
@@ -1319,7 +1319,7 @@ class CustomConfirmDialog extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.normal,
-                      color: Color(0xFF8E8E93),
+                      color: TgPartyPalette.muted,
                     ),
                   ),
                 ],
@@ -1360,8 +1360,8 @@ class CustomConfirmDialog extends StatelessWidget {
                         child: ElevatedButton(
                           onPressed: () => Navigator.of(context).pop(),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFF5F5F7),
-                            foregroundColor: const Color(0xFF8E8E93),
+                            backgroundColor: TgPartyPalette.surfaceElevated,
+                            foregroundColor: TgPartyPalette.muted,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(100),
@@ -1509,7 +1509,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: Dialog(
-          backgroundColor: Colors.white,
+          backgroundColor: TgPartyPalette.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
@@ -1519,7 +1519,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
               Row(children: [
                 Expanded(child: SizedBox(height: 48, child: TextButton(
                   onPressed: () => Navigator.pop(dialogContext, 'discard'),
-                  style: TextButton.styleFrom(backgroundColor: const Color(0xFFF3F4F6), foregroundColor: _ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  style: TextButton.styleFrom(backgroundColor: TgPartyPalette.surfaceElevated, foregroundColor: _ink, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                   child: const Text('تجاهل المنشور', style: TextStyle(fontWeight: FontWeight.w700)),
                 ))),
                 const SizedBox(width: 10),
@@ -1613,7 +1613,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: TgPartyPalette.surface,
         resizeToAvoidBottomInset: true,
         body: SafeArea(child: Column(children: [
           SizedBox(height: 54, child: Padding(
@@ -1648,7 +1648,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
             padding: const EdgeInsetsDirectional.fromSTEB(18, 8, 18, 0),
             child: Align(alignment: AlignmentDirectional.topStart, child: Container(
               width: 100, height: 130,
-              decoration: BoxDecoration(color: const Color(0xFFF3F4F6), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: TgPartyPalette.surfaceElevated, borderRadius: BorderRadius.circular(12)),
               clipBehavior: Clip.antiAlias,
               child: Stack(children: [
                 Positioned.fill(
@@ -1713,7 +1713,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5E6C8),
+                        color: TgPartyPalette.surfaceElevated,
                         borderRadius: BorderRadius.circular(100),
                         border: Border.all(color: TgPartyPalette.accent, width: 1),
                       ),
@@ -1746,7 +1746,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
                 emojiViewConfig: const EmojiViewConfig(
                   columns: 8,
                   emojiSizeMax: 25,
-                  backgroundColor: Color(0xFFFFFBEB),
+                  backgroundColor: TgPartyPalette.surface,
                 ),
               ),
             ),
