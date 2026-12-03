@@ -1647,23 +1647,25 @@ class _SessionHomePageState extends State<SessionHomePage> {
 
   @override
   Widget build(BuildContext context) {
+    // TGParty destination order adapted to Happy Live's existing screens:
+    // Rooms -> Moments -> Video feed -> Messages -> My profile.
     final pages = <Widget>[
-      FeedScreen(
-        repo: _feedRepository,
-        showBottomNav: false,
-        isActive: _currentIndex == 0,
-        onNavTap: _selectTab,
-        onLiveTap: () => _selectTab(1),
-      ),
       HappyHomeTab(
         name: _name,
         accessToken: widget.accessToken,
-        onDiscover: () => setState(() => _currentIndex = 2),
+        onDiscover: () => setState(() => _currentIndex = 1),
         onSoon: _soon,
       ),
       HappyPostsPage(
         accessToken: widget.accessToken,
         name: _name,
+      ),
+      FeedScreen(
+        repo: _feedRepository,
+        showBottomNav: false,
+        isActive: _currentIndex == 2,
+        onNavTap: _selectTab,
+        onLiveTap: () => _selectTab(2),
       ),
       _HappyMessagesTab(apiBase: _apiBase, accessToken: widget.accessToken),
       HappyProfilePage(
