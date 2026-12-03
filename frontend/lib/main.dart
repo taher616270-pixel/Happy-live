@@ -19,7 +19,6 @@ import 'dart:async';
 import 'widgets/custom_bottom_nav.dart';
 import 'widgets/tgparty_skin.dart';
 import 'widgets/swipe_tab_host.dart';
-import 'widgets/purple_tech_background.dart';
 import 'services/session_token_store.dart';
 import 'services/global_gift_events.dart';
 import 'widgets/global_gift_banner.dart';
@@ -109,7 +108,7 @@ class HappyLiveApp extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
             shape: const StadiumBorder(
-              side: BorderSide(color: Color(0x66E8C477), width: 1),
+              side: BorderSide(color: TgPartyPalette.border, width: 1),
             ),
             elevation: 10,
           ),
@@ -119,7 +118,13 @@ class HappyLiveApp extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Positioned.fill(child: PurpleTechBackground()),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(
+                      gradient: TgPartyPalette.pageGradient,
+                    ),
+                  ),
+                ),
                 if (child != null) child,
                 Positioned.fill(
                   child: GiftBannerHost(stream: GlobalGiftEvents.instance.events),
