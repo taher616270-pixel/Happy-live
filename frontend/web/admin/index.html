@@ -1015,7 +1015,6 @@ async function tgpartySplashBannersPage(){
     });
     document.querySelectorAll("[data-splash-toggle]").forEach(button=>button.onclick=async()=>{
       try{
-        const result=await api("/admin/tgparty/banners/splash/"+button.dataset.splashToggle);
         await api("/admin/tgparty/banners/splash/"+button.dataset.splashToggle,{method:"PATCH",body:JSON.stringify({isActive:button.dataset.active!=="1"})});
         await load();
       }catch(error){alert(error.message)}
