@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 const _gold = Color(0xFFF0A62B);
-const _inactive = Color(0xFFC9CAD6);
+const _inactive = Color(0xFF7E7B93);
+const _navBg = Color(0xFF0F0E17);
+const _borderTop = Color(0xFF262436);
 
-/// Persistent, controlled bottom navigation bar.
+/// Persistent, controlled bottom navigation bar styled in TGParty dark & gold.
 /// The parent page owns the single Scaffold, IndexedStack, and selected tab.
 class CustomBottomNav extends StatelessWidget {
   const CustomBottomNav({
@@ -34,12 +36,19 @@ class CustomBottomNav extends StatelessWidget {
       width: double.infinity,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.fromLTRB(12, 6, 12, 6 + bottomInset),
-        decoration: const BoxDecoration(
-          color: Color(0xFFFAFAFD),
-          border: Border(
-            top: BorderSide(color: Color(0xFFEDEDF3)),
+        padding: EdgeInsets.fromLTRB(10, 6, 10, 6 + bottomInset),
+        decoration: BoxDecoration(
+          color: _navBg,
+          border: const Border(
+            top: BorderSide(color: _borderTop, width: 1.0),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.45),
+              blurRadius: 16,
+              offset: const Offset(0, -4),
+            ),
+          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.max,
@@ -71,18 +80,36 @@ class CustomBottomNav extends StatelessWidget {
       onTap: () {
         if (index != currentIndex) onTap(index);
       },
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFFEDEDF2) : Colors.transparent,
-          borderRadius: BorderRadius.circular(30),
+          color: active ? const Color(0x26F0A62B) : Colors.transparent,
+          borderRadius: BorderRadius.circular(22),
+          border: active
+              ? Border.all(color: const Color(0x55F0A62B), width: 1.0)
+              : Border.all(color: Colors.transparent, width: 1.0),
+          boxShadow: active
+              ? const [
+                  BoxShadow(
+                    color: Color(0x28F0A62B),
+                    blurRadius: 10,
+                    spreadRadius: 0.5,
+                  ),
+                ]
+              : null,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 27, color: color),
-            const SizedBox(height: 2),
+            Icon(
+              icon,
+              size: active ? 26 : 25,
+              color: color,
+            ),
+            const SizedBox(height: 3),
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -92,8 +119,9 @@ class CustomBottomNav extends StatelessWidget {
                   softWrap: false,
                   style: TextStyle(
                     color: color,
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    letterSpacing: active ? 0.2 : 0,
                   ),
                 ),
               ),

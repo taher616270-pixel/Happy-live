@@ -78,11 +78,11 @@ Future<void> main() async {
 class HappyLiveApp extends StatelessWidget {
   const HappyLiveApp({super.key});
 
-  static const background = Color(0xFF09080D);
-  static const surface = Color(0xFF17131F);
-  static const gold = Color(0xFFE8C477);
-  static const purple = Color(0xFFD9A93C);
-  static const muted = Color(0xFFAAA2B5);
+  static const background = Color(0xFF0B0A12);
+  static const surface = Color(0xFF181724);
+  static const gold = Color(0xFFF0A62B);
+  static const purple = Color(0xFFF0A62B);
+  static const muted = Color(0xFFA6A2B8);
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +99,7 @@ class HappyLiveApp extends StatelessWidget {
         return SnackBarTheme(
           data: SnackBarThemeData(
             behavior: SnackBarBehavior.floating,
-            backgroundColor: const Color(0xEE24202B),
+            backgroundColor: const Color(0xEE181724),
             contentTextStyle: const TextStyle(
               color: Colors.white,
               fontFamily: 'Tajawal',
@@ -107,7 +107,7 @@ class HappyLiveApp extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
             shape: const StadiumBorder(
-              side: BorderSide(color: Color(0x66E8C477), width: 1),
+              side: BorderSide(color: Color(0x66F0A62B), width: 1),
             ),
             elevation: 10,
           ),
@@ -1686,11 +1686,11 @@ class _SessionHomePageState extends State<SessionHomePage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF7EBCB),
-              Color(0xFFFAF6EA),
-              Color(0xFFF6F7FB),
+              Color(0xFF0B0A12),
+              Color(0xFF14131F),
+              Color(0xFF0E0D16),
             ],
-            stops: [0.0, 0.3, 0.55],
+            stops: [0.0, 0.45, 1.0],
           ),
         ),
         child: Scaffold(
@@ -1889,8 +1889,8 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter, end: Alignment.bottomCenter,
-          colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
-          stops: [0.0, 0.3, 0.55],
+          colors: [Color(0xFF0B0A12), Color(0xFF14131F), Color(0xFF0E0D16)],
+          stops: [0.0, 0.45, 1.0],
         ),
       ),
       child: Column(
@@ -1898,24 +1898,24 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('الرسائل', style: TextStyle(color: Color(0xFF1E2233), fontSize: 25, fontWeight: FontWeight.w900)),
+              const Text('الرسائل', style: TextStyle(color: Color(0xFFF5F4FA), fontSize: 25, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
-              const Text('محادثاتك الخاصة ومجموعاتك في مكان واحد', style: TextStyle(color: Color(0xFF9A98AD), fontSize: 12)),
+              const Text('محادثاتك الخاصة ومجموعاتك في مكان واحد', style: TextStyle(color: Color(0xFFA6A2B8), fontSize: 12)),
               const SizedBox(height: 16),
               TextField(
                 controller: _search,
                 onChanged: _onSearchChanged,
                 textDirection: TextDirection.rtl,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(color: Color(0xFF1E2233), fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: Color(0xFFF5F4FA), fontSize: 14, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   hintText: 'ابحث عن أصدقاء أو مجموعات الدردشة',
-                  hintStyle: const TextStyle(color: Color(0xFF777789), fontSize: 13),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9A98AD)),
-                  filled: true, fillColor: Colors.white,
+                  hintStyle: const TextStyle(color: Color(0xFF757288), fontSize: 13),
+                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFF0A62B)),
+                  filled: true, fillColor: const Color(0xFF181724),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFFE4E4EC))),
-                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFFD9A93C), width: 1.3)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFF262436))),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: Color(0xFFF0A62B), width: 1.3)),
                 ),
               ),
             ]),
@@ -1963,18 +1963,18 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
                       final group = item['kind'] == 'group';
                       final title = (item['displayName'] ?? (group ? item['title'] : 'محادثة')).toString();
                       return Card(
-                        elevation: 0, color: Colors.white,
+                        elevation: 0, color: const Color(0xFF181724),
                         margin: const EdgeInsets.symmetric(vertical: 4),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: Color(0xFFECE7DB))),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: Color(0xFF262436))),
                         child: ListTile(
                           leading: group
-                            ? const CircleAvatar(backgroundColor: Color(0xFFFFF2D3), child: Icon(Icons.groups_rounded, color: Color(0xFFD0A044)))
+                            ? const CircleAvatar(backgroundColor: Color(0x33F0A62B), child: Icon(Icons.groups_rounded, color: Color(0xFFF0A62B)))
                             : _avatar(item['avatarUrl']?.toString()),
-                          title: Text(title, style: const TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w800)),
-                          subtitle: Text((item['lastMessage'] ?? 'ابدأ المحادثة').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF9291A0), fontSize: 11)),
+                          title: Text(title, style: const TextStyle(color: Color(0xFFF5F4FA), fontWeight: FontWeight.w800)),
+                          subtitle: Text((item['lastMessage'] ?? 'ابدأ المحادثة').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFFA6A2B8), fontSize: 11)),
                           trailing: (item['unreadCount'] as num? ?? 0) > 0
-                            ? CircleAvatar(radius: 12, backgroundColor: const Color(0xFFD9A93C), child: Text('${item['unreadCount']}', style: const TextStyle(color: Colors.white, fontSize: 10)))
-                            : const Icon(Icons.chevron_left_rounded, color: Color(0xFFC5A45D)),
+                            ? CircleAvatar(radius: 12, backgroundColor: const Color(0xFFF0A62B), child: Text('${item['unreadCount']}', style: const TextStyle(color: Colors.white, fontSize: 10)))
+                            : const Icon(Icons.chevron_left_rounded, color: Color(0xFFF0A62B)),
                           onTap: () => _openConversation({...item, 'displayName': title}),
                         ),
                       );
@@ -2305,11 +2305,11 @@ class _HappyPlaceholderTab extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF7EBCB),
-              Color(0xFFFAF6EA),
-              Color(0xFFF6F7FB),
+              Color(0xFF0B0A12),
+              Color(0xFF14131F),
+              Color(0xFF0E0D16),
             ],
-            stops: [0.0, 0.3, 0.55],
+            stops: [0.0, 0.45, 1.0],
           ),
         ),
         child: ListView(
