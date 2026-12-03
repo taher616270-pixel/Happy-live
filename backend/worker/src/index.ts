@@ -326,10 +326,10 @@ async function checkAuthRateLimit(db: D1Database, ip: string): Promise<boolean> 
 
 
 type AdminRole = "owner" | "admin" | "moderator";
-type AdminPermission = "dashboard.read" | "reports.read" | "reports.manage" | "users.read" | "users.manage" | "users.kick" | "users.roles.manage" | "rooms.read" | "rooms.manage" | "rooms.moderate" | "audit.read" | "agora.read" | "agora.manage" | "word_filter.read" | "word_filter.manage";
+type AdminPermission = "dashboard.read" | "reports.read" | "reports.manage" | "users.read" | "users.manage" | "users.kick" | "users.roles.manage" | "rooms.read" | "rooms.manage" | "rooms.moderate" | "audit.read" | "agora.read" | "agora.manage" | "word_filter.read" | "word_filter.manage" | "tgparty_banners.read" | "tgparty_banners.manage";
 type AdminActor = { id: string; username: string; display_name: string; role: AdminRole };
 const ADMIN_ROLE_PERMISSIONS: Record<Exclude<AdminRole, "owner">, ReadonlySet<AdminPermission>> = {
-  admin: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","users.manage","users.kick","rooms.read","rooms.manage","rooms.moderate","audit.read","agora.read","agora.manage","word_filter.read","word_filter.manage"]),
+  admin: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","users.manage","users.kick","rooms.read","rooms.manage","rooms.moderate","audit.read","agora.read","agora.manage","word_filter.read","word_filter.manage","tgparty_banners.read","tgparty_banners.manage"]),
   moderator: new Set<AdminPermission>(["dashboard.read","reports.read","reports.manage","users.read","rooms.read","audit.read"])
 };
 function hasAdminPermission(actor: AdminActor, permission: AdminPermission): boolean {
@@ -610,6 +610,150 @@ export default {
       }
     }
 
+
+
+    // TGParty Banners splash admin API. It uses only the isolated TGParty database.
+    const tgpartySplashAdmin = url.pathname.match(/^\\/api\\/v1\\/admin\\/tgparty\\/banners\\/splash(?:\\/([0-9a-f-]{36}))?$/i);
+    if (tgpartySplashAdmin && ["GET", "POST", "PATCH", "DELETE"].includes(request.method)) {
+      if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
+      if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
+      try {
+        const actor = await authenticatedAdmin(request, env.DB);
+        if (!actor) return json({ error: "authentication_required" }, 401, origin, env);
+        const write = request.method !== "GET";
+        if (!hasAdminPermission(actor, write ? "tgparty_banners.manage" : "tgparty_banners.read")) {
+          return json({ error: "permission_denied" }, 403, origin, env);
+        }
+        const db = env.TGPARTY_DB;
+        const store = createTgpartyStore(db);
+        const principalId = await getOrCreateTgpartyAdminPrincipal(store, actor.id, actor.display_name || actor.username);
+        const bannerId = tgpartySplashAdmin[1];
+        const audit = (action: string, targetId: string | null, before: unknown, after: unknown) =>
+          db.prepare(
+            "INSERT INTO tgparty_admin_audit_log (id, actor_admin_id, action, resource_type, resource_id, before_json, after_json) VALUES (?, ?, ?, 'splash_banner', ?, ?, ?)"
+          ).bind(crypto.randomUUID(), principalId, action, targetId, before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
+
+        if (request.method === "GET" && bannerId) {
+          const row = await db.prepare(
+            "SELECT id, image_url AS imageUrl, publish_at AS publishAt, expire_days AS expireDays, is_active AS isActive, is_event AS isEvent, event_type AS eventType, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_splash_banners WHERE id = ? LIMIT 1"
+          ).bind(bannerId).first();
+          if (!row) return json({ error: "banner_not_found" }, 404, origin, env);
+          return json({ ok: true, banner: row }, 200, origin, env);
+        }
+
+        if (request.method === "GET") {
+          const q = (url.searchParams.get("q") || "").trim().slice(0, 120);
+          const page = Math.max(1, Math.min(100000, Number(url.searchParams.get("page") || 1) || 1));
+          const limit = Math.max(10, Math.min(100, Number(url.searchParams.get("limit") || 25) || 25));
+          const where = q ? " WHERE image_url LIKE ?" : "";
+          const binds: (string | number)[] = q ? ["%" + q + "%"] : [];
+          const count = await db.prepare("SELECT COUNT(*) AS total FROM tgparty_splash_banners" + where)
+            .bind(...binds).first<{ total: number }>();
+          const rows = await db.prepare(
+            "SELECT id, image_url AS imageUrl, publish_at AS publishAt, expire_days AS expireDays, is_active AS isActive, is_event AS isEvent, event_type AS eventType, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_splash_banners" +
+            where + " ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?"
+          ).bind(...binds, limit, (page - 1) * limit).all();
+          return json({ ok: true, page, limit, total: Number(count?.total || 0), banners: rows.results || [] }, 200, origin, env);
+        }
+
+        if (Number(request.headers.get("content-length") || 0) > 32000) {
+          return json({ error: "request_too_large" }, 413, origin, env);
+        }
+        let body: Record<string, unknown>;
+        try { body = await request.json() as Record<string, unknown>; }
+        catch { return json({ error: "invalid_json" }, 400, origin, env); }
+
+        const parseImageUrl = (value: unknown): string | null => {
+          if (typeof value !== "string") return null;
+          const text = value.trim();
+          if (!text || text.length > 2048) return null;
+          try {
+            const parsed = new URL(text);
+            return parsed.protocol === "https:" && parsed.hostname ? parsed.toString() : null;
+          } catch { return null; }
+        };
+        const parseExpire = (value: unknown, fallback: number): number | null => {
+          if (value === undefined) return fallback;
+          const n = Number(value);
+          return Number.isInteger(n) && n >= 0 && n <= 3650 ? n : null;
+        };
+
+        if (request.method === "POST") {
+          const imageUrl = parseImageUrl(body.imageUrl);
+          const expireDays = parseExpire(body.expireDays, 0);
+          const isActive = typeof body.isActive === "boolean" ? (body.isActive ? 1 : 0) : 1;
+          const publishNow = body.publishNow === true;
+          if (!imageUrl) return json({ error: "invalid_image_url_https_required" }, 400, origin, env);
+          if (expireDays === null) return json({ error: "invalid_expire_days" }, 400, origin, env);
+          const isEvent = body.isEvent === true ? 1 : 0;
+          const eventType = typeof body.eventType === "string" ? body.eventType.trim().slice(0, 120) : "";
+          const id = crypto.randomUUID();
+          const now = new Date().toISOString();
+          const publishAt = publishNow ? now : null;
+          const after = { imageUrl, publishAt, expireDays, isActive, isEvent, eventType: eventType || null };
+          await db.batch([
+            db.prepare("INSERT INTO tgparty_splash_banners (id, image_url, publish_at, expire_days, is_active, is_event, event_type, created_by_admin_id, updated_by_admin_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+              .bind(id, imageUrl, publishAt, expireDays, isActive, isEvent, eventType || null, principalId, principalId, now, now),
+            audit("banners.splash.create", id, null, after)
+          ]);
+          return json({ ok: true, id }, 201, origin, env);
+        }
+
+        if (!bannerId) return json({ error: "banner_id_required" }, 400, origin, env);
+        const current = await db.prepare(
+          "SELECT id, image_url, publish_at, expire_days, is_active, is_event, event_type FROM tgparty_splash_banners WHERE id = ? LIMIT 1"
+        ).bind(bannerId).first<{
+          id: string; image_url: string; publish_at: string | null; expire_days: number; is_active: number; is_event: number; event_type: string | null;
+        }>();
+        if (!current) return json({ error: "banner_not_found" }, 404, origin, env);
+
+        if (request.method === "PATCH") {
+          const imageUrl = body.imageUrl === undefined ? current.image_url : parseImageUrl(body.imageUrl);
+          const expireDays = parseExpire(body.expireDays, current.expire_days);
+          const isActive = typeof body.isActive === "boolean" ? (body.isActive ? 1 : 0) : current.is_active;
+          const isEvent = typeof body.isEvent === "boolean" ? (body.isEvent ? 1 : 0) : current.is_event;
+          const eventType = typeof body.eventType === "string" ? body.eventType.trim().slice(0, 120) : current.event_type;
+          const publishAt = typeof body.publishNow === "boolean" ? (body.publishNow ? new Date().toISOString() : null) : current.publish_at;
+          if (!imageUrl) return json({ error: "invalid_image_url_https_required" }, 400, origin, env);
+          if (expireDays === null) return json({ error: "invalid_expire_days" }, 400, origin, env);
+          const before = { imageUrl: current.image_url, publishAt: current.publish_at, expireDays: current.expire_days, isActive: current.is_active, isEvent: current.is_event, eventType: current.event_type };
+          const after = { imageUrl, publishAt, expireDays, isActive, isEvent, eventType: eventType || null };
+          await db.batch([
+            db.prepare("UPDATE tgparty_splash_banners SET image_url = ?, publish_at = ?, expire_days = ?, is_active = ?, is_event = ?, event_type = ?, updated_by_admin_id = ?, updated_at = ? WHERE id = ?")
+              .bind(imageUrl, publishAt, expireDays, isActive, isEvent, eventType || null, principalId, new Date().toISOString(), bannerId),
+            audit("banners.splash.update", bannerId, before, after)
+          ]);
+          return json({ ok: true, id: bannerId }, 200, origin, env);
+        }
+
+        await db.batch([
+          db.prepare("DELETE FROM tgparty_splash_banners WHERE id = ?").bind(bannerId),
+          audit("banners.splash.delete", bannerId, { imageUrl: current.image_url, publishAt: current.publish_at, isActive: current.is_active }, null)
+        ]);
+        return json({ ok: true, deleted: true }, 200, origin, env);
+      } catch (error) {
+        console.error("[tgparty.banners.splash.admin] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ error: "tgparty_splash_banners_unavailable" }, 503, origin, env);
+      }
+    }
+
+    // TGParty splash feed remains hidden until the complete Banners module is ready.
+    if (url.pathname === "/api/v1/tgparty/banners/splash" && request.method === "GET") {
+      if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
+      try {
+        if (!(await isTgpartyModuleEnabled(createTgpartyStore(env.TGPARTY_DB), "Banners"))) {
+          return json({ error: "tgparty_module_not_ready" }, 404, origin, env);
+        }
+        const now = new Date().toISOString();
+        const rows = await env.TGPARTY_DB.prepare(
+          "SELECT id, image_url AS imageUrl, publish_at AS publishAt, expire_days AS expireDays, is_event AS isEvent, event_type AS eventType FROM tgparty_splash_banners WHERE is_active = 1 AND publish_at IS NOT NULL AND publish_at <= ? AND (expire_days = 0 OR datetime(created_at, '+' || expire_days || ' days') > datetime(?)) ORDER BY publish_at DESC, created_at DESC LIMIT 20"
+        ).bind(now, now).all();
+        return json({ ok: true, banners: rows.results || [] }, 200, origin, env);
+      } catch (error) {
+        console.error("[tgparty.banners.splash.public] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ error: "tgparty_splash_banners_unavailable" }, 503, origin, env);
+      }
+    }
 
     // TGParty WordFilter admin API. The feature's data stays in TGPARTY_DB;
     // the administrator identity and authorization come only from Happy Live.
