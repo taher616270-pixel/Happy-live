@@ -656,12 +656,18 @@ export default {
           return json({ ok: true, page, limit, total: Number(count?.total || 0), banners: rows.results || [] }, 200, origin, env);
         }
 
-        if (Number(request.headers.get("content-length") || 0) > 32000) {
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).byteLength > 32000) {
           return json({ error: "request_too_large" }, 413, origin, env);
         }
         let body: Record<string, unknown>;
-        try { body = await request.json() as Record<string, unknown>; }
-        catch { return json({ error: "invalid_json" }, 400, origin, env); }
+        try {
+          const parsed = JSON.parse(rawBody) as unknown;
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+            return json({ error: "invalid_json" }, 400, origin, env);
+          }
+          body = parsed as Record<string, unknown>;
+        } catch { return json({ error: "invalid_json" }, 400, origin, env); }
 
         const parseImageUrl = (value: unknown): string | null => {
           if (typeof value !== "string") return null;
