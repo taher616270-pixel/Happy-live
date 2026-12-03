@@ -239,7 +239,7 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
             children: [
               CircleAvatar(
                 radius: 20,
-                backgroundColor: TgPartyPalette.surface12,
+                backgroundColor: TgPartyPalette.surfaceElevated,
                 backgroundImage: widget.ownerAvatar,
               ),
               const SizedBox(width: 10),
