@@ -1736,7 +1736,7 @@ class _BroadcastComingSoonPage extends StatelessWidget {
             Text(
               'البث المباشر',
               style: TextStyle(
-                color: TgPartyPalette.textPrimary,
+                color: TgPartyPalette.text,
                 fontSize: 22,
                 fontWeight: FontWeight.w900,
               ),
