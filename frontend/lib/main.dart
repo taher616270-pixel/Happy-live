@@ -402,10 +402,10 @@ class _LoginPageState extends State<LoginPage> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, refreshDialog) => AlertDialog(
-          backgroundColor: const Color(0xFFFAF6EA),
+          backgroundColor: TgPartyPalette.surfaceElevated,
           title: const Text(
             'تأكيد إنشاء الحساب',
-            style: TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w900),
+            style: TextStyle(color: TgPartyPalette.background, fontWeight: FontWeight.w900),
             textAlign: TextAlign.center,
           ),
           content: Column(
@@ -413,7 +413,7 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               const Text(
                 'إذا لم يكن لديك حساب في Happy Live، فسيتم إنشاء حساب جديد باستخدام بريد Google. يجب أن يكون عمرك 18 سنة أو أكثر.',
-                style: TextStyle(color: Color(0xFF555568), height: 1.6),
+                style: TextStyle(color: TgPartyPalette.muted, height: 1.6),
                 textAlign: TextAlign.center,
               ),
               CheckboxListTile(
@@ -421,10 +421,10 @@ class _LoginPageState extends State<LoginPage> {
                 onChanged: (value) => refreshDialog(() => accepted = value ?? false),
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
-                activeColor: const Color(0xFFC99B4D),
+                activeColor: TgPartyPalette.accentPurple,
                 title: const Text(
                   'أؤكد أن عمري 18 سنة أو أكثر وأوافق على الشروط وسياسة الخصوصية',
-                  style: TextStyle(color: Color(0xFF1E2233), fontSize: 12, height: 1.4),
+                  style: TextStyle(color: TgPartyPalette.background, fontSize: 12, height: 1.4),
                 ),
               ),
               Wrap(
@@ -455,7 +455,7 @@ class _LoginPageState extends State<LoginPage> {
               onPressed: accepted ? () => Navigator.pop(dialogContext, true) : null,
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFFD9A93C),
-                foregroundColor: const Color(0xFF1E2233),
+                foregroundColor: TgPartyPalette.background,
               ),
               child: const Text('متابعة'),
             ),
@@ -549,7 +549,7 @@ class _LoginPageState extends State<LoginPage> {
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: Dialog(
-          backgroundColor: const Color(0xFF1E2233),
+          backgroundColor: TgPartyPalette.background,
           insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(22),
@@ -577,7 +577,7 @@ class _LoginPageState extends State<LoginPage> {
                     const Text(
                       'اختر رمز الدولة ثم أدخل رقم هاتفك',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: const Color(0xFF8B899A), fontSize: 12),
+                      style: TextStyle(color: TgPartyPalette.muted, fontSize: 12),
                     ),
                     const SizedBox(height: 22),
                     InkWell(
@@ -587,7 +587,7 @@ class _LoginPageState extends State<LoginPage> {
                         showModalBottomSheet<void>(
                           context: dialogContext,
                           isScrollControlled: true,
-                          backgroundColor: const Color(0xFF1E2233),
+                          backgroundColor: TgPartyPalette.background,
                           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
                           builder: (countryContext) => StatefulBuilder(
                             builder: (countryContext, refreshCountries) {
@@ -613,9 +613,9 @@ class _LoginPageState extends State<LoginPage> {
                                         style: const TextStyle(color: TgPartyPalette.text),
                                         decoration: InputDecoration(
                                           hintText: 'ابحث عن اسم الدولة أو رمزها',
-                                          hintStyle: const TextStyle(color: const Color(0xFF8B899A)),
+                                          hintStyle: const TextStyle(color: TgPartyPalette.muted),
                                           prefixIcon: const Icon(Icons.search, color: HappyLiveApp.gold),
-                                          filled: true, fillColor: const Color(0xFFFAF6EA),
+                                          filled: true, fillColor: TgPartyPalette.surfaceElevated,
                                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                                           enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: TgPartyPalette.border)),
                                         ),
@@ -674,9 +674,9 @@ class _LoginPageState extends State<LoginPage> {
                         height: 52,
                         padding: const EdgeInsets.symmetric(horizontal: 13),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAF6EA),
+                          color: TgPartyPalette.surfaceElevated,
                           borderRadius: BorderRadius.circular(13),
-                          border: Border.all(color: const Color(0xFFE4E4EC)),
+                          border: Border.all(color: TgPartyPalette.border),
                         ),
                         child: Row(
                           children: [
@@ -714,9 +714,9 @@ class _LoginPageState extends State<LoginPage> {
                               style: const TextStyle(color: HappyLiveApp.gold, fontSize: 16, fontWeight: FontWeight.w900),
                               decoration: InputDecoration(
                                 hintText: '+966',
-                                hintStyle: const TextStyle(color: const Color(0xFF8B899A)),
+                                hintStyle: const TextStyle(color: TgPartyPalette.muted),
                                 filled: true,
-                                fillColor: const Color(0xFFFAF6EA),
+                                fillColor: TgPartyPalette.surfaceElevated,
 
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: TgPartyPalette.border)),
@@ -734,9 +734,9 @@ class _LoginPageState extends State<LoginPage> {
                               style: const TextStyle(color: TgPartyPalette.text, fontSize: 17, letterSpacing: 1),
                               decoration: InputDecoration(
                                 hintText: 'رقم الهاتف',
-                                hintStyle: const TextStyle(color: const Color(0xFF8B899A), fontSize: 14),
+                                hintStyle: const TextStyle(color: TgPartyPalette.muted, fontSize: 14),
                                 filled: true,
-                                fillColor: const Color(0xFFFAF6EA),
+                                fillColor: TgPartyPalette.surfaceElevated,
                                 prefixIcon: const Icon(Icons.phone_rounded, color: HappyLiveApp.gold, size: 20),
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: TgPartyPalette.border)),
@@ -755,7 +755,7 @@ class _LoginPageState extends State<LoginPage> {
                           child: OutlinedButton(
                             onPressed: () => Navigator.pop(dialogContext),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFF8B899A),
+                              foregroundColor: TgPartyPalette.muted,
                               side: const BorderSide(color: TgPartyPalette.border),
                               minimumSize: const Size.fromHeight(47),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -824,7 +824,7 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: const Color(0xFF292B3A),
+        backgroundColor: TgPartyPalette.surface,
         elevation: 12,
         duration: const Duration(seconds: 4),
         margin: EdgeInsets.fromLTRB(
@@ -1008,15 +1008,15 @@ class _LoginPageState extends State<LoginPage> {
   }) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF73798C), fontSize: 14),
+      hintStyle: const TextStyle(color: TgPartyPalette.muted, fontSize: 14),
       prefixIcon: Icon(icon, color: HappyLiveApp.gold, size: 20),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFFAF6EA),
+      fillColor: TgPartyPalette.surfaceElevated,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Color(0xFFD5D9E3)),
+        borderSide: const BorderSide(color: TgPartyPalette.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(15),
@@ -1041,7 +1041,7 @@ class _LoginPageState extends State<LoginPage> {
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: false,
       body: Container(
-        color: const Color(0xFFF6F7FB),
+        color: TgPartyPalette.background,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -1090,7 +1090,7 @@ class _LoginPageState extends State<LoginPage> {
                               : 'سجّل دخولك وتواصل مع عالمك',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            color: const Color(0xFF62697D),
+                            color: TgPartyPalette.muted,
                             fontSize: 14,
                           ),
                         ),
@@ -1146,7 +1146,7 @@ class _LoginPageState extends State<LoginPage> {
                               onPressed: () => setState(() => _hidePassword = !_hidePassword),
                               icon: Icon(
                                 _hidePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                color: const Color(0xFF62697D),
+                                color: TgPartyPalette.muted,
                                 size: 20,
                               ),
                             ),
@@ -1170,7 +1170,7 @@ class _LoginPageState extends State<LoginPage> {
                                 onPressed: () => setState(() => _hideConfirmPassword = !_hideConfirmPassword),
                                 icon: Icon(
                                   _hideConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: const Color(0xFF62697D),
+                                  color: TgPartyPalette.muted,
                                   size: 20,
                                 ),
                               ),
@@ -1190,12 +1190,12 @@ class _LoginPageState extends State<LoginPage> {
                             title: Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const Text('أوافق على ', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
+                                const Text('أوافق على ', style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
                                 InkWell(
                                   onTap: () => _openLegalDocument('terms'),
                                   child: const Text('الشروط والأحكام', style: TextStyle(color: HappyLiveApp.gold, fontSize: 12, decoration: TextDecoration.underline)),
                                 ),
-                                const Text(' و', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
+                                const Text(' و', style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
                                 InkWell(
                                   onTap: () => _openLegalDocument('privacy'),
                                   child: const Text('سياسة الخصوصية', style: TextStyle(color: HappyLiveApp.gold, fontSize: 12, decoration: TextDecoration.underline)),
@@ -1222,7 +1222,7 @@ class _LoginPageState extends State<LoginPage> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               gradient: const LinearGradient(
-                                colors: [HappyLiveApp.gold, Color(0xFFC99B4D)],
+                                colors: [TgPartyPalette.accent, TgPartyPalette.accentPurple],
                               ),
                               boxShadow: const [
                                 BoxShadow(color: Color(0x22D9A93C), blurRadius: 18, offset: Offset(0, 7)),
@@ -1233,11 +1233,11 @@ class _LoginPageState extends State<LoginPage> {
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 shadowColor: Colors.transparent,
-                                foregroundColor: const Color(0xFF1E2233),
+                                foregroundColor: TgPartyPalette.background,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
                               ),
                               child: _isSubmitting
-                                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: Color(0xFF1E2233)))
+                                  ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: TgPartyPalette.background))
                                   : Text(
                                       _isRegister ? 'إنشاء حساب' : 'تسجيل الدخول',
                                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
@@ -1248,12 +1248,12 @@ class _LoginPageState extends State<LoginPage> {
                         const SizedBox(height: 22),
                         const Row(
                           children: [
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
+                            Expanded(child: Divider(color: TgPartyPalette.border)),
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 14),
-                              child: Text('أو', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
+                              child: Text('أو', style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
                             ),
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
+                            Expanded(child: Divider(color: TgPartyPalette.border)),
                           ],
                         ),
                         const SizedBox(height: 20),
@@ -1262,10 +1262,10 @@ class _LoginPageState extends State<LoginPage> {
                           child: OutlinedButton(
                             onPressed: _isSubmitting ? null : _signInWithGoogle,
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFD5D9E3)),
-                              backgroundColor: const Color(0xFFFAF6EA),
+                              side: const BorderSide(color: TgPartyPalette.border),
+                              backgroundColor: TgPartyPalette.surfaceElevated,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                              foregroundColor: const Color(0xFF1E2233),
+                              foregroundColor: TgPartyPalette.background,
                             ),
                             child: const Row(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -1284,10 +1284,10 @@ class _LoginPageState extends State<LoginPage> {
                             child: OutlinedButton(
                               onPressed: _showNotConnected,
                               style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFFD5D9E3)),
-                                backgroundColor: const Color(0xFFFAF6EA),
+                                side: const BorderSide(color: TgPartyPalette.border),
+                                backgroundColor: TgPartyPalette.surfaceElevated,
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                                foregroundColor: const Color(0xFF1E2233),
+                                foregroundColor: TgPartyPalette.background,
                               ),
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -1303,15 +1303,15 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                         const Row(
                           children: [
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
+                            Expanded(child: Divider(color: TgPartyPalette.border)),
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 14),
                               child: Text(
                                 'طرق تسجيل دخول أخرى',
-                                style: TextStyle(color: const Color(0xFF62697D), fontSize: 12),
+                                style: TextStyle(color: TgPartyPalette.muted, fontSize: 12),
                               ),
                             ),
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
+                            Expanded(child: Divider(color: TgPartyPalette.border)),
                           ],
                         ),
                         const SizedBox(height: 16),
@@ -1324,8 +1324,8 @@ class _LoginPageState extends State<LoginPage> {
                                 label: const SizedBox.shrink(),
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size.fromHeight(50),
-                                  foregroundColor: const Color(0xFF1E2233),
-                                  side: const BorderSide(color: Color(0xFFD5D9E3)),
+                                  foregroundColor: TgPartyPalette.background,
+                                  side: const BorderSide(color: TgPartyPalette.border),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                 ),
                               ),
@@ -1338,8 +1338,8 @@ class _LoginPageState extends State<LoginPage> {
                                 label: const Text('ID', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.8, color: HappyLiveApp.gold)),
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size.fromHeight(50),
-                                  foregroundColor: const Color(0xFF1E2233),
-                                  side: const BorderSide(color: Color(0xFFD5D9E3)),
+                                  foregroundColor: TgPartyPalette.background,
+                                  side: const BorderSide(color: TgPartyPalette.border),
                                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                                 ),
                               ),
@@ -1352,7 +1352,7 @@ class _LoginPageState extends State<LoginPage> {
                           children: [
                             Text(
                               _isRegister ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟',
-                              style: const TextStyle(color: const Color(0xFF62697D), fontSize: 13),
+                              style: const TextStyle(color: TgPartyPalette.muted, fontSize: 13),
                             ),
                             TextButton(
                               onPressed: () => setState(() {
@@ -1370,7 +1370,7 @@ class _LoginPageState extends State<LoginPage> {
                         const Text(
                           'HAPPY LIVE  •  عالمك يبدأ هنا',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF73798C), fontSize: 10, letterSpacing: 1.2),
+                          style: TextStyle(color: TgPartyPalette.muted, fontSize: 10, letterSpacing: 1.2),
                         ),
                       ],
                     ),
@@ -1402,10 +1402,10 @@ class _LoginPageState extends State<LoginPage> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         contentPadding: const EdgeInsets.fromLTRB(24, 18, 24, 12),
         actionsPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
-        backgroundColor: const Color(0xFF1E2233),
+        backgroundColor: TgPartyPalette.background,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: Color(0xFFE4E4EC), width: 1),
+          side: const BorderSide(color: TgPartyPalette.border, width: 1),
         ),
         title: const Text(
           'استعادة كلمة المرور',
@@ -1420,7 +1420,7 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'أدخل بريدك الإلكتروني لاستعادة الوصول إلى حسابك',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: const Color(0xFF8B899A), fontSize: 13, height: 1.5),
+                style: TextStyle(color: TgPartyPalette.muted, fontSize: 13, height: 1.5),
               ),
               const SizedBox(height: 18),
               TextField(
@@ -1430,7 +1430,7 @@ class _LoginPageState extends State<LoginPage> {
                   hintText: 'البريد الإلكتروني',
                   prefixIcon: const Icon(Icons.mail_outline_rounded, color: HappyLiveApp.gold),
                   filled: true,
-                  fillColor: const Color(0xFFFAF6EA),
+                  fillColor: TgPartyPalette.surfaceElevated,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
@@ -1694,8 +1694,8 @@ class _SessionHomePageState extends State<SessionHomePage> {
             end: Alignment.bottomCenter,
             colors: [
               Color(0xFFF7EBCB),
-              Color(0xFFFAF6EA),
-              Color(0xFFF6F7FB),
+              TgPartyPalette.surfaceElevated,
+              TgPartyPalette.background,
             ],
             stops: [0.0, 0.3, 0.55],
           ),
@@ -1879,15 +1879,15 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
       url: (url ?? '').trim(),
       size: size,
       backgroundColor: TgPartyPalette.surfaceElevated,
-      fallback: const Icon(Icons.person_rounded, color: Color(0xFFD0A044)),
+      fallback: const Icon(Icons.person_rounded, color: TgPartyPalette.accentPurple),
     );
   }
 
   Widget _personTile(Map<String, dynamic> user) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
     leading: _avatar(user['avatarUrl']?.toString()),
-    title: Text((user['name'] ?? 'مستخدم').toString(), style: const TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w800)),
-    subtitle: Text('ID: ${user['userCode'] ?? '—'}', style: const TextStyle(color: Color(0xFF9291A0), fontSize: 11)),
+    title: Text((user['name'] ?? 'مستخدم').toString(), style: const TextStyle(color: TgPartyPalette.background, fontWeight: FontWeight.w800)),
+    subtitle: Text('ID: ${user['userCode'] ?? '—'}', style: const TextStyle(color: TgPartyPalette.muted, fontSize: 11)),
     trailing: const Icon(Icons.chat_bubble_outline_rounded, color: Color(0xFFD9A93C)),
     onTap: () => _startDirect(user),
   );
@@ -1910,20 +1910,20 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('الرسائل', style: TextStyle(color: Color(0xFF1E2233), fontSize: 25, fontWeight: FontWeight.w900)),
+              const Text('الرسائل', style: TextStyle(color: TgPartyPalette.background, fontSize: 25, fontWeight: FontWeight.w900)),
               const SizedBox(height: 5),
-              const Text('محادثاتك الخاصة ومجموعاتك في مكان واحد', style: TextStyle(color: Color(0xFF9A98AD), fontSize: 12)),
+              const Text('محادثاتك الخاصة ومجموعاتك في مكان واحد', style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
               const SizedBox(height: 16),
               TextField(
                 controller: _search,
                 onChanged: _onSearchChanged,
                 textDirection: TextDirection.rtl,
                 textInputAction: TextInputAction.search,
-                style: const TextStyle(color: Color(0xFF1E2233), fontSize: 14, fontWeight: FontWeight.w600),
+                style: const TextStyle(color: TgPartyPalette.background, fontSize: 14, fontWeight: FontWeight.w600),
                 decoration: InputDecoration(
                   hintText: 'ابحث عن أصدقاء أو مجموعات الدردشة',
-                  hintStyle: const TextStyle(color: Color(0xFF777789), fontSize: 13),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9A98AD)),
+                  hintStyle: const TextStyle(color: TgPartyPalette.muted, fontSize: 13),
+                  prefixIcon: const Icon(Icons.search_rounded, color: TgPartyPalette.muted),
                   filled: true, fillColor: TgPartyPalette.surface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(17), borderSide: const BorderSide(color: TgPartyPalette.border)),
@@ -1941,22 +1941,22 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
                   if (hasQuery) ...[
                     if (_searching) const Padding(padding: EdgeInsets.all(18), child: Center(child: CircularProgressIndicator(color: Color(0xFFD9A93C)))),
                     if (!_searching && _users.isEmpty && _groups.isEmpty)
-                      const Padding(padding: EdgeInsets.all(24), child: Text('لا توجد نتائج مطابقة', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF9291A0)))),
+                      const Padding(padding: EdgeInsets.all(24), child: Text('لا توجد نتائج مطابقة', textAlign: TextAlign.center, style: TextStyle(color: TgPartyPalette.muted))),
                     if (_users.isNotEmpty) ...[
-                      const Padding(padding: EdgeInsets.fromLTRB(6, 8, 6, 6), child: Text('الأشخاص', style: TextStyle(color: Color(0xFF8D6B2A), fontWeight: FontWeight.w900))),
+                      const Padding(padding: EdgeInsets.fromLTRB(6, 8, 6, 6), child: Text('الأشخاص', style: TextStyle(color: TgPartyPalette.textSecondary, fontWeight: FontWeight.w900))),
                       ..._users.map(_personTile),
                     ],
                     if (_groups.isNotEmpty) ...[
-                      const Padding(padding: EdgeInsets.fromLTRB(6, 14, 6, 6), child: Text('مجموعات أنت عضو فيها', style: TextStyle(color: Color(0xFF8D6B2A), fontWeight: FontWeight.w900))),
+                      const Padding(padding: EdgeInsets.fromLTRB(6, 14, 6, 6), child: Text('مجموعات أنت عضو فيها', style: TextStyle(color: TgPartyPalette.textSecondary, fontWeight: FontWeight.w900))),
                       ..._groups.map((group) => ListTile(
-                        leading: const CircleAvatar(backgroundColor: Color(0xFFFFF2D3), child: Icon(Icons.groups_rounded, color: Color(0xFFD0A044))),
-                        title: Text((group['title'] ?? 'مجموعة').toString(), style: const TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w800)),
-                        subtitle: Text('${group['memberCount'] ?? 0} أعضاء', style: const TextStyle(color: Color(0xFF9291A0), fontSize: 11)),
+                        leading: const CircleAvatar(backgroundColor: TgPartyPalette.surfaceElevated, child: Icon(Icons.groups_rounded, color: TgPartyPalette.accentPurple)),
+                        title: Text((group['title'] ?? 'مجموعة').toString(), style: const TextStyle(color: TgPartyPalette.background, fontWeight: FontWeight.w800)),
+                        subtitle: Text('${group['memberCount'] ?? 0} أعضاء', style: const TextStyle(color: TgPartyPalette.muted, fontSize: 11)),
                         onTap: () => _openConversation({'id': group['conversationId'], 'kind': 'group', 'displayName': group['title']}),
                       )),
                     ],
                   ] else ...[
-                    const Padding(padding: EdgeInsets.fromLTRB(6, 8, 6, 8), child: Text('محادثاتك', style: TextStyle(color: Color(0xFF8D6B2A), fontWeight: FontWeight.w900))),
+                    const Padding(padding: EdgeInsets.fromLTRB(6, 8, 6, 8), child: Text('محادثاتك', style: TextStyle(color: TgPartyPalette.textSecondary, fontWeight: FontWeight.w900))),
                     if (_loading) const Padding(padding: EdgeInsets.all(25), child: Center(child: CircularProgressIndicator(color: Color(0xFFD9A93C)))),
                     if (!_loading && _conversations.isEmpty)
                       Container(
@@ -1966,9 +1966,9 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
                         child: const Column(children: [
                           Icon(Icons.forum_outlined, color: Color(0xFFD9A93C), size: 34),
                           SizedBox(height: 12),
-                          Text('لا توجد محادثات بعد', style: TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w900)),
+                          Text('لا توجد محادثات بعد', style: TextStyle(color: TgPartyPalette.background, fontWeight: FontWeight.w900)),
                           SizedBox(height: 6),
-                          Text('ابحث عن صديق وابدأ محادثتك الأولى.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF9A98AD), fontSize: 12)),
+                          Text('ابحث عن صديق وابدأ محادثتك الأولى.', textAlign: TextAlign.center, style: TextStyle(color: TgPartyPalette.muted, fontSize: 12)),
                         ]),
                       ),
                     ..._conversations.map((item) {
@@ -1980,13 +1980,13 @@ class _HappyMessagesTabState extends State<_HappyMessagesTab> {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: const BorderSide(color: TgPartyPalette.border)),
                         child: ListTile(
                           leading: group
-                            ? const CircleAvatar(backgroundColor: Color(0xFFFFF2D3), child: Icon(Icons.groups_rounded, color: Color(0xFFD0A044)))
+                            ? const CircleAvatar(backgroundColor: TgPartyPalette.surfaceElevated, child: Icon(Icons.groups_rounded, color: TgPartyPalette.accentPurple))
                             : _avatar(item['avatarUrl']?.toString()),
-                          title: Text(title, style: const TextStyle(color: Color(0xFF1E2233), fontWeight: FontWeight.w800)),
-                          subtitle: Text((item['lastMessage'] ?? 'ابدأ المحادثة').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF9291A0), fontSize: 11)),
+                          title: Text(title, style: const TextStyle(color: TgPartyPalette.background, fontWeight: FontWeight.w800)),
+                          subtitle: Text((item['lastMessage'] ?? 'ابدأ المحادثة').toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: TgPartyPalette.muted, fontSize: 11)),
                           trailing: (item['unreadCount'] as num? ?? 0) > 0
                             ? CircleAvatar(radius: 12, backgroundColor: const Color(0xFFD9A93C), child: Text('${item['unreadCount']}', style: const TextStyle(color: Colors.white, fontSize: 10)))
-                            : const Icon(Icons.chevron_left_rounded, color: Color(0xFFC5A45D)),
+                            : const Icon(Icons.chevron_left_rounded, color: TgPartyPalette.accentPurple),
                           onTap: () => _openConversation({...item, 'displayName': title}),
                         ),
                       );
@@ -2145,7 +2145,7 @@ class _HappyConversationPageState extends State<_HappyConversationPage> {
                             child: Text(
                               timestamp,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: Color(0xFF9A98AD), fontSize: 10, fontWeight: FontWeight.w400),
+                              style: const TextStyle(color: TgPartyPalette.muted, fontSize: 10, fontWeight: FontWeight.w400),
                             ),
                           ),
                         ),
@@ -2162,8 +2162,8 @@ class _HappyConversationPageState extends State<_HappyConversationPage> {
                           ),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             if (widget.conversation['kind'] == 'group')
-                              Text((message['senderName'] ?? 'مستخدم').toString(), style: const TextStyle(color: Color(0xFFB0832E), fontSize: 10, fontWeight: FontWeight.w900)),
-                            Text((message['text'] ?? '').toString(), style: const TextStyle(color: Color(0xFF1E2233), fontSize: 14, height: 1.5)),
+                              Text((message['senderName'] ?? 'مستخدم').toString(), style: const TextStyle(color: TgPartyPalette.accent, fontSize: 10, fontWeight: FontWeight.w900)),
+                            Text((message['text'] ?? '').toString(), style: const TextStyle(color: TgPartyPalette.background, fontSize: 14, height: 1.5)),
                           ]),
                         ),
                       ),
@@ -2177,10 +2177,10 @@ class _HappyConversationPageState extends State<_HappyConversationPage> {
             child: Row(children: [
               Expanded(child: TextField(
                 controller: _input, minLines: 1, maxLines: 4, textDirection: TextDirection.rtl,
-                style: const TextStyle(color: Color(0xFF1E2233), fontSize: 14),
+                style: const TextStyle(color: TgPartyPalette.background, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: 'اكتب رسالتك...',
-                  filled: true, fillColor: const Color(0xFFF7F5EF),
+                  filled: true, fillColor: TgPartyPalette.surface,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                 ),
@@ -2318,8 +2318,8 @@ class _HappyPlaceholderTab extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: [
               Color(0xFFF7EBCB),
-              Color(0xFFFAF6EA),
-              Color(0xFFF6F7FB),
+              TgPartyPalette.surfaceElevated,
+              TgPartyPalette.background,
             ],
             stops: [0.0, 0.3, 0.55],
           ),
@@ -2330,7 +2330,7 @@ class _HappyPlaceholderTab extends StatelessWidget {
             const Text(
               'الرسائل',
               style: TextStyle(
-                color: Color(0xFF1E2233),
+                color: TgPartyPalette.background,
                 fontSize: 25,
                 fontWeight: FontWeight.w900,
               ),
@@ -2338,27 +2338,27 @@ class _HappyPlaceholderTab extends StatelessWidget {
             const SizedBox(height: 5),
             const Text(
               'محادثاتك الخاصة في مكان واحد',
-              style: TextStyle(color: Color(0xFF9A98AD), fontSize: 12),
+              style: TextStyle(color: TgPartyPalette.muted, fontSize: 12),
             ),
             const SizedBox(height: 16),
             TextField(
               textDirection: TextDirection.rtl,
               textInputAction: TextInputAction.search,
               style: const TextStyle(
-                color: Color(0xFF1E2233),
+                color: TgPartyPalette.background,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
               decoration: InputDecoration(
                 hintText: 'ابحث عن أصدقاء أو مجموعات الدردشة',
                 hintStyle: const TextStyle(
-                  color: Color(0xFF777789),
+                  color: TgPartyPalette.muted,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
                 prefixIcon: const Icon(
                   Icons.search_rounded,
-                  color: Color(0xFF9A98AD),
+                  color: TgPartyPalette.muted,
                   size: 22,
                 ),
                 filled: true,
@@ -2387,7 +2387,7 @@ class _HappyPlaceholderTab extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE4E4EC)),
+                border: Border.all(color: TgPartyPalette.border),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x0D1E2233),
@@ -2402,7 +2402,7 @@ class _HappyPlaceholderTab extends StatelessWidget {
                     width: 62,
                     height: 62,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFAF6EA),
+                      color: TgPartyPalette.surfaceElevated,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Icon(
@@ -2415,7 +2415,7 @@ class _HappyPlaceholderTab extends StatelessWidget {
                   const Text(
                     'لا توجد محادثات بعد',
                     style: TextStyle(
-                      color: Color(0xFF1E2233),
+                      color: TgPartyPalette.background,
                       fontSize: 15,
                       fontWeight: FontWeight.w900,
                     ),
@@ -2425,7 +2425,7 @@ class _HappyPlaceholderTab extends StatelessWidget {
                     'ستظهر محادثاتك هنا عند تفعيل نظام الرسائل الخاصة.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFF9A98AD),
+                      color: TgPartyPalette.muted,
                       fontSize: 12,
                       height: 1.7,
                     ),
@@ -2481,7 +2481,7 @@ class _BrandHeader extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topRight,
               end: Alignment.bottomLeft,
-              colors: [Color(0xFFFFF9EC), Color(0xFFFFF2D3)],
+              colors: [TgPartyPalette.surface, TgPartyPalette.surfaceElevated],
             ),
             border: Border.all(color: TgPartyPalette.accent, width: 1.2),
             boxShadow: const [
@@ -2529,7 +2529,7 @@ class _FieldLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 9),
-    child: Text(label, style: const TextStyle(color: Color(0xFF30364A), fontSize: 13, fontWeight: FontWeight.w700)),
+    child: Text(label, style: const TextStyle(color: TgPartyPalette.text, fontSize: 13, fontWeight: FontWeight.w700)),
   );
 }
 
@@ -2647,7 +2647,7 @@ class LegalDocumentPage extends StatelessWidget {
                   children: [
                     Text(section.$1, style: const TextStyle(color: HappyLiveApp.gold, fontSize: 16, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 7),
-                    Text(section.$2, style: const TextStyle(color: Color(0xFFE2DCE8), fontSize: 14, height: 1.85)),
+                    Text(section.$2, style: const TextStyle(color: TgPartyPalette.border, fontSize: 14, height: 1.85)),
                   ],
                 ),
               )),
