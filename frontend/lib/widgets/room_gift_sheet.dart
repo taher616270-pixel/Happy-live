@@ -367,7 +367,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                         decoration: BoxDecoration(
                           color: TgPartyPalette.surfaceElevated,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x55E8C477)),
+                          border: Border.all(color: TgPartyPalette.border),
                           boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
                         ),
                         child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
@@ -395,7 +395,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       final child = HappyNetworkAvatar(
         url: hasImage ? url : '',
         size: 32,
-        backgroundColor: const Color(0xFF302B36),
+        backgroundColor: TgPartyPalette.surfaceElevated,
         fallback: Text(name.isEmpty ? '؟' : name.characters.first,
             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
       );
@@ -558,7 +558,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
               onTap: () => setState(() => _selectedGift = gift),
               child: Container(
                 decoration: BoxDecoration(
-                  color: selected ? const Color(0x44E8C477) : Colors.transparent,
+                  color: selected ? TgPartyPalette.border : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: selected ? _gold : Colors.transparent, width: 1.2),
                 ),
@@ -596,7 +596,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
               icon: const Icon(Icons.add_circle_outline, color: _gold, size: 18),
               label: const Text('اقترح هدية مخصصة', style: TextStyle(color: _gold, fontSize: 12)),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0x66E8C477)),
+                side: const BorderSide(color: TgPartyPalette.border),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 visualDensity: VisualDensity.compact,
               ),
@@ -627,10 +627,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: _requesting ? null : _pickCustomMedia, icon: const Icon(Icons.upload_file, color: _gold),
           label: Text(_customMediaName == null ? 'اختيار ملف GIF أو SVGA' : 'تغيير الملف', style: const TextStyle(color: _gold)),
-          style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0x66E8C477)))),
+          style: OutlinedButton.styleFrom(side: const BorderSide(color: TgPartyPalette.border))),
         if (_customMediaName != null) ...[
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFF211D27), borderRadius: BorderRadius.circular(10)),
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
               const Icon(Icons.movie_creation_outlined, color: _gold, size: 22),
               const SizedBox(width: 8),
@@ -643,7 +643,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
           onPressed: _requesting ? null : _pickCustomSound,
           icon: const Icon(Icons.music_note, color: _gold),
           label: Text(_customSoundName == null ? 'إضافة صوت MP3 (اختياري)' : 'تغيير صوت MP3', style: const TextStyle(color: _gold)),
-          style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0x66E8C477))),
+          style: OutlinedButton.styleFrom(side: const BorderSide(color: TgPartyPalette.border)),
         ),
         if (_customSoundName != null)
           Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [
@@ -654,7 +654,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
           ])),
         const Padding(padding: EdgeInsets.only(top: 8), child: Text('GIF أو SVGA حتى 5 ثوانٍ و10MB · صوت MP3 اختياري حتى 5MB', textAlign: TextAlign.center, style: TextStyle(color: _muted, fontSize: 10))),
         const SizedBox(height: 12),
-        FilledButton(onPressed: _requesting ? null : _submitCustomRequest, style: FilledButton.styleFrom(backgroundColor: const Color(0xFF8A2BFF), foregroundColor: Colors.white),
+        FilledButton(onPressed: _requesting ? null : _submitCustomRequest, style: FilledButton.styleFrom(backgroundColor: TgPartyPalette.accentPurple, foregroundColor: Colors.white),
           child: _requesting ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('رفع وإرسال للإدارة')),
       ]),
     );
@@ -679,10 +679,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         Container(
           height: 40,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xFF211D27), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(22)),
           child: Row(children: [
             PopupMenuButton<int>(
-              color: const Color(0xFF211D27),
+              color: TgPartyPalette.surface,
               onSelected: (value) => setState(() => _quantity = value),
               itemBuilder: (_) => _quantities.map((value) => PopupMenuItem<int>(value: value, child: Text(value.toString(), style: const TextStyle(color: Colors.white)))).toList(),
               child: Padding(
@@ -696,7 +696,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                 width: 92,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: _selectedGift == null || total > _balance ? const Color(0xFF514A57) : const Color(0xFF8A2BFF),
+                  color: _selectedGift == null || total > _balance ? TgPartyPalette.muted : TgPartyPalette.accentPurple,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: _sending ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : Text(total > 0 ? 'إرسال · $total' : 'إرسال', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
