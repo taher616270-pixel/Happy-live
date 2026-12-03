@@ -17,11 +17,11 @@ def flutterVersionName = localProperties.getProperty("flutter.versionName", "1.0
 
 // Single source for the app's identity: `namespace` and `applicationId` both
 // come from this one value, so changing the app id is a one-line edit.
-def appId = "com.utdsoftware.appgo"
+def appId = "com.happylive.app"
 
 // The launcher label and the HTTPS deep-link host are set here and fed into
 // the manifest via manifestPlaceholders — same one-line shape as appId.
-def appLabel = "App Go"
+def appLabel = "Happy Live"
 def deepLinkHost = "your-domain.com"
 
 def keystoreProperties = new Properties()
@@ -94,7 +94,7 @@ android {
             debuggable true
         }
         release {
-            signingConfig signingConfigs.release
+            signingConfig (keystoreProperties.containsKey('storeFile') && keystoreProperties['storeFile'] ? signingConfigs.release : signingConfigs.debug)
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
