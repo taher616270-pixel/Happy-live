@@ -840,7 +840,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     if (index >= _exploreBanners.length) {
       return Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: TgPartyPalette.surface,
           border: Border.all(color: TgPartyPalette.border),
           borderRadius: BorderRadius.circular(14),
         ),
