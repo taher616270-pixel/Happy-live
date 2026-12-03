@@ -743,6 +743,151 @@ export default {
       }
     }
 
+
+    // TGParty home-carousel admin foundation. Country bookings, paid requests and room placement are intentionally not writable yet.
+    const tgpartyCarouselAdmin = url.pathname.match(/^\/api\/v1\/admin\/tgparty\/banners\/carousel(?:\/([0-9a-f-]{36}))?$/i);
+    if (tgpartyCarouselAdmin && ["GET", "POST", "PATCH", "DELETE"].includes(request.method)) {
+      if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
+      if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
+      try {
+        const actor = await authenticatedAdmin(request, env.DB);
+        if (!actor) return json({ error: "authentication_required" }, 401, origin, env);
+        const write = request.method !== "GET";
+        if (!hasAdminPermission(actor, write ? "tgparty_banners.manage" : "tgparty_banners.read")) {
+          return json({ error: "permission_denied" }, 403, origin, env);
+        }
+        const db = env.TGPARTY_DB;
+        const store = createTgpartyStore(db);
+        const principalId = await getOrCreateTgpartyAdminPrincipal(store, actor.id, actor.display_name || actor.username);
+        const carouselId = tgpartyCarouselAdmin[1];
+        const audit = (action: string, targetId: string, before: unknown, after: unknown) =>
+          db.prepare("INSERT INTO tgparty_admin_audit_log (id, actor_admin_id, action, resource_type, resource_id, before_json, after_json) VALUES (?, ?, ?, 'home_carousel', ?, ?, ?)")
+            .bind(crypto.randomUUID(), principalId, action, targetId, before ? JSON.stringify(before) : null, after ? JSON.stringify(after) : null);
+        const allowedPlacements = new Set(["discover", "home_top", "home_middle", "live"]);
+        const parseUrl = (value: unknown): string | null => {
+          if (value === null || value === undefined || value === "") return null;
+          if (typeof value !== "string" || value.length > 2048) return null;
+          const text = value.trim();
+          try {
+            const parsed = new URL(text);
+            return ["https:", "http:"].includes(parsed.protocol) && parsed.hostname ? parsed.toString() : null;
+          } catch {
+            return text.startsWith("/") && !text.startsWith("//") ? text : null;
+          }
+        };
+        const parseDuration = (body: Record<string, unknown>, current?: { input_value: number; duration_unit: string }) => {
+          const unit = body.durationUnit === undefined ? (current?.duration_unit || "hours") : body.durationUnit;
+          const input = body.inputValue === undefined ? (current?.input_value || 0) : Number(body.inputValue);
+          if (!["hours", "days", "months", "lifetime"].includes(String(unit)) || !Number.isInteger(input) || input < 0 || input > 105192) return null;
+          if (unit === "lifetime" && input !== 0) return null;
+          if (unit === "hours" && input > 105192) return null;
+          if (unit === "days" && input > 4383) return null;
+          if (unit === "months" && input > 144) return null;
+          return { unit: String(unit), input: input === 0 ? 0 : input };
+        };
+        const getDisplays = async (id: string) => {
+          const result = await db.prepare("SELECT id, display_type AS displayType, end_at AS endAt, duration, duration_unit AS durationUnit, status FROM tgparty_home_carousel_displays WHERE home_carousel_id = ? ORDER BY display_type")
+            .bind(id).all();
+          return result.results || [];
+        };
+        if (request.method === "GET" && carouselId) {
+          const row = await db.prepare("SELECT id, image_url AS imageUrl, url, is_enabled AS isEnabled, sort_order AS sortOrder, content_type AS contentType, input_value AS inputValue, duration_unit AS durationUnit, event_type AS eventType, is_event AS isEvent, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_home_carousels WHERE id = ? LIMIT 1")
+            .bind(carouselId).first();
+          if (!row) return json({ error: "carousel_not_found" }, 404, origin, env);
+          return json({ ok: true, carousel: { ...row, displays: await getDisplays(carouselId) } }, 200, origin, env);
+        }
+        if (request.method === "GET") {
+          const q = (url.searchParams.get("q") || "").trim().slice(0, 120);
+          const page = Math.max(1, Math.min(100000, Number(url.searchParams.get("page") || 1) || 1));
+          const limit = Math.max(10, Math.min(100, Number(url.searchParams.get("limit") || 25) || 25));
+          const where = q ? " WHERE image_url LIKE ? OR url LIKE ?" : "";
+          const binds: (string | number)[] = q ? ["%" + q + "%", "%" + q + "%"] : [];
+          const count = await db.prepare("SELECT COUNT(*) AS total FROM tgparty_home_carousels" + where).bind(...binds).first<{ total: number }>();
+          const rows = await db.prepare("SELECT id, image_url AS imageUrl, url, is_enabled AS isEnabled, sort_order AS sortOrder, content_type AS contentType, input_value AS inputValue, duration_unit AS durationUnit, event_type AS eventType, is_event AS isEvent, created_at AS createdAt, updated_at AS updatedAt FROM tgparty_home_carousels" + where + " ORDER BY sort_order ASC, created_at DESC LIMIT ? OFFSET ?")
+            .bind(...binds, limit, (page - 1) * limit).all();
+          return json({ ok: true, page, limit, total: Number(count?.total || 0), carousels: rows.results || [] }, 200, origin, env);
+        }
+        const rawBody = await request.text();
+        if (new TextEncoder().encode(rawBody).byteLength > 32000) return json({ error: "request_too_large" }, 413, origin, env);
+        let body: Record<string, unknown>;
+        try {
+          const parsed = JSON.parse(rawBody) as unknown;
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return json({ error: "invalid_json" }, 400, origin, env);
+          body = parsed as Record<string, unknown>;
+        } catch { return json({ error: "invalid_json" }, 400, origin, env); }
+        if (request.method === "DELETE") {
+          return json({ error: "carousel_delete_blocked_until_paid_request_protection_is_ported" }, 409, origin, env);
+        }
+        const imageUrl = typeof body.imageUrl === "string" ? parseUrl(body.imageUrl) : null;
+        if (!imageUrl || !imageUrl.startsWith("https://")) return json({ error: "invalid_image_url_https_required" }, 400, origin, env);
+        const targetUrl = parseUrl(body.url);
+        if (body.url !== undefined && body.url !== null && body.url !== "" && !targetUrl) return json({ error: "invalid_carousel_url" }, 400, origin, env);
+        const contentType = body.contentType === undefined ? "normal" : body.contentType;
+        if (!["normal", "link", "event"].includes(String(contentType))) return json({ error: "invalid_content_type" }, 400, origin, env);
+        const sortOrder = body.sortOrder === undefined ? 1 : Number(body.sortOrder);
+        if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 255) return json({ error: "invalid_sort_order" }, 400, origin, env);
+        const isEnabled = typeof body.isEnabled === "boolean" ? (body.isEnabled ? 1 : 0) : 1;
+        const isEvent = typeof body.isEvent === "boolean" ? (body.isEvent ? 1 : 0) : (contentType === "event" ? 1 : 0);
+        const eventType = typeof body.eventType === "string" ? body.eventType.trim().slice(0, 120) : null;
+        const placements = body.placements === undefined ? null : body.placements;
+        if (placements !== null && (!Array.isArray(placements) || placements.some(p => typeof p !== "string" || !allowedPlacements.has(p)))) {
+          return json({ error: "invalid_or_unavailable_placement" }, 400, origin, env);
+        }
+        const uniquePlacements = placements === null ? null : [...new Set(placements as string[])];
+        if (uniquePlacements?.length && !["normal", "link", "event"].includes(String(contentType))) return json({ error: "invalid_content_type" }, 400, origin, env);
+        if (request.method === "POST") {
+          const duration = parseDuration(body);
+          if (!duration) return json({ error: "invalid_duration" }, 400, origin, env);
+          const id = crypto.randomUUID(), now = new Date().toISOString();
+          const statements = [db.prepare("INSERT INTO tgparty_home_carousels (id, image_url, url, is_enabled, sort_order, content_type, input_value, duration_unit, event_type, is_event, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+            .bind(id, imageUrl, targetUrl, isEnabled, sortOrder, contentType, duration.input, duration.unit, eventType, isEvent, now, now)];
+          if (uniquePlacements !== null) {
+            for (const placement of uniquePlacements) {
+              const endAt = duration.input === 0 ? null : new Date(Date.now() + duration.input * (duration.unit === "hours" ? 3600000 : duration.unit === "days" ? 86400000 : 0)).toISOString();
+              statements.push(db.prepare("INSERT INTO tgparty_home_carousel_displays (id, home_carousel_id, display_type, end_at, duration, duration_unit, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)")
+                .bind(crypto.randomUUID(), id, placement, duration.unit === "months" && duration.input ? new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + duration.input, new Date().getUTCDate())).toISOString() : endAt, duration.input, duration.unit, now, now));
+            }
+          }
+          const after = { imageUrl, url: targetUrl, isEnabled, sortOrder, contentType, duration, eventType, isEvent, placements: uniquePlacements };
+          statements.push(audit("banners.carousel.create", id, null, after));
+          await db.batch(statements);
+          return json({ ok: true, id }, 201, origin, env);
+        }
+        if (!carouselId) return json({ error: "carousel_id_required" }, 400, origin, env);
+        const current = await db.prepare("SELECT id, image_url, url, is_enabled, sort_order, content_type, input_value, duration_unit, event_type, is_event FROM tgparty_home_carousels WHERE id = ? LIMIT 1")
+          .bind(carouselId).first<{ id: string; image_url: string; url: string | null; is_enabled: number; sort_order: number; content_type: string; input_value: number; duration_unit: string; event_type: string | null; is_event: number }>();
+        if (!current) return json({ error: "carousel_not_found" }, 404, origin, env);
+        const duration = parseDuration(body, { input_value: current.input_value, duration_unit: current.duration_unit });
+        if (!duration) return json({ error: "invalid_duration" }, 400, origin, env);
+        const before = { imageUrl: current.image_url, url: current.url, isEnabled: current.is_enabled, sortOrder: current.sort_order, contentType: current.content_type, inputValue: current.input_value, durationUnit: current.duration_unit, eventType: current.event_type, isEvent: current.is_event };
+        const now = new Date().toISOString();
+        const statements = [db.prepare("UPDATE tgparty_home_carousels SET image_url = ?, url = ?, is_enabled = ?, sort_order = ?, content_type = ?, input_value = ?, duration_unit = ?, event_type = ?, is_event = ?, updated_at = ? WHERE id = ?")
+          .bind(imageUrl, body.url === undefined ? current.url : targetUrl, isEnabled, sortOrder, contentType, duration.input, duration.unit, eventType, isEvent, now, carouselId)];
+        if (uniquePlacements !== null) {
+          statements.push(db.prepare("DELETE FROM tgparty_home_carousel_displays WHERE home_carousel_id = ?").bind(carouselId));
+          for (const placement of uniquePlacements) {
+            let endAt: string | null = null;
+            if (duration.input > 0) {
+              const end = new Date();
+              if (duration.unit === "hours") end.setUTCHours(end.getUTCHours() + duration.input);
+              else if (duration.unit === "days") end.setUTCDate(end.getUTCDate() + duration.input);
+              else if (duration.unit === "months") end.setUTCMonth(end.getUTCMonth() + duration.input);
+              endAt = end.toISOString();
+            }
+            statements.push(db.prepare("INSERT INTO tgparty_home_carousel_displays (id, home_carousel_id, display_type, end_at, duration, duration_unit, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)")
+              .bind(crypto.randomUUID(), carouselId, placement, endAt, duration.input, duration.unit, now, now));
+          }
+        }
+        const after = { imageUrl, url: body.url === undefined ? current.url : targetUrl, isEnabled, sortOrder, contentType, duration, eventType, isEvent, placements: uniquePlacements };
+        statements.push(audit("banners.carousel.update", carouselId, before, after));
+        await db.batch(statements);
+        return json({ ok: true, id: carouselId }, 200, origin, env);
+      } catch (error) {
+        console.error("[tgparty.banners.carousel.admin] failed", error instanceof Error ? error.message : "UnknownError");
+        return json({ error: "tgparty_carousel_unavailable" }, 503, origin, env);
+      }
+    }
+
     // TGParty splash feed remains hidden until the complete Banners module is ready.
     if (url.pathname === "/api/v1/tgparty/banners/splash" && request.method === "GET") {
       if (!env.TGPARTY_DB) return json({ error: "tgparty_database_not_configured" }, 503, origin, env);
