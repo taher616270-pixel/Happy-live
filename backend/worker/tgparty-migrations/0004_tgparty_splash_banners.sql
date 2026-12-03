@@ -2,7 +2,7 @@
 -- This is additive and must be applied only to the dedicated TGParty D1.
 CREATE TABLE IF NOT EXISTS tgparty_splash_banners (
   id TEXT PRIMARY KEY,
-  image_url TEXT NOT NULL CHECK (length(image_url) BETWEEN 8 AND 2048),
+  image_url TEXT NOT NULL CHECK (length(image_url) BETWEEN 8 AND 2048 AND substr(image_url, 1, 8) = 'https://'),
   publish_at TEXT,
   expire_days INTEGER NOT NULL DEFAULT 0 CHECK (expire_days BETWEEN 0 AND 3650),
   is_active INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
