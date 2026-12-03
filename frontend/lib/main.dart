@@ -18,6 +18,7 @@ import 'dart:convert';
 import 'dart:async';
 import 'widgets/custom_bottom_nav.dart';
 import 'widgets/tgparty_skin.dart';
+import 'widgets/purple_tech_background.dart';
 import 'widgets/swipe_tab_host.dart';
 import 'services/session_token_store.dart';
 import 'services/global_gift_events.dart';
