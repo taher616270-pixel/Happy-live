@@ -860,7 +860,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
               },
             ),
           ),
-          Container(height: 1, color: const Color(0xFFF0ECE4)),
+          Container(height: 1, color: TgPartyPalette.border),
         ]),
       ),
     );
@@ -1281,8 +1281,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFF2EBDD),
-                                    foregroundColor: const Color(0xFF6F6047),
+                                    backgroundColor: TgPartyPalette.surfaceElevated,
+                                    foregroundColor: TgPartyPalette.textSecondary,
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                                   ),
@@ -1354,7 +1354,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                               : ListView.separated(
                                   itemCount: comments.length,
                                   separatorBuilder: (_, __) =>
-                                      const Divider(height: 18, color: Color(0xFFF0EBDD)),
+                                      const Divider(height: 18, color: TgPartyPalette.border),
                                   itemBuilder: (_, index) {
                                     final comment = comments[index];
                                     final commenterName =
@@ -1471,8 +1471,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                       Container(
                                                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                                         decoration: BoxDecoration(
-                                                          color: const Color(0xFFFFE7A8),
-                                                          border: Border.all(color: const Color(0xFFD6A642), width: 0.8),
+                                                          color: TgPartyPalette.surfaceElevated,
+                                                          border: Border.all(color: TgPartyPalette.accent, width: 0.8),
                                                           borderRadius: BorderRadius.circular(6),
                                                         ),
                                                         child: const Text('كاتب المنشور',
