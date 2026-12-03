@@ -87,7 +87,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
         ),
         body: RefreshIndicator(
           color: _gold,
-          backgroundColor: const Color(0xFF21182B),
+          backgroundColor: TgPartyPalette.surfaceElevated,
           onRefresh: _loadRooms,
           child: _loading && _rooms.isEmpty
               ? const Center(child: CircularProgressIndicator(color: _gold))
@@ -127,7 +127,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                             final image = (room['imageUrl'] ?? '').toString();
                             final code = (room['roomCode'] ?? '').toString();
                             return Material(
-                              color: const Color(0xFF1B1722),
+                              color: TgPartyPalette.surface,
                               borderRadius: BorderRadius.circular(17),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(17),
@@ -136,7 +136,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(17),
-                                    border: Border.all(color: const Color(0x44D9A93C)),
+                                    border: Border.all(color: TgPartyPalette.border),
                                   ),
                                   child: Row(children: [
                                     ClipRRect(
@@ -178,7 +178,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   }
 
   Widget _roomPlaceholder() => Container(
-    color: const Color(0xFF30263A),
+    color: TgPartyPalette.surfaceElevated,
     alignment: Alignment.center,
     child: const Icon(Icons.graphic_eq_rounded, color: _gold, size: 30),
   );
