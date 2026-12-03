@@ -173,7 +173,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 SizedBox(width: double.infinity, child: TextButton(
                   onPressed: () => Navigator.pop(sheetContext, 'cancel'),
                   child: const Text('الغاء', style: TextStyle(
-                    color: Color(0xFF777482), fontSize: 16, fontWeight: FontWeight.w700)),
+                    color: TgPartyPalette.muted, fontSize: 16, fontWeight: FontWeight.w700)),
                 )),
               ],
             ),
@@ -193,7 +193,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _avatarPickerOption(BuildContext sheetContext, String value, String title, IconData icon) =>
       ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading: Icon(icon, color: const Color(0xFFD99B25), size: 25),
+        leading: Icon(icon, color: TgPartyPalette.accent, size: 25),
         title: Text(title, style: const TextStyle(
           color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
         onTap: () => Navigator.pop(sheetContext, value),
@@ -285,7 +285,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
             toolbarTitle: 'قص الصورة',
             toolbarColor: const Color(0xFF171321),
             toolbarWidgetColor: Colors.white,
-            activeControlsWidgetColor: const Color(0xFFF0A62B),
+            activeControlsWidgetColor: TgPartyPalette.accentPurple,
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: true,
             aspectRatioPresets: [CropAspectRatioPreset.square],
@@ -614,7 +614,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
         else _avatarFallback(),
         if (_uploading) const ColoredBox(
           color: Color(0x66000000),
-          child: Center(child: CircularProgressIndicator(color: Color(0xFFF0A62B))),
+          child: Center(child: CircularProgressIndicator(color: TgPartyPalette.accentPurple)),
         ),
         const Align(alignment: Alignment.bottomCenter,
           child: Icon(Icons.camera_alt, size: 19, color: Colors.white)),
@@ -666,7 +666,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           duration: const Duration(milliseconds: 200), height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: enabled ? const Color(0xFFF0A62B) : const Color(0xFFE9E7EF),
+            color: enabled ? TgPartyPalette.accentPurple : TgPartyPalette.surfaceElevated,
             borderRadius: BorderRadius.circular(30),
           ),
           child: Text(_saving ? 'جارٍ الحفظ...' : 'تأكيد', style: TextStyle(
