@@ -1185,7 +1185,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: TgPartyPalette.surface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: TgPartyPalette.border),
           ),
@@ -1325,7 +1325,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Material(
-                    color: Colors.white,
+                    color: TgPartyPalette.surface,
                     shape: const CircleBorder(),
                     child: IconButton(
                       tooltip: 'البحث عن شخص بواسطة ID',
@@ -1640,8 +1640,8 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                 height: 74,
                 padding: const EdgeInsets.only(left: 16, right: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
+                  color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: TgPartyPalette.accentPurple.withOpacity(0.5),
                     width: 1,
@@ -1782,8 +1782,8 @@ class ExperimentalFeatureButton extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
+              color: TgPartyPalette.surface,
+            borderRadius: BorderRadius.circular(18),
               border: Border.all(
                 color: TgPartyPalette.accent.withOpacity(0.75),
                 width: 1.2,
