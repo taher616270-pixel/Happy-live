@@ -670,7 +670,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         return SizedBox(
           width: double.infinity,
           child: Material(
-          color: Colors.white,
+          color: TgPartyPalette.surface,
           borderRadius: BorderRadius.circular(17),
           child: InkWell(
             borderRadius: BorderRadius.circular(17),
@@ -831,7 +831,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
   Widget _exploreBannerFallback() => Container(
     decoration: BoxDecoration(
       color: TgPartyPalette.backgroundRaised,
-      border: Border.all(color: const Color(0xFFE8E4DA)),
+      border: Border.all(color: TgPartyPalette.border),
       borderRadius: BorderRadius.circular(14),
     ),
   );
@@ -841,7 +841,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
       return Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          border: Border.all(color: const Color(0xFFE8E4DA)),
+          border: Border.all(color: TgPartyPalette.border),
           borderRadius: BorderRadius.circular(14),
         ),
       );
@@ -921,7 +921,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     child: Text(
                       labels[index],
                       style: TextStyle(
-                        color: selected ? Colors.white : const Color(0xFF858D8A),
+                        color: selected ? Colors.white : TgPartyPalette.muted,
                         fontSize: 13,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -1270,7 +1270,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 180),
                         style: TextStyle(
-                          color: selected ? Colors.white : const Color(0xFF858D8A),
+                          color: selected ? Colors.white : TgPartyPalette.muted,
                           fontSize: 13.5,
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -1855,18 +1855,18 @@ class HappyShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
     child: Container(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: TgPartyPalette.border)),
+      decoration: BoxDecoration(color: TgPartyPalette.surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: TgPartyPalette.border)),
       child: Column(children: [Icon(icon, color: tint, size: 26), const SizedBox(height: 8),
         Text(title, textAlign: TextAlign.center, style: const TextStyle(color: TgPartyPalette.text, fontSize: 11, fontWeight: FontWeight.w800))])));
 }
 
 
 
-const kCardBg = Colors.white;
+const kCardBg = TgPartyPalette.surface;
 const kNeon = TgPartyPalette.accent;
-const kNeonLight = Color(0xFFE9C26A);
-const kPill = Color(0xFFF6D27A);
-const kPillText = Color(0xFF5A4630);
+const kNeonLight = TgPartyPalette.accentPurple;
+const kPill = TgPartyPalette.surfaceElevated;
+const kPillText = TgPartyPalette.textSecondary;
 const kSubtitle = TgPartyPalette.muted;
 
 class LiveHouseCard extends StatelessWidget {
