@@ -1,0 +1,82 @@
+name: Build Happy Live Android APK (TGParty Engine)
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: "Server API Base URL (e.g. https://api.yourdomain.com)"
+        required: false
+        default: ""
+      build_type:
+        description: "Build variant"
+        required: true
+        type: choice
+        options: [release, debug]
+        default: release
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        working-directory: mobile
+        run: |
+          flutter pub get
+
+      - name: Build Android APK
+        working-directory: mobile
+        run: |
+          BUILD_ARGS="--target-platform android-arm,android-arm64"
+          if [ -n "${{ github.event.inputs.api_base_url }}" ]; then
+            BUILD_ARGS="$BUILD_ARGS --dart-define=API_BASE_URL=${{ github.event.inputs.api_base_url }}"
+          fi
+          
+          if [ "${{ github.event.inputs.build_type }}" = "debug" ]; then
+            echo "Building debug APK..."
+            flutter build apk --debug $BUILD_ARGS
+            cp build/app/outputs/flutter-apk/app-debug.apk ../HappyLive.apk
+          else
+            echo "Building release APK..."
+            flutter build apk --release $BUILD_ARGS
+            cp build/app/outputs/flutter-apk/app-release.apk ../HappyLive.apk
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HappyLive-Android-APK
+          path: HappyLive.apk
+          retention-days: 14
+
+      - name: Publish to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          if ! gh release view android-latest >/dev/null 2>&1; then
+            gh release create android-latest --title "Happy Live Android (TGParty Engine)" --notes "Direct APK download for Happy Live powered by TGParty engine."
+          fi
+          gh release upload android-latest HappyLive.apk --clobber
+          echo "Direct download link: https://github.com/taher616270-pixel/Happy-live/releases/download/android-latest/HappyLive.apk"
