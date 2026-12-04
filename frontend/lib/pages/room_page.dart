@@ -2341,7 +2341,7 @@ class _RoomPageState extends State<RoomPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [HL.c(0xFFFFA21A), HL.c(0xFFFFC85A), Color(0xFFE84A55)]),
+            colors: [Color(0xFFFFA21A), Color(0xFFFFC85A), Color(0xFFE84A55)]),
           border: Border.all(color: HL.c(0xFFFFE6A6), width: 1.2),
           boxShadow: [BoxShadow(color: HL.c(0x77000000), blurRadius: 9, offset: Offset(0, 3))],
         ),
