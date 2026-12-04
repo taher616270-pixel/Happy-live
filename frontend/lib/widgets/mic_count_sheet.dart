@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/mic_layout.dart';
 import 'mic_layout_preview.dart';
+import '../theme/app_themes.dart';
 
 Future<String?> showMicCountSheet(BuildContext context, {required String currentId}) {
   return showModalBottomSheet<String>(
@@ -43,7 +44,7 @@ class _MicCountSheetState extends State<MicCountSheet> {
       ),
       padding: EdgeInsets.fromLTRB(16, 22, 16, MediaQuery.paddingOf(context).bottom + 14),
       child: Column(children: [
-        const Text('عدد المقاعد', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF1C1C1E))),
+        Text('عدد المقاعد', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: HL.c(0xFF1C1C1E))),
         const SizedBox(height: 16),
         Expanded(
           child: Scrollbar(
@@ -86,7 +87,7 @@ class _MicCountSheetState extends State<MicCountSheet> {
               backgroundColor: kTeal,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: const StadiumBorder(side: BorderSide(color: Color(0xFFD4AF37), width: 2)),
+              shape: StadiumBorder(side: BorderSide(color: HL.c(0xFFD4AF37), width: 2)),
             ),
             child: const Text('حسنا', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
           ),

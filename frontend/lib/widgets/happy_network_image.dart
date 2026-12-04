@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gif_view/gif_view.dart';
+import '../theme/app_themes.dart';
 
 /// Network image renderer used throughout Happy Live.
 /// GIF URLs use GifView so animation keeps playing on Flutter Web as well

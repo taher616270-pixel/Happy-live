@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'room_page.dart';
+import '../theme/app_themes.dart';
 
 class VoiceRoomsPage extends StatefulWidget {
   const VoiceRoomsPage({super.key, required this.accessToken});
@@ -13,8 +14,8 @@ class VoiceRoomsPage extends StatefulWidget {
 
 class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   static const String _apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1';
-  static const Color _background = Color(0xFF0D0B13);
-  static const Color _gold = Color(0xFFD9A93C);
+  static Color get _background => HL.c(0xFF0D0B13);
+  static Color get _gold => HL.c(0xFFD9A93C);
   List<Map<String, dynamic>> _rooms = [];
   bool _loading = true;
   String? _error;
@@ -79,17 +80,17 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
           actions: [
             IconButton(
               onPressed: _loading ? null : _loadRooms,
-              icon: const Icon(Icons.refresh_rounded, color: _gold),
+              icon: Icon(Icons.refresh_rounded, color: _gold),
               tooltip: 'تحديث الغرف',
             ),
           ],
         ),
         body: RefreshIndicator(
           color: _gold,
-          backgroundColor: const Color(0xFF21182B),
+          backgroundColor: HL.c(0xFF21182B),
           onRefresh: _loadRooms,
           child: _loading && _rooms.isEmpty
-              ? const Center(child: CircularProgressIndicator(color: _gold))
+              ? Center(child: CircularProgressIndicator(color: _gold))
               : _error != null && _rooms.isEmpty
                   ? ListView(children: [
                       const SizedBox(height: 150),
@@ -99,10 +100,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                           style: const TextStyle(color: Colors.white70, fontSize: 13)),
                       const SizedBox(height: 14),
                       Center(child: TextButton(onPressed: _loadRooms,
-                          child: const Text('إعادة المحاولة', style: TextStyle(color: _gold)))),
+                          child: Text('إعادة المحاولة', style: TextStyle(color: _gold)))),
                     ])
                   : _rooms.isEmpty
-                      ? ListView(children: const [
+                      ? ListView(children: [
                           SizedBox(height: 150),
                           Icon(Icons.meeting_room_outlined, color: _gold, size: 48),
                           SizedBox(height: 14),
@@ -126,7 +127,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                             final image = (room['imageUrl'] ?? '').toString();
                             final code = (room['roomCode'] ?? '').toString();
                             return Material(
-                              color: const Color(0xFF1B1722),
+                              color: HL.c(0xFF1B1722),
                               borderRadius: BorderRadius.circular(17),
                               child: InkWell(
                                 borderRadius: BorderRadius.circular(17),
@@ -135,7 +136,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(17),
-                                    border: Border.all(color: const Color(0x44D9A93C)),
+                                    border: Border.all(color: HL.c(0x44D9A93C)),
                                   ),
                                   child: Row(children: [
                                     ClipRRect(
@@ -160,11 +161,11 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                                               style: const TextStyle(color: Colors.white60, fontSize: 11)),
                                         ],
                                         const SizedBox(height: 5),
-                                        Text('ID: $code', style: const TextStyle(color: _gold, fontSize: 10)),
+                                        Text('ID: $code', style: TextStyle(color: _gold, fontSize: 10)),
                                       ],
                                     )),
                                     const SizedBox(width: 8),
-                                    const Icon(Icons.play_circle_fill_rounded, color: _gold, size: 29),
+                                    Icon(Icons.play_circle_fill_rounded, color: _gold, size: 29),
                                   ]),
                                 ),
                               ),
@@ -177,8 +178,8 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   }
 
   Widget _roomPlaceholder() => Container(
-    color: const Color(0xFF30263A),
+    color: HL.c(0xFF30263A),
     alignment: Alignment.center,
-    child: const Icon(Icons.graphic_eq_rounded, color: _gold, size: 30),
+    child: Icon(Icons.graphic_eq_rounded, color: _gold, size: 30),
   );
 }

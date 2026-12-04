@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'room_page.dart';
+import '../theme/app_themes.dart';
 
 class CreateRoomPage extends StatefulWidget {
   const CreateRoomPage({super.key, required this.accessToken, this.onRoomCreated});
@@ -17,10 +18,10 @@ class CreateRoomPage extends StatefulWidget {
 }
 
 class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProviderStateMixin {
-  static const _background = Color(0xFF09080D);
-  static const _surface = Color(0xFF17131F);
-  static const _gold = Color(0xFFE8C477);
-  static const _purple = Color(0xFFD9A93C);
+  static Color get _background => HL.c(0xFF09080D);
+  static Color get _surface => HL.c(0xFF17131F);
+  static Color get _gold => HL.c(0xFFE8C477);
+  static Color get _purple => HL.c(0xFFD9A93C);
   static const _muted = Color(0xFFAAA2B5);
 
   final _formKey = GlobalKey<FormState>();
@@ -73,10 +74,10 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'قص صورة الغرفة',
-            toolbarColor: const Color(0xFF17121F),
+            toolbarColor: HL.c(0xFF17121F),
             toolbarWidgetColor: Colors.white,
             activeControlsWidgetColor: _gold,
-            dimmedLayerColor: const Color(0xCC09080D),
+            dimmedLayerColor: HL.c(0xCC09080D),
             cropFrameColor: _gold,
             cropGridColor: _gold,
             initAspectRatio: CropAspectRatioPreset.square,
@@ -236,7 +237,7 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
     labelStyle: const TextStyle(color: _muted),
     prefixIcon: Icon(icon, color: _gold),
     filled: true,
-    fillColor: const Color(0xFF100E15),
+    fillColor: HL.c(0xFF100E15),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(15),
       borderSide: const BorderSide(color: Color(0x665F4775)),
@@ -247,7 +248,7 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(15),
-      borderSide: const BorderSide(color: _gold, width: 1.2),
+      borderSide: BorderSide(color: _gold, width: 1.2),
     ),
   );
 
@@ -260,10 +261,10 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
         backgroundColor: _background,
         resizeToAvoidBottomInset: false,
         appBar: AppBar(
-          backgroundColor: const Color(0xFF17121F),
+          backgroundColor: HL.c(0xFF17121F),
           foregroundColor: Colors.white,
           elevation: 0,
-          title: const Text(
+          title: Text(
             'إنشاء غرفة حفلة',
             style: TextStyle(color: _gold, fontWeight: FontWeight.w900),
           ),
@@ -279,11 +280,11 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
                 gradient: LinearGradient(
                   begin: begin,
                   end: end,
-                  colors: const [
-                    Color(0xFF09080D),
-                    Color(0xFF100B18),
-                    Color(0xFF160D22),
-                    Color(0xFF0B0911),
+                  colors: [
+                    HL.c(0xFF09080D),
+                    HL.c(0xFF100B18),
+                    HL.c(0xFF160D22),
+                    HL.c(0xFF0B0911),
                   ],
                   stops: const [0.0, 0.38, 0.72, 1.0],
                 ),
@@ -306,7 +307,7 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: const Color(0x665F4775)),
                   ),
-                  child: const Column(
+                  child: Column(
                       children: [
                         Icon(Icons.groups_rounded, color: _gold, size: 42),
                         SizedBox(height: 10),
@@ -332,12 +333,12 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
                       width: 142,
                       height: 142,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF100E15),
+                        color: HL.c(0xFF100E15),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: _gold, width: 1.4),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0x33D9A93C),
+                            color: HL.c(0x33D9A93C),
                             blurRadius: 18,
                             spreadRadius: 1,
                           ),
@@ -354,16 +355,16 @@ class _CreateRoomPageState extends State<CreateRoomPage> with SingleTickerProvid
                                   bottom: 8,
                                   child: Container(
                                     padding: const EdgeInsets.all(7),
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xA6000000),
+                                    decoration: BoxDecoration(
+                                      color: HL.c(0xA6000000),
                                       shape: BoxShape.circle,
                                     ),
-                                    child: const Icon(Icons.edit_rounded, color: _gold, size: 17),
+                                    child: Icon(Icons.edit_rounded, color: _gold, size: 17),
                                   ),
                                 ),
                               ],
                             )
-                          : const Column(
+                          : Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(Icons.add_photo_alternate_outlined, color: _gold, size: 38),

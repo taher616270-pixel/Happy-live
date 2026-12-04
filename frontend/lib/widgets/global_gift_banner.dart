@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
+import '../theme/app_themes.dart';
 
 class GiftBannerData {
   const GiftBannerData({
@@ -128,7 +129,7 @@ class _GiftBannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final special = data.style == 'blue';
     final start = special ? const Color(0xFF145C9E) : const Color(0xFF176B49);
-    final end = special ? const Color(0xFF102F67) : const Color(0xFF103D35);
+    final end = special ? const Color(0xFF102F67) : HL.c(0xFF103D35);
     final image = data.giftImage;
     final imageIsUrl = image.startsWith('https://') || image.startsWith('http://');
     return ConstrainedBox(
@@ -139,8 +140,8 @@ class _GiftBannerCard extends StatelessWidget {
           gradient: LinearGradient(colors: [start, end]),
           borderRadius: BorderRadius.circular(17),
           border: Border.all(color: Colors.white.withOpacity(.28)),
-          boxShadow: const [
-            BoxShadow(color: Color(0x66000000), blurRadius: 18, offset: Offset(0, 7)),
+          boxShadow: [
+            BoxShadow(color: HL.c(0x66000000), blurRadius: 18, offset: Offset(0, 7)),
           ],
         ),
         child: Row(
@@ -230,9 +231,9 @@ class GiftComboBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xE91A1720),
+        color: HL.c(0xE91A1720),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x88D4AF37)),
+        border: Border.all(color: HL.c(0x88D4AF37)),
       ),
       child: Row(
         children: [
@@ -254,7 +255,7 @@ class GiftComboBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 7),
-          Text('×$count', style: const TextStyle(color: Color(0xFFFFD76A), fontSize: 17, fontWeight: FontWeight.w900)),
+          Text('×$count', style: TextStyle(color: HL.c(0xFFFFD76A), fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(width: 8),
           child,
         ],
@@ -331,20 +332,20 @@ class _GiftComboButtonState extends State<GiftComboButton> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0xE82B2419),
+              color: HL.c(0xE82B2419),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFFD4AF37)),
+              border: Border.all(color: HL.c(0xFFD4AF37)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.replay_rounded, color: Color(0xFFFFD76A), size: 17),
+                Icon(Icons.replay_rounded, color: HL.c(0xFFFFD76A), size: 17),
                 const SizedBox(width: 7),
                 Text(_sending ? 'جارٍ التكرار…' : 'إرسال مرة أخرى',
                     style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 9),
                 Text('${(_remainingMs / 1000).ceil()}',
-                    style: const TextStyle(color: Color(0xFFFFD76A), fontSize: 12, fontWeight: FontWeight.w900)),
+                    style: TextStyle(color: HL.c(0xFFFFD76A), fontSize: 12, fontWeight: FontWeight.w900)),
               ],
             ),
           ),

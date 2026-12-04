@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 /// ويدجت أيقونة كرسي المايك الصوتي المعتمدة بدقة متجهة
 class VoiceSeatChairIcon extends StatelessWidget {
@@ -48,9 +49,9 @@ class VoiceSeatChairIcon extends StatelessWidget {
           width: size >= 60 ? 2.0 : 1.5,
         ),
         boxShadow: showShadow
-            ? const [
+            ? [
                 BoxShadow(
-                  color: Color(0x33000000),
+                  color: HL.c(0x33000000),
                   blurRadius: 4,
                   offset: Offset(0, 2),
                 ),

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
-const _gold = Color(0xFFF3D9A4);
-const _goldDeep = Color(0xFFD9A86A);
+Color get _gold => HL.c(0xFFF3D9A4);
+Color get _goldDeep => HL.c(0xFFD9A86A);
 const _copper = Color(0xFF8A4B2E);
 const _textSoft = Color(0xFF9C8F82);
-const _bgTop = Color(0xFF3B2617);
-const _bgBottom = Color(0xFF0F0B09);
+Color get _bgTop => HL.c(0xFF3B2617);
+Color get _bgBottom => HL.c(0xFF0F0B09);
 
 class RoomLevel {
   const RoomLevel({
@@ -137,7 +138,7 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
@@ -205,7 +206,7 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Text(
+            Text(
               'ترقية غرفة الآخرين',
               style: TextStyle(
                 color: _gold,
@@ -216,7 +217,7 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
             PositionedDirectional(
               start: 24,
               child: IconButton(
-                icon: const Icon(Icons.chevron_right, color: _gold, size: 30),
+                icon: Icon(Icons.chevron_right, color: _gold, size: 30),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -357,7 +358,7 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
         );
 
   Widget _upgradeBar(RoomLevel level) => Container(
-        color: const Color(0xFF14100D),
+        color: HL.c(0xFF14100D),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
         child: GestureDetector(
           onTap: _isUpgrading ? null : _submitUpgrade,
@@ -366,20 +367,20 @@ class _RoomUpgradePageState extends State<RoomUpgradePage> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(27),
-              gradient: const LinearGradient(
-                colors: [Color(0xFFFFE6C4), Color(0xFFF4C98F)],
+              gradient: LinearGradient(
+                colors: [HL.c(0xFFFFE6C4), HL.c(0xFFF4C98F)],
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.monetization_on,
-                    color: Color(0xFFF5B400), size: 20),
+                Icon(Icons.monetization_on,
+                    color: HL.c(0xFFF5B400), size: 20),
                 const SizedBox(width: 6),
                 Text(
                   _isUpgrading ? 'جارٍ تنفيذ الترقية...' : 'رفع مستوى ${level.price}',
-                  style: const TextStyle(
-                    color: Color(0xFF3A2616),
+                  style: TextStyle(
+                    color: HL.c(0xFF3A2616),
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                   ),
@@ -410,7 +411,7 @@ class _PerkRibbon extends StatelessWidget {
           ),
         ),
         child: Text(text,
-            style: const TextStyle(
+            style: TextStyle(
                 color: _gold, fontSize: 15, fontWeight: FontWeight.w700)),
       );
 }
@@ -464,11 +465,11 @@ class _HexIcon extends StatelessWidget {
           width: 52,
           height: 58,
           alignment: Alignment.center,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF5A5148), Color(0xFF2C2622)],
+              colors: [Color(0xFF5A5148), HL.c(0xFF2C2622)],
             ),
           ),
           child: Icon(icon, color: _gold, size: 26),

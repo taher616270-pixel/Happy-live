@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../room_settings_controller.dart';
 import '../theme.dart';
 import '../widgets/common_widgets.dart';
+import '../../theme/app_themes.dart';
 
 class BlacklistPage extends StatefulWidget {
   final RoomSettingsController c;
@@ -76,7 +77,7 @@ class _BlacklistPageState extends State<BlacklistPage> {
                 }),
                 icon: Icon(
                   searchVisible ? Icons.close_rounded : Icons.search_rounded,
-                  color: const Color(0xFFD4AF37),
+                  color: HL.c(0xFFD4AF37),
                   size: 25,
                 ),
               ),
@@ -118,7 +119,7 @@ class _BlacklistPageState extends State<BlacklistPage> {
                         child: Container(
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            border: Border(bottom: BorderSide(color: tab == i ? const Color(0xFFD4AF37) : RS.divider, width: tab == i ? 2 : 1)),
+                            border: Border(bottom: BorderSide(color: tab == i ? HL.c(0xFFD4AF37) : RS.divider, width: tab == i ? 2 : 1)),
                           ),
                           child: Text(tabs[i], style: TextStyle(color: tab == i ? Colors.black : RS.gray, fontWeight: FontWeight.w700, fontSize: 13)),
                         ),

@@ -2,6 +2,7 @@
 // شريط النقاط: أزرق (يسار) / أحمر (يمين) + كبسولة بالنص + أسهم متحركة + أرقام تعد + تاب تحت
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 String _fmt(int n) {
   final s = n.toString();
@@ -131,9 +132,9 @@ class _Num extends StatelessWidget {
         duration: const Duration(milliseconds: 700),
         builder: (_, v, __) => Text(
           _fmt(v),
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600, height: 1.2,
-            shadows: [Shadow(color: Color(0x55000000), blurRadius: 2)],
+            shadows: [Shadow(color: HL.c(0x55000000), blurRadius: 2)],
           ),
         ),
       );

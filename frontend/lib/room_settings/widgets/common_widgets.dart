@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart' show CupertinoSwitch;
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import '../theme.dart';
+import '../../theme/app_themes.dart';
 
 class RsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -178,7 +179,7 @@ void showRsToast(BuildContext context, String msg) {
     top: MediaQuery.of(context).size.height * .55, left: 0, right: 0,
     child: Center(child: Material(color: Colors.transparent, child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      decoration: BoxDecoration(color: const Color(0xCC333333), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: HL.c(0xCC333333), borderRadius: BorderRadius.circular(8)),
       child: Text(msg, style: const TextStyle(color: Colors.white, fontSize: 13)),
     ))),
   ));

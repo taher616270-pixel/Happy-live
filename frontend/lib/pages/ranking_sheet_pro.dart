@@ -4,6 +4,7 @@
 // يحتاج فقط لحزمة Flutter الأساسية (ما يحتاج أي package خارجي).
 
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 void main() => runApp(const RankingDemoApp());
 
@@ -38,11 +39,11 @@ class LiveRoomMock extends StatelessWidget {
           // خلفية الغرفة (تمثيل مبسط لمشهد البث المظلم)
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFF2a2a28), Color(0xFF000000)],
+                  colors: [HL.c(0xFF2a2a28), HL.c(0xFF000000)],
                 ),
               ),
               child: SafeArea(
@@ -274,7 +275,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
                       child: Text(
                         tabs[i],
                         style: TextStyle(
-                          color: selected ? const Color(0xFF163A22) : Colors.white.withOpacity(.75),
+                          color: selected ? HL.c(0xFF163A22) : Colors.white.withOpacity(.75),
                           fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                           fontSize: 13,
                         ),
@@ -321,8 +322,8 @@ class _Podium extends StatelessWidget {
                 rank: 1,
                 size: 110,
                 isFirst: true,
-                colors: const [Color(0xFFFFE9A8), Color(0xFFD98A4A), Color(0xFF8A5A2A)],
-                nameColor: const Color(0xFF7A4A1E),
+                colors: [HL.c(0xFFFFE9A8), Color(0xFFD98A4A), HL.c(0xFF8A5A2A)],
+                nameColor: HL.c(0xFF7A4A1E),
               ),
               const SizedBox(width: 10),
               _Crest(
@@ -406,10 +407,10 @@ class _Crest extends StatelessWidget {
                         width: size * 0.58,
                         height: size * 0.58,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2B2B2B),
+                          color: HL.c(0xFF2B2B2B),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: isFirst ? const Color(0xFFFFE9A8) : Colors.white.withOpacity(.55),
+                            color: isFirst ? HL.c(0xFFFFE9A8) : Colors.white.withOpacity(.55),
                             width: 3,
                           ),
                         ),
@@ -501,7 +502,7 @@ class _RankRow extends StatelessWidget {
           Container(
             width: 34,
             height: 34,
-            decoration: const BoxDecoration(color: Color(0xFF3A3F3D), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: HL.c(0xFF3A3F3D), shape: BoxShape.circle),
             child: const Icon(Icons.person, color: Colors.white54, size: 18),
           ),
           const SizedBox(width: 10),

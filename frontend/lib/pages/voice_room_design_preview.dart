@@ -31,6 +31,7 @@ import '../cannon/cannon_box_drop_overlay.dart';
 import '../cannon/cannon_art.dart';
 import '../cannon/cannon_config.dart';
 import '../cannon/cannon_service.dart';
+import '../theme/app_themes.dart';
 import '../cannon/cannon_top_banner.dart'; // Global cannon banner overlay for room view.
 
 Color _micColorFromHex(String value, Color fallback) {
@@ -581,7 +582,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                       builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
                       child: pkStartAnimation ?? DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0xCC101018),
+                          color: HL.c(0xCC101018),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: Colors.white.withOpacity(0.75), width: 1.5),
                           boxShadow: const [
@@ -725,7 +726,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                 ? Colors.transparent
                                 : occupied
                                     ? Colors.white.withOpacity(.14)
-                                    : const Color(0xFF1E1C2B).withOpacity(.70),
+                                    : HL.c(0xFF1E1C2B).withOpacity(.70),
                             border: micStyleUrl.startsWith('https://')
                                 ? Border.all(color: Colors.transparent, width: 0)
                                 : Border.all(
@@ -734,9 +735,9 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                   ),
                             boxShadow: micStyleUrl.startsWith('https://')
                                 ? const []
-                                : const [
+                                : [
                                     BoxShadow(
-                                      color: Color(0x99000000),
+                                      color: HL.c(0x99000000),
                                       blurRadius: 9,
                                       spreadRadius: 1,
                                       offset: Offset(0, 2),
@@ -832,8 +833,8 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                     fontWeight: occupied || seatNumber == joinSeatNumber
                         ? FontWeight.w700
                         : FontWeight.normal,
-                    shadows: const [
-                      Shadow(color: Color(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
+                    shadows: [
+                      Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
                     ],
                   ),
                 ),
@@ -1571,10 +1572,10 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                 width: 44,
                                 height: 30,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xD93D2E1F),
+                                  color: HL.c(0xD93D2E1F),
                                   borderRadius: BorderRadius.circular(15),
                                   border: Border.all(
-                                    color: const Color(0xCCD4B779),
+                                    color: HL.c(0xCCD4B779),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
@@ -1593,17 +1594,17 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                       height: 18,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(7),
-                                        gradient: const LinearGradient(
+                                        gradient: LinearGradient(
                                           begin: Alignment.topCenter,
                                           end: Alignment.bottomCenter,
                                           colors: [
                                             Color(0xFFFFF8E7),
-                                            Color(0xFFE9C97B),
+                                            HL.c(0xFFE9C97B),
                                           ],
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(
+                                    SizedBox(
                                       width: 10,
                                       height: 10,
                                       child: Stack(
@@ -1614,7 +1615,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                             height: 10,
                                             child: DecoratedBox(
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFC19A3E),
+                                                color: HL.c(0xFFC19A3E),
                                                 borderRadius: BorderRadius.all(Radius.circular(2)),
                                               ),
                                             ),
@@ -1624,7 +1625,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                             height: 3,
                                             child: DecoratedBox(
                                               decoration: BoxDecoration(
-                                                color: Color(0xFFC19A3E),
+                                                color: HL.c(0xFFC19A3E),
                                                 borderRadius: BorderRadius.all(Radius.circular(2)),
                                               ),
                                             ),
@@ -1836,18 +1837,18 @@ class VoiceRoomDesignPreview extends StatelessWidget {
             height: 300,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xCC000000),
+              color: HL.c(0xCC000000),
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-              border: Border.all(color: const Color(0x88E8C477)),
-              boxShadow: const [
-                BoxShadow(color: Color(0x99000000), blurRadius: 26, offset: Offset(0, 12)),
+              border: Border.all(color: HL.c(0x88E8C477)),
+              boxShadow: [
+                BoxShadow(color: HL.c(0x99000000), blurRadius: 26, offset: Offset(0, 12)),
               ],
             ),
             child: Row(children: [
               Expanded(child: _roomActionButton(
                 icon: Icons.picture_in_picture_alt_rounded,
                 label: 'تصغير الغرفة',
-                color: const Color(0xFFD9A93C),
+                color: HL.c(0xFFD9A93C),
                 onTap: onMinimizeRoom,
               )),
               const SizedBox(width: 10),
@@ -1877,7 +1878,7 @@ Widget _roomActionButton({
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, color: color, size: 25),
         const SizedBox(height: 6),
-        Text(label, style: const TextStyle(color: Color(0xFF28232D), fontSize: 11, fontWeight: FontWeight.w800)),
+        Text(label, style: TextStyle(color: HL.c(0xFF28232D), fontSize: 11, fontWeight: FontWeight.w800)),
       ]),
     ),
   );
@@ -2233,9 +2234,9 @@ Widget _roomActionButton({
                         // The uploaded SVGA replaces the old seat shell entirely.
                         boxShadow: micStyleUrl.startsWith('https://')
                             ? const []
-                            : const [
+                            : [
                                 BoxShadow(
-                                  color: Color(0x99000000),
+                                  color: HL.c(0x99000000),
                                   blurRadius: 9,
                                   spreadRadius: 1,
                                   offset: Offset(0, 2),
@@ -2292,7 +2293,7 @@ Widget _roomActionButton({
                               colors: [Color(0xFF00BFA5), Color(0xFF00D7B0), Color(0xFF009F83)],
                             ),
                             border: Border.all(color: const Color(0xFF9CFFE8), width: .6),
-                            boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
+                            boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
                           ),
                           child: Text(
                             (roomGiftScores[(seat?['userId'] ?? '').toString()] ?? 0).toString(),
@@ -2335,12 +2336,12 @@ Widget _roomActionButton({
                     name.isEmpty ? 'مستخدم' : name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                       shadows: [
-                        Shadow(color: Color(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
+                        Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
                       ],
                     ),
                   ),
@@ -2358,8 +2359,8 @@ Widget _roomActionButton({
                     style: TextStyle(
                       color: Colors.white.withOpacity(.7),
                       fontSize: pkTwelveSeatLayout ? 16 : 13,
-                      shadows: const [
-                        Shadow(color: Color(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
+                      shadows: [
+                        Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
                       ],
                     ),
                   ),
@@ -2521,21 +2522,21 @@ Widget _roomActionButton({
                               shape: BoxShape.circle,
                               color: micStyleUrl.startsWith('https://')
                                   ? Colors.transparent
-                                  : slot.big ? const Color(0x33E8C477) : Colors.white.withOpacity(.14),
+                                  : slot.big ? HL.c(0x33E8C477) : Colors.white.withOpacity(.14),
                               border: micStyleUrl.startsWith('https://')
                                   ? Border.all(color: Colors.transparent, width: 0)
                                   : Border.all(
                                       color: mine
                                           ? Colors.transparent
                                           : slot.big
-                                              ? const Color(0xFFFFD98A)
+                                              ? HL.c(0xFFFFD98A)
                                               : Colors.white.withOpacity(occupied ? .82 : .48),
                                       width: mine ? 0 : slot.big ? 2.2 : occupied ? 2 : 1,
                                     ),
                               boxShadow: micStyleUrl.startsWith('https://')
                                   ? const []
-                                  : const [
-                                      BoxShadow(color: Color(0x99000000), blurRadius: 9, spreadRadius: 1, offset: Offset(0, 2)),
+                                  : [
+                                      BoxShadow(color: HL.c(0x99000000), blurRadius: 9, spreadRadius: 1, offset: Offset(0, 2)),
                                     ],
                             ),
                             child: ClipOval(
@@ -2631,8 +2632,8 @@ Widget _roomActionButton({
             10,
             MediaQuery.of(sheetContext).padding.bottom + 8,
           ),
-          decoration: const BoxDecoration(
-            color: Color(0xFF211936),
+          decoration: BoxDecoration(
+            color: HL.c(0xFF211936),
             borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
             border: Border(top: BorderSide(color: Color(0xFF493866), width: 1)),
           ),
@@ -2749,7 +2750,7 @@ Widget _roomActionButton({
       color: Colors.black.withOpacity(.30),
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: Colors.white.withOpacity(.24), width: 1),
-      boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
+      boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
     ),
     child: Row(
       children: [
@@ -2829,7 +2830,7 @@ Widget _roomActionButton({
                   child: SafeArea(
                     top: false,
                     child: Material(
-                      color: const Color(0xFF1B1A22),
+                      color: HL.c(0xFF1B1A22),
                       child: Padding(
                         padding: EdgeInsets.fromLTRB(
                           10,
@@ -2963,8 +2964,8 @@ Widget _roomActionButton({
           length: 2,
           child: Container(
             height: MediaQuery.of(sheetContext).size.height * .72,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF5EEDC),
+            decoration: BoxDecoration(
+              color: HL.c(0xFFF5EEDC),
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: Column(
@@ -2982,11 +2983,11 @@ Widget _roomActionButton({
                   padding: const EdgeInsets.fromLTRB(18, 14, 18, 12),
                   child: Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'الألعاب',
                           style: TextStyle(
-                            color: Color(0xFF211B16),
+                            color: HL.c(0xFF211B16),
                             fontSize: 19,
                             fontWeight: FontWeight.bold,
                           ),
@@ -3000,10 +3001,10 @@ Widget _roomActionButton({
                     ],
                   ),
                 ),
-                const TabBar(
-                  labelColor: Color(0xFF6B5120),
+                TabBar(
+                  labelColor: HL.c(0xFF6B5120),
                   unselectedLabelColor: Color(0xFF817966),
-                  indicatorColor: Color(0xFFD4AF37),
+                  indicatorColor: HL.c(0xFFD4AF37),
                   indicatorWeight: 3,
                   tabs: [
                     Tab(text: 'ألعاب طرف ثالث'),
@@ -3089,9 +3090,9 @@ Widget _roomActionButton({
             InkWell(
               onTap: onOpenGifts,
               borderRadius: BorderRadius.circular(24),
-              child: const Padding(
+              child: Padding(
                 padding: EdgeInsets.all(3),
-                child: Icon(Icons.card_giftcard, color: Color(0xFFFFA726), size: 32),
+                child: Icon(Icons.card_giftcard, color: HL.c(0xFFFFA726), size: 32),
               ),
             ),
             const SizedBox(width: 13),
@@ -3156,8 +3157,8 @@ class _CannonLaunchFireworksPainter extends CustomPainter {
   final double progress;
   final Offset origin;
 
-  static const List<Color> _colors = <Color>[
-    Color(0xFFFFD54F), Color(0xFFFF4F91), Color(0xFF56D9FF),
+  static List<Color> _colors = <Color>[
+    HL.c(0xFFFFD54F), Color(0xFFFF4F91), Color(0xFF56D9FF),
     Color(0xFFB58CFF), Color(0xFF65F0B2), Color(0xFFFF8A45),
   ];
 
@@ -3217,7 +3218,7 @@ class _CannonLaunchFireworksPainter extends CustomPainter {
         flameStart,
         flameEnd,
         ui.Paint()
-          ..color = const Color(0xFFFFF4D6).withOpacity(.96)
+          ..color = HL.c(0xFFFFF4D6).withOpacity(.96)
           ..strokeWidth = size.width * .018
           ..strokeCap = ui.StrokeCap.round
           ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 5),
@@ -3250,7 +3251,7 @@ class _CannonLaunchFireworksPainter extends CustomPainter {
       final x = origin.dx + lane + math.sin(progress * 10 + i) * 9;
       final length = 7 + random.nextDouble() * 24;
       final gold = i % 2 == 0;
-      final color = gold ? const Color(0xFFFFD36B) : const Color(0xFF55BFFF);
+      final color = gold ? HL.c(0xFFFFD36B) : const Color(0xFF55BFFF);
       final alpha = (.28 + random.nextDouble() * .65).clamp(0.0, 1.0);
       canvas.drawLine(
         Offset(x, y - length),
@@ -3280,7 +3281,7 @@ class _CannonLaunchFireworksPainter extends CustomPainter {
       origin,
       size.width * .17,
       ui.Paint()
-        ..color = const Color(0xFFFFD36B).withOpacity(.07)
+        ..color = HL.c(0xFFFFD36B).withOpacity(.07)
         ..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 22),
     );
   }
@@ -3475,7 +3476,7 @@ class _CannonRoomTileState extends State<_CannonRoomTile>
                           decoration: BoxDecoration(
                             color: const Color(0xFF202B62),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFFFFD76A)),
+                            border: Border.all(color: HL.c(0xFFFFD76A)),
                           ),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -3483,7 +3484,7 @@ class _CannonRoomTileState extends State<_CannonRoomTile>
                               if (icon.startsWith('https://'))
                                 Image.network(icon, width: 42, height: 42, fit: BoxFit.contain)
                               else
-                                const Icon(Icons.card_giftcard, color: Color(0xFFFFD76A), size: 40),
+                                Icon(Icons.card_giftcard, color: HL.c(0xFFFFD76A), size: 40),
                               const SizedBox(height: 5),
                               Text(
                                 (item['rewardName'] ?? 'هدية').toString(),
@@ -3506,7 +3507,7 @@ class _CannonRoomTileState extends State<_CannonRoomTile>
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    child: const Text('إغلاق', style: TextStyle(color: Color(0xFFFFD76A))),
+                    child: Text('إغلاق', style: TextStyle(color: HL.c(0xFFFFD76A))),
                   ),
                 ],
               ),
@@ -3650,7 +3651,7 @@ class _CannonRoomTileState extends State<_CannonRoomTile>
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    const ColoredBox(color: Color(0xFF101010)),
+                    ColoredBox(color: HL.c(0xFF101010)),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: FractionallySizedBox(
@@ -3700,9 +3701,9 @@ class _CannonRoomTileState extends State<_CannonRoomTile>
               children: [
                 _progressTile(),
                 const SizedBox(height: 8),
-                const _RoomGameTile(
+                _RoomGameTile(
                   color1: Color(0xFF7A1F2B),
-                  color2: Color(0xFFC9972C),
+                  color2: HL.c(0xFFC9972C),
                   badge: 'VIP EXP ×1.8',
                 ),
               ],
@@ -3960,8 +3961,8 @@ class UserInfoBottomSheet extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF20202A),
+                            style: TextStyle(
+                              color: HL.c(0xFF20202A),
                               fontSize: 19,
                               fontWeight: FontWeight.w900,
                             ),
@@ -4027,7 +4028,7 @@ class UserInfoBottomSheet extends StatelessWidget {
                           title: 'كأس التكريم',
                           count: trophyCount,
                           color: const Color(0xFFF8F0E3),
-                          iconColor: const Color(0xFFB58B55),
+                          iconColor: HL.c(0xFFB58B55),
                           icon: Icons.emoji_events_rounded,
                         )),
                       ],
@@ -4059,7 +4060,7 @@ class UserInfoBottomSheet extends StatelessWidget {
                           Expanded(child: _ProfileActionButton(
                             icon: Icons.logout_rounded,
                             label: 'طرد',
-                            color: const Color(0xFFD18A32),
+                            color: HL.c(0xFFD18A32),
                             onTap: onModerateUser == null ? null : () async {
                               final ok = await onModerateUser!(user['userId'].toString(), 'kick');
                               if (ok && context.mounted) Navigator.of(context).pop();
@@ -4098,7 +4099,7 @@ class UserInfoBottomSheet extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 5),
-                    boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 4))],
+                    boxShadow: [BoxShadow(color: HL.c(0x22000000), blurRadius: 12, offset: Offset(0, 4))],
                     color: const Color(0xFFE8E4EC),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -4186,7 +4187,7 @@ class _EmptySeatAction extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            color: const Color(0xFF34294D),
+            color: HL.c(0xFF34294D),
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,
@@ -4323,7 +4324,7 @@ class _SkyPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0F5560), Color(0xFF0A3440), Color(0xFF08202B), Color(0xFF060F16)], stops: [0, .35, .7, 1]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0F5560), Color(0xFF0A3440), Color(0xFF08202B), HL.c(0xFF060F16)], stops: [0, .35, .7, 1]).createShader(rect));
     final rnd = math.Random(7);
     final stars = List.generate(140, (index) {
       final dx = rnd.nextDouble() * size.width;
@@ -4346,7 +4347,7 @@ class _SkyPainter extends CustomPainter {
       ..quadraticBezierTo(w * .56, h * .72, w * .66, h * .76)
       ..quadraticBezierTo(w * .84, h * .79, w, h * .78)
       ..lineTo(w, h)..lineTo(0, h)..close();
-    canvas.drawPath(mountain, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF16313B), Color(0xFF07131A)]).createShader(Rect.fromLTWH(0, h * .66, w, h * .34)));
+    canvas.drawPath(mountain, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [HL.c(0xFF16313B), HL.c(0xFF07131A)]).createShader(Rect.fromLTWH(0, h * .66, w, h * .34)));
   }
 
   @override
@@ -4393,7 +4394,7 @@ class ExitMenuOverlay extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xF2121217),
+        backgroundColor: HL.c(0xF2121217),
         body: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => Navigator.of(context).pop(),
@@ -4529,9 +4530,9 @@ class _SeatVoiceBars extends StatelessWidget {
       height: 18,
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xEE17121F),
+        color: HL.c(0xEE17121F),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFD9A93C), width: .8),
+        border: Border.all(color: HL.c(0xFFD9A93C), width: .8),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: List.generate(5, (i) {
         final h = (5 + ((i * 7) % 9) * strength).clamp(3.0, 14.0).toDouble();
@@ -4540,7 +4541,7 @@ class _SeatVoiceBars extends StatelessWidget {
           height: h,
           margin: const EdgeInsets.symmetric(horizontal: 1),
           decoration: BoxDecoration(
-            color: i.isEven ? const Color(0xFFFFD98B) : const Color(0xFFB98AF0),
+            color: i.isEven ? HL.c(0xFFFFD98B) : const Color(0xFFB98AF0),
             borderRadius: BorderRadius.circular(2),
           ),
         );
@@ -4561,7 +4562,7 @@ class _SeatVoiceGlowPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8 + strength
-      ..color = const Color(0xFFE8C477).withOpacity(.35 + strength * .45)
+      ..color = HL.c(0xFFE8C477).withOpacity(.35 + strength * .45)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3 + strength * 3);
     canvas.drawCircle(center, radius, paint);
     canvas.drawCircle(center, radius + 4, Paint()
@@ -4789,8 +4790,8 @@ class _GoldenVoiceRipplePainter extends CustomPainter {
   final double startSize;
   final double endSize;
 
-  static const Color _gold = Color(0xFFD4AF37);
-  static const Color _brightGold = Color(0xFFFFD700);
+  static Color get _gold => HL.c(0xFFD4AF37);
+  static Color get _brightGold => HL.c(0xFFFFD700);
   static const int _cycleMs = 2100;
   static const int _rippleMs = 1500;
   static const int _staggerMs = 300;
@@ -4811,7 +4812,7 @@ class _GoldenVoiceRipplePainter extends CustomPainter {
       if (opacity <= 0) continue;
 
       final bounds = Rect.fromCircle(center: center, radius: radius);
-      final shader = const LinearGradient(
+      final shader = LinearGradient(
         colors: [_gold, _brightGold, _gold],
       ).createShader(bounds);
 
@@ -5095,10 +5096,10 @@ class _GamesTabPlaceholder extends StatelessWidget {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
+        Icon(
           Icons.sports_esports_outlined,
           size: 42,
-          color: Color(0xFFB49A58),
+          color: HL.c(0xFFB49A58),
         ),
         const SizedBox(height: 12),
         Text(

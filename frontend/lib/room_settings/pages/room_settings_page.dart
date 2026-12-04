@@ -17,6 +17,7 @@ import 'admin_permissions_page.dart';
 import 'blacklist_page.dart';
 import 'edit_text_page.dart';
 import 'muted_users_page.dart';
+import '../../theme/app_themes.dart';
 
 class RoomSettingsPage extends StatefulWidget {
   final RoomSettingsController c;
@@ -139,7 +140,7 @@ class _RoomSettingsPageState extends State<RoomSettingsPage> {
         leading: const SizedBox.shrink(),
         title: Row(
           children: [
-            Icon(icon, color: const Color(0xFFD99B25), size: 25),
+            Icon(icon, color: HL.c(0xFFD99B25), size: 25),
             const SizedBox(width: 12),
             Text(
               title,
@@ -259,7 +260,7 @@ class _RoomSettingsPageState extends State<RoomSettingsPage> {
         backgroundColor: Colors.white,
         appBar: const RsAppBar(title: 'الإعدادات'),
         body: c.loading
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFFD4AF37)))
+            ? Center(child: CircularProgressIndicator(color: HL.c(0xFFD4AF37)))
             : Container(
                 color: Colors.white,
                 child: ListView(padding: EdgeInsets.zero, children: [

@@ -11,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:country_picker/country_picker.dart';
 import 'private_chat_page.dart';
+import '../theme/app_themes.dart';
 
 class PublicProfilePage extends StatefulWidget {
   const PublicProfilePage({
@@ -42,11 +43,11 @@ class PublicProfilePage extends StatefulWidget {
 
 class _PublicProfilePageState extends State<PublicProfilePage> {
   // ===== الألوان (نفس تصميم الصورة: كريمي + ذهبي) =====
-  static const _brown = Color(0xFF1F1F1F); // لون النص الأساسي
+  static Color get _brown => HL.c(0xFF1F1F1F); // لون النص الأساسي
   static const _brownDark = Color(0xFF3A2A08); // نص فوق الذهبي
   static const _brownMid = Color(0xFF4A4A4A);
-  static const _brownLight = Color(0xFFD9A93E); // ذهبي غامق (مؤشرات/أزرار)
-  static const _gold = Color(0xFFEFCB77);
+  static Color get _brownLight => HL.c(0xFFD9A93E); // ذهبي غامق (مؤشرات/أزرار)
+  static Color get _gold => HL.c(0xFFEFCB77);
   static const _cream = Color(0xFFFFF3DC);
   static const _paper = Colors.white;
   static const _muted = Color(0xFF9A9A9F);
@@ -297,7 +298,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             top: false,
             bottom: false,
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: _brownLight))
+                ? Center(child: CircularProgressIndicator(color: _brownLight))
                 : _loadError != null
                     ? _errorView()
                     : Stack(
@@ -390,8 +391,8 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                         widget.name),
                                                     maxLines: 1,
                                                     overflow: TextOverflow.ellipsis,
-                                                    style: const TextStyle(
-                                                      color: Color(0xFF292929),
+                                                    style: TextStyle(
+                                                      color: HL.c(0xFF292929),
                                                       fontSize: 16,
                                                       fontWeight: FontWeight.w900,
                                                     ),
@@ -434,11 +435,11 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.cloud_off_rounded, color: _brownLight, size: 42),
+            Icon(Icons.cloud_off_rounded, color: _brownLight, size: 42),
             const SizedBox(height: 12),
             Text(_loadError!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: _brown, fontSize: 14)),
+                style: TextStyle(color: _brown, fontSize: 14)),
             const SizedBox(height: 14),
             OutlinedButton(
               onPressed: () {
@@ -627,7 +628,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     child: Text(name.isEmpty ? 'مستخدم' : name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                             color: _brown, fontSize: 21, fontWeight: FontWeight.w900)),
                   ),
                   if (gender.isNotEmpty) ...[
@@ -723,12 +724,12 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        errorBuilder: (_, __, ___) => const DecoratedBox(
+        errorBuilder: (_, __, ___) => DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFFB3353F), Color(0xFF6E1D25), Color(0xFF3A2A22)],
+              colors: [Color(0xFFB3353F), Color(0xFF6E1D25), HL.c(0xFF3A2A22)],
             ),
           ),
         ),
@@ -740,7 +741,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           textBaseline: TextBaseline.alphabetic,
           children: [
             Text('$value',
-                style: const TextStyle(color: _brown, fontSize: 19, fontWeight: FontWeight.w900)),
+                style: TextStyle(color: _brown, fontSize: 19, fontWeight: FontWeight.w900)),
             const SizedBox(width: 6),
             Text(label, style: const TextStyle(color: _muted, fontSize: 13)),
           ],
@@ -767,11 +768,11 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
         ),
         child: ClipOval(
           child: photo.isEmpty
-              ? const Icon(Icons.person, color: _brownLight, size: 30)
+              ? Icon(Icons.person, color: _brownLight, size: 30)
               : HappyNetworkImage(photo,
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) =>
-                      const Icon(Icons.person, color: _brownLight, size: 30)),
+                      Icon(Icons.person, color: _brownLight, size: 30)),
         ),
       );
 
@@ -906,7 +907,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           itemCount: 3,
           itemBuilder: (context, itemIndex) {
             if (itemIndex == 0) {
-              return const Align(
+              return Align(
                 alignment: Alignment.centerRight,
                 child: Text('المنشورات',
                     textAlign: TextAlign.right,
@@ -953,7 +954,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           ),
           const SizedBox(height: 15),
           Text(title,
-              style: const TextStyle(color: _brown, fontSize: 15, fontWeight: FontWeight.w900)),
+              style: TextStyle(color: _brown, fontSize: 15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 7),
           Text(subtitle,
               textAlign: TextAlign.center,
@@ -973,7 +974,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(color: _chip, borderRadius: BorderRadius.circular(14)),
             child: Text(bio,
-                style: const TextStyle(color: _brown, fontSize: 14, fontWeight: FontWeight.w700)),
+                style: TextStyle(color: _brown, fontSize: 14, fontWeight: FontWeight.w700)),
           ),
         if (bio.isEmpty)
           const Padding(
@@ -1213,7 +1214,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                       Container(width: 42, height: 4, decoration: BoxDecoration(color: const Color(0xFFE5DFD0), borderRadius: BorderRadius.circular(8))),
                       const SizedBox(height: 18),
                       Row(children: [
-                        Expanded(child: _commentActionButton(Icons.reply_rounded, 'رد', const Color(0xFFFFF3D8), const Color(0xFF8A641D), () => Navigator.pop(actionContext, 'reply'))),
+                        Expanded(child: _commentActionButton(Icons.reply_rounded, 'رد', const Color(0xFFFFF3D8), HL.c(0xFF8A641D), () => Navigator.pop(actionContext, 'reply'))),
                         const SizedBox(width: 7),
                         if (owner) ...[
                           Expanded(child: _commentActionButton(Icons.delete_outline_rounded, 'حذف', const Color(0xFFFFE9E7), const Color(0xFFB64238), () => Navigator.pop(actionContext, 'delete'))),
@@ -1271,16 +1272,16 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Spacer(),
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFFC99A35), size: 48),
+                              Icon(Icons.check_circle_rounded, color: HL.c(0xFFC99A35), size: 48),
                               const SizedBox(height: 18),
-                              const Text('تم حذف تعليق', textAlign: TextAlign.center,
-                                style: TextStyle(color: Color(0xFF29251D), fontSize: 20, fontWeight: FontWeight.w900)),
+                              Text('تم حذف تعليق', textAlign: TextAlign.center,
+                                style: TextStyle(color: HL.c(0xFF29251D), fontSize: 20, fontWeight: FontWeight.w900)),
                               const Spacer(),
                               Row(children: [
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFF2EBDD),
+                                    backgroundColor: HL.c(0xFFF2EBDD),
                                     foregroundColor: const Color(0xFF6F6047),
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1291,7 +1292,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFD5A63B),
+                                    backgroundColor: HL.c(0xFFD5A63B),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1333,7 +1334,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                         color: const Color(0xFFE5DFD0), borderRadius: BorderRadius.circular(5))),
                 const SizedBox(height: 16),
                 Row(children: [
-                  const Expanded(
+                  Expanded(
                       child: Text('التعليقات',
                           style: TextStyle(
                               color: _brown, fontSize: 18, fontWeight: FontWeight.w900))),
@@ -1343,7 +1344,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                 const SizedBox(height: 12),
                 Expanded(
                   child: loading
-                      ? const Center(child: CircularProgressIndicator(color: _brownLight))
+                      ? Center(child: CircularProgressIndicator(color: _brownLight))
                       : error != null && comments.isEmpty
                           ? Center(child: Text(error!, style: const TextStyle(color: _muted)))
                           : comments.isEmpty
@@ -1353,7 +1354,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                               : ListView.separated(
                                   itemCount: comments.length,
                                   separatorBuilder: (_, __) =>
-                                      const Divider(height: 18, color: Color(0xFFF0EBDD)),
+                                      Divider(height: 18, color: HL.c(0xFFF0EBDD)),
                                   itemBuilder: (_, index) {
                                     final comment = comments[index];
                                     final commenterName =
@@ -1391,14 +1392,14 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                           InkWell(onTap: () => _openCommenterProfile(reply), child: HappyNetworkAvatar(url: avatar, size: 28, backgroundColor: _chip, fallback: const Icon(Icons.person_rounded, color: _muted, size: 14))),
                                           const SizedBox(width: 8),
                                           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                            InkWell(onTap: () => _openCommenterProfile(reply), child: Text(replyName, style: const TextStyle(color: _brown, fontSize: 11, fontWeight: FontWeight.w900))),
-                                            if (replyTo.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 1, bottom: 2), child: Text('رد على $replyTo', style: const TextStyle(color: _brownLight, fontSize: 9, fontWeight: FontWeight.w700))),
+                                            InkWell(onTap: () => _openCommenterProfile(reply), child: Text(replyName, style: TextStyle(color: _brown, fontSize: 11, fontWeight: FontWeight.w900))),
+                                            if (replyTo.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 1, bottom: 2), child: Text('رد على $replyTo', style: TextStyle(color: _brownLight, fontSize: 9, fontWeight: FontWeight.w700))),
                                             Text((reply['content'] ?? '').toString(), style: const TextStyle(color: Colors.black, fontSize: 12, height: 1.45, fontWeight: FontWeight.w600)),
                                             Row(children: [
                                               Text(_timeAgo(reply['createdAt'] ?? reply['created_at']), style: const TextStyle(color: _muted, fontSize: 9)),
                                               TextButton(onPressed: () { replyingTo = {...reply, 'commentId': comment['id']}; setSheetState(() {}); },
                                                 style: TextButton.styleFrom(minimumSize: Size.zero, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                                child: const Text('رد', style: TextStyle(color: _brownLight, fontSize: 10, fontWeight: FontWeight.w800))),
+                                                child: Text('رد', style: TextStyle(color: _brownLight, fontSize: 10, fontWeight: FontWeight.w800))),
                                             ]),
                                           ])),
                                         ]),
@@ -1460,7 +1461,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                     InkWell(
                                                       onTap: () => _openCommenterProfile(comment),
                                                       child: Text(commenterName,
-                                                          style: const TextStyle(
+                                                          style: TextStyle(
                                                               color: _brown,
                                                               fontWeight: FontWeight.w900,
                                                               fontSize: 12)),
@@ -1470,20 +1471,20 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                                       Container(
                                                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                                         decoration: BoxDecoration(
-                                                          color: const Color(0xFFFFE7A8),
-                                                          border: Border.all(color: const Color(0xFFD6A642), width: 0.8),
+                                                          color: HL.c(0xFFFFE7A8),
+                                                          border: Border.all(color: HL.c(0xFFD6A642), width: 0.8),
                                                           borderRadius: BorderRadius.circular(6),
                                                         ),
-                                                        child: const Text('كاتب المنشور',
-                                                            style: TextStyle(color: Color(0xFF79520B), fontSize: 9, fontWeight: FontWeight.w900)),
+                                                        child: Text('كاتب المنشور',
+                                                            style: TextStyle(color: HL.c(0xFF79520B), fontSize: 9, fontWeight: FontWeight.w900)),
                                                       ),
                                                   ],
                                                 ),
                                               ),
                                               const SizedBox(height: 4),
                                               Text((comment['content'] ?? '').toString(),
-                                                  style: const TextStyle(
-                                                      color: Color(0xFF000000),
+                                                  style: TextStyle(
+                                                      color: HL.c(0xFF000000),
                                                       fontWeight: FontWeight.w700,
                                                       fontSize: 13,
                                                       height: 1.5)),
@@ -1537,7 +1538,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [
                       Expanded(child: Text('الرد على ${replyingTo!['name'] ?? 'مستخدم'}',
-                          style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w800))),
+                          style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w800))),
                       IconButton(
                         onPressed: () { replyingTo = null; input.clear(); setSheetState(() {}); },
                         icon: const Icon(Icons.close_rounded, size: 17, color: _muted),
@@ -1551,7 +1552,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     controller: input,
                     maxLength: 500,
                     textDirection: TextDirection.rtl,
-                    style: const TextStyle(color: _brown, fontSize: 13),
+                    style: TextStyle(color: _brown, fontSize: 13),
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: replyingTo == null ? 'اكتب تعليقاً...' : 'رد ${(replyingTo?['name'] ?? replyingTo?['displayName'] ?? 'مستخدم').toString()}',
@@ -1664,7 +1665,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.right,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: _brown,
                               fontSize: 13,
                               fontWeight: FontWeight.w900,
@@ -1692,7 +1693,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                     child: Text(
                       (post['content'] ?? '').toString(),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(color: _brown, fontSize: 13, height: 1.7),
+                      style: TextStyle(color: _brown, fontSize: 13, height: 1.7),
                     ),
                   ),
                 ],
@@ -1710,7 +1711,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.mode_comment_outlined, color: _brownLight, size: 23),
+                          Icon(Icons.mode_comment_outlined, color: _brownLight, size: 23),
                           const SizedBox(width: 5),
                           Text(
                             '$comments',
@@ -1872,9 +1873,9 @@ class _FiveLineRefreshIndicatorState extends State<_FiveLineRefreshIndicator>
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(.98),
             borderRadius: BorderRadius.circular(9),
-            border: Border.all(color: const Color(0xFFEFCB77), width: 1),
-            boxShadow: const [
-              BoxShadow(color: Color(0x18000000), blurRadius: 8, offset: Offset(0, 2)),
+            border: Border.all(color: HL.c(0xFFEFCB77), width: 1),
+            boxShadow: [
+              BoxShadow(color: HL.c(0x18000000), blurRadius: 8, offset: Offset(0, 2)),
             ],
           ),
           child: Row(
@@ -1888,7 +1889,7 @@ class _FiveLineRefreshIndicatorState extends State<_FiveLineRefreshIndicator>
                 width: 3,
                 height: height,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9A93E),
+                  color: HL.c(0xFFD9A93E),
                   borderRadius: BorderRadius.circular(4),
                 ),
               );

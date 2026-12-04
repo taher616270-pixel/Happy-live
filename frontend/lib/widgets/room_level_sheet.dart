@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'room_level_badge_120_plus.dart';
+import '../theme/app_themes.dart';
 
 class GemLevelNumber extends StatefulWidget {
   const GemLevelNumber({
@@ -60,15 +61,15 @@ class _GemLevelNumberState extends State<GemLevelNumber>
                 foreground: Paint()
                   ..style = PaintingStyle.stroke
                   ..strokeWidth = widget.fontSize * 0.07
-                  ..color = const Color(0xFFA67240),
+                  ..color = HL.c(0xFFA67240),
               ),
             ),
             ShaderMask(
               blendMode: BlendMode.srcIn,
-              shaderCallback: (r) => const LinearGradient(
+              shaderCallback: (r) => LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFF8EA), Color(0xFFE9C79B)],
+                colors: [Color(0xFFFFF8EA), HL.c(0xFFE9C79B)],
               ).createShader(r),
               child: Text(label, style: _base.copyWith(color: Colors.white)),
             ),
@@ -117,9 +118,9 @@ class _GemLevelNumberState extends State<GemLevelNumber>
   }
 }
 
-const _sheetBg = Color(0xFF14161F);
-const _cardBg = Color(0xFF1E202B);
-const _cardBorder = Color(0xFF303440);
+Color get _sheetBg => HL.c(0xFF14161F);
+Color get _cardBg => HL.c(0xFF1E202B);
+Color get _cardBorder => HL.c(0xFF303440);
 const _green = Color(0xFF86E26B);
 const _greenDeep = Color(0xFF3E7D45);
 const _tealAccent = Color(0xFF2DD4C4);
@@ -185,23 +186,23 @@ const kSampleTasks = <ExpTask>[
   ExpTask(title: 'اخذ المقعد', desc: '+600 نقاط خبرة الغرفة/5 دقائق المستخدمين الجدد: +1200 نقاط خبرة الغرفة/5 دقائق', current: '0', max: '1m', icon: Icons.mic),
   ExpTask(title: 'ارسل الهدايا في الغرفة', desc: '+1 نقاط خبرة الغرفة / 1 عملة ذهبية (خلال المبارزة: +2 نقاط خبرة الغرفة / 1 عملة ذهبية)', current: '0', max: '13m', icon: Icons.card_giftcard),
 ];
-const kSamplePerks = <LevelPerksGroup>[
+final kSamplePerks = <LevelPerksGroup>[
   LevelPerksGroup(1, [
     LevelPerk('شارة خضراء ابتدائية المستوى', Icons.military_tech, iconColor: Color(0xFF3DBE6B)),
-    LevelPerk('إظهار شارة مستوى الغرفة داخل الغرفة', Icons.home_filled, iconColor: Color(0xFFFFB84D)),
+    LevelPerk('إظهار شارة مستوى الغرفة داخل الغرفة', Icons.home_filled, iconColor: HL.c(0xFFFFB84D)),
   ]),
   LevelPerksGroup(5, [
     LevelPerk('غلاف غرفة متحرك', Icons.image, subtitle: 'القدرة على تعيين غلاف غرفة متحرك', iconColor: Color(0xFF5CC8FF)),
-    LevelPerk('خصص خليفة الغرفة', Icons.palette, subtitle: 'يمكن تحميل خلفية الغرفة', iconColor: Color(0xFFFFB84D)),
+    LevelPerk('خصص خليفة الغرفة', Icons.palette, subtitle: 'يمكن تحميل خلفية الغرفة', iconColor: HL.c(0xFFFFB84D)),
   ]),
   LevelPerksGroup(10, [
     LevelPerk('شارة زرقاء متوسطة المستوى', Icons.diamond, iconColor: Color(0xFF29C5D6)),
-    LevelPerk('تظهر شارة مستوى الغرفة في قائمة الغرف', Icons.badge, iconColor: Color(0xFFFFB84D)),
+    LevelPerk('تظهر شارة مستوى الغرفة في قائمة الغرف', Icons.badge, iconColor: HL.c(0xFFFFB84D)),
     LevelPerk('خلفية غرفة متحركة حصرية', Icons.wallpaper, iconColor: Color(0xFF3DBE6B)),
     LevelPerk('قادرة على إنشاء قبيلة', Icons.shield, iconColor: Color(0xFF5CC8FF)),
     LevelPerk('فتح امتياز لاستضافة أحداث الغرفة', Icons.celebration, iconColor: Color(0xFFB07CFF)),
   ]),
-  LevelPerksGroup(15, [LevelPerk('قادرة على فتح مزاد العلاقة في غرفتك', Icons.gavel, iconColor: Color(0xFFFFB84D))]),
+  LevelPerksGroup(15, [LevelPerk('قادرة على فتح مزاد العلاقة في غرفتك', Icons.gavel, iconColor: HL.c(0xFFFFB84D))]),
   LevelPerksGroup(30, [LevelPerk('خلفية غرفة متحركة حصرية', Icons.wallpaper, iconColor: Color(0xFF7A6CFF))]),
   LevelPerksGroup(40, [LevelPerk('شارة أرجوانية مميزة', Icons.workspace_premium, iconColor: Color(0xFF8E7CFF))]),
   LevelPerksGroup(50, [
@@ -210,7 +211,7 @@ const kSamplePerks = <LevelPerksGroup>[
     LevelPerk('الدردشة بالفيديو', Icons.videocam, subtitle: 'فتح الكاميرا للمستخدم على المايك', iconColor: Color(0xFF8A2B4A)),
   ]),
   LevelPerksGroup(70, [
-    LevelPerk('شارة ذهبية ملحمية', Icons.workspace_premium, iconColor: Color(0xFFD9A62B)),
+    LevelPerk('شارة ذهبية ملحمية', Icons.workspace_premium, iconColor: HL.c(0xFFD9A62B)),
     LevelPerk('خلفية غرفة متحركة حصرية', Icons.wallpaper, iconColor: Color(0xFF3DBE6B)),
   ]),
   LevelPerksGroup(90, [
@@ -225,16 +226,16 @@ const kSamplePerks = <LevelPerksGroup>[
     LevelPerk('سمة غرفة مخصصة', Icons.apps, iconColor: Color(0xFFE5701A)),
   ]),
   LevelPerksGroup(110, [
-    LevelPerk('خلفية غرفة متحركة حصرية', Icons.wallpaper, iconColor: Color(0xFFB9A66A)),
+    LevelPerk('خلفية غرفة متحركة حصرية', Icons.wallpaper, iconColor: HL.c(0xFFB9A66A)),
   ]),
   LevelPerksGroup(115, [
-    LevelPerk('الشعار الحصري للمنصة', Icons.notifications_active, iconColor: Color(0xFFD9A62B)),
+    LevelPerk('الشعار الحصري للمنصة', Icons.notifications_active, iconColor: HL.c(0xFFD9A62B)),
     LevelPerk('سمة غرفة مخصصة', Icons.apps, iconColor: Color(0xFFE5701A)),
   ]),
   LevelPerksGroup(120, [
     LevelPerk('استبدال شارة الماس المتقدمة', Icons.auto_awesome, subtitle: 'يُفتح عند المستوى 120', iconColor: Color(0xFFC8661E)),
     LevelPerk('تخصيص خاص', Icons.edit, subtitle: 'دعم عملاء مخصص', iconColor: Color(0xFFE01F5A)),
-    LevelPerk('شاشة تشغيل مخصصة', Icons.slideshow, subtitle: 'يُفتح عند المستوى 120', iconColor: Color(0xFFD9A62B)),
+    LevelPerk('شاشة تشغيل مخصصة', Icons.slideshow, subtitle: 'يُفتح عند المستوى 120', iconColor: HL.c(0xFFD9A62B)),
   ]),
 ];
 
@@ -254,7 +255,7 @@ class RoomLevelChip extends StatelessWidget {
         height: 24,
         padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
-          color: const Color(0xE9161922),
+          color: HL.c(0xE9161922),
           borderRadius: BorderRadius.circular(100),
           border: Border.all(color: colors.last.withOpacity(.85), width: 1),
           boxShadow: [
@@ -383,7 +384,7 @@ class _RoomLevelSheetState extends State<_RoomLevelSheet> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: const [Color(0xFF78471D), Color(0xFF4F2E12), Color(0xFF2A1E18), Color(0xFF14161F)],
+                    colors: [Color(0xFF78471D), Color(0xFF4F2E12), HL.c(0xFF2A1E18), HL.c(0xFF14161F)],
                     stops: const [0.0, 0.25, 0.5, 1.0],
                   ),
                 ),
@@ -399,7 +400,7 @@ class _RoomLevelSheetState extends State<_RoomLevelSheet> {
                           gradient: RadialGradient(
                             center: const Alignment(0, -1),
                             radius: 0.8,
-                            colors: [const Color(0xFFFDE7C3).withOpacity(0.07), const Color(0xFFFDE7C3).withOpacity(0)],
+                            colors: [HL.c(0xFFFDE7C3).withOpacity(0.07), HL.c(0xFFFDE7C3).withOpacity(0)],
                           ),
                         ),
                       ),
@@ -410,7 +411,7 @@ class _RoomLevelSheetState extends State<_RoomLevelSheet> {
                       left: 0,
                       right: 0,
                       height: 1.2,
-                      child: const ColoredBox(color: Color(0xFFD8A871)),
+                      child: ColoredBox(color: HL.c(0xFFD8A871)),
                     ),
                   ],
                 ),
@@ -467,7 +468,7 @@ class _RoomLevelSheetState extends State<_RoomLevelSheet> {
     const SizedBox(height: 8),
     Text(d.note, style: const TextStyle(color: _muted, fontSize: 12, height: 1.5)),
   ]);
-  Widget _dailyCard(RoomLevelData d) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: const Color(0xFF2A2016), borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFF4A3420))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _dailyCard(RoomLevelData d) => Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(color: HL.c(0xFF2A2016), borderRadius: BorderRadius.circular(22), border: Border.all(color: HL.c(0xFF4A3420))), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [
       const Text('نقاط خبرة الغرفة اليوم:', style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
       const Spacer(),
@@ -555,7 +556,7 @@ class _LevelRing extends StatelessWidget {
         : isTeal
             ? const [Color(0xFFEAF8FF), Color(0xFF7CC4EC)]
             : level >= 120
-                ? const [Color(0xFFFDE7C3), Color(0xFFD8A871)]
+                ? [HL.c(0xFFFDE7C3), HL.c(0xFFD8A871)]
                 : level >= 105 && level <= 119
                 ? const [Color(0xFFFFEAF1), Color(0xFFD6567F)]
                 : level >= 90 && level <= 104

@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'public_profile_page.dart';
+import '../theme/app_themes.dart';
 
 class HappyPostsPage extends StatefulWidget {
   const HappyPostsPage({super.key, required this.accessToken, required this.name});
@@ -21,8 +22,8 @@ class HappyPostsPage extends StatefulWidget {
 
 class _HappyPostsPageState extends State<HappyPostsPage> {
   static const _api = 'https://happy-live-api.taher616270.workers.dev/api/v1';
-  static const _ink = Color(0xFF1E2233);
-  static const _gold = Color(0xFFD9A93C);
+  static Color get _ink => HL.c(0xFF1E2233);
+  static Color get _gold => HL.c(0xFFD9A93C);
   static const _muted = Color(0xFF8B899A);
   static const _cream = Color(0xFFFAF6EA);
 
@@ -169,7 +170,8 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
     );
   }
 
-  Widget _postActionTile(IconData icon, String label, VoidCallback onTap, {Color color = _ink}) => ListTile(
+  Widget _postActionTile(IconData icon, String label, VoidCallback onTap, {Color? color}) => _postActionTileImpl(icon, label, onTap, color: color ?? _ink);
+  Widget _postActionTileImpl(IconData icon, String label, VoidCallback onTap, {required Color color}) => ListTile(
     contentPadding: const EdgeInsets.symmetric(horizontal: 8),
     leading: Icon(icon, color: color, size: 22),
     title: Text(label, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.w800)),
@@ -186,7 +188,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
         child: SafeArea(top: false, child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 42, height: 4, decoration: BoxDecoration(color: const Color(0xFFE5DFD0), borderRadius: BorderRadius.circular(5))),
           const SizedBox(height: 14),
-          const Align(alignment: Alignment.centerRight, child: Text('من يمكنهم رؤية المنشور؟', style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w900))),
+          Align(alignment: Alignment.centerRight, child: Text('من يمكنهم رؤية المنشور؟', style: TextStyle(color: _ink, fontSize: 16, fontWeight: FontWeight.w900))),
           ...options.entries.map((e) => _postActionTile(e.key == 'public' ? Icons.public_rounded : e.key == 'followers' ? Icons.people_outline_rounded : Icons.lock_outline_rounded, e.value, () => Navigator.pop(sheetContext, e.key))),
         ])),
       )),
@@ -439,7 +441,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                       Container(width: 42, height: 4, decoration: BoxDecoration(color: const Color(0xFFE5DFD0), borderRadius: BorderRadius.circular(8))),
                       const SizedBox(height: 18),
                       Row(children: [
-                        Expanded(child: _commentActionButton(Icons.reply_rounded, 'رد', const Color(0xFFFFF3D8), const Color(0xFF8A641D), () => Navigator.pop(actionContext, 'reply'))),
+                        Expanded(child: _commentActionButton(Icons.reply_rounded, 'رد', const Color(0xFFFFF3D8), HL.c(0xFF8A641D), () => Navigator.pop(actionContext, 'reply'))),
                         const SizedBox(width: 7),
                         if (owner) ...[
                           Expanded(child: _commentActionButton(Icons.delete_outline_rounded, 'حذف', const Color(0xFFFFE9E7), const Color(0xFFB64238), () => Navigator.pop(actionContext, 'delete'))),
@@ -497,16 +499,16 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               const Spacer(),
-                              const Icon(Icons.check_circle_rounded, color: Color(0xFFC99A35), size: 48),
+                              Icon(Icons.check_circle_rounded, color: HL.c(0xFFC99A35), size: 48),
                               const SizedBox(height: 18),
-                              const Text('تم حذف تعليق', textAlign: TextAlign.center,
-                                style: TextStyle(color: Color(0xFF29251D), fontSize: 20, fontWeight: FontWeight.w900)),
+                              Text('تم حذف تعليق', textAlign: TextAlign.center,
+                                style: TextStyle(color: HL.c(0xFF29251D), fontSize: 20, fontWeight: FontWeight.w900)),
                               const Spacer(),
                               Row(children: [
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFF2EBDD),
+                                    backgroundColor: HL.c(0xFFF2EBDD),
                                     foregroundColor: const Color(0xFF6F6047),
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -517,7 +519,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                 Expanded(child: TextButton(
                                   onPressed: () => Navigator.pop(dialogContext),
                                   style: TextButton.styleFrom(
-                                    backgroundColor: const Color(0xFFD5A63B),
+                                    backgroundColor: HL.c(0xFFD5A63B),
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(vertical: 14),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -554,19 +556,19 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                 Container(width: 42, height: 4, decoration: BoxDecoration(color: const Color(0xFFE5DFD0), borderRadius: BorderRadius.circular(5))),
                 const SizedBox(height: 16),
                 Row(children: [
-                  const Expanded(child: Text('التعليقات', style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w900))),
+                  Expanded(child: Text('التعليقات', style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w900))),
                   Text('${comments.length}', style: const TextStyle(color: _muted, fontWeight: FontWeight.bold)),
                 ]),
                 const SizedBox(height: 12),
                 Expanded(child: loading
-                  ? const Center(child: CircularProgressIndicator(color: _gold))
+                  ? Center(child: CircularProgressIndicator(color: _gold))
                   : error != null && comments.isEmpty
                     ? Center(child: Text(error!, style: const TextStyle(color: _muted)))
                     : comments.isEmpty
                       ? const Center(child: Text('كن أول من يعلّق على هذا المنشور', style: TextStyle(color: _muted)))
                       : ListView.separated(
                           itemCount: comments.length,
-                          separatorBuilder: (_, __) => const Divider(height: 18, color: Color(0xFFF0EBDD)),
+                          separatorBuilder: (_, __) => Divider(height: 18, color: HL.c(0xFFF0EBDD)),
                           itemBuilder: (_, i) {
                             final c = comments[i];
                             final commenterName = (c['name'] ?? 'مستخدم').toString();
@@ -598,17 +600,17 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                   child: Padding(
                                     padding: const EdgeInsets.all(7),
                                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  InkWell(onTap: () => _openUserProfile(reply), child: HappyNetworkAvatar(url: avatar, size: 28, backgroundColor: const Color(0xFFF3F0E8), fallback: Text(replyName.isEmpty ? 'م' : replyName.characters.first, style: const TextStyle(color: Color(0xFF80602B), fontSize: 10, fontWeight: FontWeight.w900)))),
+                                  InkWell(onTap: () => _openUserProfile(reply), child: HappyNetworkAvatar(url: avatar, size: 28, backgroundColor: const Color(0xFFF3F0E8), fallback: Text(replyName.isEmpty ? 'م' : replyName.characters.first, style: TextStyle(color: HL.c(0xFF80602B), fontSize: 10, fontWeight: FontWeight.w900)))),
                                   const SizedBox(width: 8),
                                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    InkWell(onTap: () => _openUserProfile(reply), child: Text(replyName, style: const TextStyle(color: _ink, fontSize: 11, fontWeight: FontWeight.w900))),
-                                    if (replyTo.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 1, bottom: 2), child: Text('رد على $replyTo', style: const TextStyle(color: _gold, fontSize: 9, fontWeight: FontWeight.w700))),
+                                    InkWell(onTap: () => _openUserProfile(reply), child: Text(replyName, style: TextStyle(color: _ink, fontSize: 11, fontWeight: FontWeight.w900))),
+                                    if (replyTo.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 1, bottom: 2), child: Text('رد على $replyTo', style: TextStyle(color: _gold, fontSize: 9, fontWeight: FontWeight.w700))),
                                     Text((reply['content'] ?? '').toString(), style: const TextStyle(color: Colors.black, fontSize: 12, height: 1.45, fontWeight: FontWeight.w600)),
                                     Row(children: [
                                       Text(_timeAgo(reply['createdAt'] ?? reply['created_at']), style: const TextStyle(color: _muted, fontSize: 9)),
                                       TextButton(onPressed: () { replyingTo = {...reply, 'commentId': c['id']}; setSheetState(() {}); },
                                         style: TextButton.styleFrom(minimumSize: Size.zero, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1), tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                                        child: const Text('رد', style: TextStyle(color: _gold, fontSize: 10, fontWeight: FontWeight.w800))),
+                                        child: Text('رد', style: TextStyle(color: _gold, fontSize: 10, fontWeight: FontWeight.w800))),
                                     ]),
                                   ])),
                                 ]),
@@ -652,7 +654,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                   size: 36,
                                   backgroundColor: const Color(0xFFF3F3F3),
                                   fallback: Text(commenterName.isEmpty ? 'م' : commenterName.characters.first,
-                                    style: const TextStyle(color: Color(0xFF80602B), fontWeight: FontWeight.w900)),
+                                    style: TextStyle(color: HL.c(0xFF80602B), fontWeight: FontWeight.w900)),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -665,7 +667,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                     children: [
                                       InkWell(
                                         onTap: () => _openUserProfile(c),
-                                        child: Text(commenterName, style: const TextStyle(color: _ink, fontWeight: FontWeight.w800, fontSize: 13)),
+                                        child: Text(commenterName, style: TextStyle(color: _ink, fontWeight: FontWeight.w800, fontSize: 13)),
                                       ),
                                       if ((c['userId'] ?? c['user_id'] ?? '').toString().isNotEmpty &&
                                           (c['userId'] ?? c['user_id']).toString() ==
@@ -673,18 +675,18 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                         Container(
                                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFFFE7A8),
-                                            border: Border.all(color: const Color(0xFFD6A642), width: 0.8),
+                                            color: HL.c(0xFFFFE7A8),
+                                            border: Border.all(color: HL.c(0xFFD6A642), width: 0.8),
                                             borderRadius: BorderRadius.circular(6),
                                           ),
-                                          child: const Text('كاتب المنشور',
-                                            style: TextStyle(color: Color(0xFF79520B), fontSize: 9, fontWeight: FontWeight.w900)),
+                                          child: Text('كاتب المنشور',
+                                            style: TextStyle(color: HL.c(0xFF79520B), fontSize: 9, fontWeight: FontWeight.w900)),
                                         ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text((c['content'] ?? '').toString(), style: const TextStyle(color: Color(0xFF000000), fontWeight: FontWeight.w700, fontSize: 13, height: 1.5)),
+                                Text((c['content'] ?? '').toString(), style: TextStyle(color: HL.c(0xFF000000), fontWeight: FontWeight.w700, fontSize: 13, height: 1.5)),
                                 const SizedBox(height: 3),
                                 Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -726,7 +728,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [
                       Expanded(child: Text('الرد على ${replyingTo!['name'] ?? 'مستخدم'}',
-                          style: const TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w800))),
+                          style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w800))),
                       IconButton(
                         onPressed: () { replyingTo = null; input.clear(); setSheetState(() {}); },
                         icon: const Icon(Icons.close_rounded, size: 17, color: _muted),
@@ -738,7 +740,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                   Expanded(child: TextField(
                     controller: input,
                     maxLength: 500,
-                    style: const TextStyle(color: _ink, fontSize: 13),
+                    style: TextStyle(color: _ink, fontSize: 13),
                     decoration: InputDecoration(
                       counterText: '',
                       hintText: replyingTo == null ? 'اكتب تعليقاً...' : 'رد ${(replyingTo?['name'] ?? replyingTo?['displayName'] ?? 'مستخدم').toString()}',
@@ -777,19 +779,19 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
     showCenteredNotification(context, SnackBar(
       content: Text(text, textAlign: TextAlign.right),
       behavior: SnackBarBehavior.floating,
-      backgroundColor: const Color(0xFF393329),
+      backgroundColor: HL.c(0xFF393329),
     ));
   }
 
   Widget _avatar(String name) => Container(
     width: 42, height: 42,
     alignment: Alignment.center,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       shape: BoxShape.circle,
-      gradient: LinearGradient(colors: [Color(0xFFF6E4B9), Color(0xFFEAD09A)]),
+      gradient: LinearGradient(colors: [HL.c(0xFFF6E4B9), HL.c(0xFFEAD09A)]),
     ),
     child: Text(name.isEmpty ? 'م' : name.characters.first,
-      style: const TextStyle(color: Color(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)),
+      style: TextStyle(color: HL.c(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)),
   );
 
   String _timeAgo(dynamic value) {
@@ -817,11 +819,11 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
         children: [
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
+                  colors: [HL.c(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
                 stops: [0.0, 0.3, 0.55],
                 ),
               ),
@@ -838,7 +840,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'المنشورات',
                                 style: TextStyle(color: _ink, fontSize: 24, fontWeight: FontWeight.w900),
                               ),
@@ -856,9 +858,9 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE8D8B5)),
+                            border: Border.all(color: HL.c(0xFFE8D8B5)),
                           ),
-                          child: const Icon(Icons.auto_awesome_rounded, color: _gold, size: 21),
+                          child: Icon(Icons.auto_awesome_rounded, color: _gold, size: 21),
                         ),
                       ],
                     ),
@@ -866,7 +868,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEDE5D4),
+                        color: HL.c(0xFFEDE5D4),
                         borderRadius: BorderRadius.circular(15),
                       ),
                       child: Row(
@@ -886,7 +888,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                     ),
                     const SizedBox(height: 15),
                     if (_loading && _posts.isEmpty)
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.all(35),
                         child: Center(child: CircularProgressIndicator(color: _gold)),
                       )
@@ -896,10 +898,10 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
                         child: Column(
                           children: [
-                            const Icon(Icons.cloud_off_rounded, color: _gold, size: 32),
+                            Icon(Icons.cloud_off_rounded, color: _gold, size: 32),
                             const SizedBox(height: 9),
                             Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: _muted, fontSize: 12)),
-                            TextButton(onPressed: _loadPosts, child: const Text('إعادة المحاولة', style: TextStyle(color: _gold, fontWeight: FontWeight.w800))),
+                            TextButton(onPressed: _loadPosts, child: Text('إعادة المحاولة', style: TextStyle(color: _gold, fontWeight: FontWeight.w800))),
                           ],
                         ),
                       )
@@ -909,7 +911,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(19),
-                          border: Border.all(color: const Color(0xFFE9DFC9)),
+                          border: Border.all(color: HL.c(0xFFE9DFC9)),
                         ),
                         child: Column(
                           children: [
@@ -926,7 +928,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                                       ? 'لا توجد منشورات من الحسابات التي تتابعها'
                                       : 'لا توجد منشورات بعد',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: _ink, fontWeight: FontWeight.w900, fontSize: 15),
+                              style: TextStyle(color: _ink, fontWeight: FontWeight.w900, fontSize: 15),
                             ),
                             const SizedBox(height: 5),
                             const Text(
@@ -943,9 +945,9 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
                         children: [
                           _postCard(visiblePosts[index]),
                           if (index < visiblePosts.length - 1)
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(horizontal: 4),
-                              child: Divider(height: 1, thickness: 1, color: Color(0xFFE9DFC9)),
+                              child: Divider(height: 1, thickness: 1, color: HL.c(0xFFE9DFC9)),
                             ),
                         ],
                       )),
@@ -963,10 +965,10 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFE8C36D), _gold],
+                    colors: [HL.c(0xFFE8C36D), _gold],
                   ),
                   boxShadow: [
                     BoxShadow(color: _gold.withOpacity(0.28), blurRadius: 13, spreadRadius: 1),
@@ -1005,7 +1007,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
             color: selected ? Colors.white : Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             boxShadow: selected
-                ? const [BoxShadow(color: Color(0x10000000), blurRadius: 7, offset: Offset(0, 2))]
+                ? [BoxShadow(color: HL.c(0x10000000), blurRadius: 7, offset: Offset(0, 2))]
                 : const [],
           ),
           child: Text(
@@ -1033,7 +1035,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
         decoration: BoxDecoration(
           color: selected ? _gold : Colors.white,
           borderRadius: BorderRadius.circular(30),
-          border: Border.all(color: selected ? _gold : const Color(0xFFE7DDC9)),
+          border: Border.all(color: selected ? _gold : HL.c(0xFFE7DDC9)),
         ),
         child: Text(
           label,
@@ -1083,17 +1085,17 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
       child: Container(
         width: 42,
         height: 42,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [Color(0xFFF6E4B9), Color(0xFFEAD09A)]),
+          gradient: LinearGradient(colors: [HL.c(0xFFF6E4B9), HL.c(0xFFEAD09A)]),
         ),
         child: ClipOval(
           child: url.isEmpty
               ? Center(child: Text(name.isEmpty ? 'م' : name.characters.first,
-                  style: const TextStyle(color: Color(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)))
+                  style: TextStyle(color: HL.c(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)))
               : HappyNetworkImage(url, fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => Center(child: Text(name.isEmpty ? 'م' : name.characters.first,
-                    style: const TextStyle(color: Color(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)))),
+                    style: TextStyle(color: HL.c(0xFF80602B), fontWeight: FontWeight.w900, fontSize: 16)))),
         ),
       ),
     );
@@ -1111,7 +1113,7 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
           Expanded(child: InkWell(
             onTap: () => _openUserProfile(post),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, style: const TextStyle(color: _ink, fontSize: 13, fontWeight: FontWeight.w900)),
+            Text(name, style: TextStyle(color: _ink, fontSize: 13, fontWeight: FontWeight.w900)),
             const SizedBox(height: 3),
             Text(_timeAgo(post['createdAt']), style: const TextStyle(color: _muted, fontSize: 10)),
           ]))),
@@ -1124,19 +1126,19 @@ class _HappyPostsPageState extends State<HappyPostsPage> {
           IconButton(tooltip: 'المزيد', visualDensity: VisualDensity.compact, constraints: const BoxConstraints(minWidth: 34, minHeight: 34), padding: EdgeInsets.zero, onPressed: () => _openPostActions(post), icon: const Icon(Icons.more_horiz_rounded, color: _muted, size: 23)),
         ]),
         const SizedBox(height: 13),
-        Text((post['content'] ?? '').toString(), textDirection: TextDirection.rtl, style: const TextStyle(color: _ink, fontSize: 14, height: 1.7)),
+        Text((post['content'] ?? '').toString(), textDirection: TextDirection.rtl, style: TextStyle(color: _ink, fontSize: 14, height: 1.7)),
         if ((post['imageUrl'] ?? '').toString().isNotEmpty) ...[
           const SizedBox(height: 10),
           Center(child: _PostImage(url: post['imageUrl'].toString())),
         ],
         const SizedBox(height: 13),
-        const Divider(height: 1, color: Color(0xFFF0EBDD)),
+        Divider(height: 1, color: HL.c(0xFFF0EBDD)),
         Row(children: [
           Expanded(child: InkWell(onTap: () => _toggleLike(post), borderRadius: BorderRadius.circular(12), child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(post['liked'] == true ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: post['liked'] == true ? const Color(0xFFE35D67) : _muted, size: 19),
             const SizedBox(width: 6), Text('${post['likesCount'] ?? 0}', style: TextStyle(color: post['liked'] == true ? const Color(0xFFE35D67) : _muted, fontSize: 12, fontWeight: FontWeight.w700)),
           ])))),
-          Container(width: 1, height: 22, color: const Color(0xFFF0EBDD)),
+          Container(width: 1, height: 22, color: HL.c(0xFFF0EBDD)),
           Expanded(child: InkWell(onTap: () => _openComments(post), borderRadius: BorderRadius.circular(12), child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.mode_comment_outlined, color: _muted, size: 18), const SizedBox(width: 6),
             Text('${post['commentsCount'] ?? 0} تعليق', style: const TextStyle(color: _muted, fontSize: 12, fontWeight: FontWeight.w700)),
@@ -1290,9 +1292,9 @@ class CustomConfirmDialog extends StatelessWidget {
             decoration: BoxDecoration(
               color: const Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(24),
-              boxShadow: const [
+              boxShadow: [
                 BoxShadow(
-                  color: Color(0x1A000000),
+                  color: HL.c(0x1A000000),
                   blurRadius: 20,
                   offset: Offset(0, 4),
                 ),
@@ -1304,10 +1306,10 @@ class CustomConfirmDialog extends StatelessWidget {
                 Text(
                   title,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A1A),
+                    color: HL.c(0xFF1A1A1A),
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -1397,8 +1399,8 @@ class _CreatePostPage extends StatefulWidget {
 }
 
 class _CreatePostPageState extends State<_CreatePostPage> {
-  static const _gold = Color(0xFFD4A017);
-  static const _ink = Color(0xFF242424);
+  static Color get _gold => HL.c(0xFFD4A017);
+  static Color get _ink => HL.c(0xFF242424);
   static const _draftKey = 'happy_live_create_post_draft';
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
@@ -1488,7 +1490,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
         showCenteredNotification(context, SnackBar(
           content: Text(error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.right),
           behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF393329),
+          backgroundColor: HL.c(0xFF393329),
         ));
       }
     } finally {
@@ -1513,7 +1515,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 22, 18, 18),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Text('حفظ كمسودة', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
+              Text('حفظ كمسودة', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _ink)),
               const SizedBox(height: 22),
               Row(children: [
                 Expanded(child: SizedBox(height: 48, child: TextButton(
@@ -1557,8 +1559,8 @@ class _CreatePostPageState extends State<_CreatePostPage> {
             decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Stack(alignment: Alignment.center, children: [
-                const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('من يمكنه الرؤية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink))),
-                Align(alignment: AlignmentDirectional.centerEnd, child: IconButton(onPressed: () => Navigator.pop(sheetContext), icon: const Icon(Icons.close_rounded, color: _ink))),
+                Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Text('من يمكنه الرؤية', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _ink))),
+                Align(alignment: AlignmentDirectional.centerEnd, child: IconButton(onPressed: () => Navigator.pop(sheetContext), icon: Icon(Icons.close_rounded, color: _ink))),
               ]),
               const SizedBox(height: 8),
               _visibilityOption('عام', current, 'عام 🌍', 'كل المستخدمين يمكنهم رؤية منشورك', Icons.public_rounded, () => setSheetState(() => current = 'عام')),
@@ -1591,7 +1593,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
           Icon(icon, color: const Color(0xFF777777), size: 21),
           const SizedBox(width: 10),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
+            Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _ink)),
             const SizedBox(height: 3),
             Text(subtitle, style: const TextStyle(fontSize: 12, color: Color(0xFF888888))),
           ])),
@@ -1618,12 +1620,12 @@ class _CreatePostPageState extends State<_CreatePostPage> {
           SizedBox(height: 54, child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Row(children: [
-              IconButton(tooltip: 'إغلاق', onPressed: _closeComposer, icon: const Icon(Icons.close_rounded, color: _ink, size: 25)),
+              IconButton(tooltip: 'إغلاق', onPressed: _closeComposer, icon: Icon(Icons.close_rounded, color: _ink, size: 25)),
               const Spacer(),
               TextButton(
                 onPressed: _publishing || !hasText ? null : _publish,
                 style: TextButton.styleFrom(foregroundColor: _gold, disabledForegroundColor: const Color(0xFF9CA3AF), textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
-                child: _publishing ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _gold)) : const Text('نشر'),
+                child: _publishing ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: _gold)) : const Text('نشر'),
               ),
             ]),
           )),
@@ -1634,7 +1636,7 @@ class _CreatePostPageState extends State<_CreatePostPage> {
               minLines: null, maxLines: null, expands: true, maxLength: 2000,
               textDirection: TextDirection.rtl, textAlign: TextAlign.right, textAlignVertical: TextAlignVertical.top,
               onChanged: (_) => setState(() {}),
-              style: const TextStyle(color: _ink, fontSize: 17, height: 1.7),
+              style: TextStyle(color: _ink, fontSize: 17, height: 1.7),
               decoration: const InputDecoration(
                 hintText: 'قول شي... ماذا تريد أن تشارك المجتمع اليوم؟',
                 hintStyle: TextStyle(color: Color(0xFFB2B2B2), fontSize: 16),
@@ -1712,18 +1714,18 @@ class _CreatePostPageState extends State<_CreatePostPage> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5E6C8),
+                        color: HL.c(0xFFF5E6C8),
                         borderRadius: BorderRadius.circular(100),
-                        border: Border.all(color: const Color(0xFFD4A017), width: 1),
+                        border: Border.all(color: HL.c(0xFFD4A017), width: 1),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.person_outline_rounded, size: 18, color: Color(0xFFD4A017)),
+                          Icon(Icons.person_outline_rounded, size: 18, color: HL.c(0xFFD4A017)),
                           const SizedBox(width: 6),
-                          Text(_visibility, style: const TextStyle(fontSize: 14, color: Color(0xFF3B3428), fontWeight: FontWeight.w600)),
+                          Text(_visibility, style: TextStyle(fontSize: 14, color: HL.c(0xFF3B3428), fontWeight: FontWeight.w600)),
                           const SizedBox(width: 6),
-                          const Icon(Icons.arrow_back_ios_rounded, size: 14, color: Color(0xFFD4A017)),
+                          Icon(Icons.arrow_back_ios_rounded, size: 14, color: HL.c(0xFFD4A017)),
                         ],
                       ),
                     ),

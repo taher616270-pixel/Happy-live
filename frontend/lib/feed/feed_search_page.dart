@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'feed_icons.dart';
 import 'feed_models.dart';
 import 'feed_repository.dart';
+import '../theme/app_themes.dart';
 
 class FeedSearchPage extends StatefulWidget {
   final FeedRepository repo;
@@ -77,9 +78,9 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF090710),
+        backgroundColor: HL.c(0xFF090710),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF130E20),
+          backgroundColor: HL.c(0xFF130E20),
           elevation: 0,
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 20),
@@ -90,7 +91,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             height: 42,
             margin: const EdgeInsets.only(left: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFF1F1535),
+              color: HL.c(0xFF1F1535),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(color: kNeonCyan.withOpacity(0.35), width: 1.2),
               boxShadow: [
@@ -150,7 +151,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             // Filter categories pills
             Container(
               height: 46,
-              color: const Color(0xFF130E20),
+              color: HL.c(0xFF130E20),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -165,7 +166,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: sel ? kNeonFuchsia.withOpacity(0.2) : const Color(0xFF1E172F),
+                        color: sel ? kNeonFuchsia.withOpacity(0.2) : HL.c(0xFF1E172F),
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: sel ? kNeonFuchsia : Colors.white.withOpacity(0.1),
@@ -235,7 +236,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: const Color(0xFF24183E),
+                backgroundColor: HL.c(0xFF24183E),
                 backgroundImage: item.authorAvatar.isNotEmpty ? NetworkImage(item.authorAvatar) : null,
                 child: item.authorAvatar.isEmpty
                     ? const Icon(Icons.person, color: kNeonCyan, size: 26)
@@ -250,7 +251,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                   decoration: BoxDecoration(
                     color: kNeonCyan,
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF090710), width: 2),
+                    border: Border.all(color: HL.c(0xFF090710), width: 2),
                   ),
                   child: const Icon(Icons.check, size: 9, color: Colors.black),
                 ),
@@ -271,7 +272,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(color: kNeonAmber.withOpacity(0.6)),
                 ),
-                child: const Text('VIP', style: TextStyle(color: kNeonAmber, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                child: Text('VIP', style: TextStyle(color: kNeonAmber, fontSize: 9.5, fontWeight: FontWeight.w900)),
               ),
             ],
           ),
@@ -331,7 +332,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1B142A),
+                    color: HL.c(0xFF1B142A),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white.withOpacity(0.12)),
                   ),
@@ -372,7 +373,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [const Color(0xFF22163A), const Color(0xFF140D26)],
+                    colors: [HL.c(0xFF22163A), HL.c(0xFF140D26)],
                   ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: kNeonCyan.withOpacity(0.35)),
@@ -408,7 +409,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
         // Recommended Creators
         Row(
           children: [
-            const Icon(Icons.star_rounded, color: kNeonAmber, size: 20),
+            Icon(Icons.star_rounded, color: kNeonAmber, size: 20),
             const SizedBox(width: 6),
             const Text(
               'منشئو محتوى مقترحون لك',
@@ -424,7 +425,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF150F26),
+                color: HL.c(0xFF150F26),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white.withOpacity(0.08)),
               ),
@@ -434,7 +435,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: const Color(0xFF2D1B4E),
+                        backgroundColor: HL.c(0xFF2D1B4E),
                         child: Text(
                           c['name'][0],
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
@@ -480,7 +481,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                               ),
                               child: Text(
                                 c['vip'] as String,
-                                style: const TextStyle(color: kNeonAmber, fontSize: 9, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: kNeonAmber, fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],

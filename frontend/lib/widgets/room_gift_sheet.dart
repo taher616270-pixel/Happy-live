@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/global_gift_banner.dart';
 import 'package:flutter_svga/flutter_svga.dart';
+import '../theme/app_themes.dart';
 
 typedef GiftCatalogLoader = Future<List<Map<String, dynamic>>> Function(String category);
 typedef RoomGiftSender = Future<int> Function(Map<String, dynamic> gift, int quantity, String recipientId);
@@ -27,7 +28,7 @@ Future<void> showRoomGiftSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: const Color(0x66000000),
+    barrierColor: HL.c(0x66000000),
     builder: (_) => _RoomGiftSheet(
       balance: balance,
       avatarUrl: avatarUrl,
@@ -70,7 +71,7 @@ class _RoomGiftSheet extends StatefulWidget {
 }
 
 class _RoomGiftSheetState extends State<_RoomGiftSheet> {
-  static const _gold = Color(0xFFE8C477);
+  static Color get _gold => HL.c(0xFFE8C477);
   static const _muted = Color(0xFFAAA2B5);
   static const _tabs = <List<String>>[
     ['event', 'حدث'],
@@ -291,10 +292,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       textDirection: TextDirection.rtl,
       child: Container(
         height: MediaQuery.of(context).size.height * .56,
-        decoration: const BoxDecoration(
-          color: Color(0xF20B0912),
+        decoration: BoxDecoration(
+          color: HL.c(0xF20B0912),
           borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          border: Border(top: BorderSide(color: Color(0x33E8C477))),
+          border: Border(top: BorderSide(color: HL.c(0x33E8C477))),
         ),
         child: SafeArea(
           top: false,
@@ -364,10 +365,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                         decoration: BoxDecoration(
-                          color: const Color(0xF02A2530),
+                          color: HL.c(0xF02A2530),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0x55E8C477)),
-                          boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
+                          border: Border.all(color: HL.c(0x55E8C477)),
+                          boxShadow: [BoxShadow(color: HL.c(0x55000000), blurRadius: 14, offset: Offset(0, 4))],
                         ),
                         child: Text(_message!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.4)),
                       ),
@@ -394,7 +395,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       final child = HappyNetworkAvatar(
         url: hasImage ? url : '',
         size: 32,
-        backgroundColor: const Color(0xFF302B36),
+        backgroundColor: HL.c(0xFF302B36),
         fallback: Text(name.isEmpty ? '؟' : name.characters.first,
             style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
       );
@@ -536,12 +537,12 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       future: _giftsFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator(color: _gold, strokeWidth: 2));
+          return Center(child: CircularProgressIndicator(color: _gold, strokeWidth: 2));
         }
         if (snapshot.hasError) {
           return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             const Text('تعذر تحميل قائمة الهدايا', style: TextStyle(color: Colors.white70)),
-            TextButton(onPressed: () => setState(() => _giftsFuture = widget.loadGifts(_tab)), child: const Text('إعادة المحاولة', style: TextStyle(color: _gold))),
+            TextButton(onPressed: () => setState(() => _giftsFuture = widget.loadGifts(_tab)), child: Text('إعادة المحاولة', style: TextStyle(color: _gold))),
           ]));
         }
         final gifts = snapshot.data ?? const <Map<String, dynamic>>[];
@@ -557,7 +558,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
               onTap: () => setState(() => _selectedGift = gift),
               child: Container(
                 decoration: BoxDecoration(
-                  color: selected ? const Color(0x44E8C477) : Colors.transparent,
+                  color: selected ? HL.c(0x44E8C477) : Colors.transparent,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: selected ? _gold : Colors.transparent, width: 1.2),
                 ),
@@ -572,7 +573,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text((gift['coinPrice'] ?? 0).toString(), style: const TextStyle(color: _muted, fontSize: 10)),
                     const SizedBox(width: 3),
-                    const Icon(Icons.monetization_on, color: _gold, size: 11),
+                    Icon(Icons.monetization_on, color: _gold, size: 11),
                   ]),
                 ]),
               ),
@@ -592,10 +593,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
             alignment: AlignmentDirectional.centerStart,
             child: OutlinedButton.icon(
               onPressed: () => setState(() => _customCreating = true),
-              icon: const Icon(Icons.add_circle_outline, color: _gold, size: 18),
-              label: const Text('اقترح هدية مخصصة', style: TextStyle(color: _gold, fontSize: 12)),
+              icon: Icon(Icons.add_circle_outline, color: _gold, size: 18),
+              label: Text('اقترح هدية مخصصة', style: TextStyle(color: _gold, fontSize: 12)),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0x66E8C477)),
+                side: BorderSide(color: HL.c(0x66E8C477)),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                 visualDensity: VisualDensity.compact,
               ),
@@ -613,25 +614,25 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Align(alignment: Alignment.centerRight, child: TextButton.icon(
           onPressed: _requesting ? null : () => setState(() => _customCreating = false),
-          icon: const Icon(Icons.arrow_forward, color: _gold, size: 18),
-          label: const Text('رجوع', style: TextStyle(color: _gold, fontSize: 12)),
+          icon: Icon(Icons.arrow_forward, color: _gold, size: 18),
+          label: Text('رجوع', style: TextStyle(color: _gold, fontSize: 12)),
         )),
-        const Text('إنشاء هدية مخصصة', style: TextStyle(color: _gold, fontSize: 15, fontWeight: FontWeight.bold)),
+        Text('إنشاء هدية مخصصة', style: TextStyle(color: _gold, fontSize: 15, fontWeight: FontWeight.bold)),
         const SizedBox(height: 10),
         TextField(controller: _customName, maxLength: 80, style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'اسم الهدية', hintStyle: TextStyle(color: _muted, fontSize: 12), filled: true, fillColor: Color(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
+          decoration: InputDecoration(isDense: true, counterText: '', hintText: 'اسم الهدية', hintStyle: TextStyle(color: _muted, fontSize: 12), filled: true, fillColor: HL.c(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
         const SizedBox(height: 8),
         TextField(controller: _customDescription, maxLength: 500, maxLines: 2, style: const TextStyle(color: Colors.white, fontSize: 12),
-          decoration: const InputDecoration(isDense: true, counterText: '', hintText: 'وصف مختصر (اختياري)', hintStyle: TextStyle(color: _muted, fontSize: 11), filled: true, fillColor: Color(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
+          decoration: InputDecoration(isDense: true, counterText: '', hintText: 'وصف مختصر (اختياري)', hintStyle: TextStyle(color: _muted, fontSize: 11), filled: true, fillColor: HL.c(0xFF100D15), border: OutlineInputBorder(borderSide: BorderSide.none))),
         const SizedBox(height: 10),
-        OutlinedButton.icon(onPressed: _requesting ? null : _pickCustomMedia, icon: const Icon(Icons.upload_file, color: _gold),
-          label: Text(_customMediaName == null ? 'اختيار ملف GIF أو SVGA' : 'تغيير الملف', style: const TextStyle(color: _gold)),
-          style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0x66E8C477)))),
+        OutlinedButton.icon(onPressed: _requesting ? null : _pickCustomMedia, icon: Icon(Icons.upload_file, color: _gold),
+          label: Text(_customMediaName == null ? 'اختيار ملف GIF أو SVGA' : 'تغيير الملف', style: TextStyle(color: _gold)),
+          style: OutlinedButton.styleFrom(side: BorderSide(color: HL.c(0x66E8C477)))),
         if (_customMediaName != null) ...[
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: const Color(0xFF211D27), borderRadius: BorderRadius.circular(10)),
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: HL.c(0xFF211D27), borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
-              const Icon(Icons.movie_creation_outlined, color: _gold, size: 22),
+              Icon(Icons.movie_creation_outlined, color: _gold, size: 22),
               const SizedBox(width: 8),
               Expanded(child: Text(_customMediaName! + '\n' + (_customMediaType ?? '').toUpperCase() + ' · ' + (_customMediaDurationMs ?? 0).toString() + ' ms', style: const TextStyle(color: Colors.white, fontSize: 11))),
               IconButton(onPressed: _requesting ? null : () => setState(() { _customMediaBytes = null; _customMediaName = null; _customMediaType = null; _customMediaDurationMs = null; }), icon: const Icon(Icons.close, color: _muted, size: 18)),
@@ -640,13 +641,13 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         const SizedBox(height: 8),
         OutlinedButton.icon(
           onPressed: _requesting ? null : _pickCustomSound,
-          icon: const Icon(Icons.music_note, color: _gold),
-          label: Text(_customSoundName == null ? 'إضافة صوت MP3 (اختياري)' : 'تغيير صوت MP3', style: const TextStyle(color: _gold)),
-          style: OutlinedButton.styleFrom(side: const BorderSide(color: Color(0x66E8C477))),
+          icon: Icon(Icons.music_note, color: _gold),
+          label: Text(_customSoundName == null ? 'إضافة صوت MP3 (اختياري)' : 'تغيير صوت MP3', style: TextStyle(color: _gold)),
+          style: OutlinedButton.styleFrom(side: BorderSide(color: HL.c(0x66E8C477))),
         ),
         if (_customSoundName != null)
           Padding(padding: const EdgeInsets.only(top: 6), child: Row(children: [
-            const Icon(Icons.audiotrack, color: _gold, size: 18),
+            Icon(Icons.audiotrack, color: _gold, size: 18),
             const SizedBox(width: 7),
             Expanded(child: Text(_customSoundName!, style: const TextStyle(color: Colors.white, fontSize: 11), overflow: TextOverflow.ellipsis)),
             IconButton(onPressed: _requesting ? null : () => setState(() { _customSoundBytes = null; _customSoundName = null; }), icon: const Icon(Icons.close, color: _muted, size: 17)),
@@ -668,7 +669,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         GestureDetector(
           onTap: widget.onRecharge,
           child: Row(children: [
-            const Icon(Icons.monetization_on, color: _gold, size: 16),
+            Icon(Icons.monetization_on, color: _gold, size: 16),
             const SizedBox(width: 4),
             Text(_balance.toString(), style: const TextStyle(color: Colors.white, fontSize: 13)),
             const Icon(Icons.chevron_left, color: _muted, size: 18),
@@ -678,10 +679,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
         Container(
           height: 40,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xFF211D27), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: HL.c(0xFF211D27), borderRadius: BorderRadius.circular(22)),
           child: Row(children: [
             PopupMenuButton<int>(
-              color: const Color(0xFF211D27),
+              color: HL.c(0xFF211D27),
               onSelected: (value) => setState(() => _quantity = value),
               itemBuilder: (_) => _quantities.map((value) => PopupMenuItem<int>(value: value, child: Text(value.toString(), style: const TextStyle(color: Colors.white)))).toList(),
               child: Padding(

@@ -1,14 +1,15 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 // Cyber Neon Palette (Style 2: Cyber Neon Stream)
 const kFeedRed = Color(0xFFFE2C55);
-const kFeedYellow = Color(0xFFFFC107);
+Color get kFeedYellow => HL.c(0xFFFFC107);
 const kFeedCyan = Color(0xFF00F0FF);
 const kNeonFuchsia = Color(0xFFFF177D);
 const kNeonCyan = Color(0xFF00F0FF);
 const kNeonPurple = Color(0xFF9D00FF);
-const kNeonAmber = Color(0xFFFFB800);
+Color get kNeonAmber => HL.c(0xFFFFB800);
 
 class CommentDotsIcon extends StatelessWidget {
   final double size;
@@ -38,7 +39,7 @@ class _CommentPainter extends CustomPainter {
       ..close();
     canvas.drawShadow(p, Colors.black, 4, false);
     canvas.drawPath(p, Paint()..color = color);
-    final dot = Paint()..color = const Color(0xFF1B192A);
+    final dot = Paint()..color = HL.c(0xFF1B192A);
     for (final x in [.30, .50, .70]) {
       canvas.drawCircle(Offset(w * x, h * .43), w * .055, dot);
     }
@@ -202,14 +203,14 @@ class _SpinDiscState extends State<SpinDisc> with SingleTickerProviderStateMixin
           ),
           child: Container(
             padding: const EdgeInsets.all(7),
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Color(0xFF0F0B18),
+              color: HL.c(0xFF0F0B18),
             ),
             child: ClipOval(
               child: _imageUrl.isEmpty
                   ? Container(
-                      color: const Color(0xFF1F1A2E),
+                      color: HL.c(0xFF1F1A2E),
                       child: const Icon(Icons.music_note_rounded,
                           color: kNeonCyan, size: 16),
                     )

@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 /// Static neon-purple background used throughout Happy Live.
 class NeonBackground extends StatelessWidget {
@@ -52,7 +53,7 @@ class _NeonFrameOverlayPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
-        ..color = const Color(0xFFE9C26A),
+        ..color = HL.c(0xFFE9C26A),
     );
   }
 
@@ -73,8 +74,8 @@ class _Particle {
 class _NeonPainter extends CustomPainter {
   const _NeonPainter();
 
-  static const _purple = Color(0xFFD9A93C);
-  static const _light = Color(0xFFE9C26A);
+  static Color get _purple => HL.c(0xFFD9A93C);
+  static Color get _light => HL.c(0xFFE9C26A);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -84,9 +85,9 @@ class _NeonPainter extends CustomPainter {
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = const RadialGradient(
+        ..shader = RadialGradient(
           radius: 1.0,
-          colors: [Color(0xFF07060B), Color(0xFF100B1E)],
+          colors: [HL.c(0xFF07060B), HL.c(0xFF100B1E)],
           stops: [0.35, 1.0],
         ).createShader(rect),
     );

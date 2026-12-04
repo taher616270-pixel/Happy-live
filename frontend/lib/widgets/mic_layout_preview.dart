@@ -2,6 +2,7 @@ import 'voice_seat_chair_icon.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../models/mic_layout.dart';
+import '../theme/app_themes.dart';
 
 const kTeal = Color(0xFF17D4BE);
 
@@ -21,7 +22,7 @@ class MicLayoutPreview extends StatelessWidget {
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: selected ? const Color(0xFFD4AF37) : Colors.transparent, width: 2.5),
+          border: Border.all(color: selected ? HL.c(0xFFD4AF37) : Colors.transparent, width: 2.5),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
@@ -55,13 +56,13 @@ class MicLayoutPreview extends StatelessWidget {
                                         height: seat.big ? diameter * 1.15 : diameter,
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
-                                          color: seat.big ? const Color(0x33E8C477) : Colors.white.withOpacity(.14),
+                                          color: seat.big ? HL.c(0x33E8C477) : Colors.white.withOpacity(.14),
                                           border: Border.all(
-                                            color: seat.big ? const Color(0xFFFFD98A) : Colors.white.withOpacity(.48),
+                                            color: seat.big ? HL.c(0xFFFFD98A) : Colors.white.withOpacity(.48),
                                             width: seat.big ? 1.7 : 1,
                                           ),
-                                          boxShadow: const [
-                                            BoxShadow(color: Color(0x99000000), blurRadius: 4, offset: Offset(0, 1)),
+                                          boxShadow: [
+                                            BoxShadow(color: HL.c(0x99000000), blurRadius: 4, offset: Offset(0, 1)),
                                           ],
                                         ),
                                         child: Center(
@@ -90,7 +91,7 @@ class MicLayoutPreview extends StatelessWidget {
                 top: 4, left: 4,
                 child: Container(
                   width: 18, height: 18,
-                  decoration: const BoxDecoration(color: Color(0xFFD4AF37), shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: HL.c(0xFFD4AF37), shape: BoxShape.circle),
                   child: const Icon(Icons.check_rounded, color: Colors.white, size: 13),
                 ),
               ),

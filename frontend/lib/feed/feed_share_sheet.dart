@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'feed_models.dart';
 import 'feed_repository.dart';
+import '../theme/app_themes.dart';
 
 Future<void> showFeedShare(
   BuildContext context,
@@ -27,7 +28,7 @@ Future<void> showFeedShare(
       ),
     );
 
-const _ink = Color(0xFF161823);
+Color get _ink => HL.c(0xFF161823);
 
 class _Target {
   final String label;
@@ -88,7 +89,7 @@ class _ShareSheet extends StatelessWidget {
       _Target(
         'إعادة النشر',
         const Icon(Icons.repeat_rounded, color: white, size: 30),
-        const Color(0xFFFFC107),
+        HL.c(0xFFFFC107),
         (link) async => _toast('تمت إعادة النشر'),
       ),
       _Target(
@@ -199,7 +200,7 @@ class _ShareSheet extends StatelessWidget {
                 maxLines: 2,
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   color: _ink,
                   fontSize: 12,
                   height: 1.15,
@@ -227,7 +228,7 @@ class _ShareSheet extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Text(
+                Text(
                   'إرسال إلى',
                   style: TextStyle(
                     color: _ink,
@@ -238,7 +239,7 @@ class _ShareSheet extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       color: _ink,
                       size: 26,
@@ -246,7 +247,7 @@ class _ShareSheet extends StatelessWidget {
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const Align(
+                Align(
                   alignment: Alignment.centerRight,
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16),
@@ -301,7 +302,7 @@ class _ShareSheet extends StatelessWidget {
                               friend.name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _ink,
                                 fontSize: 12.5,
                               ),
@@ -353,7 +354,7 @@ class _ShareSheet extends StatelessWidget {
               itemBuilder: (_, index) => circleItem(
                 Icon(
                   actions[index].$2,
-                  color: const Color(0xFF3A3A3C),
+                  color: HL.c(0xFF3A3A3C),
                   size: 28,
                 ),
                 const Color(0xFFEFEFF1),

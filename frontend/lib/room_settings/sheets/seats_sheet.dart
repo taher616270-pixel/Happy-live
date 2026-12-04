@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets/common_widgets.dart';
+import '../../theme/app_themes.dart';
 
 const _options = <SeatOption>[
   SeatOption(8),
@@ -62,7 +63,7 @@ class _SeatCard extends StatelessWidget {
         child: ClipRRect(borderRadius: BorderRadius.circular(12), child: Stack(fit: StackFit.expand, children: [
           CustomPaint(painter: _SeatPainter(option.count)),
           if (selected) Positioned(left: 8, top: 8, child: Container(width: 24, height: 24, decoration: const BoxDecoration(color: RS.primary, shape: BoxShape.circle), child: const Icon(Icons.check, color: Colors.white, size: 16))),
-          if (option.vip) Positioned(right: 8, top: 6, child: Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(6)), child: const Text('👑', style: TextStyle(fontSize: 11)))),
+          if (option.vip) Positioned(right: 8, top: 6, child: Container(padding: const EdgeInsets.all(3), decoration: BoxDecoration(color: HL.c(0x66000000), borderRadius: BorderRadius.circular(6)), child: const Text('👑', style: TextStyle(fontSize: 11)))),
         ])),
       )),
       const SizedBox(height: 4),

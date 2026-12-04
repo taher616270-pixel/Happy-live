@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'explore_banner_webview.dart';
+import '../theme/app_themes.dart';
 
 class ExploreBannerDestinationPage extends StatelessWidget {
   const ExploreBannerDestinationPage({super.key, required this.banner});
@@ -21,7 +22,7 @@ class ExploreBannerDestinationPage extends StatelessWidget {
         title: Text(title),
         centerTitle: true,
         backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF292929),
+        foregroundColor: HL.c(0xFF292929),
         elevation: 0,
       ),
       body: isWeb
@@ -34,7 +35,7 @@ class ExploreBannerDestinationPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     Text(
                       description.isEmpty ? 'لم تتم إضافة نص القوانين لهذا البانر بعد.' : description,
-                      style: const TextStyle(fontSize: 15, height: 1.9, color: Color(0xFF333333)),
+                      style: TextStyle(fontSize: 15, height: 1.9, color: HL.c(0xFF333333)),
                     ),
                   ],
                 )

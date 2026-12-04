@@ -12,6 +12,7 @@ import 'feed_repository.dart';
 import 'feed_search_page.dart';
 import 'feed_share_sheet.dart';
 import 'feed_create_camera_page.dart';
+import '../theme/app_themes.dart';
 
 class FeedScreen extends StatefulWidget {
   final FeedRepository repo;
@@ -189,7 +190,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
         decoration: BoxDecoration(
-          color: const Color(0xFF130E22).withOpacity(0.98),
+          color: HL.c(0xFF130E22).withOpacity(0.98),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           border: Border.all(color: kNeonCyan.withOpacity(0.35)),
           boxShadow: const [
@@ -245,7 +246,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                   icon: Icons.podcasts_rounded,
                   title: 'بث مباشر',
                   subtitle: 'ابدأ بثاً صوتياً حياً',
-                  gradient: const [kNeonAmber, Color(0xFFFF5500)],
+                  gradient: [kNeonAmber, Color(0xFFFF5500)],
                   onTap: () {
                     Navigator.pop(ctx);
                     _triggerLiveAction();
@@ -272,7 +273,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
         width: 100,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E1533),
+          color: HL.c(0xFF1E1533),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: gradient.first.withOpacity(0.4)),
         ),
@@ -336,7 +337,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(isVideo ? 'تم نشر الفيديو بنجاح! 🚀' : 'تم نشر الصورة بنجاح! 📸'),
-          backgroundColor: const Color(0xFF1C1132),
+          backgroundColor: HL.c(0xFF1C1132),
         ),
       );
     }
@@ -357,7 +358,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
         decoration: BoxDecoration(
-          color: const Color(0xFF130E22).withOpacity(0.98),
+          color: HL.c(0xFF130E22).withOpacity(0.98),
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
           border: Border.all(color: kNeonFuchsia.withOpacity(0.4)),
           boxShadow: const [
@@ -387,7 +388,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
             const SizedBox(height: 18),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              tileColor: const Color(0xFF1E1533),
+              tileColor: HL.c(0xFF1E1533),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(color: kNeonCyan.withOpacity(0.3)),
@@ -413,7 +414,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              tileColor: const Color(0xFF1E1533),
+              tileColor: HL.c(0xFF1E1533),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(color: kNeonFuchsia.withOpacity(0.3)),
@@ -451,7 +452,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: const Color(0xFF090710),
+        backgroundColor: HL.c(0xFF090710),
         body: Stack(
           children: [
             Column(
@@ -530,7 +531,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                           width: 38,
                           height: 38,
                           decoration: BoxDecoration(
-                            color: const Color(0x33000000),
+                            color: HL.c(0x33000000),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white.withOpacity(0.18)),
                             boxShadow: const [
@@ -547,7 +548,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                     decoration: BoxDecoration(
-                      color: const Color(0x50000000),
+                      color: HL.c(0x50000000),
                       borderRadius: BorderRadius.circular(22),
                       border: Border.all(color: Colors.white.withOpacity(0.15)),
                     ),
@@ -679,7 +680,7 @@ class _TabText extends StatelessWidget {
                               blurRadius: 8,
                             ),
                           ]
-                        : const [Shadow(color: Color(0x66000000), blurRadius: 4)],
+                        : [Shadow(color: HL.c(0x66000000), blurRadius: 4)],
                   ),
                 ),
               ],

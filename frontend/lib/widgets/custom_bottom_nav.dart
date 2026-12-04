@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
-const _gold = Color(0xFFF0A62B);
+Color get _gold => HL.c(0xFFF0A62B);
 const _inactive = Color(0xFF7E7B93);
-const _navBg = Color(0xFF0F0E17);
-const _borderTop = Color(0xFF262436);
+Color get _navBg => HL.c(0xFF0F0E17);
+Color get _borderTop => HL.c(0xFF262436);
 
 /// Persistent, controlled bottom navigation bar styled in TGParty dark & gold.
 /// The parent page owns the single Scaffold, IndexedStack, and selected tab.
@@ -39,7 +40,7 @@ class CustomBottomNav extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(10, 6, 10, 6 + bottomInset),
         decoration: BoxDecoration(
           color: _navBg,
-          border: const Border(
+          border: Border(
             top: BorderSide(color: _borderTop, width: 1.0),
           ),
           boxShadow: [
@@ -86,15 +87,15 @@ class CustomBottomNav extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? const Color(0x26F0A62B) : Colors.transparent,
+          color: active ? HL.c(0x26F0A62B) : Colors.transparent,
           borderRadius: BorderRadius.circular(22),
           border: active
-              ? Border.all(color: const Color(0x55F0A62B), width: 1.0)
+              ? Border.all(color: HL.c(0x55F0A62B), width: 1.0)
               : Border.all(color: Colors.transparent, width: 1.0),
           boxShadow: active
-              ? const [
+              ? [
                   BoxShadow(
-                    color: Color(0x28F0A62B),
+                    color: HL.c(0x28F0A62B),
                     blurRadius: 10,
                     spreadRadius: 0.5,
                   ),

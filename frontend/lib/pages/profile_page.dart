@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
+import '../theme/app_themes.dart';
 
-const _ink = Color(0xFF1E2233);
+Color get _ink => HL.c(0xFF1E2233);
 const _grey = Color(0xFF9A98AD);
 const _red = Color(0xFFE53E4D);
 
@@ -159,11 +160,11 @@ class ProfilePage extends StatelessWidget {
         child: Scaffold(
         backgroundColor: const Color(0xFFF6F7FB),
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
+              colors: [HL.c(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
               stops: [0.0, 0.3, 0.55],
             ),
           ),
@@ -187,8 +188,8 @@ class ProfilePage extends StatelessWidget {
                         icon: const Icon(Icons.edit_rounded, size: 17),
                         label: const Text('تعديل الملف الشخصي'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFD9A93C),
-                          side: const BorderSide(color: Color(0xFFE9C26A)),
+                          foregroundColor: HL.c(0xFFD9A93C),
+                          side: BorderSide(color: HL.c(0xFFE9C26A)),
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
                         ),
                       ),
@@ -201,7 +202,7 @@ class ProfilePage extends StatelessWidget {
                   const SizedBox(height: 14),
                   _iconsCard(),
                   _tile(
-                    const [Color(0xFFF3BC5E), Color(0xFFE39A2E)],
+                    [HL.c(0xFFF3BC5E), HL.c(0xFFE39A2E)],
                     Icons.account_balance_wallet_rounded,
                     'المحفظة',
                     onWallet,
@@ -265,7 +266,7 @@ class ProfilePage extends StatelessWidget {
                   displayName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: _ink,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
@@ -334,7 +335,7 @@ class ProfilePage extends StatelessWidget {
           children: [
             Text(
               '$value',
-              style: const TextStyle(
+              style: TextStyle(
                 color: _ink,
                 fontSize: 26,
                 fontWeight: FontWeight.w700,
@@ -378,7 +379,7 @@ class ProfilePage extends StatelessWidget {
               'برستيج',
               'assets/profile/prestige.png',
               onPrestige,
-              const [Color(0xFF5A4630), Color(0xFF2A1F14)],
+              [Color(0xFF5A4630), HL.c(0xFF2A1F14)],
             ),
           ),
           const SizedBox(width: 8),
@@ -387,7 +388,7 @@ class ProfilePage extends StatelessWidget {
               'SVIP',
               'assets/profile/svip.png',
               onSvip,
-              const [Color(0xFF3A4150), Color(0xFF14171F)],
+              [Color(0xFF3A4150), HL.c(0xFF14171F)],
             ),
           ),
         ],
@@ -408,7 +409,7 @@ class ProfilePage extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFD9A93C), width: 2),
+            border: Border.all(color: HL.c(0xFFD9A93C), width: 2),
             gradient: LinearGradient(colors: colors),
           ),
           child: ClipRRect(
@@ -421,8 +422,8 @@ class ProfilePage extends StatelessWidget {
               errorBuilder: (_, __, ___) => Center(
                 child: Text(
                   text,
-                  style: const TextStyle(
-                    color: Color(0xFFE9C26A),
+                  style: TextStyle(
+                    color: HL.c(0xFFE9C26A),
                     fontSize: 26,
                     fontWeight: FontWeight.w900,
                     fontStyle: FontStyle.italic,
@@ -473,12 +474,12 @@ class ProfilePage extends StatelessWidget {
             width: 40,
             height: 40,
             errorBuilder: (_, __, ___) =>
-                Icon(fallback, size: 40, color: const Color(0xFFD9A93C)),
+                Icon(fallback, size: 40, color: HL.c(0xFFD9A93C)),
           ),
           const SizedBox(height: 6),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: _ink,
               fontSize: 15,
               fontWeight: FontWeight.w700,
@@ -521,7 +522,7 @@ class ProfilePage extends StatelessWidget {
             const SizedBox(width: 14),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 color: _ink,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -532,10 +533,10 @@ class ProfilePage extends StatelessWidget {
               Container(
                 width: 16,
                 height: 16,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [Color(0xFFF6D27A), Color(0xFFD9A93C)],
+                    colors: [HL.c(0xFFF6D27A), HL.c(0xFFD9A93C)],
                   ),
                 ),
               ),
@@ -585,15 +586,15 @@ class _ProfileSettingsPage extends StatelessWidget {
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                      color: const Color(0xFF1E2233),
+                      color: HL.c(0xFF1E2233),
                       tooltip: 'رجوع',
                     ),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'الإعدادات',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFF1E2233),
+                          color: HL.c(0xFF1E2233),
                           fontSize: 19,
                           fontWeight: FontWeight.w900,
                         ),

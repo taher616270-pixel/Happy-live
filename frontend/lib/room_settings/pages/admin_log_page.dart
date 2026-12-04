@@ -3,6 +3,7 @@ import '../models.dart';
 import '../room_settings_controller.dart';
 import '../theme.dart';
 import '../widgets/common_widgets.dart';
+import '../../theme/app_themes.dart';
 
 class AdminLogPage extends StatefulWidget {
   final RoomSettingsController c;
@@ -51,7 +52,7 @@ class _AdminLogPageState extends State<AdminLogPage> {
                 }),
                 icon: Icon(
                   searchVisible ? Icons.close_rounded : Icons.search_rounded,
-                  color: const Color(0xFFD4AF37),
+                  color: HL.c(0xFFD4AF37),
                   size: 25,
                 ),
               ),
@@ -93,9 +94,9 @@ class _AdminLogPageState extends State<AdminLogPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: on ? const Color(0xFFD4AF37) : Colors.white,
+                        color: on ? HL.c(0xFFD4AF37) : Colors.white,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: on ? const Color(0xFFD4AF37) : const Color(0xFFE3E4E8)),
+                        border: Border.all(color: on ? HL.c(0xFFD4AF37) : const Color(0xFFE3E4E8)),
                       ),
                       child: Text(cats[i], style: TextStyle(color: on ? Colors.white : RS.gray, fontSize: 12, fontWeight: FontWeight.w800)),
                     ),

@@ -40,6 +40,7 @@ import '../games/food_wheel/wheel_api_http.dart';
 import '../cannon/cannon_service.dart';
 import '../cannon/cannon_sheet.dart';
 import '../pk/pk_sheet.dart';
+import '../theme/app_themes.dart';
 
 class RoomPage extends StatefulWidget {
   const RoomPage({super.key, required this.room, required this.accessToken});
@@ -52,10 +53,10 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  static const _background = Color(0xFF09080D);
-  static const _surface = Color(0xFF17131F);
-  static const _purple = Color(0xFFD9A93C);
-  static const _gold = Color(0xFFE8C477);
+  static Color get _background => HL.c(0xFF09080D);
+  static Color get _surface => HL.c(0xFF17131F);
+  static Color get _purple => HL.c(0xFFD9A93C);
+  static Color get _gold => HL.c(0xFFE8C477);
   static const _muted = Color(0xFFAAA2B5);
   static const String _apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1';
   // Short-lived in-memory room snapshots make recently visited rooms appear immediately.
@@ -1322,7 +1323,7 @@ class _RoomPageState extends State<RoomPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('الغرفة مقفلة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: Color(0xFF222222))),
+                    Text('الغرفة مقفلة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: HL.c(0xFF222222))),
                     const SizedBox(height: 8),
                     const Text('أدخل كلمة المرور المكوّنة من 6 أرقام للدخول', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF777777))),
                     const SizedBox(height: 18),
@@ -1334,7 +1335,7 @@ class _RoomPageState extends State<RoomPage> {
                       textAlign: TextAlign.center,
                       maxLength: 6,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(fontSize: 22, letterSpacing: 12, color: Color(0xFF222222)),
+                      style: TextStyle(fontSize: 22, letterSpacing: 12, color: HL.c(0xFF222222)),
                       decoration: InputDecoration(
                         counterText: '',
                         hintText: '••••••',
@@ -1361,7 +1362,7 @@ class _RoomPageState extends State<RoomPage> {
                             Navigator.of(dialogContext).pop(controller.text);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFD6B65F),
+                            backgroundColor: HL.c(0xFFD6B65F),
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                           ),
@@ -1685,7 +1686,7 @@ class _RoomPageState extends State<RoomPage> {
         future: profileFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const SafeArea(
+            return SafeArea(
               top: false,
               child: Padding(
                 padding: EdgeInsets.all(32),
@@ -1758,10 +1759,10 @@ class _RoomPageState extends State<RoomPage> {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: const Color(0xAA20182A),
+          color: HL.c(0xAA20182A),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
-          boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
+          boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
         child: Text(
           isSystem && isWelcome
@@ -1856,7 +1857,7 @@ class _RoomPageState extends State<RoomPage> {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: const Color(0x5520182A),
+                            color: HL.c(0x5520182A),
                             shape: BoxShape.circle,
                             border: Border.all(color: Colors.white.withOpacity(.12)),
                           ),
@@ -1944,20 +1945,20 @@ class _RoomPageState extends State<RoomPage> {
       margin: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0x8820182A),
+        color: HL.c(0x8820182A),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
-        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 7, offset: Offset(0, 2))],
+        boxShadow: [BoxShadow(color: HL.c(0x55000000), blurRadius: 7, offset: Offset(0, 2))],
       ),
       child: Row(
         textDirection: TextDirection.rtl,
         children: [
-          const Icon(Icons.campaign_rounded, color: _gold, size: 18),
+          Icon(Icons.campaign_rounded, color: _gold, size: 18),
           const SizedBox(width: 8),
           Expanded(child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('إعلان:', style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900)),
+              Text('إعلان:', style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900)),
               const SizedBox(height: 3),
               Text(_roomAnnouncement, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.4)),
             ],
@@ -2006,7 +2007,7 @@ class _RoomPageState extends State<RoomPage> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xFF21182B),
+        backgroundColor: HL.c(0xFF21182B),
         title: const Text('تعديل إعلان الغرفة', style: TextStyle(color: Colors.white, fontSize: 16)),
         content: TextField(
           controller: controller,
@@ -2202,7 +2203,7 @@ class _RoomPageState extends State<RoomPage> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF2B1B38),
+                      foregroundColor: HL.c(0xFF2B1B38),
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
@@ -2225,8 +2226,8 @@ class _RoomPageState extends State<RoomPage> {
         builder: (dialogContext) => Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
-            backgroundColor: const Color(0xFF21152F),
-            title: const Text('التحكم اليدوي', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
+            backgroundColor: HL.c(0xFF21152F),
+            title: Text('التحكم اليدوي', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
             content: TextField(
               controller: controller,
               autofocus: true,
@@ -2265,8 +2266,8 @@ class _RoomPageState extends State<RoomPage> {
       builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: const Color(0xFF21152F),
-          title: const Text('طريقة احتساب النتيجة', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
+          backgroundColor: HL.c(0xFF21152F),
+          title: Text('طريقة احتساب النتيجة', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
           content: const Text(
             'بعد بدء العداد، تُضاف قيمة كل هدية إلى نتيجة مستلمها فوق المايك. يظهر الوقت المتبقي في الشريط البرتقالي، ويمكن إيقاف الجولة بزر X. عند انتهاء الوقت تُحفظ النتيجة في السجل وتبدأ الجولة التالية من الصفر.',
             style: TextStyle(color: Colors.white, height: 1.6),
@@ -2281,7 +2282,7 @@ class _RoomPageState extends State<RoomPage> {
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF21152F),
+      backgroundColor: HL.c(0xFF21152F),
       isScrollControlled: true,
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -2289,7 +2290,7 @@ class _RoomPageState extends State<RoomPage> {
           child: SizedBox(
             height: MediaQuery.sizeOf(sheetContext).height * .55,
             child: Column(children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(18),
                 child: Text('سجل لوحة النتيجة', style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
               ),
@@ -2309,7 +2310,7 @@ class _RoomPageState extends State<RoomPage> {
                           final coins = (record['totalCoins'] as num?)?.toInt() ?? 0;
                           final members = (record['participantCount'] as num?)?.toInt() ?? 0;
                           return ListTile(
-                            leading: const Icon(Icons.emoji_events_rounded, color: _gold),
+                            leading: Icon(Icons.emoji_events_rounded, color: _gold),
                             title: Text(date, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                             subtitle: Text('المدة: ${(seconds / 60).round()} دقيقة • المشاركون: $members',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
@@ -2339,10 +2340,10 @@ class _RoomPageState extends State<RoomPage> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [Color(0xFFFFA21A), Color(0xFFFFC85A), Color(0xFFE84A55)]),
-          border: Border.all(color: const Color(0xFFFFE6A6), width: 1.2),
-          boxShadow: const [BoxShadow(color: Color(0x77000000), blurRadius: 9, offset: Offset(0, 3))],
+          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+            colors: [HL.c(0xFFFFA21A), HL.c(0xFFFFC85A), Color(0xFFE84A55)]),
+          border: Border.all(color: HL.c(0xFFFFE6A6), width: 1.2),
+          boxShadow: [BoxShadow(color: HL.c(0x77000000), blurRadius: 9, offset: Offset(0, 3))],
         ),
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -2759,13 +2760,13 @@ class _RoomPageState extends State<RoomPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
             decoration: BoxDecoration(
-              color: const Color(0xFF3B2C1B),
+              color: HL.c(0xFF3B2C1B),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFFD8B56D)),
+              border: Border.all(color: HL.c(0xFFD8B56D)),
             ),
             child: Row(
               children: [
-                Icon(Icons.chevron_left_rounded, color: const Color(0xFFFFD36A)),
+                Icon(Icons.chevron_left_rounded, color: HL.c(0xFFFFD36A)),
                 const Spacer(),
                 Expanded(
                   flex: 7,
@@ -2776,7 +2777,7 @@ class _RoomPageState extends State<RoomPage> {
                           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
                       Text(subtitle, textAlign: TextAlign.right,
-                          style: const TextStyle(color: Color(0xFFE4D5B8), fontSize: 11)),
+                          style: TextStyle(color: HL.c(0xFFE4D5B8), fontSize: 11)),
                     ],
                   ),
                 ),
@@ -2785,9 +2786,9 @@ class _RoomPageState extends State<RoomPage> {
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.network(iconUrl, width: 30, height: 30, fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(icon, color: const Color(0xFFFFD36A), size: 30)),
+                            errorBuilder: (_, __, ___) => Icon(icon, color: HL.c(0xFFFFD36A), size: 30)),
                       )
-                    : Icon(icon, color: const Color(0xFFFFD36A), size: 30),
+                    : Icon(icon, color: HL.c(0xFFFFD36A), size: 30),
               ],
             ),
           ),
@@ -2807,24 +2808,24 @@ class _RoomPageState extends State<RoomPage> {
         child: Container(
           height: MediaQuery.sizeOf(sheetContext).height * .78,
           padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.paddingOf(sheetContext).bottom + 12),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF5EEDC),
+          decoration: BoxDecoration(
+            color: HL.c(0xFFF5EEDC),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
             children: [
-              const Text('مركز الألعاب', style: TextStyle(color: Color(0xFF211B16), fontSize: 19, fontWeight: FontWeight.w900)),
+              Text('مركز الألعاب', style: TextStyle(color: HL.c(0xFF211B16), fontSize: 19, fontWeight: FontWeight.w900)),
               const SizedBox(height: 12),
               Expanded(
                 child: FutureBuilder<List<Map<String, dynamic>>>(
                   future: gamesFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
-                      return const Center(child: CircularProgressIndicator(color: Color(0xFFD8B56D)));
+                      return Center(child: CircularProgressIndicator(color: HL.c(0xFFD8B56D)));
                     }
                     if (snapshot.hasError) {
                       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const Text('تعذر تحميل قائمة الألعاب من الخادم', style: TextStyle(color: Color(0xFF3B2C1B))),
+                        Text('تعذر تحميل قائمة الألعاب من الخادم', style: TextStyle(color: HL.c(0xFF3B2C1B))),
                         const SizedBox(height: 10),
                         TextButton(onPressed: () { Navigator.of(sheetContext).pop(); _openRoomGames(host); },
                             child: const Text('إعادة المحاولة')),
@@ -2832,7 +2833,7 @@ class _RoomPageState extends State<RoomPage> {
                     }
                     final games = snapshot.data ?? const <Map<String, dynamic>>[];
                     if (games.isEmpty) {
-                      return const Center(child: Text('لا توجد ألعاب مفعّلة حالياً', style: TextStyle(color: Color(0xFF3B2C1B))));
+                      return Center(child: Text('لا توجد ألعاب مفعّلة حالياً', style: TextStyle(color: HL.c(0xFF3B2C1B))));
                     }
                     return ListView.builder(
                       itemCount: games.length,
@@ -2890,14 +2891,14 @@ class _RoomPageState extends State<RoomPage> {
   void _openRoomActivity(BuildContext host) {
     showModalBottomSheet<void>(
       context: host,
-      backgroundColor: const Color(0xFF21152F),
+      backgroundColor: HL.c(0xFF21152F),
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('نشاط الغرفة', style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
+              Text('نشاط الغرفة', style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
               const SizedBox(height: 14),
               _roomActivityLine('مستوى الغرفة', '$_roomExperienceLevel'),
               _roomActivityLine('نقاط الخبرة', _roomExperienceExp.toString()),
@@ -2972,10 +2973,10 @@ class _RoomPageState extends State<RoomPage> {
   void _showRoomChatMenu() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF21182B),
+      backgroundColor: HL.c(0xFF21182B),
       builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: const Icon(Icons.people_outline, color: _gold), title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('أعضاء الغرفة'); }),
-        ListTile(leading: const Icon(Icons.flag_outlined, color: _gold), title: const Text('إبلاغ', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('الإبلاغ'); }),
+        ListTile(leading: Icon(Icons.people_outline, color: _gold), title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('أعضاء الغرفة'); }),
+        ListTile(leading: Icon(Icons.flag_outlined, color: _gold), title: const Text('إبلاغ', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('الإبلاغ'); }),
       ])),
     );
   }
@@ -3217,8 +3218,8 @@ class _RoomPageState extends State<RoomPage> {
         frameRate: 24,
         autoPlay: true,
         loop: true,
-        progressBuilder: (context) => const Center(
-          child: CircularProgressIndicator(color: Color(0xFFE8C477)),
+        progressBuilder: (context) => Center(
+          child: CircularProgressIndicator(color: HL.c(0xFFE8C477)),
         ),
         errorBuilder: (context, error, tryAgain) => Center(
           child: Text((gift['iconEmoji'] ?? '🎁').toString(), style: const TextStyle(fontSize: 110)),
@@ -3232,7 +3233,7 @@ class _RoomPageState extends State<RoomPage> {
     return Positioned.fill(
       child: IgnorePointer(
         child: ColoredBox(
-          color: const Color(0x44000000),
+          color: HL.c(0x44000000),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -3245,9 +3246,9 @@ class _RoomPageState extends State<RoomPage> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
                     decoration: BoxDecoration(
-                      color: const Color(0xD9000000),
+                      color: HL.c(0xD9000000),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: const Color(0x99E8C477)),
+                      border: Border.all(color: HL.c(0x99E8C477)),
                     ),
                     child: Text(
                       '$sender أهدى $giftName إلى $recipient',
@@ -3567,8 +3568,8 @@ class _RoomPageState extends State<RoomPage> {
   @override
   Widget build(BuildContext context) {
     if (_isMinimized) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF08141C),
+      return Scaffold(
+        backgroundColor: HL.c(0xFF08141C),
         body: SizedBox.expand(),
       );
     }
@@ -3739,8 +3740,8 @@ class _RoomPageState extends State<RoomPage> {
               decoration: BoxDecoration(
                 color: const Color(0xB906202B),
                 borderRadius: BorderRadius.circular(17),
-                border: Border.all(color: const Color(0x66E8C477)),
-                boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 14, offset: Offset(0, 5))],
+                border: Border.all(color: HL.c(0x66E8C477)),
+                boxShadow: [BoxShadow(color: HL.c(0x33000000), blurRadius: 14, offset: Offset(0, 5))],
               ),
               child: Row(
                 children: [
@@ -3769,14 +3770,14 @@ class _RoomPageState extends State<RoomPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0x33E8C477),
+                      color: HL.c(0x33E8C477),
                       borderRadius: BorderRadius.circular(11),
-                      border: Border.all(color: const Color(0x77E8C477)),
+                      border: Border.all(color: HL.c(0x77E8C477)),
                     ),
-                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Icon(Icons.workspace_premium_rounded, color: Color(0xFFFFD18A), size: 15),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.workspace_premium_rounded, color: HL.c(0xFFFFD18A), size: 15),
                       SizedBox(width: 3),
-                      Text('HOST', style: TextStyle(color: Color(0xFFFFE0A8), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .5)),
+                      Text('HOST', style: TextStyle(color: HL.c(0xFFFFE0A8), fontSize: 8, fontWeight: FontWeight.w900, letterSpacing: .5)),
                     ]),
                   ),
                 ],
@@ -3797,7 +3798,7 @@ class _RoomPageState extends State<RoomPage> {
           color: const Color(0x55001822),
           borderRadius: BorderRadius.circular(23),
           border: Border.all(color: const Color(0x33FFFFFF)),
-          boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 18, offset: Offset(0, 7))],
+          boxShadow: [BoxShadow(color: HL.c(0x22000000), blurRadius: 18, offset: Offset(0, 7))],
         ),
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -3911,7 +3912,7 @@ class _RoomPageState extends State<RoomPage> {
                     begin: Alignment.topLeft, end: Alignment.bottomRight,
                     colors: occupied
                       ? const [Color(0xFF42727A), Color(0xFF123B49)]
-                      : const [Color(0xAA164552), Color(0xAA092B38)],
+                      : [HL.c(0xAA164552), Color(0xAA092B38)],
                   ),
                   border: Border.all(
                     color: _roomBattleTeamMode
@@ -3922,7 +3923,7 @@ class _RoomPageState extends State<RoomPage> {
                   boxShadow: [BoxShadow(
                     color: _roomBattleTeamMode
                         ? (number <= 4 ? const Color(0x66258BFF) : const Color(0x66FF4B5C))
-                        : occupied ? const Color(0x5539A2A5) : const Color(0x22000000),
+                        : occupied ? const Color(0x5539A2A5) : HL.c(0x22000000),
                     blurRadius: _roomBattleTeamMode ? 15 : 12,
                     offset: const Offset(0, 4),
                   )],
@@ -3938,7 +3939,7 @@ class _RoomPageState extends State<RoomPage> {
                           child: occupied
                             ? Text(name.isEmpty ? '؟' : name.characters.first,
                                 style: TextStyle(color: Colors.white, fontSize: micSize * .35, fontWeight: FontWeight.w900))
-                            : Icon(Icons.add_rounded, color: const Color(0xFFFFD18A), size: micSize * .40),
+                            : Icon(Icons.add_rounded, color: HL.c(0xFFFFD18A), size: micSize * .40),
                         ),
                     ],
                   ),
@@ -3949,13 +3950,13 @@ class _RoomPageState extends State<RoomPage> {
                 child: Container(
                   width: 22, height: 22,
                   decoration: BoxDecoration(
-                    color: occupied ? (mine ? const Color(0xFFFFD98B) : const Color(0xFF17434C)) : const Color(0xFF123B46),
+                    color: occupied ? (mine ? HL.c(0xFFFFD98B) : HL.c(0xFF17434C)) : HL.c(0xFF123B46),
                     shape: BoxShape.circle,
                     border: Border.all(color: const Color(0xFF0A303B), width: 2),
                   ),
                   child: Icon(
                     occupied ? (locked ? Icons.mic_off_rounded : Icons.mic_rounded) : Icons.add_rounded,
-                    color: occupied && mine ? const Color(0xFF15313A) : const Color(0xFFFFE1A9), size: 11),
+                    color: occupied && mine ? HL.c(0xFF15313A) : HL.c(0xFFFFE1A9), size: 11),
                 ),
               ),
               if (occupied)
@@ -3963,8 +3964,8 @@ class _RoomPageState extends State<RoomPage> {
                   top: -4, left: -2,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                    decoration: BoxDecoration(color: const Color(0xFFE8C477), borderRadius: BorderRadius.circular(7)),
-                    child: Text(mine ? 'أنت' : 'LIVE', style: const TextStyle(color: Color(0xFF26343A), fontSize: 7, fontWeight: FontWeight.w900)),
+                    decoration: BoxDecoration(color: HL.c(0xFFE8C477), borderRadius: BorderRadius.circular(7)),
+                    child: Text(mine ? 'أنت' : 'LIVE', style: TextStyle(color: HL.c(0xFF26343A), fontSize: 7, fontWeight: FontWeight.w900)),
                   ),
                 ),
             ],
@@ -4002,7 +4003,7 @@ class _RoomPageState extends State<RoomPage> {
           const SizedBox(width: 12),
           Container(width: 1, height: 20, color: const Color(0x44FFFFFF)),
           const SizedBox(width: 10),
-          const Icon(Icons.people_alt_rounded, color: Color(0xFFFFD18A), size: 17),
+          Icon(Icons.people_alt_rounded, color: HL.c(0xFFFFD18A), size: 17),
           const SizedBox(width: 5),
           Text('$occupiedCount / 8', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
           const Spacer(),
@@ -4010,7 +4011,7 @@ class _RoomPageState extends State<RoomPage> {
           const SizedBox(width: 5),
           const Text('غرفة صوتية', style: TextStyle(color: Color(0xFFD7E5E4), fontSize: 9, fontWeight: FontWeight.w700)),
           const SizedBox(width: 10),
-          InkWell(onTap: _copyRoomCode, child: const Icon(Icons.copy_rounded, color: Color(0xFFFFD18A), size: 16)),
+          InkWell(onTap: _copyRoomCode, child: Icon(Icons.copy_rounded, color: HL.c(0xFFFFD18A), size: 16)),
         ]),
       ),
     );
@@ -4028,7 +4029,7 @@ class _RoomPageState extends State<RoomPage> {
               color: const Color(0xCC062631),
               borderRadius: const BorderRadius.only(topLeft: Radius.circular(16), bottomLeft: Radius.circular(16), bottomRight: Radius.circular(16)),
               border: Border.all(color: const Color(0x44D6E6E2)),
-              boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 10, offset: Offset(0, 4))],
+              boxShadow: [BoxShadow(color: HL.c(0x22000000), blurRadius: 10, offset: Offset(0, 4))],
             ),
             child: Text(text, textAlign: TextAlign.right,
               style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.4, fontWeight: FontWeight.w600)),
@@ -4037,9 +4038,9 @@ class _RoomPageState extends State<RoomPage> {
         const SizedBox(width: 7),
         Container(
           width: 34, height: 34,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xCC174653),
-            border: Border.all(color: const Color(0x77D8C18E))),
-          child: Icon(icon, color: const Color(0xFFFFD18A), size: 17),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: HL.c(0xCC174653),
+            border: Border.all(color: HL.c(0x77D8C18E))),
+          child: Icon(icon, color: HL.c(0xFFFFD18A), size: 17),
         ),
       ],
     );
@@ -4056,11 +4057,11 @@ class _RoomPageState extends State<RoomPage> {
           decoration: BoxDecoration(
             color: const Color(0xD9082934),
             borderRadius: BorderRadius.circular(15),
-            border: Border.all(color: const Color(0x66D7C18D)),
-            boxShadow: const [BoxShadow(color: Color(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
+            border: Border.all(color: HL.c(0x66D7C18D)),
+            boxShadow: [BoxShadow(color: HL.c(0x33000000), blurRadius: 10, offset: Offset(0, 4))],
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, color: const Color(0xFFFFD18A), size: 22),
+            Icon(icon, color: HL.c(0xFFFFD18A), size: 22),
             const SizedBox(height: 3),
             Text(label, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800)),
           ]),
@@ -4155,10 +4156,10 @@ class _RoomPageState extends State<RoomPage> {
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
       padding: const EdgeInsets.fromLTRB(12, 14, 12, 13),
       decoration: BoxDecoration(
-        color: const Color(0xF21A1422),
+        color: HL.c(0xF21A1422),
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
-        border: Border.all(color: const Color(0x88E8C477)),
-        boxShadow: const [BoxShadow(color: Color(0x88000000), blurRadius: 22, offset: Offset(0, 9))],
+        border: Border.all(color: HL.c(0x88E8C477)),
+        boxShadow: [BoxShadow(color: HL.c(0x88000000), blurRadius: 22, offset: Offset(0, 9))],
       ),
       child: Row(children: [
         Expanded(child: _roomActionButton(
@@ -4206,22 +4207,22 @@ class _RoomPageState extends State<RoomPage> {
           height: 158,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xF2171220),
+            color: HL.c(0xF2171220),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: _gold, width: 1.4),
-            boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 20, offset: Offset(0, 8))],
+            boxShadow: [BoxShadow(color: HL.c(0x99000000), blurRadius: 20, offset: Offset(0, 8))],
             image: _imageUrl == null ? null : DecorationImage(
               image: NetworkImage(_imageUrl!), fit: BoxFit.cover,
-              colorFilter: const ColorFilter.mode(Color(0xAA09070D), BlendMode.darken),
+              colorFilter: ColorFilter.mode(HL.c(0xAA09070D), BlendMode.darken),
             ),
-            gradient: _imageUrl == null ? const LinearGradient(
+            gradient: _imageUrl == null ? LinearGradient(
               begin: Alignment.topRight, end: Alignment.bottomLeft,
-              colors: [Color(0xFF49305D), Color(0xFF17121F)],
+              colors: [Color(0xFF49305D), HL.c(0xFF17121F)],
             ) : null,
           ),
           child: Column(children: [
             Row(children: [
-              const Icon(Icons.graphic_eq_rounded, color: _gold, size: 17),
+              Icon(Icons.graphic_eq_rounded, color: _gold, size: 17),
               const SizedBox(width: 5),
               const Expanded(child: Text('الغرفة المصغرة', maxLines: 1, overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800))),
@@ -4232,7 +4233,7 @@ class _RoomPageState extends State<RoomPage> {
             ]),
             const Spacer(),
             Text(_roomName, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w900)),
+              style: TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
             Text('ID: $_roomCode', style: const TextStyle(color: Colors.white70, fontSize: 9)),
             const Spacer(),
@@ -4303,14 +4304,14 @@ class _RoomPageState extends State<RoomPage> {
           height: 36,
           padding: EdgeInsets.zero,
           decoration: BoxDecoration(
-            color: const Color(0xCC17121F),
+            color: HL.c(0xCC17121F),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(18),
               bottomLeft: Radius.circular(18),
             ),
-            border: Border.all(color: const Color(0x66E8C477), width: 1),
-            boxShadow: const [
-              BoxShadow(color: Color(0x22100A18), blurRadius: 12, offset: Offset(0, 4)),
+            border: Border.all(color: HL.c(0x66E8C477), width: 1),
+            boxShadow: [
+              BoxShadow(color: HL.c(0x22100A18), blurRadius: 12, offset: Offset(0, 4)),
             ],
           ),
           child: Row(
@@ -4322,7 +4323,7 @@ class _RoomPageState extends State<RoomPage> {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF30213D),
+                    color: HL.c(0xFF30213D),
                     image: _imageUrl != null
                         ? DecorationImage(
                             image: NetworkImage(_imageUrl!),
@@ -4331,7 +4332,7 @@ class _RoomPageState extends State<RoomPage> {
                         : null,
                   ),
                   child: _imageUrl == null
-                      ? const Icon(Icons.image_outlined, color: _gold, size: 18)
+                      ? Icon(Icons.image_outlined, color: _gold, size: 18)
                       : null,
                 ),
               ),
@@ -4349,7 +4350,7 @@ class _RoomPageState extends State<RoomPage> {
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _gold,
                           fontSize: 10.5,
                           height: 1.1,
@@ -4383,18 +4384,18 @@ class _RoomPageState extends State<RoomPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF21172B),
+        color: HL.c(0xFF21172B),
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: const Color(0x88E8C477)),
+        border: Border.all(color: HL.c(0x88E8C477)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.people_alt_rounded, color: _gold, size: 14),
+          Icon(Icons.people_alt_rounded, color: _gold, size: 14),
           const SizedBox(width: 6),
           Text(
             '$count / 8',
-            style: const TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.w900),
+            style: TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.w900),
           ),
         ],
       ),
@@ -4429,11 +4430,11 @@ class _RoomPageState extends State<RoomPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFF17121E),
+        color: HL.c(0xFF17121E),
         borderRadius: BorderRadius.circular(15),
         border: Border.all(color: const Color(0x334E3B60)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(Icons.info_outline_rounded, color: _gold, size: 17),
           SizedBox(width: 9),
@@ -4452,8 +4453,8 @@ class _RoomPageState extends State<RoomPage> {
     if (_mySeat != null) {
       return Container(
         padding: const EdgeInsets.fromLTRB(16, 11, 16, 13),
-        decoration: const BoxDecoration(
-          color: Color(0xFF15101C),
+        decoration: BoxDecoration(
+          color: HL.c(0xFF15101C),
           border: Border(top: BorderSide(color: Color(0x665F4775))),
         ),
         child: Row(
@@ -4461,9 +4462,9 @@ class _RoomPageState extends State<RoomPage> {
             Container(
               width: 38,
               height: 38,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [Color(0xFFD9A93C), Color(0xFF56347A)]),
+                gradient: LinearGradient(colors: [HL.c(0xFFD9A93C), Color(0xFF56347A)]),
               ),
               child: const Icon(Icons.mic_rounded, color: Colors.white, size: 19),
             ),
@@ -4477,12 +4478,12 @@ class _RoomPageState extends State<RoomPage> {
             FilledButton(
               onPressed: _isChangingSeat ? null : _leaveSeat,
               style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF38213F),
-                foregroundColor: const Color(0xFFFFD98B),
+                backgroundColor: HL.c(0xFF38213F),
+                foregroundColor: HL.c(0xFFFFD98B),
                 padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(13),
-                  side: const BorderSide(color: Color(0x77E8C477)),
+                  side: BorderSide(color: HL.c(0x77E8C477)),
                 ),
               ),
               child: const Text('مغادرة المايك', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
@@ -4537,11 +4538,11 @@ class _RoomPageState extends State<RoomPage> {
                           colors: mine
                               ? const [Color(0xFFB98AF0), Color(0xFF65408E)]
                               : occupied
-                                  ? const [Color(0xFF67477C), Color(0xFF30213D)]
+                                  ? [Color(0xFF67477C), HL.c(0xFF30213D)]
                                   : const [Color(0x665D7D82), Color(0x553C626A)],
                         ),
                         border: Border.all(
-                          color: mine ? Colors.transparent : occupied ? const Color(0xFFD9A93C) : const Color(0x665F4775),
+                          color: mine ? Colors.transparent : occupied ? HL.c(0xFFD9A93C) : const Color(0x665F4775),
                           width: mine ? 0 : 1.5,
                         ),
                         boxShadow: mine
@@ -4567,13 +4568,13 @@ class _RoomPageState extends State<RoomPage> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: mine ? _gold : occupied ? const Color(0xFFD9A93C) : const Color(0xFF29212F),
+                    color: mine ? _gold : occupied ? HL.c(0xFFD9A93C) : HL.c(0xFF29212F),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF100C15), width: 2),
+                    border: Border.all(color: HL.c(0xFF100C15), width: 2),
                   ),
                   child: Icon(
                     occupied ? (isLocked ? Icons.mic_off_rounded : Icons.mic_rounded) : Icons.add_rounded,
-                    color: mine ? const Color(0xFF21152B) : Colors.white,
+                    color: mine ? HL.c(0xFF21152B) : Colors.white,
                     size: 11,
                   ),
                 ),
@@ -4593,7 +4594,7 @@ class _RoomPageState extends State<RoomPage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: mine ? const Color(0xFFFFD98B) : occupied ? _muted : const Color(0xFFB9A8C8),
+                color: mine ? HL.c(0xFFFFD98B) : occupied ? _muted : const Color(0xFFB9A8C8),
                 fontSize: 10,
               ),
             ),
@@ -4615,25 +4616,25 @@ class _RoomPageState extends State<RoomPage> {
               HappyNetworkImage(
                 _imageUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF30213C)),
+                errorBuilder: (_, __, ___) => ColoredBox(color: HL.c(0xFF30213C)),
               )
             else
-              const DecoratedBox(
+              DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [Color(0xFF59366E), Color(0xFF21152F), Color(0xFF120F19)],
+                    colors: [Color(0xFF59366E), HL.c(0xFF21152F), HL.c(0xFF120F19)],
                   ),
                 ),
-                child: Center(child: Icon(Icons.graphic_eq_rounded, color: Color(0x66E8C477), size: 76)),
+                child: Center(child: Icon(Icons.graphic_eq_rounded, color: HL.c(0x66E8C477), size: 76)),
               ),
-            const DecoratedBox(
+            DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0x11000000), Color(0xEE09070D)],
+                  colors: [HL.c(0x11000000), HL.c(0xEE09070D)],
                   stops: [0.15, 1],
                 ),
               ),
@@ -4649,11 +4650,11 @@ class _RoomPageState extends State<RoomPage> {
                     width: 45,
                     height: 45,
                     decoration: BoxDecoration(
-                      color: const Color(0xCC21172B),
+                      color: HL.c(0xCC21172B),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0x88E8C477)),
+                      border: Border.all(color: HL.c(0x88E8C477)),
                     ),
-                    child: const Icon(Icons.headphones_rounded, color: _gold, size: 25),
+                    child: Icon(Icons.headphones_rounded, color: _gold, size: 25),
                   ),
                   const SizedBox(width: 11),
                   Expanded(
@@ -4687,20 +4688,20 @@ class _RoomPageState extends State<RoomPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         decoration: BoxDecoration(
-          color: const Color(0xFF17121E),
+          color: HL.c(0xFF17121E),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0x554F3B60)),
         ),
         child: Row(
           children: [
-            const Icon(Icons.tag_rounded, color: _gold, size: 18),
+            Icon(Icons.tag_rounded, color: _gold, size: 18),
             const SizedBox(width: 8),
             const Text('رقم الغرفة', style: TextStyle(color: _muted, fontSize: 12)),
             const Spacer(),
             Text(_roomCode.length == 8 ? _roomCode : '--------',
-              style: const TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 2)),
+              style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 2)),
             const SizedBox(width: 8),
-            const Icon(Icons.copy_rounded, color: _purple, size: 16),
+            Icon(Icons.copy_rounded, color: _purple, size: 16),
           ],
         ),
       ),
@@ -4711,11 +4712,11 @@ class _RoomPageState extends State<RoomPage> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: const Color(0xFF241820), borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: HL.c(0xFF241820), borderRadius: BorderRadius.circular(12)),
       child: Row(
         children: [
           const Expanded(child: Text('تعذر تحديث المقاعد. حاول إعادة الاتصال.', style: TextStyle(color: Colors.white, fontSize: 12))),
-          TextButton(onPressed: _refreshSeats, child: const Text('إعادة المحاولة', style: TextStyle(color: _gold))),
+          TextButton(onPressed: _refreshSeats, child: Text('إعادة المحاولة', style: TextStyle(color: _gold))),
         ],
       ),
     );
@@ -4826,7 +4827,7 @@ class _VoiceGlowPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.8 + strength * 1.5
-      ..color = const Color(0xFFE8C477).withOpacity(0.28 + strength * 0.55)
+      ..color = HL.c(0xFFE8C477).withOpacity(0.28 + strength * 0.55)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + strength * 4);
     canvas.drawCircle(center, radius, paint);
     final second = Paint()
@@ -4922,7 +4923,7 @@ class _StarsPainter extends CustomPainter {
       final isGold = i % 4 == 0;
       final paint = Paint()
         ..color = isGold
-            ? const Color(0xFFE6C87A).withOpacity(0.22)
+            ? HL.c(0xFFE6C87A).withOpacity(0.22)
             : Colors.white.withOpacity(0.18);
       final x = (i * 53.7) % size.width;
       final y = (i * 91.3) % size.height;

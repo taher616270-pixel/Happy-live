@@ -7,6 +7,7 @@ import 'kick_log_sheet.dart';
 import 'room_tools_api.dart';
 import 'room_tools_controller.dart';
 import 'room_tools_models.dart';
+import '../theme/app_themes.dart';
 
 class RoomToolsAssets {
   static const Map<String, String> icons = {};
@@ -63,7 +64,7 @@ class _RoomToolsSheet extends StatelessWidget {
     const more = ToolSection.more;
 
     return [
-      simple('counter', 'عداد', interactive, const Icon(Icons.shield_rounded, color: Color(0xFFFFA726), size: 30), actions.counter),
+      simple('counter', 'عداد', interactive, Icon(Icons.shield_rounded, color: HL.c(0xFFFFA726), size: 30), actions.counter),
       if (c.role.canManage) simple('pk', 'PK', interactive, const _PkIcon(), actions.pk),
       tool('salute', 'تحية', interactive, const CannonArt(level: 1, size: 36), () {
         Navigator.of(sheetCtx).pop();
@@ -191,9 +192,9 @@ class _RoomToolsSheet extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('تعيين كلمة مرور الغرفة',
+                      Text('تعيين كلمة مرور الغرفة',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Color(0xFF242424), fontSize: 18, fontWeight: FontWeight.w700)),
+                        style: TextStyle(color: HL.c(0xFF242424), fontSize: 18, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 26),
                       Row(
                         textDirection: TextDirection.ltr,
@@ -208,14 +209,14 @@ class _RoomToolsSheet extends StatelessWidget {
                             textAlign: TextAlign.center,
                             maxLength: 1,
                             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                            style: const TextStyle(color: Color(0xFF222222), fontSize: 20, fontWeight: FontWeight.w700),
+                            style: TextStyle(color: HL.c(0xFF222222), fontSize: 20, fontWeight: FontWeight.w700),
                             decoration: InputDecoration(
                               counterText: '',
                               contentPadding: EdgeInsets.zero,
                               filled: true,
                               fillColor: const Color(0xFFF7F7F7),
                               enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFE3E3E3))),
-                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFD5B66B), width: 1.6)),
+                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: HL.c(0xFFD5B66B), width: 1.6)),
                             ),
                             onChanged: (value) {
                               if (value.isNotEmpty && index < 5) focus[index + 1].requestFocus();
@@ -250,7 +251,7 @@ class _RoomToolsSheet extends StatelessWidget {
                                   begin: Alignment.centerLeft,
                                   end: Alignment.centerRight,
                                   colors: ready
-                                      ? const [Color(0xFFC49A3A), Color(0xFFF2E4B8)]
+                                      ? [HL.c(0xFFC49A3A), HL.c(0xFFF2E4B8)]
                                       : const [Color(0xFFE6E2D8), Color(0xFFF1EEE7)],
                                 ),
                               ),
@@ -270,7 +271,7 @@ class _RoomToolsSheet extends StatelessWidget {
                                       );
                                     }
                                   } : null,
-                                  style: TextButton.styleFrom(foregroundColor: const Color(0xFF4A3A19)),
+                                  style: TextButton.styleFrom(foregroundColor: HL.c(0xFF4A3A19)),
                                   child: Text(saving ? 'جارٍ الحفظ...' : 'نعم'),
                                 ),
                               ),
@@ -436,7 +437,7 @@ class _RedEnvelopeIcon extends StatelessWidget {
     ),
     child: Container(
       width: 10, height: 10,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFFFD54F), border: Border.all(color: const Color(0xFFFFB300))),
+      decoration: BoxDecoration(shape: BoxShape.circle, color: HL.c(0xFFFFD54F), border: Border.all(color: HL.c(0xFFFFB300))),
     ),
   );
 }

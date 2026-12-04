@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 /// Reusable black-and-purple technology background for Happy Live pages.
 ///
@@ -22,9 +23,9 @@ class PurpleTechBackground extends StatelessWidget {
   final bool showBorder;
   final bool showGlow;
 
-  static const Color backgroundColor = Color(0xFF0B0912);
-  static const Color primaryPurple = Color(0xFFD9A93C);
-  static const Color lightPurple = Color(0xFFF0A62B);
+  static Color get backgroundColor => HL.c(0xFF0B0912);
+  static Color get primaryPurple => HL.c(0xFFD9A93C);
+  static Color get lightPurple => HL.c(0xFFF0A62B);
 
   @override
   Widget build(BuildContext context) {
@@ -145,15 +146,15 @@ class PurpleNotificationCard extends StatelessWidget {
     width: double.infinity,
     padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
     decoration: BoxDecoration(
-      color: const Color(0xFF2A1F14).withOpacity(.94),
+      color: HL.c(0xFF2A1F14).withOpacity(.94),
       borderRadius: BorderRadius.circular(25),
-      border: Border.all(color: const Color(0xFFF0A62B), width: 1.5),
-      boxShadow: const [BoxShadow(color: Color(0x66D9A93C), blurRadius: 18, spreadRadius: 1)],
+      border: Border.all(color: HL.c(0xFFF0A62B), width: 1.5),
+      boxShadow: [BoxShadow(color: HL.c(0x66D9A93C), blurRadius: 18, spreadRadius: 1)],
     ),
     child: Row(children: [
       Container(width: 68, height: 68, padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFFD9A93C), width: 2),
-          boxShadow: const [BoxShadow(color: Color(0xAAD9A93C), blurRadius: 12)]),
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: HL.c(0xFFD9A93C), width: 2),
+          boxShadow: [BoxShadow(color: HL.c(0xAAD9A93C), blurRadius: 12)]),
         child: ClipOval(child: avatar ?? (avatarUrl == null || avatarUrl!.isEmpty
           ? const ColoredBox(color: Color(0xFF5A4630), child: Icon(Icons.person, color: Colors.white, size: 34))
           : Image.network(avatarUrl!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF5A4630), child: Icon(Icons.person, color: Colors.white))))),
@@ -166,7 +167,7 @@ class PurpleNotificationCard extends StatelessWidget {
       ])),
       const SizedBox(width: 8),
       Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: const Color(0xFFF0A62B), borderRadius: BorderRadius.circular(24)), child: Text(time, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12))),
+        Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(color: HL.c(0xFFF0A62B), borderRadius: BorderRadius.circular(24)), child: Text(time, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 12))),
         if (unreadCount != null && unreadCount! > 0) ...[const SizedBox(height: 7), CircleAvatar(radius: 11, backgroundColor: const Color(0xFF9B63D9), child: Text('$unreadCount', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)))],
       ]),
     ]),

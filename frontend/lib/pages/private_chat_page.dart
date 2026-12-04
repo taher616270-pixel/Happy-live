@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import '../theme/app_themes.dart';
 
 /// Direct private conversation opened from a public profile.
 class PrivateChatPage extends StatefulWidget {
@@ -246,7 +247,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
         backgroundColor: const Color(0xFFF8F5EC),
         appBar: AppBar(
           backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF1E2233),
+          foregroundColor: HL.c(0xFF1E2233),
           elevation: 0.5,
           title: Text(
             widget.title,
@@ -312,14 +313,14 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                                         ),
                                         decoration: BoxDecoration(
                                           color: mine
-                                              ? const Color(0xFFFFE8B2)
+                                              ? HL.c(0xFFFFE8B2)
                                               : Colors.white,
                                           borderRadius: BorderRadius.circular(17),
                                         ),
                                         child: Text(
                                           _messageText(message),
-                                          style: const TextStyle(
-                                            color: Color(0xFF292929),
+                                          style: TextStyle(
+                                            color: HL.c(0xFF292929),
                                             fontSize: 14,
                                             height: 1.45,
                                           ),
@@ -364,7 +365,7 @@ class _PrivateChatPageState extends State<PrivateChatPage> {
                       width: 46,
                       height: 46,
                       child: Material(
-                        color: const Color(0xFFD9A93C),
+                        color: HL.c(0xFFD9A93C),
                         shape: const CircleBorder(),
                         child: InkWell(
                           customBorder: const CircleBorder(),

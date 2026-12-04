@@ -2,6 +2,7 @@ import '../widgets/voice_seat_chair_icon.dart';
 // نافذة إعدادات وتحكم تحدي PK.
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../theme/app_themes.dart';
 
 Future<void> showPkSheet(
   BuildContext context, {
@@ -345,11 +346,11 @@ class _HexBadgePainter extends CustomPainter {
       if (i == 0) { path.moveTo(p.dx, p.dy); } else { path.lineTo(p.dx, p.dy); }
     }
     path.close();
-    canvas.drawPath(path, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFFFFC45D), Color(0xFFB56A20), Color(0xFF5A2B18)],
+    canvas.drawPath(path, Paint()..shader = LinearGradient(
+      colors: [HL.c(0xFFFFC45D), HL.c(0xFFB56A20), HL.c(0xFF5A2B18)],
       begin: Alignment.topLeft, end: Alignment.bottomRight,
     ).createShader(Offset.zero & size));
-    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = const Color(0xFFFFE6A0));
+    canvas.drawPath(path, Paint()..style = PaintingStyle.stroke..strokeWidth = 2..color = HL.c(0xFFFFE6A0));
   }
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;

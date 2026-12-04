@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import '../pages/edit_profile_page.dart';
 import 'package:country_picker/country_picker.dart';
 import '../pages/room_upgrade_page.dart' show kLevels;
+import '../theme/app_themes.dart';
 
 class RoomMember {
   const RoomMember({
@@ -47,20 +48,20 @@ class RoomInfo {
 }
 
 class _RoomInfoColors {
-  static const bg = Color(0xFF1E2133);
+  static Color get bg => HL.c(0xFF1E2133);
   static const text = Color(0xFFF3F4FA);
   static const muted = Color(0xFFB5B9CC);
-  static const chip = Color(0xFF2B3047);
-  static const gold = Color(0xFFF2C66D);
-  static const goldBg = Color(0xFF2A251F);
-  static const levelBg = Color(0xFF1B2725);
+  static Color get chip => HL.c(0xFF2B3047);
+  static Color get gold => HL.c(0xFFF2C66D);
+  static Color get goldBg => HL.c(0xFF2A251F);
+  static Color get levelBg => HL.c(0xFF1B2725);
   static const level = Color(0xFF37A73C);
-  static const palace = Color(0xFFDB8D15);
-  static const tribeBg = Color(0xFF1C2D2A);
+  static Color get palace => HL.c(0xFFDB8D15);
+  static Color get tribeBg => HL.c(0xFF1C2D2A);
   static const tribeTitle = Color(0xFF39AF61);
   static const tribeSub = Color(0xFF2E6B45);
   static const levelSub = Color(0xFF2D6236);
-  static const palaceSub = Color(0xFF9C6A1A);
+  static Color get palaceSub => HL.c(0xFF9C6A1A);
   static const join = Color(0xFF2EE0D0);
   static const follow = Color(0xFFFF6B2C);
 }
@@ -106,7 +107,7 @@ void _showInactiveRoomGroupSheet(BuildContext context, RoomInfo info) {
                     BoxShadow(color: Colors.black.withOpacity(.24), blurRadius: 22, offset: const Offset(0, 7)),
                   ],
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.groups_rounded, color: _RoomInfoColors.gold, size: 25),
@@ -161,7 +162,7 @@ class _RoomInfoSheet extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Container(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .60 + 7),
-        decoration: const BoxDecoration(color: _RoomInfoColors.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        decoration: BoxDecoration(color: _RoomInfoColors.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
         child: SafeArea(
           top: false,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -209,7 +210,7 @@ class _RoomInfoSheet extends StatelessWidget {
                           const Icon(Icons.favorite, color: Color(0xFFFF7A2F), size: 16),
                           const SizedBox(width: 6),
                           Text(_format(info.likes), style: const TextStyle(color: Color(0xFFFF7A2F), fontSize: 12)),
-                        ]), color: const Color(0xFF382A32), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6), radius: 8),
+                        ]), color: HL.c(0xFF382A32), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 6), radius: 8),
                       ),
                     ]),
                   ])),
@@ -299,7 +300,7 @@ class _RoomInfoSheet extends StatelessWidget {
                       ),
                       Positioned(top: 23, child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 0),
-                        decoration: BoxDecoration(color: m.isOwner ? const Color(0xFFFF4F81) : const Color(0xFFFF9800), borderRadius: BorderRadius.circular(10)),
+                        decoration: BoxDecoration(color: m.isOwner ? const Color(0xFFFF4F81) : HL.c(0xFFFF9800), borderRadius: BorderRadius.circular(10)),
                         child: Text(m.role, style: const TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w600)), 
                       )),
                     ]));
@@ -365,11 +366,11 @@ class _RoomInfoSheet extends StatelessWidget {
             )),
             Padding(padding: const EdgeInsets.fromLTRB(16, 6, 16, 10), child: Row(children: [
               if (info.isRoomOwner) ...[
-                Expanded(child: _button('الإعدادات', const Color(0xFF353044), const Color(0xFFF2C66D), onSettings, icon: Icons.settings_outlined)),
+                Expanded(child: _button('الإعدادات', HL.c(0xFF353044), HL.c(0xFFF2C66D), onSettings, icon: Icons.settings_outlined)),
                 const SizedBox(width: 14),
-                Expanded(child: _button('دعوة', const Color(0xFF30364A), const Color(0xFFE5E8F5), onInvite, icon: Icons.person_add_alt_1_rounded)),
+                Expanded(child: _button('دعوة', HL.c(0xFF30364A), const Color(0xFFE5E8F5), onInvite, icon: Icons.person_add_alt_1_rounded)),
               ] else ...[
-                Expanded(child: _button('متابعة', const Color(0xFF5A2A18), _RoomInfoColors.follow, onFollow)),
+                Expanded(child: _button('متابعة', HL.c(0xFF5A2A18), _RoomInfoColors.follow, onFollow)),
                 const SizedBox(width: 14),
                 Expanded(child: _button('انضمام', const Color(0xFF1B5E63), _RoomInfoColors.join, onJoin)),
               ],
@@ -388,7 +389,7 @@ class _RoomInfoSheet extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.workspace_premium_rounded,
+            Icon(Icons.workspace_premium_rounded,
                 color: _RoomInfoColors.palace, size: 18),
             const SizedBox(width: 7),
             Text(
@@ -541,8 +542,8 @@ class _RoomInfoSheet extends StatelessWidget {
                                       controller: searchController,
                                       focusNode: searchFocus,
                                       textDirection: TextDirection.rtl,
-                                      style: const TextStyle(
-                                        color: Color(0xFF202020),
+                                      style: TextStyle(
+                                        color: HL.c(0xFF202020),
                                         fontSize: 14,
                                       ),
                                       decoration: const InputDecoration(
@@ -600,8 +601,8 @@ class _RoomInfoSheet extends StatelessWidget {
                                 : ListView.separated(
                                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                                     itemCount: filteredMembers.length,
-                                    separatorBuilder: (_, __) => const Divider(
-                                      color: Color(0x332B3047),
+                                    separatorBuilder: (_, __) => Divider(
+                                      color: HL.c(0x332B3047),
                                       height: 1,
                                     ),
                                     itemBuilder: (_, index) {
@@ -651,7 +652,7 @@ class _RoomInfoSheet extends StatelessWidget {
                                               style: TextStyle(
                                                 color: member.isOwner
                                                     ? const Color(0xFFFF4F81)
-                                                    : const Color(0xFFFF9800),
+                                                    : HL.c(0xFFFF9800),
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -695,8 +696,8 @@ class _RoomInfoSheet extends StatelessWidget {
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          decoration: const BoxDecoration(
-            color: Color(0xFFF3E8D2),
+          decoration: BoxDecoration(
+            color: HL.c(0xFFF3E8D2),
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
           ),
           child: SafeArea(
@@ -730,15 +731,15 @@ class _RoomInfoSheet extends StatelessWidget {
                       );
                     },
                     style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFF30291F),
+                      foregroundColor: HL.c(0xFF30291F),
                     ),
                     child: Transform.translate(
                       offset: const Offset(0, -8),
-                      child: const Text(
+                      child: Text(
                         'انتهاك صفحة الملف الشخصي للغرفة',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Color(0xFF17120B),
+                          color: HL.c(0xFF17120B),
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -844,9 +845,9 @@ class _RoomInfoSheet extends StatelessWidget {
 
   static Widget _imageFallback(double width, double height) => Container(width: width, height: height, color: _RoomInfoColors.chip, alignment: Alignment.center, child: const Icon(Icons.image_outlined, color: _RoomInfoColors.muted));
 
-  static Widget _chip(Widget child, {Color color = _RoomInfoColors.chip, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 8), double radius = 10}) => Container(
+  static Widget _chip(Widget child, {Color? color, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 8), double radius = 10}) => Container(
     padding: padding,
-    decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
+    decoration: BoxDecoration(color: color ?? _RoomInfoColors.chip, borderRadius: BorderRadius.circular(radius)),
     child: child,
   );
 
@@ -955,7 +956,7 @@ class _RoomReportPageState extends State<_RoomReportPage> {
                     _RoomReportOptionRow(
                       label: target,
                       selected: _selectedTargets.contains(target),
-                      selectedColor: const Color(0xFFD4AF37),
+                      selectedColor: HL.c(0xFFD4AF37),
                       onTap: () => setState(() {
                         _selectedTargets.contains(target)
                             ? _selectedTargets.remove(target)
@@ -968,7 +969,7 @@ class _RoomReportPageState extends State<_RoomReportPage> {
                     _RoomReportOptionRow(
                       label: violation,
                       selected: _violation == violation,
-                      selectedColor: const Color(0xFFD4AF37),
+                      selectedColor: HL.c(0xFFD4AF37),
                       onTap: () => setState(() => _violation = violation),
                     ),
                 ],
@@ -1037,7 +1038,7 @@ class _RoomReportPageState extends State<_RoomReportPage> {
               child: _RoomReportPillButton(
                 text: 'إلغاء',
                 background: _RoomReportPalette.buttonGrey,
-                foreground: const Color(0xFF1C1C1E),
+                foreground: HL.c(0xFF1C1C1E),
                 onTap: () => Navigator.pop(context),
               ),
             ),
@@ -1046,11 +1047,11 @@ class _RoomReportPageState extends State<_RoomReportPage> {
               child: _RoomReportPillButton(
                 text: _isSubmitting ? 'جارٍ الإرسال…' : 'تقدم طلب',
                 background: _canSubmit
-                    ? const Color(0xFFD4AF37)
-                    : const Color(0xFFF5EACB),
+                    ? HL.c(0xFFD4AF37)
+                    : HL.c(0xFFF5EACB),
                 foreground: _canSubmit
                     ? Colors.white
-                    : const Color(0xFFB49A5A),
+                    : HL.c(0xFFB49A5A),
                 onTap: _canSubmit && !_isSubmitting ? _submitReport : null,
               ),
             ),

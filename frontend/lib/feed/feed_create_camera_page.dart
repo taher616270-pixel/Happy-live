@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
+import '../theme/app_themes.dart';
 
 /// Gallery-only composer for photos and videos in the short-video feed.
 class FeedCreateCameraPage extends StatefulWidget {
@@ -370,7 +371,7 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                           hintStyle: const TextStyle(color: Colors.white54),
                           counterStyle: const TextStyle(color: Colors.white38),
                           filled: true,
-                          fillColor: const Color(0xFF202020),
+                          fillColor: HL.c(0xFF202020),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,

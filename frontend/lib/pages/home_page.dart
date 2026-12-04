@@ -13,13 +13,14 @@ import 'room_page.dart';
 import 'voice_rooms_page.dart';
 import 'public_profile_page.dart';
 import 'explore_banner_destination_page.dart';
+import '../theme/app_themes.dart';
 
 /// Theme colors kept local so this page can be maintained independently.
 class HappyHomeColors {
-  static const background = Color(0xFF0B0A12);
-  static const surface = Color(0xFF181724);
-  static const gold = Color(0xFFF0A62B);
-  static const purple = Color(0xFFF0A62B);
+  static Color get background => HL.c(0xFF0B0A12);
+  static Color get surface => HL.c(0xFF181724);
+  static Color get gold => HL.c(0xFFF0A62B);
+  static Color get purple => HL.c(0xFFF0A62B);
   static const muted = Color(0xFFA6A2B8);
 }
 
@@ -432,7 +433,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
           backgroundColor: HappyHomeColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0x66D9A93C)),
+            side: BorderSide(color: HL.c(0x66D9A93C)),
           ),
           title: const Text('البحث عن شخص', textAlign: TextAlign.right,
             style: const TextStyle(color: Color(0xFFF5F4FA), fontWeight: FontWeight.w800)),
@@ -452,11 +453,11 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 decoration: InputDecoration(
                   counterText: '', hintText: 'أدخل ID الشخص',
                   hintStyle: const TextStyle(color: Color(0xFF757288), fontSize: 14),
-                  filled: true, fillColor: const Color(0xFF13121D),
+                  filled: true, fillColor: HL.c(0xFF13121D),
                   enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: Color(0xFF282538))),
+                    borderSide: BorderSide(color: HL.c(0xFF282538))),
                   focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13),
-                    borderSide: const BorderSide(color: HappyHomeColors.gold, width: 1.2)),
+                    borderSide: BorderSide(color: HappyHomeColors.gold, width: 1.2)),
                 ),
               ),
               if (error != null) Text(error!, textAlign: TextAlign.center,
@@ -468,14 +469,14 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                   leading: HappyNetworkAvatar(
                     url: (foundUser!['avatarUrl'] ?? '').toString(),
                     size: 40,
-                    backgroundColor: const Color(0xFFEFE3C7),
-                    fallback: const Icon(Icons.person, color: HappyHomeColors.gold),
+                    backgroundColor: HL.c(0xFFEFE3C7),
+                    fallback: Icon(Icons.person, color: HappyHomeColors.gold),
                   ),
                   title: Text((foundUser!['name'] ?? 'مستخدم').toString(),
                     style: const TextStyle(color: Color(0xFFF5F4FA), fontWeight: FontWeight.bold)),
                   subtitle: Text('ID: ' + (foundUser!['userCode'] ?? controller.text).toString(),
-                    style: const TextStyle(color: HappyHomeColors.gold)),
-                  trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 15,
+                    style: TextStyle(color: HappyHomeColors.gold)),
+                  trailing: Icon(Icons.arrow_forward_ios_rounded, size: 15,
                     color: HappyHomeColors.gold),
                   onTap: () {
                     final user = Map<String, dynamic>.from(foundUser!);
@@ -568,16 +569,16 @@ class HappyHomeTabState extends State<HappyHomeTab> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: selected ? 11 : 0),
             decoration: BoxDecoration(
-              color: selected ? const Color(0x28F0A62B) : const Color(0xFF181724),
+              color: selected ? HL.c(0x28F0A62B) : HL.c(0xFF181724),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(
-                color: selected ? const Color(0x88F0A62B) : const Color(0xFF282538),
+                color: selected ? HL.c(0x88F0A62B) : HL.c(0xFF282538),
                 width: 1.0,
               ),
               boxShadow: selected
-                  ? const [
+                  ? [
                       BoxShadow(
-                        color: Color(0x25F0A62B),
+                        color: HL.c(0x25F0A62B),
                         blurRadius: 8,
                         spreadRadius: 0.5,
                       ),
@@ -592,7 +593,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 if (selected) ...[
                   const SizedBox(width: 7),
                   Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: HappyHomeColors.gold, fontSize: 12, fontWeight: FontWeight.w800))),
+                    style: TextStyle(color: HappyHomeColors.gold, fontSize: 12, fontWeight: FontWeight.w800))),
                 ],
               ],
             ),
@@ -633,7 +634,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               Text(_recentRoomsError!, textAlign: TextAlign.center,
                 style: const TextStyle(color: Color(0xFF9A98AD), fontSize: 11)),
               TextButton(onPressed: _loadRecentRooms,
-                child: const Text('إعادة المحاولة', style: TextStyle(color: HappyHomeColors.gold, fontSize: 11))),
+                child: Text('إعادة المحاولة', style: TextStyle(color: HappyHomeColors.gold, fontSize: 11))),
             ])),
           ),
         ),
@@ -691,8 +692,8 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0x66D9A93C), width: 1.2),
-                boxShadow: const [BoxShadow(color: Color(0x0AD9A93C), blurRadius: 8, offset: Offset(0, 2))],
+                border: Border.all(color: HL.c(0x66D9A93C), width: 1.2),
+                boxShadow: [BoxShadow(color: HL.c(0x0AD9A93C), blurRadius: 8, offset: Offset(0, 2))],
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
                 ClipRRect(
@@ -720,14 +721,14 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFF3D5),
+                          color: HL.c(0xFFFFF3D5),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFD9A93C).withOpacity(0.65)),
+                          border: Border.all(color: HL.c(0xFFD9A93C).withOpacity(0.65)),
                         ),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const Icon(Icons.workspace_premium_rounded, size: 13, color: HappyHomeColors.gold),
+                          Icon(Icons.workspace_premium_rounded, size: 13, color: HappyHomeColors.gold),
                           const SizedBox(width: 4),
-                          Text('Lv.$level', style: const TextStyle(color: Color(0xFF8A6420), fontSize: 10, fontWeight: FontWeight.w900)),
+                          Text('Lv.$level', style: TextStyle(color: HL.c(0xFF8A6420), fontSize: 10, fontWeight: FontWeight.w900)),
                         ]),
                       ),
                     ),
@@ -737,15 +738,15 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3D5),
+                    color: HL.c(0xFFFFF3D5),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0x66D9A93C)),
+                    border: Border.all(color: HL.c(0x66D9A93C)),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const _RoomMemberWave(count: 3),
                     const SizedBox(width: 4),
                     Text('$membersCount',
-                      style: const TextStyle(color: Color(0xFF8A6420), fontSize: 11, fontWeight: FontWeight.w900)),
+                      style: TextStyle(color: HL.c(0xFF8A6420), fontSize: 11, fontWeight: FontWeight.w900)),
                   ]),
                 ),
               ]),
@@ -758,7 +759,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
   Widget _recentRoomPlaceholder() => Container(
     color: const Color(0xFFFAF6EA),
     alignment: Alignment.center,
-    child: const Icon(Icons.graphic_eq_rounded, color: HappyHomeColors.gold, size: 22),
+    child: Icon(Icons.graphic_eq_rounded, color: HappyHomeColors.gold, size: 22),
   );
 
   void _restartExploreBannerTimer() {
@@ -824,7 +825,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                             margin: const EdgeInsets.symmetric(horizontal: 3),
                             width: selected ? 15 : 6, height: 6,
                             decoration: BoxDecoration(
-                              color: selected ? HappyHomeColors.gold : const Color(0xFF353346),
+                              color: selected ? HappyHomeColors.gold : HL.c(0xFF353346),
                               borderRadius: BorderRadius.circular(8),
                               boxShadow: selected
                                   ? [
@@ -850,16 +851,16 @@ class HappyHomeTabState extends State<HappyHomeTab> {
 
   Widget _exploreBannerFallback() => Container(
     decoration: BoxDecoration(
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF1E1C2B), Color(0xFF14131E)],
+        colors: [HL.c(0xFF1E1C2B), HL.c(0xFF14131E)],
       ),
-      border: Border.all(color: const Color(0x3DF0A62B), width: 1),
+      border: Border.all(color: HL.c(0x3DF0A62B), width: 1),
       borderRadius: BorderRadius.circular(14),
-      boxShadow: const [
+      boxShadow: [
         BoxShadow(
-          color: Color(0x40000000),
+          color: HL.c(0x40000000),
           blurRadius: 10,
           offset: Offset(0, 4),
         ),
@@ -868,7 +869,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     child: Center(
       child: Icon(
         Icons.local_fire_department_rounded,
-        color: const Color(0xFFF0A62B).withOpacity(0.4),
+        color: HL.c(0xFFF0A62B).withOpacity(0.4),
         size: 38,
       ),
     ),
@@ -878,14 +879,14 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     if (index >= _exploreBanners.length) {
       return Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF181724),
-          border: Border.all(color: const Color(0x3DF0A62B), width: 1),
+          color: HL.c(0xFF181724),
+          border: Border.all(color: HL.c(0x3DF0A62B), width: 1),
           borderRadius: BorderRadius.circular(14),
         ),
         child: Center(
           child: Icon(
             index == 1 ? Icons.emoji_events_outlined : Icons.military_tech_outlined,
-            color: const Color(0xFFF0A62B).withOpacity(0.35),
+            color: HL.c(0xFFF0A62B).withOpacity(0.35),
             size: 26,
           ),
         ),
@@ -961,20 +962,20 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       gradient: selected
-                          ? const LinearGradient(
-                              colors: [Color(0xFFFFDF7D), Color(0xFFF0A62B)],
+                          ? LinearGradient(
+                              colors: [HL.c(0xFFFFDF7D), HL.c(0xFFF0A62B)],
                             )
                           : null,
-                      color: selected ? null : const Color(0xFF181724),
+                      color: selected ? null : HL.c(0xFF181724),
                       borderRadius: BorderRadius.circular(15),
                       border: Border.all(
-                        color: selected ? const Color(0x55F0A62B) : const Color(0xFF282538),
+                        color: selected ? HL.c(0x55F0A62B) : HL.c(0xFF282538),
                         width: 1.0,
                       ),
                       boxShadow: selected
-                          ? const [
+                          ? [
                               BoxShadow(
-                                color: Color(0x35F0A62B),
+                                color: HL.c(0x35F0A62B),
                                 blurRadius: 8,
                                 offset: Offset(0, 2),
                               ),
@@ -984,7 +985,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     child: Text(
                       labels[index],
                       style: TextStyle(
-                        color: selected ? const Color(0xFF0B0A12) : const Color(0xFFA6A2B8),
+                        color: selected ? HL.c(0xFF0B0A12) : const Color(0xFFA6A2B8),
                         fontSize: 13,
                         fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
                       ),
@@ -1051,11 +1052,11 @@ class HappyHomeTabState extends State<HappyHomeTab> {
     // content together and the indicator appears above the banner.
     // Only horizontal swipes are custom: they slide the tab content alone.
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF0B0A12), Color(0xFF14131F), Color(0xFF0E0D16)],
+          colors: [HL.c(0xFF0B0A12), HL.c(0xFF14131F), HL.c(0xFF0E0D16)],
           stops: [0.0, 0.45, 1.0],
         ),
       ),
@@ -1140,7 +1141,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                     style: const TextStyle(color: HappyHomeColors.muted, fontSize: 11)),
                   TextButton(
                     onPressed: _loadRecommendedRooms,
-                    child: const Text('إعادة المحاولة',
+                    child: Text('إعادة المحاولة',
                       style: TextStyle(color: HappyHomeColors.gold, fontSize: 11)),
                   ),
                 ],
@@ -1248,9 +1249,9 @@ class HappyHomeTabState extends State<HappyHomeTab> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
           decoration: BoxDecoration(
-            color: const Color(0xFF181724),
+            color: HL.c(0xFF181724),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x66F0A62B), width: 1.2),
+            border: Border.all(color: HL.c(0x66F0A62B), width: 1.2),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.35),
@@ -1265,11 +1266,11 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               Container(
                 width: 58,
                 height: 58,
-                decoration: const BoxDecoration(
-                  color: Color(0x28F0A62B),
+                decoration: BoxDecoration(
+                  color: HL.c(0x28F0A62B),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.public_rounded,
+                child: Icon(Icons.public_rounded,
                     color: HappyHomeColors.gold, size: 30),
               ),
               const SizedBox(height: 12),
@@ -1285,7 +1286,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
               Text(
                 _countryName,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: HappyHomeColors.gold,
                   fontSize: 14,
                   fontWeight: FontWeight.w800,
@@ -1335,20 +1336,20 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         gradient: selected
-                            ? const LinearGradient(
-                                colors: [Color(0xFFFFDF7D), Color(0xFFF0A62B)],
+                            ? LinearGradient(
+                                colors: [HL.c(0xFFFFDF7D), HL.c(0xFFF0A62B)],
                               )
                             : null,
-                        color: selected ? null : const Color(0xFF181724),
+                        color: selected ? null : HL.c(0xFF181724),
                         borderRadius: BorderRadius.circular(15),
                         border: Border.all(
-                          color: selected ? const Color(0x55F0A62B) : const Color(0xFF282538),
+                          color: selected ? HL.c(0x55F0A62B) : HL.c(0xFF282538),
                           width: 1.0,
                         ),
                         boxShadow: selected
-                            ? const [
+                            ? [
                                 BoxShadow(
-                                  color: Color(0x35F0A62B),
+                                  color: HL.c(0x35F0A62B),
                                   blurRadius: 8,
                                   offset: Offset(0, 2),
                                 ),
@@ -1358,7 +1359,7 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                       child: AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 180),
                         style: TextStyle(
-                          color: selected ? const Color(0xFF0B0A12) : const Color(0xFFA6A2B8),
+                          color: selected ? HL.c(0xFF0B0A12) : const Color(0xFFA6A2B8),
                           fontSize: 13.5,
                           fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
                         ),
@@ -1379,11 +1380,11 @@ class HappyHomeTabState extends State<HappyHomeTab> {
   Widget build(BuildContext context) => Container(
     width: double.infinity,
     height: double.infinity,
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       gradient: LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFF0B0A12), Color(0xFF14131F), Color(0xFF0E0D16)],
+        colors: [HL.c(0xFF0B0A12), HL.c(0xFF14131F), HL.c(0xFF0E0D16)],
         stops: [0.0, 0.45, 1.0],
       ),
     ),
@@ -1413,14 +1414,14 @@ class HappyHomeTabState extends State<HappyHomeTab> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Material(
-                    color: const Color(0xFF181724),
-                    shape: const CircleBorder(
-                      side: BorderSide(color: Color(0xFF282538)),
+                    color: HL.c(0xFF181724),
+                    shape: CircleBorder(
+                      side: BorderSide(color: HL.c(0xFF282538)),
                     ),
                     child: IconButton(
                       tooltip: 'البحث عن شخص بواسطة ID',
                       onPressed: _searchUserById,
-                      icon: const Icon(Icons.search_rounded, color: HappyHomeColors.gold, size: 21),
+                      icon: Icon(Icons.search_rounded, color: HappyHomeColors.gold, size: 21),
                       visualDensity: VisualDensity.compact,
                       constraints: const BoxConstraints.tightFor(width: 40, height: 40),
                     ),
@@ -1553,11 +1554,11 @@ class _RecommendedRoomCard extends StatelessWidget {
                         bottom: 0,
                         child: Container(
                           padding: const EdgeInsetsDirectional.fromSTEB(8, 15, 8, 7),
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             gradient: LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, Color(0xCC000000)],
+                              colors: [Colors.transparent, HL.c(0xCC000000)],
                             ),
                           ),
                           child: Row(
@@ -1626,9 +1627,9 @@ class _RecommendedRoomCard extends StatelessWidget {
   }
 
   Widget _roomFallback() => Container(
-        color: const Color(0xFF181724),
+        color: HL.c(0xFF181724),
         alignment: Alignment.center,
-        child: const Icon(
+        child: Icon(
           Icons.graphic_eq_rounded,
           color: HappyHomeColors.gold,
           size: 28,
@@ -1654,7 +1655,7 @@ class _ExploreTabsHeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     return Material(
-      color: const Color(0xFF0B0A12),
+      color: HL.c(0xFF0B0A12),
       child: child,
     );
   }
@@ -1730,10 +1731,10 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                 height: 74,
                 padding: const EdgeInsets.only(left: 16, right: 16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF181724),
+                  color: HL.c(0xFF181724),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0x66F0A62B),
+                    color: HL.c(0x66F0A62B),
                     width: 1.2,
                   ),
                   boxShadow: [
@@ -1785,24 +1786,24 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                       width: 34,
                       height: 34,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFAEDC8),
+                        color: HL.c(0xFFFAEDC8),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFD9A93C),
+                          color: HL.c(0xFFD9A93C),
                           width: 1.8,
                         ),
                       ),
                       child: loading
-                          ? const Padding(
+                          ? Padding(
                               padding: EdgeInsets.all(8),
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                color: Color(0xFFD9A93C),
+                                color: HL.c(0xFFD9A93C),
                               ),
                             )
                           : Icon(
                               hasRoom ? Icons.arrow_forward_ios_rounded : Icons.add,
-                              color: const Color(0xFFD9A93C),
+                              color: HL.c(0xFFD9A93C),
                               size: hasRoom ? 15 : 21,
                             ),
                     ),
@@ -1827,21 +1828,21 @@ class MyPartyRoomButton extends StatelessWidget {  final VoidCallback? onTap;
                                 height: 58,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Container(
-                                  color: const Color(0xFFFAEDC8),
+                                  color: HL.c(0xFFFAEDC8),
                                   alignment: Alignment.center,
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.meeting_room_rounded,
-                                    color: Color(0xFFD9A93C),
+                                    color: HL.c(0xFFD9A93C),
                                     size: 34,
                                   ),
                                 ),
                               )
                             : Container(
-                                color: const Color(0xFFFAEDC8),
+                                color: HL.c(0xFFFAEDC8),
                                 alignment: Alignment.center,
-                                child: const Icon(
+                                child: Icon(
                                   Icons.meeting_room_rounded,
-                                  color: Color(0xFFD9A93C),
+                                  color: HL.c(0xFFD9A93C),
                                   size: 34,
                                 ),
                               ),
@@ -1879,10 +1880,10 @@ class ExperimentalFeatureButton extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFF181724),
+              color: HL.c(0xFF181724),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: const Color(0x66F0A62B),
+                color: HL.c(0x66F0A62B),
                 width: 1.2,
               ),
               boxShadow: [
@@ -1911,16 +1912,16 @@ class ExperimentalFeatureButton extends StatelessWidget {
                   width: 60,
                   height: 60,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF13121D),
+                    color: HL.c(0xFF13121D),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: const Color(0x66F0A62B),
+                      color: HL.c(0x66F0A62B),
                       width: 1.2,
                     ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.image_outlined,
-                    color: Color(0xFFF0A62B),
+                    color: HL.c(0xFFF0A62B),
                     size: 30,
                   ),
                 ),
@@ -1952,18 +1953,18 @@ class HappyShortcut extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(17),
     child: Container(padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
-      decoration: BoxDecoration(color: const Color(0xFF181724), borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFF262436))),
+      decoration: BoxDecoration(color: HL.c(0xFF181724), borderRadius: BorderRadius.circular(17), border: Border.all(color: HL.c(0xFF262436))),
       child: Column(children: [Icon(icon, color: tint, size: 26), const SizedBox(height: 8),
         Text(title, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFF5F4FA), fontSize: 11, fontWeight: FontWeight.w800))])));
 }
 
 
 
-const kCardBg = Color(0xFF181724);
-const kNeon = Color(0xFFF0A62B);
-const kNeonLight = Color(0xFFFFDF7D);
-const kPill = Color(0xFFF0A62B);
-const kPillText = Color(0xFF0B0A12);
+Color get kCardBg => HL.c(0xFF181724);
+Color get kNeon => HL.c(0xFFF0A62B);
+Color get kNeonLight => HL.c(0xFFFFDF7D);
+Color get kPill => HL.c(0xFFF0A62B);
+Color get kPillText => HL.c(0xFF0B0A12);
 const kSubtitle = Color(0xFFA6A2B8);
 
 class LiveHouseCard extends StatelessWidget {
@@ -2086,14 +2087,14 @@ class LiveHouseCard extends StatelessWidget {
                     children: [
                       Text(
                         '$listeners',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: kPillText,
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(Icons.headphones_rounded, color: kPillText, size: 14),
+                      Icon(Icons.headphones_rounded, color: kPillText, size: 14),
                       const SizedBox(width: 6),
                       _RoomMemberWave(),
                     ],
@@ -2111,7 +2112,7 @@ class LiveHouseCard extends StatelessWidget {
     if (coverUrl.trim().isEmpty) {
       return Container(
         color: const Color(0xFFFAF6EA),
-        child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
+        child: Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       );
     }
     return HappyNetworkImage(
@@ -2121,7 +2122,7 @@ class LiveHouseCard extends StatelessWidget {
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
         color: const Color(0xFFFAF6EA),
-        child: const Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
+        child: Icon(Icons.graphic_eq_rounded, color: kNeonLight, size: 38),
       ),
     );
   }
@@ -2130,7 +2131,7 @@ class LiveHouseCard extends StatelessWidget {
     width: 27,
     height: 27,
     color: const Color(0xFFFAF6EA),
-    child: const Icon(Icons.person, color: kNeonLight, size: 16),
+    child: Icon(Icons.person, color: kNeonLight, size: 16),
   );
 }
 
@@ -2165,12 +2166,12 @@ class _FiveBarRefreshAnimationState extends State<_FiveBarRefreshAnimation>
   Widget build(BuildContext context) {
     const heights = [9.0, 15.0, 21.0, 15.0, 9.0];
     // Alternate gold and cream across the five moving bars.
-    const colors = [
-      Color(0xFFD9A93C),
-      Color(0xFFFFF3D6),
-      Color(0xFFD9A93C),
-      Color(0xFFFFF3D6),
-      Color(0xFFD9A93C),
+    final colors = [
+      HL.c(0xFFD9A93C),
+      HL.c(0xFFFFF3D6),
+      HL.c(0xFFD9A93C),
+      HL.c(0xFFFFF3D6),
+      HL.c(0xFFD9A93C),
     ];
     return AnimatedBuilder(
       animation: _controller,

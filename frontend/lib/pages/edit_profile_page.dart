@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:file_picker/file_picker.dart';
+import '../theme/app_themes.dart';
 
-const _ink = Color(0xFF1E2233);
+Color get _ink => HL.c(0xFF1E2233);
 const _grey = Color(0xFF8E8CA0);
 const _fieldBg = Color(0xFFF2F4F6);
 
@@ -192,8 +193,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _avatarPickerOption(BuildContext sheetContext, String value, String title, IconData icon) =>
       ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading: Icon(icon, color: const Color(0xFFD99B25), size: 25),
-        title: Text(title, style: const TextStyle(
+        leading: Icon(icon, color: HL.c(0xFFD99B25), size: 25),
+        title: Text(title, style: TextStyle(
           color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
         onTap: () => Navigator.pop(sheetContext, value),
       );
@@ -282,9 +283,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'قص الصورة',
-            toolbarColor: const Color(0xFF171321),
+            toolbarColor: HL.c(0xFF171321),
             toolbarWidgetColor: Colors.white,
-            activeControlsWidgetColor: const Color(0xFFF0A62B),
+            activeControlsWidgetColor: HL.c(0xFFF0A62B),
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: true,
             aspectRatioPresets: [CropAspectRatioPreset.square],
@@ -427,7 +428,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   const SizedBox(height: 14),
                   Container(width: 42, height: 4, decoration: BoxDecoration(
                     color: const Color(0xFFD8D8DE), borderRadius: BorderRadius.circular(8))),
-                  const Padding(padding: EdgeInsets.fromLTRB(18, 16, 18, 12),
+                  Padding(padding: EdgeInsets.fromLTRB(18, 16, 18, 12),
                     child: Align(alignment: Alignment.centerRight, child: Text(
                       'اختر البلد', style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)))),
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -466,7 +467,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
                             ),
                           ),
                         ),
-                        title: Text(name, style: const TextStyle(fontSize: 15, color: _ink)),
+                        title: Text(name, style: TextStyle(fontSize: 15, color: _ink)),
                         onTap: () => Navigator.pop(sheetContext, parts[1]),
                       );
                     },
@@ -511,10 +512,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
       child: Scaffold(
         backgroundColor: Colors.white,
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [Color(0xFFFAEDC8), Colors.white], stops: [0, .35],
+              colors: [HL.c(0xFFFAEDC8), Colors.white], stops: [0, .35],
             ),
           ),
           child: SafeArea(
@@ -528,14 +529,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   _label('الاسم المستعار'),
                   _box(child: TextField(
                     controller: _name, maxLength: 30,
-                    style: const TextStyle(color: _ink, fontSize: 15),
+                    style: TextStyle(color: _ink, fontSize: 15),
                     decoration: _inputDeco(''),
                   )),
                   const SizedBox(height: 26),
                   _label('النبذة الشخصية'),
                   _box(child: TextField(
                     controller: _bio, maxLength: 100, maxLines: 2,
-                    style: const TextStyle(color: _ink, fontSize: 15),
+                    style: TextStyle(color: _ink, fontSize: 15),
                     decoration: _inputDeco('أدخل توقيعك للتعرف على المزيد من الأصدقاء'),
                   )),
                   const SizedBox(height: 26),
@@ -593,7 +594,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _appBar() => SizedBox(height: 52, child: Stack(
     alignment: Alignment.center,
     children: [
-      const Text('تعديل الملف الشخصي', style: TextStyle(
+      Text('تعديل الملف الشخصي', style: TextStyle(
         color: _ink, fontSize: 18, fontWeight: FontWeight.w800,
       )),
       PositionedDirectional(start: 16, child: GestureDetector(
@@ -611,9 +612,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
           HappyNetworkImage(_avatarUrl!, fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => _avatarFallback())
         else _avatarFallback(),
-        if (_uploading) const ColoredBox(
-          color: Color(0x66000000),
-          child: Center(child: CircularProgressIndicator(color: Color(0xFFF0A62B))),
+        if (_uploading) ColoredBox(
+          color: HL.c(0x66000000),
+          child: Center(child: CircularProgressIndicator(color: HL.c(0xFFF0A62B))),
         ),
         const Align(alignment: Alignment.bottomCenter,
           child: Icon(Icons.camera_alt, size: 19, color: Colors.white)),
@@ -629,7 +630,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _label(String title, {String? note}) => Padding(
     padding: const EdgeInsets.only(bottom: 10, right: 2),
     child: RichText(text: TextSpan(children: [
-      TextSpan(text: title, style: const TextStyle(
+      TextSpan(text: title, style: TextStyle(
         color: _ink, fontSize: 16, fontWeight: FontWeight.w800,
       )),
       if (note != null) TextSpan(text: ' $note', style: const TextStyle(
@@ -665,7 +666,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
           duration: const Duration(milliseconds: 200), height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: enabled ? const Color(0xFFF0A62B) : const Color(0xFFE9E7EF),
+            color: enabled ? HL.c(0xFFF0A62B) : const Color(0xFFE9E7EF),
             borderRadius: BorderRadius.circular(30),
           ),
           child: Text(_saving ? 'جارٍ الحفظ...' : 'تأكيد', style: TextStyle(

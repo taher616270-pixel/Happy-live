@@ -3,6 +3,7 @@ import 'package:happy_live/widgets/happy_network_image.dart';
 import '../room_settings_controller.dart';
 import '../theme.dart';
 import '../widgets/common_widgets.dart';
+import '../../theme/app_themes.dart';
 
 class MutedUsersPage extends StatefulWidget {
   final RoomSettingsController c;
@@ -49,7 +50,7 @@ class _MutedUsersPageState extends State<MutedUsersPage> {
                   }),
                   icon: Icon(
                     searchVisible ? Icons.close_rounded : Icons.search_rounded,
-                    color: const Color(0xFFD4AF37),
+                    color: HL.c(0xFFD4AF37),
                     size: 25,
                   ),
                 ),
@@ -120,7 +121,7 @@ class _MutedUsersPageState extends State<MutedUsersPage> {
                                         if (context.mounted) showRsToast(context, e.toString().replaceFirst('Exception: ', ''));
                                       }
                                     },
-                                    child: const Text('إلغاء الكتم', style: TextStyle(color: Color(0xFFD4AF37), fontWeight: FontWeight.w700)),
+                                    child: Text('إلغاء الكتم', style: TextStyle(color: HL.c(0xFFD4AF37), fontWeight: FontWeight.w700)),
                                   ),
                                 );
                               },
