@@ -5,6 +5,7 @@ import 'pages/home_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/posts_page.dart';
 import 'pages/edit_profile_page.dart';
+import 'pages/first_info_page.dart';
 import 'widgets/centered_notification.dart';
 import 'widgets/feature_soon.dart';
 import 'dart:ui' show ImageFilter;
@@ -510,14 +511,24 @@ class _LoginPageState extends State<LoginPage> {
       await SessionTokenStore.writeTab(0);
       if (data['isNewUser'] == true) await _rememberSuccessfulRegistrationOnThisDevice();
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => SessionHomePage(
-            name: (user['name'] ?? account.displayName ?? '').toString(),
+      Widget home(String name) => SessionHomePage(
+            name: name,
             email: (user['email'] ?? account.email).toString(),
             userId: (user['happy_id'] ?? user['gabo_id'] ?? user['id'] ?? '').toString(),
             accessToken: token,
-          ),
+          );
+      final googleName = (user['name'] ?? account.displayName ?? '').toString();
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => data['isNewUser'] == true
+              ? FirstInfoPage(
+                  apiBase: _apiBase,
+                  accessToken: token,
+                  initialName: googleName,
+                  initialAvatarUrl: (user['avatar_url'] ?? account.photoUrl ?? '').toString(),
+                  next: home,
+                )
+              : home(googleName),
         ),
       );
     } on http.ClientException {
@@ -979,14 +990,18 @@ class _LoginPageState extends State<LoginPage> {
       await SessionTokenStore.writeTab(0);
       if (isRegistering) await _rememberSuccessfulRegistrationOnThisDevice();
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(
-          builder: (_) => SessionHomePage(
-            name: (user['name'] ?? _name.text.trim()).toString(),
+      Widget home(String name) => SessionHomePage(
+            name: name,
             email: (user['email'] ?? _email.text.trim()).toString(),
             userId: (user['happy_id'] ?? user['gabo_id'] ?? user['id'] ?? '').toString(),
             accessToken: token,
-          ),
+          );
+      final accountName = (user['name'] ?? _name.text.trim()).toString();
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => isRegistering
+              ? FirstInfoPage(apiBase: _apiBase, accessToken: token, initialName: accountName, next: home)
+              : home(accountName),
         ),
       );
     } on http.ClientException {
