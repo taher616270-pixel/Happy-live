@@ -13,6 +13,7 @@ import 'feed_search_page.dart';
 import 'feed_share_sheet.dart';
 import 'feed_create_camera_page.dart';
 import '../theme/app_themes.dart';
+import '../widgets/feature_soon.dart';
 
 class FeedScreen extends StatefulWidget {
   final FeedRepository repo;
@@ -35,7 +36,9 @@ class FeedScreen extends StatefulWidget {
 }
 
 class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
-  final PageController _pc = PageController();
+  PageController _pc = PageController();
+  /// TGParty live-page look: the feed opens as a two-column cover grid; a card opens the full-screen player.
+  bool _grid = true;
   final Map<int, VideoPlayerController> _ctrls = {};
   final Map<int, String> _videoErrors = {};
   List<FeedVideo> _videos = [];
@@ -79,7 +82,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState s) {
     final c = _ctrls[_cur];
     if (c == null) return;
-    if (s == AppLifecycleState.resumed && widget.isActive) {
+    if (s == AppLifecycleState.resumed && widget.isActive && !_grid) {
       c.play();
     } else {
       c.pause();
@@ -135,7 +138,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     }
     if (!mounted || _ctrls[i] != c) return;
     setState(() {});
-    if (i == _cur && widget.isActive) {
+    if (i == _cur && widget.isActive && !_grid) {
       c.play();
     } else {
       c.pause();
@@ -143,6 +146,12 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
   }
 
   void _sync() {
+    if (_grid) {
+      for (final c in _ctrls.values) {
+        c.pause();
+      }
+      return;
+    }
     for (final k in _ctrls.keys.toList()) {
       if ((k - _cur).abs() > 1) {
         _ctrls.remove(k)?.dispose();
@@ -152,7 +161,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     _ensure(_cur + 1);
     _ensure(_cur - 1);
     for (final e in _ctrls.entries) {
-      if (e.key == _cur && widget.isActive) {
+      if (e.key == _cur && widget.isActive && !_grid) {
         e.value.play();
       } else {
         e.value.pause();
@@ -174,6 +183,21 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       } catch (_) {}
       _more = false;
     }
+  }
+
+  void _openPlayer(int i) {
+    _pc.dispose();
+    _pc = PageController(initialPage: i);
+    setState(() {
+      _grid = false;
+      _cur = i;
+    });
+    _sync();
+  }
+
+  void _closePlayer() {
+    setState(() => _grid = true);
+    _sync();
   }
 
   void _setTab(FeedTab t) {
@@ -446,154 +470,171 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _playerView() => PageView.builder(
+        controller: _pc,
+        scrollDirection: Axis.vertical,
+        itemCount: _videos.length,
+        onPageChanged: _onPage,
+        itemBuilder: (_, i) {
+          final v = _videos[i];
+          return FeedItem(
+            key: ValueKey(v.id),
+            video: v,
+            ctrl: _ctrls[i],
+            videoError: _videoErrors[i],
+            onRetry: () {
+              setState(() => _videoErrors.remove(i));
+              _ensure(i);
+            },
+            repo: widget.repo,
+            onComments: () => showFeedComments(context, widget.repo, v, () => setState(() {})),
+            onShare: () => showFeedShare(context, widget.repo, v, () => setState(() => v.shares++)),
+            onLiveTap: _triggerLiveAction,
+          );
+        },
+      );
+
+  Widget _gridView() {
+    if (_loading) {
+      return Center(child: CircularProgressIndicator(color: HL.primary, strokeWidth: 2));
+    }
+    if (_videos.isEmpty) {
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        children: [_LiveEmptyPanel(onAction: _openAddMediaSheet)],
+      );
+    }
+    return NotificationListener<ScrollNotification>(
+      onNotification: (n) {
+        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 200) _onPage(_videos.length - 1);
+        return false;
+      },
+      child: GridView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 96),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+          childAspectRatio: 0.75,
+        ),
+        itemCount: _videos.length,
+        itemBuilder: (_, i) => RepaintBoundary(
+          child: _LiveCoverCard(video: _videos[i], onTap: () => _openPlayer(i)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.of(context).padding.top;
     return Directionality(
       textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: HL.c(0xFF090710),
-        body: Stack(
-          children: [
-            Column(
-              children: [
-                Expanded(
-                  child: _loading
-                      ? const Center(
-                          child: CircularProgressIndicator(color: kNeonCyan, strokeWidth: 2),
-                        )
-                      : _videos.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'لا توجد فيديوهات حالياً في هذه الخلاصة',
-                                style: TextStyle(color: Colors.white54, fontSize: 14),
-                              ),
-                            )
-                          : PageView.builder(
-                              controller: _pc,
-                              scrollDirection: Axis.vertical,
-                              itemCount: _videos.length,
-                              onPageChanged: _onPage,
-                              itemBuilder: (_, i) {
-                                final v = _videos[i];
-                                return FeedItem(
-                                  key: ValueKey(v.id),
-                                  video: v,
-                                  ctrl: _ctrls[i],
-                                  videoError: _videoErrors[i],
-                                  onRetry: () {
-                                    setState(() => _videoErrors.remove(i));
-                                    _ensure(i);
-                                  },
-                                  repo: widget.repo,
-                                  onComments: () => showFeedComments(
-                                    context,
-                                    widget.repo,
-                                    v,
-                                    () => setState(() {}),
-                                  ),
-                                  onShare: () => showFeedShare(
-                                    context,
-                                    widget.repo,
-                                    v,
-                                    () => setState(() => v.shares++),
-                                  ),
-                                  onLiveTap: _triggerLiveAction,
-                                );
-                              },
-                            ),
-                ),
-                if (widget.showBottomNav) FeedBottomNav(current: 0, onTap: widget.onNavTap),
-              ],
-            ),
-
-            // Top Bar with Cyber Neon Tabs & Buttons
-            Positioned(
-              top: top + 6,
-              left: 0,
-              right: 0,
-              height: 46,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Search icon on left (RTL)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (_) => FeedSearchPage(repo: widget.repo)),
-                        ),
-                        child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: HL.c(0x33000000),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withOpacity(0.18)),
-                            boxShadow: const [
-                              BoxShadow(color: Color(0x2200F0FF), blurRadius: 6),
-                            ],
-                          ),
-                          child: const Icon(Icons.search_rounded, color: kNeonCyan, size: 22),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Center tabs in frosted glass pill
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: HL.c(0x50000000),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: Colors.white.withOpacity(0.15)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _TabText(
-                          'مباشر',
-                          _tab == FeedTab.following,
-                          () {
-                            _setTab(FeedTab.following);
-                            _showLiveStreamSheet();
-                          },
-                          isLive: true,
-                        ),
-                        const SizedBox(width: 14),
-                        _TabText(
-                          'لك',
-                          _tab == FeedTab.forYou,
-                          () => _setTab(FeedTab.forYou),
-                          isLive: false,
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Right side: Add Media button & Live icon
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+      child: PopScope(
+        canPop: _grid,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop && !_grid) _closePlayer();
+        },
+        child: Scaffold(
+          backgroundColor: _grid ? HL.background : Colors.black,
+          body: Column(
+            children: [
+              Expanded(
+                child: _grid
+                    ? Column(
                         children: [
-                          _AddMediaButton(onTap: _openAddMediaSheet),
-                          const SizedBox(width: 10),
-                          GestureDetector(
-                            onTap: _triggerLiveAction,
-                            child: const LiveIcon(),
+                          SizedBox(height: top),
+                          _LivePageHeader(
+                            tab: _tab,
+                            onTab: _setTab,
+                            onStartLive: _triggerLiveAction,
+                            onAdd: _openAddMediaSheet,
+                            onSearch: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (_) => FeedSearchPage(repo: widget.repo)),
+                            ),
+                          ),
+                          Expanded(
+                            child: RefreshIndicator(
+                              color: HL.primary,
+                              onRefresh: _load,
+                              child: _gridView(),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Stack(
+                        children: [
+                          Positioned.fill(child: _playerView()),
+                          PositionedDirectional(
+                            top: top + 8,
+                            start: 10,
+                            child: _RoundIcon(icon: Icons.arrow_back_ios_new_rounded, onTap: _closePlayer),
                           ),
                         ],
                       ),
-                    ),
-                  ),
-                ],
+              ),
+              if (widget.showBottomNav) FeedBottomNav(current: 0, onTap: widget.onNavTap),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// TGParty LivePage tab row: Follow | Trend with the underline indicator, the coloured go-live camera and "Global" at the end.
+class _LivePageHeader extends StatelessWidget {
+  const _LivePageHeader({
+    required this.tab,
+    required this.onTab,
+    required this.onStartLive,
+    required this.onAdd,
+    required this.onSearch,
+  });
+
+  final FeedTab tab;
+  final ValueChanged<FeedTab> onTab;
+  final VoidCallback onStartLive, onAdd, onSearch;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = HL.text;
+    return SizedBox(
+      height: 60,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 6, end: 8, top: 6),
+        child: Row(
+          children: [
+            _HeaderTab(label: 'متابعة', selected: tab == FeedTab.following, onTap: () => onTab(FeedTab.following)),
+            _HeaderTab(label: 'ترند', selected: tab == FeedTab.forYou, onTap: () => onTab(FeedTab.forYou)),
+            const Spacer(),
+            IconButton(
+              tooltip: 'بحث',
+              onPressed: onSearch,
+              icon: Icon(Icons.search_rounded, color: ink, size: 24),
+            ),
+            IconButton(
+              tooltip: 'نشر فيديو أو صورة',
+              onPressed: onAdd,
+              icon: Icon(Icons.add_box_outlined, color: ink, size: 24),
+            ),
+            _StartLiveCamera(onTap: onStartLive),
+            InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: () => showFeatureSoon(context, name: 'عالمي'),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.public, color: ink, size: 20),
+                    const SizedBox(width: 4),
+                    Text('عالمي', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
+                    Icon(Icons.arrow_drop_down, color: ink, size: 18),
+                  ],
+                ),
               ),
             ),
           ],
@@ -603,36 +644,40 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
   }
 }
 
-class _AddMediaButton extends StatelessWidget {
+class _HeaderTab extends StatelessWidget {
+  const _HeaderTab({required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
   final VoidCallback onTap;
-  const _AddMediaButton({required this.onTap});
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
+  Widget build(BuildContext context) => InkWell(
         onTap: onTap,
-        child: Container(
-          height: 36,
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [kNeonFuchsia, kNeonCyan],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: const [
-              BoxShadow(color: Color(0x77FF177D), blurRadius: 8),
-            ],
-          ),
-          child: const Row(
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add_rounded, color: Colors.white, size: 20),
-              SizedBox(width: 3),
-              Text(
-                'نشر',
-                style: TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.bold),
+              AnimatedDefaultTextStyle(
+                duration: const Duration(milliseconds: 180),
+                style: TextStyle(
+                  color: selected ? HL.text : HL.textSecondary,
+                  fontSize: selected ? 18 : 15,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+                ),
+                child: Text(label),
+              ),
+              const SizedBox(height: 4),
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: selected ? 18 : 0,
+                height: 3,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [HL.primary, HL.secondary]),
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ],
           ),
@@ -640,71 +685,201 @@ class _AddMediaButton extends StatelessWidget {
       );
 }
 
-class _TabText extends StatelessWidget {
-  final String text;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool isLive;
+/// The always-coloured camera that starts a broadcast (TGParty StartLiveIcon).
+class _StartLiveCamera extends StatelessWidget {
+  const _StartLiveCamera({required this.onTap});
 
-  const _TabText(
-    this.text,
-    this.selected,
-    this.onTap, {
-    this.isLive = false,
-  });
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: const LinearGradient(
+              colors: [Color(0xFFFF4D8D), Color(0xFFFF8A3D)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            boxShadow: [BoxShadow(color: const Color(0xFFFF4D8D).withOpacity(0.35), blurRadius: 8)],
+          ),
+          child: const Icon(Icons.videocam_rounded, color: Colors.white, size: 18),
+        ),
+      );
+}
+
+/// TGParty LiveStreamCard: the cover with only the count pill on top and the name at the bottom over a soft shadow.
+class _LiveCoverCard extends StatelessWidget {
+  const _LiveCoverCard({required this.video, required this.onTap});
+
+  final FeedVideo video;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = video.isImage ? video.url : video.authorAvatar;
+    final name = video.authorName.isNotEmpty ? video.authorName : 'Happy Live';
+    const shadow = [Shadow(blurRadius: 3, color: Color(0x99000000))];
+    return GestureDetector(
+      onTap: onTap,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (isLive) ...[
-                  const LivePulseDot(size: 6),
-                  const SizedBox(width: 4),
-                ],
-                Text(
-                  text,
-                  style: TextStyle(
-                    color: selected ? Colors.white : const Color(0xB3FFFFFF),
-                    fontSize: 15.5,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                    shadows: selected
-                        ? [
-                            Shadow(
-                              color: isLive ? kNeonFuchsia : kNeonCyan,
-                              blurRadius: 8,
-                            ),
-                          ]
-                        : [Shadow(color: HL.c(0x66000000), blurRadius: 4)],
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [HL.surfaceAlt, HL.card],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+              ),
+              child: image.isEmpty
+                  ? Center(
+                      child: Text(
+                        name.characters.first.toUpperCase(),
+                        style: TextStyle(color: HL.textSecondary, fontSize: 42, fontWeight: FontWeight.w800),
+                      ),
+                    )
+                  : Image.network(
+                      image,
+                      fit: BoxFit.cover,
+                      cacheWidth: 400,
+                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                    ),
+            ),
+            if (!video.isImage)
+              const Center(child: Icon(Icons.play_circle_fill_rounded, color: Color(0xCCFFFFFF), size: 40)),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Container(
+                height: 62,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [Color(0x9E000000), Color(0x00000000)],
                   ),
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 3),
-            Container(
-              width: 24,
-              height: 2.5,
-              decoration: BoxDecoration(
-                color: selected
-                    ? (isLive ? kNeonFuchsia : kNeonCyan)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(2),
-                boxShadow: selected
-                    ? [
-                        BoxShadow(
-                          color: (isLive ? kNeonFuchsia : kNeonCyan).withOpacity(0.8),
-                          blurRadius: 6,
-                        ),
-                      ]
-                    : null,
+            PositionedDirectional(
+              top: 8,
+              start: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0x59000000),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0x33FFFFFF), width: 0.6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.favorite_border_rounded, color: Colors.white, size: 12, shadows: shadow),
+                    const SizedBox(width: 4),
+                    Text(
+                      fmtCount(video.likes),
+                      style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700, shadows: shadow),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              bottom: 8,
+              start: 8,
+              end: 8,
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700, shadows: shadow),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// TGParty LiveNoStreamsNow: a 108 quiet disc with the camera and a red dot, the title, one line and the go-live button.
+class _LiveEmptyPanel extends StatelessWidget {
+  const _LiveEmptyPanel({required this.onAction});
+
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 64, horizontal: 32),
+        child: Column(
+          children: [
+            Container(
+              width: 108,
+              height: 108,
+              decoration: BoxDecoration(color: HL.surfaceAlt, shape: BoxShape.circle),
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(Icons.videocam_outlined, size: 48, color: HL.textSecondary),
+                  const PositionedDirectional(
+                    top: 34,
+                    end: 30,
+                    child: CircleAvatar(radius: 5, backgroundColor: Color(0xFFFF4D4F)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text('لا يوجد محتوى الآن', style: TextStyle(color: HL.text, fontSize: 17, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(
+              'كن أول من ينشر فيديو أو صورة اليوم',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: HL.textSecondary, fontSize: 13),
+            ),
+            const SizedBox(height: 20),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: HL.primary,
+                foregroundColor: HL.onPrimary,
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                shape: const StadiumBorder(),
+              ),
+              onPressed: onAction,
+              child: const Text('انشر الآن', style: TextStyle(fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      );
+}
+
+class _RoundIcon extends StatelessWidget {
+  const _RoundIcon({required this.icon, required this.onTap});
+
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: const Color(0x59000000),
+            shape: BoxShape.circle,
+            border: Border.all(color: const Color(0x2EFFFFFF)),
+          ),
+          child: Icon(icon, color: Colors.white, size: 18),
         ),
       );
 }
