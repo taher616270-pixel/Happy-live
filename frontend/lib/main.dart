@@ -6,6 +6,8 @@ import 'pages/profile_page.dart';
 import 'pages/posts_page.dart';
 import 'pages/edit_profile_page.dart';
 import 'widgets/centered_notification.dart';
+import 'widgets/feature_soon.dart';
+import 'dart:ui' show ImageFilter;
 import 'pages/wallet_page.dart';
 import 'package:flutter/services.dart';
 import 'package:country_picker/country_picker.dart';
@@ -1001,120 +1003,322 @@ class _LoginPageState extends State<LoginPage> {
     required IconData icon,
     Widget? suffix,
   }) {
+    // TGParty AppTextField look: a soft dark field with a rounded outline.
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF73798C), fontSize: 14),
-      prefixIcon: Icon(icon, color: HappyLiveApp.gold, size: 20),
+      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.42), fontSize: 14),
+      prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.72), size: 20),
       suffixIcon: suffix,
       filled: true,
-      fillColor: const Color(0xFFFAF6EA),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+      fillColor: Colors.white.withValues(alpha: 0.07),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Color(0xFFD5D9E3)),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.13)),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: BorderSide(color: HappyLiveApp.gold, width: 1.3),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: _tgPrimary, width: 1.4),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Color(0xFFE36B75)),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFFF6B7A)),
       ),
       focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: Color(0xFFE36B75)),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFFF6B7A)),
       ),
+      errorStyle: const TextStyle(color: Color(0xFFFF8A96)),
     );
+  }
+
+  // ---------------------------------------------------------------------------
+  //  TGParty sign-in look: a welcome screen (backdrop with three soft glows and a
+  //  frosted card at the bottom) and the email form screen it opens.
+  // ---------------------------------------------------------------------------
+  bool _showEmailForm = false;
+
+  Color get _tgPrimary => HL.palette?.primary ?? HappyLiveApp.gold;
+  Color get _tgOnPrimary => HL.palette?.onPrimary ?? const Color(0xFF1E2233);
+  Color get _tgInk => HL.palette?.background ?? const Color(0xFF0E0A18);
+  Color get _tgDeep => Color.lerp(_tgInk, Colors.black, 0.45)!;
+  List<Color> get _tgGlows => [
+        _tgPrimary,
+        HL.palette?.secondary ?? const Color(0xFFDC67E9),
+        HL.palette?.primary ?? const Color(0xFFB79BFF),
+      ];
+
+  void _openEmailForm({required bool register}) {
+    setState(() {
+      _isRegister = register;
+      _showEmailForm = true;
+      _formKey.currentState?.reset();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    return PopScope(
+      canPop: !_showEmailForm,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _showEmailForm) setState(() => _showEmailForm = false);
+      },
+      child: Scaffold(
+        backgroundColor: _tgInk,
+        resizeToAvoidBottomInset: false,
+        body: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              _tgBackdrop(),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 260),
+                switchInCurve: Curves.easeOutCubic,
+                transitionBuilder: (child, anim) => FadeTransition(
+                  opacity: anim,
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 0.04), end: Offset.zero).animate(anim),
+                    child: child,
+                  ),
+                ),
+                child: _showEmailForm
+                    ? KeyedSubtree(key: const ValueKey('tg-email'), child: _tgEmailScreen(context))
+                    : KeyedSubtree(key: const ValueKey('tg-welcome'), child: _tgWelcomeScreen(context)),
+              ),
+              if (_isRestoringSession)
+                Positioned.fill(
+                  child: ColoredBox(
+                    color: _tgInk.withValues(alpha: 0.72),
+                    child: Center(
+                      child: SizedBox(
+                        width: 34,
+                        height: 34,
+                        child: CircularProgressIndicator(strokeWidth: 3, color: _tgPrimary),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      resizeToAvoidBottomInset: false,
-      body: Container(
-        color: const Color(0xFFF6F7FB),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
+  Widget _tgBackdrop() {
+    Widget glow(Color color, {double? top, double? bottom, double? left, double? right}) => Positioned(
+          top: top,
+          bottom: bottom,
+          left: left,
+          right: right,
+          child: IgnorePointer(
+            child: ImageFiltered(
+              imageFilter: ImageFilter.blur(sigmaX: 80, sigmaY: 80),
+              child: Container(
+                width: 260,
+                height: 260,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withValues(alpha: 0.26)),
+              ),
+            ),
+          ),
+        );
+    final glows = _tgGlows;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_tgInk, _tgDeep],
+        ),
+      ),
+      child: Stack(
+        children: [
+          glow(glows[0], top: -60, right: -80),
+          glow(glows[1], top: 220, left: -100),
+          glow(glows[2], bottom: -40, right: 20),
+        ],
+      ),
+    );
+  }
+
+  Widget _tgWelcomeScreen(BuildContext context) {
+    return SafeArea(
+      child: Stack(
+        children: [
+          // Language (start) and support (end) icons, as on the TGParty welcome screen.
           Positioned(
-            top: -110,
-            right: -90,
-            child: _GlowOrb(color: HL.c(0x22D9A93C), size: 280),
+            top: 0,
+            right: 4,
+            child: IconButton(
+              tooltip: 'اللغة',
+              onPressed: () => showFeatureSoon(context, name: 'اللغات'),
+              icon: const Icon(Icons.language_rounded, color: Colors.white, size: 28),
+            ),
           ),
           Positioned(
-            bottom: -140,
-            left: -100,
-            child: _GlowOrb(color: HL.c(0x18D9A93C), size: 300),
+            top: 0,
+            left: 4,
+            child: IconButton(
+              tooltip: 'الدعم',
+              onPressed: () => showFeatureSoon(context, name: 'الدعم'),
+              icon: const Icon(Icons.support_agent_rounded, color: Colors.white, size: 28),
+            ),
           ),
-          SafeArea(
-            bottom: false,
-            child: SizedBox.expand(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(24, 28, 24, bottomInset + 28),
+          Align(
+            alignment: const Alignment(0, -0.55),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _tgLogo(110),
+                const SizedBox(height: 14),
+                Text(
+                  _hasRegisteredOnThisDevice ? 'مرحباً بعودتك' : 'HAPPY LIVE',
+                  style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.6),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'عالمك الاجتماعي في مكان واحد',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.66), fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(17.5, 0, 17.5, 28),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(24),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+                      decoration: BoxDecoration(
+                        color: _tgInk.withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.13)),
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _tgButton(
+                            label: 'تسجيل الدخول بالبريد الإلكتروني',
+                            leading: const Icon(Icons.mail_outline_rounded, size: 24),
+                            onTap: () => _openEmailForm(register: false),
+                          ),
+                          const SizedBox(height: 14),
+                          _tgButton(
+                            label: 'إنشاء حساب جديد',
+                            primary: true,
+                            leading: const Icon(Icons.person_add_alt_1_rounded, size: 24),
+                            onTap: () => _openEmailForm(register: true),
+                          ),
+                          const SizedBox(height: 14),
+                          _tgButton(
+                            label: 'تسجيل الدخول باستخدام Google',
+                            leading: const _GoogleMark(),
+                            isLoading: _isSubmitting && !_showEmailForm,
+                            onTap: _signInWithGoogle,
+                          ),
+                          const SizedBox(height: 14),
+                          _tgButton(
+                            label: 'تسجيل الدخول برقم الهاتف',
+                            leading: const Icon(Icons.phone_iphone_rounded, size: 24),
+                            onTap: _showPhoneCountryPicker,
+                          ),
+                          const SizedBox(height: 14),
+                          _tgButton(
+                            label: 'تسجيل الدخول بالـ ID',
+                            leading: const Icon(Icons.badge_outlined, size: 24),
+                            onTap: () => showFeatureSoon(context, name: 'الدخول بالـ ID'),
+                          ),
+                          if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                            const SizedBox(height: 14),
+                            _tgButton(
+                              label: 'تسجيل الدخول باستخدام Apple',
+                              leading: const Icon(Icons.apple, size: 26),
+                              onTap: () => showFeatureSoon(context, name: 'الدخول بـ Apple'),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          Divider(color: Colors.white.withValues(alpha: 0.14), thickness: 1.25, height: 1),
+                          const SizedBox(height: 20),
+                          _tgLegalLinks(),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tgEmailScreen(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final labelStyle = TextStyle(color: Colors.white.withValues(alpha: 0.82), fontSize: 13, fontWeight: FontWeight.w700);
+    Widget label(String text) => Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(text, style: labelStyle));
+    final eye = Colors.white.withValues(alpha: 0.6);
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              tooltip: 'رجوع',
+              onPressed: () => setState(() => _showEmailForm = false),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 22),
+            ),
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, bottomInset + 28),
+              child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 430),
+                  constraints: const BoxConstraints(maxWidth: 440),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: 8),
-                        const _BrandHeader(),
-                        const SizedBox(height: 34),
+                        Align(alignment: Alignment.centerRight, child: _tgLogo(MediaQuery.of(context).size.width * 0.23)),
+                        const SizedBox(height: 12),
                         Text(
-                          _isRegister
-                              ? 'أنشئ حسابك'
-                              : (_hasRegisteredOnThisDevice
-                                  ? 'مرحباً بعودتك'
-                                  : 'أهلاً بك في Happy Live'),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 27,
-                            fontWeight: FontWeight.w900,
-                            color: HL.c(0xFF1E2233),
-                          ),
+                          _isRegister ? 'إنشاء حساب جديد' : 'تسجيل الدخول بالبريد الإلكتروني',
+                          style: const TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w600),
                         ),
-                        const SizedBox(height: 9),
+                        const SizedBox(height: 4),
                         Text(
-                          _isRegister
-                              ? 'انضم إلى مجتمع Happy Live وابدأ رحلتك'
-                              : 'سجّل دخولك وتواصل مع عالمك',
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: const Color(0xFF62697D),
-                            fontSize: 14,
-                          ),
+                          _isRegister ? 'انضم إلى مجتمع Happy Live وابدأ رحلتك' : 'سجّل دخولك وتواصل مع عالمك',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.72), fontSize: 16),
                         ),
                         const SizedBox(height: 30),
                         if (_isRegister) ...[
-                          const _FieldLabel('الاسم'),
+                          label('الاسم'),
                           TextFormField(
                             controller: _name,
+                            style: const TextStyle(color: Colors.white),
                             textInputAction: TextInputAction.next,
-                            decoration: _inputDecoration(
-                              hint: 'اكتب اسمك',
-                              icon: Icons.person_outline_rounded,
-                            ),
-                            validator: (value) => (value == null || value.trim().isEmpty)
-                                ? 'اكتب اسمك'
-                                : null,
+                            decoration: _inputDecoration(hint: 'اكتب اسمك', icon: Icons.person_outline_rounded),
+                            validator: (value) => (value == null || value.trim().isEmpty) ? 'اكتب اسمك' : null,
                           ),
                           const SizedBox(height: 18),
                         ],
-                        const _FieldLabel('البريد الإلكتروني'),
+                        label('البريد الإلكتروني'),
                         TextFormField(
                           controller: _email,
+                          style: const TextStyle(color: Colors.white),
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
-                          decoration: _inputDecoration(
-                            hint: 'example@email.com',
-                            icon: Icons.mail_outline_rounded,
-                          ),
+                          decoration: _inputDecoration(hint: 'example@email.com', icon: Icons.mail_outline_rounded),
                           validator: (value) {
                             final email = value?.trim() ?? '';
                             if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
@@ -1124,26 +1328,20 @@ class _LoginPageState extends State<LoginPage> {
                           },
                         ),
                         const SizedBox(height: 18),
-                        const _FieldLabel('كلمة المرور'),
+                        label('كلمة المرور'),
                         TextFormField(
                           controller: _password,
+                          style: const TextStyle(color: Colors.white),
                           obscureText: _hidePassword,
-                          textInputAction: _isRegister
-                              ? TextInputAction.next
-                              : TextInputAction.done,
-                          autofillHints: _isRegister
-                              ? const [AutofillHints.newPassword]
-                              : const [AutofillHints.password],
+                          textInputAction: _isRegister ? TextInputAction.next : TextInputAction.done,
+                          onFieldSubmitted: _isRegister ? null : (_) => _submit(),
+                          autofillHints: _isRegister ? const [AutofillHints.newPassword] : const [AutofillHints.password],
                           decoration: _inputDecoration(
                             hint: 'أدخل كلمة المرور',
                             icon: Icons.lock_outline_rounded,
                             suffix: IconButton(
                               onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                              icon: Icon(
-                                _hidePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                color: const Color(0xFF62697D),
-                                size: 20,
-                              ),
+                              icon: Icon(_hidePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: eye, size: 20),
                             ),
                           ),
                           validator: (value) {
@@ -1153,9 +1351,10 @@ class _LoginPageState extends State<LoginPage> {
                         ),
                         if (_isRegister) ...[
                           const SizedBox(height: 18),
-                          const _FieldLabel('تأكيد كلمة المرور'),
+                          label('تأكيد كلمة المرور'),
                           TextFormField(
                             controller: _confirmPassword,
+                            style: const TextStyle(color: Colors.white),
                             obscureText: _hideConfirmPassword,
                             textInputAction: TextInputAction.done,
                             decoration: _inputDecoration(
@@ -1163,16 +1362,10 @@ class _LoginPageState extends State<LoginPage> {
                               icon: Icons.lock_reset_rounded,
                               suffix: IconButton(
                                 onPressed: () => setState(() => _hideConfirmPassword = !_hideConfirmPassword),
-                                icon: Icon(
-                                  _hideConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                                  color: const Color(0xFF62697D),
-                                  size: 20,
-                                ),
+                                icon: Icon(_hideConfirmPassword ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: eye, size: 20),
                               ),
                             ),
-                            validator: (value) => value != _password.text
-                                ? 'كلمتا المرور غير متطابقتين'
-                                : null,
+                            validator: (value) => value != _password.text ? 'كلمتا المرور غير متطابقتين' : null,
                           ),
                           const SizedBox(height: 8),
                           CheckboxListTile(
@@ -1180,192 +1373,57 @@ class _LoginPageState extends State<LoginPage> {
                             onChanged: (value) => setState(() => _acceptedTerms = value ?? false),
                             contentPadding: EdgeInsets.zero,
                             controlAffinity: ListTileControlAffinity.leading,
-                            activeColor: HappyLiveApp.gold,
-                            checkColor: HappyLiveApp.background,
+                            activeColor: _tgPrimary,
+                            checkColor: _tgOnPrimary,
+                            side: BorderSide(color: Colors.white.withValues(alpha: 0.5)),
                             title: Wrap(
                               crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                const Text('أوافق على ', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
+                                Text('أوافق على ', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                                 InkWell(
                                   onTap: () => _openLegalDocument('terms'),
-                                  child: Text('الشروط والأحكام', style: TextStyle(color: HappyLiveApp.gold, fontSize: 12, decoration: TextDecoration.underline)),
+                                  child: Text('الشروط والأحكام', style: TextStyle(color: _tgPrimary, fontSize: 12, decoration: TextDecoration.underline, decorationColor: _tgPrimary)),
                                 ),
-                                const Text(' و', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
+                                Text(' و', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                                 InkWell(
                                   onTap: () => _openLegalDocument('privacy'),
-                                  child: Text('سياسة الخصوصية', style: TextStyle(color: HappyLiveApp.gold, fontSize: 12, decoration: TextDecoration.underline)),
+                                  child: Text('سياسة الخصوصية', style: TextStyle(color: _tgPrimary, fontSize: 12, decoration: TextDecoration.underline, decorationColor: _tgPrimary)),
                                 ),
                               ],
                             ),
                           ),
-                        ] else ...[
+                        ] else
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: () => _showResetDialog(context),
-                              child: Text(
-                                'نسيت كلمة المرور؟',
-                                style: TextStyle(color: HappyLiveApp.gold, fontSize: 13),
-                              ),
+                              child: Text('استعادة كلمة المرور؟', style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
                             ),
                           ),
-                        ],
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 54,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              gradient: LinearGradient(
-                                colors: [HappyLiveApp.gold, HL.c(0xFFC99B4D)],
-                              ),
-                              boxShadow: [
-                                BoxShadow(color: HL.c(0x22D9A93C), blurRadius: 18, offset: Offset(0, 7)),
-                              ],
-                            ),
-                            child: ElevatedButton(
-                              onPressed: _isSubmitting ? null : _submit,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                foregroundColor: HL.c(0xFF1E2233),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                              ),
-                              child: _isSubmitting
-                                  ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: HL.c(0xFF1E2233)))
-                                  : Text(
-                                      _isRegister ? 'إنشاء حساب' : 'تسجيل الدخول',
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                                    ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 22),
-                        const Row(
-                          children: [
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 14),
-                              child: Text('أو', style: TextStyle(color: const Color(0xFF62697D), fontSize: 12)),
-                            ),
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        SizedBox(
-                          height: 52,
-                          child: OutlinedButton(
-                            onPressed: _isSubmitting ? null : _signInWithGoogle,
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFD5D9E3)),
-                              backgroundColor: const Color(0xFFFAF6EA),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                              foregroundColor: HL.c(0xFF1E2233),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text('G', style: TextStyle(color: Color(0xFF4285F4), fontSize: 23, fontWeight: FontWeight.w900)),
-                                SizedBox(width: 12),
-                                Text('سجل الدخول باستخدام Google', style: TextStyle(fontWeight: FontWeight.w700)),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                          const SizedBox(height: 12),
-                          SizedBox(
-                            height: 52,
-                            child: OutlinedButton(
-                              onPressed: _showNotConnected,
-                              style: OutlinedButton.styleFrom(
-                                side: const BorderSide(color: Color(0xFFD5D9E3)),
-                                backgroundColor: const Color(0xFFFAF6EA),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                                foregroundColor: HL.c(0xFF1E2233),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.phone_iphone_rounded, color: HL.c(0xFF1E2233), size: 21),
-                                  SizedBox(width: 12),
-                                  Text('سجل الدخول باستخدام Apple', style: TextStyle(fontWeight: FontWeight.w700)),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                        const Row(
-                          children: [
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 14),
-                              child: Text(
-                                'طرق تسجيل دخول أخرى',
-                                style: TextStyle(color: const Color(0xFF62697D), fontSize: 12),
-                              ),
-                            ),
-                            Expanded(child: Divider(color: Color(0xFFD5D9E3))),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _showPhoneCountryPicker,
-                                icon: Icon(Icons.phone_iphone_rounded, color: HappyLiveApp.gold, size: 25),
-                                label: const SizedBox.shrink(),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(50),
-                                  foregroundColor: HL.c(0xFF1E2233),
-                                  side: const BorderSide(color: Color(0xFFD5D9E3)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: OutlinedButton.icon(
-                                onPressed: _showNotConnected,
-                                icon: Icon(Icons.badge_outlined, color: HappyLiveApp.gold, size: 19),
-                                label: Text('ID', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1.8, color: HappyLiveApp.gold)),
-                                style: OutlinedButton.styleFrom(
-                                  minimumSize: const Size.fromHeight(50),
-                                  foregroundColor: HL.c(0xFF1E2233),
-                                  side: const BorderSide(color: Color(0xFFD5D9E3)),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                         const SizedBox(height: 26),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _isRegister ? 'لديك حساب بالفعل؟' : 'ليس لديك حساب؟',
-                              style: const TextStyle(color: const Color(0xFF62697D), fontSize: 13),
+                        Center(
+                          child: SizedBox(
+                            width: 240,
+                            child: _tgButton(
+                              label: _isRegister ? 'إنشاء حساب' : 'تسجيل الدخول',
+                              primary: true,
+                              isLoading: _isSubmitting,
+                              onTap: _submit,
                             ),
-                            TextButton(
-                              onPressed: () => setState(() {
-                                _isRegister = !_isRegister;
-                                _formKey.currentState?.reset();
-                              }),
-                              child: Text(
-                                _isRegister ? 'تسجيل الدخول' : 'إنشاء حساب جديد',
-                                style: TextStyle(color: HappyLiveApp.gold, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
-                        const SizedBox(height: 12),
-                        const Text(
-                          'HAPPY LIVE  •  عالمك يبدأ هنا',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Color(0xFF73798C), fontSize: 10, letterSpacing: 1.2),
+                        const SizedBox(height: 18),
+                        Center(
+                          child: TextButton(
+                            onPressed: () => setState(() {
+                              _isRegister = !_isRegister;
+                              _formKey.currentState?.reset();
+                            }),
+                            child: Text(
+                              _isRegister ? 'لديك حساب بالفعل؟ تسجيل الدخول' : 'ليس لديك حساب؟ إنشاء حساب جديد',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -1374,9 +1432,100 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
-          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _tgLogo(double size) => ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.28),
+        child: Image.asset(
+          'assets/images/app_icon2.png.PNG',
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Icon(Icons.live_tv_rounded, color: _tgPrimary, size: size * 0.6),
+        ),
+      );
+
+  /// TGParty AppButton: a large pill, primary (filled) or secondary (frosted outline).
+  Widget _tgButton({
+    required String label,
+    required VoidCallback onTap,
+    Widget? leading,
+    bool primary = false,
+    bool isLoading = false,
+  }) {
+    final fg = primary ? _tgOnPrimary : Colors.white;
+    final disabled = _isSubmitting && !isLoading;
+    return Opacity(
+      opacity: disabled ? 0.55 : 1,
+      child: Material(
+        color: primary ? _tgPrimary : Colors.white.withValues(alpha: 0.08),
+        shape: StadiumBorder(
+          side: primary ? BorderSide.none : BorderSide(color: Colors.white.withValues(alpha: 0.22)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: (_isSubmitting) ? null : onTap,
+          child: SizedBox(
+            height: 54,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: isLoading
+                  ? Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.5, color: fg)))
+                  : Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (leading != null) ...[
+                          IconTheme(data: IconThemeData(color: fg, size: 24), child: leading),
+                          const SizedBox(width: 10),
+                        ],
+                        Flexible(
+                          child: Text(
+                            label,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: fg, fontSize: 15.5, fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
+                    ),
+            ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _tgLegalLinks() {
+    final text = Color.lerp(Colors.white.withValues(alpha: 0.6), Colors.white, 0.3)!;
+    Widget link(String label, String type) => InkWell(
+          onTap: () => _openLegalDocument(type),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              label,
+              softWrap: false,
+              style: const TextStyle(color: Colors.white, fontSize: 13, decoration: TextDecoration.underline, decorationColor: Colors.white),
+            ),
+          ),
+        );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('بالتسجيل فإنك توافق على', textAlign: TextAlign.center, style: TextStyle(color: text, fontSize: 13)),
+        const SizedBox(height: 4),
+        Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          children: [
+            link('شروط الخدمة', 'terms'),
+            Text('•', style: TextStyle(color: text)),
+            link('سياسة الخصوصية', 'privacy'),
+          ],
+        ),
+      ],
     );
   }
 
