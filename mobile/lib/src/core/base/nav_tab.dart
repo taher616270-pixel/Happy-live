@@ -1,16 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:general/src/core/base/app_features.dart';
 import 'package:general/src/core/base/slot_registry.dart';
+import 'package:general/src/core/ui/feature_pending.dart';
 
 /// One tab of the bottom navigation. The shell (layout, and the theme bars) draws
 /// whatever features registered, in [order], and knows none of them by name: the
 /// profile tab belongs to the base, every other tab (any feature's
-/// screen) is registered by the feature that owns it, so a build without
-/// that feature simply has a shorter bar.
+/// screen) is registered by the feature that owns it. A feature Happy Live has
+/// not connected keeps its tab and opens a local pending page.
 ///
 /// [isAvailable] is the server/user switch (a panel switch, a user
 /// permission): checked every time
-/// the bar is built, so a tab can appear or go when the panel flips it. Two tabs
+/// the bar is built, so a tab can open its pending page when the panel flips it. Two tabs
 /// may compete for one place (two features) by giving each an [isAvailable]
 /// that excludes the other.
 class NavTab implements SlotEntry {
@@ -31,6 +33,26 @@ class NavTab implements SlotEntry {
     this.hidesOverlayStrips = false,
     this.prominent = false,
   });
+
+  /// Keeps the TGParty destination visible when Happy Live has not enabled its
+  /// feature. The replacement is purely local: no data load or enter callback
+  /// from the unavailable feature runs.
+  NavTab withFeaturePendingFallback({int? appBuild}) {
+    final featureClosed = feature != null && !AppFeatures.isEnabled(feature!, appBuild: appBuild);
+    final unavailable = isAvailable != null && !isAvailable!();
+    if (!featureClosed && !unavailable) return this;
+    return NavTab(
+      id: id,
+      order: order,
+      labelKey: labelKey,
+      labelOf: labelOf,
+      pageBuilder: (_) => const FeaturePendingPage(),
+      iconBuilder: iconBuilder,
+      defaultScreenKey: defaultScreenKey,
+      hidesOverlayStrips: hidesOverlayStrips,
+      prominent: prominent,
+    );
+  }
 
   @override
   final String id;
@@ -124,12 +146,18 @@ const String profileNavTabId = 'profile';
 
 final SlotRegistry<NavTab> navTabs = SlotRegistry<NavTab>('nav.tab');
 
-/// The tabs the bar shows right now: registered, feature open, available.
-List<NavTab> visibleNavTabs({int? appBuild}) => List.unmodifiable(
-      navTabs
-          .visible(appBuild: appBuild)
-          .where((t) => t.isAvailable == null || t.isAvailable!()),
-    );
+/// Every registered tab stays reachable. A closed or unavailable feature opens
+/// the local pending page instead of disappearing or calling Happy Live.
+List<NavTab> visibleNavTabs({int? appBuild}) {
+  final tabs = navTabs.all
+      .map((tab) => tab.withFeaturePendingFallback(appBuild: appBuild))
+      .toList()
+    ..sort((a, b) {
+      final byOrder = a.order.compareTo(b.order);
+      return byOrder != 0 ? byOrder : a.id.compareTo(b.id);
+    });
+  return List.unmodifiable(tabs);
+}
 
 /// Position of the tab with [id] in the visible bar, or -1.
 int navTabIndexOf(String id, {int? appBuild}) =>

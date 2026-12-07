@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:general/src/core/base/slot_registry.dart';
+import 'package:general/src/core/ui/feature_pending.dart';
 
 /// The data a screen hands to whoever fills one of its places: plain values
 /// under generic names (`sessionId`, `participants`, `viewerId`), never a type
@@ -120,6 +122,8 @@ abstract final class Places {
       if (fn == null) continue;
       return fn(args);
     }
+    final context = args['context'];
+    if (context is BuildContext) showFeaturePending(context);
     return null;
   }
 

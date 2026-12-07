@@ -1,11 +1,14 @@
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/theme_palette.dart';
 
+enum HeaderMode { main }
+
 class BackgroundImgWidget extends StatelessWidget {
   final Widget child;
   final String? img;
   final bool? resize;
   final double? bottom;
+  final HeaderMode? headerMode;
 
   const BackgroundImgWidget({
     required this.child,
@@ -13,6 +16,7 @@ class BackgroundImgWidget extends StatelessWidget {
     this.img,
     super.key,
     this.resize,
+    this.headerMode,
   });
 
   /// True when the buyer CHOSE the top bar — the seven brand colours, or a
@@ -44,8 +48,8 @@ class BackgroundImgWidget extends StatelessWidget {
   /// ONE place answers this for every such shell. Separate copies of one decision
   /// are how two screens of the same look came to disagree about
   /// `brand_header_bg`.
-  static Widget headerBandIfChosen(Widget child) =>
-      hasChosenHeaderBand ? BackgroundImgWidget(child: child) : child;
+  static Widget headerBandIfChosen(Widget child, {HeaderMode? mode}) =>
+      hasChosenHeaderBand ? BackgroundImgWidget(child: child, headerMode: mode) : child;
 
   /// A page's own fill, or transparent while the band is behind it.
   ///

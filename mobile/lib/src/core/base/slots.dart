@@ -16,7 +16,7 @@ import 'package:general/src/core/ui/color_manager.dart';
 
 /// [floating] is the corner button over the page (a shortcut button); [body] is a
 /// block in the scroll of the home's first tab, above its list.
-enum HomeActionPlacement { header, tabBody, body, floating }
+enum HomeActionPlacement { header, pageHeader, tabBody, body, floating }
 
 /// A button the home screen (and the themed home headers) shows. The base draws
 /// it; the feature owns what it does. A header that wants to give an action its

@@ -22,6 +22,7 @@ class AppScaffold extends StatelessWidget {
     this.resizeToAvoidBottomInset,
     this.extendBodyBehindAppBar = false,
     this.appBar,
+    this.headerMode,
   });
 
   final Widget body;
@@ -43,6 +44,7 @@ class AppScaffold extends StatelessWidget {
 
   /// A ready-made bar (a conversation header, a tabs bar) used instead of the plain one; [title], [leading] and [actions] are then ignored.
   final PreferredSizeWidget? appBar;
+  final HeaderMode? headerMode;
 
   @override
   Widget build(BuildContext context) {

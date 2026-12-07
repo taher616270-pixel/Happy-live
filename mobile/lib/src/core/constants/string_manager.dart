@@ -210,6 +210,7 @@ class StringManager {
   static const String screenshot = 'Screenshot';
   static const String followDevice = "Follow the device";
   static const String notAvailable = 'This feature is not available yet.';
+  static const String featurePending = 'جاري تفعيل الميزة';
 
   static const String appearance = "Appearance";
   static const String preferences = 'Preferences';
