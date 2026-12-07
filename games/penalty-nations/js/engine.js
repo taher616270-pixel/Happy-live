@@ -108,6 +108,7 @@ class RealBackend {
 }
 
 export function createBackend(CFG) {
+  // Fail closed: without a real Happy Live session config the game never starts (no demo mode).
   if (!CFG || CFG.mode !== 'real') throw new Error('PRODUCTION_ONLY_DEMO_MODE_DISABLED');
   return new RealBackend(CFG);
 }
