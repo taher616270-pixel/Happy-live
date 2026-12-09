@@ -40,7 +40,8 @@ class ProfileData {
     int toInt(dynamic v) => v is num ? v.toInt() : int.tryParse('$v') ?? 0;
     return ProfileData(
       displayName: '${j['name'] ?? j['display_name'] ?? ''}',
-      userId: '${j['happy_id'] ?? j['gabo_id'] ?? j['id'] ?? j['user_id'] ?? ''}',
+      userId:
+          '${j['happy_id'] ?? j['gabo_id'] ?? j['id'] ?? j['user_id'] ?? ''}',
       photoUrl: (j['avatar'] ?? j['photo_url']) as String?,
       isMale: (j['gender'] ?? 'male') != 'female',
       viewersCount: toInt(j['viewers_count']),
@@ -100,7 +101,8 @@ class HappyProfilePage extends StatelessWidget {
         Navigator.of(context).push(
           PageRouteBuilder<void>(
             opaque: true,
-            pageBuilder: (_, __, ___) => _ProfileSettingsPage(onLogout: onLogout),
+            pageBuilder: (_, __, ___) =>
+                _ProfileSettingsPage(onLogout: onLogout),
             transitionDuration: const Duration(milliseconds: 320),
             reverseTransitionDuration: const Duration(milliseconds: 280),
             transitionsBuilder: (_, animation, __, child) {
@@ -108,7 +110,8 @@ class HappyProfilePage extends StatelessWidget {
                 begin: const Offset(-1, 0),
                 end: Offset.zero,
               ).chain(CurveTween(curve: Curves.easeOutCubic));
-              return SlideTransition(position: animation.drive(slide), child: child);
+              return SlideTransition(
+                  position: animation.drive(slide), child: child);
             },
           ),
         );
@@ -122,8 +125,17 @@ class ProfilePage extends StatelessWidget {
   final int followers, likes, visitors;
   final int followersBadge, visitorsBadge;
   final int balance;
-  final VoidCallback? onBack, onSvip, onPrestige, onAgency, onMedals,
-      onLevel, onStore, onWallet, onTasks, onSettings, onEdit;
+  final VoidCallback? onBack,
+      onSvip,
+      onPrestige,
+      onAgency,
+      onMedals,
+      onLevel,
+      onStore,
+      onWallet,
+      onTasks,
+      onSettings,
+      onEdit;
 
   const ProfilePage({
     super.key,
@@ -158,73 +170,57 @@ class ProfilePage extends StatelessWidget {
           statusBarBrightness: Brightness.light,
         ),
         child: Scaffold(
-        backgroundColor: const Color(0xFFF6F7FB),
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [HL.c(0xFFF7EBCB), Color(0xFFFAF6EA), Color(0xFFF6F7FB)],
-              stops: [0.0, 0.3, 0.55],
+          backgroundColor: const Color(0xFFF6F7FB),
+          body: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  HL.c(0xFFF7EBCB),
+                  Color(0xFFFAF6EA),
+                  Color(0xFFF6F7FB)
+                ],
+                stops: [0.0, 0.3, 0.55],
+              ),
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: SingleChildScrollView(
-              // The page background starts at the very top edge.
-              // Keep only the bottom inset here; the header handles the
-              // device-specific status-bar safe area for its contents.
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Column(
-                children: [
-                  _header(context),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: OutlinedButton.icon(
-                        onPressed: onEdit,
-                        icon: const Icon(Icons.edit_rounded, size: 17),
-                        label: const Text('تعديل الملف الشخصي'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: HL.c(0xFFD9A93C),
-                          side: BorderSide(color: HL.c(0xFFE9C26A)),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                        ),
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: SingleChildScrollView(
+                // The page background starts at the very top edge.
+                // Keep only the bottom inset here; the header handles the
+                // device-specific status-bar safe area for its contents.
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Column(
+                  children: [
+                    _header(context),
+                    const SizedBox(height: 14),
+                    _iconsCard(),
+                    const SizedBox(height: 14),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: _cardDeco(),
+                      clipBehavior: Clip.antiAlias,
+                      child: Column(
+                        children: [
+                          _tile('assets/tgparty/profile/wallet.webp', 'المحفظة',
+                              onWallet,
+                              trailingCoin: true),
+                          const Divider(height: 1, indent: 60, endIndent: 16),
+                          _tile('assets/tgparty/profile/tasks.webp', 'المهام',
+                              onTasks),
+                          const Divider(height: 1, indent: 60, endIndent: 16),
+                          _tile('assets/tgparty/profile/settings.webp',
+                              'الإعدادات', onSettings),
+                        ],
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 26),
-                  _stats(),
-                  const SizedBox(height: 22),
-                  _banners(),
-                  const SizedBox(height: 14),
-                  _iconsCard(),
-                  _tile(
-                    [HL.c(0xFFF3BC5E), HL.c(0xFFE39A2E)],
-                    Icons.account_balance_wallet_rounded,
-                    'المحفظة',
-                    onWallet,
-                    trailingCoin: true,
-                  ),
-                  _tile(
-                    const [Color(0xFFF59A80), Color(0xFFE8604A)],
-                    Icons.event_note_rounded,
-                    'مركز المهام',
-                    onTasks,
-                  ),
-                  _tile(
-                    const [Color(0xFF9DB4DC), Color(0xFF5E86C8)],
-                    Icons.settings_rounded,
-                    'الإعدادات',
-                    onSettings,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -235,79 +231,84 @@ class ProfilePage extends StatelessWidget {
     final displayName = data.displayName.trim().isEmpty
         ? 'مستخدم Happy Live'
         : data.displayName;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        14,
-        MediaQuery.of(context).padding.top + 18,
-        18,
-        0,
-      ),
-      child: Row(
-        children: [
-          ClipOval(
-            child: SizedBox(
-              width: 60,
-              height: 60,
-              child: avatar.isEmpty
-                  ? _avatarFallback()
-                  : HappyNetworkImage(
-                      avatar,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _avatarFallback(),
-                    ),
+    return Container(
+      margin: EdgeInsets.fromLTRB(
+          14, MediaQuery.of(context).padding.top + 12, 14, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: _cardDeco(),
+      child: Column(children: [
+        Row(
+          children: [
+            ClipOval(
+              child: SizedBox(
+                width: 60,
+                height: 60,
+                child: avatar.isEmpty
+                    ? _avatarFallback()
+                    : HappyNetworkImage(
+                        avatar,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => _avatarFallback(),
+                      ),
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  displayName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: _ink,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: () {
-                    Clipboard.setData(ClipboardData(text: data.userId));
-                    showCenteredNotification(context, 
-                      const SnackBar(content: Text('تم النسخ')),
-                    );
-                  },
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          'ID:${data.userId}',
-                          style: const TextStyle(
-                            color: _grey,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                  const SizedBox(height: 4),
+                  GestureDetector(
+                    onTap: () {
+                      Clipboard.setData(ClipboardData(text: data.userId));
+                      showCenteredNotification(
+                        context,
+                        const SnackBar(content: Text('تم النسخ')),
+                      );
+                    },
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: Text(
+                            'ID:${data.userId}',
+                            style: const TextStyle(
+                              color: _grey,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.copy_rounded, size: 16, color: _grey),
-                    ],
+                        const SizedBox(width: 6),
+                        const Icon(Icons.copy_rounded, size: 16, color: _grey),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          GestureDetector(
-            onTap: onBack ?? () {},
-            child: const Icon(Icons.chevron_left, size: 34, color: _grey),
-          ),
-        ],
-      ),
+            IconButton(
+              key: const ValueKey('tgparty_edit_profile_button'),
+              onPressed: onEdit,
+              tooltip: 'تعديل الملف الشخصي',
+              icon: Icon(Icons.edit_rounded, color: HL.c(0xFFD9A93C)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        _stats()
+      ]),
     );
   }
 
@@ -341,8 +342,7 @@ class ProfilePage extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            if (badge > 0)
-              Positioned(left: -22, top: -6, child: _badge(badge)),
+            if (badge > 0) Positioned(left: -22, top: -6, child: _badge(badge)),
           ],
         ),
         const SizedBox(height: 4),
@@ -445,13 +445,13 @@ class ProfilePage extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _gridItem('الوكالة', 'assets/profile/agency.png',
+          _gridItem('الوكالة', 'assets/tgparty/profile/agency.webp',
               Icons.shield_rounded, onAgency),
-          _gridItem('وسام', 'assets/profile/medal.png',
+          _gridItem('وسام', 'assets/tgparty/profile/row_medal_84.webp',
               Icons.workspace_premium_rounded, onMedals),
-          _gridItem('المستوى', 'assets/profile/level.png',
+          _gridItem('المستوى', 'assets/tgparty/profile/levels.webp',
               Icons.military_tech_rounded, onLevel),
-          _gridItem('المتجر', 'assets/profile/store.png',
+          _gridItem('المتجر', 'assets/tgparty/profile/store.webp',
               Icons.storefront_rounded, onStore),
         ],
       ),
@@ -491,68 +491,55 @@ class ProfilePage extends StatelessWidget {
   }
 
   Widget _tile(
-    List<Color> colors,
-    IconData icon,
+    String asset,
     String title,
     VoidCallback? onTap, {
     bool trailingCoin = false,
   }) {
-    return GestureDetector(
+    return InkWell(
       onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      child: SizedBox(
         height: 64,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: _cardDeco(),
-        child: Row(
-          children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: colors,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              Image.asset(asset, width: 34, height: 34),
+              const SizedBox(width: 14),
+              Text(
+                title,
+                style: TextStyle(
+                  color: _ink,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              child: Icon(icon, color: Colors.white, size: 20),
-            ),
-            const SizedBox(width: 14),
-            Text(
-              title,
-              style: TextStyle(
-                color: _ink,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const Spacer(),
-            if (trailingCoin) ...[
-              Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [HL.c(0xFFF6D27A), HL.c(0xFFD9A93C)],
+              const Spacer(),
+              if (trailingCoin) ...[
+                Container(
+                  width: 16,
+                  height: 16,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [HL.c(0xFFF6D27A), HL.c(0xFFD9A93C)],
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              Text(
-                '$balance',
-                style: const TextStyle(
-                  color: _grey,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(width: 6),
+                Text(
+                  '$balance',
+                  style: const TextStyle(
+                    color: _grey,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
+                const SizedBox(width: 10),
+              ],
+              const Icon(Icons.chevron_left, color: _grey, size: 26),
             ],
-            const Icon(Icons.chevron_left, color: _grey, size: 26),
-          ],
+          ),
         ),
       ),
     );
@@ -563,7 +550,6 @@ class ProfilePage extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
       );
 }
-
 
 class _ProfileSettingsPage extends StatelessWidget {
   const _ProfileSettingsPage({required this.onLogout});

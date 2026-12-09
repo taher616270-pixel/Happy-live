@@ -63,6 +63,8 @@ flutter:
     - assets/images/cannon/airplane_lv3.gif
     - assets/images/cannon/airplane_lv4.gif
     - assets/images/cannon/airstrike_Lv1.webp
+    - assets/tgparty/rooms/
+    - assets/tgparty/profile/
     - assets/levels/
     - web/assets/south-arabia-new.png
     - web/assets/images/profile_cover/profile_cover.jpg.JPG

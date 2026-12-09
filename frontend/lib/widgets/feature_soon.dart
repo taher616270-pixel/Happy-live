@@ -7,7 +7,7 @@ void showFeatureSoon(BuildContext context, {String? name}) {
   showCenteredNotification(
     context,
     SnackBar(
-      content: Text(name == null || name.isEmpty ? 'جاري تفعيل الميزة' : 'جاري تفعيل ميزة $name'),
+      content: const Text('جاري تفعيل الميزة'),
       behavior: SnackBarBehavior.floating,
     ),
   );
