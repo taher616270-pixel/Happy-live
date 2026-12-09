@@ -1,0 +1,87 @@
+name: Agency feature extraction and staging
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/agency-integration.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: agency-feature-staging
+  cancel-in-progress: false
+
+jobs:
+  extract-and-stage:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/agencies-integration
+          fetch-depth: 0
+
+      - name: Download archive from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/${{ github.repository }}/contents/agencies-happylive-integration-stage.zip?ref=main \
+            --jq '.download_url' > /tmp/archive-url.txt
+          curl -fL "$(cat /tmp/archive-url.txt)" -o /tmp/agencies-happylive-integration-stage.zip
+          test -s /tmp/agencies-happylive-integration-stage.zip
+          unzip -t /tmp/agencies-happylive-integration-stage.zip
+
+      - name: Extract and validate package paths
+        run: |
+          mkdir -p /tmp/agency-stage
+          python3 - <<'PY'
+          import zipfile
+          archive = '/tmp/agencies-happylive-integration-stage.zip'
+          dest = '/tmp/agency-stage'
+          with zipfile.ZipFile(archive) as z:
+              for item in z.infolist():
+                  name = item.filename.replace('\\\\', '/')
+                  if name.startswith('/') or any(p == '..' for p in name.split('/')):
+                      raise SystemExit(f'Unsafe archive path: {item.filename}')
+              z.extractall(dest)
+          PY
+          test -d /tmp/agency-stage/server/Modules/AgencyApp
+          test -d /tmp/agency-stage/mobile/lib/src/features/agency
+          test -f /tmp/agency-stage/server/Modules/AgencyApp/feature.json
+          test -f /tmp/agency-stage/mobile/lib/src/features/agency/feature.yaml
+          echo "Archive structure validated."
+
+      - name: Copy isolated feature source into integration branch
+        run: |
+          mkdir -p server/Modules/AgencyApp mobile/lib/src/features/agency
+          cp -a /tmp/agency-stage/server/Modules/AgencyApp/. server/Modules/AgencyApp/
+          cp -a /tmp/agency-stage/mobile/lib/src/features/agency/. mobile/lib/src/features/agency/
+          mkdir -p integration-reports
+          cat > integration-reports/agency-extraction.md <<'EOF'
+          # Agency feature extraction report
+
+          - Archive: agencies-happylive-integration-stage.zip from main
+          - Server feature source copied to: server/Modules/AgencyApp/
+          - Mobile feature source copied to: mobile/lib/src/features/agency/
+          - Shared components, tests, and packages were left in REVIEW_ONLY and were not overwritten or installed.
+          - No database migrations were executed.
+          - No existing login, payment gateway, or database files were modified by this workflow.
+          - This is source staging, not proof of a fully running integration.
+          - Remaining integration review: route registration, feature installer/module discovery, dependencies, shared components, package wiring, and database schema/migration ownership.
+          EOF
+          git status --short
+
+      - name: Commit staged feature source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add server/Modules/AgencyApp mobile/lib/src/features/agency integration-reports/agency-extraction.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "stage agency feature source from integration archive"
+            git push origin HEAD:feat/agencies-integration
+          fi
