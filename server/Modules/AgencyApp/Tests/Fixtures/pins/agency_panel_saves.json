@@ -1,0 +1,219 @@
+{
+    "create": {
+        "agency": {
+            "type": 1,
+            "owner_id": 0,
+            "name": "{agency.name}",
+            "notice": "notice",
+            "status": 1,
+            "phone": "1012345678",
+            "url": null,
+            "img": null,
+            "contents": null,
+            "old_usd": null,
+            "target_usd": null,
+            "target_token_usd": null,
+            "app_owner_id": "{owner.id}",
+            "Shipping_agency": 0,
+            "Host_agency": 0,
+            "agency_manger_id": "{owner.id}",
+            "agency_dash_manger_id": null,
+            "password": null,
+            "coins": 0,
+            "is_frozen": 0,
+            "monthly_activity": "0.00",
+            "phone_code": "+20",
+            "bd_id": "{bd.id}",
+            "country_id": null,
+            "admin_id": null,
+            "pending_coins": 0
+        },
+        "users": [
+            {
+                "id": "{owner.id}",
+                "agency_id": "{agency.id}",
+                "type_user": 2,
+                "is_host": 1
+            },
+            {
+                "id": "{next.id}",
+                "agency_id": 0,
+                "type_user": 0,
+                "is_host": 0
+            }
+        ],
+        "stays": [
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{owner.id}",
+                "type": 1,
+                "join_date": "set",
+                "leave_date": null,
+                "status": "Joined",
+                "kicked_by_app": null,
+                "kicked_by_admin": null
+            }
+        ],
+        "freeze_history": []
+    },
+    "transfer": {
+        "agency": {
+            "type": 1,
+            "owner_id": 0,
+            "name": "{agency.name}",
+            "notice": "notice",
+            "status": 1,
+            "phone": "1012345678",
+            "url": null,
+            "img": null,
+            "contents": null,
+            "old_usd": null,
+            "target_usd": null,
+            "target_token_usd": null,
+            "app_owner_id": "{next.id}",
+            "Shipping_agency": 0,
+            "Host_agency": 0,
+            "agency_manger_id": "{next.id}",
+            "agency_dash_manger_id": null,
+            "password": null,
+            "coins": 0,
+            "is_frozen": 0,
+            "monthly_activity": "0.00",
+            "phone_code": "+20",
+            "bd_id": "{bd.id}",
+            "country_id": null,
+            "admin_id": null,
+            "pending_coins": 0
+        },
+        "users": [
+            {
+                "id": "{owner.id}",
+                "agency_id": "{agency.id}",
+                "type_user": 1,
+                "is_host": 1
+            },
+            {
+                "id": "{next.id}",
+                "agency_id": "{agency.id}",
+                "type_user": 2,
+                "is_host": 1
+            }
+        ],
+        "stays": [
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{owner.id}",
+                "type": 1,
+                "join_date": "set",
+                "leave_date": "set",
+                "status": "owner changed by admin",
+                "kicked_by_app": null,
+                "kicked_by_admin": "{admin.id}"
+            },
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{owner.id}",
+                "type": 2,
+                "join_date": "set",
+                "leave_date": null,
+                "status": "Joined",
+                "kicked_by_app": null,
+                "kicked_by_admin": null
+            },
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{next.id}",
+                "type": 1,
+                "join_date": "set",
+                "leave_date": null,
+                "status": "Joined",
+                "kicked_by_app": null,
+                "kicked_by_admin": null
+            }
+        ],
+        "freeze_history": []
+    },
+    "inline_freeze": {
+        "agency": {
+            "type": 1,
+            "owner_id": 0,
+            "name": "{agency.name}",
+            "notice": "notice",
+            "status": 1,
+            "phone": "1012345678",
+            "url": null,
+            "img": null,
+            "contents": null,
+            "old_usd": null,
+            "target_usd": null,
+            "target_token_usd": null,
+            "app_owner_id": "{next.id}",
+            "Shipping_agency": 0,
+            "Host_agency": 0,
+            "agency_manger_id": "{next.id}",
+            "agency_dash_manger_id": null,
+            "password": null,
+            "coins": 0,
+            "is_frozen": 1,
+            "monthly_activity": "0.00",
+            "phone_code": "+20",
+            "bd_id": "{bd.id}",
+            "country_id": null,
+            "admin_id": null,
+            "pending_coins": 0
+        },
+        "users": [
+            {
+                "id": "{owner.id}",
+                "agency_id": "{agency.id}",
+                "type_user": 1,
+                "is_host": 1
+            },
+            {
+                "id": "{next.id}",
+                "agency_id": "{agency.id}",
+                "type_user": 2,
+                "is_host": 1
+            }
+        ],
+        "stays": [
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{owner.id}",
+                "type": 1,
+                "join_date": "set",
+                "leave_date": "set",
+                "status": "owner changed by admin",
+                "kicked_by_app": null,
+                "kicked_by_admin": "{admin.id}"
+            },
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{owner.id}",
+                "type": 2,
+                "join_date": "set",
+                "leave_date": null,
+                "status": "Joined",
+                "kicked_by_app": null,
+                "kicked_by_admin": null
+            },
+            {
+                "agency_id": "{agency.id}",
+                "user_id": "{next.id}",
+                "type": 1,
+                "join_date": "set",
+                "leave_date": null,
+                "status": "Joined",
+                "kicked_by_app": null,
+                "kicked_by_admin": null
+            }
+        ],
+        "freeze_history": [
+            {
+                "agency_id": "{agency.id}",
+                "frozen": 1,
+                "admin_id": "{admin.id}"
+            }
+        ]
+    }
+}
