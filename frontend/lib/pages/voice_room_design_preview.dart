@@ -2554,7 +2554,7 @@ Widget _roomActionButton({
                           child: Container(
                             padding: const EdgeInsets.all(3),
                             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                            child: const Icon(Icons.mic_off_rounded, size: 11, color: Color(0xFFE91E63)),
+                            child: Image.asset('assets/tgparty/rooms/mic_off.webp', width: 13, height: 13, fit: BoxFit.contain),
                           ),
                         ),
                       ),
@@ -2667,13 +2667,7 @@ Widget _roomActionButton({
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: _EmptySeatAction(
                       icon: Icons.weekend_outlined,
-                      customIcon: const CustomPaint(
-                        size: Size(26, 26),
-                        painter: ChairCustomPainter(
-                          color: Color(0xFF9A98A6),
-                          strokeWidth: 2.2,
-                        ),
-                      ),
+                      customIcon: Image.asset('assets/tgparty/rooms/seat.png', width: 26, height: 26, fit: BoxFit.contain),
                       label: 'اطلع المايك',
                       onTap: () {
                         Navigator.of(sheetContext).pop();
