@@ -1,0 +1,50 @@
+{
+    "wallet_asked": [
+        [
+            null,
+            "usd",
+            "30.25",
+            "account_deleted_agency_{agency.id}",
+            "forfeit:agency:{agency.id}:1:agencies:agency_{agency.id}"
+        ],
+        [
+            null,
+            "coins",
+            5000,
+            "account_deleted_agency_coins_{agency.id}",
+            "forfeit:agency:{agency.id}:1:agencies:agency_coins_{agency.id}"
+        ]
+    ],
+    "given_up": [
+        {
+            "kind": "agency_wallet",
+            "unit": "usd",
+            "amount": "30.25"
+        },
+        {
+            "kind": "agency_coins",
+            "unit": "coins",
+            "amount": "5000"
+        }
+    ],
+    "wallet": {
+        "balance": "40.25",
+        "cut_amount": "40.25",
+        "pending_amount": "0.00"
+    },
+    "wallet_logs": [
+        {
+            "wallet_id": "{wallet.id}",
+            "amount": "-30.25",
+            "operation": "payout",
+            "type": "account_deleted",
+            "before_amount": "30.25",
+            "after_amount": "0.00",
+            "related_id": "{agency.id}",
+            "source_user_id": null,
+            "operation_key": null
+        }
+    ],
+    "coins": 0,
+    "second_run": []
+}

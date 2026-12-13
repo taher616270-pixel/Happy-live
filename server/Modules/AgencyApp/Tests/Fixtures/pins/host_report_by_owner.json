@@ -1,0 +1,112 @@
+{
+    "success": true,
+    "message": "",
+    "data": {
+        "monthly_diamond": "150000",
+        "last_month_diamond": 0,
+        "date_of_join": "2026-10-01T09:00:00.000000Z",
+        "last_active": "2026-10-15 12:00:00",
+        "days": 1,
+        "total_hours": 5,
+        "total_diamonds": 150000,
+        "dailyReport": [
+            {
+                "date": "2026-10-01",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-02",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-03",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-04",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-05",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-06",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-07",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-08",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-09",
+                "total_hours": 0,
+                "total_days": 0,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-10",
+                "total_hours": 3,
+                "total_days": 1,
+                "diamond": "150000.00"
+            },
+            {
+                "date": "2026-10-11",
+                "total_hours": 0,
+                "total_days": 1,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-12",
+                "total_hours": 1,
+                "total_days": 1,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-13",
+                "total_hours": 1,
+                "total_days": 1,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-14",
+                "total_hours": 0,
+                "total_days": 1,
+                "diamond": 0
+            },
+            {
+                "date": "2026-10-15",
+                "total_hours": 0,
+                "total_days": 1,
+                "diamond": 0
+            }
+        ],
+        "host": {
+            "id": "{host.id}",
+            "uid": "{host.uid}",
+            "name": "QA Pinned Host",
+            "img": "{host.avatar}"
+        }
+    },
+    "paginates": null
+}

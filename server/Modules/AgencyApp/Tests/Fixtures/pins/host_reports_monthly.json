@@ -1,0 +1,188 @@
+{
+    "success": true,
+    "message": "Success",
+    "data": {
+        "user_salary": {
+            "cut_amount": 2,
+            "salary": 12.5
+        },
+        "request_leave_agency": null,
+        "host_can_leave_agency": true,
+        "leave_window": {
+            "open": true,
+            "from": 1,
+            "to": 31
+        },
+        "withdraw_window": {
+            "open": true,
+            "from": 1,
+            "to": 31
+        },
+        "min_withdraw_shipping": null,
+        "diamonds": "150K",
+        "live_minutes": "05:00:00",
+        "active_days": "1",
+        "current_target": {
+            "level": 1,
+            "diamonds": 100000,
+            "dollar_value": 70,
+            "hours": 0,
+            "days": 0,
+            "moment": "",
+            "reel": ""
+        },
+        "is_current_achieved": true,
+        "next_target": {
+            "level": 2,
+            "diamonds": 200000,
+            "dollar_value": 150,
+            "hours": 0,
+            "days": 0,
+            "moment": "",
+            "reel": "",
+            "remaining_diamonds": 50000
+        },
+        "achieved_diamonds": 150000,
+        "target_period": "monthly",
+        "period_start": "2026-10-01T00:00:00+00:00",
+        "period_end": "2026-10-31T23:59:59+00:00",
+        "window_diamonds": "150K",
+        "window_live_minutes": "05:00:00",
+        "window_salary": 12.5,
+        "window_cut_amount": 2,
+        "percentage_achieved": 100,
+        "daly_reports": [
+            {
+                "day": "01-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "02-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "03-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "04-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "05-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "06-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "07-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "08-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "09-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "10-10",
+                "live_minutes": 180,
+                "live_minutes_formatted": "03:00:00",
+                "diamonds": "150K",
+                "is_active_day": true,
+                "diamonds_raw": 150000
+            },
+            {
+                "day": "11-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "12-10",
+                "live_minutes": 60,
+                "live_minutes_formatted": "01:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "13-10",
+                "live_minutes": 60,
+                "live_minutes_formatted": "01:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "14-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            },
+            {
+                "day": "15-10",
+                "live_minutes": 0,
+                "live_minutes_formatted": "00:00:00",
+                "diamonds": "0",
+                "is_active_day": false,
+                "diamonds_raw": 0
+            }
+        ],
+        "user_target_earning": {
+            "cut_amount": 2,
+            "target_earning": 12.5
+        },
+        "window_target_earning": 12.5,
+        "target_system": "tiered",
+        "unit_target": null,
+        "leave_mode": "self",
+        "diamonds_raw": 150000,
+        "window_diamonds_raw": 150000
+    },
+    "paginates": null
+}

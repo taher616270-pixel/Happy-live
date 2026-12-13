@@ -1,0 +1,37 @@
+# Assets this feature owns (moved out of the base pubspec: tools/apply_features.py --print-asset-usage).
+assets:
+  - lib/src/features/agency/assets/icons/agency_profile.png
+  - lib/src/features/agency/assets/icons/date_icon.png
+  - lib/src/features/agency/assets/icons/dollar_symbol.png
+  - lib/src/features/agency/assets/icons/guild_anchor_data_calendar_ic.png
+  - lib/src/features/agency/assets/icons/guild_anchor_data_clock_ic.png
+  - lib/src/features/agency/assets/icons/guild_anchor_data_diamond_ic.png
+  - lib/src/features/agency/assets/icons/ic_me_agency.webp
+  - lib/src/features/agency/assets/icons/ic_reel.png
+  - lib/src/features/agency/assets/icons/identity_setting.png
+  - lib/src/features/agency/assets/icons/mall_coin.png
+  - lib/src/features/agency/assets/icons/moment_icon.png
+  - lib/src/features/agency/assets/icons/money-bag.png
+  - lib/src/features/agency/assets/icons/noun_profile.png
+  - lib/src/features/agency/assets/icons/rank_wealth_icon.png
+  - lib/src/features/agency/assets/icons/send_icon.png
+  - lib/src/features/agency/assets/icons/star.png
+  - lib/src/features/agency/assets/icons/superhero.png
+  - lib/src/features/agency/assets/icons/wallet_black_white.png
+  - lib/src/features/agency/assets/icons/warning.png
+  - lib/src/features/agency/assets/images/frame (10).webp
+  - lib/src/features/agency/assets/images/frame (11).webp
+  - lib/src/features/agency/assets/images/frame (9).webp
+  - lib/src/features/agency/assets/images/hel_home_wealth_rank_1.svga
+  - lib/src/features/agency/assets/images/hel_home_wealth_rank_2.svga
+  - lib/src/features/agency/assets/images/hel_home_wealth_rank_3.svga
+  - lib/src/features/agency/assets/images/newtop1.png
+  - lib/src/features/agency/assets/images/newtop2.png
+  - lib/src/features/agency/assets/images/newtop3.png
+  - lib/src/features/agency/assets/images/success_img.png
+  - lib/src/features/agency/assets/images/top1_bg.png
+  - lib/src/features/agency/assets/images/top2_bg.png
+  - lib/src/features/agency/assets/images/top3_bg.png
+
+
+  - lib/src/features/agency/assets/icons/notification.png

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:happy_live/models/message.dart';
 import 'package:happy_live/models/seat_state.dart';
@@ -84,6 +85,7 @@ class _RoomPageState extends State<RoomPage> {
   bool _chatConnecting = false;
   bool _chatSocketConnected = false;
   bool _chatSending = false;
+  bool _chatImageUploading = false;
   bool _chatHistoryLoading = false;
   int _chatReconnectAttempts = 0;
   final Set<String> _messageIds = <String>{};
@@ -339,6 +341,29 @@ class _RoomPageState extends State<RoomPage> {
   void _handleSeatSocketEvent(Map<String, dynamic> event) {
     if (!mounted) return;
     final type = event['type']?.toString();
+    if (type == 'seat_invitation') {
+      unawaited(_showSeatInvitation(event));
+      return;
+    }
+    if (type == 'seat_invitation_sent') {
+      final targetName = (event['targetName'] ?? 'المستخدم').toString();
+      _showMessage('تم إرسال دعوة المايك إلى $targetName');
+      return;
+    }
+    if (type == 'seat_invitation_error') {
+      final message = switch (event['code']) {
+        'permission_denied' => 'لا تملك صلاحية دعوة المستخدمين إلى المايك',
+        'target_not_in_room' => 'المستخدم لم يعد موجودًا في الغرفة',
+        'target_already_on_mic' => 'المستخدم على المايك بالفعل',
+        'seat_occupied' => 'هذا المايك أصبح مشغولًا',
+        'seat_locked' => 'هذا المايك مقفل',
+        'voice_disabled' => 'خدمة الصوت متوقفة حاليًا',
+        'mic_restricted' => 'سياسة الغرفة لا تسمح بدعوة هذا المستخدم',
+        _ => 'تعذر إرسال دعوة المايك',
+      };
+      _showMessage(message);
+      return;
+    }
     if (type == 'room_gift') {
       _showRoomGiftOverlay(event);
       return;
@@ -635,6 +660,61 @@ class _RoomPageState extends State<RoomPage> {
           .timeout(const Duration(seconds: 4)).catchError((_) => http.Response('', 500));
     }
     super.dispose();
+  }
+
+  Future<void> _showSeatInvitation(Map<String, dynamic> event) async {
+    final seatNumber = int.tryParse((event['seatNumber'] ?? '').toString());
+    final inviterName = (event['fromName'] ?? 'صاحب الغرفة').toString();
+    if (seatNumber == null || seatNumber < 1 || seatNumber > 24 || _mySeat != null) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: HL.c(0xFF211936),
+          title: const Text('دعوة للصعود إلى المايك', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+          content: Text('$inviterName دعاك للصعود إلى المايك رقم $seatNumber. هل تريد الانضمام؟',
+            style: const TextStyle(color: Colors.white70, height: 1.5)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('رفض', style: TextStyle(color: Colors.white70)),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: HL.c(0xFFE8C477), foregroundColor: HL.c(0xFF211936)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('قبول الدعوة', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted == true && mounted) {
+      await _selectSeat(seatNumber);
+    }
+  }
+
+  Future<bool> _inviteUserToSeat(int seatNumber, Map<String, dynamic> target) async {
+    if (!_isRoomOwner && !_amRoomModerator) {
+      _showMessage('لا تملك صلاحية دعوة المستخدمين إلى المايك');
+      return false;
+    }
+    final targetUserId = (target['userId'] ?? target['id'] ?? '').toString().trim();
+    if (targetUserId.isEmpty || targetUserId == _seatStateStore.currentUserId) {
+      _showMessage('تعذر تحديد المستخدم المطلوب');
+      return false;
+    }
+    final socket = _seatSocket;
+    if (socket == null || !socket.isConnected) {
+      _showMessage('انتظر اتصال الغرفة ثم أعد إرسال الدعوة');
+      return false;
+    }
+    return socket.send({
+      'type': 'invite_to_seat',
+      'targetUserId': targetUserId,
+      'seatNumber': seatNumber,
+    });
   }
 
   Future<void> _refreshSeats() async {
@@ -1277,6 +1357,9 @@ class _RoomPageState extends State<RoomPage> {
       senderName: (item['name'] ?? item['senderName'] ?? item['displayName'] ?? 'مستخدم').toString(),
       senderAvatar: (item['senderAvatar'] ?? item['senderAvatarUrl'] ?? item['avatarUrl'] ?? item['avatar'] ?? item['photoUrl'] ?? item['photo_url'] ?? '').toString(),
       text: messageText,
+      imageUrl: (item['imageUrl'] ?? item['image_url'] ?? '').toString().trim().isEmpty
+          ? null
+          : (item['imageUrl'] ?? item['image_url']).toString().trim(),
       createdAt: DateTime.tryParse((item['createdAt'] ?? '').toString()) ?? DateTime.now(),
     );
   }
@@ -1560,9 +1643,76 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
-  Future<void> _sendRoomMessage() async {
+  Future<void> _pickAndSendRoomImage() async {
+    if (_chatImageUploading || _chatSending) return;
+    if (DateTime.now().difference(_lastLocalMessageAt).inMilliseconds < 1000) {
+      _showMessage('انتظر ثانية قبل إرسال صورة أخرى');
+      return;
+    }
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 84,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      if (bytes.isEmpty) throw Exception('تعذر قراءة الصورة المحددة');
+      if (bytes.length > 10 * 1024 * 1024) throw Exception('حجم الصورة يتجاوز 10 ميجابايت');
+      if (!mounted) return;
+      setState(() => _chatImageUploading = true);
+      final authResponse = await http.get(
+        Uri.parse('$_apiBase/imagekit/auth'),
+        headers: _headers,
+      ).timeout(const Duration(seconds: 10));
+      final authData = jsonDecode(authResponse.body);
+      if (authResponse.statusCode != 200 || authData is! Map ||
+          authData['token'] == null || authData['signature'] == null ||
+          authData['expire'] == null || authData['publicKey'] == null) {
+        throw Exception('تعذر تجهيز رفع الصورة');
+      }
+      final uploadRequest = http.MultipartRequest(
+        'POST',
+        Uri.parse('https://upload.imagekit.io/api/v1/files/upload'),
+      );
+      uploadRequest.fields.addAll({
+        'fileName': picked.name,
+        'folder': '/happy-live/room-chat',
+        'useUniqueFileName': 'true',
+        'publicKey': authData['publicKey'].toString(),
+        'token': authData['token'].toString(),
+        'expire': authData['expire'].toString(),
+        'signature': authData['signature'].toString(),
+      });
+      uploadRequest.files.add(http.MultipartFile.fromBytes(
+        'file',
+        bytes,
+        filename: picked.name,
+      ));
+      final uploadStream = await uploadRequest.send().timeout(const Duration(seconds: 60));
+      final uploadResponse = await http.Response.fromStream(uploadStream);
+      final uploadData = jsonDecode(uploadResponse.body);
+      final imageUrl = uploadData is Map ? (uploadData['url'] ?? '').toString() : '';
+      if (uploadResponse.statusCode != 200 || !imageUrl.startsWith('https://')) {
+        final reason = uploadData is Map
+            ? (uploadData['message'] ?? uploadData['help'] ?? uploadData['error'] ?? '').toString()
+            : '';
+        throw Exception(reason.isEmpty ? 'فشل رفع الصورة' : reason);
+      }
+      if (!mounted) return;
+      await _sendRoomMessage(imageUrl: imageUrl);
+    } catch (error) {
+      if (mounted) _showMessage(error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _chatImageUploading = false);
+    }
+  }
+
+  Future<void> _sendRoomMessage({String? imageUrl}) async {
     final text = _messageController.text.trim();
-    if (text.isEmpty || _chatSending) return;
+    final hasImage = imageUrl != null && imageUrl.startsWith('https://');
+    if ((text.isEmpty && !hasImage) || _chatSending) return;
     if (text.length > 100) {
       _showMessage('الرسالة يجب ألا تتجاوز 100 حرف');
       return;
@@ -1596,7 +1746,7 @@ class _RoomPageState extends State<RoomPage> {
       final response = await http.post(
         _messagesUri,
         headers: _headers,
-        body: jsonEncode({'message': text}),
+        body: jsonEncode({'message': text, if (hasImage) 'imageUrl': imageUrl}),
       ).timeout(const Duration(seconds: 12));
       final dynamic data = jsonDecode(response.body);
       if (response.statusCode == 200 && data is Map && data['ok'] == true) {
@@ -1609,7 +1759,7 @@ class _RoomPageState extends State<RoomPage> {
         } else if (mounted) {
           _showMessage('تم الإرسال، لكن تعذر عرض الرسالة محلياً');
         }
-        if (_messageController.text.trim() == text) {
+        if (text.isNotEmpty && _messageController.text.trim() == text) {
           _messageController.clear();
         }      } else {        final serverMessage = data is Map            ? (data['message'] ?? data['error'] ?? '').toString()
             : '';
@@ -1724,8 +1874,40 @@ class _RoomPageState extends State<RoomPage> {
             selfMicMuted: isMe ? _selfMicMuted : user['isMuted'] == true,
             onToggleSelfMic: _toggleSelfMic,
             onModerateUser: _moderateRoomUser,
+            accessToken: widget.accessToken,
+            onSendGift: (target) => _openRoomGiftPicker(targetRecipient: target),
           );
         },
+      ),
+    );
+  }
+
+  void _showRoomChatImage(String imageUrl) {
+    showDialog<void>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(.92),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(12),
+        child: Stack(
+          children: [
+            Center(
+              child: InteractiveViewer(
+                minScale: .8,
+                maxScale: 4,
+                child: Image.network(imageUrl, fit: BoxFit.contain),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              child: IconButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 28),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1764,22 +1946,48 @@ class _RoomPageState extends State<RoomPage> {
           border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
           boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
-        child: Text(
-          isSystem && isWelcome
-              ? 'دخل الغرفة'
-              : isSystem && message.type != 'announcement'
-                  ? message.text
-                  : message.type == 'announcement'
-                      ? displayText
-                      : message.text,
-          textAlign: TextAlign.right,
-          softWrap: true,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12,
-            height: 1.35,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            if (message.text.trim().isNotEmpty)
+              Text(
+                isSystem && isWelcome
+                    ? 'دخل الغرفة'
+                    : isSystem && message.type != 'announcement'
+                        ? message.text
+                        : message.type == 'announcement'
+                            ? displayText
+                            : message.text,
+                textAlign: TextAlign.right,
+                softWrap: true,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            if (message.imageUrl != null && message.imageUrl!.startsWith('https://')) ...[
+              if (message.text.trim().isNotEmpty) const SizedBox(height: 7),
+              GestureDetector(
+                onTap: () => _showRoomChatImage(message.imageUrl!),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Image.network(
+                    message.imageUrl!,
+                    width: 220,
+                    height: 170,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                      width: 220, height: 90,
+                      child: Center(child: Icon(Icons.broken_image_outlined, color: Colors.white70)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
@@ -2966,17 +3174,98 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
-  void _showChatToolMessage(String label) {
-    _showMessage('$label — واجهة تجريبية للمرحلة الأولى');
+  void _showRoomMembers() {
+    final membersById = <String, Map<String, dynamic>>{};
+    for (final seat in _seats) {
+      final id = (seat['userId'] ?? '').toString().trim();
+      if (id.isNotEmpty) membersById[id] = <String, dynamic>{...seat, 'seatNumber': seat['seatNumber']};
+    }
+    for (final visitor in _audienceUsers) {
+      final id = (visitor['userId'] ?? '').toString().trim();
+      if (id.isNotEmpty) membersById.putIfAbsent(id, () => Map<String, dynamic>.from(visitor));
+    }
+    final members = membersById.values.toList()
+      ..sort((a, b) {
+        final aSeat = a['seatNumber'] is num ? (a['seatNumber'] as num).toInt() : 999;
+        final bSeat = b['seatNumber'] is num ? (b['seatNumber'] as num).toInt() : 999;
+        return aSeat.compareTo(bSeat);
+      });
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.c(0xFF21182B),
+      isScrollControlled: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * .65,
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                Text('أعضاء الغرفة (' + members.length.toString() + ')',
+                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: members.isEmpty
+                      ? const Center(child: Text('لا يوجد أعضاء ظاهرون حاليًا', style: TextStyle(color: Colors.white70)))
+                      : ListView.separated(
+                          itemCount: members.length,
+                          separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(.08), height: 1),
+                          itemBuilder: (_, index) {
+                            final member = members[index];
+                            final id = (member['userId'] ?? '').toString();
+                            final name = (member['name'] ?? 'مستخدم').toString();
+                            final avatar = (member['avatarUrl'] ?? member['avatar'] ?? '').toString();
+                            final seat = member['seatNumber'] is num ? (member['seatNumber'] as num).toInt() : null;
+                            final subtitle = seat != null
+                                ? 'على المايك رقم $seat'
+                                : member['isRoomModerator'] == true ? 'مشرف الغرفة' : 'مستمع';
+                            return ListTile(
+                              leading: _chatAvatar(avatar, name, size: 42),
+                              title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                              subtitle: Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                              onTap: () {
+                                Navigator.of(sheetContext).pop();
+                                _showChatUserProfile(Message(
+                                  id: 'member-$id',
+                                  type: 'text',
+                                  senderId: id,
+                                  senderName: name,
+                                  senderAvatar: avatar,
+                                  text: '',
+                                  createdAt: DateTime.now(),
+                                ));
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _showRoomChatMenu() {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: HL.c(0xFF21182B),
-      builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: Icon(Icons.people_outline, color: _gold), title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('أعضاء الغرفة'); }),
-        ListTile(leading: Icon(Icons.flag_outlined, color: _gold), title: const Text('إبلاغ', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('الإبلاغ'); }),
+      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+          leading: Icon(Icons.people_outline, color: _gold),
+          title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)),
+          onTap: () { Navigator.pop(sheetContext); _showRoomMembers(); },
+        ),
+        ListTile(
+          leading: Icon(Icons.flag_outlined, color: _gold),
+          title: const Text('إبلاغ', style: TextStyle(color: Colors.white)),
+          onTap: () {
+            Navigator.pop(sheetContext);
+            _showMessage('خدمة الإبلاغ عن الغرفة غير مفعّلة في خادم Happy Live الحالي');
+          },
+        ),
       ])),
     );
   }
@@ -3649,6 +3938,9 @@ class _RoomPageState extends State<RoomPage> {
           : null,
       onUpgradeRoom: upgradeRoom,
       onOpenGifts: _openRoomGiftPicker,
+      onSendUserGift: (target) => _openRoomGiftPicker(targetRecipient: target),
+      onInviteToSeat: _inviteUserToSeat,
+      onPickChatImage: _pickAndSendRoomImage,
       onOpenGames: () => _openRoomGames(context),
       onOpenCannonRoom: _openCannonBannerRoom,
       onRoomSettingsChanged: _refreshSeats,

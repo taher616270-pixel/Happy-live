@@ -24,6 +24,8 @@ import 'package:provider/provider.dart';
 import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/models/mic_layout.dart';
 import 'edit_profile_page.dart';
+import 'public_profile_page.dart';
+import 'package:share_plus/share_plus.dart';
 import '../contrib/contrib_api.dart';
 import '../cannon/cannon_sheet.dart';
 import '../cannon/cannon_api.dart';
@@ -74,6 +76,9 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onPkOpen,
     this.onUpgradeRoom,
     this.onOpenGifts,
+    this.onSendUserGift,
+    this.onInviteToSeat,
+    this.onPickChatImage,
     this.onOpenGames,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
@@ -160,6 +165,9 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final VoidCallback? onPkOpen;
   final Future<void> Function(String roomId, int level)? onUpgradeRoom;
   final VoidCallback? onOpenGifts;
+  final Future<void> Function(Map<String, dynamic> user)? onSendUserGift;
+  final Future<bool> Function(int seatNumber, Map<String, dynamic> target)? onInviteToSeat;
+  final Future<void> Function()? onPickChatImage;
   final VoidCallback? onOpenGames;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
@@ -758,19 +766,11 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                         child: HappyNetworkImage(visibleAvatar, fit: BoxFit.cover),
                                       )
                                     else if (occupied && !micStyleUrl.startsWith('https://'))
-                                      Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: 20)
+                                      Image.asset('assets/tgparty/rooms/mic_on.webp', width: 22, height: 22, fit: BoxFit.contain)
                                     else if (locked && !micStyleUrl.startsWith('https://'))
-                                      Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: 20)
+                                      Image.asset('assets/tgparty/rooms/lock_seat.png', width: 30, height: 30, fit: BoxFit.contain)
                                     else if (!micStyleUrl.startsWith('https://'))
-                                      const Center(
-                                        child: CustomPaint(
-                                          size: Size(22, 22),
-                                          painter: ChairCustomPainter(
-                                            color: Color(0xFF9A98A6),
-                                            strokeWidth: 2.0,
-                                          ),
-                                        ),
-                                      ),
+                                      Image.asset('assets/tgparty/rooms/seat.png', width: 30, height: 30, fit: BoxFit.contain),
                                   ],
                                 ),
                               ),
@@ -814,7 +814,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(3),
                             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                            child: const Icon(Icons.mic_off_rounded, size: 10, color: Color(0xFFE91E63)),
+                            child: Image.asset('assets/tgparty/rooms/mic_off.webp', width: 12, height: 12, fit: BoxFit.contain),
                           ),
                         ),
                       ),
@@ -1413,11 +1413,23 @@ class VoiceRoomDesignPreview extends StatelessWidget {
         },
         onFollow: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('ميزة المتابعة قريبًا')));
+          final ownerId = ownerMember.id.trim();
+          if (ownerId.isEmpty || accessToken.trim().isEmpty) {
+            showCenteredNotification(context, const SnackBar(content: Text('تعذر فتح ملف صاحب الغرفة')));
+            return;
+          }
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PublicProfilePage(
+              name: ownerMember.name,
+              userId: ownerId,
+              accessToken: accessToken,
+              photoUrl: ownerMember.avatarUrl,
+            ),
+          ));
         },
         onJoin: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('ميزة الانضمام للمجموعة قريبًا')));
+          showCenteredNotification(context, const SnackBar(content: Text('لا توجد مجموعة مرتبطة بهذه الغرفة حاليًا')));
         },
         onSettings: () {
           Navigator.of(context).pop();
@@ -1441,7 +1453,12 @@ class VoiceRoomDesignPreview extends StatelessWidget {
         },
         onInvite: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('دعوة الأعضاء قريبًا')));
+          final roomName = (room['name'] ?? room['roomName'] ?? 'غرفة صوتية').toString();
+          final roomCode = _roomInfoString(['roomCode', 'room_code', 'code']);
+          final inviteText = roomCode.isEmpty
+              ? 'تعال إلى غرفة $roomName على Happy Live'
+              : 'تعال إلى غرفة $roomName على Happy Live\nرمز الغرفة: $roomCode';
+          unawaited(Share.share(inviteText, subject: 'دعوة إلى غرفة $roomName'));
         },
         accessToken: accessToken,
       );
@@ -2255,18 +2272,10 @@ Widget _roomActionButton({
                               ),
                             if (!visibleAvatar.startsWith('http') && !micStyleUrl.startsWith('https://'))
                               occupied
-                                  ? Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: slot.big ? 22 : 19)
+                                  ? Image.asset('assets/tgparty/rooms/mic_on.webp', width: slot.big ? 24 : 20, height: slot.big ? 24 : 20, fit: BoxFit.contain)
                                   : locked
-                                      ? Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: slot.big ? 22 : 19)
-                                      : Center(
-                                          child: CustomPaint(
-                                            size: Size(slot.big ? 24 : 20, slot.big ? 24 : 20),
-                                            painter: const ChairCustomPainter(
-                                              color: Color(0xFF9A98A6),
-                                              strokeWidth: 2.0,
-                                            ),
-                                          ),
-                                        ),
+                                      ? Image.asset('assets/tgparty/rooms/lock_seat.png', width: slot.big ? 30 : 26, height: slot.big ? 30 : 26, fit: BoxFit.contain)
+                                      : Image.asset('assets/tgparty/rooms/seat.png', width: slot.big ? 30 : 26, height: slot.big ? 30 : 26, fit: BoxFit.contain),
                             if (!micStyleUrl.startsWith('https://') && !occupied && number == firstJoinSeat && visibleAvatar.startsWith('http'))
                               const CustomPaint(painter: _DashedCircleBorderPainter()),
                           ],
@@ -2313,10 +2322,9 @@ Widget _roomActionButton({
                         child: Container(
                           padding: const EdgeInsets.all(3),
                           decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                          child: Icon(
-                            muted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                            size: 11,
-                            color: muted ? const Color(0xFFE91E63) : const Color(0xFF319B70),
+                          child: Image.asset(
+                            muted ? 'assets/tgparty/rooms/mic_off.webp' : 'assets/tgparty/rooms/mic_on.webp',
+                            width: 13, height: 13, fit: BoxFit.contain,
                           ),
                         ),
                       ),
@@ -2550,18 +2558,10 @@ Widget _roomActionButton({
                                     )
                                   else if (!micStyleUrl.startsWith('https://'))
                                     occupied
-                                        ? Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: slot.big ? 18 : 16)
+                                        ? Image.asset('assets/tgparty/rooms/mic_on.webp', width: slot.big ? 20 : 18, height: slot.big ? 20 : 18, fit: BoxFit.contain)
                                         : locked
-                                            ? Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: slot.big ? 18 : 16)
-                                            : Center(
-                                                child: CustomPaint(
-                                                  size: Size(slot.big ? 22 : 18, slot.big ? 22 : 18),
-                                                  painter: const ChairCustomPainter(
-                                                    color: Color(0xFF9A98A6),
-                                                    strokeWidth: 1.8,
-                                                  ),
-                                                ),
-                                              ),
+                                            ? Image.asset('assets/tgparty/rooms/lock_seat.png', width: slot.big ? 28 : 24, height: slot.big ? 28 : 24, fit: BoxFit.contain)
+                                            : Image.asset('assets/tgparty/rooms/seat.png', width: slot.big ? 28 : 24, height: slot.big ? 28 : 24, fit: BoxFit.contain),
                                   if (!micStyleUrl.startsWith('https://') && !occupied && number == joinSeatNumber && visibleAvatar.startsWith('http'))
                                     const CustomPaint(painter: _DashedCircleBorderPainter()),
                                 ],
@@ -2579,7 +2579,7 @@ Widget _roomActionButton({
                           child: Container(
                             padding: const EdgeInsets.all(3),
                             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                            child: const Icon(Icons.mic_off_rounded, size: 11, color: Color(0xFFE91E63)),
+                            child: Image.asset('assets/tgparty/rooms/mic_off.webp', width: 13, height: 13, fit: BoxFit.contain),
                           ),
                         ),
                       ),
@@ -2677,28 +2677,26 @@ Widget _roomActionButton({
                   ),
                 )
               else ...[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: _EmptySeatAction(
-                      icon: Icons.business_center_outlined,
-                      label: 'دعوة',
-                      onTap: () {},
+                if (canModerateUsers && onInviteToSeat != null)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: _EmptySeatAction(
+                        icon: Icons.person_add_alt_1_rounded,
+                        label: 'دعوة للمايك',
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          _showInviteToSeatDialog(context, seatNumber);
+                        },
+                      ),
                     ),
                   ),
-                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: _EmptySeatAction(
                       icon: Icons.weekend_outlined,
-                      customIcon: const CustomPaint(
-                        size: Size(26, 26),
-                        painter: ChairCustomPainter(
-                          color: Color(0xFF9A98A6),
-                          strokeWidth: 2.2,
-                        ),
-                      ),
+                      customIcon: Image.asset('assets/tgparty/rooms/seat.png', width: 26, height: 26, fit: BoxFit.contain),
                       label: 'اطلع المايك',
                       onTap: () {
                         Navigator.of(sheetContext).pop();
@@ -2708,6 +2706,73 @@ Widget _roomActionButton({
                   ),
                 ),
               ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showInviteToSeatDialog(BuildContext context, int seatNumber) {
+    final candidates = audienceUsers
+        .where((user) => (user['userId'] ?? user['id'] ?? '').toString().trim().isNotEmpty)
+        .toList();
+    if (candidates.isEmpty) {
+      showCenteredNotification(context, const SnackBar(content: Text('لا يوجد مستمعون متاحون لدعوتهم الآن')));
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          height: MediaQuery.of(sheetContext).size.height * .58,
+          padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(sheetContext).padding.bottom + 10),
+          decoration: BoxDecoration(
+            color: HL.c(0xFF211936),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: HL.c(0xFF493866))),
+          ),
+          child: Column(
+            children: [
+              Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(8))),
+              const SizedBox(height: 14),
+              const Text('اختر مستمعًا لدعوته إلى المايك', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: candidates.length,
+                  separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(.10), height: 1),
+                  itemBuilder: (_, index) {
+                    final user = candidates[index];
+                    final userName = (user['name'] ?? 'مستخدم').toString();
+                    final avatar = (user['avatarUrl'] ?? user['avatar'] ?? '').toString();
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      leading: HappyNetworkAvatar(
+                        url: avatar,
+                        size: 42,
+                        backgroundColor: Colors.white12,
+                        fallback: const Icon(Icons.person, color: Colors.white70),
+                      ),
+                      title: Text(userName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      subtitle: Text('دعوة إلى المايك رقم $seatNumber',
+                        style: TextStyle(color: Colors.white.withOpacity(.60), fontSize: 11)),
+                      trailing: Icon(Icons.mic_rounded, color: HL.c(0xFFE8C477)),
+                      onTap: () async {
+                        Navigator.of(sheetContext).pop();
+                        final sent = await onInviteToSeat?.call(seatNumber, user) ?? false;
+                        if (!sent && context.mounted) {
+                          showCenteredNotification(context, const SnackBar(content: Text('تعذر إرسال الدعوة، تحقق من اتصال الغرفة')));
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
             ],
           ),
         ),
@@ -2730,6 +2795,8 @@ Widget _roomActionButton({
         selfMicMuted: user['isMe'] == true ? selfMicMuted : user['isMuted'] == true,
         onToggleSelfMic: onToggleSelfMic,
         onModerateUser: onModerateUser,
+        accessToken: accessToken,
+        onSendGift: onSendUserGift,
       ),
     );
   }
@@ -2841,8 +2908,8 @@ Widget _roomActionButton({
                         child: Row(
                           children: [
                             IconButton(
-                              tooltip: 'الصور',
-                              onPressed: () {},
+                              tooltip: 'إرسال صورة',
+                              onPressed: onPickChatImage == null ? null : () => unawaited(onPickChatImage!()),
                               icon: const Icon(Icons.image_outlined,
                                   color: Colors.white70, size: 27),
                             ),
@@ -2856,12 +2923,6 @@ Widget _roomActionButton({
                                 ),
                                 child: Row(
                                   children: [
-                                    IconButton(
-                                      tooltip: 'تنسيق النص',
-                                      onPressed: () {},
-                                      icon: const Icon(Icons.text_fields,
-                                          color: Colors.white70, size: 25),
-                                    ),
                                     Expanded(
                                       child: TextField(
                                         controller: chatController,
@@ -2891,8 +2952,8 @@ Widget _roomActionButton({
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'الملصقات',
-                                      onPressed: () {},
+                                      tooltip: 'الرموز التعبيرية',
+                                      onPressed: () => _showRoomEmojiPicker(dialogContext),
                                       icon: const Icon(
                                         Icons.face_retouching_natural,
                                         color: Colors.white70,
@@ -3029,6 +3090,50 @@ Widget _roomActionButton({
     );
   }
 
+  void _showRoomEmojiPicker(BuildContext context) {
+    const emojis = <String>[
+      '😀','😂','🥰','😍','😘','😎','😭','😡','👏','🙏','❤️','💔',
+      '🔥','✨','🎉','🎁','🌹','💎','👑','👍','👎','🤝','🥳','😴',
+      '🤔','🙈','💯','⭐','🫶','💖','🤣','😇','🤩','😢','💪','🎶',
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.c(0xFF211936),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
+            children: emojis.map((emoji) => InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                final value = chatController.value;
+                final selection = value.selection;
+                final start = selection.isValid ? selection.start : value.text.length;
+                final end = selection.isValid ? selection.end : value.text.length;
+                final nextText = value.text.replaceRange(start, end, emoji);
+                if (nextText.length <= 100) {
+                  chatController.value = TextEditingValue(
+                    text: nextText,
+                    selection: TextSelection.collapsed(offset: start + emoji.length),
+                  );
+                }
+                Navigator.of(sheetContext).pop();
+                chatFocusNode.requestFocus();
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: Text(emoji, style: const TextStyle(fontSize: 29)),
+              ),
+            )).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _bottomBar(BuildContext context) {
     return SizedBox(
       width: double.infinity,
@@ -3048,12 +3153,12 @@ Widget _roomActionButton({
                   border: Border.all(color: Colors.white38),
                   color: Colors.black.withOpacity(.20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.chat_bubble_outline, color: Colors.white, size: 23),
-                    SizedBox(width: 7),
-                    Text('مرحبا', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    Image.asset('assets/tgparty/rooms/chat_icon.webp', width: 23, height: 23, fit: BoxFit.contain),
+                    const SizedBox(width: 7),
+                    const Text('مرحبا', style: TextStyle(color: Colors.white, fontSize: 14)),
                   ],
                 ),
               ),
@@ -3092,17 +3197,14 @@ Widget _roomActionButton({
               borderRadius: BorderRadius.circular(24),
               child: Padding(
                 padding: EdgeInsets.all(3),
-                child: Icon(Icons.card_giftcard, color: HL.c(0xFFFFA726), size: 32),
+                child: Image.asset('assets/tgparty/rooms/send_gift_room.png', width: 32, height: 32, fit: BoxFit.contain),
               ),
             ),
             const SizedBox(width: 13),
             InkWell(
               onTap: onRoomTools,
               borderRadius: BorderRadius.circular(8),
-              child: const CustomPaint(
-                size: Size(26, 26),
-                painter: _RoomGridIconPainter(),
-              ),
+              child: Image.asset('assets/tgparty/rooms/basic_tool.webp', width: 28, height: 28, fit: BoxFit.contain),
             ),
           ],
         ),
@@ -3814,6 +3916,8 @@ class UserInfoBottomSheet extends StatelessWidget {
     required this.selfMicMuted,
     this.onToggleSelfMic,
     this.onModerateUser,
+    this.accessToken = '',
+    this.onSendGift,
   });
 
   final Map<String, dynamic> user;
@@ -3822,6 +3926,8 @@ class UserInfoBottomSheet extends StatelessWidget {
   final bool selfMicMuted;
   final Future<bool> Function()? onToggleSelfMic;
   final Future<bool> Function(String targetUserId, String action)? onModerateUser;
+  final String accessToken;
+  final Future<void> Function(Map<String, dynamic> user)? onSendGift;
 
   String _value(List<String> keys, [String fallback = '']) {
     for (final key in keys) {
@@ -3919,11 +4025,29 @@ class UserInfoBottomSheet extends StatelessWidget {
     return 0;
   }
 
+  void _openFullProfile(BuildContext context, String name, String userId, String avatar) {
+    if (userId.trim().isEmpty || accessToken.trim().isEmpty) {
+      showCenteredNotification(context, const SnackBar(content: Text('تعذر فتح الملف الشخصي')));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => PublicProfilePage(
+        name: name,
+        userId: userId,
+        accessToken: accessToken,
+        userCode: _value(['userCode', 'happyId', 'gaboId', 'publicId', 'happy_id', 'gabo_id']),
+        photoUrl: avatar,
+        bio: _value(['bio', 'about']),
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = _value(['name', 'displayName', 'username'], 'مستخدم');
     final id = _value(['userCode', 'happyId', 'gaboId', 'publicId', 'happy_id', 'gabo_id'], '—');
     final avatar = _value(['avatarUrl', 'avatar', 'photoUrl']);
+    final userId = _value(['userId', 'id', 'user_id']);
     final country = _value(
       ['countryName', 'country_name', 'country'],
     );
@@ -4034,6 +4158,33 @@ class UserInfoBottomSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ProfileActionButton(
+                            icon: Icons.person_rounded,
+                            label: 'الملف الشخصي',
+                            color: const Color(0xFF7953B5),
+                            onTap: () => _openFullProfile(context, name, userId, avatar),
+                          ),
+                        ),
+                        if (!isMe && onSendGift != null) ...[
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: _ProfileActionButton(
+                              icon: Icons.card_giftcard_rounded,
+                              label: 'إرسال هدية',
+                              color: const Color(0xFFB58B35),
+                              onTap: () async {
+                                Navigator.of(context).pop();
+                                await onSendGift!(user);
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     if (isMe)
                       _ProfileActionButton(
                         icon: selfMicMuted ? Icons.mic_off_rounded : Icons.mic_rounded,
@@ -4103,9 +4254,12 @@ class UserInfoBottomSheet extends StatelessWidget {
                     color: const Color(0xFFE8E4EC),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: avatar.startsWith('http')
-                      ? HappyNetworkImage(avatar, width: 110, height: 110, fit: BoxFit.cover)
-                      : const Icon(Icons.person_rounded, size: 58, color: Color(0xFF9A93A1)),
+                  child: GestureDetector(
+                    onTap: () => _openFullProfile(context, name, userId, avatar),
+                    child: avatar.startsWith('http')
+                        ? HappyNetworkImage(avatar, width: 110, height: 110, fit: BoxFit.cover)
+                        : const Icon(Icons.person_rounded, size: 58, color: Color(0xFF9A93A1)),
+                  ),
                 ),
               ),
             ],

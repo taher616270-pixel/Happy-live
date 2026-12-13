@@ -1,0 +1,240 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "diamond_balance": {
+            "owner": "agencies",
+            "type": "bigint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "agency_id": {
+            "owner": "agencies",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_host": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "whatsapp": {
+            "owner": "agencies",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "old_usd": {
+            "owner": "agencies",
+            "type": "decimal",
+            "unsigned": false,
+            "length": null,
+            "precision": [
+                20,
+                4
+            ],
+            "nullable": false,
+            "default": "0.0000",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "target_usd": {
+            "owner": "agencies",
+            "type": "decimal",
+            "unsigned": false,
+            "length": null,
+            "precision": [
+                20,
+                4
+            ],
+            "nullable": false,
+            "default": "0.0000",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "target_token_usd": {
+            "owner": "agencies",
+            "type": "decimal",
+            "unsigned": false,
+            "length": null,
+            "precision": [
+                20,
+                4
+            ],
+            "nullable": false,
+            "default": "0.0000",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_manger": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "today_days": {
+            "owner": "agencies",
+            "type": "smallint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "monthly_days": {
+            "owner": "agencies",
+            "type": "smallint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "total_days": {
+            "owner": "agencies",
+            "type": "smallint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "appear_charger_agency": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "1",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "join_agency_date": {
+            "owner": "agencies",
+            "type": "varchar",
+            "unsigned": false,
+            "length": 255,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": "utf8mb4",
+            "collation": "utf8mb4_unicode_ci"
+        },
+        "earnings_transfer_enabled": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "target_earning_needs_update": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "is_bd": {
+            "owner": "agencies",
+            "type": "tinyint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "scale": {
+            "owner": "agencies",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "exchange_diamonds": {
+            "owner": "agencies",
+            "type": "bigint",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {
+        "idx_users_agency_id": {
+            "owner": "agencies",
+            "unique": false,
+            "columns": [
+                "agency_id"
+            ]
+        }
+    },
+    "foreign_keys": {}
+}

@@ -6,6 +6,7 @@ class Message {
     required this.senderName,
     required this.senderAvatar,
     required this.text,
+    this.imageUrl,
     required this.createdAt,
   });
 
@@ -15,6 +16,7 @@ class Message {
   final String senderName;
   final String senderAvatar;
   final String text;
+  final String? imageUrl;
   final DateTime createdAt;
 
   factory Message.fromJson(Map<String, dynamic> json) => Message(
@@ -24,6 +26,7 @@ class Message {
         senderName: (json['senderName'] ?? '').toString(),
         senderAvatar: (json['senderAvatar'] ?? '').toString(),
         text: (json['text'] ?? '').toString(),
+        imageUrl: (json['imageUrl'] ?? json['image_url'])?.toString(),
         createdAt: DateTime.tryParse((json['createdAt'] ?? '').toString()) ?? DateTime.fromMillisecondsSinceEpoch(0),
       );
 
@@ -34,6 +37,7 @@ class Message {
         'senderName': senderName,
         'senderAvatar': senderAvatar,
         'text': text,
+        if (imageUrl != null) 'imageUrl': imageUrl,
         'createdAt': createdAt.toIso8601String(),
       };
 }

@@ -1,0 +1,56 @@
+# What the agency feature keeps on the phone.
+hive:
+  - box: agency_badges
+    key: agency_badges
+    type: String (JSON list of AgencyBadgeModel)
+    what: >
+      The agency badge catalog (id, image...) fetched from /agency-badges. Kept
+      as the offline fallback: used only when the network call fails. Merged by
+      id on every successful fetch (new/changed ids added, ids the server no
+      longer returns removed).
+    constant: KeysManager.AGENCY_BADDES_BOX / KeysManager.AGENCY_BADGES_KEY
+    written_by:
+      - lib/src/features/agency/presentation/badges_sync/get_agency_badges_bloc.dart (_getAgencyBadgesEvent, after a successful fetch with changes)
+    read_by:
+      - lib/src/features/agency/presentation/badges_sync/get_agency_badges_bloc.dart (same event: fallback on API failure, and the merge base on success)
+      - nothing else in lib reads the cached list or the bloc state today
+    loaded:
+      when: after each app-check, from AgencyModule.onAppConfig, when the snapshot says the panel published newer badges (`agency_badges`). The box is opened at startup in lib/main.dart (~line 379).
+    cleared:
+      when: never by the app
+      note: >
+        Not cleared on logout, account switch or Settings > clear cache. It is
+        public catalog data, not account data. Removing the agency feature
+        leaves it on the phone unused.
+  - box: last_time_cache
+    key: last_time_cache_agency_badges
+    type: int (UTC seconds)
+    what: >
+      Stamp of the last badge sync. It is sent to the server in every app-check
+      as `badges_agency_time`; the server answers `badges_agency` true when the
+      panel has newer badges. Without the stamp the server would call the
+      catalog stale on every launch.
+    constant: KeysManager.Last_Time_Cache_Box / agencyStamp (the agency announces it to the app-check request)
+    written_by:
+      - lib/src/features/agency/presentation/badges_sync/get_agency_badges_bloc.dart (after every successful fetch)
+    read_by:
+      - lib/src/features/auth/data/data_source/base_auth_remote_data_source.dart (~line 541, the app-check request body)
+    cleared:
+      when: never by the app
+  - box: user
+    key: host_agency_status
+    type: bool
+    what: >
+      Whether the panel's host_agency setting shows the agency entry in the
+      profile menus. Default false (a closed door is not shown).
+    constant: KeysManager.USER_BOX / KeysManager.IS_HOST_AGENCY_VISIBLE_KEY
+    written_by:
+      - lib/src/features/agency/agency_module.dart (onAppConfig, on every app-check whose answer carries the flag)
+    read_by:
+      - lib/src/features/agency/agency_module.dart (onAppStart, cold start: copies it into HostAgencyVisibility before the network answers)
+      - indirectly via HostAgencyVisibility (core), which the profile screens and the profile menus of the looks read
+    cleared:
+      when: never by the app (overwritten on each app-check)
+      note: Device flag from the server config, shared by every account on the phone.
+shared_preferences: []
+cache: []
