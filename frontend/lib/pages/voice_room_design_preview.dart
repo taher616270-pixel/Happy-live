@@ -3017,12 +3017,12 @@ Widget _roomActionButton({
                   border: Border.all(color: Colors.white38),
                   color: Colors.black.withOpacity(.20),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.chat_bubble_outline, color: Colors.white, size: 23),
-                    SizedBox(width: 7),
-                    Text('مرحبا', style: TextStyle(color: Colors.white, fontSize: 14)),
+                    Image.asset('assets/tgparty/rooms/chat_icon.webp', width: 23, height: 23, fit: BoxFit.contain),
+                    const SizedBox(width: 7),
+                    const Text('مرحبا', style: TextStyle(color: Colors.white, fontSize: 14)),
                   ],
                 ),
               ),
@@ -3061,17 +3061,14 @@ Widget _roomActionButton({
               borderRadius: BorderRadius.circular(24),
               child: Padding(
                 padding: EdgeInsets.all(3),
-                child: Icon(Icons.card_giftcard, color: HL.c(0xFFFFA726), size: 32),
+                child: Image.asset('assets/tgparty/rooms/send_gift_room.png', width: 32, height: 32, fit: BoxFit.contain),
               ),
             ),
             const SizedBox(width: 13),
             InkWell(
               onTap: onRoomTools,
               borderRadius: BorderRadius.circular(8),
-              child: const CustomPaint(
-                size: Size(26, 26),
-                painter: _RoomGridIconPainter(),
-              ),
+              child: Image.asset('assets/tgparty/rooms/basic_tool.webp', width: 28, height: 28, fit: BoxFit.contain),
             ),
           ],
         ),
