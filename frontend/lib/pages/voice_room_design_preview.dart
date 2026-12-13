@@ -25,6 +25,7 @@ import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/models/mic_layout.dart';
 import 'edit_profile_page.dart';
 import 'public_profile_page.dart';
+import 'package:share_plus/share_plus.dart';
 import '../contrib/contrib_api.dart';
 import '../cannon/cannon_sheet.dart';
 import '../cannon/cannon_api.dart';
@@ -1412,11 +1413,23 @@ class VoiceRoomDesignPreview extends StatelessWidget {
         },
         onFollow: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('ميزة المتابعة قريبًا')));
+          final ownerId = ownerMember.id.trim();
+          if (ownerId.isEmpty || accessToken.trim().isEmpty) {
+            showCenteredNotification(context, const SnackBar(content: Text('تعذر فتح ملف صاحب الغرفة')));
+            return;
+          }
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => PublicProfilePage(
+              name: ownerMember.name,
+              userId: ownerId,
+              accessToken: accessToken,
+              photoUrl: ownerMember.avatarUrl,
+            ),
+          ));
         },
         onJoin: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('ميزة الانضمام للمجموعة قريبًا')));
+          showCenteredNotification(context, const SnackBar(content: Text('لا توجد مجموعة مرتبطة بهذه الغرفة حاليًا')));
         },
         onSettings: () {
           Navigator.of(context).pop();
@@ -1440,7 +1453,12 @@ class VoiceRoomDesignPreview extends StatelessWidget {
         },
         onInvite: () {
           Navigator.of(context).pop();
-          showCenteredNotification(context, const SnackBar(content: Text('دعوة الأعضاء قريبًا')));
+          final roomName = (room['name'] ?? room['roomName'] ?? 'غرفة صوتية').toString();
+          final roomCode = _roomInfoString(['roomCode', 'room_code', 'code']);
+          final inviteText = roomCode.isEmpty
+              ? 'تعال إلى غرفة $roomName على Happy Live'
+              : 'تعال إلى غرفة $roomName على Happy Live\nرمز الغرفة: $roomCode';
+          unawaited(Share.share(inviteText, subject: 'دعوة إلى غرفة $roomName'));
         },
         accessToken: accessToken,
       );

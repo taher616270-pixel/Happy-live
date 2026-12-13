@@ -3174,17 +3174,98 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
-  void _showChatToolMessage(String label) {
-    _showMessage('$label — واجهة تجريبية للمرحلة الأولى');
+  void _showRoomMembers() {
+    final membersById = <String, Map<String, dynamic>>{};
+    for (final seat in _seats) {
+      final id = (seat['userId'] ?? '').toString().trim();
+      if (id.isNotEmpty) membersById[id] = <String, dynamic>{...seat, 'seatNumber': seat['seatNumber']};
+    }
+    for (final visitor in _audienceUsers) {
+      final id = (visitor['userId'] ?? '').toString().trim();
+      if (id.isNotEmpty) membersById.putIfAbsent(id, () => Map<String, dynamic>.from(visitor));
+    }
+    final members = membersById.values.toList()
+      ..sort((a, b) {
+        final aSeat = a['seatNumber'] is num ? (a['seatNumber'] as num).toInt() : 999;
+        final bSeat = b['seatNumber'] is num ? (b['seatNumber'] as num).toInt() : 999;
+        return aSeat.compareTo(bSeat);
+      });
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.c(0xFF21182B),
+      isScrollControlled: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: SizedBox(
+            height: MediaQuery.of(sheetContext).size.height * .65,
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                Text('أعضاء الغرفة (' + members.length.toString() + ')',
+                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 10),
+                Expanded(
+                  child: members.isEmpty
+                      ? const Center(child: Text('لا يوجد أعضاء ظاهرون حاليًا', style: TextStyle(color: Colors.white70)))
+                      : ListView.separated(
+                          itemCount: members.length,
+                          separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(.08), height: 1),
+                          itemBuilder: (_, index) {
+                            final member = members[index];
+                            final id = (member['userId'] ?? '').toString();
+                            final name = (member['name'] ?? 'مستخدم').toString();
+                            final avatar = (member['avatarUrl'] ?? member['avatar'] ?? '').toString();
+                            final seat = member['seatNumber'] is num ? (member['seatNumber'] as num).toInt() : null;
+                            final subtitle = seat != null
+                                ? 'على المايك رقم $seat'
+                                : member['isRoomModerator'] == true ? 'مشرف الغرفة' : 'مستمع';
+                            return ListTile(
+                              leading: _chatAvatar(avatar, name, size: 42),
+                              title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                              subtitle: Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                              onTap: () {
+                                Navigator.of(sheetContext).pop();
+                                _showChatUserProfile(Message(
+                                  id: 'member-$id',
+                                  type: 'text',
+                                  senderId: id,
+                                  senderName: name,
+                                  senderAvatar: avatar,
+                                  text: '',
+                                  createdAt: DateTime.now(),
+                                ));
+                              },
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _showRoomChatMenu() {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: HL.c(0xFF21182B),
-      builder: (context) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(leading: Icon(Icons.people_outline, color: _gold), title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('أعضاء الغرفة'); }),
-        ListTile(leading: Icon(Icons.flag_outlined, color: _gold), title: const Text('إبلاغ', style: TextStyle(color: Colors.white)), onTap: () { Navigator.pop(context); _showChatToolMessage('الإبلاغ'); }),
+      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ListTile(
+          leading: Icon(Icons.people_outline, color: _gold),
+          title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)),
+          onTap: () { Navigator.pop(sheetContext); _showRoomMembers(); },
+        ),
+        ListTile(
+          leading: Icon(Icons.flag_outlined, color: _gold),
+          title: const Text('إبلاغ', style: TextStyle(color: Colors.white)),
+          onTap: () {
+            Navigator.pop(sheetContext);
+            _showMessage('خدمة الإبلاغ عن الغرفة غير مفعّلة في خادم Happy Live الحالي');
+          },
+        ),
       ])),
     );
   }
