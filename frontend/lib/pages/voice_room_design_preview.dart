@@ -758,19 +758,11 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                         child: HappyNetworkImage(visibleAvatar, fit: BoxFit.cover),
                                       )
                                     else if (occupied && !micStyleUrl.startsWith('https://'))
-                                      Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: 20)
+                                      Image.asset('assets/tgparty/rooms/mic_on.webp', width: 22, height: 22, fit: BoxFit.contain)
                                     else if (locked && !micStyleUrl.startsWith('https://'))
-                                      Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: 20)
+                                      Image.asset('assets/tgparty/rooms/lock_seat.png', width: 30, height: 30, fit: BoxFit.contain)
                                     else if (!micStyleUrl.startsWith('https://'))
-                                      const Center(
-                                        child: CustomPaint(
-                                          size: Size(22, 22),
-                                          painter: ChairCustomPainter(
-                                            color: Color(0xFF9A98A6),
-                                            strokeWidth: 2.0,
-                                          ),
-                                        ),
-                                      ),
+                                      Image.asset('assets/tgparty/rooms/seat.png', width: 30, height: 30, fit: BoxFit.contain),
                                   ],
                                 ),
                               ),
@@ -814,7 +806,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(3),
                             decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                            child: const Icon(Icons.mic_off_rounded, size: 10, color: Color(0xFFE91E63)),
+                            child: Image.asset('assets/tgparty/rooms/mic_off.webp', width: 12, height: 12, fit: BoxFit.contain),
                           ),
                         ),
                       ),
@@ -2255,18 +2247,10 @@ Widget _roomActionButton({
                               ),
                             if (!visibleAvatar.startsWith('http') && !micStyleUrl.startsWith('https://'))
                               occupied
-                                  ? Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: slot.big ? 22 : 19)
+                                  ? Image.asset('assets/tgparty/rooms/mic_on.webp', width: slot.big ? 24 : 20, height: slot.big ? 24 : 20, fit: BoxFit.contain)
                                   : locked
-                                      ? Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: slot.big ? 22 : 19)
-                                      : Center(
-                                          child: CustomPaint(
-                                            size: Size(slot.big ? 24 : 20, slot.big ? 24 : 20),
-                                            painter: const ChairCustomPainter(
-                                              color: Color(0xFF9A98A6),
-                                              strokeWidth: 2.0,
-                                            ),
-                                          ),
-                                        ),
+                                      ? Image.asset('assets/tgparty/rooms/lock_seat.png', width: slot.big ? 30 : 26, height: slot.big ? 30 : 26, fit: BoxFit.contain)
+                                      : Image.asset('assets/tgparty/rooms/seat.png', width: slot.big ? 30 : 26, height: slot.big ? 30 : 26, fit: BoxFit.contain),
                             if (!micStyleUrl.startsWith('https://') && !occupied && number == firstJoinSeat && visibleAvatar.startsWith('http'))
                               const CustomPaint(painter: _DashedCircleBorderPainter()),
                           ],
@@ -2313,10 +2297,9 @@ Widget _roomActionButton({
                         child: Container(
                           padding: const EdgeInsets.all(3),
                           decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                          child: Icon(
-                            muted ? Icons.mic_off_rounded : Icons.mic_rounded,
-                            size: 11,
-                            color: muted ? const Color(0xFFE91E63) : const Color(0xFF319B70),
+                          child: Image.asset(
+                            muted ? 'assets/tgparty/rooms/mic_off.webp' : 'assets/tgparty/rooms/mic_on.webp',
+                            width: 13, height: 13, fit: BoxFit.contain,
                           ),
                         ),
                       ),
@@ -2550,18 +2533,10 @@ Widget _roomActionButton({
                                     )
                                   else if (!micStyleUrl.startsWith('https://'))
                                     occupied
-                                        ? Icon(Icons.mic_rounded, color: Colors.white.withOpacity(.92), size: slot.big ? 18 : 16)
+                                        ? Image.asset('assets/tgparty/rooms/mic_on.webp', width: slot.big ? 20 : 18, height: slot.big ? 20 : 18, fit: BoxFit.contain)
                                         : locked
-                                            ? Icon(Icons.lock_outline, color: Colors.white.withOpacity(.92), size: slot.big ? 18 : 16)
-                                            : Center(
-                                                child: CustomPaint(
-                                                  size: Size(slot.big ? 22 : 18, slot.big ? 22 : 18),
-                                                  painter: const ChairCustomPainter(
-                                                    color: Color(0xFF9A98A6),
-                                                    strokeWidth: 1.8,
-                                                  ),
-                                                ),
-                                              ),
+                                            ? Image.asset('assets/tgparty/rooms/lock_seat.png', width: slot.big ? 28 : 24, height: slot.big ? 28 : 24, fit: BoxFit.contain)
+                                            : Image.asset('assets/tgparty/rooms/seat.png', width: slot.big ? 28 : 24, height: slot.big ? 28 : 24, fit: BoxFit.contain),
                                   if (!micStyleUrl.startsWith('https://') && !occupied && number == joinSeatNumber && visibleAvatar.startsWith('http'))
                                     const CustomPaint(painter: _DashedCircleBorderPainter()),
                                 ],
