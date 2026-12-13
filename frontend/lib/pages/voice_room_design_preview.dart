@@ -76,6 +76,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onUpgradeRoom,
     this.onOpenGifts,
     this.onSendUserGift,
+    this.onInviteToSeat,
     this.onOpenGames,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
@@ -163,6 +164,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final Future<void> Function(String roomId, int level)? onUpgradeRoom;
   final VoidCallback? onOpenGifts;
   final Future<void> Function(Map<String, dynamic> user)? onSendUserGift;
+  final Future<bool> Function(int seatNumber, Map<String, dynamic> target)? onInviteToSeat;
   final VoidCallback? onOpenGames;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
@@ -2655,16 +2657,20 @@ Widget _roomActionButton({
                   ),
                 )
               else ...[
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 5),
-                    child: _EmptySeatAction(
-                      icon: Icons.business_center_outlined,
-                      label: 'دعوة',
-                      onTap: () {},
+                if (canModerateUsers && onInviteToSeat != null)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 5),
+                      child: _EmptySeatAction(
+                        icon: Icons.person_add_alt_1_rounded,
+                        label: 'دعوة للمايك',
+                        onTap: () {
+                          Navigator.of(sheetContext).pop();
+                          _showInviteToSeatDialog(context, seatNumber);
+                        },
+                      ),
                     ),
                   ),
-                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 5),
@@ -2680,6 +2686,73 @@ Widget _roomActionButton({
                   ),
                 ),
               ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showInviteToSeatDialog(BuildContext context, int seatNumber) {
+    final candidates = audienceUsers
+        .where((user) => (user['userId'] ?? user['id'] ?? '').toString().trim().isNotEmpty)
+        .toList();
+    if (candidates.isEmpty) {
+      showCenteredNotification(context, const SnackBar(content: Text('لا يوجد مستمعون متاحون لدعوتهم الآن')));
+      return;
+    }
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          height: MediaQuery.of(sheetContext).size.height * .58,
+          padding: EdgeInsets.fromLTRB(14, 14, 14, MediaQuery.of(sheetContext).padding.bottom + 10),
+          decoration: BoxDecoration(
+            color: HL.c(0xFF211936),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+            border: Border(top: BorderSide(color: HL.c(0xFF493866))),
+          ),
+          child: Column(
+            children: [
+              Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white38, borderRadius: BorderRadius.circular(8))),
+              const SizedBox(height: 14),
+              const Text('اختر مستمعًا لدعوته إلى المايك', style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)),
+              const SizedBox(height: 12),
+              Expanded(
+                child: ListView.separated(
+                  itemCount: candidates.length,
+                  separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(.10), height: 1),
+                  itemBuilder: (_, index) {
+                    final user = candidates[index];
+                    final userName = (user['name'] ?? 'مستخدم').toString();
+                    final avatar = (user['avatarUrl'] ?? user['avatar'] ?? '').toString();
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      leading: HappyNetworkAvatar(
+                        url: avatar,
+                        size: 42,
+                        backgroundColor: Colors.white12,
+                        fallback: const Icon(Icons.person, color: Colors.white70),
+                      ),
+                      title: Text(userName, maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      subtitle: Text('دعوة إلى المايك رقم $seatNumber',
+                        style: TextStyle(color: Colors.white.withOpacity(.60), fontSize: 11)),
+                      trailing: Icon(Icons.mic_rounded, color: HL.c(0xFFE8C477)),
+                      onTap: () async {
+                        Navigator.of(sheetContext).pop();
+                        final sent = await onInviteToSeat?.call(seatNumber, user) ?? false;
+                        if (!sent && context.mounted) {
+                          showCenteredNotification(context, const SnackBar(content: Text('تعذر إرسال الدعوة، تحقق من اتصال الغرفة')));
+                        }
+                      },
+                    );
+                  },
+                ),
+              ),
             ],
           ),
         ),

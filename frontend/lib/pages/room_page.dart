@@ -339,6 +339,29 @@ class _RoomPageState extends State<RoomPage> {
   void _handleSeatSocketEvent(Map<String, dynamic> event) {
     if (!mounted) return;
     final type = event['type']?.toString();
+    if (type == 'seat_invitation') {
+      unawaited(_showSeatInvitation(event));
+      return;
+    }
+    if (type == 'seat_invitation_sent') {
+      final targetName = (event['targetName'] ?? 'المستخدم').toString();
+      _showMessage('تم إرسال دعوة المايك إلى $targetName');
+      return;
+    }
+    if (type == 'seat_invitation_error') {
+      final message = switch (event['code']) {
+        'permission_denied' => 'لا تملك صلاحية دعوة المستخدمين إلى المايك',
+        'target_not_in_room' => 'المستخدم لم يعد موجودًا في الغرفة',
+        'target_already_on_mic' => 'المستخدم على المايك بالفعل',
+        'seat_occupied' => 'هذا المايك أصبح مشغولًا',
+        'seat_locked' => 'هذا المايك مقفل',
+        'voice_disabled' => 'خدمة الصوت متوقفة حاليًا',
+        'mic_restricted' => 'سياسة الغرفة لا تسمح بدعوة هذا المستخدم',
+        _ => 'تعذر إرسال دعوة المايك',
+      };
+      _showMessage(message);
+      return;
+    }
     if (type == 'room_gift') {
       _showRoomGiftOverlay(event);
       return;
@@ -635,6 +658,61 @@ class _RoomPageState extends State<RoomPage> {
           .timeout(const Duration(seconds: 4)).catchError((_) => http.Response('', 500));
     }
     super.dispose();
+  }
+
+  Future<void> _showSeatInvitation(Map<String, dynamic> event) async {
+    final seatNumber = int.tryParse((event['seatNumber'] ?? '').toString());
+    final inviterName = (event['fromName'] ?? 'صاحب الغرفة').toString();
+    if (seatNumber == null || seatNumber < 1 || seatNumber > 24 || _mySeat != null) return;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: AlertDialog(
+          backgroundColor: HL.c(0xFF211936),
+          title: const Text('دعوة للصعود إلى المايك', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+          content: Text('$inviterName دعاك للصعود إلى المايك رقم $seatNumber. هل تريد الانضمام؟',
+            style: const TextStyle(color: Colors.white70, height: 1.5)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('رفض', style: TextStyle(color: Colors.white70)),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: HL.c(0xFFE8C477), foregroundColor: HL.c(0xFF211936)),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('قبول الدعوة', style: TextStyle(fontWeight: FontWeight.w900)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted == true && mounted) {
+      await _selectSeat(seatNumber);
+    }
+  }
+
+  Future<bool> _inviteUserToSeat(int seatNumber, Map<String, dynamic> target) async {
+    if (!_isRoomOwner && !_amRoomModerator) {
+      _showMessage('لا تملك صلاحية دعوة المستخدمين إلى المايك');
+      return false;
+    }
+    final targetUserId = (target['userId'] ?? target['id'] ?? '').toString().trim();
+    if (targetUserId.isEmpty || targetUserId == _seatStateStore.currentUserId) {
+      _showMessage('تعذر تحديد المستخدم المطلوب');
+      return false;
+    }
+    final socket = _seatSocket;
+    if (socket == null || !socket.isConnected) {
+      _showMessage('انتظر اتصال الغرفة ثم أعد إرسال الدعوة');
+      return false;
+    }
+    return socket.send({
+      'type': 'invite_to_seat',
+      'targetUserId': targetUserId,
+      'seatNumber': seatNumber,
+    });
   }
 
   Future<void> _refreshSeats() async {
@@ -3652,6 +3730,7 @@ class _RoomPageState extends State<RoomPage> {
       onUpgradeRoom: upgradeRoom,
       onOpenGifts: _openRoomGiftPicker,
       onSendUserGift: (target) => _openRoomGiftPicker(targetRecipient: target),
+      onInviteToSeat: _inviteUserToSeat,
       onOpenGames: () => _openRoomGames(context),
       onOpenCannonRoom: _openCannonBannerRoom,
       onRoomSettingsChanged: _refreshSeats,

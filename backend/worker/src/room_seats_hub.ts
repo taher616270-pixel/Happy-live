@@ -109,6 +109,7 @@ export class RoomSeatsHub {
   private roomId = '';
   private seatControls: Record<string, { isLocked: boolean; isMuted: boolean }> = {};
   private readonly sockets = new Map<WebSocket, SocketIdentity>();
+  private readonly inviteCooldowns = new Map<string, number>();
   private mutationQueue: Promise<void> = Promise.resolve();
   private whoMicMode = "membersOnly";
   private roomBattleTeamMode = false;
@@ -600,6 +601,69 @@ export class RoomSeatsHub {
       this.broadcast({ type: "room_counter", counter: this.publicRoomCounter() });
       this.send(socket, { type: "room_counter_ack", ok: true });
       await this.scheduleExpiry();
+      return;
+    }
+
+    if (message.type === "invite_to_seat") {
+      if (!identity.isRoomOwner && !identity.isRoomModerator) {
+        this.send(socket, { type: "seat_invitation_error", code: "permission_denied" });
+        return;
+      }
+      const targetUserId = typeof message.targetUserId === "string" ? message.targetUserId.trim() : "";
+      const seatNumber = Number(message.seatNumber);
+      const seatLimit = await this.configuredSeatLimit();
+      if (!targetUserId || targetUserId === identity.userId ||
+          !Number.isInteger(seatNumber) || seatNumber < 1 || seatNumber > seatLimit) {
+        this.send(socket, { type: "seat_invitation_error", code: "invalid_invitation" });
+        return;
+      }
+      if (!this.snapshot.voiceEnabled) {
+        this.send(socket, { type: "seat_invitation_error", code: "voice_disabled" });
+        return;
+      }
+      if (this.seatControls[String(seatNumber)]?.isLocked === true) {
+        this.send(socket, { type: "seat_invitation_error", code: "seat_locked" });
+        return;
+      }
+      if (this.snapshot.seats[String(seatNumber)]) {
+        this.send(socket, { type: "seat_invitation_error", code: "seat_occupied" });
+        return;
+      }
+      if (Object.values(this.snapshot.seats).some((seat) => seat.userId === targetUserId)) {
+        this.send(socket, { type: "seat_invitation_error", code: "target_already_on_mic" });
+        return;
+      }
+      const targetEntry = [...this.sockets.entries()].find(([candidate, member]) =>
+        member.userId === targetUserId && candidate.readyState === WebSocket.OPEN
+      );
+      if (!targetEntry) {
+        this.send(socket, { type: "seat_invitation_error", code: "target_not_in_room" });
+        return;
+      }
+      const [, targetIdentity] = targetEntry;
+      if (this.whoMicMode === "ownerAndAdmins" && !targetIdentity.isRoomOwner && !targetIdentity.isRoomModerator) {
+        this.send(socket, { type: "seat_invitation_error", code: "mic_restricted" });
+        return;
+      }
+      const now = Date.now();
+      const lastInvite = this.inviteCooldowns.get(identity.userId) ?? 0;
+      if (now - lastInvite < 2500) {
+        this.send(socket, { type: "seat_invitation_error", code: "rate_limited" });
+        return;
+      }
+      this.inviteCooldowns.set(identity.userId, now);
+      this.send(targetEntry[0], {
+        type: "seat_invitation",
+        seatNumber,
+        fromUserId: identity.userId,
+        fromName: identity.name
+      });
+      this.send(socket, {
+        type: "seat_invitation_sent",
+        targetUserId,
+        targetName: targetIdentity.name,
+        seatNumber
+      });
       return;
     }
 
