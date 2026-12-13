@@ -77,6 +77,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onOpenGifts,
     this.onSendUserGift,
     this.onInviteToSeat,
+    this.onPickChatImage,
     this.onOpenGames,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
@@ -165,6 +166,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final VoidCallback? onOpenGifts;
   final Future<void> Function(Map<String, dynamic> user)? onSendUserGift;
   final Future<bool> Function(int seatNumber, Map<String, dynamic> target)? onInviteToSeat;
+  final Future<void> Function()? onPickChatImage;
   final VoidCallback? onOpenGames;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
@@ -2888,8 +2890,8 @@ Widget _roomActionButton({
                         child: Row(
                           children: [
                             IconButton(
-                              tooltip: 'الصور',
-                              onPressed: () {},
+                              tooltip: 'إرسال صورة',
+                              onPressed: onPickChatImage == null ? null : () => unawaited(onPickChatImage!()),
                               icon: const Icon(Icons.image_outlined,
                                   color: Colors.white70, size: 27),
                             ),
@@ -2903,12 +2905,6 @@ Widget _roomActionButton({
                                 ),
                                 child: Row(
                                   children: [
-                                    IconButton(
-                                      tooltip: 'تنسيق النص',
-                                      onPressed: () {},
-                                      icon: const Icon(Icons.text_fields,
-                                          color: Colors.white70, size: 25),
-                                    ),
                                     Expanded(
                                       child: TextField(
                                         controller: chatController,
@@ -2938,8 +2934,8 @@ Widget _roomActionButton({
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: 'الملصقات',
-                                      onPressed: () {},
+                                      tooltip: 'الرموز التعبيرية',
+                                      onPressed: () => _showRoomEmojiPicker(dialogContext),
                                       icon: const Icon(
                                         Icons.face_retouching_natural,
                                         color: Colors.white70,
@@ -3070,6 +3066,50 @@ Widget _roomActionButton({
                 ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showRoomEmojiPicker(BuildContext context) {
+    const emojis = <String>[
+      '😀','😂','🥰','😍','😘','😎','😭','😡','👏','🙏','❤️','💔',
+      '🔥','✨','🎉','🎁','🌹','💎','👑','👍','👎','🤝','🥳','😴',
+      '🤔','🙈','💯','⭐','🫶','💖','🤣','😇','🤩','😢','💪','🎶',
+    ];
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.c(0xFF211936),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
+            children: emojis.map((emoji) => InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {
+                final value = chatController.value;
+                final selection = value.selection;
+                final start = selection.isValid ? selection.start : value.text.length;
+                final end = selection.isValid ? selection.end : value.text.length;
+                final nextText = value.text.replaceRange(start, end, emoji);
+                if (nextText.length <= 100) {
+                  chatController.value = TextEditingValue(
+                    text: nextText,
+                    selection: TextSelection.collapsed(offset: start + emoji.length),
+                  );
+                }
+                Navigator.of(sheetContext).pop();
+                chatFocusNode.requestFocus();
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: Text(emoji, style: const TextStyle(fontSize: 29)),
+              ),
+            )).toList(),
           ),
         ),
       ),
