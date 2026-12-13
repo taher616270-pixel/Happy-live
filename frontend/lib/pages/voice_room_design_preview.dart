@@ -24,6 +24,7 @@ import 'package:provider/provider.dart';
 import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/models/mic_layout.dart';
 import 'edit_profile_page.dart';
+import 'public_profile_page.dart';
 import '../contrib/contrib_api.dart';
 import '../cannon/cannon_sheet.dart';
 import '../cannon/cannon_api.dart';
@@ -74,6 +75,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onPkOpen,
     this.onUpgradeRoom,
     this.onOpenGifts,
+    this.onSendUserGift,
     this.onOpenGames,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
@@ -160,6 +162,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final VoidCallback? onPkOpen;
   final Future<void> Function(String roomId, int level)? onUpgradeRoom;
   final VoidCallback? onOpenGifts;
+  final Future<void> Function(Map<String, dynamic> user)? onSendUserGift;
   final VoidCallback? onOpenGames;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
@@ -2699,6 +2702,8 @@ Widget _roomActionButton({
         selfMicMuted: user['isMe'] == true ? selfMicMuted : user['isMuted'] == true,
         onToggleSelfMic: onToggleSelfMic,
         onModerateUser: onModerateUser,
+        accessToken: accessToken,
+        onSendGift: onSendUserGift,
       ),
     );
   }
@@ -3780,6 +3785,8 @@ class UserInfoBottomSheet extends StatelessWidget {
     required this.selfMicMuted,
     this.onToggleSelfMic,
     this.onModerateUser,
+    this.accessToken = '',
+    this.onSendGift,
   });
 
   final Map<String, dynamic> user;
@@ -3788,6 +3795,8 @@ class UserInfoBottomSheet extends StatelessWidget {
   final bool selfMicMuted;
   final Future<bool> Function()? onToggleSelfMic;
   final Future<bool> Function(String targetUserId, String action)? onModerateUser;
+  final String accessToken;
+  final Future<void> Function(Map<String, dynamic> user)? onSendGift;
 
   String _value(List<String> keys, [String fallback = '']) {
     for (final key in keys) {
@@ -3885,11 +3894,29 @@ class UserInfoBottomSheet extends StatelessWidget {
     return 0;
   }
 
+  void _openFullProfile(BuildContext context, String name, String userId, String avatar) {
+    if (userId.trim().isEmpty || accessToken.trim().isEmpty) {
+      showCenteredNotification(context, const SnackBar(content: Text('تعذر فتح الملف الشخصي')));
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => PublicProfilePage(
+        name: name,
+        userId: userId,
+        accessToken: accessToken,
+        userCode: _value(['userCode', 'happyId', 'gaboId', 'publicId', 'happy_id', 'gabo_id']),
+        photoUrl: avatar,
+        bio: _value(['bio', 'about']),
+      ),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final name = _value(['name', 'displayName', 'username'], 'مستخدم');
     final id = _value(['userCode', 'happyId', 'gaboId', 'publicId', 'happy_id', 'gabo_id'], '—');
     final avatar = _value(['avatarUrl', 'avatar', 'photoUrl']);
+    final userId = _value(['userId', 'id', 'user_id']);
     final country = _value(
       ['countryName', 'country_name', 'country'],
     );
@@ -4000,6 +4027,33 @@ class UserInfoBottomSheet extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 18),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _ProfileActionButton(
+                            icon: Icons.person_rounded,
+                            label: 'الملف الشخصي',
+                            color: const Color(0xFF7953B5),
+                            onTap: () => _openFullProfile(context, name, userId, avatar),
+                          ),
+                        ),
+                        if (!isMe && onSendGift != null) ...[
+                          const SizedBox(width: 9),
+                          Expanded(
+                            child: _ProfileActionButton(
+                              icon: Icons.card_giftcard_rounded,
+                              label: 'إرسال هدية',
+                              color: const Color(0xFFB58B35),
+                              onTap: () async {
+                                Navigator.of(context).pop();
+                                await onSendGift!(user);
+                              },
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
                     if (isMe)
                       _ProfileActionButton(
                         icon: selfMicMuted ? Icons.mic_off_rounded : Icons.mic_rounded,
@@ -4069,9 +4123,12 @@ class UserInfoBottomSheet extends StatelessWidget {
                     color: const Color(0xFFE8E4EC),
                   ),
                   clipBehavior: Clip.antiAlias,
-                  child: avatar.startsWith('http')
-                      ? HappyNetworkImage(avatar, width: 110, height: 110, fit: BoxFit.cover)
-                      : const Icon(Icons.person_rounded, size: 58, color: Color(0xFF9A93A1)),
+                  child: GestureDetector(
+                    onTap: () => _openFullProfile(context, name, userId, avatar),
+                    child: avatar.startsWith('http')
+                        ? HappyNetworkImage(avatar, width: 110, height: 110, fit: BoxFit.cover)
+                        : const Icon(Icons.person_rounded, size: 58, color: Color(0xFF9A93A1)),
+                  ),
                 ),
               ),
             ],

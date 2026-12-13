@@ -1724,6 +1724,8 @@ class _RoomPageState extends State<RoomPage> {
             selfMicMuted: isMe ? _selfMicMuted : user['isMuted'] == true,
             onToggleSelfMic: _toggleSelfMic,
             onModerateUser: _moderateRoomUser,
+            accessToken: widget.accessToken,
+            onSendGift: (target) => _openRoomGiftPicker(targetRecipient: target),
           );
         },
       ),
@@ -3649,6 +3651,7 @@ class _RoomPageState extends State<RoomPage> {
           : null,
       onUpgradeRoom: upgradeRoom,
       onOpenGifts: _openRoomGiftPicker,
+      onSendUserGift: (target) => _openRoomGiftPicker(targetRecipient: target),
       onOpenGames: () => _openRoomGames(context),
       onOpenCannonRoom: _openCannonBannerRoom,
       onRoomSettingsChanged: _refreshSeats,
