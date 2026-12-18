@@ -125,7 +125,7 @@ class RegionBackground extends StatelessWidget {
     // old hardcoded top->bottom.
     return Container(
       decoration: BoxDecoration(
-        gradient: ColorManager.buildRegionGradient(
+        gradient: AppRole.regionGradient(
           colors,
           region.direction,
           region.reverse,

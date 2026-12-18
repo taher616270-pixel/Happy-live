@@ -143,7 +143,7 @@ abstract final class AppNum {
     }
     // Left-to-right isolate: a sign or suffix never hops to the wrong side of
     // the digits when the text sits inside Arabic.
-    return isolate ? '⁦$out⁩' : out;
+    return isolate ? '\u2066$out\u2069' : out;
   }
 
   static ({bool negative, String whole, String fraction})? _split(Object? v) {

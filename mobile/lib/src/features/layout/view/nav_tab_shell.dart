@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:general/src/core/base/home_screen.dart';
 import 'package:general/src/core/base/nav_tab.dart';
 
 /// What a shell look draws for a tab's icon in one state; null leaves that state to the tab.
@@ -56,11 +57,11 @@ class NavTabShell {
     return navTabById(id)?.withFeaturePendingFallback();
   }
 
-  /// Opens the tab the panel's `default_screen` names (the first tab when that one is
-  /// not in the bar) and enters it.
+  /// Opens the tab the panel's home choice names (`home_screen`, else the old `default_screen`; the first tab when neither is in the
+  /// bar) and enters it.
   NavTab start(String? defaultScreen) {
     final bar = tabs;
-    final tab = bar[navStartIndexIn(bar, defaultScreen)];
+    final tab = bar[homeStartIndexIn(bar, defaultScreen)];
     _activeId = tab.id;
     tab.onEntered?.call();
     return tab;

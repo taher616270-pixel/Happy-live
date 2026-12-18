@@ -200,9 +200,9 @@ class GradientNameText extends StatelessWidget {
                   minWidth: 0,
                 ),
                 child: Shimmer.fromColors(
-                  highlightColor: color ?? ColorManager.textPrimary,
+                  highlightColor: color ?? AppRole.textPrimary,
                   baseColor:
-                      (color ?? ColorManager.textPrimary).withValues(alpha: 0.6),
+                      (color ?? AppRole.textPrimary).withValues(alpha: 0.6),
                   loop: shimmerLoop,
                   child: AutoScrollText(
                     text: text,

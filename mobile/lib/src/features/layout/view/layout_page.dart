@@ -29,6 +29,8 @@ class _LayoutPageState extends State<LayoutPage>
 
   /// What this bar DRAWS now, after the look hid and added tabs: read every time, so a look that changes follows. A feature asks it about its own tab (the live leaves the home's strip only
   /// when this bar has its tab). It holds this page only while it is the answer ([NavBarNow.clear] with it, on dispose).
+  // NavBarNow.clear compares this function by identity, so it stays one stored closure and not a method tear-off.
+  // ignore: prefer_function_declarations_over_variables
   late final Set<String> Function() _barIds = () => {for (final t in _shell.tabs) t.id};
 
   /// A look that hides tabs hides them before the first one opens. Read here only for that; the build reads the look again.
@@ -230,16 +232,19 @@ class LayoutShellScaffold extends StatelessWidget {
     if (!hasBar) {
       return Scaffold(body: SafeArea(top: false, child: body));
     }
-    // The bar is the chosen look of `layout.bottom_bar`; none chosen (or one nobody registered) is the classic bar.
-    return LookBuilder<NavBarLook>(
-      point: layoutBarPoint,
-      builder: (context, look) => Scaffold(
-        backgroundColor: look?.scaffoldBackground?.call(),
-        body: body,
-        bottomNavigationBar: look != null
-            ? look.build(tabs, tabs[index].id, onTap)
-            : ClassicNavBar(tabs: tabs, index: index, onTap: onTap),
-      ),
+    // The bar is the chosen look of `layout.bottom_bar`; none chosen (or one nobody brought) is the classic bar.
+    return ListenableBuilder(
+      listenable: Look.changes,
+      builder: (context, _) {
+        final look = chosenNavBar();
+        return Scaffold(
+          backgroundColor: look?.scaffoldBackground?.call(),
+          body: body,
+          bottomNavigationBar: look != null
+              ? look.build(tabs, tabs[index].id, onTap)
+              : ClassicNavBar(tabs: tabs, index: index, onTap: onTap),
+        );
+      },
     );
   }
 }

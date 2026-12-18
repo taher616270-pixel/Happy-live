@@ -1,4 +1,3 @@
-import 'package:equatable/equatable.dart';
 import 'package:general/src/core/index.dart';
 
 /// One person of a couple on a couples board.

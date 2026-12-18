@@ -24,7 +24,7 @@ class ListTileBody extends StatelessWidget {
     final Widget? lead = iconBuilder != null
         ? iconBuilder!(context)
         : icon != null
-            ? Icon(icon, color: ColorManager.iconColor)
+            ? Icon(icon, color: AppRole.icon)
             : null;
     return InkWell(
       onTap: onTap,

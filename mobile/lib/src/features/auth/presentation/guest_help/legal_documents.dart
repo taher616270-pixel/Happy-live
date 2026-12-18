@@ -82,7 +82,7 @@ class _LegalPageState extends State<LegalPage> {
                 await Methods.safeLaunchUrl(url);
                 return true;
               },
-              textStyle: context.bodyLarge.colorExt(ColorManager.textPrimary),
+              textStyle: context.bodyLarge.colorExt(AppRole.textPrimary),
             ),
           );
         },

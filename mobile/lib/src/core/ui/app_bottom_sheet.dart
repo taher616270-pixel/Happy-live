@@ -26,7 +26,7 @@ Future<T?> showAppBottomSheet<T>(
     isDismissible: dismissible,
     enableDrag: dismissible,
     backgroundColor: ColorManager.transparent,
-    barrierColor: barrierColor ?? spec?.barrier,
+    barrierColor: barrierColor ?? spec?.barrierColor,
     builder: (sheetContext) {
       if (bare) {
         // A sheet opened from inside this one is over the scene too.

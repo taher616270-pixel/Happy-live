@@ -31,6 +31,7 @@ BRAND="tools/brand/$NAME"
 PY="$(command -v python3 || command -v python || true)"
 [ -n "$PY" ] || { echo "!! apply-identity: python not found (needed for the status-bar icon)"; exit 1; }
 "$PY" tools/set_app_identity.py --brand "$BRAND" "$@"
+# The client build exports REQUIRE_OWN_STAT_ICON=1: gen-stat-icon.py then fails (and so does this script) for a client without its own glyph.
 "$PY" tools/gen-stat-icon.py "$NAME"
 if [ ! -d "$BRAND" ]; then
   echo ">> apply-identity: no $BRAND — skipping (create it with your logo.png/icon.png)"

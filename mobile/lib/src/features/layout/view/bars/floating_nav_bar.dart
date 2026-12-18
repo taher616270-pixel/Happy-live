@@ -75,15 +75,15 @@ class FloatingNavBar extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(_pillRadius.r),
                     child: RegionBackground(
-                      descriptor: ColorManager.navRegion,
+                      descriptor: AppRole.navRegion,
                       fallback: (_) =>
-                          Container(color: ColorManager.bottomNavColor),
+                          Container(color: AppRole.navBar),
                       child: NavBarIconStyle(
                         size: 24.h,
                         activeColor: AppRole.accent,
                         // Derived from the bar's own colour, not a fixed white,
                         // so a buyer whose bar is white still sees its icons.
-                        inactiveColor: ColorManager.bottomNavInactiveColor,
+                        inactiveColor: AppRole.navInactive,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
@@ -124,7 +124,7 @@ class FloatingNavBar extends StatelessWidget {
   }
 
   /// The raised, pink-gradient circular center action: morphs into a
-  /// TikTok-style "+" when its tab is already current. Sits outside the
+  /// "+" when its tab is already current. Sits outside the
   /// pill's [ClipRRect] so it is never cropped.
   Widget _buildRaisedCenterItem({
     required NavTab tab,
@@ -143,7 +143,7 @@ class FloatingNavBar extends StatelessWidget {
             end: AlignmentDirectional.bottomEnd,
           ),
           shape: BoxShape.circle,
-          border: Border.all(color: ColorManager.background, width: 3),
+          border: Border.all(color: AppRole.background, width: 3),
           boxShadow: [
             BoxShadow(
               color: AppRole.accent.withValues(alpha: 0.45),
@@ -164,7 +164,7 @@ class FloatingNavBar extends StatelessWidget {
             isSelected ? Icons.add : Icons.play_arrow_rounded,
             // The raised button is filled with the accent, so its glyph is
             // whatever stays readable on the accent - not always white.
-            color: ColorManager.inkOn(AppRole.accent),
+            color: AppRole.inkOn(AppRole.accent),
             size: 26.sp,
           ),
         ),

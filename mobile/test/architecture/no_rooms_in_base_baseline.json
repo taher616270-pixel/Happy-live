@@ -1,0 +1,17 @@
+{
+  "lib/src/core/base/stream_engine_errors.dart": 1,
+  "lib/src/features/achievement/medals_strings.dart": 9,
+  "lib/src/features/agency/agency_assets.dart": 3,
+  "lib/src/features/agency/agency_strings.dart": 3,
+  "lib/src/features/agency/presentation/host_agency/view/widgets/first_tab_manager_screen.dart": 2,
+  "lib/src/features/agency/presentation/ranking/agency_rank_container_widget.dart": 4,
+  "lib/src/features/agency/presentation/ranking/old/old_agency_rank_container_widget.dart": 4,
+  "lib/src/features/agency/presentation/ranking/old/old_top_three_agency_widget.dart": 2,
+  "lib/src/features/agency/presentation/ranking/top_three_agency_widget.dart": 2,
+  "lib/src/features/chats/chat_row_actions.dart": 1,
+  "lib/src/features/chats/chats_end_points.dart": 1,
+  "lib/src/features/chats/data/engine/outbox_worker.dart": 6,
+  "lib/src/features/gift/data/model/send_gift_model.dart": 2,
+  "lib/src/features/payment_gateways/presentation/charge_agency/view/component/host_withdrawel_screen/view/widgets/country_select_widget.dart": 1,
+  "lib/src/features/payment_gateways/presentation/charge_agency/view/component/host_withdrawel_screen/view/widgets/payment_select_widget.dart": 1
+}

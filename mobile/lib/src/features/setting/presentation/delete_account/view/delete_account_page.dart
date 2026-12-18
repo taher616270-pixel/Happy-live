@@ -54,7 +54,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                   textAlign: TextAlign.center,
                   style: context.bodyMedium
                       .size(14)
-                      .colorExt(ColorManager.textPrimary),
+                      .colorExt(AppRole.textPrimary),
                 ),
                 AppSpace.xl.hBox,
                 Container(
@@ -69,7 +69,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                     style: context.bodyMedium
                         .size(15)
                         .copyWith(height: 1.5)
-                        .colorExt(ColorManager.textPrimary),
+                        .colorExt(AppRole.textPrimary),
                   ),
                 ),
                 AppSpace.xl.hBox,
@@ -89,7 +89,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
                           StringManager.chooseDeletionReason.tr(),
                           style: context.bodyMedium.w500
                               .size(15)
-                              .colorExt(ColorManager.textPrimary),
+                              .colorExt(AppRole.textPrimary),
                         ),
                         AppSpace.sm.hBox,
                         ...state.reasons.map(

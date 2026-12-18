@@ -31,7 +31,7 @@ class MicoNavBar extends StatelessWidget {
   /// The colours the bar is painted with: the panel's own region when it is a colour or a gradient, else the page colour (an image region has no colour
   /// to read, the page colour stands for it).
   static List<Color> get grounds {
-    final region = ColorManager.navRegion;
+    final region = AppRole.navRegion;
     if (region != null && region.isRenderable && (region.type == 'color' || region.type == 'gradient')) {
       final parsed = [for (final hex in region.colors) Methods.safeHexColor(hex)].whereType<Color>().toList();
       if (parsed.isNotEmpty) return parsed;
@@ -40,10 +40,10 @@ class MicoNavBar extends StatelessWidget {
   }
 
   /// The lit tab: the strongest ink of the bar's own ground, black on white, white on a dark bar, whatever the panel painted it.
-  static Color get lit => ColorManager.readableInk(ColorManager.inkOn(grounds.first), grounds);
+  static Color get lit => AppRole.readableInk(AppRole.inkOn(grounds.first), grounds);
 
   /// A tab that is not lit: the panel's quiet ink where it reads on the ground, else the grey that does.
-  static Color get idle => ColorManager.readableInk(ColorManager.bottomNavInactiveColor, grounds, minRatio: 3);
+  static Color get idle => AppRole.readableInk(AppRole.navInactive, grounds, minRatio: 3);
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class MicoNavBar extends StatelessWidget {
       // the system buttons under the bar take its colour (they were black under a light bar)
       value: SystemUiOverlayStyle(
         systemNavigationBarColor: ground,
-        systemNavigationBarIconBrightness: ColorManager.inkOn(ground) == ColorMath.black ? Brightness.dark : Brightness.light,
+        systemNavigationBarIconBrightness: AppRole.inkOn(ground) == ColorMath.black ? Brightness.dark : Brightness.light,
         systemNavigationBarDividerColor: ground,
       ),
       child: _bar(),
@@ -67,7 +67,7 @@ class MicoNavBar extends StatelessWidget {
         ],
       ),
       child: RegionBackground(
-        descriptor: ColorManager.navRegion,
+        descriptor: AppRole.navRegion,
         // white as the real one (the page colour), the lit tab and its label in the strongest ink (black on white), not the accent
         fallback: (_) => ColoredBox(color: AppRole.surface),
         child: SafeArea(
@@ -122,7 +122,7 @@ class MicoNavBar extends StatelessWidget {
 
   /// The accent running into its edge colour (the design draws the pill as a gradient); flat where the two are too alike to show one.
   static List<Color> get pillFills =>
-      ColorManager.colorDistance(AppRole.accent, AppRole.primaryEdge) >= _pillRampApart ? [AppRole.accent, AppRole.primaryEdge] : [AppRole.accent];
+      AppRole.colorDistance(AppRole.accent, AppRole.primaryEdge) >= _pillRampApart ? [AppRole.accent, AppRole.primaryEdge] : [AppRole.accent];
 
   Widget _pill(bool selected) {
     final fills = pillFills;
@@ -135,7 +135,7 @@ class MicoNavBar extends StatelessWidget {
         gradient: fills.length == 1 ? null : LinearGradient(colors: fills),
         borderRadius: BorderRadius.circular(_pillRadius.r),
       ),
-      child: Icon(selected ? Icons.add : Icons.play_arrow_rounded, color: ColorManager.readableInk(AppRole.onAccent, fills), size: _pillGlyph.sp),
+      child: Icon(selected ? Icons.add : Icons.play_arrow_rounded, color: AppRole.readableInk(AppRole.onAccent, fills), size: _pillGlyph.sp),
     );
   }
 

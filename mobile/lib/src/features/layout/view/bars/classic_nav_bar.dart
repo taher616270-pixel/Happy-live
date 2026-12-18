@@ -33,11 +33,11 @@ class ClassicNavBar extends StatelessWidget {
       // otherwise the legacy single-color derived gradient
       // so existing apps look identical.
       child: RegionBackground(
-        descriptor: ColorManager.navRegion,
+        descriptor: AppRole.navRegion,
         fallback: (_) => DecoratedBox(
           decoration: BoxDecoration(
             gradient: GradientHelper.buildGradientFromBottomColor(
-              ColorManager.bottomNavColor,
+              AppRole.navBar,
             ),
           ),
         ),
@@ -55,21 +55,21 @@ class ClassicNavBar extends StatelessWidget {
                     label: tab.drawnLabelKey.tr(),
                   ),
               ],
-              backgroundColor: ColorManager.transparent,
+              backgroundColor: Colors.transparent,
               currentIndex: index,
               type: BottomNavigationBarType.fixed,
               onTap: (i) => onTap(tabs[i]),
               elevation: 0,
-              selectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(ColorManager.bottomNavActiveColor),
+              selectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(AppRole.navActive),
               showSelectedLabels: showLabels,
               showUnselectedLabels: showLabels,
-              selectedItemColor: ColorManager.bottomNavActiveColor,
+              selectedItemColor: AppRole.navActive,
               // Two bugs in one expression. The literal white hid every other tab on
               // any bar that is not dark — a buyer's bar can be white now. And the
               // `..withValues` was a CASCADE, so the alpha it looks like it applies was
               // thrown away and the colour went out at full strength.
-              unselectedItemColor: ColorManager.bottomNavInactiveColor,
-              unselectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(ColorManager.bottomNavInactiveColor),
+              unselectedItemColor: AppRole.navInactive,
+              unselectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(AppRole.navInactive),
             ),
           ),
         ),

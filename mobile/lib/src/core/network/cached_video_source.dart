@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:general/src/core/cache/asset_cache_base.dart';
 import 'package:general/src/core/cache/image_cache_manager.dart';

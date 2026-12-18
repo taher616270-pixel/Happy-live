@@ -62,7 +62,7 @@ class AppLinkCard extends StatelessWidget {
                 children: [
                   if (image != null) AspectRatio(key: const ValueKey('link_card_image'), aspectRatio: 1.91, child: image!),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -76,7 +76,7 @@ class AppLinkCard extends StatelessWidget {
                         ),
                         if (line != null)
                           Padding(
-                            padding: EdgeInsets.only(top: AppSpace.xs),
+                            padding: const EdgeInsets.only(top: AppSpace.xs),
                             child: Text(
                               line,
                               key: const ValueKey('link_card_description'),
@@ -87,7 +87,7 @@ class AppLinkCard extends StatelessWidget {
                           ),
                         if (domain.isNotEmpty)
                           Padding(
-                            padding: EdgeInsets.only(top: AppSpace.xs),
+                            padding: const EdgeInsets.only(top: AppSpace.xs),
                             child: Text(
                               domain,
                               key: const ValueKey('link_card_domain'),
@@ -133,7 +133,7 @@ class AppLinkPreviewBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double thumb = AppSize.avatarMd;
+    const double thumb = AppSize.avatarMd;
     return Container(
       key: const ValueKey('link_preview_bar'),
       decoration: BoxDecoration(
@@ -143,7 +143,7 @@ class AppLinkPreviewBar extends StatelessWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadiusDirectional.horizontal(start: Radius.circular(AppRadius.md)),
+            borderRadius: const BorderRadiusDirectional.horizontal(start: Radius.circular(AppRadius.md)),
             child: SizedBox(
               width: thumb,
               height: thumb,
@@ -156,7 +156,7 @@ class AppLinkPreviewBar extends StatelessWidget {
           ),
           Expanded(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpace.md, vertical: AppSpace.xs),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,

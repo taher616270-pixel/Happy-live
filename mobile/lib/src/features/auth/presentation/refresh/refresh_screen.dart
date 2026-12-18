@@ -6,7 +6,7 @@ class RefreshScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.scaffoldBg,
+      backgroundColor: AppRole.page,
       body: SafeArea(
         child: AppErrorView(
           message: StringManager.connectionProblemHint.tr(),

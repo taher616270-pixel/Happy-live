@@ -1,11 +1,14 @@
+import 'package:general/src/core/base/stream_engine_errors.dart';
+
 /// Errors a module knows are harmless noise or recoverable, so the app's error handler does not report them as
-/// crashes. A module that owns a plugin registers what its errors look like; the base knows none of them.
+/// crashes. The stream engine's own errors (stream_engine_errors.dart) are known here from the start, once, whichever feature
+/// runs on the engine; a module that owns any other plugin registers what that plugin's errors look like.
 abstract final class KnownErrors {
   static final Set<String> _quietStack = {};
-  static final List<List<String>> _quietMessages = [];
-  static final Set<String> _nonFatal = {};
-  static final Set<String> _nonFatalStack = {};
-  static final List<List<String>> _nonFatalAllOf = [];
+  static final List<List<String>> _quietMessages = [...streamEngineQuietMessages];
+  static final Set<String> _nonFatal = {...streamEngineNonFatal};
+  static final Set<String> _nonFatalStack = {...streamEngineNonFatalStack};
+  static final List<List<String>> _nonFatalAllOf = [...streamEngineNonFatalAllOf];
 
   /// Errors to swallow: [stack] are signatures found in the stack trace, each [messageAllOf] group is
   /// a set of fragments that must all be in the error text.

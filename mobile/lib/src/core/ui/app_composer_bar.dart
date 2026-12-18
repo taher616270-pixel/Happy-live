@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:general/src/core/index.dart';
 
 /// The write box of a chat, WhatsApp style: attach, the field, then the camera and the

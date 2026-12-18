@@ -33,28 +33,28 @@ class CustomSearchBar extends StatelessWidget {
         controller: controller,
         keyboardType: TextInputType.text,
         // Theme card surface, so it follows the dark and light looks.
-        fillColor: ColorManager.surfaceCardColor,
+        fillColor: AppRole.card,
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         onSubmitted: onSubmit,
-        textColor: ColorManager.textPrimary,
+        textColor: AppRole.textPrimary,
         border: OutlineInputBorder(
           borderSide: BorderSide(
-            color: ColorManager.surfaceCardColor,
+            color: AppRole.card,
             width: 1,
           ),
           borderRadius: 30.radius,
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide(
-            color: ColorManager.surfaceCardColor,
+            color: AppRole.card,
             width: 1,
           ),
           borderRadius: 30.radius,
         ),
         enabledBorder: OutlineInputBorder(
           borderSide: BorderSide(
-            color: ColorManager.surfaceCardColor,
+            color: AppRole.card,
             width: 1,
           ),
           borderRadius: 30.radius,

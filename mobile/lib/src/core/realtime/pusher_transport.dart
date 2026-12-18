@@ -172,6 +172,9 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
   DateTime? _authPausedUntil;
 
   bool _started = false;
+
+  /// True once the native plugin was handed its key: before that it holds no Pusher object, and every call on it ends in a NullPointerException on its side.
+  bool _initialized = false;
   bool _signedIn = false;
   bool _connected = false;
   bool _releasedByLifecycle = false;
@@ -346,6 +349,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
       _lifecycleBound = true;
     }
     try {
+      _initialized = true;
       await _port.init(
         apiKey: RemoteAppConfig.pusherKey,
         cluster: RemoteAppConfig.pusherCluster,
@@ -399,12 +403,12 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
     _refused.clear();
     for (final entry in open) {
       try {
-        await _port.unsubscribe(entry.key);
+        if (_initialized) await _port.unsubscribe(entry.key);
       } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'PusherTransport.disconnect.unsubscribe'); }
       await entry.value.close();
     }
     try {
-      await _port.disconnect();
+      if (_initialized) await _port.disconnect();
     } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'PusherTransport.disconnect.port'); }
     _setConnected(false);
   }
@@ -883,7 +887,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
     _authPump = null;
     _cancelJoinWatches();
     _joined.clear();
-    unawaited(_port.disconnect().catchError((Object _) {}));
+    if (_initialized) unawaited(_port.disconnect().catchError((Object _) {}));
   }
 
   Future<void> _reopen() async {

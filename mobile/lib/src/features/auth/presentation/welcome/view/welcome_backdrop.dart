@@ -2,11 +2,11 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:general/src/core/index.dart';
 
-Color get themedWelcomeInk => ColorManager.welcomeInk;
-Color get welcomeDeep => ColorManager.welcomeDeep;
+Color get themedWelcomeInk => AppRole.welcomeInk;
+Color get welcomeDeep => AppRole.welcomeDeep;
 
 /// The three soft circles of the no-video intro background.
-List<Color> get welcomeGlowColors => ColorManager.welcomeGlow;
+List<Color> get welcomeGlowColors => AppRole.welcomeGlow;
 
 /// The intro background when the panel has no login video: the dark gradient
 /// with three soft blurred circles in the theme's colours, and no icons.

@@ -1,6 +1,7 @@
 library index;
 
 // Global
+export 'package:general/src/core/base/excluded_regions.dart';
 export 'package:general/src/core/base/public_id.dart';
 export 'package:general/src/core/base/active_sessions.dart';
 export 'package:general/main.dart';
@@ -113,7 +114,6 @@ export 'package:general/src/core/widgets/region_background.dart';
 
 //parameters
 export 'package:general/src/core/base/parameters.dart';
-export 'package:general/src/core/base/region_filter.dart';
 // app-shell bloc
 export 'package:general/src/core/bloc/layout_bloc.dart';
 

@@ -78,7 +78,7 @@ class _SearchScreenState extends State<SearchScreen> {
           final users = state.data?.users ?? const <UserEntity>[];
           final extras = state.data?.extras ?? const <String, Object?>{};
           if (state.reqState == RequestState.idle) {
-            return AppEmptyState(
+            return const AppEmptyState(
               title: StringManager.searchByNameOrId,
               icon: Icons.search_rounded,
             );
@@ -99,7 +99,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     SearchUserRow(
                       user: user,
                       endIcon: ForwardChevron(
-                        color: ColorManager.iconColor.withValues(alpha: (0.5)),
+                        color: AppRole.icon.withValues(alpha: (0.5)),
                         size: 15,
                       ),
                     ),

@@ -37,7 +37,7 @@ class EmailAuthScaffold extends StatelessWidget {
                   subtitle!,
                   style: context.bodyLarge
                       .size(16)
-                      .colorExt(ColorManager.textPrimary),
+                      .colorExt(AppRole.textPrimary),
                 ),
               ],
               AppSpace.xxxl.hBox,

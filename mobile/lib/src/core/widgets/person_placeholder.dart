@@ -39,7 +39,7 @@ class PersonPlaceholder extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         border: border,
-        color: ColorManager.role.avatarPlaceholder,
+        color: AppRole.avatarPlaceholder,
         shape: shape ?? BoxShape.rectangle,
         borderRadius: shape == BoxShape.circle
             ? null

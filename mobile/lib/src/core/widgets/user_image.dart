@@ -59,7 +59,7 @@ class UserImage extends StatelessWidget {
           height: imageSize,
           decoration: BoxDecoration(
             border:
-                border ?? Border.all(color: ColorManager.transparent, width: 0),
+                border ?? Border.all(color: Colors.transparent, width: 0),
             borderRadius: radius ??
                 BorderRadius.circular((overlaySize ?? imageSize ?? 70.w) / 2),
           ),

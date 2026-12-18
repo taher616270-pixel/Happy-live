@@ -30,7 +30,7 @@ abstract final class AppText {
   static TextStyle preview(BuildContext context, {Color? color}) =>
       context.bodyMedium.size(previewSize).w400.colorExt(color ?? AppRole.textSecondary);
 
-  /// 11 / w500: a badge or a chip label.
+  /// 12 / w500: a badge or a chip label.
   static TextStyle micro(BuildContext context, {Color? color}) =>
       context.bodyMedium.size(minSize).w500.colorExt(color ?? AppRole.textSecondary);
 }

@@ -23,7 +23,7 @@ class RefreshIndicatorWidget extends StatelessWidget {
     return RefreshIndicator.adaptive(
       strokeWidth: 2.0,
       color: color ?? AppRole.primaryEdge,
-      backgroundColor: ColorManager.scaffoldBg,
+      backgroundColor: AppRole.page,
       onRefresh: onRefresh,
       notificationPredicate: notificationPredicate,
       child: child,

@@ -143,25 +143,26 @@ translation file in this repository.
 The app is drawn in one of two looks, and the base decides which: the user's pick in
 Settings > Appearance (follow the device, light or dark; kept in Hive), or the device's
 own setting while the pick is "follow the device". `AppThemeMode` (`core/theme/`) is the
-only place that answers, and `ColorManager.palette` is the only place that turns the
+only place that answers, and the kit's machinery (`lib/src/core/ui`) is the only place that turns the
 answer into colours.
 
 What your feature does about it is nothing, as long as it draws from roles:
 
-- **Use `ColorManager` roles, never a colour of your own.** `background`, `card`
-  (`surfaceCardColor`), `textPrimary`, `textSecondary`, `cardBorderColor` (hairlines),
-  `borderStrongColor` (the border of a field or an outlined button), `primary`,
-  `primaryGradient`, the nav roles, and `accentTertiaryColor`. Each one has a dark and
-  a light value; the screen is written once.
+- **A colour has one name: `AppRole`** (`lib/src/core/ui/app_tokens.dart`), never a colour of your own.
+  `AppRole.page`, `card`, `textPrimary`, `textSecondary`, `border` (hairlines), `borderStrong` (the
+  border of a field or an outlined button), `accent`, the nav roles (`navBar`, `navActive`, `navInactive`)
+  and the inks worked out from them (`inkOn`, `actionInk`, `accentText`). Each one has a dark and a light
+  value; the screen is written once. `ColorManager`, `PanelColors`, `AppPalette` and `LegacyColors` are
+  the machinery behind it: a screen never names them (test/architecture/colour_one_name_test.dart).
 - **Never write `Color(0x...)`, `Color.fromRGBO`, or a named `Colors.<name>` (`Colors.white`, `Colors.black`, `Colors.red`...) in a screen.** They do
   not follow the look: a white label is invisible on the light page, a black one on the
   dark. A card that must always be dark or light, such as the one over a video, takes
-  its colours from a named palette (`AppPalette.defaultDark` is the dark one), not from
+  its colours from a named palette (`AppRole.darkPalette` is the dark one), not from
   literals.
-- **Dark is fixed.** Every theme gets the same dark palette.
-  The colours set in the panel apply to the **light** look only (the
-  `brand_*` seven, applied over the base light palette). So never test a panel colour
-  in dark: it is not there by design.
+- **Dark is worked out, not chosen.** The admin sets six colours in the panel; the server works out
+  every role from them, once for light and once for dark (`GET /api/colors`, `palette.light` and
+  `palette.dark`), and keeps the text readable. A theme with its own colours brings both looks too.
+  So test a panel colour in light and in dark. The whole map is in `docs/UI-AND-THEMES.md`.
 - **Read the roles inside `build`, not once at startup**, so a screen follows the look
   when it changes. After a change the app restarts from the splash, so a screen is
   built again in the new look.

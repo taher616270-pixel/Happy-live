@@ -134,23 +134,23 @@ class _MainLayout extends StatelessWidget {
           // background to the root layer; [BodyThemeBackground] picks which of
           // the two actually paints.
           final isBodyThemeEnabled =
-              ColorManager.hasBodyThemeDesign;
+              AppRole.pagePainted;
 
           Widget content = _buildMainContent(context);
 
           if (isBodyThemeEnabled) {
-            // Panel-driven text color. ColorManager.textPrimary already falls
+            // Panel-driven text color. AppRole.textPrimary already falls
             // back to the adaptive white(dark)/black(light) default when no
             // panel override is set; a panel override wins over that default.
-            final textColor = ColorManager.textPrimary;
+            final textColor = AppRole.textPrimary;
             final currentTheme = Theme.of(context);
 
             content = Theme(
               data: currentTheme.copyWith(
-                scaffoldBackgroundColor: ColorManager.transparent,
+                scaffoldBackgroundColor: Colors.transparent,
                 appBarTheme: const AppBarTheme(
-                  backgroundColor: ColorManager.transparent,
-                  surfaceTintColor: ColorManager.transparent,
+                  backgroundColor: Colors.transparent,
+                  surfaceTintColor: Colors.transparent,
                 ),
                 textTheme: currentTheme.textTheme.apply(
                   bodyColor: textColor,
@@ -174,7 +174,7 @@ class _MainLayout extends StatelessWidget {
 
   Widget _buildMainContent(BuildContext context) {
     return Container(
-      color: ColorManager.transparent,
+      color: Colors.transparent,
       // The offline strip takes its own row above the screens (it never covers a header).
       child: ConnectionBarShell(
         // The app-wide layer a feature installed (the strip + floating windows); without one the strip alone is drawn.

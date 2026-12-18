@@ -4,10 +4,10 @@ import 'package:general/src/core/base/slots.dart';
 import 'package:general/src/core/base/strip_queue.dart';
 import 'package:general/src/core/index.dart';
 
-/// The app-wide strip place: draws [child] and, over it, the item the
-/// [StripQueue] is showing, through the [StripRenderer] registered for its
-/// kind. It names no feature: whoever owns a kind registers its renderer and
-/// sends the content (over the `ticker` channel or into the queue).
+/// The app-wide strip place: draws [child] and, over it, every visible
+/// [StripRenderer] in order. A renderer draws its own banners (its feature
+/// feeds it); the [StripQueue]'s current item is handed to the renderer of its
+/// kind only. It names no feature.
 class OverlayStripHost extends StatelessWidget {
   const OverlayStripHost({super.key, this.child});
 
@@ -51,15 +51,8 @@ class OverlayStripHost extends StatelessWidget {
               return ValueListenableBuilder<StripItem?>(
                 valueListenable: StripQueue.current,
                 builder: (context, item, _) {
-                  if (item == null) return const SizedBox.shrink();
-                  StripRenderer? renderer;
-                  for (final r in stripRenderers.visible()) {
-                    if (r.id == item.kind) {
-                      renderer = r;
-                      break;
-                    }
-                  }
-                  if (renderer == null) {
+                  final renderers = stripRenderers.visible();
+                  if (item != null && !renderers.any((r) => r.id == item.kind)) {
                     // Nobody draws this kind (its feature is not installed or
                     // is closed): skip it so the line keeps moving.
                     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,15 +60,30 @@ class OverlayStripHost extends StatelessWidget {
                         StripQueue.dismissCurrent();
                       }
                     });
-                    return const SizedBox.shrink();
                   }
-                  if (!open && renderer.gated) return const SizedBox.shrink();
-                  // Its own element: a renderer that throws while building
-                  // shows Flutter's error box in its place.
-                  return Builder(
-                    key: ValueKey('strip_${item.id}'),
-                    builder: (context) => renderer!
-                        .builder(context, item, StripQueue.dismissCurrent),
+                  // The layer covers the screen and takes no room of its own: a
+                  // renderer's Positioned is placed against the whole screen even
+                  // while another one draws an empty box, and where nothing is
+                  // drawn a touch reaches the screen below.
+                  return Positioned.fill(
+                    child: Stack(
+                      children: [
+                        for (final r in renderers)
+                          if (open || !r.gated)
+                            // Its own element (a fresh one per queue item): a
+                            // renderer that throws while building shows Flutter's
+                            // error box in its place, the others keep drawing.
+                            Builder(
+                              key: ValueKey(item != null && item.kind == r.id
+                                  ? 'strip_${r.id}_${item.id}'
+                                  : 'strip_${r.id}'),
+                              builder: (context) => r.builder(
+                                  context,
+                                  item != null && item.kind == r.id ? item : null,
+                                  StripQueue.dismissCurrent),
+                            ),
+                      ],
+                    ),
                   );
                 },
               );

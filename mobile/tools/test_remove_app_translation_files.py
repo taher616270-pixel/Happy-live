@@ -38,6 +38,17 @@ def link_dir(link, target):
         return False
 
 
+def unlink_dir(link):
+    """Remove the link [link] made by link_dir, never what it points at: a junction goes with rmdir (Windows), a symlink with unlink
+    (rmdir refuses a symlink on Linux: NotADirectoryError)."""
+    if not os.path.lexists(link):
+        return
+    if os.name == 'nt':
+        os.rmdir(link)
+    else:
+        os.unlink(link)
+
+
 def load_text(path):
     with open(path, encoding='utf-8') as f:
         return f.read()
@@ -371,7 +382,7 @@ class Links(unittest.TestCase):
         if not link_dir(path, target):
             self.skipTest('this machine does not allow a directory link')
         # the link only, never what is behind it
-        self.addCleanup(lambda: os.path.lexists(path) and os.rmdir(path))
+        self.addCleanup(unlink_dir, path)
         return path
 
     def test_an_assets_yaml_behind_a_linked_folder_is_left_alone(self):
@@ -458,7 +469,7 @@ class Steps(unittest.TestCase):
         os.makedirs(link.parent, exist_ok=True)
         if not link_dir(str(link), target):
             self.skipTest('this machine does not allow a directory link')
-        self.addCleanup(lambda: os.path.lexists(link) and os.rmdir(link))
+        self.addCleanup(unlink_dir, link)
         return target
 
     def test_a_language_file_that_is_a_link_is_odd_not_a_file_to_delete(self):

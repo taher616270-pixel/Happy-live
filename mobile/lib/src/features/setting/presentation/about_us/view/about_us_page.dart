@@ -85,8 +85,8 @@ class _AboutUsPageState extends State<AboutUsPage>
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
                         colors: [
-                          ColorManager.primary.withValues(alpha: 0.1),
-                          ColorManager.primary.withValues(alpha: 0.05),
+                          AppRole.accent.withValues(alpha: 0.1),
+                          AppRole.accent.withValues(alpha: 0.05),
                         ],
                       ),
                     ),
@@ -107,7 +107,7 @@ class _AboutUsPageState extends State<AboutUsPage>
                   style: context.bodyLarge
                       .size(28)
                       .bold
-                      .colorExt(ColorManager.textPrimary),
+                      .colorExt(AppRole.textPrimary),
                 ),
 
                 AppSpace.sm.hBox,
@@ -116,7 +116,7 @@ class _AboutUsPageState extends State<AboutUsPage>
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: AppSpace.lg.w, vertical: AppSpace.sm.h),
                   decoration: BoxDecoration(
-                    color: ColorManager.primary.withValues(alpha: 0.1),
+                    color: AppRole.accent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.lg.r),
                   ),
                   child: TextWidget(
@@ -149,7 +149,7 @@ class _AboutUsPageState extends State<AboutUsPage>
                       textStyle: TextStyle(
                         fontSize: 14.sp,
                         height: 1.6,
-                        color: ColorManager.secondaryText,
+                        color: AppRole.textSecondary,
                       ),
                     ),
                   )
@@ -165,7 +165,7 @@ class _AboutUsPageState extends State<AboutUsPage>
                       .tr(namedArgs: {'year': '${DateTime.now().year}'}),
                   style: TextStyle(
                     fontSize: 12.sp,
-                    color: ColorManager.secondaryText,
+                    color: AppRole.textSecondary,
                   ),
                 ),
 
@@ -194,7 +194,7 @@ class _AboutUsPageState extends State<AboutUsPage>
       width: double.infinity,
       padding: EdgeInsets.all(AppSpace.xl.w),
       decoration: BoxDecoration(
-        color: ColorManager.surfaceCardColor,
+        color: AppRole.card,
         borderRadius: BorderRadius.circular(AppRadius.lg.r),
         boxShadow: [
           BoxShadow(
@@ -212,7 +212,7 @@ class _AboutUsPageState extends State<AboutUsPage>
               Container(
                 padding: EdgeInsets.all(AppSpace.sm.w),
                 decoration: BoxDecoration(
-                  color: ColorManager.primary.withValues(alpha: 0.1),
+                  color: AppRole.accent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.sm.r),
                 ),
                 child: Icon(
@@ -228,7 +228,7 @@ class _AboutUsPageState extends State<AboutUsPage>
                   style: TextStyle(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.bold,
-                    color: ColorManager.textPrimary,
+                    color: AppRole.textPrimary,
                   ),
                 ),
               ),

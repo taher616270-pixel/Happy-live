@@ -20,7 +20,7 @@ class MenuGridCard extends StatelessWidget {
       for (final e in registered)
         if (e.placement == ProfileMenuPlacement.menu &&
             e.shape == ProfileMenuShape.grid &&
-            e.spotIn(ProfileMenuSkin('classic')) != ProfileMenuSpot.hidden &&
+            e.spotIn(const ProfileMenuSkin('classic')) != ProfileMenuSpot.hidden &&
             e.visible?.call(context) != false)
           e,
     ];

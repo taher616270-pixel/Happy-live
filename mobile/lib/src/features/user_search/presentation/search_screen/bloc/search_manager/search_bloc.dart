@@ -24,7 +24,7 @@ class SearchBloc extends Bloc<SearchEvents, SearchStates> {
     if (event.keyWord == '') {
       _latestSearchQuery = '';
       emit(state.copyWith(
-          data: SearchModel(users: const []), reqState: RequestState.idle));
+          data: const SearchModel(users: []), reqState: RequestState.idle));
       return;
     }
 

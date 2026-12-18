@@ -7,8 +7,8 @@ import 'package:general/src/core/index.dart';
 ///  - [underline]: tabs of a page. The selected tab is [AppRole.accentText] with a line under it in [AppRole.accentEdge], the rest are [AppRole.textSecondary].
 ///  - [pill]: the segmented look, a rounded track with a filled pill ([AppRole.accentEdge]) under the selected tab.
 ///  - [onPicture]: tabs over a photo or a dark gradient (a ranking, a cover): [AppRole.fixedDarkText] for every label and for the line (the selected tab is told by its weight and its line), on a dark band the bar paints itself.
-///  - [onMedia]: tabs over a video (reels): no box. A soft scrim gradient ([_mediaFadeHeight] dp from the top of the screen, 45% to 0, no edge) lets the words read on a light frame; the words are [AppRole.fixedDarkText] with a shadow, the selected tab bold with one fixed line under it (20 x 3, round ends, 4 under the word, same shadow), the rest the same ink at 90% (Khaled, ranking tabs 11-10).
-///  - [onPicturePill]: the segmented look over a photo or a stage (the period switch of a ranking): a track of the scrim role (35%) with a 1px edge of the dark look's text at 16%, the sections equal, the selected one filled [AppRole.fixedDarkText] with [AppRole.fixedDarkBg] ink (16.96:1), the rest [AppRole.fixedDarkText] at 85%. Nothing in it follows the buyer's colour, so it reads on any picture in the light and the dark look (Khaled, ranking page 11-12).
+///  - [onMedia]: tabs over a video (reels): no box. A soft scrim gradient ([_mediaFadeHeight] dp from the top of the screen, 45% to 0, no edge) lets the words read on a light frame; the words are [AppRole.fixedDarkText] with a shadow, the selected tab bold with one fixed line under it (20 x 3, round ends, 4 under the word, same shadow), the rest the same ink at 90%.
+///  - [onPicturePill]: the segmented look over a photo or a stage (the period switch of a ranking): a track of the scrim role (35%) with a 1px edge of the dark look's text at 16%, the sections equal, the selected one filled [AppRole.fixedDarkText] with [AppRole.fixedDarkBg] ink (16.96:1), the rest [AppRole.fixedDarkText] at 85%. Nothing in it follows the buyer's colour, so it reads on any picture in the light and the dark look.
 ///  - [onHeader]: tabs inside a page header (the `bottom` of [AppTopBar]): the header's own ink for the selected tab and its line, the theme's `onHeaderIdle` for the rest (the colours the home tabs use), the panel's `onBar` when no theme is chosen.
 enum AppTabKind { underline, pill, onPicture, onMedia, onPicturePill, onHeader }
 
@@ -25,7 +25,7 @@ const double _mediaTextHeight = 1.2;
 
 /// The scrim under the rows of an onMedia bar itself: black at [_mediaBandAlpha] across the screen width, easing out over [_mediaBandFeather] dp above and below the
 /// bar, so there is no edge. 68% of the scrim role over a pure white picture leaves a grey on which the words (white, and the faded 90%) read 4.5:1 or more; the screen-top
-/// gradient alone reaches only 45% at the very top and almost nothing where a bar sits under the status bar and toolbar (Khaled, 11-21).
+/// gradient alone reaches only 45% at the very top and almost nothing where a bar sits under the status bar and toolbar.
 const double _mediaBandAlpha = 0.68;
 const double _mediaBandFeather = 16;
 
@@ -48,7 +48,7 @@ Widget _mediaTab(BuildContext context, Widget child, double fontSize) {
   return Tab(height: word + below, child: Padding(padding: EdgeInsets.only(bottom: below), child: child));
 }
 
-/// How far the fade at the edge of a scrolling tab bar reaches in, in dp (Khaled 11-21).
+/// How far the fade at the edge of a scrolling tab bar reaches in, in dp.
 const double _tabFadeReach = 24;
 
 /// Wraps a scrolling [TabBar] and fades the edge that has tabs hidden behind it: the end while there are tabs after the last one shown, the start once the bar has
@@ -283,7 +283,7 @@ enum AppTabBarVariant { underline, pill }
 /// A tab bar in the kit colours, in one of the three [AppTabKind]s (see there). The colour of the selected tab and of its line is the panel's primary colour in
 /// the form that reads on the surface (3:1 for the line, 4.5:1 for the text), in the light and the dark look and for every identity.
 /// Hand it the controller of a [TabBarView] (or a `DefaultTabController` above it).
-/// Tabs handed as plain widgets (`tabs:`) get [AppSpace.xs] of room under them: the line sits at the bottom of the tab, and the tail of an Arabic ق, ر or ي
+/// Tabs handed as plain widgets (`tabs:`) get one and a half [AppSpace.xs] of room under them: the line sits at the bottom of the tab, and the tail of an Arabic ق, ر or ي
 /// reaches down where a Latin letter does not, so with no room the line touched the letters. A [Tab] keeps its own height.
 ///
 /// [variant], [activeStyle], [inactiveStyle], [indicator], [trackColor], [indicatorColor], [activeColor] and [inactiveColor] are the old ways for a screen to
@@ -339,8 +339,10 @@ class AppTabBar extends StatelessWidget implements PreferredSizeWidget {
   bool get _onMedia => _kind == AppTabKind.onMedia;
   bool get _onHeader => _kind == AppTabKind.onHeader;
 
-  /// The room under the label that keeps the line off the tails of the Arabic letters ([AppHeaderTabBar] gives its tabs the same).
-  static Widget _underLine(Widget tab) => Padding(padding: EdgeInsets.only(bottom: AppSpace.xs.h), child: tab);
+  /// The room under the label that keeps the line off the tails of the Arabic letters ([AppHeaderTabBar] gives its tabs the same): one and a half
+  /// [AppSpace.xs]. With [AppSpace.xs] alone the bold 18 of the header left 1.75 dp between the tail of ق, ر or ي and the line in Noto Sans Arabic, the
+  /// Arabic font of Android (test/core/ui/tab_underline_clears_arabic_test.dart holds 3 dp).
+  static Widget _underLine(Widget tab) => Padding(padding: EdgeInsets.only(bottom: (AppSpace.xs * 1.5).h), child: tab);
 
   @override
   Size get preferredSize => Size.fromHeight(_onPicturePill ? _onPicturePillHeight.h : _pill ? 48.h : kTextTabBarHeight);
@@ -582,7 +584,7 @@ class AppTabPages extends StatelessWidget {
 /// end. It is a page header: while a named theme is chosen it wears the theme header gradient with its lit and idle ink (PageHeaderPaint), else fill and ink come from [AppRole.bar] / [AppRole.onBar]; where the accent would not read on the bar (a purple
 /// header) the selected pill uses the bar ink instead. Give it to [AppScaffold.appBar]; pair it with [AppTabPages].
 /// Uses [controller], or the `DefaultTabController` above it.
-class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget {
+class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget, HasToolbarExtent {
   const AppTabsAppBar({super.key, required this.tabs, this.controller, this.actions = const [], this.leading, this.onPage = false, this.inset});
 
   /// The space before the pills; null: the kit's small one.
@@ -598,6 +600,9 @@ class AppTabsAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// True when the page behind is painted by something else (an image or gradient body): the bar is then transparent and
   /// the title, pills and icons read as text on the page.
   final bool onPage;
+
+  @override
+  double get toolbarExtent => kToolbarHeight;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);

@@ -78,7 +78,7 @@ class _SplashPageState extends State<SplashPage> {
           // Per-variant page fill (dark navy on the default identity) — a
           // hardcoded white splash flashed a white page before every launch
           // of the all-dark default theme.
-          backgroundColor: ColorManager.scaffoldBg,
+          backgroundColor: AppRole.page,
           body: SizedBox(
             width: MediaQuery.sizeOf(context).width,
             height: MediaQuery.sizeOf(context).height,
@@ -96,7 +96,7 @@ class _SplashPageState extends State<SplashPage> {
                 TextWidget(
                   StringManager.loadingSomeResources,
                   style: context.bodySmall.w400.colorExt(
-                    ColorManager.secondaryText,
+                    AppRole.textSecondary,
                   ),
                 ),
                 AppSpace.xxxl.hBox,

@@ -67,7 +67,6 @@ class AppDialog extends StatelessWidget {
       _AnimatedDialog(
         key: key,
         title: title,
-        child: child,
         contentPadding: contentPadding,
         conText: conText,
         description: description,
@@ -91,6 +90,7 @@ class AppDialog extends StatelessWidget {
         cancelHeight: cancelHeight,
         titleColor: titleColor,
         descriptionColor: descriptionColor,
+        child: child,
       );
 
   final String title;

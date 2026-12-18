@@ -110,7 +110,7 @@ class PublicIdView extends StatelessWidget {
           StringManager.idWithValue.tr(namedArgs: {'id': value}),
           isTranslate: false,
           style: shared.copyWith(
-            color: ink ?? ColorManager.secondaryText,
+            color: ink ?? AppRole.textSecondary,
           ),
         );
 

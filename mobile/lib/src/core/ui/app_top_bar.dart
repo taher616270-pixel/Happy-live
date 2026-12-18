@@ -66,10 +66,10 @@ class PageHeaderPaint {
   }
 }
 
-/// The top bar of a page, the one every screen draws: the panel's header colours by default, and while a named theme (mico, snapy, nuo, naqi, asri, zujaji) is chosen
+/// The top bar of a page, the one every screen draws: the panel's header colours by default, and while a named theme is chosen
 /// the theme's own header gradient with its ink, so an inner page wears what the home and the profile wear. A screen passes no colour: the title, the leading widget
 /// and the actions are all it says. [fixedDark] is for a screen that is dark in both looks (a player, a camera): the theme does not paint it.
-class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
+class AppTopBar extends StatelessWidget implements PreferredSizeWidget, HasToolbarExtent {
   const AppTopBar({
     super.key,
     this.title,
@@ -99,6 +99,9 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final bool fixedDark;
 
   @override
+  double get toolbarExtent => height ?? kToolbarHeight;
+
+  @override
   Size get preferredSize => Size.fromHeight((height ?? kToolbarHeight) + (bottom?.preferredSize.height ?? 0));
 
   static Widget _backChevron(BuildContext context, Color color) => IconButton(
@@ -114,7 +117,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     final Widget? titleW = titleWidget ??
         (title == null
             ? null
-            : Text(title!, style: (titleStyle ?? context.titleMedium.w600).copyWith(color: ink, fontSize: paint?.titleSize, fontWeight: paint?.titleWeight, shadows: paint != null ? const <Shadow>[] : null)));
+            : Text(title!.tr(), style: (titleStyle ?? context.titleMedium.w600).copyWith(color: ink, fontSize: paint?.titleSize, fontWeight: paint?.titleWeight, shadows: paint != null ? const <Shadow>[] : null)));
     return AppBar(
       toolbarHeight: height,
       backgroundColor: paint != null ? ColorManager.transparent : (fixedDark ? AppRole.fixedDarkBg : AppRole.bar),

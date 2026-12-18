@@ -12,8 +12,14 @@ abstract final class LoopClock {
   static double phase(Duration cycle) {
     final frozen = _frozen;
     if (frozen != null) return frozen;
+    return phaseAt(_since.elapsed, cycle);
+  }
+
+  /// [phase] at a given time since the start: the arithmetic alone, so a test names the instant instead of waiting for it.
+  @visibleForTesting
+  static double phaseAt(Duration elapsed, Duration cycle) {
     final span = cycle.inMicroseconds;
-    return (_since.elapsedMicroseconds % span) / span;
+    return (elapsed.inMicroseconds % span) / span;
   }
 
   /// Whether the clock is held on one phase (the widgets then draw it and start no ticker, so a test that settles does not wait for a loop that never ends).

@@ -27,14 +27,14 @@ class AccountBindIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = size.w;
     final icon = entry.icon;
-    if (icon != null) return Icon(icon, size: side, color: ColorManager.iconColor);
-    if (entry.iconAsset.isEmpty) return Icon(Icons.link_rounded, size: side, color: ColorManager.iconColor);
+    if (icon != null) return Icon(icon, size: side, color: AppRole.icon);
+    if (entry.iconAsset.isEmpty) return Icon(Icons.link_rounded, size: side, color: AppRole.icon);
     if (!entry.plateOnDark || !AppThemeMode.isDark) return _logo(side);
     return Container(
       width: side,
       height: side,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: PanelColors.of(Brightness.light).card, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: AppRole.fixedLight.card, shape: BoxShape.circle),
       child: _logo(side * _plateLogoShare),
     );
   }
@@ -43,7 +43,7 @@ class AccountBindIcon extends StatelessWidget {
         image: entry.iconAsset,
         width: side,
         height: side,
-        color: entry.tintIcon ? ColorManager.iconColor : null,
+        color: entry.tintIcon ? AppRole.icon : null,
       );
 }
 

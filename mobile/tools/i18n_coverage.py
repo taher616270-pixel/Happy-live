@@ -4,7 +4,7 @@ server. The only exception is the glossary KEEP list (ID, UID, URL, product name
 
   python tools/i18n_coverage.py --server-repo <backend> --feature profile
   python tools/i18n_coverage.py --server-repo <backend>                      # the base (what apply_features always keeps)
-  python tools/i18n_coverage.py --server-repo <backend> --component utd_stream
+  python tools/i18n_coverage.py --server-repo <backend> --component person_look
   python tools/i18n_coverage.py --server-repo <backend> --json --feature profile
   python tools/i18n_coverage.py --server-repo <backend> --table              # per base/feature/component, exit 0
   python tools/i18n_coverage.py --server-repo <backend> --backend-slug live  # JSON verdict input for one backend slug
@@ -55,9 +55,37 @@ def keep_terms(server):
     return FALLBACK_KEEP
 
 
-def load_ar(server):
+def installed_feature_servers(roots):
+    """The server/Resources/i18n/app/ar.json of every feature repo in [roots] that is installed in this tree.
+
+    A root is a feature repo (app/ and server/ side by side). It is installed when one of the feature folders or components it carries under
+    app/lib/src/{features,components} is in lib/src of this tree; a root with no such folder, or none present, is not read. The roots come from
+    --feature-root, from I18N_FEATURE_ROOTS (os.pathsep list) and, as the CI lays them, from ../deps/* next to the tree."""
+    found = []
+    for root in roots:
+        names = []
+        for sub in ("features", "components"):
+            d = os.path.join(root, "app", "lib", "src", sub)
+            if os.path.isdir(d):
+                names += [(sub, n) for n in os.listdir(d) if os.path.isdir(os.path.join(d, n))]
+        if not any((ROOT / "lib" / "src" / sub / n).is_dir() for sub, n in names):
+            continue
+        f = os.path.join(root, "server", "Resources", "i18n", "app", "ar.json")
+        if os.path.isfile(f):
+            found.append(f)
+    return found
+
+
+def feature_roots(extra=()):
+    roots = list(extra) + [r for r in os.environ.get("I18N_FEATURE_ROOTS", "").split(os.pathsep) if r]
+    roots += sorted(glob.glob(os.path.join(os.path.dirname(str(ROOT)), "deps", "*")))
+    return roots
+
+
+def load_ar(server, feature_roots_list=()):
     files = glob.glob(os.path.join(server, "Modules", "*", "Resources", "i18n", "app", "ar.json"))
     files.append(os.path.join(server, "database", "i18n", "app", "ar.json"))
+    files += installed_feature_servers(feature_roots(feature_roots_list))
     ar = {}
     found = 0
     for f in files:
@@ -76,8 +104,8 @@ def load_ar(server):
 
 
 class Ctx:
-    def __init__(self, server):
-        self.ar = load_ar(server)
+    def __init__(self, server, feature_roots_list=()):
+        self.ar = load_ar(server, feature_roots_list)
         self.keep = keep_terms(server)
         # one pass over the glossary terms, longest first (a term is removed only as a whole word); answers are kept per string
         self.kept_words = re.compile(
@@ -308,18 +336,23 @@ def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("--server-repo", default=os.environ.get("I18N_SERVER_REPO"))
+    ap.add_argument("--feature-root", action="append", default=[], help="a feature repo (app/ and server/) whose server ar.json counts when the feature is installed; repeatable, also I18N_FEATURE_ROOTS and ../deps/*")
     ap.add_argument("--feature")
     ap.add_argument("--component")
     ap.add_argument("--table", action="store_true")
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--unproven", action="store_true", help="list what the key reading cannot follow (never a violation)")
     ap.add_argument("--json", action="store_true")
-    ap.add_argument("--backend-slug", metavar="SLUG", help="JSON verdict input for one backend feature slug (always exit 0)")
+    ap.add_argument("--backend-slug", metavar="SLUG", help="JSON verdict input for one backend feature slug (exit 0; exit 2 when a mapped folder is not in this checkout)")
     a = ap.parse_args()
     if not a.server_repo:
         ap.error("--server-repo (or env I18N_SERVER_REPO) is required")
-    ctx = Ctx(a.server_repo)
+    ctx = Ctx(a.server_repo, a.feature_root)
     if a.backend_slug:
+        refusal = kit.not_in_checkout(a.backend_slug)
+        if refusal:
+            print("i18n_coverage: " + refusal, file=sys.stderr)
+            return 2
         covered = a.backend_slug in kit.BACKEND_SLUGS
         v = []
         if covered:

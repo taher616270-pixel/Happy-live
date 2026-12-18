@@ -27,7 +27,7 @@ class AppRecordMicButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double size = AppSize.rowMin;
+    const double size = AppSize.rowMin;
     return Semantics(
       label: semanticLabel,
       button: true,

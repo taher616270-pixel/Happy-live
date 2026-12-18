@@ -11,7 +11,12 @@ tools/apply-identity.sh):
   tools/brand/stat-icon.default.png    the neutral default glyph (a cube with an A), used when there is none
 Output: android/app/src/main/res/drawable-<dpi>/ic_stat_notification.png
 
-usage: python tools/gen-stat-icon.py [name]
+usage: python tools/gen-stat-icon.py [name] [--require-own]
+
+--require-own (or env REQUIRE_OWN_STAT_ICON=1; set by the client build): fail instead of
+falling back to the default glyph when <name> has no stat-icon.png of its own, or when
+its glyph is the default one. A customer app must never ship the App Go glyph in its
+status bar.
 """
 import os
 import sys
@@ -42,8 +47,45 @@ def to_glyph(path):
     return sq
 
 
+def _tight(glyph):
+    """Binarize (alpha > 96) so the faint fringe a resize or re-export leaves does not count as shape, crop to the solid part, pad to a square."""
+    glyph = glyph.point(lambda v: 255 if v > 96 else 0)
+    bbox = glyph.getbbox()
+    if not bbox:
+        return glyph
+    glyph = glyph.crop(bbox)
+    side = max(glyph.size)
+    sq = Image.new("L", (side, side), 0)
+    sq.paste(glyph, ((side - glyph.width) // 2, (side - glyph.height) // 2))
+    return sq
+
+
+def same_shape(a, b, size=32, threshold=8):
+    """True when two glyphs are the same shape: both are scaled to size x size and the mean alpha difference is below
+    threshold (0-255), so a re-export, a one-pixel edit or a smaller copy of the default glyph is still caught."""
+    pa = list(_tight(a).resize((size, size), Image.LANCZOS).tobytes())
+    pb = list(_tight(b).resize((size, size), Image.LANCZOS).tobytes())
+    return sum(abs(x - y) for x, y in zip(pa, pb)) / (size * size) < threshold
+
+
+def check_own(client):
+    """Return an error string when `client` would ship the default glyph, else ""."""
+    own = os.path.join(ROOT, "tools", "brand", client, "stat-icon.png")
+    if not os.path.isfile(own):
+        return "no tools/brand/%s/stat-icon.png: the app would ship the default (App Go) notification glyph" % client
+    default = os.path.join(ROOT, "tools", "brand", "stat-icon.default.png")
+    if os.path.isfile(default) and same_shape(to_glyph(own), to_glyph(default)):
+        return "tools/brand/%s/stat-icon.png is the default (App Go) glyph" % client
+    return ""
+
+
 def main():
-    client = sys.argv[1] if len(sys.argv) > 1 else ""
+    args = [a for a in sys.argv[1:] if a != "--require-own"]
+    client = args[0] if args else ""
+    if "--require-own" in sys.argv[1:] or os.environ.get("REQUIRE_OWN_STAT_ICON") == "1":
+        err = check_own(client) if client else "no client name given"
+        if err:
+            sys.exit("!! gen-stat-icon: " + err)
     src = pick_source(client)
     glyph = to_glyph(src)
     for dpi, px in SIZES.items():

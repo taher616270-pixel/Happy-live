@@ -134,7 +134,7 @@ Beyond that a native.yaml can declare `android_application` (manifest lines insi
 
 ## Running one feature's tests fast
 
-`python tools/test_feature.py test/features/<feature>` compiles all the feature's test files once (one `flutter test`) instead of once per file. Run it through `bash "E:/New projects/_ops/heavy.sh"`. A test that passes alone but fails batched is listed as BATCH-ONLY (exit code 1); mark its file `// test_feature: isolate` or pass `--isolate name_test.dart`. Extra `flutter test` args go after `--`.
+`python tools/test_feature.py test/features/<feature>` compiles all the feature's test files once (one `flutter test`) instead of once per file. A test that passes alone but fails batched is listed as BATCH-ONLY (exit code 1); mark its file `// test_feature: isolate` or pass `--isolate name_test.dart`. Extra `flutter test` args go after `--`.
 
 ## Where to put a test
 
@@ -157,6 +157,12 @@ Do not use the tag to hide a test that fails because of a leaked import: fix the
 
 ## Declaring a feature: feature.yaml
 
+When the `of:` parent of a feature is not in the project, the tool stops and names the missing feature.
+The exception is a part that ships inside another feature's folder (`features/a/part`): it is left off and one line says so.
+
+The files of a feature that is off stay in `lib` while its packages leave `pubspec.yaml`, so they do not analyze. `tools/feature.sh` leaves
+those errors out, unless a file of the app still reaches the broken one through its imports (`--errors-that-count <analyzer output>`).
+
 Nothing lists the features: a feature is a folder with a `feature.yaml` (the tool scans
 `lib/src/features/**`), a component keeps its modules in its `component.yaml`, and
 `tools/features.yaml` holds the base only (`base_components`, `base`, the base's modules).
@@ -175,6 +181,14 @@ modules:                       # registered in lib/src/app_modules.dart, sorted 
 `python3 tools/apply_features.py --set <id> on|off` (or `tools/feature.sh`) edits the `enabled`
 line of that file. A copy with the feature folders deleted finds no feature, so a base-only
 copy carries no feature name.
+
+Three test tags, three jobs. `tools/feature.sh install` runs the architecture guards of a buyer's copy with `--exclude-tags monorepo-only`:
+the ratchets (a baseline file or a table of the whole app) fail by design on a copy that holds only some of the app, and
+`test/architecture/monorepo_tags_test.dart` checks, test by test, that each one is tagged. `feature.sh remove <feature>` run on the
+monorepo leaves the tagged tests out too, so the ratchets do not run after a removal there (CI of the monorepo runs them all).
+`feature.sh` also leaves out `look-ratchet`: the counts of how the features look, held against the versions the base came out with. They run in
+the CI and never stop an install; the tests that carry the tag are written by name in `monorepo_tags_test.dart`.
+`apply_features.py --base-only` leaves out `skip-base-only` instead, a different tag for a different case.
 
 ## Colours of your panel
 

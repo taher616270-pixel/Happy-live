@@ -14,7 +14,7 @@ final ProfileHeaderAction notificationsBellAction = ProfileHeaderAction(
 
 /// Opens the latest notifications in a sheet; the dot on it counts the unread ones.
 class NotificationsBell extends StatelessWidget {
-  const NotificationsBell();
+  const NotificationsBell({super.key});
 
   @override
   Widget build(BuildContext context) {

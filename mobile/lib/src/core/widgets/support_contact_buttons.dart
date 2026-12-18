@@ -4,7 +4,6 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:general/src/core/base/ban_notice.dart';
 import 'package:general/src/core/constants/string_manager.dart';
 import 'package:general/src/core/constants/extensions.dart';
-import 'package:general/src/core/ui/color_manager.dart';
 import 'package:general/src/core/ui/ui.dart';
 import 'package:general/src/core/utils/methods.dart';
 import 'package:url_launcher/url_launcher.dart' show LaunchMode;
@@ -52,7 +51,7 @@ class SupportContactButtons extends StatelessWidget {
               // A number or an address reads left to right in every language: in an RTL screen the "+" and the groups would flip.
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: Text(value, textAlign: TextAlign.center, style: context.bodySmall.copyWith(color: ColorManager.secondaryText)),
+                child: Text(value, textAlign: TextAlign.center, style: context.bodySmall.copyWith(color: AppRole.textSecondary)),
               ),
             ],
           ],

@@ -54,14 +54,33 @@ class _SceneMark extends InheritedWidget {
 /// The point a theme draws the scene sheet at (`sheet.scene`): the look registers a [SheetSceneSpec] there; with none, [SheetSceneSpec.base].
 const String sheetScenePoint = 'sheet.scene';
 
+/// The tone of a scene sheet, by name: the colour comes from the panel (never a number written by the theme). [base] is the dark look's card, [deep] the cover black at 98%
+/// (a sheet over a scene that must not show the scene through it), [night] the card a dark-always page paints ([AppRole.darkCard]: the cover black lifted a little, so it reads as a sheet).
+enum SheetSceneTone {
+  base,
+  deep,
+  night;
+
+  Color get color => switch (this) {
+        SheetSceneTone.base => AppRole.fixedDarkSurface,
+        SheetSceneTone.deep => AppRole.coverBlack.withValues(alpha: 0.98),
+        SheetSceneTone.night => AppRole.darkCard,
+      };
+}
+
+/// What covers the scene behind a scene sheet, by name: [modal] is the modal default, [none] covers nothing (the scene behind is not darkened), so a theme writes no clear colour.
+enum SheetSceneBarrier { modal, none }
+
 /// How a sheet over a scene is drawn: the tokens `sheet.scene.surface`, `.radius`, `.barrier`, `.handle` and `.header`. The base is a dark sheet for every
 /// theme; a theme's look gives its own values.
 @immutable
 class SheetSceneSpec {
   const SheetSceneSpec({
     this.surface,
+    this.tone,
     this.radius = AppRadius.sheet,
     this.barrier,
+    this.barrierMode = SheetSceneBarrier.modal,
     this.handle = true,
     this.header = true,
   });
@@ -69,11 +88,20 @@ class SheetSceneSpec {
   /// `sheet.scene.surface`: the sheet's fill; null is the dark look's card ([AppRole.fixedDarkSurface]), the same in both looks.
   final Color? surface;
 
+  /// `sheet.scene.tone`: the sheet's fill by name ([SheetSceneTone]), from the panel's colours; a [surface] given with it wins.
+  final SheetSceneTone? tone;
+
   /// `sheet.scene.radius`: the top corners, raw logical pixels (scale with `.r`).
   final double radius;
 
   /// `sheet.scene.barrier`: what covers the scene behind the sheet; null keeps the modal default.
   final Color? barrier;
+
+  /// `sheet.scene.barrier` by name ([SheetSceneBarrier]); a [barrier] colour wins over it.
+  final SheetSceneBarrier barrierMode;
+
+  /// What the modal route is given: [barrier], else clear for [SheetSceneBarrier.none], else null (the modal default).
+  Color? get barrierColor => barrier ?? (barrierMode == SheetSceneBarrier.none ? ColorManager.transparent : null);
 
   /// `sheet.scene.handle`: the drag handle is drawn.
   final bool handle;
@@ -81,7 +109,7 @@ class SheetSceneSpec {
   /// `sheet.scene.header`: the sheet draws its title bar; without it the content carries its own section title.
   final bool header;
 
-  Color get fill => surface ?? AppRole.fixedDarkSurface;
+  Color get fill => surface ?? (tone ?? SheetSceneTone.base).color;
 
   static const SheetSceneSpec base = SheetSceneSpec();
 
