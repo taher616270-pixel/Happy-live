@@ -32,13 +32,19 @@ test("every source-panel domain without a Worker API has a real collection", () 
     "exchange_rates", "vip_plans", "vip_subscriptions",
     "coin_ledger", "diamond_ledger", "charging_settings",
     "support_categories", "ranking_frames", "ranking_settings",
-    "theme_packages", "room_categories", "room_targets", "room_bom",
+"room_categories", "room_targets", "room_bom",
     "wallet_settings", "device_accounts", "device_bans",
     "word_filter", "moments_comments", "app_features", "developer_keys"
   ]) {
     assert.match(panelApi, new RegExp('"' + name + '"'), name + " in API allowlist");
     assert.match(migration, new RegExp("\\('" + name + "'"), name + " seeded in registry");
   }
+});
+
+test("old theme packages collection is gone (themes have their own API)", () => {
+  assert.doesNotMatch(panelApi, /theme_packages/);
+  assert.doesNotMatch(adminJs, /theme-packages/);
+  assert.doesNotMatch(adminHtml, /theme-packages/);
 });
 
 test("migration 0076 is idempotent and stores real records only", () => {

@@ -140,7 +140,7 @@ abstract final class HL {
   }
 
   static HappyThemePalette get palette =>
-      brightness.value == Brightness.dark && theme.mode != 'light'
+      brightness.value == Brightness.dark && looks.value['themes.mode'] != 'light'
           ? theme.dark
           : theme.light;
 

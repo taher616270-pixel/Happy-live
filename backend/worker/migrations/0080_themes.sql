@@ -136,4 +136,5 @@ INSERT OR IGNORE INTO app_theme_looks (theme_id, point, look_id) VALUES ('theme-
 
 -- Remove the old theme packages collection and old theme ids.
 DELETE FROM panel_records WHERE collection = 'theme_packages';
+DELETE FROM panel_collections WHERE name = 'theme_packages';
 UPDATE platform_settings SET setting_value = REPLACE(REPLACE(REPLACE(setting_value, 'happy_live', 'classic'), 'appgo_light', 'classic'), 'appgo_dark', 'classic') WHERE setting_key = 'app_theme';
