@@ -1,7 +1,7 @@
 // Admin panel collections (migration 0076): real CRUD storage for the panel
 // sections that have no dedicated Worker domain yet (agencies, charging,
 // weekly check-in, emojis, events, music, ranking frames, word filter,
-// theme packages, splash banners and friends). Every record is a real D1
+// splash banners and friends). Every record is a real D1
 // row in panel_records, scoped by collection, created/edited/deleted from
 // the web panel (frontend/web/admin) and audited. Collections start empty;
 // nothing here is seeded with fake data. Before 0076 is applied the routes
@@ -30,7 +30,6 @@ export const PANEL_COLLECTIONS = [
   "coin_ledger", "diamond_ledger", "charging_settings",
   "support_categories",
   "ranking_frames", "ranking_settings",
-  "theme_packages",
   "room_categories", "room_targets", "room_bom",
   "wallet_settings",
   "device_accounts", "device_bans",

@@ -15,6 +15,7 @@ import { handleVoiceRoomsApi } from "./voice_rooms_api";
 import { handleAppGoApi } from "./appgo_api";
 import { handleAdminSectionsApi } from "./admin_sections_api";
 import { handleAdminPanelApi } from "./admin_panel_api";
+import { handleThemesApi } from "./themes_api";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -568,6 +569,14 @@ export default {
     });
     if (adminSectionsResponse) return adminSectionsResponse;
 
+    const themesApiResponse = await handleThemesApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (themesApiResponse) return themesApiResponse;
+
     const adminPanelResponse = await handleAdminPanelApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),
       authenticatedAdmin,
@@ -961,23 +970,6 @@ export default {
       }
     }
 
-    // Public app theme picked by the owner in the dashboard (colours only).
-    if (url.pathname === "/api/v1/app/theme" && request.method === "GET") {
-      if (!env.DB) return json({ ok: true, theme: { themeId: "happy_live" } }, 200, origin, env);
-      try {
-        const row = await env.DB.prepare("SELECT setting_value FROM platform_settings WHERE setting_key = 'app_theme' LIMIT 1")
-          .first<{ setting_value: string }>();
-        let saved: Record<string, unknown> = {};
-        try { saved = row?.setting_value ? JSON.parse(row.setting_value) as Record<string, unknown> : {}; } catch { saved = {}; }
-        const allowed = ["happy_live","classic","mico","nuo","snapy","asri","naqi","zujaji"];
-        const themeId = typeof saved.themeId === "string" && allowed.includes(saved.themeId) ? saved.themeId : "happy_live";
-        return json({ ok: true, theme: { themeId, updatedAt: saved.updatedAt ?? null } }, 200, origin, env);
-      } catch (error) {
-        console.error("[app.theme.public] failed", error instanceof Error ? error.message : "UnknownError");
-        return json({ ok: true, theme: { themeId: "happy_live" } }, 200, origin, env);
-      }
-    }
-
     // Public PK presentation settings; all mutations remain owner-only in the admin route.
     if (url.pathname === "/api/v1/pk/settings" && request.method === "GET") {
       if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
@@ -1003,7 +995,6 @@ export default {
       url.pathname === "/api/v1/admin/users" ||
       url.pathname === "/api/v1/admin/wallets" ||
       url.pathname === "/api/v1/admin/pk/settings" ||
-      url.pathname === "/api/v1/admin/app/theme" ||
       url.pathname === "/api/v1/admin/gifts/settings" ||
       url.pathname === "/api/v1/admin/gifts/banner-settings" ||
       url.pathname === "/api/v1/admin/explore/banners" ||
@@ -1079,29 +1070,6 @@ export default {
             "ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at"
           ).bind(JSON.stringify(settings), settings.updatedAt).run();
           return json({ ok: true, settings }, 200, origin, env);
-        }
-        if (url.pathname === "/api/v1/admin/app/theme" && (request.method === "GET" || request.method === "PATCH")) {
-          if (actor.role !== "owner") return json({ error: "owner_permission_required" }, 403, origin, env);
-          const allowed = ["happy_live","classic","mico","nuo","snapy","asri","naqi","zujaji"];
-          if (request.method === "GET") {
-            const row = await env.DB!.prepare("SELECT setting_value FROM platform_settings WHERE setting_key = 'app_theme' LIMIT 1")
-              .first<{ setting_value: string }>();
-            let saved: Record<string, unknown> = {};
-            try { saved = row?.setting_value ? JSON.parse(row.setting_value) as Record<string, unknown> : {}; } catch { saved = {}; }
-            const themeId = typeof saved.themeId === "string" && allowed.includes(saved.themeId) ? saved.themeId : "happy_live";
-            return json({ ok: true, theme: { themeId, updatedAt: saved.updatedAt ?? null }, themes: allowed }, 200, origin, env);
-          }
-          let body: Record<string, unknown>;
-          try { body = await request.json() as Record<string, unknown>; }
-          catch { return json({ error: "invalid_json" }, 400, origin, env); }
-          const themeId = typeof body.themeId === "string" ? body.themeId : "";
-          if (!allowed.includes(themeId)) return json({ error: "invalid_theme", message: "اختر ثيمًا من القائمة." }, 400, origin, env);
-          const theme = { themeId, updatedAt: new Date().toISOString(), updatedBy: actor.id };
-          await env.DB!.prepare(
-            "INSERT INTO platform_settings (setting_key, setting_value, updated_at) VALUES ('app_theme', ?, ?) " +
-            "ON CONFLICT(setting_key) DO UPDATE SET setting_value = excluded.setting_value, updated_at = excluded.updated_at"
-          ).bind(JSON.stringify(theme), theme.updatedAt).run();
-          return json({ ok: true, theme: { themeId, updatedAt: theme.updatedAt } }, 200, origin, env);
         }
         if (url.pathname === "/api/v1/admin/pk/settings" && (request.method === "GET" || request.method === "PATCH")) {
           if (actor.role !== "owner") return json({ error: "owner_permission_required" }, 403, origin, env);
