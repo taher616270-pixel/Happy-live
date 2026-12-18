@@ -41,11 +41,6 @@ class _RoomInteractionResultState extends State<RoomInteractionResult>
     });
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
 
   Widget _finalFace() {
     switch (widget.kind) {
@@ -76,6 +71,7 @@ class _RoomInteractionResultState extends State<RoomInteractionResult>
 
   @override
   void dispose() {
+    _timer?.cancel();
     _svgaController?.dispose();
     super.dispose();
   }

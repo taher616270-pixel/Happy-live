@@ -305,7 +305,7 @@ class _LevelsPageState extends State<LevelsPage>
   void _badgeSheet(Map<String, dynamic> badge) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HL.surface,
+      backgroundColor: HL.card,
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (_) => Padding(

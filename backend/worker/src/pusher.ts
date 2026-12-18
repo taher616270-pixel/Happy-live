@@ -201,7 +201,7 @@ async function signedPusherRequest(
 ): Promise<Response> {
   const timestamp = Math.floor(Date.now() / 1000).toString();
   const bodyMd5 = bytesToHex(new Uint8Array(
-    await crypto.subtle.digest("MD5" as AlgorithmIdentifier, new TextEncoder().encode(body)).catch(() => new ArrayBuffer(0))
+    await crypto.subtle.digest("MD5" as unknown as Parameters<typeof crypto.subtle.digest>[0], new TextEncoder().encode(body)).catch(() => new ArrayBuffer(0))
   ));
   const params = new URLSearchParams({
     auth_key: settings.key,

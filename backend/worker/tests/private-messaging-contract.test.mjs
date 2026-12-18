@@ -28,7 +28,7 @@ test("private messages enforce content bounds, pagination and anti-spam", () => 
 });
 
 test("messages tab is connected to the authenticated API and opens conversations", () => {
-  assert.match(frontend, /_HappyMessagesTab\(apiBase: _apiBase, accessToken: widget\.accessToken\)/);
+  assert.match(frontend, /TGPartyChatsPage\(apiBase: _apiBase, accessToken: widget\.accessToken\)/);
   assert.match(frontend, /\/messages\/search\?q=/);
   assert.match(frontend, /\/messages\/conversations/);
   assert.match(frontend, /_HappyConversationPage/);

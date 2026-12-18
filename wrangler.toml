@@ -1,0 +1,107 @@
+# Root mirror of backend/worker/wrangler.toml so Workers Builds also
+# succeeds when its root directory is the repository root.
+# Keep bindings in sync with backend/worker/wrangler.toml.
+name = "happy-live-api"
+account_id = "50079f6f0f22b1f4dbde9cf5029e3073"
+main = "backend/worker/src/index.ts"
+compatibility_date = "2026-11-03"
+workers_dev = true
+preview_urls = true
+
+[previews.vars]
+APP_ENV = "preview"
+GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "happy-live-db-pnc-preview"
+database_id = "ab9edfed-6657-473c-9fe3-17defb4cbbbd"
+migrations_dir = "backend/worker/migrations"
+
+[[previews.durable_objects.bindings]]
+name = "ROOM_CHAT"
+class_name = "RoomChatHub"
+
+[[previews.durable_objects.bindings]]
+name = "ROOM_SEATS"
+class_name = "RoomSeatsHub"
+
+[[previews.durable_objects.bindings]]
+name = "GLOBAL_GIFTS"
+class_name = "GlobalGiftHub"
+
+[[previews.durable_objects.bindings]]
+name = "FOOD_WHEEL_ROUNDS"
+class_name = "FoodWheelRoundsHub"
+
+[[previews.durable_objects.bindings]]
+name = "CHICKEN_ROAD"
+class_name = "ChickenRoadHub"
+
+[[previews.durable_objects.bindings]]
+name = "CRASH_ROCKET"
+class_name = "CrashRocketGame"
+
+[vars]
+APP_ENV = "production"
+PENALTY_NATIONS_API_ORIGIN = "https://happy-live-production.up.railway.app"
+GOOGLE_CLIENT_ID = "999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "happy-live-db"
+database_id = "ae09430d-71e9-420b-8362-a8e2bb947dff"
+migrations_dir = "backend/worker/migrations"
+
+[[durable_objects.bindings]]
+name = "ROOM_CHAT"
+class_name = "RoomChatHub"
+
+[[durable_objects.bindings]]
+name = "ROOM_SEATS"
+class_name = "RoomSeatsHub"
+
+[[durable_objects.bindings]]
+name = "GLOBAL_GIFTS"
+class_name = "GlobalGiftHub"
+
+[[durable_objects.bindings]]
+name = "FOOD_WHEEL_ROUNDS"
+class_name = "FoodWheelRoundsHub"
+
+[[durable_objects.bindings]]
+name = "CHICKEN_ROAD"
+class_name = "ChickenRoadHub"
+
+[[durable_objects.bindings]]
+name = "CRASH_ROCKET"
+class_name = "CrashRocketGame"
+
+[[migrations]]
+tag = "v1-room-chat"
+new_sqlite_classes = ["RoomChatHub"]
+
+[[migrations]]
+tag = "v2-room-seats"
+new_sqlite_classes = ["RoomSeatsHub"]
+
+[[migrations]]
+tag = "v3-global-gift-hub"
+new_sqlite_classes = ["GlobalGiftHub"]
+
+[[migrations]]
+tag = "v4-food-wheel-rounds"
+new_sqlite_classes = ["FoodWheelRoundsHub"]
+
+[[migrations]]
+tag = "v5-chicken-road"
+new_sqlite_classes = ["ChickenRoadHub"]
+
+[[migrations]]
+tag = "v6-crash-rocket"
+new_sqlite_classes = ["CrashRocketGame"]
+
+
+[triggers]
+crons = ["* * * * *"]
+

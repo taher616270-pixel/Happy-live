@@ -69,21 +69,6 @@ flutter:
     # Pack assets (voice_rooms/chat/profile/levels) live in mobile/ with the
     # exact bytes; bundle them from there so every web build includes the
     # icons without a copy step in CI or on Cloudflare Pages.
-    - ../mobile/lib/src/features/room/assets/icons/
-    - ../mobile/lib/src/features/room/assets/images/
-    - ../mobile/lib/src/features/room/interactions/assets/icons/
-    - ../mobile/lib/src/features/room/interactions/assets/images/
-    - ../mobile/lib/src/components/board_standing/assets/icons/
-    - ../mobile/lib/src/features/chats/assets/icons/chats.webp
-    - ../mobile/lib/src/features/levels/assets/icons/levels.webp
-    - ../mobile/lib/src/features/profile/assets/icons/
-    - ../mobile/lib/src/features/profile/assets/images/
-    - ../mobile/lib/src/features/profile/assets/me_looks/icons/
-    - ../mobile/lib/src/features/profile/assets/me_looks/images/
-    - ../mobile/lib/src/features/profile/assets/me_looks/mico/
-    - ../mobile/lib/src/features/profile/assets/me_looks/naddy/
-    - ../mobile/lib/src/features/profile/assets/me_looks/nuo/
-    - ../mobile/lib/src/features/profile/assets/me_looks/snapy/
     - web/assets/south-arabia-new.png
     - web/assets/images/profile_cover/profile_cover.jpg.JPG
     - shorebird.yaml
