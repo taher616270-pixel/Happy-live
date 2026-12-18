@@ -78,6 +78,8 @@
   <!-- Load the room bridge before Flutter; the Agora SDK is optional and must never block app startup. -->
   <script id="happy-live-agora-sdk" src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.8.js" async></script>
   <script src="agora_bridge.js" defer></script>
+  <script src="https://js.pusher.com/8.4.0/pusher.min.js" defer></script>
+  <script src="pusher_bridge.js" defer></script>
   <script>
     // Adjust only iPhone Safari to the actually visible browser viewport.
     (() => {

@@ -66,6 +66,12 @@ flutter:
     - assets/tgparty/rooms/
     - assets/tgparty/profile/
     - assets/levels/
+    - assets/voice_rooms/icons/
+    - assets/voice_rooms/images/
+    - assets/voice_rooms/interactions/icons/
+    - assets/voice_rooms/interactions/images/
+    - assets/voice_rooms/board_standing/
+    - assets/chat/
     - web/assets/south-arabia-new.png
     - web/assets/images/profile_cover/profile_cover.jpg.JPG
     - shorebird.yaml
