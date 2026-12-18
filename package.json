@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "build": "wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },
   "dependencies": {

@@ -306,7 +306,8 @@ class _RoomToolsSheet extends StatelessWidget {
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                _run(sheetCtx, controller.actions.clearChat, 'مسح الكتابة');
+                final clearChat = controller.actions.clearChat;
+                if (clearChat != null) _run(sheetCtx, clearChat);
               },
               child: const Text('مسح', style: TextStyle(color: Color(0xFFFF6B6B))),
             ),
