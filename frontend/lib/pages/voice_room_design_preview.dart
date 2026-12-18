@@ -34,6 +34,8 @@ import '../cannon/cannon_art.dart';
 import '../cannon/cannon_config.dart';
 import '../cannon/cannon_service.dart';
 import '../theme/app_themes.dart';
+import '../room_interactions/room_interactions.dart';
+import '../room_interactions/room_interactions_button.dart';
 import '../cannon/cannon_top_banner.dart'; // Global cannon banner overlay for room view.
 
 Color _micColorFromHex(String value, Color fallback) {
@@ -80,6 +82,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onInviteToSeat,
     this.onPickChatImage,
     this.onOpenGames,
+    this.onPlayInteraction,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
     required this.chatController,
@@ -169,6 +172,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final Future<bool> Function(int seatNumber, Map<String, dynamic> target)? onInviteToSeat;
   final Future<void> Function()? onPickChatImage;
   final VoidCallback? onOpenGames;
+  final ValueChanged<RoomInteractionKind>? onPlayInteraction;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
   final TextEditingController chatController;
@@ -3192,6 +3196,9 @@ Widget _roomActionButton({
               ),
             ),
             const SizedBox(width: 13),
+            if (onPlayInteraction != null)
+              RoomInteractionsButton(onPlay: onPlayInteraction!),
+            if (onPlayInteraction != null) const SizedBox(width: 13),
             InkWell(
               onTap: onOpenGifts,
               borderRadius: BorderRadius.circular(24),
