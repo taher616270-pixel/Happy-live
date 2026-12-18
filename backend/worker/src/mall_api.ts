@@ -113,7 +113,23 @@ export async function handleMallApi(
   deps: MallDeps
 ): Promise<Response | null> {
   const url = new URL(request.url);
-  const path = url.pathname;
+  // Original endpoint names of mall 2.1.136 (mall_end_points.dart) answer on
+  // the same handlers: user_info/my_pack, user_info/bag_sections,
+  // user_info/use_pack_item, user_info/takeOff, mall/wabbleAll,
+  // profile-frame-wares, send_pack, image-intro/{id}.
+  const aliases: Record<string, string> = {
+    "/api/v1/user_info/my_pack": "/api/v1/mall/bag",
+    "/api/v1/user_info/bag_sections": "/api/v1/mall/me",
+    "/api/v1/user_info/use_pack_item": "/api/v1/mall/use",
+    "/api/v1/user_info/takeOff": "/api/v1/mall/takeoff",
+    "/api/v1/send_pack": "/api/v1/mall/bag/send"
+  };
+  let path = aliases[url.pathname] ?? url.pathname;
+  if (path === "/api/v1/mall/wabbleAll" || path === "/api/v1/profile-frame-wares") {
+    url.searchParams.set("type", path.endsWith("wabbleAll") ? "12" : "28");
+    path = "/api/v1/mall/wares";
+  }
+  if (/^\/api\/v1\/image-intro\//.test(path)) path = "/api/v1/mall/wares";
   if (!path.startsWith("/api/v1/mall/") && !path.startsWith("/api/v1/admin/mall/")) return null;
   if (!env.DB) return deps.json({ error: "database_unavailable" }, 503);
   const db = env.DB;

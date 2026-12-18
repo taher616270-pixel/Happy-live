@@ -17,11 +17,11 @@ class CustomBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const items = <(int, IconData, String)>[
-    (0, Icons.home_rounded, 'الرئيسية'),
+    (0, Icons.home_rounded, 'الصفحة الرئيسية'),
     (1, Icons.live_tv_rounded, 'الغرف'),
     (2, Icons.article_rounded, 'المنشورات'),
     (3, Icons.chat_bubble_rounded, 'الرسائل'),
-    (4, Icons.person_rounded, 'الخاص بي'),
+    (4, Icons.person_rounded, 'أنا'),
   ];
 
   @override

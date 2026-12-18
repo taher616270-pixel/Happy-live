@@ -6,9 +6,14 @@ import 'package:http/http.dart' as http;
 import '../theme/app_themes.dart';
 import '../widgets/happy_network_image.dart';
 
-/// شاشة المستويات بشكل حزمة المستويات الأصلية: تبويبات الثراء/الجاذبية/الشحن،
-/// بطاقة المستوى بلون التطبيق مع الصورة وشريط التقدم ورقمي الخبرة،
-/// ثم سلم المستويات والشارات والوصف. البيانات من عقد Worker للمستويات.
+/// شاشة المستوى بشكل حزمة levels 2.22.1 الأصلية تمامًا (level_page.dart):
+/// عنوان «المستوى»، تبويبات الثراء/الجاذبية (والشحن تبويب الإضافة) داخل
+/// الترويسة، بطاقة المستوى بلون التطبيق مع الصورة وشريط التقدم ورقمي
+/// الخبرة، ثم وصف السلم وجدول أيقونات المستوى (المستوى | أيقونات
+/// المستوى) بصفوف النطاقات. الثراء خبرة الإرسال والجاذبية خبرة الاستلام
+/// منفصلتين كما في المصدر، وكل الأرقام من قاعدة البيانات — لا بيانات
+/// وهمية عند تأخر الخادم: تظهر حالة «لا توجد مستويات متاحة» الأصلية.
+/// المسار الأصلي: /level_screen (levels_routes.dart).
 class LevelsPage extends StatefulWidget {
   const LevelsPage({
     super.key,
@@ -34,14 +39,14 @@ class LevelsPage extends StatefulWidget {
 
 class _LevelsPageState extends State<LevelsPage>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs =
-      TabController(length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
+  late final TabController _tabs = TabController(
+      length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _level = {};
-  List<Map<String, dynamic>> _badges = const [];
-  List<Map<String, dynamic>> _ladder = const [];
-  List<Map<String, dynamic>> _chargeLadder = const [];
+  List<Map<String, dynamic>> _senderBadges = const [];
+  List<Map<String, dynamic>> _receiverBadges = const [];
+  List<Map<String, dynamic>> _chargeBadges = const [];
 
   Map<String, String> get _headers => {
         'Authorization': 'Bearer ${widget.accessToken}',
@@ -80,8 +85,9 @@ class _LevelsPageState extends State<LevelsPage>
       _error = null;
     });
     try {
-      final me = await _get('/levels/me');
-      final ladder = await _get('/levels/ladder');
+      // Original endpoints: user-levels + levels/badges (levels_end_points.dart).
+      final me = await _get('/user-levels');
+      final badges = await _get('/levels/badges');
       List<Map<String, dynamic>> rows(dynamic value) =>
           (value as List? ?? const [])
               .whereType<Map>()
@@ -92,9 +98,9 @@ class _LevelsPageState extends State<LevelsPage>
         _level = me['level'] is Map
             ? Map<String, dynamic>.from(me['level'] as Map)
             : {};
-        _badges = rows(me['badges']);
-        _ladder = rows(ladder['levels']);
-        _chargeLadder = rows(ladder['chargeLevels']);
+        _senderBadges = rows(badges['sender']);
+        _receiverBadges = rows(badges['reciver'] ?? badges['receiver']);
+        _chargeBadges = rows(badges['charge']);
         _loading = false;
       });
     } catch (e) {
@@ -102,44 +108,27 @@ class _LevelsPageState extends State<LevelsPage>
         setState(() {
           _loading = false;
           _error = e.toString().replaceFirst('Exception: ', '');
-          // الشاشة تفتح دائمًا بشكلها الكامل حتى لو تأخر الخادم.
-          if (_level.isEmpty) {
-            _level = {
-              'level': 1, 'exp': 0, 'nextLevelExp': 100,
-              'chargeLevel': 1, 'chargeExp': 0, 'chargeNextLevelExp': 100,
-              'progress': 0,
-            };
-          }
-          if (_ladder.isEmpty) {
-            _ladder = [
-              for (var i = 1; i <= 30; i++)
-                {'level': i, 'expRequired': i * i * 100},
-            ];
-            _chargeLadder = _ladder;
-          }
-          if (_badges.isEmpty) {
-            _badges = [
-              for (var i = 1; i <= 30; i += 5)
-                {'level': i, 'name': 'Lv.$i', 'earned': i <= 1},
-            ];
-          }
         });
       }
     }
   }
 
   int _num(String key) => (_level[key] as num?)?.toInt() ?? 0;
+  double _dbl(String key) => (_level[key] as num?)?.toDouble() ?? 0;
+
+  /// formatExp of the source: whole numbers without ".0".
+  String _formatExp(num value) =>
+      value == value.truncate() ? value.truncate().toString() : '$value';
 
   Widget _card({
     required String title,
     required int level,
     required int exp,
-    required int nextExp,
+    required int remaining,
     required double progress,
   }) {
     final card = HL.primary;
     final ink = HL.onPrimary;
-    final remaining = (nextExp - exp).clamp(0, 1 << 62);
     return Padding(
       padding: const EdgeInsets.all(25),
       child: Container(
@@ -158,10 +147,12 @@ class _LevelsPageState extends State<LevelsPage>
               top: 0,
               end: 5,
               child: ColorFiltered(
-                colorFilter: ColorFilter.mode(
-                    ink.withOpacity(.1), BlendMode.srcIn),
-                child: Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
-                    width: 130, fit: BoxFit.fill),
+                colorFilter:
+                    ColorFilter.mode(ink.withOpacity(.1), BlendMode.srcIn),
+                child: Image.asset(
+                    '../mobile/lib/src/features/levels/assets/icons/levels.webp',
+                    width: 130,
+                    fit: BoxFit.fill),
               ),
             ),
             Padding(
@@ -241,14 +232,16 @@ class _LevelsPageState extends State<LevelsPage>
                     alignment: Alignment.center,
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: Color.alphaBlend(
-                          Colors.black.withOpacity(.1), card),
+                      color:
+                          Color.alphaBlend(Colors.black.withOpacity(.1), card),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Expanded(child: _figure(ink, '$exp', 'الخبرة الحالية')),
+                        Expanded(
+                            child: _figure(
+                                ink, _formatExp(exp), 'الخبرة الحالية')),
                         Container(
                           height: 40,
                           width: 1,
@@ -258,8 +251,8 @@ class _LevelsPageState extends State<LevelsPage>
                           ),
                         ),
                         Expanded(
-                            child: _figure(
-                                ink, '$remaining', 'الخبرة للمستوى التالي')),
+                            child: _figure(ink, _formatExp(remaining),
+                                'الخبرة للمستوى التالي')),
                       ],
                     ),
                   ),
@@ -288,178 +281,160 @@ class _LevelsPageState extends State<LevelsPage>
     );
   }
 
-  Widget _badgeImage(Map<String, dynamic> badge) {
-    final icon = (badge['icon'] ?? '').toString();
-    if (icon.startsWith('http')) {
-      return Image.network(icon,
-          width: 40,
-          height: 30,
-          fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) =>
-              Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp', width: 40, height: 30));
-    }
-    return Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
-        width: 40, height: 30, fit: BoxFit.contain);
+  /// LevelIconsTable of the source: header row (المستوى | أيقونات المستوى),
+  /// then a striped row per range with its icon (70x25).
+  Widget _iconsTable(List<Map<String, dynamic>> rows) {
+    final ink = HL.text;
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: HL.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: HL.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            color: HL.surfaceAlt,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                Text('المستوى',
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
+                Text('أيقونات المستوى',
+                    style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+          for (final (index, row) in rows.indexed)
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
+              color: index.isEven ? HL.card : HL.surfaceAlt,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  Text(
+                      row['minlevel'] == row['maxlevel']
+                          ? '${row['minlevel'] ?? ''}'
+                          : '${row['minlevel'] ?? ''}-${row['maxlevel'] ?? ''}',
+                      style: TextStyle(color: ink, fontSize: 16)),
+                  _badgeImage(row),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 
-  void _badgeSheet(Map<String, dynamic> badge) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: HL.card,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (_) => Padding(
-        padding: const EdgeInsets.all(24),
+  Widget _badgeImage(Map<String, dynamic> badge) {
+    final icon = (badge['badge'] ?? badge['icon'] ?? '').toString();
+    if (icon.startsWith('http')) {
+      return Image.network(icon,
+          width: 70,
+          height: 25,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => Image.asset(
+              '../mobile/lib/src/features/levels/assets/icons/levels.webp',
+              width: 70,
+              height: 25,
+              fit: BoxFit.contain));
+    }
+    return Image.asset(
+        '../mobile/lib/src/features/levels/assets/icons/levels.webp',
+        width: 70,
+        height: 25,
+        fit: BoxFit.contain);
+  }
+
+  /// LevelLadderView of the source: card, description, icons table.
+  Widget _ladderView({
+    required Widget card,
+    required String descriptionTitle,
+    required String description,
+    required List<Map<String, dynamic>> rows,
+  }) {
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
-            _badgeImage(badge),
-            const SizedBox(height: 12),
-            Text((badge['name'] ?? 'Lv.${badge['level'] ?? ''}').toString(),
-                style: TextStyle(
-                    color: HL.text, fontSize: 18, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 6),
-            Text(
-                badge['earned'] == true
-                    ? 'حصلت على هذا الوسام'
-                    : 'يُفتح هذا الوسام عند الوصول إلى المستوى ${badge['level'] ?? ''}',
-                style: TextStyle(color: HL.textSecondary)),
-            const SizedBox(height: 16),
-            FilledButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('حسنًا')),
+            card,
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(descriptionTitle,
+                      style: TextStyle(
+                          color: HL.text,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 10),
+                  Text(description,
+                      style: TextStyle(color: HL.textSecondary, fontSize: 15)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            _iconsTable(rows),
+            const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
 
-  Widget _ladderView({
-    required List<Map<String, dynamic>> rows,
-    required String descriptionTitle,
-    required String description,
-  }) {
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      children: [
-        if (_badges.isNotEmpty) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(25, 4, 25, 8),
-            child: Text('أيقونات المستوى',
-                style: TextStyle(
-                    color: HL.text,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 25),
-            child: Wrap(
-              spacing: 14,
-              runSpacing: 12,
-              children: [
-                for (final badge in _badges)
-                  GestureDetector(
-                    onTap: () => _badgeSheet(badge),
-                    behavior: HitTestBehavior.opaque,
-                    child: Opacity(
-                    opacity: badge['earned'] == true ? 1 : .35,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _badgeImage(badge),
-                        const SizedBox(height: 4),
-                        Text(
-                            (badge['name'] ?? 'Lv.${badge['level'] ?? ''}')
-                                .toString(),
-                            style: TextStyle(
-                                color: HL.textSecondary, fontSize: 11)),
-                      ],
-                    ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
-        for (final row in rows)
-          ListTile(
-            leading: Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
-                width: 40, height: 30, fit: BoxFit.contain),
-            title: Text('المستوى ${row['level'] ?? ''}',
-                style: TextStyle(color: HL.text, fontWeight: FontWeight.w700)),
-            subtitle: Text(
-                'الخبرة المطلوبة: ${row['expRequired'] ?? row['exp'] ?? 0}'
-                '${row['reward'] != null ? ' · المكافأة: ${row['reward']}' : ''}',
-                style: TextStyle(color: HL.textSecondary)),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: HL.primary,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Text('Lv.${row['level'] ?? ''}',
-                  style: TextStyle(
-                      color: HL.onPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800)),
-            ),
-          ),
-        Padding(
-          padding: const EdgeInsets.all(25),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(descriptionTitle,
-                  style: TextStyle(
-                      color: HL.text,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800)),
-              const SizedBox(height: 8),
-              Text(description,
-                  style: TextStyle(color: HL.textSecondary, height: 1.7)),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _tabBody(int index) {
+    // sender = wealth (الثراء), reciever = charm (الجاذبية), charge addon.
     final wealth = index == 0;
     final charge = index == 2;
-    final level = charge ? _num('chargeLevel') : _num('level');
-    final exp = charge ? _num('chargeExp') : _num('exp');
-    final nextExp = charge ? _num('chargeNextLevelExp') : _num('nextLevelExp');
-    final progress = (_level['progress'] as num?)?.toDouble() ??
-        (nextExp > 0 ? exp / nextExp : 0);
-    return RefreshIndicator(
-      onRefresh: _load,
-      child: Column(
-        children: [
-          _card(
-            title: charge
-                ? 'مستوى الشحن'
-                : wealth
-                    ? 'مستوى الثراء'
-                    : 'مستوى الجاذبية',
-            level: level,
-            exp: exp,
-            nextExp: nextExp,
-            progress: progress,
-          ),
-          Expanded(
-            child: _ladderView(
-              rows: charge ? _chargeLadder : _ladder,
-              descriptionTitle:
-                  wealth ? 'وصف مستوى الثراء' : 'وصف مستوى الجاذبية',
-              description: wealth
-                  ? 'إرسال الهدايا يزيد خبرة الثراء. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.'
-                  : 'استلام الهدايا يزيد خبرة الجاذبية. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.',
-            ),
-          ),
-        ],
+    final level = charge
+        ? _num('chargeLevel')
+        : wealth
+            ? _num('senderLevel')
+            : _num('receiverLevel');
+    final exp = charge
+        ? _num('chargeExp')
+        : wealth
+            ? _num('senderExp')
+            : _num('receiverExp');
+    final remaining = charge
+        ? _num('chargeRemaining')
+        : wealth
+            ? _num('senderRemaining')
+            : _num('receiverRemaining');
+    final progress = charge
+        ? _dbl('chargeProgress')
+        : wealth
+            ? _dbl('senderProgress')
+            : _dbl('receiverProgress');
+    return _ladderView(
+      card: _card(
+        title: charge
+            ? 'مستوى الشحن'
+            : wealth
+                ? 'مستوى الثراء'
+                : 'مستوى الجاذبية',
+        level: level,
+        exp: exp,
+        remaining: remaining,
+        progress: progress,
       ),
+      descriptionTitle: wealth ? 'وصف مستوى الثراء' : 'وصف مستوى الجاذبية',
+      description: wealth
+          ? 'إرسال الهدايا يزيد خبرة الثراء. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.'
+          : 'استلام الهدايا يزيد خبرة الجاذبية. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.',
+      rows: charge
+          ? _chargeBadges
+          : wealth
+              ? _senderBadges
+              : _receiverBadges,
     );
   }
 
@@ -489,15 +464,17 @@ class _LevelsPageState extends State<LevelsPage>
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null && _ladder.isEmpty
+            : _error != null
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
-                              width: 72, height: 54),
+                          Image.asset(
+                              '../mobile/lib/src/features/levels/assets/icons/levels.webp',
+                              width: 72,
+                              height: 54),
                           const SizedBox(height: 14),
                           Text('لا توجد مستويات متاحة',
                               style: TextStyle(
@@ -537,14 +514,19 @@ class LevelChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-            colors: [color ?? HL.primary, (color ?? HL.primary).withOpacity(.75)]),
+        gradient: LinearGradient(colors: [
+          color ?? HL.primary,
+          (color ?? HL.primary).withOpacity(.75)
+        ]),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp', width: 16, height: 12),
+          Image.asset(
+              '../mobile/lib/src/features/levels/assets/icons/levels.webp',
+              width: 16,
+              height: 12),
           const SizedBox(width: 4),
           Text('Lv.$level',
               style: TextStyle(

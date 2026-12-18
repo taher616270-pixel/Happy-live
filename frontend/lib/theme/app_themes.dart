@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Colours of one TGParty theme (dark look), taken from
-/// server/Modules/Themes/Resources/palettes/*.json in the TGParty source.
+/// Colours of one App Go 1.1.8 theme look (panel palette roles).
 @immutable
 class HappyThemePalette {
   const HappyThemePalette({
@@ -51,14 +50,14 @@ const String happyOriginalThemeId = 'appgo_light';
 
 const List<HappyThemePalette> happyThemePalettes = [
   HappyThemePalette(
-    id: 'appgo_light', name: 'App Go فاتح',
+    id: 'appgo_light', name: 'Happy Live فاتح',
     background: Color(0xFFF6F8FC), backgroundAlt: Color(0xFFEAF1F8), card: Color(0xFFFFFFFF), surfaceAlt: Color(0xFFEEF3F9),
     text: Color(0xFF0B1020), textSecondary: Color(0xFF64748B), border: Color(0xFFDCE5F0), header: Color(0xFFFFFFFF),
     navBackground: Color(0xFFFFFFFF), navActive: Color(0xFF047857), navInactive: Color(0xFF64748B),
     primary: Color(0xFF047857), secondary: Color(0xFF1D4ED8), onPrimary: Color(0xFFFFFFFF),
   ),
   HappyThemePalette(
-    id: 'appgo_dark', name: 'App Go داكن',
+    id: 'appgo_dark', name: 'Happy Live داكن',
     background: Color(0xFF0B1221), backgroundAlt: Color(0xFF0E1830), card: Color(0xFF101B30), surfaceAlt: Color(0xFF16243E),
     text: Color(0xFFF1F5F9), textSecondary: Color(0xFF94A3B8), border: Color(0xFF1F2A3D), header: Color(0xFF0B1221),
     navBackground: Color(0xFF0B1221), navActive: Color(0xFF06A779), navInactive: Color(0xFF8A97AB),
@@ -69,7 +68,7 @@ const List<HappyThemePalette> happyThemePalettes = [
 /// The theme the admin picked in the dashboard (platform setting `app_theme`).
 ///
 /// Every page colour that belongs to the brand goes through [HL.c]: with the original
-/// Happy Live theme it returns the colour unchanged; with a TGParty theme the gold
+/// Happy Live theme it returns the colour unchanged; with the dark theme the gold
 /// accents take the theme's primary colour and the dark surfaces take its background
 /// and card tones, keeping each colour's relative lightness so gradients and depth stay.
 abstract final class HL {

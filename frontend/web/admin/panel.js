@@ -1227,27 +1227,31 @@ async function levelsPage() {
   $("content").innerHTML =
     '<div class="small-boxes">' +
     smallBox(stats.users, "مستخدمون لديهم مستوى", "fa-users", "aqua") +
-    smallBox(stats.totalExp, "إجمالي الخبرة", "fa-arrow-trend-up", "green") +
+    smallBox(stats.totalSenderExp, "خبرة الثراء", "fa-coins", "green") +
+    smallBox(stats.totalReceiverExp, "خبرة الجاذبية", "fa-gem", "purple") +
     smallBox(stats.totalChargeExp, "خبرة الشحن", "fa-bolt", "yellow") +
     "</div>" +
     (statsData.error ? '<div class="alert alert-danger">' + esc(statsData.error) + "</div>" : "") +
     box("منح خبرة لمستخدم", '<div class="form-grid">' +
       fieldHtml(F("grantUserId", "معرف المستخدم"), "") +
-      fieldHtml(F("grantExp", "خبرة المستوى", "number"), 0) +
+      fieldHtml(F("grantSenderExp", "خبرة الثراء", "number"), 0) +
+      fieldHtml(F("grantReceiverExp", "خبرة الجاذبية", "number"), 0) +
       fieldHtml(F("grantChargeExp", "خبرة الشحن", "number"), 0) +
       '</div>' + (canManage() ? '<button class="btn btn-primary" id="grantSave" type="button"><i class="fa fa-gift"></i> منح</button>' : "")) +
-    settingsBox("إعدادات المستويات والشارات والأوسمة", settingsData.settings || {},
+    settingsBox("إعدادات المستويات", settingsData.settings || {},
       async (next) => { await patch("/admin/levels/settings", { settings: next }); await levelsPage(); }) +
     (top.length ? box("أعلى المستخدمين خبرة",
-      '<div class="table-responsive"><table class="table"><thead><tr><th>المستخدم</th><th>الخبرة</th><th>المستوى</th><th>خبرة الشحن</th><th>مستوى الشحن</th></tr></thead><tbody>' +
-      top.map((u) => "<tr><td>" + esc(u.name || u.userId) + "</td><td>" + fmt(u.exp) + "</td><td>Lv." + fmt(u.level) +
+      '<div class="table-responsive"><table class="table"><thead><tr><th>المستخدم</th><th>خبرة الثراء</th><th>مستوى الثراء</th><th>خبرة الجاذبية</th><th>مستوى الجاذبية</th><th>خبرة الشحن</th><th>مستوى الشحن</th></tr></thead><tbody>' +
+      top.map((u) => "<tr><td>" + esc(u.name || u.userId) + "</td><td>" + fmt(u.senderExp) + "</td><td>Lv." + fmt(u.senderLevel) +
+        "</td><td>" + fmt(u.receiverExp) + "</td><td>Lv." + fmt(u.receiverLevel) +
         "</td><td>" + fmt(u.chargeExp) + "</td><td>Lv." + fmt(u.chargeLevel) + "</td></tr>").join("") +
       "</tbody></table></div>") : "");
   if ($("grantSave")) $("grantSave").onclick = async () => {
     try {
       await post("/admin/levels/grant", {
         userId: $("fld_grantUserId").value.trim(),
-        exp: Number($("fld_grantExp").value || 0),
+        senderExp: Number($("fld_grantSenderExp").value || 0),
+        receiverExp: Number($("fld_grantReceiverExp").value || 0),
         chargeExp: Number($("fld_grantChargeExp").value || 0)
       });
       toast("تم منح الخبرة"); await levelsPage();
@@ -1273,10 +1277,14 @@ async function storePage() {
     settingsBox("إعدادات المتجر", waresData.settings || {},
       async (next) => { await patch("/admin/mall/settings", { settings: next }); await storePage(); }) +
     box("فئات المتجر", '<div class="form-grid">' +
-      fieldHtml(F("mallTypes", "الفئات (مفصولة بفواصل)", "textarea", { span: true }), types.join(", ")) + "</div>" +
+      fieldHtml(F("mallTypes", "الفئات: 5 فقاعات الدردشة، 4 إطارات، 6 دخول، 28 إطار الملف الشخصي، 12 الوابل (مفصولة بفواصل)", "textarea", { span: true }), types.map((x) => (x && typeof x === "object") ? x.type : x).join(", ")) + "</div>" +
       (canManage() ? '<button class="btn btn-primary" id="mallTypesSave" type="button">حفظ الفئات</button>' : ""));
   const fields = [F("name", "الاسم", "text", { required: true }), F("title", "العنوان"),
-    F("type", "الفئة", "select", { options: types.length ? types : ["frame", "badge", "entry", "bubble"] }),
+    F("type", "الفئة", "select", { options: (types.length ? types : [5, 4, 6, 28, 12]).map((v) => {
+      const names = { 5: "فقاعات الدردشة", 4: "إطارات", 6: "دخول", 28: "إطار الملف الشخصي", 12: "الوابل" };
+      const value = (v && typeof v === "object") ? v.type : v;
+      return [value, names[value] || String(value)];
+    }) }),
     F("price", "السعر (كوينز)", "number"), F("expire", "المدة (أيام)", "number"),
     F("image", "رابط الصورة", "url"), F("svg", "رابط SVG", "url"),
     F("vipLevel", "مستوى VIP", "number"), F("sortOrder", "الترتيب", "number"),
@@ -1319,7 +1327,7 @@ async function storePage() {
   });
   if ($("wareCreate")) $("wareCreate").onclick = () => editor(null);
   if ($("mallTypesSave")) $("mallTypesSave").onclick = async () => {
-    const next = $("fld_mallTypes").value.split(",").map((t) => t.trim()).filter(Boolean);
+    const next = $("fld_mallTypes").value.split(",").map((t) => Number(t.trim())).filter((n) => [5, 4, 6, 28, 12].includes(n)).map((type) => ({ type: type, enabled: 1 }));
     try { await patch("/admin/mall/settings", { types: next }); toast("تم حفظ الفئات"); await storePage(); }
     catch (e) { fail(e); }
   };

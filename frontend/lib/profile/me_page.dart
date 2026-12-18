@@ -457,7 +457,7 @@ class ProfilePage extends StatelessWidget {
       ('خدمة العملاء', ProfileAssets.support,
           () => _openSupport(context, 'support')),
       ('المتجر', ProfileAssets.shop, () => _openMall(context)),
-      ('الحقيبة', ProfileAssets.decoration, () => _openBag(context)),
+      ('حقيبتي', ProfileAssets.decoration, () => _openBag(context)),
       ('المحظورون', ProfileAssets.black, () => _openSocial(context, 4)),
     ];
     return Container(

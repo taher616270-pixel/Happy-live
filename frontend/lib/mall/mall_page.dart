@@ -6,11 +6,12 @@ import 'package:http/http.dart' as http;
 import '../theme/app_themes.dart';
 import '../widgets/happy_network_image.dart';
 
-/// شاشتا المتجر والحقيبة بشكل حزمة mall الأصلية: التبويبات الخمسة
-/// (فقاعات/إطارات/دخوليات/بطاقة الملف/بانر الدخول)، شبكة منتجات بعمودين،
-/// بطاقة بالمدة وأيقونة المعاينة والصورة والاسم والسعر، شريط سفلي بالرصيد
-/// وزرّي الإرسال والشراء، وفي الحقيبة زرّا الإرسال والاستخدام/إلغاء الاستخدام.
-/// البيانات من عقد Worker للمول.
+/// شاشتا المتجر وحقيبتي بشكل حزمة mall 2.1.136 الأصلية تمامًا: التبويبات
+/// الخمسة بترتيبها وأسمائها (فقاعات الدردشة/إطارات/دخول/إطار الملف
+/// الشخصي/الوابل)، شبكة منتجات بعمودين، بطاقة بالمدة وأيقونة المعاينة
+/// والصورة والاسم والسعر، شريط سفلي بالرصيد وزرّي الإرسال والشراء، وفي
+/// حقيبتي زرّا الإرسال والاستخدام/إلغاء الاستخدام. البيانات من قاعدة
+/// البيانات عبر عقد Worker للمول (mall/wares وmall/buy وmall/send).
 const _mallIcon = '../mobile/lib/src/features/mall/assets/icons/mall.webp';
 const _coinIcon = '../mobile/lib/src/features/mall/assets/icons/coin_payment.png';
 const _playIcon = '../mobile/lib/src/features/mall/assets/icons/play_circle.png';
@@ -25,17 +26,20 @@ class _StoreTab {
   final String emptySub;
 }
 
+// StoreTab order/names/empty texts exactly as mall 2.1.136 (store_tabs.dart
+// + mall_strings.dart + ar.json): bubble 5, frame 4, intro 6, profileFrame
+// 28, wabble 12. Routes: /mall_screen and /bag_screen (mall_routes.dart).
 const _tabs = <_StoreTab>[
-  _StoreTab(5, 'فقاعات', 'لا توجد فقاعات متاحة',
-      'أضف فقاعات إلى مجموعتك وستظهر هنا.'),
+  _StoreTab(5, 'فقاعات الدردشة', 'لا يوجد فقاعات متاحه ',
+      'أضف فقاعات إلى مجموعتك، وستظهر هنا.'),
   _StoreTab(4, 'إطارات', 'لا توجد إطارات متاحة',
-      'أضف إطارات إلى مجموعتك وستظهر هنا.'),
-  _StoreTab(6, 'دخوليات', 'لا توجد دخوليات متاحة',
-      'أضف دخوليات إلى مجموعتك وستظهر هنا.'),
-  _StoreTab(28, 'بطاقة الملف', 'لا توجد بطاقة ملف الآن',
-      'لا توجد بطاقة ملف متاحة الآن، حاول لاحقًا.'),
-  _StoreTab(12, 'بانر الدخول', 'لا توجد بانرات دخول متاحة',
-      'أضف بانرات دخول إلى مجموعتك وستظهر هنا.'),
+      'أضف إطارات إلى مجموعتك، وستظهر هنا.'),
+  _StoreTab(6, 'دخول', 'لا توجد تأثيرات دخول متاحة',
+      'أضف تأثيرات دخول إلى مجموعتك، وستظهر هنا.'),
+  _StoreTab(28, 'إطار الملف الشخصي', 'لا توجد إطارات للملف الشخصي الآن',
+      'أضف إطارات الملف الشخصي إلى مجموعتك، وستظهر هنا.'),
+  _StoreTab(12, 'الوابل', 'لا توجد وابلات متاحة',
+      'أضف وابلات إلى مجموعتك وستظهر هنا.'),
 ];
 
 class _MallApi {
@@ -107,10 +111,10 @@ String _bagDurationLabel(Map<String, dynamic> item) {
   final end = DateTime.tryParse(expiresAt);
   if (end == null) return '';
   final left = end.difference(DateTime.now());
-  if (left.inDays >= 30) return 'متبقي ${left.inDays ~/ 30} شهر';
-  if (left.inDays >= 1) return 'متبقي ${left.inDays} يوم';
-  if (left.inHours >= 1) return 'متبقي ${left.inHours} ساعة';
-  return 'متبقي ${left.inMinutes.clamp(0, 59)} دقيقة';
+  if (left.inDays >= 30) return '${left.inDays ~/ 30} شهر';
+  if (left.inDays >= 1) return '${left.inDays} يوم';
+  if (left.inHours >= 1) return '${left.inHours} ساعة';
+  return '${left.inMinutes.clamp(0, 59)} دقيقة';
 }
 
 Future<void> _preview(
@@ -654,7 +658,7 @@ class _MallPageState extends State<MallPage>
                   ),
                 ));
               },
-              child: const Text('الحقيبة'),
+              child: const Text('حقيبتي'),
             ),
           ],
         ),
@@ -754,7 +758,7 @@ class _BagPageState extends State<BagPage>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('الحقيبة'),
+        title: const Text('حقيبتي'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -979,7 +983,7 @@ class _BagPageState extends State<BagPage>
         backgroundColor: HL.background,
         appBar: AppBar(
           backgroundColor: HL.background,
-          title: const Text('الحقيبة'),
+          title: const Text('حقيبتي'),
         ),
         body: Column(
           children: [
