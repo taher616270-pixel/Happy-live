@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:http/http.dart' as http;
 
+import '../appgo/appgo_settings.dart';
+import '../mall/mall_page.dart';
 import '../theme/app_themes.dart';
 import '../widgets/centered_notification.dart';
 import 'profile_assets.dart';
@@ -766,109 +768,24 @@ class ProfileSettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget tile(String asset, String title, VoidCallback? onTap) {
-      return InkWell(
-        onTap: onTap,
-        child: SizedBox(
-          height: 64,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Image.asset(asset, width: 36, height: 36, fit: BoxFit.contain),
-                const SizedBox(width: 14),
-                Text(title,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700)),
-                const Spacer(),
-                const Icon(Icons.chevron_left, color: Colors.white38, size: 26),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    void soon(String label) {
-      if (onSoon != null) {
-        onSoon!(label);
-      } else {
-        showCenteredNotification(
-            context, SnackBar(content: Text('جاري تفعيل الميزة: $label')));
-      }
-    }
-
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: ProfilePage._pageBg,
-        appBar: AppBar(
-          backgroundColor: ProfilePage._pageBg,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          title: const Text('الإعدادات',
-              style: TextStyle(fontWeight: FontWeight.w900)),
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: ProfilePage._cardBg,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: ProfilePage._cardBorder),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    tile(ProfileAssets.settings, 'تعديل الملف الشخصي', onEdit),
-                    const Divider(height: 1, indent: 66, endIndent: 16, color: ProfilePage._cardBorder),
-                    tile(ProfileAssets.black, 'المحظورون', () {
-                      Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => ProfileSocialPage(
-                            accessToken: accessToken, initialTab: 4),
-                      ));
-                    }),
-                    const Divider(height: 1, indent: 66, endIndent: 16, color: ProfilePage._cardBorder),
-                    tile(ProfileAssets.decoration, 'الزخرفة', () => soon('الزخرفة')),
-                    const Divider(height: 1, indent: 66, endIndent: 16, color: ProfilePage._cardBorder),
-                    tile(ProfileAssets.support, 'خدمة العملاء', () => soon('خدمة العملاء')),
-                    const Divider(height: 1, indent: 66, endIndent: 16, color: ProfilePage._cardBorder),
-                    tile(ProfileAssets.feedback, 'الملاحظات', () => soon('الملاحظات')),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton.icon(
-                    onPressed: onLogout,
-                    icon: const Icon(Icons.logout_rounded, color: Colors.white),
-                    label: const Text('تسجيل الخروج',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE53E4D),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16)),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    // App Go 1.1.8 settings screen (account settings, appearance, language,
+    // notifications, support, clear cache, about, privacy, delete, logout),
+    // keeping the existing blocked-users and decoration (mall) entries.
+    return AppGoSettingsPage(
+      accessToken: accessToken,
+      onLogout: onLogout,
+      onEdit: onEdit,
+      onBlocked: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) =>
+              ProfileSocialPage(accessToken: accessToken, initialTab: 4),
+        ));
+      },
+      onDecoration: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => MallPage(accessToken: accessToken),
+        ));
+      },
     );
   }
 }

@@ -33,6 +33,7 @@ import 'pages/room_page.dart';
 import 'feed/feed_screen.dart';
 import 'feed/feed_repository.dart';
 import 'theme/app_themes.dart';
+import 'appgo/appgo_settings.dart';
 import 'pack_assets/pack_asset_bundle.dart';
 
 Future<void> _openGlobalCannonRoom(
@@ -89,6 +90,7 @@ Future<void> main() async {
   }
 
   await HL.load();
+  await AppGoPrefs.load();
   runApp(DefaultAssetBundle(
     bundle: PackAssetBundle(),
     child: const HappyLiveApp(),
@@ -106,10 +108,26 @@ class HappyLiveApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // App Go base: language + appearance choices repaint the whole app.
+    return ValueListenableBuilder<String>(
+      valueListenable: AppGoPrefs.language,
+      builder: (context, language, _) => ValueListenableBuilder<String>(
+        valueListenable: AppGoPrefs.themeChoice,
+        builder: (context, themeChoice, _) => _buildApp(language, themeChoice),
+      ),
+    );
+  }
+
+  Widget _buildApp(String language, String themeChoice) {
+    final systemDark =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+            Brightness.dark;
+    final effectiveDark =
+        themeChoice == 'dark' || (themeChoice == 'system' && systemDark);
     return MaterialApp(
       title: 'Happy Live',
       debugShowCheckedModeBanner: false,
-      locale: const Locale('ar'),
+      locale: Locale(language),
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: [
         CountryLocalizations.delegate,
@@ -137,7 +155,11 @@ class HappyLiveApp extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                Positioned.fill(child: PurpleTechBackground()),
+                if (effectiveDark)
+                  Positioned.fill(child: PurpleTechBackground())
+                else
+                  const Positioned.fill(
+                      child: ColoredBox(color: Color(0xFFF4F6F9))),
                 if (child != null) child,
                 Positioned.fill(
                   child:
@@ -148,7 +170,19 @@ class HappyLiveApp extends StatelessWidget {
           ),
         );
       },
-      theme: HL.themeData(ThemeData(
+      themeMode: AppGoPrefs.themeMode,
+      theme: ThemeData(
+        brightness: Brightness.light,
+        scaffoldBackgroundColor: Colors.transparent,
+        colorScheme: const ColorScheme.light(
+          primary: Color(0xFFB97A0E),
+          secondary: Color(0xFFB97A0E),
+          surface: Colors.white,
+        ),
+        useMaterial3: true,
+        fontFamily: 'Tajawal',
+      ),
+      darkTheme: HL.themeData(ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.dark(
@@ -159,10 +193,96 @@ class HappyLiveApp extends StatelessWidget {
         useMaterial3: true,
         fontFamily: 'Tajawal',
       )),
+      onGenerateRoute: (settings) {
+        const appGoRoutes = {
+          AppGoRoutes.settingsScreen,
+          AppGoRoutes.languageScreen,
+          AppGoRoutes.appearance,
+          AppGoRoutes.notificationSettings,
+          AppGoRoutes.notificationScreen,
+          AppGoRoutes.privacy,
+          AppGoRoutes.accountSettingPage,
+          AppGoRoutes.deleteAccountPage,
+          AppGoRoutes.aboutUsPage,
+          AppGoRoutes.banned,
+        };
+        if (!appGoRoutes.contains(settings.name)) return null;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => _AppGoRoutePage(routeName: settings.name!),
+        );
+      },
       home: const Directionality(
         textDirection: TextDirection.rtl,
         child: LoginPage(),
       ),
+    );
+  }
+}
+
+
+/// Hosts the App Go named routes (same paths as the source Routes class),
+/// resolving the stored session token for the account-bound screens.
+class _AppGoRoutePage extends StatelessWidget {
+  const _AppGoRoutePage({required this.routeName});
+  final String routeName;
+
+  Future<void> _logout(BuildContext context, String token) async {
+    try {
+      await http.post(
+        Uri.parse('$appGoApiBase/auth/logout'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 10));
+    } catch (_) {}
+    await SessionTokenStore.clear();
+    await SessionTokenStore.writeUser('');
+    await SessionTokenStore.writeTab(0);
+    if (!context.mounted) return;
+    Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+        (route) => false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (routeName == AppGoRoutes.aboutUsPage) return const AppGoAboutPage();
+    if (routeName == AppGoRoutes.privacy) {
+      return const AppGoLegalPage(slug: 'privacy', title: 'سياسة الخصوصية');
+    }
+    if (routeName == AppGoRoutes.banned) return const AppGoBannedPage();
+    return FutureBuilder<String?>(
+      future: SessionTokenStore.read(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            backgroundColor: Color(0xFF070B16),
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final token = snapshot.data ?? '';
+        switch (routeName) {
+          case AppGoRoutes.languageScreen:
+            return AppGoLanguagePage(accessToken: token);
+          case AppGoRoutes.appearance:
+            return AppGoAppearancePage(accessToken: token);
+          case AppGoRoutes.notificationSettings:
+            return AppGoNotificationSettingsPage(accessToken: token);
+          case AppGoRoutes.notificationScreen:
+            return AppGoNotificationsPage(accessToken: token);
+          case AppGoRoutes.accountSettingPage:
+            return AppGoAccountSettingsPage(accessToken: token);
+          case AppGoRoutes.deleteAccountPage:
+            return AppGoDeleteAccountPage(
+              accessToken: token,
+              onLogout: () => _logout(context, token),
+            );
+          default:
+            return AppGoSettingsPage(
+              accessToken: token,
+              onLogout: () => _logout(context, token),
+            );
+        }
+      },
     );
   }
 }
@@ -1409,7 +1529,11 @@ class _LoginPageState extends State<LoginPage> {
             right: 4,
             child: IconButton(
               tooltip: 'اللغة',
-              onPressed: () => showFeatureSoon(context, name: 'اللغات'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AppGoLanguagePage(accessToken: ''),
+                ),
+              ),
               icon: const Icon(Icons.language_rounded,
                   color: Colors.white, size: 28),
             ),
@@ -1419,7 +1543,11 @@ class _LoginPageState extends State<LoginPage> {
             left: 4,
             child: IconButton(
               tooltip: 'الدعم',
-              onPressed: () => showFeatureSoon(context, name: 'الدعم'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AppGoAboutPage(),
+                ),
+              ),
               icon: const Icon(Icons.support_agent_rounded,
                   color: Colors.white, size: 28),
             ),
