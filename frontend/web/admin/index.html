@@ -305,6 +305,7 @@ async function render(){
     else if(page==="chat-groups"||page==="support")await chatAdminPage(page==="support"?"contact":"stats");
     else if(page==="admin-accounts")await adminAccountsPage();
     else if(page==="levels"||page==="badges"||page==="host-level")await levelsAdminPage();
+    else if(page==="store")await mallAdminPage();
     else $("content").innerHTML='<div class="section"><h2>خدمات غير مفعّلة بعد</h2><p class="notice">VIP والشحن والهدايا ما زالت تحتاج خدماتها الخاصة. المحفظة مرتبطة الآن برصيد العملات وسجل الحركات الفعلي.</p></div>';
   }catch(e){$("content").innerHTML='<div class="section"><p class="error">'+esc(e.message)+'</p><p class="muted">تحقق من صلاحية حسابك الإداري واتصال الخادم.</p></div>'}
 }

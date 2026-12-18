@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../levels/levels_page.dart';
+import '../mall/mall_page.dart';
 import '../profile/me_page.dart';
 
 export '../profile/me_page.dart';
@@ -65,7 +66,11 @@ class HappyProfilePage extends StatelessWidget {
           ),
         ));
       },
-      onStore: () => onSoon('المتجر'),
+      onStore: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => MallPage(accessToken: accessToken),
+        ));
+      },
       onWallet: onWallet ?? () => onSoon('المحفظة'),
       onTasks: () => onSoon('مركز المهام'),
       onSoon: onSoon,

@@ -349,3 +349,142 @@ async function levelsAdminPage() {
     } catch (e) { $("grantMsg").textContent = e.message; }
   };
 }
+
+// قسم المتجر (mall): منتجات/أسعار/فئات/إحصائيات/إعدادات/منح، بكل ما في ملف الحزمة.
+const MALL_TYPE_NAMES = { 5: "فقاعات", 4: "إطارات", 6: "دخوليات", 28: "بطاقة الملف", 12: "بانر الدخول" };
+
+async function mallAdminPage() {
+  const root = $("content");
+  const [statsData, waresData] = await Promise.all([
+    api("/admin/mall/stats").catch((e) => ({ error: e.message })),
+    api("/admin/mall/wares").catch((e) => ({ error: e.message, wares: [], types: [], settings: {} })),
+  ]);
+  const stats = statsData.stats || {};
+  const wares = waresData.wares || [];
+  const types = waresData.types || [];
+  const settings = waresData.settings || {};
+  const top = stats.topWares || [];
+  const typeOptions = (selected) => Object.keys(MALL_TYPE_NAMES).map((t) =>
+    '<option value="' + t + '"' + (Number(selected) === Number(t) ? " selected" : "") + ">" + MALL_TYPE_NAMES[t] + "</option>").join("");
+  const wareForm = (w) =>
+    '<div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">' +
+    '<label class="field">الاسم<input id="mallName" maxlength="120" value="' + esc(w ? w.name : "") + '"></label>' +
+    '<label class="field">العنوان<input id="mallTitle" maxlength="120" value="' + esc(w ? w.title : "") + '"></label>' +
+    '<label class="field">الفئة<select id="mallType">' + typeOptions(w ? w.type : 5) + "</select></label>" +
+    '<label class="field">السعر (كوينز)<input id="mallPrice" type="number" min="0" value="' + Number(w ? w.price : 0) + '"></label>' +
+    '<label class="field">المدة (يوم، 0 = دائم)<input id="mallDays" type="number" min="0" value="' + Number(w ? w.expire : 30) + '"></label>' +
+    '<label class="field">مستوى VIP المطلوب<input id="mallVip" type="number" min="0" value="' + Number(w ? w.vipLevel : 0) + '"></label>' +
+    '<label class="field">ترتيب العرض<input id="mallSort" type="number" min="0" value="' + Number(w ? w.sortOrder : 0) + '"></label>' +
+    '<label class="field">رابط الصورة<input id="mallImage" value="' + esc(w ? w.image : "") + '" placeholder="https://..."></label>' +
+    '<label class="field">رابط الحركة (SVG/SVGA)<input id="mallSvg" value="' + esc(w ? w.svg : "") + '" placeholder="https://..."></label>' +
+    '<label class="field">نوع الصورة<input id="mallImageType" value="' + esc(w ? w.imageType : "") + '"></label>' +
+    '<label class="field"><span><input type="checkbox" id="mallEnabled"' + (!w || w.enabled ? " checked" : "") + "> مفعّل</span></label>" +
+    "</div>";
+  const readWareForm = () => ({
+    name: $("mallName").value.trim(), title: $("mallTitle").value.trim(),
+    type: Number($("mallType").value), price: Number($("mallPrice").value || 0),
+    expireDays: Number($("mallDays").value || 0), vipLevel: Number($("mallVip").value || 0),
+    sortOrder: Number($("mallSort").value || 0), image: $("mallImage").value.trim(),
+    svg: $("mallSvg").value.trim(), imageType: $("mallImageType").value.trim(),
+    enabled: $("mallEnabled").checked,
+  });
+  root.innerHTML =
+    '<div class="section"><div class="section-head"><h2>المتجر</h2></div>' +
+    statCards([
+      ["▣", "المنتجات", stats.wares],
+      ["✦", "منتجات مفعّلة", stats.enabledWares],
+      ["▤", "عناصر في الحقائب", stats.packs],
+      ["◉", "قيد الاستخدام", stats.wornPacks],
+      ["♢", "الطلبات", stats.orders],
+      ["＋", "إيرادات الكوينز", stats.revenue],
+    ]) +
+    '<div class="table-wrap"><table><thead><tr><th>#</th><th>الأكثر مبيعًا</th><th>المبيعات</th><th>الإيرادات</th></tr></thead><tbody>' +
+    (top.length ? top.map((w, i) =>
+      "<tr><td>" + (i + 1) + "</td><td>" + esc(w.name || w.wareId) + "</td><td>" +
+      Number(w.sales || 0).toLocaleString("en-US") + "</td><td>" +
+      Number(w.revenue || 0).toLocaleString("en-US") + "</td></tr>").join("")
+      : '<tr><td colspan="4" class="empty">لا توجد مبيعات بعد</td></tr>') +
+    "</tbody></table></div></div>" +
+    '<div class="section"><div class="section-head"><h2>المنتجات</h2>' +
+    '<button class="primary" id="mallAdd" type="button">＋ إضافة منتج</button></div>' +
+    '<div id="mallEditor"></div>' +
+    '<div class="table-wrap"><table><thead><tr><th>الصورة</th><th>الاسم</th><th>الفئة</th><th>السعر</th><th>المدة</th><th>VIP</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+    (wares.length ? wares.map((w) =>
+      "<tr><td>" + (w.image ? '<img src="' + esc(w.image) + '" alt="" style="width:44px;height:44px;object-fit:contain">' : "▣") +
+      "</td><td>" + esc(w.name) + "</td><td>" + esc(MALL_TYPE_NAMES[w.type] || w.type) + "</td><td>" +
+      Number(w.price || 0).toLocaleString("en-US") + "</td><td>" + (Number(w.expire) > 0 ? esc(w.expire) + " يوم" : "دائم") +
+      "</td><td>" + esc(w.vipLevel || 0) + "</td><td>" + (w.enabled ? "مفعّل" : "معطّل") + "</td>" +
+      '<td><button class="action" type="button" data-mall-edit="' + esc(w.id) + '">تعديل</button> ' +
+      '<button class="action" type="button" data-mall-grant="' + esc(w.id) + '">منح</button> ' +
+      '<button class="action" type="button" data-mall-delete="' + esc(w.id) + '">حذف</button></td></tr>').join("")
+      : '<tr><td colspan="8" class="empty">لا توجد منتجات بعد</td></tr>') +
+    "</tbody></table></div></div>" +
+    '<div class="section"><h2>فئات المتجر وترتيبها</h2><p class="muted">ترتيب التبويبات كما تظهر في التطبيق، وإيقاف فئة يخفيها من المتجر وتبقى في حقيبة من يملكها.</p>' +
+    types.map((t, i) =>
+      '<label class="field"><span><input type="checkbox" data-mall-type-enabled="' + esc(t.type) + '"' + (t.enabled ? " checked" : "") + "> " +
+      esc(MALL_TYPE_NAMES[t.type] || t.type) + '</span><input type="number" min="0" data-mall-type-order="' + esc(t.type) + '" value="' + i + '"></label>').join("") +
+    '<button class="primary" id="mallTypesSave" type="button">حفظ الفئات</button><div id="mallTypesMsg"></div></div>' +
+    '<div class="section"><h2>إعدادات المتجر</h2>' +
+    '<label class="field"><span><input type="checkbox" id="mallSettingEnabled"' + (settings["mall.enabled"] === "1" ? " checked" : "") + "> المتجر مفعّل</span></label>" +
+    '<label class="field"><span><input type="checkbox" id="mallSettingSend"' + (settings["mall.send_enabled"] === "1" ? " checked" : "") + "> إرسال المنتجات كهدايا مفعّل</span></label>" +
+    '<button class="primary" id="mallSettingsSave" type="button">حفظ الإعدادات</button><div id="mallSettingsMsg"></div></div>';
+  const showEditor = (ware) => {
+    $("mallEditor").innerHTML = "<h3>" + (ware ? "تعديل منتج" : "منتج جديد") + "</h3>" + wareForm(ware) +
+      '<button class="primary" id="mallSave" type="button">حفظ المنتج</button> ' +
+      '<button class="action" id="mallCancel" type="button">إلغاء</button><div id="mallEditorMsg"></div>';
+    $("mallCancel").onclick = () => { $("mallEditor").innerHTML = ""; };
+    $("mallSave").onclick = async () => {
+      try {
+        const body = JSON.stringify(readWareForm());
+        if (ware) await api("/admin/mall/wares/" + encodeURIComponent(ware.id), { method: "PATCH", body });
+        else await api("/admin/mall/wares", { method: "POST", body });
+        await mallAdminPage();
+      } catch (e) { $("mallEditorMsg").textContent = e.message; }
+    };
+  };
+  $("mallAdd").onclick = () => showEditor(null);
+  document.querySelectorAll("[data-mall-edit]").forEach((b) => {
+    b.onclick = () => showEditor(wares.find((w) => w.id === b.dataset.mallEdit));
+  });
+  document.querySelectorAll("[data-mall-delete]").forEach((b) => {
+    b.onclick = async () => {
+      if (!confirm("حذف هذا المنتج؟")) return;
+      try {
+        await api("/admin/mall/wares/" + encodeURIComponent(b.dataset.mallDelete), { method: "DELETE" });
+        await mallAdminPage();
+      } catch (e) { alert(e.message); }
+    };
+  });
+  document.querySelectorAll("[data-mall-grant]").forEach((b) => {
+    b.onclick = async () => {
+      const userId = prompt("معرّف المستخدم (Happy ID أو المعرّف الداخلي):");
+      if (!userId) return;
+      try {
+        await api("/admin/mall/grant", { method: "POST", body: JSON.stringify({ userId: userId.trim(), wareId: b.dataset.mallGrant }) });
+        alert("تم منح المنتج.");
+        await mallAdminPage();
+      } catch (e) { alert(e.message); }
+    };
+  });
+  $("mallTypesSave").onclick = async () => {
+    try {
+      const next = types.map((t) => ({
+        type: t.type,
+        enabled: document.querySelector('[data-mall-type-enabled="' + t.type + '"]').checked ? 1 : 0,
+        order: Number(document.querySelector('[data-mall-type-order="' + t.type + '"]').value || 0),
+      })).sort((a, b) => a.order - b.order).map(({ type, enabled }) => ({ type, enabled }));
+      await api("/admin/mall/settings", { method: "PATCH", body: JSON.stringify({ types: next }) });
+      $("mallTypesMsg").textContent = "تم حفظ الفئات.";
+      await mallAdminPage();
+    } catch (e) { $("mallTypesMsg").textContent = e.message; }
+  };
+  $("mallSettingsSave").onclick = async () => {
+    try {
+      await api("/admin/mall/settings", { method: "PATCH", body: JSON.stringify({ settings: {
+        "mall.enabled": $("mallSettingEnabled").checked ? "1" : "0",
+        "mall.send_enabled": $("mallSettingSend").checked ? "1" : "0",
+      } }) });
+      $("mallSettingsMsg").textContent = "تم حفظ الإعدادات.";
+    } catch (e) { $("mallSettingsMsg").textContent = e.message; }
+  };
+}
