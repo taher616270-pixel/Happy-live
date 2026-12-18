@@ -1,3 +1,5 @@
+// Executes migration 0070 against in-memory SQLite (see
+// docs/integration-status-2026-12-18.md for the deployment gate).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
