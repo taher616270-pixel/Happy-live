@@ -1,0 +1,107 @@
+{
+  "esbuild": "0.28.2",
+  "bundles": {
+    "css-pre": {
+      "type": "css",
+      "file": "css-pre.b588e91e8d.css",
+      "bytes": 9917,
+      "sha256": "b588e91e8df0cc43d108d275c6f3d4f87c24e81dd2181516ad4b6ded72c66d65",
+      "sources": {
+        "public/css/engine-skin.css": "903e286171da87a92bd09fd97900b088ca6250d66175fe17067193c8cfdfd191"
+      },
+      "imports": {}
+    },
+    "css-base": {
+      "type": "css",
+      "file": "css-base.694901bde7.css",
+      "bytes": 264131,
+      "sha256": "694901bde7df4d7b5ece8bd33190a9b4675636d3eec6124cfb8bec8df74ba97a",
+      "sources": {
+        "public/css/panel-engine.css": "e4303bf1082ee9284e45e5997a54763f35b29564ae4e482d95e057cc788c4769",
+        "public/vendor/fontawesome6/css/fa6-panel.css": "517261e7909975c3efcb1ed3f71e92310e60deddf22c14c593f4a1caeb2f5274",
+        "public/css/panel-widgets.css": "4cb9411b4dd5bcf23bac973a4acae51450a6a54fe557561cd5f4c6f366b18f1d"
+      },
+      "imports": {}
+    },
+    "css-ui": {
+      "type": "css",
+      "file": "css-ui.790e019236.css",
+      "bytes": 173954,
+      "sha256": "790e0192369823ac0e6a61d5598c7c1f12185846ae1a25c07e93120ba35d2fd4",
+      "sources": {
+        "public/css/panel-kit.css": "f83313c2923d552c8e414129808d2dc98c59034bffdc1080a3f7c532458e7ef5",
+        "public/css/panel-shell.css": "53071d0d6cb0830c3d6006ebf46eb42232e00c09dcf4f274e37070cb4c2888f9"
+      },
+      "imports": {
+        "public/vendor/fonts/inter/inter.css": "4dc2691d33a90ed25c8fb6267f77e0333defa4ad9649a39f56af98e662bb2515",
+        "public/vendor/fonts/cairo/cairo.css": "063b6a7b0a8bc6b20fa1fc4eb26482bd7dc974ba4dfa39f5863bd2fcf9e9bd66"
+      }
+    },
+    "head-js": {
+      "type": "js",
+      "file": "head-js.52cd81252b.js",
+      "bytes": 689105,
+      "sha256": "52cd81252b8ff0664c8821143ccc402b4c29793e6452af81768f8682d7e4902f",
+      "sources": {
+        "public/vendor/laravel-admin/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js": "f16ab224bb962910558715c82f58c10c3ed20f153ddfaa199029f141b5b0255c",
+        "public/vendor/laravel-admin-ext/grid-sortable/jquery-ui.min.js": "28ce75d953678c4942df47a11707a15e3c756021cf89090e3e6aa7ad6b6971c3",
+        "public/js/panel-lazy.js": "b436a4e317c9c7fa27cdab33ac2c2e517b16769a22d6b1709c43595807ac8c33",
+        "public/js/dashboard-batch.js": "2572d1e41320f7f8128d5e0f0e08765e1976b04ceba0fe3afea2e5ccb88c2b4d",
+        "public/vendor/select2-4.0.13/js/select2.min.js": "00501810e93307a8882a74d864e7547fd1458deea539361dc1124ac133799a4b",
+        "public/vendor/firebase/firebase-app-compat.js": "c6ad3c008576e76c9f8c625cc7dee1763d7ecd38e1c921ffe0587a38d06d264d",
+        "public/vendor/firebase/firebase-messaging-compat.js": "21f1d62f222007068c793f0947d98f4ccb7c1595adb68efeb783390fdd8b5522",
+        "public/vendor/pusher/pusher.min.js": "f9db3ff67d32874f9141c893b8e48159219863074df0bacd551f7747be849163",
+        "public/vendor/viewerjs/viewer.min.js": "10b7e6dfe6e5846f58ff60d1cb731cffbd0937e5ad550da0795afc8fd39f51a9",
+        "public/vendor/intl-tel-input/js/intlTelInput.min.js": "cf99ba3a790863c3f3d4d6df0f743cc31796db9b1e5a37d44fad28baa85b6572",
+        "public/js/helpers/admin-utils.js": "d930be234a7c59d54ca8eea15d5ca45b750b5bee1d0213a8205e2f6645ef85d7",
+        "public/vendor/sweetalert2/sweetalert2.all.min.js": "4e86f0e22e4771b5b8aac24c613c661806a678b1afa284d03cf6ad03d3e21a0a",
+        "public/js/panel-swal-compat.js": "f514589b1a3625e46ea7d1ddad56f204613c146895fa1990335f5d9e5b642ef6"
+      },
+      "imports": {}
+    },
+    "body-js": {
+      "type": "js",
+      "file": "body-js.f3fc897ca1.js",
+      "bytes": 254561,
+      "sha256": "f3fc897ca164a6bc56ae99fe93812a1da17c1cb2c083bd948a1b9d74ba7d5bad",
+      "sources": {
+        "public/vendor/laravel-admin/AdminLTE/bootstrap/js/bootstrap.min.js": "267a83092a5fd6ec5fb746bce12d440abd37f1d649c072f653e17d0c800eb647",
+        "public/vendor/laravel-admin/AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js": "2b0a9e79ecf48879050d39b33fae05e092459c3a23864cbda9103c485cba4da4",
+        "public/vendor/laravel-admin/AdminLTE/dist/js/app.min.js": "cb7693870900598160e5341c6ac562f8b3f435104f9a1626bcf0499d15699037",
+        "public/vendor/laravel-admin/jquery-pjax/jquery.pjax.js": "6f8dc8a22021392660b16508b5fd8e4952be38412eee08bc989707a4e5784763",
+        "public/vendor/laravel-admin/nprogress/nprogress.js": "f36b179ac2721e14143f1715623b60e52e584d738e76ba84d305ee61a81960cd",
+        "public/vendor/laravel-admin/nestable/jquery.nestable.js": "e67c2d386988edac7c369554a2fdc2bfcc839618f0fc8e8b9747d7daad28b0ce",
+        "public/vendor/laravel-admin/toastr/build/toastr.min.js": "89db00e2e451412f6c30c723aac7ca387c68d5fe39b61e4bbe4cbe9e6e0f5a85",
+        "public/vendor/laravel-admin/bootstrap3-editable/js/bootstrap-editable.min.js": "f9f9da3b1e860a7acf34d90989c760497e15b65e63a7174c1b291ac514230e2e",
+        "public/vendor/laravel-admin/laravel-admin/laravel-admin.js": "a05707735dde83b017019dfb168f7cb2e858e37f1c134a89916774fe9d6cf59a",
+        "public/js/laravel_admin.js": "2d1e0e968f675a98b174f9906817288729674c752bfbe3650924b9b522bab7d2",
+        "public/js/panel-anim.js": "ede7cb3e101f74845284eecfffdccbfd2e0d8631bec88108d32da72dbbbbc2f3",
+        "public/js/admin-mobile.js": "af269d8183bb96c3385314ce480a42b23b3db79256de23c653c0778765f0f654",
+        "public/js/panel-kit.js": "19cd94ecf9327817e5d1f2d4daee5bf08cd3fe0d34727996d1b97eb865a071a3"
+      },
+      "imports": {}
+    },
+    "form-js": {
+      "type": "js",
+      "file": "form-js.cc658ba01f.js",
+      "bytes": 550897,
+      "sha256": "cc658ba01f957199e377f3c0b22b56ee2e221a026a0af813cb18e452b87491ba",
+      "sources": {
+        "public/vendor/laravel-admin/AdminLTE/plugins/iCheck/icheck.min.js": "6102d725c22f9bf27ef542ceae070843153f3e0926b89820a75f29b107e33cb2",
+        "public/vendor/laravel-admin/AdminLTE/plugins/colorpicker/bootstrap-colorpicker.min.js": "424cdd69d8f07d70ba98c00e5539ffbdb7ee3c96a4c88c969451c3b21408b99f",
+        "public/vendor/laravel-admin/AdminLTE/plugins/input-mask/jquery.inputmask.bundle.min.js": "e9ce5ddb99861fb1b68f793eaae610c5e9f19b2532c24635b800bbbe9c17e378",
+        "public/vendor/laravel-admin/moment/min/moment-with-locales.min.js": "69d1108b4f184c220f5c3c7780baf395e43679fdc595492c974990627d48fe59",
+        "public/vendor/laravel-admin/eonasdan-bootstrap-datetimepicker/build/js/bootstrap-datetimepicker.min.js": "90888cdd4393b2046a47b7a594628fa633cdeffcfcf2ecf6f2a222c24fdc56c7",
+        "public/vendor/laravel-admin/bootstrap-fileinput/js/plugins/canvas-to-blob.min.js": "3aba6b49ef6895b4e82272993e7792fd4d9f3aad490de0e9345ad9a1c082847a",
+        "public/vendor/laravel-admin/bootstrap-fileinput/js/fileinput.min.js": "7baec0b4a3ee2e7961010673ec70d29292c8b473fc54f157404475eae7e14520",
+        "public/vendor/laravel-admin/AdminLTE/plugins/select2/select2.full.min.js": "149b8bc61889897fb9420b347362582c8c89e62d28e1c720e8343ace08ad0986",
+        "public/vendor/laravel-admin/number-input/bootstrap-number-input.js": "213739cbba4dde2aada1f91ca3ca789aaf2013f8abae4168745f36b3667f8ec8",
+        "public/vendor/laravel-admin/bootstrap-switch/dist/js/bootstrap-switch.min.js": "23214b7b58edab5c7809fc26f2cfa723750360908f39040088f14c49e2d7a286",
+        "public/vendor/laravel-admin/fontawesome-iconpicker/dist/js/fontawesome-iconpicker.min.js": "fb804013bb7d977138a2b0e561bbd4ff561318e092861c93315cb302543b9483",
+        "public/vendor/laravel-admin/bootstrap-fileinput/js/plugins/sortable.min.js": "236c14586f8f480108cdeb2de8d8735d49920e569cdd87422eae35b1b62d396c",
+        "public/vendor/laravel-admin/bootstrap-duallistbox/dist/jquery.bootstrap-duallistbox.min.js": "e4c88feebecc1be14c40e6fcc2a48866fd019e0100b7ae5d173128773f037b99"
+      },
+      "imports": {}
+    }
+  }
+}

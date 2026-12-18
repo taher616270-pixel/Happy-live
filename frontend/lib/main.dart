@@ -201,16 +201,31 @@ class HappyLiveApp extends StatelessWidget {
       )),
       onGenerateRoute: (settings) {
         const appGoRoutes = {
+          AppGoRoutes.splash,
+          AppGoRoutes.login,
+          AppGoRoutes.banned,
+          AppGoRoutes.firstInfo,
+          AppGoRoutes.emailLogin,
+          AppGoRoutes.emailRegister,
+          AppGoRoutes.emailVerify,
+          AppGoRoutes.emailForgot,
+          AppGoRoutes.emailReset,
+          AppGoRoutes.legalTerms,
+          AppGoRoutes.legalPrivacy,
+          AppGoRoutes.layout,
+          AppGoRoutes.searchScreen,
+          AppGoRoutes.refreshScreen,
           AppGoRoutes.settingsScreen,
           AppGoRoutes.languageScreen,
           AppGoRoutes.appearance,
+          AppGoRoutes.kitLibrary,
           AppGoRoutes.notificationSettings,
           AppGoRoutes.notificationScreen,
           AppGoRoutes.privacy,
           AppGoRoutes.accountSettingPage,
           AppGoRoutes.deleteAccountPage,
           AppGoRoutes.aboutUsPage,
-          AppGoRoutes.banned,
+          AppGoRoutes.welcome,
         };
         if (!appGoRoutes.contains(settings.name)) return null;
         return MaterialPageRoute<void>(
@@ -256,12 +271,29 @@ class _AppGoRoutePage extends StatelessWidget {
       return const AppGoLegalPage(slug: 'privacy', title: 'سياسة الخصوصية');
     }
     if (routeName == AppGoRoutes.banned) return const AppGoBannedPage();
+    if (routeName == AppGoRoutes.legalTerms) {
+      return const AppGoLegalPage(slug: 'terms', title: 'الشروط والأحكام');
+    }
+    if (routeName == AppGoRoutes.legalPrivacy) {
+      return const AppGoLegalPage(slug: 'privacy', title: 'سياسة الخصوصية');
+    }
+    if (routeName == AppGoRoutes.splash ||
+        routeName == AppGoRoutes.login ||
+        routeName == AppGoRoutes.welcome ||
+        routeName == AppGoRoutes.emailLogin ||
+        routeName == AppGoRoutes.emailRegister ||
+        routeName == AppGoRoutes.emailVerify ||
+        routeName == AppGoRoutes.emailForgot ||
+        routeName == AppGoRoutes.emailReset ||
+        routeName == AppGoRoutes.refreshScreen) {
+      return const LoginPage();
+    }
     return FutureBuilder<String?>(
       future: SessionTokenStore.read(),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Scaffold(
-            backgroundColor: Color(0xFF070B16),
+            backgroundColor: Color(0xFFF6F8FC),
             body: Center(child: CircularProgressIndicator()),
           );
         }
@@ -282,6 +314,18 @@ class _AppGoRoutePage extends StatelessWidget {
               accessToken: token,
               onLogout: () => _logout(context, token),
             );
+          case AppGoRoutes.firstInfo:
+            return FirstInfoPage(
+              apiBase: appGoApiBase,
+              accessToken: token,
+              next: (name) => SessionHomePage(
+                  name: name, email: '', userId: '', accessToken: token),
+            );
+          case AppGoRoutes.layout:
+          case AppGoRoutes.searchScreen:
+          case AppGoRoutes.kitLibrary:
+            return SessionHomePage(
+                name: '', email: '', userId: '', accessToken: token);
           default:
             return AppGoSettingsPage(
               accessToken: token,

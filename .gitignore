@@ -3,6 +3,8 @@
 .packages
 .pub/
 build/
+!/server/public/build/
+!/server/public/build/**
 .flutter-plugins
 .flutter-plugins-dependencies
 

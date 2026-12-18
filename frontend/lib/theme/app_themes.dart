@@ -47,57 +47,22 @@ class HappyThemePalette {
 }
 
 /// The original Happy Live look: no colour is changed.
-const String happyOriginalThemeId = 'happy_live';
+const String happyOriginalThemeId = 'appgo_light';
 
 const List<HappyThemePalette> happyThemePalettes = [
   HappyThemePalette(
-    id: 'classic', name: 'كلاسيك',
-    background: Color(0xFF0A0F1A), backgroundAlt: Color(0xFF0D1422), card: Color(0xFF121A2A), surfaceAlt: Color(0xFF1A2438),
-    text: Color(0xFFF1F5F9), textSecondary: Color(0xFF94A3B8), border: Color(0xFF1F2A3D), header: Color(0xFF0D1422),
-    navBackground: Color(0xFF0D1422), navActive: Color(0xFF34D399), navInactive: Color(0xFF8A97AB),
-    primary: Color(0xFF34D399), secondary: Color(0xFF60A5FA), onPrimary: Color(0xFF052E1F),
+    id: 'appgo_light', name: 'App Go فاتح',
+    background: Color(0xFFF6F8FC), backgroundAlt: Color(0xFFEAF1F8), card: Color(0xFFFFFFFF), surfaceAlt: Color(0xFFEEF3F9),
+    text: Color(0xFF0B1020), textSecondary: Color(0xFF64748B), border: Color(0xFFDCE5F0), header: Color(0xFFFFFFFF),
+    navBackground: Color(0xFFFFFFFF), navActive: Color(0xFF047857), navInactive: Color(0xFF64748B),
+    primary: Color(0xFF047857), secondary: Color(0xFF1D4ED8), onPrimary: Color(0xFFFFFFFF),
   ),
   HappyThemePalette(
-    id: 'mico', name: 'ميكو',
-    background: Color(0xFF0E0A18), backgroundAlt: Color(0xFF130E20), card: Color(0xFF1A1430), surfaceAlt: Color(0xFF241C40),
-    text: Color(0xFFF3EFFF), textSecondary: Color(0xFFB3ABCB), border: Color(0xFF2E2550), header: Color(0xFFDC67E9),
-    navBackground: Color(0xFF130E20), navActive: Color(0xFFFFFFFF), navInactive: Color(0xFFA39BBB),
-    primary: Color(0xFFB79BFF), secondary: Color(0xFFFF8FAE), onPrimary: Color(0xFF0B1220),
-  ),
-  HappyThemePalette(
-    id: 'nuo', name: 'نوو',
-    background: Color(0xFF12071F), backgroundAlt: Color(0xFF180A2A), card: Color(0xFF20123A), surfaceAlt: Color(0xFF2B1A4C),
-    text: Color(0xFFF5EEFF), textSecondary: Color(0xFFB9A9D6), border: Color(0xFF3A2562), header: Color(0xFF8C34D8),
-    navBackground: Color(0xFF2B0A4A), navActive: Color(0xFFFFD814), navInactive: Color(0xFFFFFFFF),
-    primary: Color(0xFFD9A6FF), secondary: Color(0xFFFFD814), onPrimary: Color(0xFF0B1220),
-  ),
-  HappyThemePalette(
-    id: 'snapy', name: 'سنابي',
-    background: Color(0xFF1A140D), backgroundAlt: Color(0xFF201810), card: Color(0xFF2A2117), surfaceAlt: Color(0xFF342A1D),
-    text: Color(0xFFFFF3DD), textSecondary: Color(0xFFC9B99C), border: Color(0xFF3D3122), header: Color(0xFF4A3410),
-    navBackground: Color(0xFF2A2117), navActive: Color(0xFFE5A44F), navInactive: Color(0xFF9A8F80),
-    primary: Color(0xFFE5A44F), secondary: Color(0xFFFFB95C), onPrimary: Color(0xFF3A2400),
-  ),
-  HappyThemePalette(
-    id: 'asri', name: 'عصري',
-    background: Color(0xFF100F16), backgroundAlt: Color(0xFF15141C), card: Color(0xFF1B1926), surfaceAlt: Color(0xFF242131),
-    text: Color(0xFFF3F1F9), textSecondary: Color(0xFFADA9BF), border: Color(0xFF2E2B3D), header: Color(0xFF15141C),
-    navBackground: Color(0xFF15141C), navActive: Color(0xFFFF6FB0), navInactive: Color(0xFF9A96AF),
-    primary: Color(0xFFFF6FB0), secondary: Color(0xFFA5A0FF), onPrimary: Color(0xFF0B1220),
-  ),
-  HappyThemePalette(
-    id: 'naqi', name: 'نقي',
-    background: Color(0xFF0B1415), backgroundAlt: Color(0xFF0E191A), card: Color(0xFF132021), surfaceAlt: Color(0xFF1A2A2B),
-    text: Color(0xFFE9F5F4), textSecondary: Color(0xFFA3B5B4), border: Color(0xFF26393A), header: Color(0xFF0B1415),
-    navBackground: Color(0xFF0E191A), navActive: Color(0xFF3ED6CC), navInactive: Color(0xFF8FA3A2),
-    primary: Color(0xFF3ED6CC), secondary: Color(0xFF7CB8F5), onPrimary: Color(0xFF0B1220),
-  ),
-  HappyThemePalette(
-    id: 'zujaji', name: 'زجاجي',
-    background: Color(0xFF0E0C22), backgroundAlt: Color(0xFF14102C), card: Color(0xFF1C1840), surfaceAlt: Color(0xFF2A2550),
-    text: Color(0xFFEEF1FF), textSecondary: Color(0xFFAEB4DA), border: Color(0xFF34306A), header: Color(0xFF0E0C22),
-    navBackground: Color(0xFF14102C), navActive: Color(0xFF8FB0FF), navInactive: Color(0xFF9AA0CC),
-    primary: Color(0xFF8FB0FF), secondary: Color(0xFF67DDF2), onPrimary: Color(0xFF0B1220),
+    id: 'appgo_dark', name: 'App Go داكن',
+    background: Color(0xFF0B1221), backgroundAlt: Color(0xFF0E1830), card: Color(0xFF101B30), surfaceAlt: Color(0xFF16243E),
+    text: Color(0xFFF1F5F9), textSecondary: Color(0xFF94A3B8), border: Color(0xFF1F2A3D), header: Color(0xFF0B1221),
+    navBackground: Color(0xFF0B1221), navActive: Color(0xFF06A779), navInactive: Color(0xFF8A97AB),
+    primary: Color(0xFF06A779), secondary: Color(0xFF60A5FA), onPrimary: Color(0xFF052E1F),
   ),
 ];
 
@@ -160,8 +125,7 @@ abstract final class HL {
 
   /// Maps one of the app's design colours onto the active theme.
   static Color c(int argb) {
-    final p = palette;
-    if (p == null) return Color(argb);
+    final p = palette ?? happyThemePalettes.first;
     return _cache.putIfAbsent(argb, () => _map(Color(argb), p));
   }
 
@@ -177,30 +141,39 @@ abstract final class HL {
       return target.withLightness(lightness).withAlpha(alpha).toColor();
     }
 
+    final lightTheme = HSLColor.fromColor(p.background).lightness > 0.5;
     // Dark surfaces -> the theme's background / card tones.
     if (l <= 0.24 && s <= 0.6) {
+      if (lightTheme) {
+        final base = l <= 0.08 ? p.background : p.card;
+        return base.withOpacity(alpha);
+      }
       final bg = HSLColor.fromColor(p.background);
       final card = HSLColor.fromColor(p.card);
       final lightness = (bg.lightness + (l - 0.045) * 1.05).clamp(0.02, 0.4);
       return HSLColor.fromAHSL(alpha, card.hue, card.saturation, lightness).toColor();
+    }
+    // Near-white page text -> dark text on the light App Go look.
+    if (lightTheme && l >= 0.82 && s <= 0.45) {
+      return (l >= 0.93 ? p.text : p.textSecondary).withOpacity(alpha);
     }
 
     return color;
   }
 
   // Role colours for widgets drawn straight from the theme.
-  static Color get background => palette?.background ?? const Color(0xFF0B0A12);
-  static Color get card => palette?.card ?? const Color(0xFF181724);
-  static Color get surfaceAlt => palette?.surfaceAlt ?? const Color(0xFF1F1D2E);
-  static Color get text => palette?.text ?? const Color(0xFFF5F4FA);
-  static Color get textSecondary => palette?.textSecondary ?? const Color(0xFFA6A2B8);
-  static Color get border => palette?.border ?? const Color(0xFF232133);
-  static Color get primary => palette?.primary ?? const Color(0xFFF0A62B);
-  static Color get secondary => palette?.secondary ?? const Color(0xFFFFDF7D);
-  static Color get onPrimary => palette?.onPrimary ?? const Color(0xFF14110A);
-  static Color get navBackground => palette?.navBackground ?? const Color(0xFF0F0E17);
-  static Color get navActive => palette?.navActive ?? const Color(0xFFF0A62B);
-  static Color get navInactive => palette?.navInactive ?? const Color(0xFF757288);
+  static Color get background => palette?.background ?? const Color(0xFFF6F8FC);
+  static Color get card => palette?.card ?? const Color(0xFFFFFFFF);
+  static Color get surfaceAlt => palette?.surfaceAlt ?? const Color(0xFFEEF3F9);
+  static Color get text => palette?.text ?? const Color(0xFF0B1020);
+  static Color get textSecondary => palette?.textSecondary ?? const Color(0xFF64748B);
+  static Color get border => palette?.border ?? const Color(0xFFDCE5F0);
+  static Color get primary => palette?.primary ?? const Color(0xFF047857);
+  static Color get secondary => palette?.secondary ?? const Color(0xFF1D4ED8);
+  static Color get onPrimary => palette?.onPrimary ?? const Color(0xFFFFFFFF);
+  static Color get navBackground => palette?.navBackground ?? const Color(0xFFFFFFFF);
+  static Color get navActive => palette?.navActive ?? const Color(0xFF047857);
+  static Color get navInactive => palette?.navInactive ?? const Color(0xFF64748B);
 
   /// Material defaults (scaffolds, sheets, dialogs, fields, buttons) for the active theme.
   static ThemeData themeData(ThemeData base) {

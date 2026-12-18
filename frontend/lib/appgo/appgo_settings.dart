@@ -16,16 +16,31 @@ import 'package:url_launcher/url_launcher.dart';
 /// (backend/worker/src/appgo_api.ts, migration 0075).
 
 abstract final class AppGoRoutes {
+  static const String splash = '/';
+  static const String login = '/login_page';
+  static const String banned = '/account_banned';
+  static const String firstInfo = '/first_info';
+  static const String emailLogin = '/email_login';
+  static const String emailRegister = '/email_register';
+  static const String emailVerify = '/email_verify';
+  static const String emailForgot = '/email_forgot';
+  static const String emailReset = '/email_reset';
+  static const String legalTerms = '/legal_terms';
+  static const String legalPrivacy = '/legal_privacy';
+  static const String layout = '/layout_page';
+  static const String searchScreen = '/search_screen';
+  static const String refreshScreen = '/refresh_screen';
   static const String settingsScreen = '/settings_screen';
   static const String languageScreen = '/language_screen';
   static const String appearance = '/appearance';
+  static const String kitLibrary = '/kit-library';
   static const String notificationSettings = '/notification_settings';
   static const String notificationScreen = '/notification_screen';
   static const String privacy = '/privacy_policy_screen';
   static const String accountSettingPage = '/account_setting_screen';
   static const String deleteAccountPage = '/delete_account_screen';
   static const String aboutUsPage = '/about_us_page';
-  static const String banned = '/account_banned';
+  static const String welcome = '/welcome';
 }
 
 const String appGoApiBase = String.fromEnvironment(
@@ -163,10 +178,10 @@ abstract final class AppGoApi {
   }
 }
 
-const Color _pageBg = Color(0xFF070B16);
-const Color _cardBg = Color(0xFF0D1526);
-const Color _cardBorder = Color(0xFF1B2A47);
-const Color _gold = Color(0xFFF0A62B);
+const Color _pageBg = Color(0xFFF6F8FC);
+const Color _cardBg = Color(0xFFFFFFFF);
+const Color _cardBorder = Color(0xFFDCE5F0);
+const Color _gold = Color(0xFF047857);
 const Color _danger = Color(0xFFE53E4D);
 
 void appGoToast(BuildContext context, String message) {
@@ -183,8 +198,8 @@ Future<bool> appGoConfirm(BuildContext context,
       textDirection: AppGoPrefs.direction,
       child: AlertDialog(
         backgroundColor: _cardBg,
-        title: Text(title, style: const TextStyle(color: Colors.white)),
-        content: Text(body, style: const TextStyle(color: Colors.white70)),
+        title: Text(title, style: const TextStyle(color: Color(0xFF0B1020))),
+        content: Text(body, style: const TextStyle(color: Color(0xFF64748B))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -224,7 +239,7 @@ class AppGoScaffold extends StatelessWidget {
         backgroundColor: _pageBg,
         appBar: AppBar(
           backgroundColor: _pageBg,
-          foregroundColor: Colors.white,
+          foregroundColor: Color(0xFF0B1020),
           elevation: 0,
           title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
           actions: actions,
@@ -261,7 +276,7 @@ class AppGoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? _danger : Colors.white;
+    final color = danger ? _danger : Color(0xFF0B1020);
     return InkWell(
       onTap: onTap,
       child: Padding(
@@ -282,20 +297,20 @@ class AppGoRow extends StatelessWidget {
                   if (subtitle != null)
                     Text(subtitle!,
                         style: const TextStyle(
-                            color: Colors.white54, fontSize: 12.5)),
+                            color: Color(0xFF64748B), fontSize: 12.5)),
                 ],
               ),
             ),
             if (value != null)
               Text(value!,
-                  style: const TextStyle(color: Colors.white54, fontSize: 13)),
+                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
             if (trailing != null) trailing!,
             if (chevron && onTap != null)
               Icon(
                 AppGoPrefs.isArabic
                     ? Icons.chevron_left
                     : Icons.chevron_right,
-                color: Colors.white38,
+                color: Color(0xFF94A3B8),
                 size: 24,
               ),
           ],
@@ -329,7 +344,7 @@ class AppGoSection extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
             child: Text(title!,
                 style: const TextStyle(
-                    color: Colors.white54,
+                    color: Color(0xFF64748B),
                     fontSize: 13,
                     fontWeight: FontWeight.w800)),
           ),
@@ -471,7 +486,7 @@ class _AppGoSettingsPageState extends State<AppGoSettingsPage> {
                       ),
                       child: Text('$_unread',
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 12)),
+                              color: Color(0xFF0B1020), fontSize: 12)),
                     )
                   : null,
               onTap: () async {
@@ -733,7 +748,7 @@ class AppGoAppearancePage extends StatelessWidget {
                     choice == current
                         ? Icons.radio_button_checked
                         : Icons.radio_button_unchecked,
-                    color: choice == current ? _gold : Colors.white38,
+                    color: choice == current ? _gold : Color(0xFF94A3B8),
                   ),
                   onTap: () async {
                     await AppGoPrefs.setThemeChoice(choice,
@@ -750,7 +765,7 @@ class AppGoAppearancePage extends StatelessWidget {
               child: Text(
                 'يُحفظ اختيارك على هذا الجهاز وفي حسابك، ويُطبّق فورًا على '
                 'واجهة التطبيق. بعض الشاشات المصممة بألوان ثابتة تحتفظ بشكلها.',
-                style: TextStyle(color: Colors.white54, height: 1.7),
+                style: TextStyle(color: Color(0xFF64748B), height: 1.7),
               ),
             ),
           ],
@@ -844,7 +859,7 @@ class _AppGoLanguagePageState extends State<AppGoLanguagePage> {
                       : Icons.radio_button_unchecked,
                   color: _selected == language['code']
                       ? _gold
-                      : Colors.white38,
+                      : Color(0xFF94A3B8),
                 ),
                 onTap: () =>
                     setState(() => _selected = language['code'].toString()),
@@ -856,7 +871,7 @@ class _AppGoLanguagePageState extends State<AppGoLanguagePage> {
               'تُحفظ اللغة على هذا الجهاز وفي حسابك وتغيّر اتجاه الواجهة. '
               'نصوص الشاشات الحالية بالعربية، وتُدار ترجماتها من لوحة التحكم '
               '(اللغات والترجمات).',
-              style: TextStyle(color: Colors.white54, height: 1.7),
+              style: TextStyle(color: Color(0xFF64748B), height: 1.7),
             ),
           ),
         ],
@@ -934,7 +949,7 @@ class _AppGoNotificationSettingsPageState
                   child: Text(
                     'اختر لكل نوع إشعار: داخل التطبيق، أو بالبريد الإلكتروني، '
                     'أو كليهما. تُحفظ اختياراتك في حسابك.',
-                    style: TextStyle(color: Colors.white54, height: 1.7),
+                    style: TextStyle(color: Color(0xFF64748B), height: 1.7),
                   ),
                 ),
                 AppGoSection(children: [
@@ -948,14 +963,14 @@ class _AppGoNotificationSettingsPageState
                             child: Text('التطبيق',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    color: Colors.white54,
+                                    color: Color(0xFF64748B),
                                     fontWeight: FontWeight.w800))),
                         SizedBox(
                             width: 64,
                             child: Text('البريد',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                    color: Colors.white54,
+                                    color: Color(0xFF64748B),
                                     fontWeight: FontWeight.w800))),
                       ],
                     ),
@@ -972,12 +987,12 @@ class _AppGoNotificationSettingsPageState
                               children: [
                                 Text(label,
                                     style: const TextStyle(
-                                        color: Colors.white,
+                                        color: Color(0xFF0B1020),
                                         fontSize: 15.5,
                                         fontWeight: FontWeight.w700)),
                                 Text(description,
                                     style: const TextStyle(
-                                        color: Colors.white54, fontSize: 12)),
+                                        color: Color(0xFF64748B), fontSize: 12)),
                               ],
                             ),
                           ),
@@ -1081,10 +1096,10 @@ class _AppGoNotificationsPageState extends State<AppGoNotificationsPage> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.error_outline_rounded,
-                          color: Colors.white38, size: 56),
+                          color: Color(0xFF94A3B8), size: 56),
                       const SizedBox(height: 12),
                       const Text('حدث خطأ ما',
-                          style: TextStyle(color: Colors.white70)),
+                          style: TextStyle(color: Color(0xFF64748B))),
                       TextButton(
                           onPressed: _load, child: const Text('حاول مرة أخرى')),
                     ],
@@ -1096,10 +1111,10 @@ class _AppGoNotificationsPageState extends State<AppGoNotificationsPage> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.notifications_none_rounded,
-                              color: Colors.white38, size: 56),
+                              color: Color(0xFF94A3B8), size: 56),
                           SizedBox(height: 12),
                           Text('لا توجد إشعارات',
-                              style: TextStyle(color: Colors.white70)),
+                              style: TextStyle(color: Color(0xFF64748B))),
                         ],
                       ),
                     )
@@ -1125,18 +1140,18 @@ class _AppGoNotificationsPageState extends State<AppGoNotificationsPage> {
                                 read
                                     ? Icons.notifications_none_rounded
                                     : Icons.notifications_active_rounded,
-                                color: read ? Colors.white38 : _gold,
+                                color: read ? Color(0xFF94A3B8) : _gold,
                               ),
                               title: Text((item['title'] ?? '').toString(),
                                   style: TextStyle(
-                                      color: Colors.white,
+                                      color: Color(0xFF0B1020),
                                       fontWeight: read
                                           ? FontWeight.w600
                                           : FontWeight.w900)),
                               subtitle: Text(
                                 '${item['body'] ?? ''}\n${(item['created_at'] ?? '').toString().split('T').first}',
                                 style:
-                                    const TextStyle(color: Colors.white54),
+                                    const TextStyle(color: Color(0xFF64748B)),
                               ),
                               isThreeLine: true,
                               onTap: () => _markRead(item),
@@ -1199,7 +1214,7 @@ class _AppGoAboutPageState extends State<AppGoAboutPage> {
               height: 84,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                    colors: [Color(0xFFF4D99B), Color(0xFFB18AD7)]),
+                    colors: [Color(0xFF047857), Color(0xFFB18AD7)]),
                 borderRadius: BorderRadius.circular(24),
               ),
               child: const Center(
@@ -1215,13 +1230,13 @@ class _AppGoAboutPageState extends State<AppGoAboutPage> {
           const Center(
             child: Text('Happy Live',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF0B1020),
                     fontSize: 22,
                     fontWeight: FontWeight.w900)),
           ),
           Center(
             child: Text('الإصدار $_version',
-                style: const TextStyle(color: Colors.white54)),
+                style: const TextStyle(color: Color(0xFF64748B))),
           ),
           const SizedBox(height: 20),
           AppGoSection(children: [
@@ -1253,7 +1268,7 @@ class _AppGoAboutPageState extends State<AppGoAboutPage> {
           const SizedBox(height: 18),
           const Center(
             child: Text('© Happy Live — جميع الحقوق محفوظة',
-                style: TextStyle(color: Colors.white38, fontSize: 12.5)),
+                style: TextStyle(color: Color(0xFF94A3B8), fontSize: 12.5)),
           ),
         ],
       ),
@@ -1323,7 +1338,7 @@ class _AppGoLegalPageState extends State<AppGoLegalPage> {
                   ),
                   child: Text(_body.isEmpty ? _fallback : _body,
                       style: const TextStyle(
-                          color: Colors.white70, height: 1.9, fontSize: 15)),
+                          color: Color(0xFF64748B), height: 1.9, fontSize: 15)),
                 ),
               ],
             ),
@@ -1392,19 +1407,19 @@ class _AppGoDeleteAccountPageState extends State<AppGoDeleteAccountPage> {
             'حذف حسابك نهائي ولا يمكن التراجع عنه بعد اعتماد الإدارة للطلب.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                color: Color(0xFF0B1020), fontSize: 16, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 10),
           const Text(
             'ستفقد ملفك الشخصي وغرفك ورسائلك ومستواك ومقتنيات المتجر. '
             'يمكنك إلغاء الطلب بالتواصل مع خدمة العملاء قبل اعتماده.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white54, height: 1.8),
+            style: TextStyle(color: Color(0xFF64748B), height: 1.8),
           ),
           const SizedBox(height: 22),
           const Text('اختر سبب الحذف',
               style: TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.w800)),
+                  color: Color(0xFF0B1020), fontWeight: FontWeight.w800)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -1418,7 +1433,7 @@ class _AppGoDeleteAccountPageState extends State<AppGoDeleteAccountPage> {
                 value: _reason,
                 isExpanded: true,
                 dropdownColor: _cardBg,
-                style: const TextStyle(color: Colors.white),
+                style: const TextStyle(color: Color(0xFF0B1020)),
                 items: [
                   for (final reason in _reasons)
                     DropdownMenuItem(value: reason, child: Text(reason)),
@@ -1435,7 +1450,7 @@ class _AppGoDeleteAccountPageState extends State<AppGoDeleteAccountPage> {
             activeColor: _danger,
             contentPadding: EdgeInsets.zero,
             title: const Text('قرأت التحذير وأوافق على حذف حسابي',
-                style: TextStyle(color: Colors.white70)),
+                style: TextStyle(color: Color(0xFF64748B))),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -1448,7 +1463,7 @@ class _AppGoDeleteAccountPageState extends State<AppGoDeleteAccountPage> {
                       fontSize: 16, fontWeight: FontWeight.w900)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _danger,
-                foregroundColor: Colors.white,
+                foregroundColor: Color(0xFF0B1020),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16)),
               ),
@@ -1534,7 +1549,7 @@ class _AppGoSupportPageState extends State<AppGoSupportPage> {
 
   InputDecoration _decoration(String label) => InputDecoration(
         labelText: label,
-        labelStyle: const TextStyle(color: Colors.white54),
+        labelStyle: const TextStyle(color: Color(0xFF64748B)),
         filled: true,
         fillColor: _cardBg,
         border: OutlineInputBorder(
@@ -1561,13 +1576,13 @@ class _AppGoSupportPageState extends State<AppGoSupportPage> {
         children: [
           TextField(
             controller: _subject,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: Color(0xFF0B1020)),
             decoration: _decoration('الموضوع'),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _message,
-            style: const TextStyle(color: Colors.white),
+            style: const TextStyle(color: Color(0xFF0B1020)),
             maxLines: 5,
             decoration: _decoration(
                 _isFeedback ? 'ملاحظتك أو اقتراحك' : 'كيف يمكننا مساعدتك؟'),
@@ -1593,7 +1608,7 @@ class _AppGoSupportPageState extends State<AppGoSupportPage> {
             const SizedBox(height: 24),
             const Text('رسائلك السابقة',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF0B1020),
                     fontSize: 16,
                     fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -1617,7 +1632,7 @@ class _AppGoSupportPageState extends State<AppGoSupportPage> {
                                   ? (ticket['message'] ?? '').toString()
                                   : ticket['subject'].toString(),
                               style: const TextStyle(
-                                  color: Colors.white,
+                                  color: Color(0xFF0B1020),
                                   fontWeight: FontWeight.w800)),
                         ),
                         Text(statusLabel[ticket['status']] ?? '',
@@ -1627,11 +1642,11 @@ class _AppGoSupportPageState extends State<AppGoSupportPage> {
                     ),
                     const SizedBox(height: 6),
                     Text((ticket['message'] ?? '').toString(),
-                        style: const TextStyle(color: Colors.white60)),
+                        style: const TextStyle(color: Color(0xFF64748B))),
                     if ((ticket['reply'] ?? '').toString().isNotEmpty) ...[
                       const SizedBox(height: 8),
                       Text('رد الإدارة: ${ticket['reply']}',
-                          style: const TextStyle(color: Colors.white)),
+                          style: const TextStyle(color: Color(0xFF0B1020))),
                     ],
                   ],
                 ),
@@ -1702,10 +1717,10 @@ class _AppGoChangePasswordPageState extends State<AppGoChangePasswordPage> {
         child: TextField(
           controller: controller,
           obscureText: true,
-          style: const TextStyle(color: Colors.white),
+          style: const TextStyle(color: Color(0xFF0B1020)),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: Colors.white54),
+            labelStyle: const TextStyle(color: Color(0xFF64748B)),
             filled: true,
             fillColor: _cardBg,
             border: OutlineInputBorder(
@@ -1771,7 +1786,7 @@ class AppGoBannedPage extends StatelessWidget {
             const SizedBox(height: 18),
             const Text('تم حظر حسابك',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: Color(0xFF0B1020),
                     fontSize: 20,
                     fontWeight: FontWeight.w900)),
             const SizedBox(height: 10),
@@ -1780,7 +1795,7 @@ class AppGoBannedPage extends StatelessWidget {
                   ? 'لا يمكنك استخدام التطبيق حاليًا. تواصل مع الدعم للاستفسار.'
                   : reason,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white60, height: 1.8),
+              style: const TextStyle(color: Color(0xFF64748B), height: 1.8),
             ),
             if (supportEmail.isNotEmpty) ...[
               const SizedBox(height: 22),
