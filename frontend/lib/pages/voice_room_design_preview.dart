@@ -23,7 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/models/mic_layout.dart';
-import 'edit_profile_page.dart';
+import '../profile/edit_profile_page.dart' show countryFlagForProfileName;
 import 'public_profile_page.dart';
 import 'package:share_plus/share_plus.dart';
 import '../contrib/contrib_api.dart';
