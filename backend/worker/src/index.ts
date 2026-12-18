@@ -10,6 +10,7 @@ import { handleChatApi } from "./chat_api";
 import { handleAdminAccountsApi } from "./admin_accounts_api";
 import { handleLevelsApi } from "./levels_api";
 import { handleMallApi } from "./mall_api";
+import { handleVoiceRoomsApi } from "./voice_rooms_api";
 import { handleAppGoApi } from "./appgo_api";
 import { handleAdminSectionsApi } from "./admin_sections_api";
 import { handleAdminPanelApi } from "./admin_panel_api";
@@ -530,6 +531,15 @@ export default {
         hasAdminPermission(actor as AdminActor, permission as AdminPermission)
     });
     if (mallApiResponse) return mallApiResponse;
+
+    const voiceRoomsApiResponse = await handleVoiceRoomsApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (voiceRoomsApiResponse) return voiceRoomsApiResponse;
 
     const appGoApiResponse = await handleAppGoApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),

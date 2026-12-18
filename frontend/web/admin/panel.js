@@ -240,7 +240,6 @@ const COLLECTIONS = {
   "ranking-frames": ["ranking_frames", "إطارات الترتيب", [F("name", "الاسم", "text", { required: true }), F("imageUrl", "رابط الإطار", "url"), F("rankFrom", "من المركز", "number"), F("rankTo", "إلى المركز", "number")]],
   "ranking-settings": ["ranking_settings", "إعدادات الترتيب", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
   "theme-packages": ["theme_packages", "حزم الثيمات", [F("name", "اسم الحزمة", "text", { required: true }), F("previewUrl", "رابط المعاينة", "url"), F("priceCoins", "السعر (كوينز)", "number")]],
-  "room-categories": ["room_categories", "تصنيفات الغرف", [F("name", "الاسم", "text", { required: true }), F("iconUrl", "رابط الأيقونة", "url")]],
   "room-target": ["room_targets", "تارجت الغرفة", [F("roomName", "الغرفة", "text", { required: true }), F("roomCode", "رقم الغرفة"), F("targetCoins", "الهدف (كوينز)", "number"), F("reward", "المكافأة")]],
   "room-bom": ["room_bom", "روم بوم", [F("roomName", "الغرفة", "text", { required: true }), F("roomCode", "رقم الغرفة"), F("prizeCoins", "الجائزة (كوينز)", "number"), F("startsAt", "يبدأ في", "datetime")]],
   "wallet-settings": ["wallet_settings", "إعدادات المحفظة", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
@@ -538,44 +537,205 @@ async function auditPage() {
   ], entries, { searchText: (x) => JSON.stringify(x), emptyText: "لا توجد إجراءات" });
 }
 
-// ---------- rooms + moderation + reports ----------
+// ---------- voice rooms 1.5.201 + moments (feature.json screens) ----------
+// Rooms, Room Categories, Room Settings, Room Levels, Banned Rooms and
+// Room Reports exactly as the feature-voice-rooms panel menu names them;
+// every number comes from /admin/voice-rooms/* on the same D1 tables.
 async function roomsPage() {
-  const rooms = (await api("/admin/rooms")).rooms || [];
-  $("content").innerHTML = gridBox("الغرف واللايف") + '<div id="roomModeration"></div>';
+  const [statsData, roomsData] = await Promise.all([
+    api("/admin/voice-rooms/stats").catch((e) => ({ error: e.message, stats: {} })),
+    api("/admin/voice-rooms/rooms").catch((e) => ({ error: e.message, rooms: [] }))
+  ]);
+  const stats = statsData.stats || {};
+  const rooms = roomsData.rooms || [];
+  $("content").innerHTML =
+    '<div class="small-boxes">' +
+    smallBox(stats.rooms, "كل الغرف", "fa-microphone", "aqua", "rooms") +
+    smallBox(stats.active, "الغرف النشطة", "fa-video", "green", "rooms") +
+    smallBox(stats.visitors, "الزوار الآن", "fa-users", "purple", "rooms") +
+    smallBox(stats.pendingReports, "تقارير بانتظار المراجعة", "fa-flag", "red", "reports") +
+    smallBox(stats.bans, "غرف محظورة", "fa-ban", "yellow", "bans-rooms") +
+    smallBox(stats.moments, "اللحظات المنشورة", "fa-camera", "aqua", "posts") +
+    "</div>" +
+    (statsData.error ? '<div class="alert alert-danger">' + esc(statsData.error) + "</div>" : "") +
+    gridBox("الغرف الصوتية") + '<div id="roomModeration"></div>';
   mountGrid($("gridHost"), [
-    { label: "الغرفة", render: (r) => esc(r.name) },
-    { label: "رقمها", render: (r) => esc(r.room_code || "—") },
-    { label: "المالك", render: (r) => esc(r.owner_name || "—") },
-    { label: "مستوى الخبرة", render: (r) => "<b>Lv." + fmt(r.experience_level || 1) + "</b>" },
-    { label: "الخصوصية", render: (r) => r.visibility === "private" ? "خاصة" : "عامة" },
+    { label: "الغرفة", render: (r) => esc(r.name) + (r.isPinned ? ' <span class="label label-info">مثبتة</span>' : "") },
+    { label: "رقمها", render: (r) => esc(r.roomCode || "—") },
+    { label: "المالك", render: (r) => esc(r.ownerName || "—") },
+    { label: "الوضع", render: (r) => esc(r.modeName || r.mode || "topCenter") + " · " + fmt(r.seats || 9) },
+    { label: "الزوار", render: (r) => fmt(r.visitorsCount) },
+    { label: "الخصوصية", render: (r) => r.isPrivate ? "خاصة" : "عامة" },
     { label: "الحالة", render: (r) => badge(r.status === "active" ? "active" : "closed") },
     { label: "إجراء", render: (r) =>
         '<div class="row-actions"><button class="btn btn-default btn-xs" data-room-open="' + esc(r.id) + '" data-room-name="' + esc(r.name) + '" type="button">إدارة الغرفة</button>' +
         (canManage()
-          ? '<button class="btn btn-default btn-xs" data-room-level="' + esc(r.id) + '" data-current-level="' + Number(r.experience_level || 1) + '" type="button">رفع المستوى</button>' +
-            '<button class="btn btn-xs ' + (r.status === "active" ? "btn-danger" : "btn-success") + '" data-room-status="' + esc(r.id) + '" data-next="' + (r.status === "active" ? "closed" : "active") + '" type="button">' + (r.status === "active" ? "إغلاق" : "فتح") + "</button>"
+          ? '<button class="btn btn-default btn-xs" data-vr-act="pin" data-vr-id="' + esc(r.id) + '" type="button">' + (r.isPinned ? "إلغاء التثبيت" : "تثبيت") + "</button>" +
+            '<button class="btn btn-xs ' + (r.status === "active" ? "btn-danger" : "btn-success") + '" data-vr-act="' + (r.status === "active" ? "close" : "open") + '" data-vr-id="' + esc(r.id) + '" type="button">' + (r.status === "active" ? "إغلاق" : "فتح") + "</button>" +
+            '<button class="btn btn-danger btn-xs" data-vr-act="delete" data-vr-id="' + esc(r.id) + '" type="button">حذف</button>'
           : "") + "</div>" }
   ], rooms, {
-    searchText: (r) => [r.name, r.room_code, r.owner_name].join(" "),
+    searchText: (r) => [r.name, r.roomCode, r.ownerName].join(" "),
     emptyText: "لا توجد غرف",
     onDraw: (el) => {
       el.querySelectorAll("[data-room-open]").forEach((b) => b.onclick = () => loadRoomModeration(b.dataset.roomOpen, b.dataset.roomName || "الغرفة"));
-      el.querySelectorAll("[data-room-level]").forEach((b) => b.onclick = () => {
-        openForm("مستوى خبرة الغرفة", [F("level", "المستوى (حتى 150)", "number", { required: true })],
-          { level: Number(b.dataset.currentLevel) }, async (v) => {
-            await patch("/admin/rooms/" + encodeURIComponent(b.dataset.roomLevel) + "/level", { level: v.level });
-            toast("تم تحديث مستوى الغرفة إلى Lv." + v.level);
-            await roomsPage();
-          });
-      });
-      el.querySelectorAll("[data-room-status]").forEach((b) => b.onclick = async () => {
+      el.querySelectorAll("[data-vr-act]").forEach((b) => b.onclick = async () => {
         try {
-          await patch("/admin/rooms/" + encodeURIComponent(b.dataset.roomStatus) + "/status", { status: b.dataset.next });
+          await post("/admin/voice-rooms/rooms/" + encodeURIComponent(b.dataset.vrId) + "/" + b.dataset.vrAct, {});
+          toast("تم تنفيذ الإجراء");
           await roomsPage();
         } catch (e) { fail(e); }
       });
     }
   });
+}
+async function roomCategoriesPage() {
+  const data = await api("/admin/voice-rooms/categories").catch((e) => ({ error: e.message, categories: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    gridBox("تصنيفات الغرف",
+      canManage() ? '<button class="btn btn-primary btn-sm" id="catCreate" type="button"><i class="fa fa-plus"></i> إنشاء تصنيف</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "الاسم", render: (c) => esc(c.name) },
+    { label: "المعرف", render: (c) => esc(c.id) },
+    { label: "الترتيب", render: (c) => fmt(c.sort_order) },
+    { label: "الحالة", render: (c) => badge(c.enabled ? "active" : "inactive") },
+    { label: "إجراء", render: (c) => canManage()
+        ? '<div class="row-actions"><button class="btn btn-default btn-xs" data-cat-edit="' + esc(c.id) + '" type="button">تعديل</button>' +
+          '<button class="btn btn-danger btn-xs" data-cat-del="' + esc(c.id) + '" type="button">حذف</button></div>' : "—" }
+  ], data.categories || [], {
+    searchText: (c) => c.name, emptyText: "لا توجد تصنيفات",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-cat-del]").forEach((b) => b.onclick = async () => {
+        try { await del("/admin/voice-rooms/categories/" + encodeURIComponent(b.dataset.catDel)); await roomCategoriesPage(); }
+        catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-cat-edit]").forEach((b) => b.onclick = () => {
+        const c = (data.categories || []).find((x) => x.id === b.dataset.catEdit) || {};
+        openForm("تعديل تصنيف", [F("name", "الاسم", "text", { required: true }), F("iconUrl", "رابط الأيقونة", "url"), F("sortOrder", "الترتيب", "number"), F("enabled", "مفعّل", "checkbox")],
+          { name: c.name, iconUrl: c.icon_url, sortOrder: c.sort_order, enabled: c.enabled === 1 },
+          async (v) => { await post("/admin/voice-rooms/categories", { id: c.id, ...v }); toast("تم الحفظ"); await roomCategoriesPage(); });
+      });
+    }
+  });
+  if ($("catCreate")) $("catCreate").onclick = () => {
+    openForm("إنشاء تصنيف", [F("name", "الاسم", "text", { required: true }), F("iconUrl", "رابط الأيقونة", "url"), F("sortOrder", "الترتيب", "number")], {},
+      async (v) => { await post("/admin/voice-rooms/categories", v); toast("تم إنشاء التصنيف"); await roomCategoriesPage(); });
+  };
+}
+async function bansRoomsPage() {
+  const [bansData, roomsData] = await Promise.all([
+    api("/admin/voice-rooms/bans-rooms").catch((e) => ({ error: e.message, bans: [] })),
+    api("/admin/voice-rooms/rooms").catch(() => ({ rooms: [] }))
+  ]);
+  $("content").innerHTML =
+    (bansData.error ? '<div class="alert alert-danger">' + esc(bansData.error) + "</div>" : "") +
+    gridBox("الغرف المحظورة",
+      canManage() ? '<button class="btn btn-danger btn-sm" id="banCreate" type="button"><i class="fa fa-ban"></i> حظر غرفة</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "الغرفة", render: (b) => esc(b.room_name || b.room_id) },
+    { label: "رقمها", render: (b) => esc(b.room_code || "—") },
+    { label: "السبب", render: (b) => esc(b.reason || "—") },
+    { label: "التاريخ", render: (b) => esc(dateText(b.created_at)) },
+    { label: "إجراء", render: (b) => canManage()
+        ? '<button class="btn btn-success btn-xs" data-ban-del="' + esc(b.room_id) + '" type="button">رفع الحظر</button>' : "—" }
+  ], bansData.bans || [], {
+    searchText: (b) => [b.room_name, b.room_code, b.reason].join(" "),
+    emptyText: "لا توجد غرف محظورة",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-ban-del]").forEach((b) => b.onclick = async () => {
+        try { await del("/admin/voice-rooms/bans-rooms/" + encodeURIComponent(b.dataset.banDel)); toast("تم رفع الحظر"); await bansRoomsPage(); }
+        catch (e) { fail(e); }
+      });
+    }
+  });
+  if ($("banCreate")) $("banCreate").onclick = () => {
+    openForm("حظر غرفة", [
+      F("roomId", "الغرفة", "select", { options: (roomsData.rooms || []).map((r) => [r.id, r.name + " (" + (r.roomCode || "") + ")"]) }),
+      F("reason", "السبب", "textarea", { span: true })
+    ], {}, async (v) => { await post("/admin/voice-rooms/bans-rooms", v); toast("تم حظر الغرفة"); await bansRoomsPage(); });
+  };
+}
+async function roomSettingsPage() {
+  const data = await api("/admin/voice-rooms/room-settings").catch((e) => ({ error: e.message, settings: {}, modes: [], looks: {} }));
+  const settings = data.settings || {};
+  const modes = data.modes || [];
+  const looks = data.looks || {};
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("إعدادات الغرف الصوتية", '<div class="form-grid">' +
+      fieldHtml(F("vrEnabled", "الغرف الصوتية مفعّلة", "checkbox"), settings["voice_rooms.enabled"] !== "0") +
+      fieldHtml(F("momentsEnabled", "اللحظات مفعّلة", "checkbox"), settings["moments.enabled"] !== "0") +
+      fieldHtml(F("defaultMode", "الوضع الافتراضي", "select", { options: modes.map((m) => [m.id, m.label]) }), settings["voice_rooms.default_mode"] || "3") +
+      fieldHtml(F("paidRoomFee", "رسوم الغرفة المدفوعة (كوينز)", "number"), settings["voice_rooms.paid_room_fee"] || 0) +
+      fieldHtml(F("maxAdmins", "أقصى عدد مشرفين", "number"), settings["voice_rooms.max_admins"] || 10) +
+      "</div>" +
+      (canManage() ? '<button class="btn btn-primary" id="vrSettingsSave" type="button">حفظ الإعدادات</button>' : "")) +
+    box("أوضاع المقاعد (Room Modes)", '<div class="table-responsive"><table class="table"><thead><tr><th>الوضع</th><th>الاسم</th><th>المقاعد</th><th>مفعّل</th></tr></thead><tbody>' +
+      modes.map((m) => "<tr><td>" + esc(m.label) + "</td><td>" + esc(m.name) + "</td><td>" + fmt(m.seats) + '</td><td><input type="checkbox" data-mode-id="' + esc(m.id) + '"' + (m.enabled ? " checked" : "") + (canManage() ? "" : " disabled") + "></td></tr>").join("") +
+      "</tbody></table></div>" +
+      (canManage() ? '<button class="btn btn-primary" id="vrModesSave" type="button">حفظ الأوضاع</button>' : "")) +
+    box("ثيمات الغرف (Theme Looks)", '<div class="form-grid">' +
+      [["home", "صفحة الغرف الرئيسية"], ["card", "بطاقة الغرفة"], ["header", "الترويسة"], ["controls", "أزرار التحكم"], ["visitors", "عدّاد الزوار"], ["room_layout", "تخطيط الغرفة"], ["top_bar", "الشريط العلوي"], ["comments", "كومنتات الغرفة"], ["bottom_bar", "الشريط السفلي"], ["header_image", "صورة الصفحة الرئيسية"]]
+        .map(([key, label]) => fieldHtml(F("look_" + key, label), looks[key] || "classic")).join("") +
+      "</div>" +
+      (canManage() ? '<button class="btn btn-primary" id="vrLooksSave" type="button">حفظ الثيمات</button>' : ""));
+  if ($("vrSettingsSave")) $("vrSettingsSave").onclick = async () => {
+    try {
+      await patch("/admin/voice-rooms/room-settings", {
+        "voice_rooms.enabled": $("fld_vrEnabled").checked ? "1" : "0",
+        "moments.enabled": $("fld_momentsEnabled").checked ? "1" : "0",
+        "voice_rooms.default_mode": $("fld_defaultMode").value,
+        "voice_rooms.paid_room_fee": $("fld_paidRoomFee").value,
+        "voice_rooms.max_admins": $("fld_maxAdmins").value
+      });
+      toast("تم حفظ إعدادات الغرف"); await roomSettingsPage();
+    } catch (e) { fail(e); }
+  };
+  if ($("vrModesSave")) $("vrModesSave").onclick = async () => {
+    try {
+      const next = Array.from(document.querySelectorAll("[data-mode-id]"))
+        .map((el) => ({ id: el.dataset.modeId, enabled: el.checked ? 1 : 0 }));
+      await patch("/admin/voice-rooms/room-settings", { modes: next });
+      toast("تم حفظ أوضاع المقاعد"); await roomSettingsPage();
+    } catch (e) { fail(e); }
+  };
+  if ($("vrLooksSave")) $("vrLooksSave").onclick = async () => {
+    try {
+      const next = {};
+      for (const key of ["home", "card", "header", "controls", "visitors", "room_layout", "top_bar", "comments", "bottom_bar", "header_image"]) {
+        next[key] = $("fld_look_" + key).value.trim() || "classic";
+      }
+      await patch("/admin/voice-rooms/room-settings", { looks: next });
+      toast("تم حفظ ثيمات الغرف"); await roomSettingsPage();
+    } catch (e) { fail(e); }
+  };
+}
+async function roomLevelsPage() {
+  const data = await api("/admin/voice-rooms/room-levels").catch((e) => ({ error: e.message, levels: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    gridBox("مستويات الغرف",
+      canManage() ? '<button class="btn btn-primary btn-sm" id="levelCreate" type="button"><i class="fa fa-plus"></i> إنشاء مستوى</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "المستوى", render: (l) => "Lv." + fmt(l.level) },
+    { label: "الاسم", render: (l) => esc(l.name) },
+    { label: "الخبرة المطلوبة", render: (l) => fmt(l.exp_required) },
+    { label: "إجراء", render: (l) => canManage()
+        ? '<button class="btn btn-danger btn-xs" data-level-del="' + esc(l.id) + '" type="button">حذف</button>' : "—" }
+  ], data.levels || [], {
+    searchText: (l) => l.name, emptyText: "لا توجد مستويات غرف",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-level-del]").forEach((b) => b.onclick = async () => {
+        try { await del("/admin/voice-rooms/room-levels/" + encodeURIComponent(b.dataset.levelDel)); await roomLevelsPage(); }
+        catch (e) { fail(e); }
+      });
+    }
+  });
+  if ($("levelCreate")) $("levelCreate").onclick = () => {
+    openForm("إنشاء مستوى غرفة", [F("level", "المستوى", "number", { required: true }), F("name", "الاسم"), F("expRequired", "الخبرة المطلوبة", "number"), F("badgeUrl", "رابط الشارة", "url")], {},
+      async (v) => { await post("/admin/voice-rooms/room-levels", v); toast("تم إنشاء المستوى"); await roomLevelsPage(); });
+  };
 }
 async function loadRoomModeration(roomId, roomName) {
   const host = $("roomModeration");
@@ -1945,6 +2105,10 @@ async function render() {
     else if (page === "gift-custom") await giftCustomPage();
     else if (page === "levels" || page === "host-level" || page === "badges" || page === "medals" || page === "rewards") await levelsPage();
     else if (page === "rooms") await roomsPage();
+    else if (page === "room-categories") await roomCategoriesPage();
+    else if (page === "bans-rooms") await bansRoomsPage();
+    else if (page === "room-settings") await roomSettingsPage();
+    else if (page === "room-levels") await roomLevelsPage();
     else if (page === "reports") await roomReportsPage();
     else if (page === "pk") await pkPage();
     else if (page === "cannon") await cannonPage();

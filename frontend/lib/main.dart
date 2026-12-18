@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
-import 'pages/tgparty_rooms_page.dart';
+import 'voice_rooms/voice_rooms_page.dart';
+import 'voice_rooms/moments_page.dart';
 import 'pages/tgparty_chats_page.dart';
 import 'pages/profile_page.dart';
-import 'pages/posts_page.dart';
 import 'pages/edit_profile_page.dart';
 import 'pages/first_info_page.dart';
 import 'widgets/centered_notification.dart';
@@ -1658,11 +1658,8 @@ class _SessionHomePageState extends State<SessionHomePage> {
         onNavTap: _selectTab,
         onLiveTap: () => _selectTab(1),
       ),
-      TGPartyRoomsPage(accessToken: widget.accessToken),
-      HappyPostsPage(
-        accessToken: widget.accessToken,
-        name: _name,
-      ),
+      VoiceRoomsPage(accessToken: widget.accessToken),
+      MomentsPage(accessToken: widget.accessToken),
       TGPartyChatsPage(apiBase: _apiBase, accessToken: widget.accessToken),
       HappyProfilePage(
         name: _name,

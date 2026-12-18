@@ -18,8 +18,8 @@ class CustomBottomNav extends StatelessWidget {
 
   static const items = <(int, IconData, String)>[
     (0, Icons.home_rounded, 'الصفحة الرئيسية'),
-    (1, Icons.live_tv_rounded, 'الغرف'),
-    (2, Icons.article_rounded, 'المنشورات'),
+    (1, Icons.mic_rounded, 'الغرف الصوتية'),
+    (2, Icons.camera_alt_rounded, 'اللحظات'),
     (3, Icons.chat_bubble_rounded, 'الرسائل'),
     (4, Icons.person_rounded, 'أنا'),
   ];
