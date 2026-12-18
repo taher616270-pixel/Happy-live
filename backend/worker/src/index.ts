@@ -8,6 +8,7 @@ import { addRoomContribution, handleRoomContrib } from "./room_contrib";
 import { handleRoomTools } from "./room_tools";
 import { handleChatApi } from "./chat_api";
 import { handleAdminAccountsApi } from "./admin_accounts_api";
+import { handleLevelsApi } from "./levels_api";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -507,6 +508,15 @@ export default {
       verifyPassword
     });
     if (adminAccountsResponse) return adminAccountsResponse;
+
+    const levelsApiResponse = await handleLevelsApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (levelsApiResponse) return levelsApiResponse;
 
     // Authenticated room contributor ranking. The current user is derived from
     // the session token; a query-string user_id is never trusted for self-rank.
