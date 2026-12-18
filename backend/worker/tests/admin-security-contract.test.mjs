@@ -16,7 +16,7 @@ const walletPage = await readFile(
   "utf8",
 );
 const profilePage = await readFile(
-  new URL("../../../frontend/lib/pages/profile_page.dart", import.meta.url),
+  new URL("../../../frontend/lib/profile/profile_page.dart", import.meta.url),
   "utf8",
 );
 

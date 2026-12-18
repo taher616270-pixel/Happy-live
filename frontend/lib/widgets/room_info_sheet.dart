@@ -6,7 +6,6 @@ import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:http/http.dart' as http;
 import 'square_country_flag.dart';
 import 'package:flutter/services.dart';
-import '../pages/edit_profile_page.dart';
 import 'package:country_picker/country_picker.dart';
 import '../pages/room_upgrade_page.dart' show kLevels;
 import '../theme/app_themes.dart';

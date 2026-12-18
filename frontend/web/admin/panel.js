@@ -440,7 +440,7 @@ async function statisticsPage() {
     smallBox(x.users && x.users.suspended, "الحسابات المحظورة", "fa-ban", "red", "moderation") +
     smallBox(x.rooms && x.rooms.active, "الغرف النشطة", "fa-video", "purple", "rooms") +
     "</div>" +
-    box("إحصائيات App Go", '<ul class="kv-list">' + Object.entries(appgo.stats || {})
+    box("إحصائيات Happy Live", '<ul class="kv-list">' + Object.entries(appgo.stats || {})
       .map(([k, v]) => "<li><span>" + esc(appgoLabels[k] || k) + "</span><b>" + fmt(v) + "</b></li>").join("") + "</ul>") +
     box("التسجيلات اليومية — آخر 7 أيام (UTC)", '<div class="table-responsive"><table class="table"><thead><tr><th>اليوم</th><th>عدد الحسابات</th></tr></thead><tbody>' + dayRows(d.users) + "</tbody></table></div>") +
     box("رسائل الغرف اليومية — آخر 7 أيام (UTC)", '<div class="table-responsive"><table class="table"><thead><tr><th>اليوم</th><th>عدد الرسائل</th></tr></thead><tbody>' + dayRows(d.messages) + "</tbody></table></div>");

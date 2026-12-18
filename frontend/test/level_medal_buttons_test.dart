@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   test('level and medal buttons open LevelsPage', () {
     final profile =
-        File('lib/pages/profile_page.dart').readAsStringSync();
+        File('lib/profile/profile_page.dart').readAsStringSync();
     expect(profile, contains('onLevel: () {'));
     expect(profile, contains('onMedals: () {'));
     expect(profile, isNot(contains("onSoon('الأوسمة')")));

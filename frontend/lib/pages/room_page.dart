@@ -19,6 +19,7 @@ import 'package:happy_live/services/agora_room_bridge.dart';
 import 'package:happy_live/services/room_seat_socket.dart';
 import 'package:happy_live/pages/wallet_page.dart';
 import 'package:happy_live/widgets/room_gift_sheet.dart';
+import '../mall/mall_page.dart';
 import 'package:flutter_svga/flutter_svga.dart';
 import 'package:gif_view/gif_view.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
@@ -3853,6 +3854,13 @@ class _RoomPageState extends State<RoomPage> {
             final error = data is Map ? data['message'] ?? data['error'] : null;
             throw Exception(error?.toString() ?? 'تعذر إرسال اقتراح الهدية');
           }
+        },
+        onOpenBag: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => MallPage(accessToken: widget.accessToken),
+            ),
+          );
         },
         onRecharge: () {
           Navigator.of(context).push(

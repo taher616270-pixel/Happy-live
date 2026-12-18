@@ -23,6 +23,7 @@ Future<void> showRoomGiftSheet(
   required RoomGiftSender onSend,
   required CustomGiftRequester onRequestCustomGift,
   required VoidCallback onRecharge,
+  VoidCallback? onOpenBag,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -39,6 +40,7 @@ Future<void> showRoomGiftSheet(
       onSend: onSend,
       onRequestCustomGift: onRequestCustomGift,
       onRecharge: onRecharge,
+      onOpenBag: onOpenBag,
     ),
   );
 }
@@ -54,6 +56,7 @@ class _RoomGiftSheet extends StatefulWidget {
     required this.onSend,
     required this.onRequestCustomGift,
     required this.onRecharge,
+    this.onOpenBag,
   });
 
   final int balance;
@@ -65,6 +68,7 @@ class _RoomGiftSheet extends StatefulWidget {
   final RoomGiftSender onSend;
   final CustomGiftRequester onRequestCustomGift;
   final VoidCallback onRecharge;
+  final VoidCallback? onOpenBag;
 
   @override
   State<_RoomGiftSheet> createState() => _RoomGiftSheetState();
@@ -78,7 +82,6 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
     ['trending', 'رائج'],
     ['country', 'الدولة'],
     ['lucky', 'حظ'],
-    ['vip', 'VIP'],
     ['custom', 'مخصص'],
   ];
   static const _quantities = <int>[1, 7, 17, 77, 177, 777];
@@ -133,7 +136,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       _tab = tab;
       _selectedGift = null;
       _customCreating = false;
-      if (tab != 'vip') _giftsFuture = widget.loadGifts(tab);
+      _giftsFuture = widget.loadGifts(tab);
     });
   }
 
@@ -305,9 +308,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                 children: [
                   _topRow(),
                   _tabsRow(),
-                  if (_tab == 'vip')
-                    const Expanded(child: Center(child: Text('قريبًا', style: TextStyle(color: _muted, fontSize: 15))))
-                  else if (_tab == 'custom')
+                  if (_tab == 'custom')
                     Expanded(child: _customCreating ? _customRequestForm() : _customHome())
                   else
                     Expanded(child: _giftGrid()),
@@ -499,7 +500,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
             ),
           ),
           GestureDetector(
-            onTap: () => _showMessage('الحقيبة قريبًا'),
+            onTap: widget.onOpenBag,
             child: const Padding(
               padding: EdgeInsetsDirectional.only(start: 4),
               child: Icon(Icons.inventory_2_outlined, color: Colors.white, size: 22),

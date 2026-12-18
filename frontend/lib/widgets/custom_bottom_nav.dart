@@ -20,8 +20,8 @@ class CustomBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
 
   static const items = <(int, IconData, String)>[
-    (0, Icons.home_rounded, 'الصفحة الرئيسية'),
-    (1, Icons.mic_rounded, 'الغرف الصوتية'),
+    (0, Icons.home_rounded, 'الرئيسية'),
+    (1, Icons.mic_rounded, 'حفلة'),
     (2, Icons.camera_alt_rounded, 'اللحظات'),
     (3, Icons.chat_bubble_rounded, 'الرسائل'),
     (4, Icons.person_rounded, 'أنا'),
@@ -68,8 +68,8 @@ class CustomBottomNav extends StatelessWidget {
   }
 
   String _label(int index, String label, String shell) {
-    if (index == 1 && (shell == 'party' || shell == 'audio_social')) return 'حفلة';
-    if (index == 0 && shell == 'audio_social') return 'الرئيسية';
+    // The voice rooms tab is «حفلة» in every look (voice rooms 1.5.201 /
+    // themes 1.18.5: partyTabKey), never «الغرف الصوتية».
     return label;
   }
 
