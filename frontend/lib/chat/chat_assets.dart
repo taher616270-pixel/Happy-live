@@ -1,6 +1,6 @@
 /// أصول الشات المنسوخة كما هي من حزمة feature-chat.
 abstract final class ChatAssets {
-  static const String chats = 'assets/chat/chats.webp';
+  static const String chats = '../mobile/lib/src/features/chats/assets/icons/chats.webp';
 }
 
 /// نصوص الشات العربية كما في ترجمة الحزمة الأصلية.

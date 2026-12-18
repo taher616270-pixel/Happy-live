@@ -160,7 +160,7 @@ class _LevelsPageState extends State<LevelsPage>
               child: ColorFiltered(
                 colorFilter: ColorFilter.mode(
                     ink.withOpacity(.1), BlendMode.srcIn),
-                child: Image.asset('assets/levels/levels.webp',
+                child: Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
                     width: 130, fit: BoxFit.fill),
               ),
             ),
@@ -296,9 +296,9 @@ class _LevelsPageState extends State<LevelsPage>
           height: 30,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) =>
-              Image.asset('assets/levels/levels.webp', width: 40, height: 30));
+              Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp', width: 40, height: 30));
     }
-    return Image.asset('assets/levels/levels.webp',
+    return Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
         width: 40, height: 30, fit: BoxFit.contain);
   }
 
@@ -384,7 +384,7 @@ class _LevelsPageState extends State<LevelsPage>
         ],
         for (final row in rows)
           ListTile(
-            leading: Image.asset('assets/levels/levels.webp',
+            leading: Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
                 width: 40, height: 30, fit: BoxFit.contain),
             title: Text('المستوى ${row['level'] ?? ''}',
                 style: TextStyle(color: HL.text, fontWeight: FontWeight.w700)),
@@ -496,7 +496,7 @@ class _LevelsPageState extends State<LevelsPage>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Image.asset('assets/levels/levels.webp',
+                          Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp',
                               width: 72, height: 54),
                           const SizedBox(height: 14),
                           Text('لا توجد مستويات متاحة',
@@ -544,7 +544,7 @@ class LevelChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset('assets/levels/levels.webp', width: 16, height: 12),
+          Image.asset('../mobile/lib/src/features/levels/assets/icons/levels.webp', width: 16, height: 12),
           const SizedBox(width: 4),
           Text('Lv.$level',
               style: TextStyle(
