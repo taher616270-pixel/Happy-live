@@ -67,7 +67,7 @@ test("sensitive admin operations record the acting admin in the audit payload", 
 test("the admin browser uses the Worker API and never queries D1 directly", () => {
   assert.match(
     adminUi,
-    /const API="https:\/\/happy-live-api\.taher616270\.workers\.dev\/api\/v1"/,
+    /const API\s*=\s*"https:\/\/happy-live-api\.taher616270\.workers\.dev\/api\/v1"/,
   );
   assert.match(adminUi, /fetch\(API\+path/);
   assert.match(
