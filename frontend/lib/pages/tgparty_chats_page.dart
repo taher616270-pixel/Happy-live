@@ -4,6 +4,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
+import '../chat/chat_api.dart';
+import '../chat/chat_assets.dart';
+import '../chat/chat_models.dart';
 import '../theme/app_themes.dart';
 import '../widgets/feature_soon.dart';
 import '../widgets/happy_network_image.dart';
@@ -53,6 +56,9 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
   bool _loading = true;
   bool _searching = false;
   bool _creatingConversation = false;
+  bool _needsPusher = false;
+  String _supportName = '';
+  String _supportAvatarUrl = '';
   String? _error;
   String? _searchError;
 
@@ -68,6 +74,7 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
     _client = widget.httpClient ?? http.Client();
     _ownsClient = widget.httpClient == null;
     _search.addListener(_onSearchChanged);
+    _loadConfig();
     _loadConversations();
     if (widget.enableAutoRefresh) {
       _refreshTimer = Timer.periodic(const Duration(seconds: 5), (_) {
@@ -117,12 +124,29 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
       if (response.statusCode != 200 ||
           decoded is! Map ||
           decoded['ok'] != true) {
+        if (decoded is Map && decoded['error'] == 'chat_needs_pusher') {
+          if (mounted) {
+            setState(() {
+              _needsPusher = true;
+              _loading = false;
+            });
+          }
+          return;
+        }
         throw StateError('conversations_unavailable');
       }
       final rows = (decoded['conversations'] as List? ?? const [])
           .whereType<Map>()
           .map((item) => Map<String, dynamic>.from(item))
-          .toList(growable: false);
+          .toList();
+      rows.sort((a, b) {
+        final aPinned = a['pinnedAt'] != null;
+        final bPinned = b['pinnedAt'] != null;
+        if (aPinned != bPinned) return aPinned ? -1 : 1;
+        return (b['lastMessageAt'] ?? '')
+            .toString()
+            .compareTo((a['lastMessageAt'] ?? '').toString());
+      });
       if (!mounted) return;
       setState(() {
         _conversations = rows;
@@ -133,6 +157,56 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
       if (mounted && !silent) setState(() => _error = 'تعذر تحميل الرسائل');
     } finally {
       if (mounted && !silent) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadConfig() async {
+    try {
+      final config = await ChatApi(
+              accessToken: widget.accessToken,
+              apiBase: widget.apiBase,
+              client: _client)
+          .config();
+      if (!mounted) return;
+      setState(() {
+        _supportName = config.supportName;
+        _supportAvatarUrl = config.supportAvatarUrl;
+      });
+    } on ChatApiException catch (e) {
+      if (e.needsPusher && mounted) setState(() => _needsPusher = true);
+    } catch (_) {}
+  }
+
+  Future<void> _openSupport() async {
+    for (final conversation in _conversations) {
+      final kind = (conversation['kind'] ?? '').toString();
+      if (kind == 'support' || kind == 'official') {
+        _openConversation(conversation);
+        return;
+      }
+    }
+    try {
+      final id = await ChatApi(
+              accessToken: widget.accessToken,
+              apiBase: widget.apiBase,
+              client: _client)
+          .createConversation({'kind': 'support'});
+      if (!mounted) return;
+      _openConversation({
+        'id': id,
+        'kind': 'support',
+        'displayName':
+            _supportName.isEmpty ? ChatStrings.officialTeam : _supportName,
+        'avatarUrl': _supportAvatarUrl,
+      });
+      _loadConversations(silent: true);
+    } on ChatApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _needsPusher = e.needsPusher;
+          _error = e.needsPusher ? null : e.message;
+        });
+      }
     }
   }
 
@@ -210,6 +284,9 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
             conversationId: id,
             title: _title(conversation),
             avatarUrl: (conversation['avatarUrl'] ?? '').toString(),
+            otherUserId: (conversation['otherUserId'] ?? '').toString(),
+            kind: (conversation['kind'] ?? 'direct').toString(),
+            apiBase: widget.apiBase,
           ),
         ))
         .then((_) => _loadConversations(silent: true));
@@ -286,6 +363,30 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
     });
   }
 
+  Future<void> _conversationAction(
+    Map<String, dynamic> conversation,
+    Future<void> Function(ChatApi api, String id) action,
+  ) async {
+    final id = (conversation['id'] ?? '').toString();
+    if (id.isEmpty) return;
+    try {
+      await action(
+          ChatApi(
+              accessToken: widget.accessToken,
+              apiBase: widget.apiBase,
+              client: _client),
+          id);
+      _loadConversations(silent: true);
+    } on ChatApiException catch (e) {
+      if (mounted) {
+        setState(() {
+          _needsPusher = e.needsPusher;
+          _error = e.needsPusher ? null : e.message;
+        });
+      }
+    }
+  }
+
   void _showConversationActions(Map<String, dynamic> conversation) {
     showModalBottomSheet<void>(
       context: context,
@@ -304,19 +405,45 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
             ),
             ListTile(
               leading: Icon(Icons.push_pin_outlined, color: HL.textSecondary),
-              title: Text('تثبيت المحادثة', style: TextStyle(color: HL.text)),
-              onTap: () {
+              title: Text(
+                  conversation['pinnedAt'] != null
+                      ? ChatStrings.unpinChat
+                      : ChatStrings.pinChat,
+                  style: TextStyle(color: HL.text)),
+              onTap: () async {
                 Navigator.pop(sheetContext);
-                showFeatureSoon(context);
+                await _conversationAction(
+                    conversation,
+                    (api, id) =>
+                        api.pin(id, conversation['pinnedAt'] == null));
+              },
+            ),
+            ListTile(
+              leading: Icon(
+                  conversation['muted'] == true
+                      ? Icons.volume_up_outlined
+                      : Icons.volume_off_outlined,
+                  color: HL.textSecondary),
+              title: Text(
+                  conversation['muted'] == true
+                      ? ChatStrings.unmuteChat
+                      : ChatStrings.muteChat,
+                  style: TextStyle(color: HL.text)),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+                await _conversationAction(conversation,
+                    (api, id) => api.mute(id, conversation['muted'] != true));
               },
             ),
             ListTile(
               leading:
                   const Icon(Icons.delete_outline, color: Colors.redAccent),
-              title: Text('حذف المحادثة', style: TextStyle(color: HL.text)),
-              onTap: () {
+              title:
+                  Text(ChatStrings.clearChat, style: TextStyle(color: HL.text)),
+              onTap: () async {
                 Navigator.pop(sheetContext);
-                showFeatureSoon(context);
+                await _conversationAction(
+                    conversation, (api, id) => api.clear(id));
               },
             ),
           ],
@@ -428,9 +555,118 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
               ),
             ),
             Expanded(
-                child:
-                    searching ? _buildSearchResults() : _buildConversations()),
+                child: _needsPusher
+                    ? _buildUnavailable()
+                    : searching
+                        ? _buildSearchResults()
+                        : _buildConversations()),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnavailable() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 84,
+              height: 84,
+              decoration:
+                  BoxDecoration(color: HL.primary, shape: BoxShape.circle),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Image.asset(ChatAssets.chats, color: HL.onPrimary),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(ChatStrings.unavailable,
+                style: TextStyle(
+                    color: HL.text,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(ChatStrings.unavailableHint,
+                style: TextStyle(color: HL.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _supportRow() {
+    final name =
+        _supportName.isEmpty ? ChatStrings.officialTeam : _supportName;
+    return InkWell(
+      key: const ValueKey('tgparty_support_row'),
+      onTap: _openSupport,
+      child: SizedBox(
+        height: 70,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              if (_supportAvatarUrl.isNotEmpty)
+                HappyNetworkAvatar(url: _supportAvatarUrl, size: 52)
+              else
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                      color: HL.primary, shape: BoxShape.circle),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Image.asset(ChatAssets.chats, color: HL.onPrimary),
+                  ),
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: HL.text,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700)),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: HL.primary.withOpacity(.15),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Text(ChatStrings.officialTeam,
+                              style: TextStyle(
+                                  color: HL.primary,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800)),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text('تواصل مع الإدارة',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style:
+                            TextStyle(color: HL.textSecondary, fontSize: 13)),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -441,17 +677,18 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
       controller: _tabs,
       children: _tabs.length == 2
           ? [
-              _conversationList(_conversations),
+              _conversationList(_conversations, showSupport: true),
               _conversationList(_conversations.where(_isUnread).toList())
             ]
-          : [_conversationList(_conversations)],
+          : [_conversationList(_conversations, showSupport: true)],
     );
   }
 
   bool _isUnread(Map<String, dynamic> item) =>
       ((item['unreadCount'] as num?)?.toInt() ?? 0) > 0;
 
-  Widget _conversationList(List<Map<String, dynamic>> conversations) {
+  Widget _conversationList(List<Map<String, dynamic>> conversations,
+      {bool showSupport = false}) {
     if (_loading && _conversations.isEmpty)
       return const Center(child: CircularProgressIndicator());
     return RefreshIndicator(
@@ -474,15 +711,26 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
                         style: TextStyle(color: HL.primary))),
               ],
             )
-          : conversations.isEmpty
+          : conversations.isEmpty && !showSupport
               ? ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     const SizedBox(height: 80),
-                    Icon(Icons.forum_outlined,
-                        size: 64, color: HL.textSecondary),
+                    Center(
+                      child: Container(
+                        width: 84,
+                        height: 84,
+                        decoration: BoxDecoration(
+                            color: HL.primary, shape: BoxShape.circle),
+                        child: Padding(
+                          padding: const EdgeInsets.all(20),
+                          child:
+                              Image.asset(ChatAssets.chats, color: HL.onPrimary),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 12),
-                    Text('لا توجد محادثات',
+                    Text(ChatStrings.noChats,
                         textAlign: TextAlign.center,
                         style:
                             TextStyle(color: HL.textSecondary, fontSize: 16)),
@@ -491,9 +739,11 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
               : ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 72),
-                  itemCount: conversations.length,
+                  itemCount: conversations.length + (showSupport ? 1 : 0),
                   itemBuilder: (context, index) {
-                    final conversation = conversations[index];
+                    if (showSupport && index == 0) return _supportRow();
+                    final conversation =
+                        conversations[index - (showSupport ? 1 : 0)];
                     final unread =
                         ((conversation['unreadCount'] as num?)?.toInt() ?? 0);
                     final kind = (conversation['kind'] ?? 'direct').toString();
@@ -510,7 +760,7 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
                             : () => _openConversation(conversation),
                         child: HappyNetworkAvatar(
                           url: (conversation['avatarUrl'] ?? '').toString(),
-                          size: 48,
+                          size: 52,
                           fallback: Icon(
                               kind == 'group'
                                   ? Icons.groups_rounded
@@ -522,10 +772,16 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                              color: HL.text, fontWeight: FontWeight.w600)),
+                              color: HL.text,
+                              fontSize: 16,
+                              fontWeight: unread > 0
+                                  ? FontWeight.w700
+                                  : FontWeight.w400)),
                       subtitle: Text(
-                          (conversation['lastMessage'] ?? 'ابدأ المحادثة الآن')
-                              .toString(),
+                          conversation['lastMessageDeleted'] == true
+                              ? ChatStrings.messageWasDeleted
+                              : '${conversation['lastMessageMine'] == true ? '${ChatStrings.you}: ' : ''}${(conversation['lastMessage'] ?? 'ابدأ المحادثة الآن')}',
+                          
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style:
@@ -540,23 +796,43 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
                                       '')
                                   .toString()),
                               style: TextStyle(
-                                  color: HL.textSecondary, fontSize: 11)),
+                                  color: unread > 0 &&
+                                          conversation['muted'] != true
+                                      ? HL.primary
+                                      : HL.textSecondary,
+                                  fontSize: 11)),
                           const SizedBox(height: 6),
-                          if (unread > 0)
-                            Container(
-                              constraints: const BoxConstraints(minWidth: 20),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                  color: HL.primary,
-                                  borderRadius: BorderRadius.circular(12)),
-                              child: Text('$unread',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                      color: HL.onPrimary,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold)),
-                            ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (conversation['muted'] == true)
+                                Icon(Icons.volume_off_rounded,
+                                    size: 15, color: HL.textSecondary),
+                              if (conversation['pinnedAt'] != null)
+                                Icon(Icons.push_pin,
+                                    size: 16, color: HL.textSecondary),
+                              if (unread > 0) ...[
+                                const SizedBox(width: 4),
+                                Container(
+                                  constraints:
+                                      const BoxConstraints(minWidth: 20),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: conversation['muted'] == true
+                                          ? HL.textSecondary
+                                          : HL.primary,
+                                      borderRadius: BorderRadius.circular(12)),
+                                  child: Text(unread > 99 ? '99+' : '$unread',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                          color: HL.onPrimary,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold)),
+                                ),
+                              ],
+                            ],
+                          ),
                         ],
                       ),
                     );
