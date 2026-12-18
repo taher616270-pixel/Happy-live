@@ -170,6 +170,9 @@ class ChatApi {
   Future<void> clear(String conversationId) =>
       _request('POST', '${_conv(conversationId)}/clear');
 
+  Future<void> deleteConversation(String conversationId) =>
+      _request('DELETE', _conv(conversationId));
+
   Future<void> mute(String conversationId, bool muted) =>
       _request('POST', '${_conv(conversationId)}/mute', body: {'muted': muted});
 

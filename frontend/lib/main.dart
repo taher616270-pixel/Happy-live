@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'voice_rooms/voice_rooms_page.dart';
 import 'voice_rooms/moments_page.dart';
-import 'pages/tgparty_chats_page.dart';
-import 'pages/profile_page.dart';
-import 'pages/edit_profile_page.dart';
-import 'pages/first_info_page.dart';
+import 'chat/chats_page.dart';
+import 'profile/profile_page.dart';
+import 'profile/edit_profile_page.dart';
+import 'profile/first_info_page.dart';
 import 'widgets/centered_notification.dart';
 import 'dart:ui' show ImageFilter;
 import 'pages/wallet_page.dart';
@@ -1660,7 +1660,7 @@ class _SessionHomePageState extends State<SessionHomePage> {
       ),
       VoiceRoomsPage(accessToken: widget.accessToken),
       MomentsPage(accessToken: widget.accessToken),
-      TGPartyChatsPage(apiBase: _apiBase, accessToken: widget.accessToken),
+      ChatsPage(apiBase: _apiBase, accessToken: widget.accessToken),
       HappyProfilePage(
         name: _name,
         email: widget.email,

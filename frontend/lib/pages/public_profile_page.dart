@@ -6,11 +6,11 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/square_country_flag.dart';
-import 'edit_profile_page.dart' show countryFlagForProfileName;
+import '../profile/edit_profile_page.dart' show countryFlagForProfileName;
 import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:country_picker/country_picker.dart';
-import 'private_chat_page.dart';
+import '../chat/messages_page.dart';
 import '../theme/app_themes.dart';
 
 class PublicProfilePage extends StatefulWidget {
@@ -214,7 +214,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
 
       await Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PrivateChatPage(
+          builder: (_) => MessagesPage(
             accessToken: widget.accessToken,
             conversationId: conversationId,
             title: _firstText(

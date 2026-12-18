@@ -64,6 +64,7 @@ class ProfilePage extends StatelessWidget {
   final int followersBadge, visitorsBadge;
   final int balance;
   final String accessToken;
+  final String apiBase;
   final VoidCallback? onBack,
       onMedals,
       onLevel,
@@ -84,6 +85,10 @@ class ProfilePage extends StatelessWidget {
     this.visitorsBadge = 0,
     this.balance = 0,
     this.accessToken = '',
+    this.apiBase = const String.fromEnvironment(
+      'HAPPY_LIVE_API_BASE',
+      defaultValue: 'https://happy-live-api.taher616270.workers.dev/api/v1',
+    ),
     this.onBack,
     this.onEdit,
     this.onMedals,
@@ -132,6 +137,39 @@ class ProfilePage extends StatelessWidget {
       builder: (_) =>
           ProfileSocialPage(accessToken: accessToken, initialTab: tab),
     ));
+  }
+
+  static Future<Map<String, int>>? _statsCache;
+  static String _statsToken = '';
+
+  Future<Map<String, int>> _statsFuture() {
+    if (accessToken.isEmpty) return Future.value(const {});
+    if (_statsCache != null && _statsToken == accessToken) return _statsCache!;
+    _statsToken = accessToken;
+    _statsCache = () async {
+      try {
+        final response = await http.get(
+          Uri.parse('$apiBase/profile/me/stats'),
+          headers: {'Authorization': 'Bearer $accessToken'},
+        ).timeout(const Duration(seconds: 15));
+        final decoded = jsonDecode(response.body);
+        final stats = decoded is Map ? decoded['stats'] : null;
+        if (stats is! Map) return const <String, int>{};
+        int v(String k) => (stats[k] as num?)?.toInt() ?? 0;
+        return {
+          'following': v('following'),
+          'followers': v('followers'),
+          'friends': v('friends'),
+          'visitors': v('visitors'),
+          'followersBadge': v('followersBadge'),
+          'visitorsBadge': v('visitorsBadge'),
+          'likes': v('likes'),
+        };
+      } catch (_) {
+        return const <String, int>{};
+      }
+    }();
+    return _statsCache!;
   }
 
   @override
@@ -284,7 +322,7 @@ class ProfilePage extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  key: const ValueKey('tgparty_edit_profile_button'),
+                  key: const ValueKey('profile_edit_button'),
                   onPressed: onEdit,
                   tooltip: 'تعديل الملف الشخصي',
                   icon: Icon(Icons.edit_rounded, color: HL.textSecondary),
@@ -295,13 +333,21 @@ class ProfilePage extends StatelessWidget {
           Divider(height: 1, color: _cardBorder),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Row(
-              children: [
-                _stat(context, 'أتابعهم', following, 2),
-                _stat(context, 'يتابعوني', followers, 1, badge: followersBadge),
-                _stat(context, 'الأصدقاء', friends, 0),
-                _stat(context, 'الزوار', visitors, 3, badge: visitorsBadge),
-              ],
+            child: FutureBuilder<Map<String, int>>(
+              future: _statsFuture(),
+              builder: (context, snap) {
+                final s = snap.data ?? const <String, int>{};
+                return Row(
+                  children: [
+                    _stat(context, 'أتابعهم', s['following'] ?? following, 2),
+                    _stat(context, 'يتابعوني', s['followers'] ?? followers, 1,
+                        badge: s['followersBadge'] ?? followersBadge),
+                    _stat(context, 'الأصدقاء', s['friends'] ?? friends, 0),
+                    _stat(context, 'الزوار', s['visitors'] ?? visitors, 3,
+                        badge: s['visitorsBadge'] ?? visitorsBadge),
+                  ],
+                );
+              },
             ),
           ),
         ],
@@ -595,14 +641,15 @@ class ProfileSocialPage extends StatefulWidget {
 class _ProfileSocialPageState extends State<ProfileSocialPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs =
-      TabController(length: 5, vsync: this, initialIndex: widget.initialTab);
-  static const _paths = ['friends', 'followers', 'following', 'visitors', 'blocked'];
+      TabController(length: 6, vsync: this, initialIndex: widget.initialTab.clamp(0, 5));
+  static const _paths = ['friends', 'followers', 'following', 'visitors', 'blocked', 'friend-requests'];
   static const _empty = [
     'يبدو أنه لا يوجد أصدقاء هنا! 😔',
     'يبدو أنه لا يوجد متابعون هنا 😔',
     'يبدو أنه لا يوجد متابَعون هنا 😔',
     'يبدو أنه لا يوجد زوار هنا 😔',
     'لا أحد محظور',
+    'لا توجد طلبات صداقة',
   ];
   final Map<int, List<Map<String, dynamic>>> _rows = {};
   bool _loading = true;
@@ -644,6 +691,62 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
     if (mounted) setState(() => _loading = false);
   }
 
+
+  Future<void> _act(String path, String method, int tab, Map<String, dynamic> user) async {
+    try {
+      final uri = Uri.parse('${widget.apiBase}$path');
+      final headers = {'Authorization': 'Bearer ${widget.accessToken}', 'Content-Type': 'application/json'};
+      final response = method == 'DELETE'
+          ? await http.delete(uri, headers: headers)
+          : await http.post(uri, headers: headers, body: '{}');
+      if (response.statusCode >= 400) throw Exception('failed');
+      if (!mounted) return;
+      setState(() {
+        if (tab == 4 || tab == 5) {
+          _rows[tab]?.remove(user);
+        } else {
+          user['following'] = user['following'] != true;
+        }
+      });
+      ProfilePage._statsCache = null;
+    } catch (_) {
+      if (mounted) {
+        showCenteredNotification(context,
+            const SnackBar(content: Text('تعذر تنفيذ الطلب. حاول مرة أخرى')));
+      }
+    }
+  }
+
+  Widget? _rowAction(int tab, Map<String, dynamic> user) {
+    final id = (user['userId'] ?? user['id'] ?? '').toString();
+    if (id.isEmpty) return null;
+    if (tab == 5) {
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        IconButton(
+          tooltip: 'قبول',
+          icon: Icon(Icons.check_circle_rounded, color: HL.primary),
+          onPressed: () => _act('/profile/friend-requests/$id/accept', 'POST', tab, user),
+        ),
+        IconButton(
+          tooltip: 'رفض',
+          icon: Icon(Icons.cancel_rounded, color: HL.faint),
+          onPressed: () => _act('/profile/friend-requests/$id/decline', 'POST', tab, user),
+        ),
+      ]);
+    }
+    if (tab == 4) {
+      return TextButton(
+        onPressed: () => _act('/profile/blocks/$id', 'DELETE', tab, user),
+        child: const Text('إلغاء الحظر'),
+      );
+    }
+    final following = user['following'] == true;
+    return TextButton(
+      onPressed: () => _act('/users/$id/follow', 'POST', tab, user),
+      child: Text(following ? 'إلغاء المتابعة' : 'متابعة'),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -667,13 +770,14 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
               Tab(text: 'أتابعهم'),
               Tab(text: 'الزوار'),
               Tab(text: 'المحظورون'),
+              Tab(text: 'طلبات الصداقة'),
             ],
           ),
         ),
         body: TabBarView(
           controller: _tabs,
           children: [
-            for (var tab = 0; tab < 5; tab++)
+            for (var tab = 0; tab < 6; tab++)
               _loading && !_rows.containsKey(tab)
                   ? const Center(child: CircularProgressIndicator())
                   : (_rows[tab] ?? const []).isEmpty
@@ -701,6 +805,7 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
                                   'ID: ${user['userCode'] ?? user['happy_id'] ?? user['id'] ?? ''}',
                                   style:
                                       TextStyle(color: HL.faint)),
+                              trailing: _rowAction(tab, user),
                             );
                           },
                         ),

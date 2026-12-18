@@ -793,7 +793,7 @@ async function roomReportsPage(status) {
     { label: "السبب", render: (r) => esc(r.reason || r.details || "—") },
     { label: "الحالة", render: (r) => badge(r.status) },
     { label: "التاريخ", render: (r) => esc(dateText(r.created_at || r.createdAt)) },
-    { label: "إجراء", render: (r) => canManage() && r.status === "pending"
+    { label: "إجراء", render: (r) => canManage() && (r.status === "open" || r.status === "pending")
         ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-room-report="' + esc(r.id) + '" data-next="reviewed" type="button">تمت المراجعة</button>' +
           '<button class="btn btn-danger btn-xs" data-room-report="' + esc(r.id) + '" data-next="dismissed" type="button">رفض</button></div>' : "—" }
   ], reports, {
@@ -1112,7 +1112,7 @@ async function deletionRequestsPage() {
     { label: "السبب", render: (r) => esc(r.reason || "—") },
     { label: "الحالة", render: (r) => badge(r.status) },
     { label: "التاريخ", render: (r) => esc(dateText(r.created_at)) },
-    { label: "إجراء", render: (r) => canManage() && r.status === "pending"
+    { label: "إجراء", render: (r) => canManage() && (r.status === "open" || r.status === "pending")
         ? '<div class="row-actions"><button class="btn btn-danger btn-xs" data-del-approve="' + esc(r.id) + '" type="button">اعتماد الحذف</button>' +
           '<button class="btn btn-default btn-xs" data-del-reject="' + esc(r.id) + '" type="button">رفض</button></div>' : "—" }
   ], rows, {
@@ -1323,7 +1323,7 @@ async function chatReportsPage() {
     { label: "السبب", render: (r) => esc(r.reason || "—") },
     { label: "الحالة", render: (r) => badge(r.status) },
     { label: "التاريخ", render: (r) => esc(dateText(r.created_at || r.createdAt)) },
-    { label: "إجراء", render: (r) => canManage() && r.status === "pending"
+    { label: "إجراء", render: (r) => canManage() && (r.status === "open" || r.status === "pending")
         ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-report-status="' + esc(r.id) + '" data-next="reviewed" type="button">تمت المراجعة</button>' +
           '<button class="btn btn-danger btn-xs" data-report-status="' + esc(r.id) + '" data-next="dismissed" type="button">رفض</button></div>' : "—" }
   ], reports, {
@@ -1374,6 +1374,66 @@ async function chatPusherPage() {
     try { const r = await post("/admin/chat/pusher/test", {}); toast(r.ok ? "الاتصال بـ Pusher ناجح" : "فشل اختبار الاتصال", !r.ok); }
     catch (e) { fail(e); }
   };
+}
+
+
+// ---------- chat 1.21.52 conversations + profile 2.11.47 panel screens ----------
+async function chatConversationsPage() {
+  const data = await api("/admin/chat/conversations");
+  const rows = data.conversations || [];
+  $("content").innerHTML = gridBox("محادثات الشات");
+  mountGrid($("gridHost"), [
+    { label: "المحادثة", render: (r) => esc(r.title || r.members || "محادثة خاصة") },
+    { label: "النوع", render: (r) => badge(r.kind) },
+    { label: "الأعضاء", render: (r) => fmt(r.memberCount) },
+    { label: "الرسائل", render: (r) => fmt(r.messageCount) },
+    { label: "آخر نشاط", render: (r) => esc(dateText(r.updatedAt)) }
+  ], rows, { searchText: (r) => JSON.stringify(r), emptyText: "لا توجد محادثات" });
+}
+async function profileAdminPage() {
+  const [statsData, reportsData, countriesData, settingsData] = await Promise.all([
+    api("/admin/profile/stats").catch((e) => ({ error: e.message, stats: {} })),
+    api("/admin/profile/reports").catch(() => ({ reports: [] })),
+    api("/admin/profile/countries").catch(() => ({ countries: [] })),
+    api("/admin/profile/settings").catch(() => ({ settings: {} }))
+  ]);
+  const stats = statsData.stats || {};
+  const reports = reportsData.reports || [];
+  const countries = countriesData.countries || [];
+  $("content").innerHTML =
+    '<div class="small-boxes">' +
+    smallBox(stats.profiles, "الملفات الشخصية", "fa-users", "aqua", "users") +
+    smallBox(stats.follows, "المتابعات", "fa-user-plus", "green") +
+    smallBox(stats.visitors, "زيارات البروفايل", "fa-eye", "purple") +
+    smallBox(stats.blocks, "المحظورون", "fa-ban", "red", "moderation") +
+    smallBox(stats.friendRequests, "طلبات صداقة معلقة", "fa-user-clock", "yellow") +
+    smallBox(stats.openReports, "بلاغات بروفايل مفتوحة", "fa-flag", "yellow", "profile-reports") +
+    "</div>" +
+    (statsData.error ? '<div class="alert alert-danger">' + esc(statsData.error) + "</div>" : "") +
+    gridBox("بلاغات البروفايل") +
+    settingsBox("إعدادات الملف الشخصي والدولة", settingsData.settings || {},
+      async (next) => { await patch("/admin/profile/settings", { settings: next }); await profileAdminPage(); }) +
+    (countries.length ? box("الدول", '<div class="table-responsive"><table class="table"><thead><tr><th>الدولة</th><th>الرمز</th><th>المستخدمون</th></tr></thead><tbody>' +
+      countries.map((c) => "<tr><td>" + esc(c.name || "—") + "</td><td>" + esc(c.code || "—") + "</td><td>" + fmt(c.users) + "</td></tr>").join("") +
+      "</tbody></table></div>") : box("الدول", '<p style="color:var(--text-muted)">لا توجد دول مسجلة بعد</p>'));
+  mountGrid($("gridHost"), [
+    { label: "المُبلِّغ", render: (r) => esc(r.reporterName || "—") },
+    { label: "المُبلَّغ عنه", render: (r) => esc(r.reportedName || "—") },
+    { label: "السبب", render: (r) => esc(r.reason || "—") },
+    { label: "الحالة", render: (r) => badge(r.status) },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) => canManage() && r.status === "open"
+        ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-profile-report="' + esc(r.id) + '" data-next="reviewed" type="button">تمت المراجعة</button>' +
+          '<button class="btn btn-danger btn-xs" data-profile-report="' + esc(r.id) + '" data-next="dismissed" type="button">رفض</button></div>' : "—" }
+  ], reports, {
+    searchText: (r) => JSON.stringify(r), emptyText: "لا توجد بلاغات بروفايل",
+    onDraw: (el) => el.querySelectorAll("[data-profile-report]").forEach((b) => b.onclick = async () => {
+      try {
+        await patch("/admin/profile/reports/" + encodeURIComponent(b.dataset.profileReport) + "/status", { status: b.dataset.next });
+        await profileAdminPage();
+      } catch (e) { fail(e); }
+    })
+  });
 }
 
 // ---------- levels / store ----------
@@ -1652,7 +1712,7 @@ async function giftCustomPage() {
     (rows.length ? rows.map((r) => "<tr><td>" + esc(r.displayName || r.userName || r.user_name || "—") + "</td><td>" +
       esc(r.giftName || r.name || "—") + "</td><td>" + esc(String(r.description || "").slice(0, 100)) + "</td><td>" + badge(r.status) +
       "</td><td>" + esc(dateText(r.createdAt || r.created_at)) + "</td><td>" +
-      (canManage() && r.status === "pending"
+      (canManage() && (r.status === "open" || r.status === "pending")
         ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-custom-approve="' + esc(r.id) + '" type="button">اعتماد وإنشاء</button>' +
           '<button class="btn btn-danger btn-xs" data-custom-reject="' + esc(r.id) + '" type="button">رفض</button></div>' : "—") +
       "</td></tr>").join("")
@@ -2097,10 +2157,12 @@ async function render() {
     else if (page === "mic-style") await micStylePage();
     else if(page==="games")await gamesPage();
     else if (page === "explore-banners") await exploreBannersPage();
+    else if (page === "chat-conversations") await chatConversationsPage();
     else if (page === "chat-stats") await chatStatsPage();
     else if (page === "chat-reports") await chatReportsPage();
     else if (page === "chat-settings") await chatSettingsPage();
     else if (page === "chat-pusher") await chatPusherPage();
+    else if (page === "profile-reports" || page === "profile-settings" || page === "countries") await profileAdminPage();
     else if (page === "gifts") await giftsPage();
     else if (page === "gift-custom") await giftCustomPage();
     else if (page === "levels" || page === "host-level" || page === "badges" || page === "medals" || page === "rewards") await levelsPage();

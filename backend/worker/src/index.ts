@@ -7,6 +7,7 @@ import { addCannonEnergy, handleCannonRequest } from "./cannon_api";
 import { addRoomContribution, handleRoomContrib } from "./room_contrib";
 import { handleRoomTools } from "./room_tools";
 import { handleChatApi } from "./chat_api";
+import { handleProfileApi } from "./profile_api";
 import { handleAdminAccountsApi } from "./admin_accounts_api";
 import { handleLevelsApi } from "./levels_api";
 import { handleMallApi } from "./mall_api";
@@ -505,6 +506,15 @@ export default {
       waitUntil: ctx ? (promise) => ctx.waitUntil(promise) : undefined
     });
     if (chatApiResponse) return chatApiResponse;
+
+    const profileApiResponse = await handleProfileApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (profileApiResponse) return profileApiResponse;
 
     const adminAccountsResponse = await handleAdminAccountsApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),

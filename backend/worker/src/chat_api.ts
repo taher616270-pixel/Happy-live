@@ -55,7 +55,9 @@ async function chatSettings(db: D1Database): Promise<Record<string, string>> {
     "media.max_video_mb": "50",
     "media.link_preview_enabled": "0",
     "contact.support_name": "",
-    "contact.support_avatar_url": ""
+    "contact.support_avatar_url": "",
+    "media.types": "image,gif,video,audio,pdf",
+    "general.link_preview": "1"
   };
   try {
     const rows = await db.prepare("SELECT key, value FROM chat_settings").all<{ key: string; value: string }>();
@@ -280,13 +282,29 @@ export async function handleChatApi(
       return deps.json({ ok: result.ok, test: record }, result.ok ? 200 : 502);
     }
 
+    if (path === "/api/v1/admin/chat/conversations" && request.method === "GET") {
+      if (!deps.hasAdminPermission(actor, "dashboard.read")) return deps.json({ error: "permission_denied" }, 403);
+      const q = (url.searchParams.get("q") ?? "").trim().slice(0, 120);
+      const rows = await db.prepare(
+        "SELECT c.id, c.kind, c.title, c.updated_at AS updatedAt, " +
+        "(SELECT COUNT(*) FROM conversation_members m WHERE m.conversation_id = c.id) AS memberCount, " +
+        "(SELECT COUNT(*) FROM private_messages pm WHERE pm.conversation_id = c.id AND pm.deleted_for_all_at IS NULL) AS messageCount, " +
+        "(SELECT GROUP_CONCAT(COALESCE(p.display_name, 'مستخدم'), '، ') FROM conversation_members m LEFT JOIN profiles p ON p.user_id = m.user_id WHERE m.conversation_id = c.id) AS members " +
+        "FROM conversations c WHERE (? = '' OR c.title LIKE '%' || ? || '%') " +
+        "ORDER BY c.updated_at DESC LIMIT 200"
+      ).bind(q, q).all<Record<string, unknown>>();
+      return deps.json({ ok: true, conversations: rows.results ?? [] });
+    }
+
     if (path === "/api/v1/admin/chat/stats" && request.method === "GET") {
       if (!deps.hasAdminPermission(actor, "dashboard.read")) return deps.json({ error: "permission_denied" }, 403);
-      const [conversations, messages, reports, today] = await Promise.all([
+      const [conversations, messages, reports, today, direct, groups] = await Promise.all([
         db.prepare("SELECT COUNT(*) AS total FROM conversations").first<{ total: number }>(),
         db.prepare("SELECT COUNT(*) AS total FROM private_messages WHERE deleted_for_all_at IS NULL").first<{ total: number }>(),
         db.prepare("SELECT COUNT(*) AS total FROM chat_reports WHERE status = 'open'").first<{ total: number }>(),
-        db.prepare("SELECT COUNT(*) AS total FROM private_messages WHERE created_at >= ?").bind(now.slice(0, 10)).first<{ total: number }>()
+        db.prepare("SELECT COUNT(*) AS total FROM private_messages WHERE created_at >= ?").bind(now.slice(0, 10)).first<{ total: number }>(),
+        db.prepare("SELECT COUNT(*) AS total FROM conversations WHERE kind = 'direct'").first<{ total: number }>(),
+        db.prepare("SELECT COUNT(*) AS total FROM conversations WHERE kind <> 'direct'").first<{ total: number }>()
       ]);
       return deps.json({
         ok: true,
@@ -295,7 +313,9 @@ export async function handleChatApi(
           messages: messages?.total ?? 0,
           messagesToday: today?.total ?? 0,
           openReports: reports?.total ?? 0,
-          pusherConfigured: Boolean(settings)
+          pusherConfigured: Boolean(settings),
+          directConversations: direct?.total ?? 0,
+          groupConversations: groups?.total ?? 0
         }
       });
     }
@@ -530,6 +550,12 @@ export async function handleChatApi(
       "SELECT id, kind, title, next_seq FROM conversations WHERE id = ? LIMIT 1"
     ).bind(conversationId).first<{ id: string; kind: string; title: string | null; next_seq: number }>();
     if (!conversation) return deps.json({ error: "conversation_not_found" }, 404);
+
+    if (!action && request.method === "DELETE") {
+      await db.prepare("DELETE FROM conversation_members WHERE conversation_id = ? AND user_id = ?")
+        .bind(conversationId, viewer.id).run();
+      return deps.json({ ok: true, deleted: true });
+    }
 
     if (action === "read" && request.method === "PATCH") {
       const body = await readBody(request);
