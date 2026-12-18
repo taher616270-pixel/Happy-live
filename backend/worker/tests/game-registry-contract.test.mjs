@@ -5,7 +5,8 @@ import { readFile } from "node:fs/promises";
 const worker = await readFile(new URL("../src/index.ts", import.meta.url), "utf8");
 const migration = await readFile(new URL("../migrations/0039_game_registry.sql", import.meta.url), "utf8");
 const statusMigration = await readFile(new URL("../migrations/0040_game_registry_status.sql", import.meta.url), "utf8");
-const adminUi = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8");
+const adminUi = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8") +
+  await readFile(new URL("../../../frontend/web/admin/panel.js", import.meta.url), "utf8");
 const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
 const chickenLauncher = await readFile(new URL("../../../frontend/lib/games/chicken_road/chicken_road_launcher_web.dart", import.meta.url), "utf8");
 const crashLauncher = await readFile(new URL("../../../frontend/lib/games/crash_rocket/crash_rocket_launcher_web.dart", import.meta.url), "utf8");

@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const worker = await readFile(new URL("../src/index.ts", import.meta.url), "utf8");
-const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8");
+const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8") +
+  await readFile(new URL("../../../frontend/web/admin/panel.js", import.meta.url), "utf8");
 const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
 const roomPreview = await readFile(new URL("../../../frontend/lib/pages/voice_room_design_preview.dart", import.meta.url), "utf8");
 const pkSheet = await readFile(new URL("../../../frontend/lib/pk/pk_sheet.dart", import.meta.url), "utf8");

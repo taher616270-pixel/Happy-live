@@ -6,7 +6,7 @@ const worker = await readFile(new URL("../src/index.ts", import.meta.url), "utf8
 const adminUi = await readFile(
   new URL("../../../frontend/web/admin/index.html", import.meta.url),
   "utf8",
-);
+) + await readFile(new URL("../../../frontend/web/admin/panel.js", import.meta.url), "utf8");
 const appMain = await readFile(
   new URL("../../../frontend/lib/main.dart", import.meta.url),
   "utf8",

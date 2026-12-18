@@ -9,7 +9,8 @@ const giftSoundMigration = await readFile(new URL("../migrations/0031_gift_sound
 const customGiftSoundMigration = await readFile(new URL("../migrations/0032_custom_gift_request_sound.sql", import.meta.url), "utf8");
 const globalGiftBannerMigration = await readFile(new URL("../migrations/0033_global_gift_banner.sql", import.meta.url), "utf8");
 const worker = await readFile(new URL("../src/index.ts", import.meta.url), "utf8");
-const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8");
+const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8") +
+  await readFile(new URL("../../../frontend/web/admin/panel.js", import.meta.url), "utf8");
 const giftSheet = await readFile(new URL("../../../frontend/lib/widgets/room_gift_sheet.dart", import.meta.url), "utf8");
 const roomPage = await readFile(new URL("../../../frontend/lib/pages/room_page.dart", import.meta.url), "utf8");
 const roomSeatsHub = await readFile(new URL("../src/room_seats_hub.ts", import.meta.url), "utf8");

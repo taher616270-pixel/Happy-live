@@ -4,7 +4,8 @@ import { readFile } from "node:fs/promises";
 
 const worker = await readFile(new URL("../src/index.ts", import.meta.url), "utf8");
 const migration = await readFile(new URL("../migrations/0023_admin_account_roles.sql", import.meta.url), "utf8");
-const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8");
+const adminPage = await readFile(new URL("../../../frontend/web/admin/index.html", import.meta.url), "utf8") +
+  await readFile(new URL("../../../frontend/web/admin/panel.js", import.meta.url), "utf8");
 
 test("administrator role is loaded from D1 and is not hardcoded as owner", () => {
   assert.match(worker, /INNER JOIN admin_account_roles r ON r\.admin_id = a\.id/);

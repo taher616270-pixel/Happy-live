@@ -12,7 +12,7 @@ const worker = await read("../src/index.ts");
 const preview = await read("../../../frontend/lib/pages/voice_room_design_preview.dart");
 const cannonApi = await read("../../../frontend/lib/cannon/cannon_api.dart");
 const cannonSheet = await read("../../../frontend/lib/cannon/cannon_sheet.dart");
-const admin = await read("../../../frontend/web/admin/index.html");
+const admin = await read("../../../frontend/web/admin/index.html") + await read("../../../frontend/web/admin/panel.js");
 
 test("cannon schema is room-scoped, daily, and idempotent per committed gift transaction", () => {
   assert.match(migration, /CREATE TABLE IF NOT EXISTS cannon_rooms/);
