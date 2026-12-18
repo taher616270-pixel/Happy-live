@@ -70,6 +70,15 @@
         "2026_11_19_000100_reapply_the_dead_gift_logs_columns_the_replay_skipped": "2315dfd435df493e4930fe4e5356065d9a6c59a9b325ec9ab29b3c3543e8bfbe",
         "2026_11_19_000200_reapply_the_dead_schema_drops_of_1021_to_1023_the_replays_skipped": "f00b5a17c3e63d9604708bec5c56e5b3109e72a4db965f3347cb8c1686605941",
         "2026_11_20_000000_create_effect_outbox_tables": "58d47d226f43cd015db73ec5ea8cbc64320232549aa09b3940b17669aa45f815",
-        "2026_11_23_100000_rebind_the_menu_records_to_the_rows_of_their_pages": "737c62e65923b7240ec3dc98b1c4d52922e323735e4f3ad3a54004601fff6d6a"
+        "2026_11_23_100000_rebind_the_menu_records_to_the_rows_of_their_pages": "737c62e65923b7240ec3dc98b1c4d52922e323735e4f3ad3a54004601fff6d6a",
+        "2026_12_03_100000_copy_the_default_screen_to_home_screen": "421d403263c3e1f44fae30fd6bc6fd7cd27c41179f53caa4768ffcbfa8be12ad",
+        "2026_12_03_100000_freeze_the_open_week_once_for_the_fixed_sunday_week": "2e93d386d65889311ee124986664af598bfc3c692a8be13c20c50418dafcd4ac",
+        "2026_12_09_100000_add_is_new_to_admin_menu": "ab5c27ad3537771ad251fffad43c3ee594050196383b8160c460eabc23e0a935",
+        "2026_12_09_110000_create_admin_menu_seen": "b8e7c421766ecf082ee21e46f8e768ccb91a0f7154d16b545ff77c26b0b93292"
+    },
+    "comment_edits": {
+        "database/migrations/2026_11_13_130000_retire_the_dead_panel_gates.php": "d0342c1c3705318ca3ce0faee9c73fe4ce5f4325e24be28ed6420bbb6077c15a",
+        "database/migrations/2026_11_19_000000_reapply_the_dead_gifts_and_lucky_schema_the_replay_skipped.php": "2413f22bf7f44b94de4d03f4714d745627f312887ffac5fb0e4c256c082c4d2d",
+        "database/migrations/2026_12_03_100000_freeze_the_open_week_once_for_the_fixed_sunday_week.php": "827aee7623fa467279c57bda64b40c63d0eefd129620df02a8744a3d2576ae36"
     }
 }

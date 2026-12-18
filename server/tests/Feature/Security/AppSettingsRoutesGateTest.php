@@ -34,12 +34,11 @@ class AppSettingsRoutesGateTest extends TestCase
     use ProvisionsAdminRbac;
     use IsolatesAppSettingsFile;
 
-    /** All four routes registered on AppSettingsController. */
+    /** All three routes registered on AppSettingsController. */
     private const ROUTES = [
         'admin/android-setting',
         'admin/ios-setting',
         'admin/huawi-setting',
-        'admin/postAddSitin',
     ];
 
     protected function setUp(): void
@@ -165,7 +164,7 @@ class AppSettingsRoutesGateTest extends TestCase
 
         DB::table('admin_permissions')->where('slug', 'edit-updates')->delete();
 
-        $res = $this->postAjax('admin/postAddSitin', ['unknown_field' => 'on']);
+        $res = $this->postAjax('admin/android-setting', ['unknown_field' => 'on']);
         $this->assertSame(403, $res->getStatusCode());
     }
 }

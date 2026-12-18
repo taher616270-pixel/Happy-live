@@ -36,6 +36,9 @@ class FeatureUpgrade extends Command
 
     protected $description = 'Plant the panel rows (menu, permissions, settings) an installed feature gained since its install; never changes data (dry-run unless --apply)';
 
+    /** opens the last lines of a run that left features behind (the names, then why for each); AppSync hands them on from here */
+    public const NOT_UPGRADED = 'Not upgraded: ';
+
     public function handle(): int
     {
         $wanted = $this->argument('feature');
@@ -83,12 +86,13 @@ class FeatureUpgrade extends Command
         $applier = new PanelSlotsApplier();
         $planted = 0;
         $failed = [];
+        $reasons = [];
         $baseChanged = [];
         $others = null;
         foreach ($installed as $slug => $manifest) {
             try {
                 // the signed build only: a module that was changed, forged or copied from another folder neither plans nor plants
-                if (($why = $installer->signatureProblem($slug)) !== null) {
+                if (($why = $installer->signatureRefusal($slug)) !== null) {
                     throw new FeatureInstallRefused($why);
                 }
                 if (! $this->option('allow-downgrade') && ($down = $installer->downgradeProblem($slug, $manifest)) !== null) {
@@ -96,6 +100,15 @@ class FeatureUpgrade extends Command
                 }
                 if (($why = $installer->baseProblem($slug, $manifest)) !== null) {
                     throw new FeatureInstallRefused($why);
+                }
+                // a version constraint of requires that the disk does not meet: new = refused before anything is written, known = said
+                $requires = $installer->upgradeRequiresProblems($slug, $manifest, $wanted !== null);
+                foreach ($requires['warnings'] as $w) {
+                    $this->warn($w);
+                }
+                if ($requires['errors'] !== []) {
+                    throw new FeatureInstallRefused(implode("
+", $requires['errors']));
                 }
                 // the migrations first: the rows and the code that follow may need the columns they add
                 foreach ($installer->migrateInstalled($slug, $manifest, $apply) as $name) {
@@ -114,7 +127,7 @@ class FeatureUpgrade extends Command
                 if ($apply && ($plan['plant'] !== [] || $plan['withheld'] !== [] || $plan['renamed'] !== [])) {
                     $planted += array_sum($applier->apply($manifest, $slug, true));
                 }
-                // a menu row the feature dropped from its feature.json goes (the owner's rule: removed from the code = deleted); the new pages above went to the end
+                // a menu row the feature dropped from its feature.json goes (removed from the code = deleted); the new pages above went to the end
                 $others ??= $installer->installed(null);
                 $pruned = $applier->prune($manifest, $slug, array_diff_key($others, [$slug => 1]), $apply);
                 foreach ($pruned as $row) {
@@ -147,15 +160,15 @@ class FeatureUpgrade extends Command
             } catch (\App\Features\UpgradeTaskFailed $e) {
                 // this feature only: its version and the task are not recorded; the others go on, and the command fails at the end naming it
                 $failed[] = $slug;
-                $this->error($e->getMessage());
+                $this->error($reasons[] = $e->getMessage());
             } catch (\App\Features\BaseTableChanged $e) {
                 // the feature's migration changed base structure: it is not upgraded, and the columns are not "ensured" after it (see below)
                 $failed[] = $slug;
                 $baseChanged[] = $slug;
-                $this->error($e->getMessage());
+                $this->error($reasons[] = $e->getMessage());
             } catch (\Throwable $e) {
                 $failed[] = $slug;
-                $this->error("{$slug}: " . ($e instanceof FeatureInstallRefused ? $e->getMessage() : get_class($e) . ' - ' . mb_substr($e->getMessage(), 0, 200)));
+                $this->error($reasons[] = "{$slug}: " . ($e instanceof FeatureInstallRefused ? $e->getMessage() : get_class($e) . ' - ' . mb_substr($e->getMessage(), 0, 200)));
             }
         }
 
@@ -172,16 +185,20 @@ class FeatureUpgrade extends Command
                 }
                 foreach ($installer->ownedColumnFailures() as $column => $why) {
                     $failed[] = $column;
-                    $this->error("{$column}: {$why}");
+                    $this->error($reasons[] = "{$column}: {$why}");
                 }
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('feature:upgrade: the owned user_settings columns step failed', ['exception' => $e]);
             $failed[] = 'owned user_settings columns';
-            $this->error('owned user_settings columns: ' . get_class($e) . ' (the message is in the log)');
+            $this->error($reasons[] = 'owned user_settings columns: ' . get_class($e) . ' (the message is in the log)');
         }
         if ($failed !== []) {
-            $this->error('Not upgraded: ' . implode(', ', $failed) . '. The other features were handled.');
+            // said again after everything else: the first time may be hundreds of lines up
+            $this->error(self::NOT_UPGRADED . implode(', ', $failed) . '. The other features were handled.');
+            foreach ($reasons as $reason) {
+                $this->error($reason);
+            }
 
             return self::FAILURE;
         }

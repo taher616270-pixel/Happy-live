@@ -68,7 +68,7 @@ namespace App\Admin\Support;
  *                          with no picture is not drawn, none registered: no badges
  *  - user.card_marker      marker(User): ?array{src,title}  the marker (a flag, an emblem) beside the name on the panel's user cards; the first entry that answers a
  *                          picture path wins, none registered: no marker
- *  - profile.chip          label, value, order?, visible?  a chip beside the figures of the admin user profile; label is a translation key, value(User):
+ *  - profile.chip          label, value, order?, visible(User)?  a chip beside the figures of the admin user profile; label is a translation key, value(User):
  *                          string is the text shown, visible() false draws nothing, drawn in order (default 100)
  *  - profile.stat          label, value, order?, visible?  a figure of the stat strip of an app user's profile in the tenant and feature portals (e.g. a counter); label is a translation key, value(User): mixed is the figure, visible(User) false draws nothing, drawn in order
  *                          (default 100), four at most; none installed: no strip

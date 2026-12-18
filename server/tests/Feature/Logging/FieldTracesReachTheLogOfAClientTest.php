@@ -51,7 +51,7 @@ use Tests\TestCase;
  * denied") - and a trace that is not written is no trace. Each case below makes the code leave one of them and reads what the log of a client received.
  * Log::spy() would show the call and not the line, which is how they stayed warnings.
  *
- * The lines that stay `warning` are listed one by one, with the reason, in _ops/certificate/base-log-warning-inventory-2026-11-04.md.
+ * The lines that stay `warning` are listed one by one below.
  */
 final class FieldTracesReachTheLogOfAClientTest extends TestCase
 {

@@ -100,7 +100,7 @@ class OtpCodes
      * */
     public function getCodeInfo(string $phone)
     {
-        return Code::query()->selectRaw('phone, max(created_at) as created_at, count(code) as count')->where('phone', $phone)->whereDate('created_at', today())->groupBy('phone')->first();
+        return Code::query()->selectRaw('phone, max(created_at) as created_at, count(code) as count')->where('phone', $phone)->whereBetween('created_at', \App\Support\Boundaries::window())->groupBy('phone')->first();
     }
 
     /**

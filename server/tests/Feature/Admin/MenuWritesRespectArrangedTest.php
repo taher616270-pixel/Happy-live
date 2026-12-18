@@ -7,7 +7,7 @@ namespace Tests\Feature\Admin;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Owner rule 11-27: the menu order the admin sets survives every update. `admin_menu.arranged` (added 2026_11_05_000000) marks a row the admin
+ * The menu order the admin sets survives every update. `admin_menu.arranged` (added 2026_11_05_000000) marks a row the admin
  * moved, renamed or hid. A migration, replay, upgrade task or seeder dated from then on that MOVES existing rows (writes `order` or `parent_id` in
  * an update, or shifts `order` with increment/decrement) must filter on `arranged`. Older migrations ran before the column and before any admin
  * could arrange, so they are out of scope; a file with no date (upgrade tasks, seeders) is always in.
@@ -74,7 +74,7 @@ final class MenuWritesRespectArrangedTest extends TestCase
     public function test_no_new_migration_or_task_moves_menu_rows_without_looking_at_arranged_and_the_baseline_only_shrinks(): void
     {
         $base = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/baselines/menu-writes-arranged-ratchet.json'), true);
-        $listed = (array) ($base['files'] ?? []);
+        $listed = \Tests\Concerns\RecordedFilesOfThisTree::paths((array) ($base['files'] ?? []), dirname(__DIR__, 3));
 
         $found = [];
         foreach (self::files() as $rel) {

@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 reject: { title: t.confirm_reject, confirm: t.yes, cancel: t.cancel },
             };
 
-            // the kit confirm and the kit toast (owner 10-24 item 16: no SweetAlert box in the panel)
+            // the kit confirm and the kit toast (no SweetAlert box in the panel)
             window.adminConfirm({message: messages[actionType].title, confirmText: messages[actionType].confirm, cancelText: messages[actionType].cancel, tone: actionType === 'reject' ? 'danger' : 'default'}).then((yes) => {
                 if (!yes) return;
                 const url = button.dataset.url;

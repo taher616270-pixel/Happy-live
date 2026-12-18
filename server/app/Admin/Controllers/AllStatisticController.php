@@ -126,9 +126,9 @@ class AllStatisticController extends MainController
 
             $stats = [
                 'usersCount' => (clone $userBaseQuery)->count(),
-                'newSignUpsToday' => (clone $userBaseQuery)->where('created_at', '>=', today())->where('created_at', '<', today()->addDay())->count(),
-                'newSignUpsThisWeek' => (clone $userBaseQuery)->whereBetween('created_at', [now()->startOfWeek(\App\helper\TimeHelper::startOfWeekConst()), now()->endOfWeek(\App\helper\TimeHelper::endOfWeekConst())])->count(),
-                'newSignUpsThisMonth' => (clone $userBaseQuery)->where('created_at', '>=', now()->startOfMonth())->where('created_at', '<', now()->startOfMonth()->addMonth())->count(),
+                'newSignUpsToday' => (clone $userBaseQuery)->whereBetween('created_at', \App\Support\Boundaries::window())->count(),
+                'newSignUpsThisWeek' => (clone $userBaseQuery)->whereBetween('created_at', \App\Support\Boundaries::window('week'))->count(),
+                'newSignUpsThisMonth' => (clone $userBaseQuery)->whereBetween('created_at', \App\Support\Boundaries::window('month'))->count(),
                 'onlineUser' => \App\Support\OnlineNow::apply(clone $userBaseQuery)->count(),
             ];
 

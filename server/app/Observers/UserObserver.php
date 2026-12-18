@@ -56,7 +56,7 @@ class UserObserver
         app(\App\Support\Account\AccountForfeiters::class)->run('user', (int) $user->getKey());
     }
 
-    /** a late credit that landed on the deleted row comes back with the restore: the account is restored with nothing (the owner's rule), the credit is recorded */
+    /** a late credit that landed on the deleted row comes back with the restore: the account is restored with nothing, the credit is recorded */
     public function restoring(User $user): void
     {
         $this->settleBalances($user);

@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Owner decision 2026-11-03: no colour is typed in the code. The two texts the colour field judges a colour by (the light one and the dark one) used to be
+ * No colour is typed in the code. The two texts the colour field judges a colour by (the light one and the dark one) used to be
  * two hex constants of AccentButton; they are the palette's own roles now (PanelTheme::textOnFill), so they follow Settings > App colors like everything else.
  */
 class ColorFieldTextFollowsTheSixTest extends TestCase

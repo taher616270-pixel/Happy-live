@@ -15,18 +15,10 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * MEASURES what the two generic config writers accept.
+ * Each of the two routes that save settings accepts the keys of its own list, and refuses every other key.
  *
  *   admin/update-configs -> ConfigController::updateConfigs
  *   admin/update-third-party-settings         -> ConfigController::updateThirdPartySettings
- *
- * Both used to loop over the raw request and Config::updateOrCreate() every
- * posted key. Measured before the fix: a holder of
- * 'edit-update_setting_button' (seeded as "Update setting button", handed out
- * as if it were a button) moved unlisted_rate to 999999 through the
- * first; a holder of 'edit-settings' moved it to 888888 through the second.
- * The first also Cache::forever()s what it writes, so the poisoned dollar rate
- * survived every request.
  *
  * The allow-lists were derived from the blades that post to these two routes,
  * not invented — the legitimate-save cases below are the regression guard for

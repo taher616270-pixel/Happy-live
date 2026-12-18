@@ -1,5 +1,5 @@
 {
-    "about": "Ratchet: migrations/upgrade tasks dated 2026_11_05_000000 or later that move admin_menu rows without filtering on arranged (owner rule 11-27). Only goes down: fix the file, then remove it here. Owners: see _ops/handoffs/appgo/MENU-PRESERVE-1127.md",
+    "about": "Ratchet: migrations/upgrade tasks dated 2026_11_05_000000 or later that move admin_menu rows without filtering on arranged. Only goes down: fix the file, then remove it here.",
     "files": [
         "Modules/CustomPages/Database/Migrations/2026_11_08_100000_make_the_custom_pages_screen_a_direct_menu_item.php",
         "Modules/DailyPrize/Database/Migrations/2026_11_06_100000_move_the_daily_prize_leaf_into_its_own_section.php",

@@ -175,10 +175,9 @@ None of these is in `.env.example`; each has a default that fits a normal Docker
 | `ADMIN_ROUTE_PREFIX` | `admin` | The panel's URL prefix |
 | `ADMIN_HTTPS` | on when `APP_URL` is `https://` | Forces panel links and assets to `https` |
 | `APP_FORCE_HTTPS` | on when `APP_URL` is `https://` | Forces generated links to `https` |
-| `ADMIN_SKIN` | `skin-black-light` | The panel's colour skin (the panel's own appearance screen overrides it) |
+| `ADMIN_SKIN` | `skin-black-light` | Leave it as it is. An old name from laravel-admin: the stylesheets of its other skins are not loaded, so another value gives no new colours. The panel's colours are in Settings > App colors |
 | `ADMIN_PJAX_SERVER` | `true` | Partial page loads in the panel |
 | `API_PREFIX` | empty | A prefix in front of `/api` routes |
-| `APP_TIMEZONE` | `UTC` | The application time zone |
 | `APP_NAME_EN`, `APP_NAME_AR` | `App Go` | The app's name in English and Arabic until the Brand Settings tab holds one |
 | `COMPANY_NAME` | `APP_NAME` | The company name the panel layout uses |
 | `ASSET_URL` | empty | A CDN base for asset links |

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 /**
- * Owner rule (2026-11-13): a text the app shows in several languages is ONE box in the admin form, saved as the default language's text;
+ * A text the app shows in several languages is ONE box in the admin form, saved as the default language's text;
  * the other languages come from the translation page. SingleLanguageField is that box.
  */
 final class SingleLanguageFieldTest extends TestCase

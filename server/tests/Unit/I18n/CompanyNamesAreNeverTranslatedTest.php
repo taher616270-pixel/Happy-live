@@ -7,7 +7,7 @@ namespace Tests\Unit\I18n;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The names of the company are never translated (owner's rule 11-10): UTD Stream, UTD Games and UTD Software Solutions stay as they are in every language.
+ * The names of the company are never translated: UTD Stream, UTD Games and UTD Software Solutions stay as they are in every language.
  * In the Arabic text files of the base and of the features, a key that holds one of these names has a value that holds the very same name, in Latin
  * letters ("بث UTD" for "UTD Stream" fails).
  */

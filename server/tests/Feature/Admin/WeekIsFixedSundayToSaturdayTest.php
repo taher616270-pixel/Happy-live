@@ -7,7 +7,7 @@ use Carbon\Carbon;
 use Tests\TestCase;
 
 /**
- * The week is Sunday to Saturday on every server and in every language (#1314). The base fixes it in one place (App\Support\FixedWeek) and no
+ * The week is Sunday to Saturday on every server and in every language. The base fixes it in one place (App\Support\FixedWeek) and no
  * code of the base reads the two retired settings (LegacyWeekSetting and RetireWeekSettings are the only ones, for the freeze scripts).
  */
 class WeekIsFixedSundayToSaturdayTest extends TestCase

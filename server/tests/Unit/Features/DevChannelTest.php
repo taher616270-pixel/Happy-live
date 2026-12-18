@@ -52,7 +52,7 @@ final class DevChannelTest extends TestCase
         file_put_contents($this->devPubFile, base64_encode($this->devPub));
         ReleaseSignature::$devKeyFile = $this->devPubFile;
         FeatureChannel::$override = null;
-        // the server that runs this (appgo-test) sets FEATURES_CHANNEL=dev for itself: a test of "no override" means the default channel, not the machine's setting
+        // the server that runs this (a development server) sets FEATURES_CHANNEL=dev for itself: a test of "no override" means the default channel, not the machine's setting
         $container = \Illuminate\Container\Container::getInstance();
         $this->hadConfig = $container->bound('config') ? $container->make('config') : null;
         $this->hadEnv = getenv('FEATURES_CHANNEL');

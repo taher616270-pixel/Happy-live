@@ -25,6 +25,9 @@ class AppSyncCommand extends Command
         }
         if (! $result['ok']) {
             $this->error('Failed: ' . implode(', ', $result['failed']));
+            foreach ($result['reasons'] as $reason) {
+                $this->error($reason);
+            }
 
             return self::FAILURE;
         }

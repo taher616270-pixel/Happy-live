@@ -92,44 +92,4 @@ class AppSettingsController extends Controller
         return back();
 
     }
-    public function postAddSitin(Request $request)
-    {
-        if (!Admin::user()->can('*')){
-            Permission::check('edit-'.$this->permission_name);
-        }
-        // Platform settings: admin sends versionName for min_version; map it back to
-        // versionCode for storage. current_version is read-only and never written here.
-        foreach (['android', 'ios', 'huawei'] as $os) {
-            $minName = $request->input($os . '_min_version');
-            $minCode = $this->resolveVersionCode($os, $minName);
-            settings()->set($os . '_min_version', $minCode);
-
-            settings()->set($os . '_update_required', $this->updateRequired($request, $os, $request->has($os . '_update_required') ? 1 : 0));
-        }
-
-        return Redirect::back();
-    }
-
-    /**
-     * Resolve a submitted versionName back to its stored versionCode using the
-     * {os}_version_names mapping. Falls back to the current stored code when the
-     * name does not match (safe no-op).
-     */
-    private function resolveVersionCode(string $os, $name)
-    {
-        $current = settings()->get($os . '_min_version');
-
-        if ($name === null || $name === '') {
-            return $current;
-        }
-
-        $versionNames = json_decode(settings()->get($os . '_version_names') ?? '', true);
-        if (!is_array($versionNames)) {
-            return $current;
-        }
-
-        $code = array_search($name, $versionNames, true);
-
-        return $code === false ? $current : $code;
-    }
 }

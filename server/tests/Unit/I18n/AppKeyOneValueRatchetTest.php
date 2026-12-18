@@ -6,7 +6,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * One key, one text (owner rule 10-30: one name per concept, in every language).
+ * One key, one text (one name per concept, in every language).
  *
  * The app's texts come from database/i18n/app/<code>.json (the base) and Modules/<X>/Resources/i18n/app/<code>.json (each feature).
  * TranslationImporter::importAppAssets reads the base first and then the modules in folder order and keeps the LAST text it met for a key
@@ -15,10 +15,10 @@ use PHPUnit\Framework\TestCase;
  *
  * The ceiling is the list "keys" in tests/baselines/app-key-one-value-ratchet.json. It only goes down: a key that now has two texts and is
  * not in the file fails, and so does a listed key that now has one text (take it out of the list). Never add a key to make this pass: give
- * the key the same text in every file (the table is _ops/certificate/i18n-one-term-2026-11-04.md), or, when the two files mean two things,
+ * the key the same text in every file, or, when the two files mean two things,
  * give one of them its own key.
  *
- * The one other place a key may stand is "exceptions", and only for a feature the owner has not opened (owner decision 2026-11-04: nobody
+ * The one other place a key may stand is "exceptions", and only for a feature the owner has not opened (nobody
  * opens a feature that is not open, so its line cannot change yet). Every row there carries its reason written out, and leaves the list
  * when the feature is opened and its line follows the others. An exception may be written before the second text exists (the branch that
  * brings it is not merged yet), so a row is judged only once every file it names holds the key; a row of "keys" is judged as soon as the
@@ -247,7 +247,7 @@ final class AppKeyOneValueRatchetTest extends TestCase
             [],
             array_keys($new),
             "A key got two different texts in two files (the app would show whichever file the importer meets last). Give it one text everywhere"
-            . " (an \"exceptions\" row with its reason is for a feature the owner has not opened, and only by the owner's decision):\n"
+            . " (an \"exceptions\" row with its reason is for a feature the owner has not opened, and only while it is closed):\n"
             . implode("\n", array_map(fn ($id) => self::describe($id, $new[$id]), array_keys($new))),
         );
     }
@@ -446,7 +446,7 @@ final class AppKeyOneValueRatchetTest extends TestCase
 
     public function test_a_file_that_does_not_hold_the_key_ends_a_ceiling_row_but_only_makes_an_exception_wait(): void
     {
-        // Chat is installed and has no Edit, Family has «تحرير»: the state before hana/dm-edit-srv is merged. In the ceiling the conflict
+        // Chat is installed and has no Edit, Family has «تحرير»: the state before the fix of Chat is merged. In the ceiling the conflict
         // is supposed to be there, so one text means the row is over (a key given its own name, CP and CP relation); an exception is
         // written ahead of the branch that brings the second text, so it waits for it.
         $root = $this->tree([
@@ -622,7 +622,7 @@ final class AppKeyOneValueRatchetTest extends TestCase
             'about' => 'x',
             'total' => 1,
             'keys' => [['lang' => 'ar', 'key' => 'Coins', 'files' => ['Modules/Family/Resources/i18n/app/ar.json', 'Modules/Vip/Resources/i18n/app/ar.json']]],
-            'exceptions' => [array_merge(self::editRow(), ['reason' => 'Family is closed (owner decision 2026-11-04); the row leaves when it is opened.'])],
+            'exceptions' => [array_merge(self::editRow(), ['reason' => 'Family is closed; the row leaves when it is opened.'])],
         ];
     }
 
@@ -632,7 +632,7 @@ final class AppKeyOneValueRatchetTest extends TestCase
         return ['lang' => 'ar', 'key' => 'Edit', 'files' => ['Modules/Chat/Resources/i18n/app/ar.json', 'Modules/Family/Resources/i18n/app/ar.json']];
     }
 
-    /** a tree in which Chat and Family spell Edit differently, as they will once hana/dm-edit-srv is merged */
+    /** a tree in which Chat and Family spell Edit differently, as they will once the fix of Chat is merged */
     private function editConflict(): string
     {
         return $this->tree([

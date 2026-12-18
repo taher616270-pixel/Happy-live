@@ -189,7 +189,7 @@ final class ReleaseSignature
     }
 
     /**
-     * The dev build document of $module: signed by the DEV key (a different key from the release one, kept by the team and appgo-test only).
+     * The dev build document of $module: signed by the DEV key (a different key from the release one, kept by the team and its development server only).
      * No release ledger: a dev build is replaced by the next one, a release is never.
      *
      * @return array<string,mixed>
@@ -256,6 +256,115 @@ final class ReleaseSignature
         $sig = is_string($doc['signature'] ?? null) ? base64_decode($doc['signature'], true) : false;
         if ($doc['key_id'] !== self::keyId($devPublicKey) || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES || ! sodium_crypto_sign_verify_detached($sig, self::devPayload($doc), $devPublicKey)) {
             return 'the dev signature does not verify against the dev public key';
+        }
+
+        return null;
+    }
+
+    // ------------------------------------------------------------------ the local fork: a server owner's own change to one of our released modules
+
+    /**
+     * A server that holds the source (a customer who took the code) may change a released first-party module and keep running it: the owner signs
+     * the changed folder with a key of their own (app/Features/signing-local.pub; the private one outside the checkout, FEATURE_LOCAL_SIGNING_KEY names
+     * it) into signature.local.json, next to our signature.json, which stays as it was. Our base never ships a local key, so on a base of ours
+     * nothing local is trusted. A local build only stands for a fork of a version WE released in that very folder (FirstPartyCatalogue checks it): it
+     * can never take a first-party name we did not sign there. A market update brings our signature.json back with our content; the old local
+     * signature no longer matches that content and counts for nothing.
+     */
+    public const LOCAL_FILE = 'signature.local.json';
+
+    /** a domain of its own: a local signature is neither a release nor a dev one, whatever key made it */
+    private const LOCAL_DOMAIN = "appgo-feature-signature-local-v1\n";
+
+    /** where the server owner's public key lives (none in our base) */
+    public const LOCAL_KEY_FILE = 'signing-local.pub';
+
+    /** test seam: the local public key file read instead of app/Features/signing-local.pub */
+    public static ?string $localKeyFile = null;
+
+    /** the bytes a local build signs: the folder, the released version it forks, the content hash, the build counter and the key */
+    public static function localPayload(array $d): string
+    {
+        return self::LOCAL_DOMAIN . json_encode([
+            'channel' => 'local',
+            'slug' => $d['slug'] ?? null,
+            'module' => $d['module'] ?? null,
+            'base_version' => $d['base_version'] ?? null,
+            'sha256' => $d['sha256'] ?? null,
+            'build' => $d['build'] ?? null,
+            'key_id' => $d['key_id'] ?? null,
+        ], JSON_UNESCAPED_SLASHES);
+    }
+
+    /** @return array<string,mixed> the signature.local.json of $module: the fork of release $baseVersion, signed with the server owner's key */
+    public static function signLocal(string $slug, string $module, string $baseVersion, string $sha256, int $build, #[\SensitiveParameter] string $localSecretKey): array
+    {
+        $sk = base64_decode(trim($localSecretKey), true);
+        if ($sk === false || strlen($sk) !== SODIUM_CRYPTO_SIGN_SECRETKEYBYTES) {
+            throw new ReleaseRefused('the local signing key is not a valid Ed25519 secret key.');
+        }
+        if ($build < 1) {
+            throw new ReleaseRefused('a local build number starts at 1.');
+        }
+        $d = ['version' => 1, 'channel' => 'local', 'slug' => $slug, 'module' => $module, 'base_version' => $baseVersion, 'sha256' => $sha256, 'build' => $build, 'key_id' => self::keyId(sodium_crypto_sign_publickey_from_secretkey($sk))];
+        $d['signature'] = base64_encode(sodium_crypto_sign_detached(self::localPayload($d), $sk));
+
+        return $d;
+    }
+
+    /** the file of the server owner's public key: app/Features/signing-local.pub */
+    public static function localKeyPath(): string
+    {
+        return self::$localKeyFile ?? __DIR__ . '/' . self::LOCAL_KEY_FILE;
+    }
+
+    /** the raw 32-byte public key of the server owner (app/Features/signing-local.pub); missing or malformed = null: no local build verifies */
+    public static function localPublicKey(?string $file = null): ?string
+    {
+        $file ??= self::localKeyPath();
+        $raw = is_file($file) ? base64_decode(trim((string) file_get_contents($file)), true) : false;
+
+        return $raw !== false && strlen($raw) === SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES ? $raw : null;
+    }
+
+    /** the local private key from the file FEATURE_LOCAL_SIGNING_KEY names, only when it is the pair of $localPublicKey; never echoed */
+    public static function localSecretKeyFromEnv(?string $localPublicKey): string
+    {
+        if ($localPublicKey === null) {
+            throw new ReleaseRefused('this server has no local public key (app/Features/' . self::LOCAL_KEY_FILE . '): create the pair first with php artisan feature:local-key <file outside the checkout>.');
+        }
+        $path = (string) getenv('FEATURE_LOCAL_SIGNING_KEY');
+        if ($path === '' || ! is_file($path)) {
+            throw new ReleaseRefused('no local signing key: set FEATURE_LOCAL_SIGNING_KEY to the file that holds the local private key (kept outside the checkout).');
+        }
+
+        try {
+            return self::pairOf(trim((string) file_get_contents($path)), $localPublicKey);
+        } catch (ReleaseRefused) {
+            throw new ReleaseRefused('the key in FEATURE_LOCAL_SIGNING_KEY is not the pair of app/Features/' . self::LOCAL_KEY_FILE . '.');
+        }
+    }
+
+    /** why $doc (the decoded signature.local.json found in folder $folder) is not a local build signed by $localPublicKey, or null when it is */
+    public static function localProblem(mixed $doc, ?string $localPublicKey, string $folder): ?string
+    {
+        if ($localPublicKey === null) {
+            return 'this server has no local public key (app/Features/' . self::LOCAL_KEY_FILE . '): no local build can be trusted';
+        }
+        if (! is_array($doc) || ($doc['version'] ?? null) !== 1 || ($doc['channel'] ?? null) !== 'local' || ! is_string($doc['slug'] ?? null) || preg_match('/^[a-z][a-z0-9_]*$/D', $doc['slug']) !== 1) {
+            return 'malformed ' . self::LOCAL_FILE;
+        }
+        if (($doc['module'] ?? null) !== $folder) {
+            return "it was signed for the folder '" . (is_string($doc['module'] ?? null) ? $doc['module'] : '?') . "', not '{$folder}'";
+        }
+        if (! is_string($doc['base_version'] ?? null) || preg_match(Changelog::SEMVER, $doc['base_version']) !== 1
+            || ! is_string($doc['sha256'] ?? null) || preg_match('/^[0-9a-f]{64}$/D', $doc['sha256']) !== 1
+            || ! is_int($doc['build'] ?? null) || $doc['build'] < 1 || ! is_string($doc['key_id'] ?? null)) {
+            return 'malformed ' . self::LOCAL_FILE;
+        }
+        $sig = is_string($doc['signature'] ?? null) ? base64_decode($doc['signature'], true) : false;
+        if ($doc['key_id'] !== self::keyId($localPublicKey) || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_BYTES || ! sodium_crypto_sign_verify_detached($sig, self::localPayload($doc), $localPublicKey)) {
+            return 'the local signature does not verify against the local public key';
         }
 
         return null;

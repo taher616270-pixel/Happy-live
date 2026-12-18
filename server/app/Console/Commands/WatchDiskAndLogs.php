@@ -120,6 +120,22 @@ class WatchDiskAndLogs extends Command
             $this->info(sprintf('✓ log folder %s MB', $mb));
         }
 
+        // ── the version constraints of requires that the features on disk do not meet (report only until the switch is on: then the feature is out) ──
+        // (a test binds the registry of its own fixture folder)
+        $registry = app()->bound(\App\Features\FeatureRegistry::class) ? app(\App\Features\FeatureRegistry::class) : \App\Features\FeatureRegistry::make();
+        foreach ($registry->warnings() as $slug => $sentences) {
+            foreach ($sentences as $sentence) {
+                if (str_ends_with($sentence, \App\Features\RequiresVersions::KNOWN_NOTE)) {
+                    // the known list (fixed by each owner): said every run, never the one error line the command logs
+                    $this->line('ℹ️  ' . $sentence);
+
+                    continue;
+                }
+                $problems[] = $sentence;
+                $this->warn('⚠️  ' . $sentence);
+            }
+        }
+
         // ── the checks the installed features added (WatchChecks) ──────────
         foreach (\App\Support\WatchChecks::run() as $row) {
             if ($row['problem']) {

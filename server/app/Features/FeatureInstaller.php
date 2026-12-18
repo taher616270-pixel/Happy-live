@@ -48,10 +48,30 @@ final class FeatureInstaller
             'reason' => 'the entrance switch moved to Gifts 1.2.153; the ensure step after the run puts the column back',
             'restore' => ['backup' => 'f_mall__user_settings_entrance_backup_20261107', 'value' => 0],
         ],
+        [
+            // the panel's hide-chat switch is gone and nothing reads it: the migration copies every row that is not at the column's default (1) to
+            // f_chat__hide_chat_backup BEFORE the dropColumn (down() adds the column back and puts them back), so nobody gets the column "back" from an owner
+            'slug' => 'chat',
+            'migration' => '2026_11_19_000100_remove_the_hide_chat_switch',
+            'table' => 'user_settings',
+            'column' => 'hide_chat',
+            'reason' => 'chat 1.21.53 retires the hide-chat switch of user_settings after saving every row that is not at the default (1) to f_chat__hide_chat_backup; a server whose rows are all 1 (the default) was refused too',
+        ],
     ];
 
     /** @var list<array{slug:string,migration:string,table:string,column:string,reason:string,restore?:array{backup:string,value:int}}> */
     private array $allowedDrops = self::ALLOWED_OWNER_MOVED_DROPS;
+
+    /** @var array<string,array{slug:string,sha256:string}>|null null = ShippedMigrationAllowlist::ENTRIES */
+    private ?array $shippedMigrations = null;
+
+    /** Replaces the allowlist of shipped migrations (a test hands in its own entries). */
+    public function allowShippedMigrationsWith(array $entries): self
+    {
+        $this->shippedMigrations = $entries;
+
+        return $this;
+    }
 
     /** Replaces the allowlist of owner-moved drops (a test hands in its own entries). */
     public function allowOwnerMovedDropsWith(array $entries): self
@@ -108,8 +128,9 @@ final class FeatureInstaller
         }
 
         $visiting = [];
+        $warnings = [];
         $versions = InstalledVersions::besideStatuses($this->statusesFile);
-        $visit = function (string $s, ?string $because) use (&$visit, &$steps, &$order, &$errors, &$visiting, $versions, $allowDowngrade): void {
+        $visit = function (string $s, ?string $because) use (&$visit, &$steps, &$order, &$errors, &$warnings, &$visiting, $versions, $allowDowngrade): void {
             if (isset($steps[$s])) {
                 return;
             }
@@ -146,6 +167,12 @@ final class FeatureInstaller
                 $errors[] = $sentence;
             }
 
+            // a requirement with a version (gifts@^1.4) that the feature on disk (the modulesPath of this installer) does not meet: a new violation stops the plan,
+            // one of the known list is said and goes on
+            $requires = $this->requiresProblems($m, $s);
+            array_push($errors, ...$requires['errors']);
+            array_push($warnings, ...$requires['warnings']);
+
             // the composer packages of the module (Modules/<Dir>/composer.json): in composer.lock is the contract item `packages` above; installed in
             // vendor is checked here, so a missing package stops the install with the command instead of a "Class not found" when the feature runs
             if (! in_array('contract_packages', array_column($violations, 'code'), true)) {
@@ -171,10 +198,11 @@ final class FeatureInstaller
             foreach ($this->hardDependencies($m) as $dep) {
                 $visit($dep, $s);
             }
+            // `slug` conflicts with any version of it; `slug@<1.5.203` only when the version on disk is inside the constraint (RequiresVersions)
             foreach ((array) ($m['conflicts'] ?? []) as $c) {
-                $c = $this->bareSlug((string) $c);
-                if (isset($this->disk()[$c]) && $this->isInstalled($c)) {
-                    $errors[] = "{$s} conflicts with '{$c}' which is installed";
+                [$cSlug, $cConstraint] = RequiresVersions::split((string) $c);
+                if ($cConstraint === null && isset($this->disk()[$cSlug]) && $this->isInstalled($cSlug)) {
+                    $errors[] = "{$s} conflicts with '{$cSlug}' which is installed";
                 }
             }
 
@@ -206,10 +234,97 @@ final class FeatureInstaller
             }
             unset($visiting[$s]);
             $order[] = $s;
+            // the add-ons of this feature that its package carries (bundles, not in requires) go in after it: the feature first, then its bundled children
+            $required = array_map(fn ($r) => $this->bareSlug((string) $r), array_values(array_filter((array) ($m['requires'] ?? []), 'is_string')));
+            // a feature visited only because one of ITS OWN bundled children needs it (installing that child alone) does not open the others: one add-on is not installed with its sibling
+            $forChild = $because !== null && in_array($because, (array) ($m['bundles'] ?? []), true);
+            foreach ($forChild ? [] : (array) ($m['bundles'] ?? []) as $child) {
+                if (is_string($child) && ! in_array($child, $required, true) && ! isset($visiting[$child])) {
+                    $visit($child, $s);
+                }
+            }
         };
         $visit($slug, null);
 
-        return ['slug' => $slug, 'order' => $order, 'steps' => $steps, 'errors' => array_values(array_unique($errors))];
+        return ['slug' => $slug, 'order' => $order, 'steps' => $steps, 'errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
+    }
+
+    /**
+     * The version constraints of `requires` the feature on disk does not meet (RequiresVersions), split into the new ones (errors) and the known ones (warnings).
+     * Versions are the ones of the modulesPath this installer was given, never a fixed Modules/.
+     *
+     * @return array{errors:list<string>,warnings:list<string>}
+     */
+    public function requiresProblems(array $manifest, string $slug): array
+    {
+        $p = RequiresVersions::problems($slug, $manifest, $this->diskVersions());
+        // a versioned conflict with a feature that is installed (the plan says it too when it is the one being installed)
+        foreach (RequiresVersions::conflicting($slug, $manifest, $this->diskVersions()) as $hit) {
+            if ($this->isInstalled($hit['dep'])) {
+                $p['errors'][] = $hit['sentence'];
+            }
+        }
+
+        return $p;
+    }
+
+    /**
+     * feature:upgrade: the feature itself, and the installed features whose constraint is on it (a newer build of $slug may leave them unmet).
+     *
+     * @return array{errors:list<string>,warnings:list<string>}
+     */
+    public function upgradeRequiresProblems(string $slug, array $manifest, bool $withDependents): array
+    {
+        $out = $this->requiresProblems($manifest, $slug);
+        if ($withDependents) {
+            $p = $this->dependentsRequiresProblems($slug);
+            $out['errors'] = array_merge($out['errors'], $p['errors']);
+            $out['warnings'] = array_merge($out['warnings'], $p['warnings']);
+        }
+
+        return ['errors' => array_values(array_unique($out['errors'])), 'warnings' => array_values(array_unique($out['warnings']))];
+    }
+
+    /**
+     * The installed features whose version constraint on $slug (requires or conflicts) the feature on disk breaks: what a new build of $slug would leave unmet.
+     * Versions are the ones of this installer's modulesPath (the staging tree of a preflight), the installed features are the ones of its switch file.
+     * A violation of the known list is a warning, any other is an error.
+     *
+     * @return array{errors:list<string>,warnings:list<string>}
+     */
+    public function dependentsRequiresProblems(string $slug): array
+    {
+        $versions = $this->diskVersions();
+        $errors = [];
+        $warnings = [];
+        foreach ($this->installed(null) as $other => $m) {
+            if ($other === $slug) {
+                continue;
+            }
+            foreach (RequiresVersions::unmet((string) $other, $m, $versions) as $u) {
+                if ($u['dep'] !== $slug) {
+                    continue;
+                }
+                if (RequiresVersions::isKnown($u['feature'], $u['requires'])) {
+                    $warnings[] = $u['sentence'] . RequiresVersions::KNOWN_NOTE;
+                } else {
+                    $errors[] = $u['sentence'];
+                }
+            }
+            foreach (RequiresVersions::conflicting((string) $other, $m, $versions) as $hit) {
+                if ($hit['dep'] === $slug) {
+                    $errors[] = $hit['sentence'];
+                }
+            }
+        }
+
+        return ['errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
+    }
+
+    /** @return array<string,string|null> */
+    private function diskVersions(): array
+    {
+        return RequiresVersions::versionsOf(array_map(static fn (array $d): array => $d['manifest'], $this->disk()));
     }
 
     /**
@@ -221,6 +336,23 @@ final class FeatureInstaller
         $mod = $this->disk()[$slug] ?? null;
 
         return $mod === null ? "No feature.json found for '{$slug}'." : ($this->catalogue ?? FirstPartyCatalogue::default())->problemInFull($slug, $this->modulesPath . '/' . $mod['dir']);
+    }
+
+    /**
+     * signatureProblem() for the owner of the server: the feature, its folder, why it was refused and what to do about it; null when the build is
+     * the signed one. The name is the slug: the shown name is in the module's own files, and nothing of a refused module is read as code.
+     */
+    public function signatureRefusal(string $slug): ?string
+    {
+        if (($why = $this->signatureProblem($slug)) === null) {
+            return null;
+        }
+        $folder = 'Modules/' . ($this->disk()[$slug]['dir'] ?? $slug);
+
+        return "the signature of {$slug} ({$folder}) was refused, so it was not updated and stays off; its data was not touched.\n"
+            . "  Why: {$why}\n"
+            . "  What to do: download {$slug} again from the market, delete the folder {$folder} and put the one of the download in its place (do not copy over the old one)."
+            . " If the server runs in Docker, build the image again. Then run `php artisan feature:validate {$slug}`, and when it answers OK, `php artisan appgo:sync`.";
     }
 
     /**
@@ -781,7 +913,7 @@ final class FeatureInstaller
     }
 
     /**
-     * A server that ran as one application (Meow Live) has module folders switched on (or not listed at all) in modules_statuses.json. A first-party feature that has no signed build
+     * A server that ran as one application has module folders switched on (or not listed at all) in modules_statuses.json. A first-party feature that has no signed build
      * yet (still under test) cannot be loaded from a release build: it is switched OFF in the switch file, its tables and rows are not touched, and it can be
      * installed the day its signed build ships. Only the switch file changes; returns the slugs closed.
      *
@@ -897,7 +1029,8 @@ final class FeatureInstaller
         // be listed in slots.data.legacy_migrations: its old dropColumn/change/unguarded create is not scanned again
         // ONLY for a folder that is the signed build of this slug: an unsigned or edited module gets the full scan whatever it lists
         $catalogue = $this->catalogue ?? FirstPartyCatalogue::default();
-        $signed = $catalogue->entry($slug) !== null && $catalogue->problemInFull($slug, $this->modulesPath . '/' . $dir) === null;
+        // our release only: a local fork the server owner signed is scanned in full, like any module from outside
+        $signed = $catalogue->isOurRelease($slug, $this->modulesPath . '/' . $dir);
         $legacy = $signed
             ? array_map(fn ($n) => preg_replace('/\.php$/', '', (string) $n), (array) ($manifest['slots']['data']['legacy_migrations'] ?? []))
             : [];
@@ -907,7 +1040,9 @@ final class FeatureInstaller
             }
             $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
             $up = MigrationScanner::upSource($src);
-            if (($hit = MigrationScanner::destructive($up)) !== null) {
+            // shipped before the scan existed, read by hand, unchanged byte for byte (name AND hash): its ->change() / guarded creates are not scanned again
+            $shipped = ShippedMigrationAllowlist::allows($slug, $name, $src, $this->shippedMigrations);
+            if (! $shipped && ($hit = MigrationScanner::destructive($up)) !== null) {
                 // a CLEAN install (the feature is not installed) only guards data: a column drop whose columns hold nothing loses nothing, and the
                 // columns of other tables it takes along are let through the base-table net of apply(). An upgrade keeps the full refusal.
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
@@ -937,7 +1072,7 @@ final class FeatureInstaller
                     }
                 }
             }
-            foreach (CreateGuard::unguarded($src) as $t) {
+            foreach ($shipped ? [] : CreateGuard::unguarded($src) as $t) {
                 $out[] = "{$name}: creates {$t} without a Schema::hasTable guard in front of it (a table that already exists must not fail the install)";
             }
             foreach (MigrationScanner::dml($up, $slug, array_map('strval', $allowed)) as $w) {
@@ -1392,7 +1527,7 @@ final class FeatureInstaller
 
     /**
      * Tables the feature's OWN migrations create by name (Schema::create('x')) and the ones it lists in slots.data.grandfathered: the feature's, even when a later
-     * migration of the same feature drops them again (a Meow database still holds the old ones). Only for the signed first-party build of
+     * migration of the same feature drops them again (the database of an old single application still holds the old ones). Only for the signed first-party build of
      * the slug, and never a table of the baseline schema (database/schema): those are the base's whatever a feature's migration says.
      *
      * @return string[]
@@ -1516,7 +1651,8 @@ final class FeatureInstaller
         $dir = $this->disk()[$slug]['dir'] ?? null;
         $catalogue = $this->catalogue ?? FirstPartyCatalogue::default();
 
-        return $dir !== null && $catalogue->entry($slug) !== null && $catalogue->problemInFull($slug, $this->modulesPath . '/' . $dir) === null;
+        // our release only (not a local fork): the exemptions it gates rest on our review of exactly this content
+        return $dir !== null && $catalogue->isOurRelease($slug, $this->modulesPath . '/' . $dir);
     }
 
     /** @return array<string,string> table => the body of its CREATE TABLE in the baseline schema */

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 /**
- * Two things the owner saw in the panel's tables and forms: an empty drop-down button next to the search of a table with batch actions (the kit hides the group with
+ * Two things seen in the panel's tables and forms: an empty drop-down button next to the search of a table with batch actions (the kit hides the group with
  * .pnl-batch-btn, and a stronger toolbar rule showed it again), and small Hindi digits ("٣٠") in the slider and the stepper (a browser draws type=number in the language of its own interface).
  */
 class PanelKitNumbersAndBatchTest extends TestCase

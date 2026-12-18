@@ -31,7 +31,7 @@ class RefusedTextsInLangFilesTest extends TestCase
                 $expired[] = $row['line'] . " (allowed until {$allow[$id]})";
             }
         }
-        $stale = array_keys(array_diff_key($allow, $found));
+        $stale = array_keys(array_diff_key(\Tests\Concerns\RecordedFilesOfThisTree::byPath($allow, dirname(__DIR__, 3)), $found));
 
         $this->assertSame([], $new, "These texts are refused by TranslationGuard, so the import skips them and the user sees the English text. Fix the text (a hidden bidi mark, a placeholder the source does not have...):\n" . implode("\n", $new));
         $this->assertSame([], $expired, "The allowance ran out, fix these texts:\n" . implode("\n", $expired));

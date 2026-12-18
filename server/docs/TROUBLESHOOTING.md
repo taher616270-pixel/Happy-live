@@ -134,10 +134,8 @@ code being present.
 
 The `API_BASE_URL` baked into the APK at build time is wrong, unreachable, or
 points at a domain that doesn't resolve — a placeholder, a typo, or a domain
-whose DNS hasn't propagated yet. `tools/build-client-apk.sh` (see
-`BRANDING.md`) refuses to build against a placeholder or non-resolving
-domain specifically to prevent this, so if you hit it, either the app wasn't
-built through that script, or DNS changed after the build.
+whose DNS hasn't propagated yet. It is given to the build (see `BRANDING.md`,
+step 4), so a wrong one means a new build.
 
 **Check:**
 

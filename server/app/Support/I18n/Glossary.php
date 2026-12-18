@@ -13,9 +13,9 @@ final class Glossary
     public const RETIRED = [
         'ar' => [
             ['pattern' => 'الإيميل|الايميل|الأيميل', 'use' => 'البريد الإلكتروني'],
-            ['pattern' => 'المعرّف(?! المميز)|المعرف(?! المميز)', 'use' => 'ID (the one exception: المعرّف المميز, the Special ID, owner 11-08)'],
-            ['pattern' => '(?:ال)?عمل(?:ات|ة) (?:ال)?معدني(?:ة|ه)', 'use' => 'الكوينز (Coins, owner 11-08)'],
-            ['pattern' => '(?:ال)?(?:نقاط|نقطة)', 'use' => 'الكوينز (a Coins text is not points, owner 11-08)', 'key' => 'coin', 'key_skip' => '\b(?:points?|xp|exp|experience)\b', 'strip' => '(?:ال)?(?:نقاط|نقطة)\s+(?:ال)?خبرة'],
+            ['pattern' => 'المعرّف(?! المميز)|المعرف(?! المميز)', 'use' => 'ID (the one exception: المعرّف المميز, the Special ID)'],
+            ['pattern' => '(?:ال)?عمل(?:ات|ة) (?:ال)?معدني(?:ة|ه)', 'use' => 'الكوينز (Coins)'],
+            ['pattern' => '(?:ال)?(?:نقاط|نقطة)', 'use' => 'الكوينز (a Coins text is not points)', 'key' => 'coin', 'key_skip' => '\b(?:points?|xp|exp|experience)\b', 'strip' => '(?:ال)?(?:نقاط|نقطة)\s+(?:ال)?خبرة'],
             ['pattern' => 'مستخدمي الإدارة|مستخدمو الإدارة|لوحة الإدارة|اللوحة', 'use' => 'لوحة التحكم (مستخدمو لوحة التحكم)'],
             ['pattern' => 'الأدمن|الادمن|المشرف', 'use' => 'مستخدم لوحة التحكم'],
             ['pattern' => 'انشاء|الانشاء', 'use' => 'إنشاء'],
@@ -54,12 +54,12 @@ final class Glossary
         ],
     ];
 
-    /** the one place the Arabic "ID" may be written out (owner 11-08, "اي دي كلمة انجليزية"): the source "Special ID" is translated "المعرّف المميز" */
+    /** the one place the Arabic "ID" may be written out ("اي دي كلمة انجليزية"): the source "Special ID" is translated "المعرّف المميز" */
     public const SPECIAL_ID_SOURCE = '/(?<![A-Za-z0-9])Special IDs?(?![A-Za-z0-9])/u';
     public const SPECIAL_ID_ARABIC = '/المعرّ?ف المميز/u';
 
     /**
-     * Words that are written in English in EVERY language, as the owner decided (10-30, 11-02). One list: the glossary guard, TranslationGuard (so
+     * Words that are written in English in EVERY language. One list: the glossary guard, TranslationGuard (so
      * the importer, the sheet, the translate button and the panel editor refuse a text that lost one) and docs/GLOSSARY.md all read it, so none keeps
      * its own. A translator must leave each of these as it is.
      */
@@ -69,12 +69,13 @@ final class Glossary
         'Firebase', 'Pusher', 'Google', 'Facebook', 'TikTok', 'Snapchat', 'Cloudflare', 'WhatsApp', 'FCM', 'Crashlytics', 'Android', 'iOS', 'App Keys',
         'Apple', 'Huawei', 'PayPal', 'Stripe', 'OPay', 'NowPayments', 'Twilio',
         'App Go', 'App Go Market', 'UTD', 'UTD Stream', 'UTD Games',
-        'BD',   // the business-development role: a product term, English in every language (owner rule), with its plural "BDs"
-    'Lv',   // the level chip ("Lv.6"): the owner's rule (11-15) keeps it English in every language, so the Arabic value is "Lv.{level}"
+        'Quantum Nexus', // the games provider of UTD Games: its name stays shown in every language (it gets its own advert)
+        'BD',   // the business-development role: a product term, English in every language, with its plural "BDs"
+    'Lv',   // the level chip ("Lv.6"): the rule keeps it English in every language, so the Arabic value is "Lv.{level}"
     ];
 
     /**
-     * The technical terms among KEEP (not the product and provider names): the owner's rule (11-01) is that they are written in English in every
+     * The technical terms among KEEP (not the product and provider names): the rule is that they are written in English in every
      * language, so a text whose English source holds one must hold it too in its translation. The base knows ID only; an add-on that adds its own term (its
      * number) passes it as `$extra` to translatedTerms and the guard holds it too.
      */

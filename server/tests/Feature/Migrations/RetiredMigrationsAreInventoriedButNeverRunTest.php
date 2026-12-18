@@ -5,7 +5,7 @@ namespace Tests\Feature\Migrations;
 use Tests\TestCase;
 
 /**
- * database/migrations/retired/<slug>/ holds the migrations of a feature that was removed with its code (salary_withdrawal, owner 11-13). A
+ * database/migrations/retired/<slug>/ holds the migrations of a feature that was removed with its code (salary_withdrawal). A
  * migration can never vanish from the inventory (tools/migrations/inventory.php: name + bytes), and its tables stay on the servers that have
  * them, so the files keep their names and bytes there. Laravel reads only the top level of a migrations folder, so they never run: a fresh
  * install does not create the removed feature's tables or its menu and permission rows.

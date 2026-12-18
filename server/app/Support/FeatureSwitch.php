@@ -15,8 +15,8 @@ use Closure;
  *
  * A switched-off feature behaves as if its code were not there, for everyone: its panel places (PanelSlots, grid columns, tabs, row
  * actions, cards, sections), its answers in the API (UserPayload, VersionPayload, identity ways), its FeatureCalls (the caller's
- * default answers), its routes (404), its listeners and jobs (not run). The module stays installed and its data stays stored. Every
- * registry asks `ownerOn($owner)` where it hands out what a feature registered; a feature carries none of this itself.
+ * default answers), its routes (404, except a method marked AnswersWhenFeatureIsOff), its listeners and jobs (not run). The module stays
+ * installed and its data stays stored. Every registry asks `ownerOn($owner)` where it hands out what a feature registered; a feature carries none of this itself.
  *
  * An owner that is not a feature (the base, a test) is always on.
  */
@@ -148,6 +148,22 @@ final class FeatureSwitch
         }
 
         return null;
+    }
+
+    /**
+     * A route that answers while its feature is off: its controller METHOD carries #[AnswersWhenFeatureIsOff]. Nothing else opens it: not a mark
+     * on another method of the controller, not an interface of the class. A closure cannot carry it. The route's middleware still runs.
+     */
+    public static function answersWhenOff(\Illuminate\Routing\Route $route): bool
+    {
+        $uses = $route->getAction('uses');
+        if (! is_string($uses)) {
+            return false;
+        }
+        [$class, $method] = array_pad(explode('@', $uses, 2), 2, '__invoke');
+
+        return method_exists($class, $method)
+            && (new \ReflectionMethod($class, $method))->getAttributes(\App\Contracts\AnswersWhenFeatureIsOff::class) !== [];
     }
 
     /** the feature that owns this artisan command (its class is a module's), or null: a command of the base, or a name nobody has */

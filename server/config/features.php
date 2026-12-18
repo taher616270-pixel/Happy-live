@@ -21,4 +21,15 @@ return [
     */
     'modules_path' => null,
 
+    /*
+    | A feature whose `requires` (or `conflicts`) names a version (gifts@^1.4) that the feature on disk does not meet: false (default) = the registry only says it
+    | (appgo:watch-disk, the features page, feature:cache); true = the feature is left out at boot (and what needs it), the app boots without it. A violation of
+    | app/Features/requires-known-violations.json is only said, with the switch on as well. Turned on once that list is empty on every server tree, in a commit of
+    | its own.
+    | Flipping it: the frozen registry (bootstrap/cache/features.php) remembers the value it was made with and is read again when the value differs, so the change
+    | is seen at once; run `php artisan feature:cache` after it anyway to freeze the new answer. Emergency way back: set it to false, deploy, `php artisan feature:cache`
+    | (docs/REQUIRES-VERSIONS.md).
+    */
+    'enforce_requires_versions' => false,
+
 ];

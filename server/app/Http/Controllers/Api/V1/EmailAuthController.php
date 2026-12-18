@@ -72,7 +72,7 @@ class EmailAuthController extends Controller
      */
     public static function emailRules(): array
     {
-        return ['required', 'string', 'max:255', 'email:rfc,strict', static function (string $attribute, mixed $value, \Closure $fail): void {
+        return ['bail', 'required', 'string', 'max:255', 'email:rfc,strict', static function (string $attribute, mixed $value, \Closure $fail): void {
             // a closure, not not_regex: that rule's parameter list is split at the commas inside the pattern
             if (is_string($value) && preg_match('/[^\x21-\x7E]|["<>,;]/', $value) === 1) {   // not a string: the string rule already refuses it
                 $fail(__('The :attribute must be a plain email address.', ['attribute' => $attribute]));

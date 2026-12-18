@@ -104,6 +104,9 @@ class FeatureInstall extends Command
         foreach ($plan['errors'] as $e) {
             $this->error($e);
         }
+        foreach ($plan['warnings'] ?? [] as $w) {
+            $this->warn($w);
+        }
         $this->warnMissingServices($plan['order']);
         if ($plan['errors'] !== []) {
             return self::FAILURE;

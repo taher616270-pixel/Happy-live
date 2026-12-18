@@ -17,7 +17,7 @@ use Laravel\Sanctum\HasApiTokens;
  *
  * #8: this hierarchy (Admin) now
  * soft-deletes like the six other models on `admin_users`, replacing the
- * read-side-only NotDeletedAdminScope workaround (commit 5e90dc08) that used
+ * read-side-only NotDeletedAdminScope workaround that used
  * to hide already-deleted rows without ever actually setting `deleted_at`
  * here. SoftDeletes' own global scope does that filtering now; the compensating
  * scope class is gone.

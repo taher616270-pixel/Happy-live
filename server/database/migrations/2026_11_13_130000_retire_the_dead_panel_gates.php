@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Owner decision 2026-11-13 (Meow upgrade rehearsal, Q2): 35 permission rows that no screen, route or menu checks. They came with the old single
+ * 35 permission rows that no screen, route or menu checks. They came with the old single
  * application (a role could hold them, nothing asked for them) and no feature declares them, so the permission rebuild could not give them a type either.
  * The evidence is a search of the code: complaints, gold-coins, onlineHistory, payment-gat-way, chat-setting, moment-settings, pusher-statistics,
  * profile-switch-users, the singular custom-page (the live gate is `custom-pages`), black-list (only an API path of the voice rooms, no

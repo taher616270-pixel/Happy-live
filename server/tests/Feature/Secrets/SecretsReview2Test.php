@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** The second review of phase 1 (adam, 11-09): an envelope is never text, the derived key is not for production, production encrypts only when every secret is declared. */
+/** The second review of phase 1: an envelope is never text, the derived key is not for production, production encrypts only when every secret is declared. */
 class SecretsReview2Test extends TestCase
 {
     use DatabaseTransactions;

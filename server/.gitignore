@@ -49,9 +49,9 @@ scratch/
 # Regression suite mutex (tests/regression-bootstrap.php)
 storage/framework/regression-suite.lock
 
-# ووركتريهات الوكلاء — �
-ؤقتة، ع�
-رها �
+# ملاحظات داخلية — لا تدخل الريبو
+# ملاحظات داخلية — لا تدخل الريبو
+# ملاحظات داخلية — لا تدخل الريبو
 ا تدخل الريبو
 .claude/worktrees/
 
@@ -78,3 +78,6 @@ __pycache__/
 
 # dev-channel signatures made by _ops/resign-dev.sh for mutation runs; never committed
 Modules/*/signature.dev.json
+
+# written by tools/export-base.php into the archive, never part of the source
+/BUILD_SHA

@@ -60,6 +60,9 @@ final class FirstPartyCatalogue
     /** @var array<string,array{sha256:string,build:int,base_version:string}> folder => the verified dev build document (dev channel only) */
     private array $devBuilds = [];
 
+    /** @var array<string,array{sha256:string,build:int,base_version:string,slug:string}> folder => the verified local fork (signature.local.json by the server owner's key, of a version we released there) */
+    private array $localBuilds = [];
+
     private static ?self $default = null;
 
     /** the signed modules of this checkout (Modules/<X>/signature.json verified against app/Features/signing.pub); read once per process */
@@ -135,10 +138,28 @@ final class FirstPartyCatalogue
                 }
             }
         }
+        $localBuilds = [];
+        $localKey = ReleaseSignature::localPublicKey();
+        if ($localKey !== null) {
+            foreach (glob(rtrim($modulesDir, '/\\') . '/*/' . ReleaseSignature::LOCAL_FILE) ?: [] as $file) {
+                $folder = basename(dirname($file));
+                $doc = json_decode((string) file_get_contents($file), true, 16);
+                if (ReleaseSignature::localProblem($doc, $localKey, $folder) !== null) {
+                    continue;   // a local file that does not verify is nothing: our release signature (or none) decides
+                }
+                // only a fork of a version WE released in this very folder: a local key never makes a first-party name, never moves one to another folder
+                $e = $entries[$doc['slug']] ?? null;
+                if ($e === null || $e['module'] !== $folder || ! isset($e['releases'][$doc['base_version']])) {
+                    continue;
+                }
+                $localBuilds[$folder] = ['sha256' => $doc['sha256'], 'build' => $doc['build'], 'base_version' => $doc['base_version'], 'slug' => $doc['slug']];
+            }
+        }
         ksort($entries, SORT_STRING);
         $c = new self($entries);
         $c->channel = $channel;
         $c->devBuilds = $devBuilds;
+        $c->localBuilds = $localBuilds;
         $c->refused = $refused;
         $c->refusedFolders = $refusedFolders;
         if ($reservedFile !== null) {
@@ -211,6 +232,54 @@ final class FirstPartyCatalogue
         return null;
     }
 
+    /** the local fork of $slug this server trusts (signature.local.json by the owner's key, of a version we released), or null */
+    public function localBuild(string $slug): ?array
+    {
+        foreach ($this->localBuilds as $b) {
+            if ($b['slug'] === $slug) {
+                return $b;
+            }
+        }
+
+        return null;
+    }
+
+    /** true when $moduleDir is accepted as the owner's local fork of $slug and NOT as our release (its content is not the one we signed) */
+    public function isLocalFork(string $slug, string $moduleDir): bool
+    {
+        $e = $this->entries[$slug] ?? null;
+        try {
+            $actual = ModuleHashMemo::hashOf($moduleDir);
+        } catch (\RuntimeException) {
+            return false;
+        }
+
+        return $e !== null && $e['sha256'] !== null && ! hash_equals($e['sha256'], $actual) && $this->isLocalBuildOf($slug, basename($moduleDir), $actual);
+    }
+
+    /**
+     * true when $moduleDir is OUR build of $slug: the content we released (or the team's dev build, on the dev channel), every file hashed in full.
+     * The exemptions that exist because we reviewed that content (legacy migrations skipped by the destructive scan, owner-moved drops, grandfathered
+     * tables, retired columns, legacy panel names) are for this answer only. A local fork loads (problem() is null) but is not ours: it is checked
+     * like any module from outside.
+     */
+    public function isOurRelease(string $slug, string $moduleDir): bool
+    {
+        $e = $this->entries[$slug] ?? null;
+        if ($e === null || $e['sha256'] === null) {
+            return false;
+        }
+
+        return ModuleHashMemo::withoutMemo(fn () => $this->problem($slug, $moduleDir) === null && ! $this->isLocalFork($slug, $moduleDir));
+    }
+
+    private function isLocalBuildOf(string $slug, string $folder, string $actual): bool
+    {
+        $b = $this->localBuilds[$folder] ?? null;
+
+        return $b !== null && $b['slug'] === $slug && ($this->entries[$slug]['module'] ?? null) === $folder && hash_equals($b['sha256'], $actual);
+    }
+
     /** @return array<string,string> every version that was released => the sha256 of the module as it was released; append-only */
     public function releases(string $slug): array
     {
@@ -267,8 +336,11 @@ final class FirstPartyCatalogue
         if ($this->channel === FeatureChannel::DEV && isset($this->devBuilds[basename($moduleDir)]) && $this->devBuilds[basename($moduleDir)]['slug'] === $slug && hash_equals($this->devBuilds[basename($moduleDir)]['sha256'], $actual)) {
             return null;   // the dev build of this very content, signed by the team key (the dev channel only)
         }
+        if ($this->isLocalBuildOf($slug, basename($moduleDir), $actual)) {
+            return null;   // the server owner's fork of our release, this very content, signed by the owner's key
+        }
         if (! hash_equals($e['sha256'], $actual)) {
-            return "'{$slug}' is a first-party catalogue name but the module content does not match the signed hash (changed after signing, or not our build). Re-sign with feature:catalogue {$slug} --sign after review.";
+            return "'{$slug}' is a first-party catalogue name but the module content does not match the signed hash (changed after signing, or not our build).";
         }
 
         return null;
@@ -312,6 +384,15 @@ final class FirstPartyCatalogue
         return $copy;
     }
 
+    /** the same catalogue with the ledger of $slug's CHANGELOG blocks as ChangelogAmendments::check() answered it (a declared change, an old block that never had a hash) */
+    public function withChangelog(string $slug, array $notes): self
+    {
+        $copy = clone $this;
+        $copy->entries[$slug]['changelog'] = $notes;
+
+        return $copy;
+    }
+
     /**
      * What the deploy leaves out of a module folder: the module-relative part of SRC_EXCLUDE_RE in the deploy tool
      * (tests, markdown, logs, compose files, Caddyfile; case-insensitive like its grep -i). A signed hash has to be the
@@ -341,7 +422,7 @@ final class FirstPartyCatalogue
                 continue;
             }
             $rel = substr(str_replace('\\', '/', $f->getPathname()), strlen($root) + 1);
-            if (preg_match(self::NOT_SHIPPED, $rel) === 1 || $rel === ReleaseSignature::FILE || $rel === ReleaseSignature::DEV_FILE) {
+            if (preg_match(self::NOT_SHIPPED, $rel) === 1 || $rel === ReleaseSignature::FILE || $rel === ReleaseSignature::DEV_FILE || $rel === ReleaseSignature::LOCAL_FILE) {
                 continue;
             }
             $files[$rel] = $f->getPathname();

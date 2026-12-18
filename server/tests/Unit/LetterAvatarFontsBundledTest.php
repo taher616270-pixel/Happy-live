@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
- * The owner's rule (2026-10-27): no default profile pictures, the first letter of the name instead. That letter is drawn with
+ * The rule: no default profile pictures, the first letter of the name instead. That letter is drawn with
  * two bundled Cairo fonts; the repo once carried them as zero-byte files and a clean-up deleted them (41c4272e8), so every
  * clean install silently drew nothing and logged "no usable font bundled". The fonts are part of the base: they must exist,
  * be real TrueType files, and actually produce a picture for an Arabic and a Latin initial.
@@ -29,7 +29,7 @@ class LetterAvatarFontsBundledTest extends TestCase
         Storage::fake('public');
         $service = new LetterAvatarService();
 
-        foreach (['سليم' => 1, 'Salim' => 2] as $name => $seed) {
+        foreach (['سارة' => 1, 'Sara' => 2] as $name => $seed) {
             $path = $service->generate('avatars', $name, $seed);
             $this->assertNotNull($path, "no picture for '$name'");
             $this->assertStringEndsWith('.png', $path);

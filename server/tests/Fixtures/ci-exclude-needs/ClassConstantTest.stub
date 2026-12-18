@@ -1,0 +1,16 @@
+<?php
+
+namespace Fixture;
+
+use Modules\Gone\Support\Foo;
+use PHPUnit\Framework\TestCase;
+
+final class ClassConstantTest extends TestCase
+{
+    private const NAME = Foo::class;
+
+    public function test_a_class_name_needs_no_autoload(): void
+    {
+        $this->assertSame('Modules\Gone\Support\Foo', self::NAME);
+    }
+}

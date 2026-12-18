@@ -13,7 +13,7 @@ cleanly. The base never names a feature. `php artisan feature:install <slug>`
 installs one, `feature:remove` takes it out, `feature:validate` checks it; see
 [docs/MODULES.md](docs/MODULES.md).
 
-The companion Flutter mobile app lives in the sibling `app/` repository. This
+The companion Flutter mobile app lives in the sibling `app/` folder of the same ZIP. This
 backend serves that app (`/api/*`) and the browser-based admin panel (`/admin`)
 from one codebase and one database.
 
@@ -38,6 +38,7 @@ Building a client against the API? Start at [docs/API.md](docs/API.md#before-you
 | [docs/BRANDING.md](docs/BRANDING.md) | Renaming the app, changing the logo/colors, and building a branded APK |
 | [docs/REALTIME.md](docs/REALTIME.md) | For a feature developer: when to use Firebase (a notification to a person) and when Pusher (live events on an open screen), with complete code for `Notifier`, `Ticker`, `UserStatus`, a private channel and `RealtimeGate`, and what happens with no Pusher keys |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Real symptoms and their actual root cause |
+| [docs/FEATURE-TESTS-AND-CI.md](docs/FEATURE-TESTS-AND-CI.md) | For a feature developer: what a feature test may import, the shared test tools, how to read a CI result (`FILES RUN x/y`, `FILES NOT RUN`, the `needs` budget), and the rule that a feature never deletes another feature's rows |
 
 ## Before you run the test suite, read this
 
@@ -54,7 +55,7 @@ and created a dedicated test database from `.env.testing.example`.
 
 ## Requirements at a glance
 
-- Docker + Docker Compose (production path) — see `docs/INSTALL.md`. You unpack the source archive on the server (no git needed), the first image build takes about 5 minutes, and a server that already runs nginx, or a second install on one host,
+- Docker + Docker Compose (production path) — see `docs/INSTALL.md`. You put the `server/` folder of the ZIP on the server (no git needed; `app/` is the mobile app's code and stays on your computer), the first image build takes about 5 minutes, and a server that already runs nginx, or a second install on one host,
   skips Caddy: see "Server with its own nginx" in the same document
 - After the first login, upload the Firebase service account (Settings → Third Party Settings → Notification Settings tab) and enter the Pusher keys (Settings →
   Realtime); until then push notifications and realtime events do nothing

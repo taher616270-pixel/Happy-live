@@ -30,7 +30,7 @@ final class LetterAvatarWearsThePaletteTest extends TestCase
     /** @return array{0: array<string, string>, 1: \GdImage} the light look of the palette, the stored picture */
     private function drawn(int|string $seed, ?LetterAvatarService $service = null): array
     {
-        $path = ($service ?? new LetterAvatarService())->generate('avatars', 'Salim', $seed);
+        $path = ($service ?? new LetterAvatarService())->generate('avatars', 'Sara', $seed);
         $this->assertNotNull($path, "no picture for seed $seed");
         $image = imagecreatefromstring(Storage::disk('public')->get($path));
         $this->assertNotFalse($image);

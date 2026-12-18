@@ -546,15 +546,33 @@ button.close{padding:0;cursor:pointer;background:0 0;border:0}
 .modal-backdrop.in{opacity:.5}
 .modal-header{min-height:16.43px;padding:15px;border-bottom:1px solid var(--border)}
 .modal-header .close{margin-top:-2px}
+[dir=rtl] .modal-header .close{float:left}
 .modal-title{margin:0;line-height:1.42857143}
 .modal-body{position:relative;padding:15px}
 .modal-footer{padding:15px;text-align:right;border-top:1px solid var(--border)}
 .modal-footer .btn+.btn{margin-bottom:0;margin-left:5px}
 .modal-footer .btn-group .btn+.btn{margin-left:-1px}
 .modal-footer .btn-block+.btn-block{margin-left:0}
+/* the Save / Cancel buttons are a row with a gap (they touched on a phone); the clearfix pseudo-elements (empty flex items) are taken off the list below */
+.modal-footer{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+.modal-footer .btn+.btn{margin-left:0}
+/* the footer was text-align:right (physical): the buttons stay on the right in Arabic too (flex-start is the right edge in rtl); a float:left button (the filter dialog Reset) stays at the far left, away from Submit, in both */
+[dir=rtl] .modal-footer{justify-content:flex-start}
+.modal-footer .pull-left{order:-1;margin-right:auto}
+[dir=rtl] .modal-footer .pull-left{order:0}
+/* a dialog never outgrows a phone screen: the body scrolls inside it, the header and the footer (Save / Cancel) stay in view; a form wrapping body+footer is part of the column.
+   Desktop keeps the page-level scroll: a date / colour / icon picker opened in a body must not be clipped by it */
+@media (max-width:767px){
+  .modal-content{display:flex;flex-direction:column;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  .modal-content>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin:0}
+  .modal-header,.modal-footer{flex:none}
+  .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+}
 @media (min-width:768px){
   .modal-dialog{width:600px;margin:30px auto}
   .modal-content{box-shadow:0 5px 15px color-mix(in srgb, var(--shadow-ink) 50%, transparent)}
+  /* a tall dialog scrolls with the page on a desktop (a date / colour picker opened in the body is not clipped), so its Save / Cancel footer sticks to the bottom of the screen */
+  .modal-footer{position:sticky;bottom:0;z-index:1;background:var(--surface)}
 }
 @media (min-width:992px){
   .modal-lg{width:900px}
@@ -587,8 +605,8 @@ button.close{padding:0;cursor:pointer;background:0 0;border:0}
 .popover.bottom>.arrow:after{top:1px;margin-left:-10px;content:" ";border-top-width:0;border-bottom-color:var(--surface)}
 .popover.left>.arrow{top:50%;right:-11px;margin-top:-11px;border-right-width:0;border-left-color:var(--border-strong);border-left-color:color-mix(in srgb, var(--shadow-ink) 25%, transparent)}
 .popover.left>.arrow:after{right:1px;bottom:-10px;content:" ";border-right-width:0;border-left-color:var(--surface)}
-.clearfix:after, .clearfix:before, .container-fluid:after, .container-fluid:before, .container:after, .container:before, .form-horizontal .form-group:after, .form-horizontal .form-group:before, .modal-footer:after, .modal-footer:before, .nav:after, .nav:before, .navbar:after, .navbar:before, .pager:after, .pager:before, .panel-body:after, .panel-body:before, .row:after, .row:before{display:table;content:" "}
-.clearfix:after, .container-fluid:after, .container:after, .form-horizontal .form-group:after, .modal-footer:after, .nav:after, .navbar:after, .pager:after, .panel-body:after, .row:after{clear:both}
+.clearfix:after, .clearfix:before, .container-fluid:after, .container-fluid:before, .container:after, .container:before, .form-horizontal .form-group:after, .form-horizontal .form-group:before, .nav:after, .nav:before, .navbar:after, .navbar:before, .pager:after, .pager:before, .panel-body:after, .panel-body:before, .row:after, .row:before{display:table;content:" "}
+.clearfix:after, .container-fluid:after, .container:after, .form-horizontal .form-group:after, .nav:after, .navbar:after, .pager:after, .panel-body:after, .row:after{clear:both}
 .pull-right{float:right!important}
 .pull-left{float:left!important}
 .hide{display:none!important}

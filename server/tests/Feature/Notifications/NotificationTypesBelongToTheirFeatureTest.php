@@ -121,7 +121,7 @@ class NotificationTypesBelongToTheirFeatureTest extends TestCase
         $this->assertNotEmpty($data['groups']);
         foreach ($names as $name) {
             $this->assertDoesNotMatchRegularExpression('/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/', $name, 'a raw key');
-            // a name that is one of the words kept in English in every language (the `BD` feature) is the owner's rule, not a missing translation
+            // a name that is one of the words kept in English in every language (the `BD` feature) is the rule, not a missing translation
             if (in_array($name, \App\Support\I18n\Glossary::KEEP, true)) {
                 continue;
             }

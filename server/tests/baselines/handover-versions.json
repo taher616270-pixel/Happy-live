@@ -1,0 +1,87 @@
+{
+    "note": "Versions released OUTSIDE this repository, with other content than the build of the same number here. ReleaseSigner refuses to sign these numbers: a market release with the same number would never reach the servers that have them. The next release of each of these modules is one patch above the number listed.",
+    "versions": {
+        "AdminPositions": [
+            "1.9.43",
+            "1.9.45"
+        ],
+        "AgencyApp": [
+            "1.8.47",
+            "1.8.53"
+        ],
+        "Badge": [
+            "1.8.1"
+        ],
+        "Bd": [
+            "1.2.152",
+            "1.2.154"
+        ],
+        "EventGameWelfare": [
+            "1.5.7"
+        ],
+        "Gifts": [
+            "1.3.12"
+        ],
+        "HostLevel": [
+            "1.0.49"
+        ],
+        "LevelsCharge": [
+            "1.3.2",
+            "1.3.4"
+        ],
+        "LivePk": [
+            "1.0.39"
+        ],
+        "Mall": [
+            "2.1.129",
+            "2.1.131"
+        ],
+        "Milestones": [
+            "1.1.42"
+        ],
+        "Ranking": [
+            "1.8.1",
+            "1.8.5"
+        ],
+        "RoleRewards": [
+            "1.1.43"
+        ],
+        "RoomPk": [
+            "1.2.62"
+        ],
+        "SpecialId": [
+            "1.3.52",
+            "1.3.54"
+        ],
+        "Targets": [
+            "1.4.5",
+            "1.4.8"
+        ],
+        "Themes": [
+            "1.18.2",
+            "1.18.6"
+        ],
+        "Vip": [
+            "1.1.170",
+            "1.1.175"
+        ],
+        "VoiceRooms": [
+            "1.5.194",
+            "1.5.211"
+        ]
+    },
+    "superseded": [
+        {
+            "module": "RoomPk",
+            "version": "1.2.62",
+            "by": "1.2.64",
+            "reason": "pk_room 1.2.62 was signed here before a handover build took the number; it was never installed and 1.2.64 (signed, published 12-07) replaced it"
+        },
+        {
+            "module": "VoiceRooms",
+            "version": "1.5.211",
+            "by": "1.5.212",
+            "reason": "voice_rooms 1.5.211 was signed on the 1.5 line under a handover build's number; it was never installed and 1.5.212 (signed, published 12-07) replaced it"
+        }
+    ]
+}

@@ -77,6 +77,10 @@ Form::extend('image', App\Admin\Fields\Image::class);
 Form::extend('multipleFile', App\Admin\Fields\MultipleFile::class);
 Form::extend('multipleImage', App\Admin\Fields\MultipleImage::class);
 
+// The "Choose" modal of a picker pages and filters on the kit's grid (its page links and filter form carry `selectable` and `args`).
+Form::extend('belongsTo', App\Admin\Fields\BelongsTo::class);
+Form::extend('belongsToMany', App\Admin\Fields\BelongsToMany::class);
+
 Form::extend('duration', App\Admin\Fields\Duration::class);   // Every duration is typed with a unit and is never empty / 0
 
 // The form engine: these fields draw the kit (resources/views/vendor/admin/form/*) instead of iCheck, bootstrap-switch,

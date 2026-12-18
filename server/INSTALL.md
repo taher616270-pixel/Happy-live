@@ -61,7 +61,7 @@ generate the key.
 The images, animations and scripts a feature ships (`Modules/<X>/Resources/public`) reach `public/` when the feature is installed
 (`feature:install`). `modules_statuses.json` (the on/off switches of this install) is not in the repository: it does not exist on a fresh
 checkout, which is a base alone, and `feature:install` writes it. A checkout whose features are switched on in it publishes them once with
-`php artisan feature:assets`.
+`php artisan feature:assets`. The Docker app container runs it each time it starts (`docker/app-entrypoint.sh`).
 
 ### 3. Point `.env` at your machine — do not skip this
 

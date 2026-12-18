@@ -68,7 +68,7 @@ final class MigrateExitCodeAfterSyncTest extends TestCase
         [$code, $out] = $this->runCommand(true, 0, new \RuntimeException('boom'));
 
         $this->assertNotSame(0, $code);
-        // the text of the exception goes to the log (#380), the operator reads its class
+        // the text of the exception goes to the log, the operator reads its class
         $this->assertStringContainsString('RuntimeException', $out);
         $this->assertStringNotContainsString('boom', $out);
         $this->assertStringContainsString('migrations ARE applied', $out);

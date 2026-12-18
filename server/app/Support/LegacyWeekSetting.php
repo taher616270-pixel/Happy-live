@@ -6,10 +6,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * What the week was on this server BEFORE it became Sunday to Saturday for everyone (#1314). The one reader for the one-off scripts that
- * freeze the week that is open when the change ships (ranking:freeze-legacy-week, salary:freeze-legacy-week): nothing else may read it.
+ * What the week was on this server BEFORE it became Sunday to Saturday for everyone. The reader of the one-off scripts that freeze the
+ * week that is open when the change ships (RetireWeekSettings and deploy/oneoff). The migration 2026_12_03_100000_freeze_the_open_week_once_for_the_fixed_sunday_week
+ * carries its own copy, because a migration names no application code (FreezeMigrationCopiesAgreeWithTheOriginalsTest keeps the two the same): nothing else may read it.
  *
- * Order: the backup that RetireWeekSettings (run by hand after the freeze) made, FIRST when it exists (a row planted in `settings` afterwards must not change what the week was), then the live `settings` row (a server the retiring has not reached yet),
+ * Order: the backup that RetireWeekSettings (run by hand after the upgrade) made, FIRST when it exists (a row planted in `settings` afterwards must not change what the week was), then the live `settings` row (a server the retiring has not reached yet),
  * (table `retired_week_settings_backup_20261023`: source = the table the row came from, `settings` before `configs`; name; value kept verbatim;
  * the newest row of a name wins), then the old default: Monday to Sunday.
  *

@@ -224,11 +224,11 @@ abstract class PortalUsersController extends MainController
             ->with('userSetting')->withCount(['sameDeviceUsers' => fn ($q) => $scope->constrain($q)]);   // the count the button shows is the list the modal opens
 
         if (request()->signups == 'today') {
-            $grid->model()->whereDate('created_at', today());
+            $grid->model()->whereBetween('created_at', \App\Support\Boundaries::window());
         }
 
         if (request()->signups == 'week') {
-            $grid->model()->whereBetween('created_at', [now()->startOfWeek(\App\helper\TimeHelper::startOfWeekConst()), now()->endOfWeek(\App\helper\TimeHelper::endOfWeekConst())]);
+            $grid->model()->whereBetween('created_at', \App\Support\Boundaries::window('week'));
         }
 
         if (request()->signups == 'month') {

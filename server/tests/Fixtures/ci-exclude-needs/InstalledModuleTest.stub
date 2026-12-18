@@ -1,0 +1,18 @@
+<?php
+
+namespace Fixture;
+
+use Modules\Here\Support\Base;
+use PHPUnit\Framework\TestCase;
+
+final class InstalledModuleTest extends TestCase
+{
+    use \Modules\Here\Tests\Concerns\Helps;
+
+    private const LIMIT = Base::LIMIT;
+
+    public function test_the_module_is_there(): void
+    {
+        $this->assertTrue(true);
+    }
+}

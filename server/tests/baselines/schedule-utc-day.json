@@ -1,0 +1,14 @@
+{
+    "_note": "Tasks that start a day, a week or a month with no ->atUtcDay(). operational = housekeeping at a fixed hour on the server clock on purpose; pending = a feature that has not moved yet (its owner moves it in the change that lowers its number). The numbers only go down.",
+    "operational": {
+        "Modules/Chat/Providers/ChatServiceProvider.php": 1,
+        "Modules/Tasks/Providers/TasksServiceProvider.php": 1,
+        "app/Console/Kernel.php": 6
+    },
+    "pending": {
+        "Modules/Games/Providers/GamesServiceProvider.php": 2,
+        "Modules/Gifts/Providers/GiftsServiceProvider.php": 1,
+        "Modules/LuckyGifts/Providers/LuckyGiftsServiceProvider.php": 1,
+        "Modules/VoiceRooms/Providers/VoiceRoomsServiceProvider.php": 2
+    }
+}

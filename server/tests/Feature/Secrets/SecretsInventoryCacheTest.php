@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Artisan;
 use Tests\TestCase;
 
 /**
- * The verdict of the secrets inventory the boot keeps (adam, review 4): it is believed only while the files it was read from are the same, a
+ * The verdict of the secrets inventory the boot keeps: it is believed only while the files it was read from are the same, a
  * refusal is never kept, a kept file that is not what the code wrote is not believed, and the registry's own refresh/cache/clear remove it.
  */
 class SecretsInventoryCacheTest extends TestCase

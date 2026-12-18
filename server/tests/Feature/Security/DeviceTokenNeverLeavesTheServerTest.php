@@ -6,7 +6,7 @@ use App\Models\User;
 use PHPUnit\Framework\TestCase;
 
 /**
- * backend#149: users.device_token is the device identity the app sends in X-Device-Token. It is also what account linking used to
+ * users.device_token is the device identity the app sends in X-Device-Token. It is also what account linking used to
  * trust, so it must never be served to anybody: not by a raw User row, and not by a resource or transformer.
  */
 class DeviceTokenNeverLeavesTheServerTest extends TestCase

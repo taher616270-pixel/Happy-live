@@ -10,8 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * The retired week keys and the two freeze marks are not writable from the settings page or any generic saver (#1314): a mark written by hand would let
- * the retiring run before the week was frozen, and week_start written back would be a second week.
+ * The retired week keys are not writable from the settings page or any generic saver: week_start written back would be a second week.
  */
 class WeekKeysAreProtectedTest extends TestCase
 {
@@ -23,8 +22,6 @@ class WeekKeysAreProtectedTest extends TestCase
         return [
             'week_start' => ['week_start'],
             'week_end' => ['week_end'],
-            'ranking mark' => ['week_freeze_done_at.ranking'],
-            'salary mark' => ['week_freeze_done_at.salary'],
             'upper case' => ['WEEK_START'],
         ];
     }
@@ -45,11 +42,11 @@ class WeekKeysAreProtectedTest extends TestCase
         $this->assertNotSame('2099-01-01 00:00:00', DB::table('settings')->whereRaw('LOWER(`key`) = ?', [strtolower($key)])->value('value'));
     }
 
-    public function test_the_sanctioned_path_still_writes_a_mark(): void
+    public function test_the_sanctioned_path_still_writes_a_protected_key(): void
     {
-        $key = RetireWeekSettings::FREEZE_MARKS[0];
-        SensitiveKeyGuard::withGuardedKeyWrite(fn () => Setting::updateOrCreate(['key' => $key], ['value' => '2026-11-27 00:00:00']));
+        $key = 'week_start';
+        SensitiveKeyGuard::withGuardedKeyWrite(fn () => Setting::updateOrCreate(['key' => $key], ['value' => 'saturday']));
 
-        $this->assertSame('2026-11-27 00:00:00', DB::table('settings')->where('key', $key)->value('value'));
+        $this->assertSame('saturday', DB::table('settings')->where('key', $key)->value('value'));
     }
 }

@@ -26,6 +26,10 @@ RUN set -eux; \
     test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
     ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
 
+# MariaDB's client refuses the self-signed certificate of the compose stack's own MySQL 8; what is left out, and when, is written in the script
+COPY docker/mysql-client.sh /usr/local/bin/mysql
+RUN chmod 755 /usr/local/bin/mysql && mysql --version > /dev/null
+
 FROM base AS vendor
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer

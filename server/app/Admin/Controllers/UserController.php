@@ -97,11 +97,11 @@ class UserController extends MainController
             ->with(['userSetting']);
 
         if (request()->signups == 'today') {
-            $grid->model()->whereDate('created_at', today());
+            $grid->model()->whereBetween('created_at', \App\Support\Boundaries::window());
         }
 
         if (request()->signups == 'week') {
-            $grid->model()->whereBetween('created_at', [now()->startOfWeek(\App\helper\TimeHelper::startOfWeekConst()), now()->endOfWeek(\App\helper\TimeHelper::endOfWeekConst())]);
+            $grid->model()->whereBetween('created_at', \App\Support\Boundaries::window('week'));
         }
 
         if (request()->signups == 'month') {

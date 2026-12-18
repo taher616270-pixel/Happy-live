@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Features;
 
 /**
- * Which build of a first-party feature this server accepts: `release` (the default, what Meow Live and every customer runs: only the
- * signature.json of a released version counts) or `dev` (the team's playground, appgo-test: the dev build signed by the team's own key counts
+ * Which build of a first-party feature this server accepts: `release` (the default, what every customer runs: only the
+ * signature.json of a released version counts) or `dev` (a development server: the dev build signed by the team's own key counts
  * too). Set by FEATURES_CHANNEL (config/features.php); any value but `dev` is `release`, so a typo or a missing setting can only close the door.
  */
 final class FeatureChannel

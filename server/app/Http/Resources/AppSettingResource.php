@@ -2,7 +2,6 @@
 
 namespace App\Http\Resources;
 
-use App\Helpers\Common;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class AppSettingResource extends JsonResource
@@ -24,7 +23,6 @@ class AppSettingResource extends JsonResource
             ],
             // the keys of the features are added by them (slot)
             ...\App\Support\UserPayload::extras($this, 'app_setting', $this->resource),
-            'shared_key' => Common::getConfig('shared') ?? '1234',
         ];
     }
 }

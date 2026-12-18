@@ -102,7 +102,7 @@ final class Rewards
     {
         RewardSurfaces::assertName($surface);
         // the engine pays only on a surface somebody declared: a name nobody registered is a typo or a feature that forgot to (fail-closed: it used to pay,
-        // with nothing to say which kinds that surface never carries, so a surface the owner decided has no coins would have paid them)
+        // with nothing to say which kinds that surface never carries, so a surface that has no coins would have paid them)
         if (! app(RewardSurfaces::class)->has($surface)) {
             throw new \InvalidArgumentException("reward surface not registered: {$surface} (the feature that pays on it declares it with RewardSurfaces::register)");
         }

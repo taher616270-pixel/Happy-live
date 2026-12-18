@@ -145,6 +145,33 @@ final class FeatureValidatorTest extends TestCase
         $this->assertSame(['requires_and_conflicts'], $this->codes($m));
     }
 
+    public function test_bundles_is_a_list_of_slugs_that_are_required_too(): void
+    {
+        $req = ['requires' => ['base:features@1', 'games@^1']];
+        $this->assertSame([], $this->codes($this->ok($req + ['bundles' => ['games']])));
+        $this->assertSame(['bundles_need_base_level'], $this->codes($this->ok(['requires' => ['wallet@^1', 'games@^1'], 'bundles' => ['games']])));
+        $this->assertSame(['bundle_not_required'], $this->codes($this->ok(['requires' => ['base:features@1'], 'bundles' => ['games']])));
+        $this->assertSame(['bad_bundles'], $this->codes($this->ok($req + ['bundles' => 'games'])));
+        $this->assertSame(['bad_bundles'], $this->codes($this->ok($req + ['bundles' => []])));
+        $this->assertSame(['bad_bundles'], $this->codes($this->ok($req + ['bundles' => ['Games Hub']])));
+        $this->assertSame(['bad_bundles'], $this->codes($this->ok($req + ['bundles' => ['games', 'games']])));
+        $this->assertSame(['bad_bundles'], $this->codes($this->ok($req + ['bundles' => ['gifts']])), 'a feature cannot bundle itself');
+    }
+
+    public function test_a_shipped_file_with_a_non_ascii_name_is_refused_and_a_test_file_or_a_note_is_not(): void
+    {
+        mkdir($this->root . '/Resources/public/images', 0777, true);
+        mkdir($this->root . '/Tests', 0777, true);
+        $this->assertSame([], $this->codes($this->ok(), true));
+
+        file_put_contents($this->root . '/Tests/' . "\u{0627}\u{062e}\u{062a}\u{0628}\u{0627}\u{0631}.php", '<?php');
+        file_put_contents($this->root . '/' . "\u{0645}\u{0644}\u{0627}\u{062d}\u{0638}\u{0629}.md", 'x');
+        $this->assertSame([], $this->codes($this->ok(), true), 'a test file and a note are not shipped, so their names do not change the hash');
+
+        file_put_contents($this->root . '/Resources/public/images/' . "\u{0627}\u{0644}\u{0639}\u{0646}\u{0648}\u{0627}\u{0646} (1).png", 'x');
+        $this->assertSame(['non_ascii_file_name'], $this->codes($this->ok(), true));
+    }
+
     public function test_route_file_must_exist_inside_the_module_and_never_escape_it(): void
     {
         $m = $this->ok();

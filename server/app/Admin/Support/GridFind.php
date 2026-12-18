@@ -60,6 +60,23 @@ final class GridFind
         return self::$state;
     }
 
+    /**
+     * The address a grid's form and Reset go to: the list's own, and - for the picker modal the panel's forms open - the `selectable` and `args`
+     * the shared executor needs to answer at all.
+     */
+    public static function listUrl(): string
+    {
+        $url = request()->url();
+
+        if (! request()->routeIs('admin.handle-selectable')) {
+            return $url;
+        }
+
+        $own = array_filter(request()->only(['selectable', 'args']), fn ($v) => $v !== null);
+
+        return $own ? $url . '?' . http_build_query($own) : $url;
+    }
+
     /** the current list address without one filter's parameter (and without the page, which a changed filter starts over) */
     public static function withoutParam(string $name): string
     {
@@ -80,10 +97,18 @@ final class GridFind
     public static function kept(array $owned): array
     {
         $kept = [];
-        foreach (Arr::except(request()->query(), array_merge($owned, ['page', '_pjax', '_export_', '_sort'])) as $key => $value) {
+        $keep = function (string $name, $value) use (&$kept, &$keep): void {
             if (is_scalar($value)) {
-                $kept[(string) $key] = (string) $value;
+                $kept[$name] = (string) $value;
+            } elseif (is_array($value)) {
+                // a list (the picker's args[0]) is kept as the fields name[0]=..., so the form sends back what the list was opened with
+                foreach ($value as $key => $inner) {
+                    $keep($name . '[' . $key . ']', $inner);
+                }
             }
+        };
+        foreach (Arr::except(request()->query(), array_merge($owned, ['page', '_pjax', '_export_', '_sort'])) as $key => $value) {
+            $keep((string) $key, $value);
         }
 
         return $kept;

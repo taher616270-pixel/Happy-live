@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Support;
 
-use App\helper\TimeHelper;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
@@ -28,13 +27,13 @@ final class ActiveUsers
     /** the Sunday of the week that holds $day */
     public static function weekStart(Carbon $day): Carbon
     {
-        return $day->copy()->startOfWeek(TimeHelper::startOfWeekConst())->startOfDay();
+        return \App\Support\Boundaries::range('week', $day)[0];
     }
 
     /** @return array{0:Carbon,1:Carbon} the first and the last day of the period (inclusive) */
     public static function range(string $period, int $back = 0): array
     {
-        $today = now()->startOfDay();
+        $today = \App\Support\Boundaries::range()[0];
 
         return match ($period) {
             'd' => [$today->copy()->subDays($back), $today->copy()->subDays($back)],
@@ -42,8 +41,8 @@ final class ActiveUsers
                 ? [self::weekStart($today), $today]
                 : [self::weekStart($today)->subDays(7), self::weekStart($today)->subDay()],
             'm' => $back === 0
-                ? [$today->copy()->startOfMonth(), $today]
-                : [$today->copy()->subMonthNoOverflow()->startOfMonth(), $today->copy()->subMonthNoOverflow()->endOfMonth()->startOfDay()],
+                ? [\App\Support\Boundaries::range('month')[0], $today]
+                : [\App\Support\Boundaries::range('month', $today->copy()->subMonthNoOverflow())[0], \App\Support\Boundaries::range('month')[0]->subDay()],
             default => throw new \InvalidArgumentException("Unknown period $period"),
         };
     }

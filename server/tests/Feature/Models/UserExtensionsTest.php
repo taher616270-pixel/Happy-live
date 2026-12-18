@@ -12,7 +12,7 @@ final class UserExtensionsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        UserExtensions::flush(); // a feature provider booted by the app may already hold names (mokalled)
+        UserExtensions::flush(); // a feature provider booted by the app may already hold names
     }
 
     protected function tearDown(): void

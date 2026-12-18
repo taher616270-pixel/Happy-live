@@ -13,7 +13,7 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * Owner rule (2026-11-13): a ban has ONE reason, the text the operator wrote, in the language he wrote it. It is stored in the column of the
+ * A ban has ONE reason, the text the operator wrote, in the language he wrote it. It is stored in the column of the
  * panel's default language and read back as one text (`reason`); the list, the profile tab and the answer the app gets say it once.
  */
 class BanReasonIsOneTextTest extends TestCase

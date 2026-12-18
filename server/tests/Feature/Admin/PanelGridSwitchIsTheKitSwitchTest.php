@@ -68,7 +68,7 @@ class PanelGridSwitchIsTheKitSwitchTest extends TestCase
             . '<tr><td data-label="Name"><span id="txt">Albania</span></td><td data-label="Status" id="cell">' . $this->draw($value) . '</td></tr></tbody></table></div></div>';
     }
 
-    /** Khaled on K1: named after its column for a screen reader, on the middle of the cell like the row's text, and a 44px touch area on a phone. */
+    /** Named after its column for a screen reader, on the middle of the cell like the row's text, and a 44px touch area on a phone. */
     #[\PHPUnit\Framework\Attributes\Group('needs:browser')]
     public function test_it_is_named_after_its_column_sits_on_the_middle_of_the_row_and_has_a_touch_area_on_a_phone(): void
     {

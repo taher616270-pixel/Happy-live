@@ -348,6 +348,18 @@ class AuthenticateWeb
     }
 
     /**
+     * A typed account the platform panel does not own belongs to a feature (a BD has no panel and no registered type, so no list of the
+     * registered panels' types could name it). Asked the other way round on purpose: a feature added tomorrow is covered without a line here,
+     * where a list that goes stale would let its accounts through silently. A blank type is no feature's account.
+     */
+    public static function ownedByAFeature(?string $type): bool
+    {
+        $type = self::normaliseType($type);
+
+        return $type !== '' && ! self::panelOwnsType('admin', $type);
+    }
+
+    /**
      * Handle an incoming request.
      *
      * @param \Illuminate\Http\Request $request

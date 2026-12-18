@@ -9,6 +9,7 @@ use App\Features\FeatureValidator;
 use App\Features\FirstPartyCatalogue;
 use App\Features\OctaneReloader;
 use App\Features\UpgradeTaskFailed;
+use App\Features\UpgradeTasks;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -355,7 +356,8 @@ PHP);
         config(['app.feature_upgrade_lock_wait' => 1]);
         config(['database.connections.upgrade_lock_other' => config('database.connections.' . config('database.default'))]);
         $other = DB::connection('upgrade_lock_other');
-        $this->assertSame(1, (int) $other->selectOne("SELECT /*+ MAX_EXECUTION_TIME(10000) */ GET_LOCK('feature_upgrade:jtut', 0) AS got")->got);
+        $lock = UpgradeTasks::lockName('jtut');
+        $this->assertSame(1, (int) $other->selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ GET_LOCK(?, 0) AS got', [$lock])->got);
 
         try {
             [$exit, $text] = $this->upgrade();
@@ -364,15 +366,51 @@ PHP);
             $this->assertSame(0, $this->task()::$runs, 'it ran while another run held the lock');
             $this->assertSame(0, $this->ledger());
         } finally {
-            $other->selectOne("SELECT /*+ MAX_EXECUTION_TIME(10000) */ RELEASE_LOCK('feature_upgrade:jtut') AS released");
+            $other->selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ RELEASE_LOCK(?) AS released', [$lock]);
         }
 
         [$exit, $text] = $this->upgrade();
         $this->assertSame(0, $exit, $text);
         $this->assertSame(1, $this->task()::$runs);
         $this->assertSame(1, $this->ledger());
-        $this->assertSame(1, (int) DB::selectOne("SELECT /*+ MAX_EXECUTION_TIME(10000) */ IS_FREE_LOCK('feature_upgrade:jtut') AS free")->free, 'the lock was not released');
+        $this->assertSame(1, (int) DB::selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ IS_FREE_LOCK(?) AS free', [$lock])->free, 'the lock was not released');
         DB::purge('upgrade_lock_other');
+    }
+
+    /**
+     * 12-12: GET_LOCK names are global to the MySQL server. With one name per feature, the same feature upgraded in ANOTHER database of the same server
+     * (another client, or another CI run on the shared CI MySQL) made this run stop with "another run holds the lock" (a run failed so,
+     * while another run held feature_upgrade:jtut at the same second). A lock held for the same feature in another database must not stop this one.
+     */
+    public function test_the_same_feature_locked_in_another_database_does_not_stop_this_one(): void
+    {
+        $this->write('1.0.0', []);
+        $this->install();
+        $this->write('1.1.0', [self::TASK]);
+        config(['app.feature_upgrade_lock_wait' => 1]);
+        config(['database.connections.upgrade_lock_other' => config('database.connections.' . config('database.default'))]);
+        $other = DB::connection('upgrade_lock_other');
+        $elsewhere = UpgradeTasks::lockName('jtut', 'appgo_another_client_db');
+        $this->assertSame(1, (int) $other->selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ GET_LOCK(?, 0) AS got', [$elsewhere])->got);
+
+        try {
+            [$exit, $text] = $this->upgrade();
+            $this->assertSame(0, $exit, $text);
+            $this->assertSame(1, $this->task()::$runs);
+            $this->assertSame(1, $this->ledger());
+        } finally {
+            $other->selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ RELEASE_LOCK(?) AS released', [$elsewhere]);
+            DB::purge('upgrade_lock_other');
+        }
+    }
+
+    public function test_the_lock_name_holds_the_database_and_never_passes_64_characters(): void
+    {
+        $this->assertSame('feature_upgrade:db1:jtut', UpgradeTasks::lockName('jtut', 'db1'));
+        $this->assertNotSame(UpgradeTasks::lockName('jtut', 'db1'), UpgradeTasks::lockName('jtut', 'db2'));
+        $long = UpgradeTasks::lockName(str_repeat('s', 60), 'appgo_test_fxs1');
+        $this->assertLessThanOrEqual(64, strlen($long));
+        $this->assertNotSame($long, UpgradeTasks::lockName(str_repeat('s', 60), 'appgo_test_fxs2'));
     }
 
     public function test_a_task_another_run_recorded_while_this_one_was_busy_is_not_run(): void

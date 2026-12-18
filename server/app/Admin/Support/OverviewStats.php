@@ -93,15 +93,15 @@ final class OverviewStats
 
         $total = $users()->count();
         $banned = (int) Ban::query()->active()->whereIn('user_id', $users()->select('id'))->distinct()->count('user_id');
-        $bannedThisMonth = (int) Ban::query()->whereIn('user_id', $users()->select('id'))->where('created_at', '>=', $now->copy()->startOfMonth())->distinct()->count('user_id');
+        $bannedThisMonth = (int) Ban::query()->whereIn('user_id', $users()->select('id'))->where('created_at', '>=', \App\Support\Boundaries::range('month', $now)[0])->distinct()->count('user_id');
 
-        $perDay = $users()->where('created_at', '>=', $now->copy()->subDays(29)->startOfDay())
+        $perDay = $users()->where('created_at', '>=', \App\Support\Boundaries::range('day', $now->copy()->subDays(29))[0])
             ->selectRaw('DATE(created_at) as day, COUNT(*) as n')->groupBy('day')->pluck('n', 'day')->all();
         $signups = ['labels' => [], 'data' => []];
         for ($i = 29; $i >= 0; $i--) {
             $day = $now->copy()->subDays($i);
             $signups['labels'][] = $day->translatedFormat('M j');
-            $signups['data'][] = (int) ($perDay[$day->toDateString()] ?? 0);
+            $signups['data'][] = (int) ($perDay[\App\Support\Boundaries::today($day)] ?? 0);
         }
 
         // who was active in the last 30 days: the platform and the build of each one are those of his latest day

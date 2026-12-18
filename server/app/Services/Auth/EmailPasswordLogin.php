@@ -37,7 +37,7 @@ final class EmailPasswordLogin implements LoginMethod
     public function loginRules(Request $request): array
     {
         return [
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
             'password' => ['required', 'string', 'max:255'],
             'uid' => ['nullable'],
         ];
@@ -46,7 +46,7 @@ final class EmailPasswordLogin implements LoginMethod
     public function registerRules(Request $request): array
     {
         return [
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'max:255'],
             'name' => ['sometimes', 'nullable', 'string', 'max:100'],
         ];

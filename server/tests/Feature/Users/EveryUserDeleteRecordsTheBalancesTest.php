@@ -7,7 +7,7 @@ namespace Tests\Feature\Users;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Ratchet for the owner's rule "a deleted account's balances are recorded as the app's profit": every delete of a user or of a panel account (a BD
+ * Ratchet for the rule "a deleted account's balances are recorded as the app's profit": every delete of a user or of a panel account (a BD
  * is a row of admin_users) passes through the model, which runs AccountForfeiters inside the delete's transaction (UserObserver; Admin::boot).
  * A delete that skips the model (a query-builder delete, a table delete, raw SQL, deleteQuietly, withoutEvents, an unset dispatcher) skips them and loses
  * the money without a record; a forceDelete outside the known places is a new path nobody has checked. What the transaction and the order do is
@@ -41,6 +41,9 @@ final class EveryUserDeleteRecordsTheBalancesTest extends TestCase
         $out = [];
         $root = $this->root();
         foreach (['app', 'Modules'] as $dir) {
+            if ($dir === 'Modules' && ! is_dir("$root/$dir")) {
+                continue; // the base alone has no features
+            }
             $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator("$root/$dir", \FilesystemIterator::SKIP_DOTS));
             foreach ($it as $file) {
                 $path = str_replace('\\', '/', substr($file->getPathname(), strlen($root) + 1));

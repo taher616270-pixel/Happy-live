@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The one list of balance settlers for a deleted account (the owner's rule: what a deleted user, agency or BD held becomes the app's profit,
+ * The one list of balance settlers for a deleted account (what a deleted user, agency or BD held becomes the app's profit,
  * and everything is recorded). The feature that keeps a balance registers a settler for its owner from its provider:
  * `$this->callAfterResolving(AccountForfeiters::class, fn ($f) => $f->register('wallet', 'user', fn (int $userId): array => [...]))`.
  *

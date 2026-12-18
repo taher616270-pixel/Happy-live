@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Schema;
  * slots.data.upgrade_tasks: the work a feature does once, after its migrations, recorded in feature_upgrade_tasks so it is never run again.
  *
  * Two servers (or two commands) may reach the same feature together, so a task is run under a database lock per feature (GET_LOCK, which both
- * MySQL 8 and MariaDB have), and what is pending is read AGAIN after the lock is taken. A ledger row that is already there when the task is
+ * MySQL 8 and MariaDB have), and what is pending is read AGAIN after the lock is taken. A GET_LOCK name is global to the MySQL server, so the name
+ * holds the database too (lockName): two databases on one server (two clients, or two CI runs) never wait for each other's lock. A ledger row that is already there when the task is
  * recorded (a run that got in by another door) counts as done, not as a failure.
  */
 final class UpgradeTasks
@@ -93,16 +94,22 @@ final class UpgradeTasks
         return $ran;
     }
 
+    /** the GET_LOCK name of a feature in a database (the connection's own when null): at most 64 characters, the limit of MySQL and MariaDB */
+    public static function lockName(string $slug, ?string $database = null): string
+    {
+        $database ??= (string) DB::connection()->getDatabaseName();
+        $name = 'feature_upgrade:' . $database . ':' . $slug;
+
+        return strlen($name) > 64 ? 'feature_upgrade:' . md5($database . ':' . $slug) : $name;
+    }
+
     /** @return string|null the lock's name (null when the driver has no named locks) */
     private static function lock(string $slug): ?string
     {
         if (! in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             return null;
         }
-        $name = 'feature_upgrade:' . $slug;
-        if (strlen($name) > 64) {
-            $name = 'feature_upgrade:' . md5($slug);
-        }
+        $name = self::lockName($slug);
         $wait = max(0, (int) config('app.feature_upgrade_lock_wait', 60));
         $got = DB::selectOne('SELECT /*+ MAX_EXECUTION_TIME(' . (($wait + 10) * 1000) . ') */ GET_LOCK(?, ?) AS got', [$name, $wait]);
         if ((int) ($got->got ?? 0) !== 1) {

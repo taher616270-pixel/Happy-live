@@ -50,6 +50,8 @@ final class FeatureRegistry
         private readonly array $disabled = [],
         private readonly ?FirstPartyCatalogue $catalogue = null,
         private readonly ?BaseCapabilities $capabilities = null,
+        /** true: a feature whose `requires` constraint is not met leaves out of the registry (failed()); false: report only (warnings()); null = config('features.enforce_requires_versions') */
+        private readonly ?bool $enforceVersions = null,
     ) {
     }
 
@@ -111,6 +113,12 @@ final class FeatureRegistry
         return $this->state()['failed'];
     }
 
+    /** @return array<string,list<string>> slug => the sentences of the `requires` version constraints it does not meet (what the panel and appgo:watch-disk show; report only unless enforced) */
+    public function warnings(): array
+    {
+        return $this->state()['warnings'] ?? [];
+    }
+
     public function has(string $slug): bool
     {
         return isset($this->state()['features'][$slug]);
@@ -169,12 +177,15 @@ final class FeatureRegistry
             throw new \LogicException('This registry has no cache file.');
         }
         // FEATURES_DISABLED is per process: the frozen file must never depend on the env of whoever ran the command.
-        $state = ModuleHashMemo::withoutMemo(fn () => (new self($this->modulesPath, $this->statusesFile, null, [], $this->catalogue, $this->capabilities))->scan());
+        $state = ModuleHashMemo::withoutMemo(fn () => (new self($this->modulesPath, $this->statusesFile, null, [], $this->catalogue, $this->capabilities, $this->enforceVersions))->scan());
         $payload = [
             'version' => self::CACHE_VERSION,
             'features' => $state['features'],
             'order' => $state['order'],
             'failed' => $state['failed'],
+            'warnings' => $state['warnings'],
+            // the switch the answer was made with: a process whose switch is the other one does not read it (flipping the switch needs no feature:cache)
+            'enforce_versions' => $this->enforcing(),
             // what the module switches were when this was frozen: a process that runs with other statuses (MODULES_STATUSES_FILE) does not read it
             'statuses_sha' => $this->statusesSha(),
             // the channel whose signatures let these modules in: a registry frozen on the dev channel must never be read by a release server
@@ -277,6 +288,10 @@ final class FeatureRegistry
 
             return null;
         }
+        // frozen with the other value of features.enforce_requires_versions (a cache of before it was made with false): the folders are read again
+        if ((bool) ($data['enforce_versions'] ?? false) !== $this->enforcing()) {
+            return null;
+        }
         // frozen for another channel (a registry with no channel is a release one): the dev build of a module is let in by the dev channel only, so the folders are read again
         if (FeatureChannel::normalize(is_string($data['channel'] ?? null) ? $data['channel'] : null) !== $this->channel()) {
             self::warnStaleCacheOnce();
@@ -288,7 +303,7 @@ final class FeatureRegistry
             return $this->withoutDisabled($data['features'], $data['failed']);
         }
 
-        return ['features' => $data['features'], 'order' => $data['order'], 'failed' => $data['failed']];
+        return ['features' => $data['features'], 'order' => $data['order'], 'failed' => $data['failed'], 'warnings' => is_array($data['warnings'] ?? null) ? $data['warnings'] : []];
     }
 
     /** @return array{features:array<string,array>,order:string[],failed:array<string,string>} */
@@ -371,6 +386,41 @@ final class FeatureRegistry
             }
         }
 
+        // a `requires` with a version (gifts@^1.4) the feature on disk does not meet: the sentence goes to warnings() always; with the switch on the feature
+        // is out as well (and what needs it, below). Never a throw: the app boots without it
+        $warnings = [];
+        $out = [];
+        $versions = RequiresVersions::versionsOf($bySlug);
+        $enforce = $this->enforcing();
+        foreach ($bySlug as $slug => $m) {
+            // a violation of the known list (the eight mall@^1 that exist already) is said and never takes the feature out, with the switch on as well: the same rule as the installer
+            $sentences = [];
+            $blocking = [];
+            foreach (RequiresVersions::unmet((string) $slug, $m, $versions) as $u) {
+                if (RequiresVersions::isKnown($u['feature'], $u['requires'])) {
+                    $sentences[] = $u['sentence'] . RequiresVersions::KNOWN_NOTE;
+                } else {
+                    $sentences[] = $blocking[] = $u['sentence'];
+                }
+            }
+            foreach (RequiresVersions::conflicting((string) $slug, $m, $versions) as $hit) {
+                $sentences[] = $blocking[] = $hit['sentence'];
+            }
+            // an optional constraint that is not met is said, never a reason to take the feature out
+            array_push($sentences, ...RequiresVersions::optionalUnmet((string) $slug, $m, $versions));
+            if ($sentences === []) {
+                continue;
+            }
+            $warnings[$slug] = $sentences;
+            if ($enforce && $blocking !== []) {
+                $failed[$m['module']] = implode(' ', $blocking);
+                $out[] = $slug;
+            }
+        }
+        foreach ($out as $slug) {
+            unset($bySlug[$slug]);
+        }
+
         // fixpoint: a feature whose hard dependency is missing/failed fails too
         $changed = true;
         while ($changed) {
@@ -378,7 +428,9 @@ final class FeatureRegistry
             foreach ($bySlug as $slug => $m) {
                 foreach ($this->hardDependencies($m) as $dep) {
                     if (! isset($bySlug[$dep])) {
-                        $failed[$m['module']] = "requires '{$dep}' which is not installed, enabled or valid";
+                        $why = isset($warnings[$dep]) ? ' (' . implode(' ', $warnings[$dep]) . ')' : '';
+                        $failed[$m['module']] = "requires '{$dep}' which is not installed, enabled or valid" . $why;
+                        $warnings[$slug] ??= ["{$slug} is out because it needs '{$dep}'" . $why];
                         unset($bySlug[$slug]);
                         $changed = true;
                         break;
@@ -399,7 +451,21 @@ final class FeatureRegistry
 
         ksort($failed, SORT_STRING);
 
-        return ['features' => $bySlug, 'order' => $order, 'failed' => $failed];
+        return ['features' => $bySlug, 'order' => $order, 'failed' => $failed, 'warnings' => $warnings];
+    }
+
+    private function enforcing(): bool
+    {
+        return $this->enforceVersions ?? self::enforceFromConfig();
+    }
+
+    private static function enforceFromConfig(): bool
+    {
+        try {
+            return (bool) config('features.enforce_requires_versions', false);
+        } catch (\Throwable) {
+            return false; // no application yet: report only
+        }
     }
 
     /** @return string[] slugs this manifest cannot work without */

@@ -73,6 +73,9 @@ abstract class TestCase extends BaseTestCase
      */
     protected static function putTheDatabaseBack(): array
     {
+        // the statics live as long as the process: a class that remembered nothing must not answer for the class before it
+        self::$leaked = [];
+        self::$leakReport = '';
         if (self::$found === null) {
             return [];
         }
@@ -84,6 +87,9 @@ abstract class TestCase extends BaseTestCase
         $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
         $now = self::checksumsOf($pdo, array_keys($found['rows']));
         self::$leaked = array_keys(array_diff_assoc($found['checksums'], $now));
+        if (self::$leaked !== [] && static::leaksAreErrors()) {
+            self::$leakReport = self::reportOfTheLeak($pdo, $found, self::$leaked);
+        }
 
         foreach ($found['rows'] as $table => $rows) {
             if ($now[$table] === $found['checksums'][$table]) {

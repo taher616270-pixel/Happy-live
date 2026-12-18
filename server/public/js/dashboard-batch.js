@@ -1,5 +1,5 @@
 /*
- * Issue 441 - the dashboard asked for its numbers with up to 22 separate AJAX calls, each one through
+ * The dashboard asked for its numbers with up to 22 separate AJAX calls, each one through
  * the whole middleware stack. Calls to the dashboard's own data endpoints that are issued within
  * a few milliseconds of each other now travel as ONE request to <prefix>/statistics/bundle, and
  * every caller still receives exactly its own response body. The widgets are untouched: this

@@ -2,6 +2,7 @@
 
 namespace App\Admin\Controllers;
 
+use App\Support\MenuNewDot;
 use App\Admin\Support\MenuIcons;
 use App\Features\PanelMenuGate;
 use Encore\Admin\Controllers\MenuController as BaseMenuController;
@@ -86,6 +87,7 @@ class MenuController extends BaseMenuController
             $this->syncRoles((int) $row->id, $data['roles']);
             $this->arrange((int) $row->parent_id);
             $this->arrange($data['parent_id']);
+            $this->seenByMe([(int) $row->id]);
         });
 
         return response()->json(['ok' => true]);
@@ -125,6 +127,7 @@ class MenuController extends BaseMenuController
             if ((int) $row->parent_id !== $parentId) {
                 $this->arrange((int) $row->parent_id);
             }
+            $this->seenByMe($siblings);
         });
 
         return response()->json(['ok' => true]);
@@ -173,6 +176,7 @@ class MenuController extends BaseMenuController
     private function setHidden(object $row, bool $hidden): JsonResponse
     {
         DB::table('admin_menu')->where('id', $row->id)->update(['hidden' => $hidden ? 1 : 0, 'arranged' => 1, 'updated_at' => now()]);
+        $this->seenByMe([(int) $row->id]);
 
         return response()->json(['ok' => true]);
     }
@@ -255,6 +259,16 @@ class MenuController extends BaseMenuController
         $ids = DB::table('admin_menu')->where('parent_id', $parentId)->orderBy('order')->orderBy('id')->pluck('id');
         foreach ($ids as $position => $id) {
             DB::table('admin_menu')->where('id', $id)->update(['order' => $position + 1, 'arranged' => 1]);
+        }
+        $this->seenByMe($ids->map(fn ($v) => (int) $v)->all());
+    }
+
+    /** a row the signed-in admin moved, saved or hid is a row he has seen: its red dot goes for him (App\Support\MenuNewDot) */
+    private function seenByMe(array $menuIds): void
+    {
+        $admin = \Encore\Admin\Facades\Admin::user();
+        if ($admin) {
+            MenuNewDot::seenBy((int) $admin->id, $menuIds);
         }
     }
 }

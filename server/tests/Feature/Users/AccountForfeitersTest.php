@@ -19,7 +19,7 @@ use Tests\Concerns\HasAFeatureMap;
 use Tests\TestCase;
 
 /**
- * The owner's rule: what a deleted account holds becomes the app's profit, recorded. The base keeps a list of settlers (a feature that holds a
+ * The rule: what a deleted account holds becomes the app's profit, recorded. The base keeps a list of settlers (a feature that holds a
  * balance registers its own) and runs them inside every delete, before deleted_at is written; one that fails refuses the delete.
  * The settlers here are stand-ins: "balance" is the users.name column, which a settler zeroes (a write the rollback must undo).
  */
@@ -311,10 +311,10 @@ final class AccountForfeitersTest extends TestCase
         $adminId = $this->adminRow();
 
         \Encore\Admin\Facades\Admin::guard()->setUser($this->panelSuperAdmin());
-        (new DeleteUser())->handle(AdminAccount::findOrFail($adminId));
+        (new DeleteUser())->handle(\App\Models\Admin::findOrFail($adminId));
 
         $this->assertSame([[$adminId, true]], $got, 'path 5');
-        $this->assertDatabaseMissing('admin_users', ['id' => $adminId]);
+        $this->assertDatabaseMissing('admin_users', ['id' => $adminId, 'deleted_at' => null]);
     }
 
     public function test_a_failing_bd_settler_keeps_the_panel_account(): void
@@ -323,7 +323,7 @@ final class AccountForfeitersTest extends TestCase
         $adminId = $this->adminRow();
 
         \Encore\Admin\Facades\Admin::guard()->setUser($this->panelSuperAdmin());
-        (new DeleteUser())->handle(AdminAccount::findOrFail($adminId));
+        (new DeleteUser())->handle(\App\Models\Admin::findOrFail($adminId));
 
         $this->assertDatabaseHas('admin_users', ['id' => $adminId]);
     }
@@ -565,13 +565,13 @@ final class AccountForfeitersTest extends TestCase
             return [];
         });
         $adminId = $this->adminRow();
-        \Illuminate\Support\Facades\Event::listen('eloquent.deleting: ' . \Encore\Admin\Auth\Database\Administrator::class, function () {
+        \Illuminate\Support\Facades\Event::listen('eloquent.deleting: ' . \App\Models\Admin::class, function () {
             throw new \RuntimeException('later listener down');
         });
 
         try {
             \Encore\Admin\Facades\Admin::guard()->setUser($this->panelSuperAdmin());
-            (new DeleteUser())->handle(AdminAccount::findOrFail($adminId));
+            (new DeleteUser())->handle(\App\Models\Admin::findOrFail($adminId));
             $this->fail('should throw');
         } catch (\RuntimeException) {
         }
@@ -850,10 +850,10 @@ final class AccountForfeitersTest extends TestCase
         $adminId = $this->adminRow();
 
         \Encore\Admin\Facades\Admin::guard()->setUser($this->panelSuperAdmin());
-        (new DeleteUser())->handle(AdminAccount::findOrFail($adminId));
+        (new DeleteUser())->handle(\App\Models\Admin::findOrFail($adminId));
 
         $this->assertSame([[$adminId, true]], $seen, 'the agency cleanup and the other features hear it before the row goes');
-        $this->assertDatabaseMissing('admin_users', ['id' => $adminId]);
+        $this->assertDatabaseMissing('admin_users', ['id' => $adminId, 'deleted_at' => null]);
     }
 
     public function test_the_rest_route_undoes_every_settler_write_when_a_later_settler_refuses(): void
@@ -1095,7 +1095,7 @@ final class AccountForfeitersTest extends TestCase
         $adminId = $this->adminRow();
 
         \Encore\Admin\Facades\Admin::guard()->setUser($this->panelSuperAdmin());
-        (new DeleteUser())->handle(AdminAccount::findOrFail($adminId));
+        (new DeleteUser())->handle(\App\Models\Admin::findOrFail($adminId));
 
         $this->assertSame(1, $runs);
     }
@@ -1112,6 +1112,14 @@ final class AccountForfeitersTest extends TestCase
         $this->forfeiters->gone('af_ag', 'agency', fn (int $id): bool => true);
         $this->forfeiters->gone('af_ag', 'bd', fn (int $id): bool => true);
         $this->assertTrue(true);
+    }
+
+    /** Modules/ goes too when the probe was all there was: the base alone has no such folder, and the tests that run next read one as "the features are here" */
+    private function removeTheProbe(string $file): void
+    {
+        @unlink($file);
+        @rmdir(dirname($file));
+        @rmdir(base_path('Modules')); // only an empty folder goes
     }
 
     /** a class of module "ZzProbe" (feature zzprobe), written for the test and removed after, that acts through the registry with the feature it is told */
@@ -1147,8 +1155,7 @@ PHP;
             $probe = 'Modules\\ZzProbe\\' . $class;
             $probe::go($this->forfeiters, $how, $feature);
         } finally {
-            @unlink($file);
-            @rmdir($dir);
+            $this->removeTheProbe($file);
         }
     }
 
@@ -1213,8 +1220,7 @@ PHP;
             $this->expectExceptionMessage('does not know');
             $probe::go($this->forfeiters);
         } finally {
-            @unlink($file);
-            @rmdir($dir);
+            $this->removeTheProbe($file);
         }
     }
     public function test_a_late_settling_reads_gone_after_the_row_is_locked_and_a_live_user_leaves_the_round_untouched(): void

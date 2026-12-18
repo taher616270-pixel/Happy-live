@@ -176,7 +176,7 @@ body.login-body {
 }
 
 .form-header { margin-bottom: 32px; }
-/* Which panel this is (issue 433): the one thing that tells the five identical pages apart. */
+/* Which panel this is: the one thing that tells the five identical pages apart. */
 .portal-badge {
     display: inline-block;
     margin-bottom: 12px;

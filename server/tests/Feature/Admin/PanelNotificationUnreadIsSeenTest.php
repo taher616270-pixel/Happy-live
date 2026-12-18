@@ -7,7 +7,7 @@ namespace Tests\Feature\Admin;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Owner, 2026-11-10: "how do I know the notification I opened from the one I did not?". The row carried `unread` (the class modal.js and the row handlers
+ * The question: "how do I know the notification I opened from the one I did not?". The row carried `unread` (the class modal.js and the row handlers
  * toggle) while the stylesheet only styled `is-unread`, so no unread row was ever drawn differently. The class the markup writes, the class the script toggles and
  * the class the stylesheet styles are one word, and an unread row differs by more than colour (a tint, a dot, a bold title).
  */

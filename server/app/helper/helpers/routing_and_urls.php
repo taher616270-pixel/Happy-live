@@ -77,6 +77,6 @@ if (!function_exists('dashboardName')) {
 if (!function_exists('getToday')) {
     function getToday(): array
     {
-        return [Carbon::now()->startOfDay(), Carbon::now()->endOfDay()];
+        return \App\Support\Boundaries::window();
     }
 }

@@ -22,8 +22,8 @@ final class UserActivityDays
      */
     public static function seen(\App\Models\User $user): void
     {
-        $day = now()->toDateString();
-        if (! Cache::add("activity.seen.{$user->id}.$day", 1, now()->endOfDay())) {
+        $day = \App\Support\Boundaries::today();
+        if (! Cache::add("activity.seen.{$user->id}.$day", 1, \App\Support\Boundaries::range()[1])) {
             return;
         }
 
@@ -37,8 +37,8 @@ final class UserActivityDays
     /** @param string|null $os the request's OS: Android / IOS / Huawei */
     public static function record(int $userId, ?string $os, int|string|null $version): void
     {
-        $day = now()->toDateString();
-        if (! Cache::add("activity.$userId.$day", 1, now()->endOfDay())) {
+        $day = \App\Support\Boundaries::today();
+        if (! Cache::add("activity.$userId.$day", 1, \App\Support\Boundaries::range()[1])) {
             return;
         }
 

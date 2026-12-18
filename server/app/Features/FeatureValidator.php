@@ -19,6 +19,7 @@ final class FeatureValidator
         'account_settlers', // the kinds of account whose balances this feature settles when the account is deleted: user, agency, bd (AccountForfeiters)
         'provides', // the panels and positions a first-party feature brings (FeaturePortals)
         'manifest_slots', // the extra `slots.<name>` keys this feature owns: {"name": {"shape": "list"|"object"}}; the features that require it may use them before its provider has registered them
+        'bundles', // the hidden features whose code ships inside this feature's package (the market sells this one only): each is also in `requires`; see docs/FEATURE-CONTRACT.md
         'namespace', // explicit exception: a grandfathered module whose PHP namespace is not Modules\<Studly(slug)>
     ];
 
@@ -129,6 +130,9 @@ final class FeatureValidator
         $v = array_merge($v, AppCheckFeatures::minAppVersionProblems($m));
         $v = array_merge($v, ComponentComposer::shapeProblems($m));
         $v = array_merge($v, $this->dependencyRules($m, $slug));
+        if (array_key_exists('bundles', $m)) {
+            $v = array_merge($v, $this->bundlesProblems($m, $slug));
+        }
         if (array_key_exists('account_settlers', $m) && (! is_array($m['account_settlers']) || ! array_is_list($m['account_settlers']) || $m['account_settlers'] === [] || array_diff($m['account_settlers'], \App\Support\Account\AccountForfeiters::SUBJECTS) !== [])) {
             $v[] = $this->v('bad_account_settlers', 'account_settlers', 'account_settlers must be a non-empty list of: ' . implode(', ', \App\Support\Account\AccountForfeiters::SUBJECTS));
         }
@@ -149,7 +153,7 @@ final class FeatureValidator
         }
         foreach ($slots as $name => $value) {
             if (! in_array($name, self::SLOTS, true) && ! ManifestSlots::has((string) $name) && ! isset($this->declaredSlots[(string) $name]) && ! isset(self::declaredSlots($m)[(string) $name])) {
-                $v[] = $this->v('unknown_slot', "slots.{$name}", "'{$name}' is not an official slot");
+                $v[] = $this->v('unknown_slot', "slots.{$name}", $this->unknownSlotMessage((string) $name, $m, $slug));
                 continue;
             }
             $isObject = in_array($name, self::OBJECT_SLOTS, true) || (ManifestSlots::has((string) $name) ? ManifestSlots::isObject((string) $name) : ($this->declaredSlots[(string) $name] ?? self::declaredSlots($m)[(string) $name] ?? 'list') === 'object');
@@ -193,9 +197,37 @@ final class FeatureValidator
         }
         if ($this->modulePath !== null) {
             $v = array_merge($v, $this->folderRules($m, $slug));
+            $v = array_merge($v, $this->fileNameProblems());
             // the feature contract (docs/FEATURE-CONTRACT.md): a REQUIRED item that is missing refuses the feature, from day one
             if ($this->contract && is_file($this->modulePath . '/feature.json')) {
                 $v = array_merge($v, $this->contractViolations());
+            }
+        }
+
+        return $v;
+    }
+
+    /**
+     * A shipped file's name is ASCII. The package travels as a ZIP, and a ZIP made without the UTF-8 flag (or opened without the matching switch) writes a
+     * non-ASCII name as other bytes: the folder then hashes differently, the module reads as changed after signing, and the installer drops the exemptions
+     * of a signed release. (12-02: eleven Arabic image names in Games made a clean install of UTD Games refuse 31 migrations.)
+     */
+    private function fileNameProblems(): array
+    {
+        $v = [];
+        $root = rtrim(str_replace('\\', '/', (string) realpath((string) $this->modulePath)), '/');
+        if ($root === '' || ! is_dir($root)) {
+            return $v;
+        }
+        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+        foreach ($it as $f) {
+            /** @var \SplFileInfo $f */
+            $rel = substr(str_replace('\\', '/', $f->getPathname()), strlen($root) + 1);
+            if (! $f->isFile() || preg_match('#^(vendor|node_modules)/#', $rel) === 1 || preg_match(FirstPartyCatalogue::NOT_SHIPPED, $rel) === 1) {
+                continue;
+            }
+            if (preg_match('/[^ -~]/', $rel) === 1) {
+                $v[] = $this->v('non_ascii_file_name', $rel, 'a file name must be ASCII (a ZIP without the UTF-8 flag changes the name, so the signed hash no longer matches): rename ' . bin2hex($rel) . ' (hex of the name)');
             }
         }
 
@@ -247,6 +279,17 @@ final class FeatureValidator
             // a non-list or non-string entry is an identity violation already reported; never feed it to explode()
             $sets[$k] = is_array($raw) ? array_map(fn ($x) => explode('@', is_string($x) ? $x : '', 2)[0], array_values($raw)) : [];
         }
+        foreach (['requires', 'optional', 'conflicts'] as $k) {
+            foreach (is_array($m[$k] ?? null) ? array_values($m[$k]) : [] as $i => $entry) {
+                if (! is_string($entry) || str_starts_with($entry, 'base:')) {
+                    continue;
+                }
+                [, $constraint] = RequiresVersions::split($entry);
+                if ($constraint !== null && ($why = RequiresVersions::constraintProblem($constraint)) !== null) {
+                    $v[] = $this->v('bad_requires_version', "{$k}.{$i}", "'{$entry}' has a version constraint that cannot be read (write it like gifts@^1.4, ~1.4 or >=1.4 <2): {$why}");
+                }
+            }
+        }
         foreach ($sets as $k => $list) {
             if (in_array($slug, $list, true)) {
                 $v[] = $this->v('self_reference', $k, "{$k} lists the feature itself");
@@ -260,6 +303,66 @@ final class FeatureValidator
         }
 
         return $v;
+    }
+
+    /**
+     * bundles: the slugs of features whose code travels inside this feature's package. The package is what the market sells, so a feature
+     * the market does not list can only reach a buyer this way. Each one must be required too (the installer then plans it before this feature).
+     */
+    private function bundlesProblems(array $m, string $slug): array
+    {
+        $raw = $m['bundles'];
+        if (! is_array($raw) || ! array_is_list($raw) || $raw === [] || array_filter($raw, static fn ($b) => ! is_string($b) || ! preg_match('/^[a-z][a-z0-9_]*$/D', $b)) !== []) {
+            return [$this->v('bad_bundles', 'bundles', 'bundles must be a non-empty list of feature slugs, for example ["games"]')];
+        }
+        $v = [];
+        $required = array_map(static fn ($x): string => explode('@', is_string($x) ? $x : '', 2)[0], is_array($m['requires'] ?? null) ? array_values($m['requires']) : []);
+        foreach (array_count_values($raw) as $b => $n) {
+            if ($n > 1) {
+                $v[] = $this->v('bad_bundles', 'bundles', "'{$b}' is bundled twice");
+            }
+        }
+        foreach (array_unique($raw) as $b) {
+            if ($b === $slug) {
+                $v[] = $this->v('bad_bundles', 'bundles', 'a feature cannot bundle itself');
+            } elseif (! in_array($b, $required, true)) {
+                // the one way to bundle what is not required: this feature's own add-on (kind addon, parent = this feature), a neighbour folder on disk. The installer plans
+                // the feature first and its bundled add-ons after it, so no requires is needed (and none is possible: the add-on's parent is this feature)
+                $own = $this->neighbour($b);
+                if ($own === null || ($own['kind'] ?? null) !== 'addon' || ! is_string($own['parent'] ?? null)) {
+                    $v[] = $this->v('bundle_not_required', 'bundles', "'{$b}' is bundled but not in requires: the installer would not plan it" . ($this->modulePath !== null && $own === null ? " (and no add-on '{$b}' of this feature is in a neighbour folder of Modules/)" : ''));
+                } elseif ($own['parent'] !== $slug) {
+                    $v[] = $this->v('bundle_parent_mismatch', 'bundles', "'{$b}' is an add-on of '{$own['parent']}', not of '{$slug}': a feature bundles only its own add-ons without requiring them");
+                }
+            }
+        }
+        // a base from before `bundles` refuses the key as unknown; with this requirement it also says why in a sentence ("needs features at level 1... Update the base first")
+        if (! in_array('base:features@1', array_map('strval', (array) ($m['requires'] ?? [])), true)) {
+            $v[] = $this->v('bundles_need_base_level', 'requires', "a feature with bundles must require 'base:features@1': an older base does not know the key and must say so");
+        }
+
+        return $v;
+    }
+
+    /** the manifest of the module whose slug is $slug in a folder next to this one (Modules/<Other>/feature.json), or null (no folder known, or none has it) */
+    private function neighbour(string $slug): ?array
+    {
+        if ($this->modulePath === null) {
+            return null;
+        }
+        $modules = dirname(rtrim(str_replace('\\', '/', $this->modulePath), '/'));
+        foreach (is_dir($modules) ? (scandir($modules) ?: []) : [] as $dir) {
+            $file = "{$modules}/{$dir}/feature.json";
+            if ($dir === '.' || $dir === '..' || ! is_file($file)) {
+                continue;
+            }
+            $m = json_decode((string) file_get_contents($file), true);
+            if (is_array($m) && ($m['slug'] ?? null) === $slug) {
+                return $m;
+            }
+        }
+
+        return null;
     }
 
     /** ids unique and snake_case inside each list slot */
@@ -606,6 +709,51 @@ final class FeatureValidator
     private function namespaced(string $key, string $slug): bool
     {
         return $slug !== '' && str_starts_with($key, $slug . '::') && strlen($key) > strlen($slug) + 2;
+    }
+
+    /**
+     * A slot a required feature declares (`manifest_slots`) is registered by that feature's provider, so when the owner is not loaded in this
+     * process every feature that uses the slot reads as a typo (resign-dev voice_rooms: unknown_slot wallet_charge_types while Wallet was stale,
+     * 2026-11-30). The message then names the owner and what is known of why it is not loaded: switched off, a switch file that cannot be read,
+     * or on and still not loaded (a stale signature, a refusal of the registry, a broken manifest: this class does not check which).
+     * It reads feature.json files and the switch file only, like the rest of this class.
+     */
+    private function unknownSlotMessage(string $name, array $m, string $slug): string
+    {
+        $plain = "'{$name}' is not an official slot";
+        if ($this->modulePath === null) {
+            return $plain;
+        }
+        $required = array_map(static fn ($x): string => explode('@', is_string($x) ? $x : '', 2)[0], is_array($m['requires'] ?? null) ? array_values($m['requires']) : []);
+        foreach (glob(dirname($this->modulePath) . '/*/feature.json') ?: [] as $file) {
+            $owner = json_decode((string) file_get_contents($file), true);
+            if (! is_array($owner) || ! is_string($owner['slug'] ?? null) || ! in_array($owner['slug'], $required, true) || ! isset(self::declaredSlots($owner)[$name])) {
+                continue;
+            }
+            $o = $owner['slug'];
+            $declared = "'{$name}' is declared by {$o} (Modules/" . basename(dirname($file)) . "), which this feature requires, but {$o} is not loaded in this process, so nothing registered the slot";
+            $state = $this->switchState(basename(dirname($file)));
+
+            return match (true) {
+                $state === 'off' => "{$declared}: {$o} is off in modules_statuses.json. Open it (php artisan feature:open {$o}), then check this feature again.",
+                $state === 'on' => "{$declared}: {$o} is on, so something else kept it out: a stale signature (its folder changed since it was signed), a refusal of the registry, or a broken feature.json. Check it with php artisan feature:validate {$o}; if its signature is stale, re-sign it first, then this feature: resign-dev.sh {$o} {$slug}",
+                default => "{$declared}: modules_statuses.json could not be read ({$state}), so whether {$o} is on is not known. Fix the switch file, then check it with php artisan feature:validate {$o}.",
+            };
+        }
+
+        return $plain;
+    }
+
+    /** 'on' / 'off' for the module folder in this install's switch file (a missing file means every module off), or why the file could not be read */
+    private function switchState(string $folder): string
+    {
+        try {
+            $file = (string) config('modules.activators.file.statuses-file');
+
+            return ((new ModuleStatuses($file, dirname((string) $this->modulePath)))->all()[$folder] ?? false) === true ? 'on' : 'off';
+        } catch (\Throwable $e) {
+            return $e->getMessage() !== '' ? $e->getMessage() : $e::class;
+        }
     }
 
     /** @return array{code:string,path:string,message:string} */

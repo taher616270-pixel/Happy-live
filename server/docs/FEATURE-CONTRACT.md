@@ -10,7 +10,7 @@
 php artisan feature:contract <slug>            # جدول ميزة واحدة
 php artisan feature:contract --all             # كل الميزات
 php artisan feature:contract --all --json      # للتوزيع على الأصحاب (by_item + rows)
-php artisan feature:contract --all --json --owners=owners.json   # كل صف فيه اسم المالك
+php artisan feature:contract --all --json --owners=owners.json   # كل صف فيه اسم المسؤول عن الميزة
 ```
 
 الأمر بيقرا الملفات بس (زي `feature:validate`): مفيش boot للموديول ومفيش قاعدة بيانات. كل بند حالته واحدة من:
@@ -34,11 +34,11 @@ php artisan feature:contract --all --json --owners=owners.json   # كل صف ف�
 | الصلاحيات | `permissions` | كل عنصر منيو ليه `permission` معلنة (في `slots.panel_permissions` أو في الأساس) | عنصر منيو من غير صلاحية بيظهر لأي أدمن. شاشة مالهاش صلاحية خاصة بتتسجّل في تقرير `menu` للمراجعة بس (`admin.rbac` مش بوابة صلاحية لكل راوت: بيحمي أسطح السوبر وحسابات المالك والأدمن وبيمنع الدور «عرض بس» من الكتابة، وبس؛ فاللي مالوش `browse-` أو فحص صلاحية في الكنترولر مفتوح لأي أدمن داخل) |
 | الجداول | `tables` | كل `Schema::create('x')` في ميجريشنات الميزة لازم يتسجل في `slots.data.tables` (أو `grandfathered`) | الحذف النضيف بيعتمد على القايمة، وإلا الجدول بيفضل |
 | الملفات | `files` | كنترولر كل `panel_screens` له ملف، وكل أمر مجدول `slots.schedules` له كلاس بنفس الـ`$signature` | من غيره الراوت أو الجدولة بتقع وقت التشغيل |
-| واجهة اللوحة من الكيت | `ui_kit` | كل واجهة لوحة في الميزة من كيت اللوحة، من غير تكرار ولا HTML/CSS خام (`App\Admin\Support\KitViolations`) | قرار المالك: شكل واحد للمنتج كله |
+| واجهة اللوحة من الكيت | `ui_kit` | كل واجهة لوحة في الميزة من كيت اللوحة، من غير تكرار ولا HTML/CSS خام (`App\Admin\Support\KitViolations`) | شكل واحد للمنتج كله |
 | اسم الميزة ووصفها | `feature_text` | `name` و`description` معلنين في `feature.json` وليهم نص إنجليزي وعربي في `Resources/lang/en/feature.php` و`Resources/lang/ar/feature.php` | بيظهروا في شاشة الميزات والماركت، وميزة من غير اسم مترجم مش بتتباع |
 | مصطلحات النصوص | `terminology` | نصوص `Resources/lang` (عربي وإنجليزي) ما فيها كلمة ألغاها القاموس (`docs/GLOSSARY.md`، `App\Support\I18n\Glossary::RETIRED`): إجباري، من غير تحذير ولا ratchet |
 | التستات | `tests` | تستات فعلية للميزة نفسها: ملف `*Test.php` واحد في الأقل جوّه `Tests/` الخاص بالموديول وفيه دالة تست حقيقية (ملف فاضي ما بيتحسبش) | ميزة من غير تست مش بتتسلّم |
-| حزم composer | `packages` | كل حزمة في `Modules/<الموديول>/composer.json` (`require`) لازم تبقى في `composer.lock` الرئيسي (بتتقارن بالاسم؛ `php` و`ext-*` مش حزم). التقرير بيطلّع الملف والسطر والأمر: `composer update <حزمة> --no-scripts` | الـmerge plugin بيضم الملف، لكن اللي بيتركّب في الصورة هو الـlock. من غير الحزمة الميزة بتقع عند المشتري بـ`Class not found` (حصلت في فيديو الشات على appgo-test). `feature:install` بيرفض بنفس الرسالة، وبيرفض كمان لو الحزمة في الـlock ومش متركّبة في `vendor` (`composer install --no-scripts`)، وبناء الصورة بيقف (`tools/feature-packages.php` في الـDockerfile) |
+| حزم composer | `packages` | كل حزمة في `Modules/<الموديول>/composer.json` (`require`) لازم تبقى في `composer.lock` الرئيسي (بتتقارن بالاسم؛ `php` و`ext-*` مش حزم). التقرير بيطلّع الملف والسطر والأمر: `composer update <حزمة> --no-scripts` | الـmerge plugin بيضم الملف، لكن اللي بيتركّب في الصورة هو الـlock. من غير الحزمة الميزة بتقع عند المشتري بـ`Class not found`. `feature:install` بيرفض بنفس الرسالة، وبيرفض كمان لو الحزمة في الـlock ومش متركّبة في `vendor` (`composer install --no-scripts`)، وبناء الصورة بيقف (`tools/feature-packages.php` في الـDockerfile) |
 
 ## البنود الاختيارية (تقرير بس)
 
@@ -57,7 +57,7 @@ php artisan feature:contract --all --json --owners=owners.json   # كل صف ف�
 | الـslots | `slots` | قايمة الـslots اللي الميزة ملّتها (معلومة) | للعلم |
 | الخدمات الخارجية | `services` | كود الميزة اللي بيستعمل قناة الريل تايم (`RealtimeGate`، `RealtimeWatchlist`، `Ticker`، `UserStatus`، `ShouldBroadcast`، `PrivateChannel`، `Broadcast::channel`) لازم يبقى معاه `"requires_services": ["pusher"]` في `feature.json` | تقرير بس: الميزة بتشتغل من غير الإعلان، بس المشتري واللوحة مش هيعرفوا إنها محتاجة Pusher |
 
-## الميزة بتجيب إشعاراتها وقوالبها وصلاحياتها بنفسها (قرار المالك 11-15)
+## الميزة بتجيب إشعاراتها وقوالبها وصلاحياتها بنفسها
 
 كل رسالة الميزة بتبعتها لمستخدم أو موظف = حدث في `slots.notification_types` (`key` و`type` و`channels` و`texts.ar/en`) والإرسال `Notifier::send`. ده اللي بيظهّرها في صفحة القوالب (الأدمن يعدّل النص) وفي إعدادات الإشعارات (المستخدم يقفل النوع). ممنوع `Common::sendOfficialMessage` و`Common::send_firebase_notification` و`CustomNotification::send*` وجوبات Firebase خام. اسم النوع ووصفه `notification_types.<type>` و`.description` في `Resources/lang/en.json` و`ar.json` (نوع من provider بـ`NotificationTypes::register` نفس الحكم). كل صلاحية `name` فيها مفتاح ترجمة يطلع en وar، وكل كنترولر لوحة ليه `browse-<permission_name>` معلنة أو بيفحص صلاحية معلنة (`Permission::check` أو `->can` بمفتاح ثابت أو متجمّع بـ`.`، والحارس بيفهم التجميع). `admin.rbac` مش بديل: ده مش بوابة صلاحية لكل راوت (بيحمي أسطح السوبر وحسابات المالك والدور «عرض بس» بس).
 
@@ -78,7 +78,46 @@ php artisan feature:contract --all --json --owners=owners.json   # كل صف ف�
 - **التطبيق:** `GET /api/config/settings` فيه `services: {"pusher": true|false}` (من غير أي مفتاح سري). `realtime_enabled` زي ما هو.
 - خدمة جديدة (مثلًا مزوّد تاني) تتضاف بسطر واحد في `ExternalServices::known()`: اسمها المترجم، ورابط إعدادها في اللوحة، وفحص `configured()`.
 
-## حظر الميزة (قرار المالك 10-30)
+## الوحدة الداخلية المخفية: `bundles` (12-02)
+
+الماركت بيبيع حزمة (ZIP: `server/` و`app/`) والمشتري بينسخها، ومفيش حل اعتماديات هناك. ميزة بتعتمد على ميزة تانية مش معروضة على الماركت (وحدة داخلية) بتشحنها جوّه حزمتها:
+
+```json
+"requires": ["base:users@1", "base:features@1", "wallet@^1", "games@^1"],
+"bundles": ["games"]
+```
+
+- **`base:features@1` إجباري** مع `bundles` (`bundles_need_base_level`): أساس من قبل المفتاح ده بيرفض الـfeature.json بـ`unknown_key`، والمتطلب بيخلّيه يقول بجملة واضحة «حدّث الأساس الأول». الـlisting بتاع الميزة لازم يقول إنها محتاجة الأساس بإصدار 12-02 أو أحدث.
+- `bundles`: قايمة slugs من غير تكرار ومن غير الميزة نفسها، وكل واحد لازم يكون في `requires` برضه (`bundle_not_required`، وشكل غلط = `bad_bundles`). الـ`requires` هو اللي بيخلّي الـinstaller يركّب الوحدة قبل الميزة؛ `bundles` بيقول للبناء إنها تتشحن جوّه الحزمة. باقي الاعتماديات (محفظة، بروفايل...) تفضل `requires` عادي والمشتري بيجيبها من الماركت.
+- الحزمة: `server/` و`app/` للميزة، و`bundled/<slug>/server` و`bundled/<slug>/app` للوحدة (نسخة طبق الأصل من ريبوها، بتوقيعها)، و`repo.json` فيه `bundles` (slug وإصدار). المشتري بينسخ `bundled/<slug>/server` في `Modules/<Module>` زي أي ميزة. الوحدة مابتتحسبش ميزة تانية للشراء ومالهاش ليستينج.
+- **مشتري عنده الوحدة بإصدار أحدث من اللي في الحزمة:** `repo.json` بيكتب إصدار كل وحدة مضمّنة، والمشتري يقارنه بـ`Modules/<Module>/feature.json` عنده **قبل** ما ينسخ: لو إصداره أحدث أو مساوي ماينسخش `bundled/<slug>` (النسخ بيكتب الملفات فعلًا، والـinstaller بعدها بيرفض الرجوع لإصدار أقدم `downgradeProblem`). الـREADME جوّه الحزمة بيقول كده.
+- **حارس الإصدار:** الوحدة المضمّنة جزء من حزمة الميزة، فأي تغيير في الوحدة لازم يطلّع إصدار جديد للميزة. أول سطر في `CHANGELOG.md` للميزة لازم يكتب `Bundles <slug> <version>` بإصدار الوحدة الحالي، والتست `BundledFeatureVersionIsInTheChangelogTest` بيقع غير كده. وبناء الحزمة (`build.py` مع `--since-server`) بيفشل لو الوحدة المضمّنة اتغيّرت من آخر رفع وإصدار الميزة `version` لسه هو هو.
+
+### إضافة الميزة نفسها (ابن) في `bundles` من غير `requires` (R49، 12-03)
+ميزة تشحن إضافتها هي (`kind: addon` و`parent` = الميزة، زي Live → `live_beauty` والمحفظة → `levels_charge`) بتحطها في `bundles` **من غير** ما تكتبها في `requires` (الابن أصلًا بيطلب أمه، فمينفعش الأم تطلبه).
+- **الـvalidator:** الابن لازم يبقى في فولدر جنب فولدر الميزة على القرص (`Modules/<الابن>/feature.json`) وـ`kind: addon`. لو `parent` بتاعه ميزة تانية: `bundle_parent_mismatch`. لو مش على القرص أو مش addon: `bundle_not_required`.
+- **الـinstaller (`plan`):** الأم الأول وبعدها أبناءها المضمّنين: خطة `live` = `[live, live_beauty]`. ابن في الفولدر ومش في `bundles` مايتركّبش مع الأم. تركيب الابن لوحده بيركّب أمه الأول زي الأول.
+- **الحزمة (`build.py`):** الوحدة المضمّنة اللي هي إضافة الميزة نفسها مش لازم تتكتب في `requires`، واعتمادها على أمها (الميزة اللي بتضمّنها) مقبول.
+- **الترقية مابتركّبش الابن:** `feature:upgrade` لعميل قديم مالوش الابن مابيركّبوش (ده تركيب مش ترقية)؛ و`--install-bundled-children` لسكربت ترقية العميل لسه ماتعملتش.
+- **الحذف:** `feature:remove <الأم>` بيرفض طول الابن مركّب (الابن مابيشتغلش من غير أمه)، والـ`--cascade` بيشيل الابن الأول.
+
+## الصفحة الرئيسية: `HomeScreens` (12-03)
+الأدمن بيختار من لوحة الإعدادات (Default App Screen) الشاشة اللي التطبيق بيفتح عليها، من الميزات اللي سجّلت «عندي صفحة هوم». الأساس بيملك الإعداد (`home_screen`) ومفتاح app-check `home_screen` = `{id, source, available}`.
+```php
+if (class_exists(\App\Support\HomeScreens::class)) {   // أساس قديم من غيرها: التسجيل يتخطّى والمفتاح القديم يشتغل
+    \App\Support\HomeScreens::register('live', 'live', ['label' => 'Live Broadcast', 'order' => 20, 'enabled' => fn (): bool => ...]);
+}
+```
+- 4 ids بس، وكل id لميزة واحدة: `room` (voice_rooms) و`live` (live) و`moment` (moments) و`reels` (reel). id برّه الأربعة أو ميزة مش صاحبته = سطر في اللوج والتسجيل بيتخطّى (مفيش exception، والإقلاع بيكمّل). الترتيب: 10 و20 و30 و40.
+- **ماتكتبش `base:home@1` في `requires`**: ده كان هيمنع ترقية الميزة على أي أساس أقدم. الحارس هو `class_exists`.
+- `enabled` بيتنادى في app-check: اقرا السويتش من الكاش (`FeatureSwitch`/`AppFeatureService`)، من غير استعلام جديد.
+- `source`: `stored` (اختيار الأدمن) أو `legacy` (القيمة القديمة `default_screen` بتطابق واحد من الأربعة) أو `first` (أول ميزة مفتوحة بالترتيب، والتطبيق يقرا مفتاحه القديم الأول) أو `none` (مفيش ولا ميزة).
+- المفتاح القديم `audio_room_enabled.metadata.default_screen` يفضل لتطبيقات مثبّتة، وقيمته من `HomeScreens::legacyValue()`.
+- **الغرف مقفولة ومفيش اختيار محفوظ:** الهوم = أول ميزة مفتوحة بالترتيب (`source=first`)، والمفتاح القديم `audio_room_enabled.metadata.default_screen` بيرجع قيمة الميزة المفتوحة دي (مثلًا `live`) مش `audio_room`. `audio_room` بيرجع بس لما مفيش ولا ميزة مسجّلة.
+- تسجيل غلط (id برّه الأربعة أو ميزة مش صاحبته) بيتسجّل في اللوج ومايتسجّلش، من غير ما يوقّف الإقلاع. `enabled` اللي بيرمي = شاشة مقفولة.
+- سيرفر كان مختار `game` أو `chat` في الصفحة القديمة (مفيش حد عنده ده حسب قراية 12-03): الميجريشن ماتنقلوش، والتطبيق يفتح على أول ميزة بالترتيب (`source=first`).
+
+## حظر الميزة
 
 الأساس فيه حظر الحساب وحظر الجهاز بس. أي حظر تاني بتملكه الميزة اللي بيمنع فعلها (غرف، ريلز، كتابة في الشات، هدايا...): الميزة بتسجّله من الـprovider عن طريق المحرّك العام (`App\Support\BanRestrictions::register('<slug>', '<key>', [...])`، ومعاه `label` و`help` ومعالجات `sweep`/`lifted`، وحواجز المسارات `banned:<key>`). من غير ميزة مثبّتة مفيش أي خيار تقييد في اللوحة ولا التطبيق. قوالب الإشعار `restriction_*` عامة بنص من غير اسم ميزة، والميزة بتمرّر اسم الحظر في `{what}`. وميزة بتتدخل في حظر ميزة تانية (الغرف في حظر كتابة الشات) بتسجّل ده بنفسها عن طريق `BanRestrictions::enforce` ومفتاح الـ`role`، مش بالاسم.
 
@@ -86,12 +125,12 @@ php artisan feature:contract --all --json --owners=owners.json   # كل صف ف�
 
 الأساس نفسه بيشتغل من غير Pusher (الجرس والحظر على Firebase). رسالة لشخص معين أو إشعار = Firebase عن طريق `Notifier::send`، وحدث متكرر جوه شاشة مفتوحة = Pusher، والأساس هو اللي ماسك اتصاله. الميزة بتنشر عن طريق `Ticker` (إعلان عام) و`UserStatus` (فلاغ لمستخدم) وقناتها الخاصة بتصريحها في `Routes/channels.php`، ومن غير مفاتيح Pusher كل ده بيتجاهل بهدوء (ماتفحصش ولا ترمي استثناء). التفاصيل في `docs/REALTIME.md`.
 
-## ألوان الميزة: صفر لون ثابت (قرار المالك 11-03)
+## ألوان الميزة: صفر لون ثابت
 
 **الميزة عشان تبقى كاملة لازم تتبع نظام ألوان التطبيق ونظام ألوان اللوحة، ومفيش ولا لون ثابت في ملفاتها.** الألوان كلها بتيجي من لوحة التحكم (إعدادات > ألوان التطبيق) وللوضعين: فاتح وغامق. الألوان مالهاش علاقة بالثيمات: الثيم شكل الشاشة بس.
 
 **التطبيق (Flutter):**
-- اللون بيتقرا بالدور من `AppRole` / `ColorManager` (الأدوار وأسماؤها في `E:/New projects/_ops/certificate/panel-colors-contract.md` وبيرجعها `GET /api/colors` في `data.palette.light` و`data.palette.dark`): `background`, `card`, `border`, `text`, `text_secondary`, `icon`, `primary`, `secondary`, `on_primary`, `danger`, `success`, `warning`, `info`, `header`, `nav_*`... وغيرها.
+- اللون بيتقرا بالدور من `AppRole` / `ColorManager` (الأدوار وأسماؤها بيرجعها `GET /api/colors` في `data.palette.light` و`data.palette.dark`): `background`, `card`, `border`, `text`, `text_secondary`, `icon`, `primary`, `secondary`, `on_primary`, `danger`, `success`, `warning`, `info`, `header`, `nav_*`... وغيرها.
 - ممنوع `Color(0x…)` و`Colors.xxx` وأي ثابت لون في ملفات الميزة. المطلوب لون تاني يتشتق من دور: `AppRole.accent.withValues(alpha: 0.2)` أو `ColorManager.inkOn(...)`.
 - مثال: `Container(color: AppRole.surface, child: Text(t, style: TextStyle(color: AppRole.textPrimary)))` بدل `Container(color: Colors.white, ... Colors.black)`.
 - ميزة محتاجة سطح مالوش دور في الأساس (زي خلفية composer): تطلب دور جديد من صاحب الأساس، وماتحطش قيمة في الكود.
@@ -119,7 +158,7 @@ php artisan feature:contract --all --json --owners=owners.json   # كل صف ف�
 - بتشتغل في `feature:install --apply` (بعد الـbackfills وقبل ما الموديول يتفعّل) وفي `feature:upgrade --apply` (بعد الميجريشنز وصفوف اللوحة). الـdry-run بيقول «would run» ومايشغّلش حاجة.
 - لما `run()` يرجع، الأساس بيسجّل صف في `feature_upgrade_tasks` (الميزة + الكلاس) وماتتعادش أبدًا لنفس الميزة.
 - لو `run()` رمى استثناء: ماتتسجّلش، والـinstall أو الـupgrade يقف برسالة فيها الكلاس والسبب (في الـupgrade الميزة دي بس هي اللي تقف: نسختها ماتتسجّلش، وباقي الميزات تكمّل، والأمر يرجّع FAILURE في الآخر باسمها)، والتشغيلة الجاية تجرّبها تاني. فالمهمة لازم تتحمّل إنها تتشغّل تاني بعد وقفة في النص.
-- التشغيل تحت قفل DB باسم الميزة (`GET_LOCK('feature_upgrade:<slug>')`، شغال على MySQL 8 وMariaDB، ومهلته `app.feature_upgrade_lock_wait` = 60 ثانية): لو سيرفرين وصلوا للميزة مع بعض، التاني يستنى، وبعد القفل بيقرا اللي لسه ما اتسجّلش تاني (وقبل كل مهمة)، فاللي سجّله التاني مايتشغّلش تاني. لو القفل مش اتاخد في المهلة، الـupgrade يقف للميزة دي برسالة ومفيش حاجة اتشغّلت. صف ledger مكرر وقت التسجيل معناه «اتعمل» مش فشل.
+- التشغيل تحت قفل DB باسم القاعدة والميزة (`GET_LOCK('feature_upgrade:<database>:<slug>')`، وmd5 لو الاسم عدّى 64 حرف؛ اسم GET_LOCK عام على سيرفر MySQL كله، فقاعدتين على نفس السيرفر مابيستنوش بعض؛ شغال على MySQL 8 وMariaDB، ومهلته `app.feature_upgrade_lock_wait` = 60 ثانية): لو سيرفرين وصلوا للميزة مع بعض، التاني يستنى، وبعد القفل بيقرا اللي لسه ما اتسجّلش تاني (وقبل كل مهمة)، فاللي سجّله التاني مايتشغّلش تاني. لو القفل مش اتاخد في المهلة، الـupgrade يقف للميزة دي برسالة ومفيش حاجة اتشغّلت. صف ledger مكرر وقت التسجيل معناه «اتعمل» مش فشل.
 - الـdry-run بتاع `feature:install` بيطبع المهام اللي هتشتغل (`would run upgrade task <Class>`) زي الـupgrade.
 - الـledger (`feature_upgrade_tasks`) **مابيتمسحش مع `feature:remove`** (الـremove بيفصل الميزة وبياناتها فاضلة)، فلو الميزة اتركّبت تاني، المهام اللي اتسجّلت **ماتتعادش**. مهمة محتاجة تتعاد بعد إعادة التركيب تتسمّى باسم كلاس جديد.
 - المهمة لازم تكون **idempotent**: بتتعاد بعد وقفة في النص (فشلت أو القفل اتقطع قبل تسجيلها)، فتشتغل صح لو اللي عملته جزئيًا لسه موجود.

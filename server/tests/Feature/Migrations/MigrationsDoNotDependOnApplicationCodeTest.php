@@ -38,7 +38,7 @@ class MigrationsDoNotDependOnApplicationCodeTest extends TestCase
      */
     private const KNOWN = [
         // The other 13 that carried an App\ dependency on 2026-09-07 have all
-        // been fixed (#208/#56, 2026-09-29): the ones whose only reach was
+        // been fixed (2026-09-29): the ones whose only reach was
         // App\Models\Admin::flushAllCachedPermissions() now inline the same
         // three Cache calls the trait made; the two Setting::firstOrCreate()
         // seeds now write via DB::table() (the model's saving() guard is an
@@ -46,7 +46,7 @@ class MigrationsDoNotDependOnApplicationCodeTest extends TestCase
         // never actually needed once the write bypasses Eloquent) and forget
         // the same cache slot by hand; enable_urdu_language inlines
         // Language::flushRegistry(); resequence_target_levels_by_diamonds was
-        // already pure query-builder SQL from the 2026-09-23 #154 review.
+        // already pure query-builder SQL.
         //
         // The last one (seed_resource_write_permission_gates) went with the base migration history: a new
         // database is built from database/schema, and ResourceWriteGateSeeder plants those gates.
@@ -61,7 +61,7 @@ class MigrationsDoNotDependOnApplicationCodeTest extends TestCase
      * Keyed by repo-relative path: two modules may ship the same file name.
      */
     /**
-     * Empty since #208/#56 (2026-09-29): the one entry
+     * Empty since 2026-09-29: the one entry
      * (Modules/Payment/.../2023_08_03_151724_create_user_payments_table.php)
      * reached Modules\PaymentGateways\Enums\UserPaymentStatus::INITIAL only to set a
      * column default — 'initial' is inlined instead.

@@ -25,13 +25,23 @@ final class BaseCapabilities
      *   auth      1  the sign-in methods (LoginMethod, BindsIdentity, AuthMethodRegistry)
      *   notifier  2  1 = Notifier::send and the inbox; 2 = `opts.replace` (a notice that repeats updates the earlier row instead of adding one)
      *   settings  1  the settings store (Setting, SettingsService) and the panel's settings pages
+     *   version_payload  3  1 = VersionPayload::register/value/all/nested (a feature adds its part to the cold-start check); 2 = `takeOver` (a key moves to the feature that took it over, whichever provider boots first; the older owner's register is ignored with a warning); 3 = `register(..., public: true)` announces a key for the public answer, a key not announced (and not in VersionPayload::LEGACY_PUBLIC_KEYS) is not sent
+     *   boundaries  1  App\Support\Boundaries: today(), startOfDate(), range(), window() (the day from 00:00 GMT, the week from Sunday, the month, with no setting) and the ->atUtcDay() schedule macro
      *   users     1  the users table and the User model with the places a feature extends it through
+     *   home      1  App\Support\HomeScreens: a feature registers its home page and the admin chooses among them (a feature guards its registration with class_exists, so it is NOT in `requires`)
+     *   features  1  the feature.json contract of 12-02: the `bundles` key (a hidden feature inside the package of the one the market sells). A base without it refuses such a feature.json as an unknown key
+     *   stream_engine  1  the parts the voice rooms and the live streams share: the engine port `App\Contracts\StreamEngine` (a server with no engine binds NullStreamEngine), the data channel `App\Support\StreamData` and `App\Jobs\PushStreamDataJob`, the webhook event `App\Events\UtdStreamWebhookReceived`, the gift places port `App\Contracts\GiftRooms` (+ `App\Support\Gifts\GiftRoom`) and the PK port `App\Contracts\StreamPkBattles`
      */
     public const LEVELS = [
         'auth' => 1,
         'notifier' => 2,
         'settings' => 1,
         'users' => 1,
+        'version_payload' => 3,
+        'home' => 1,
+        'boundaries' => 1,
+        'features' => 1,
+        'stream_engine' => 1,
     ];
 
     /** @param array<string,int> $levels component => level; a test passes an older base here */

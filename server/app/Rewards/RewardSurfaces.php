@@ -8,7 +8,7 @@ namespace App\Rewards;
  * The surfaces a feature that pays rewards declares, from its own provider (the base names none of them):
  * `$this->callAfterResolving(RewardSurfaces::class, fn (RewardSurfaces $s) => $s->register('host_level', owner: 'host_level', coinReason: 'host-level'))`.
  * A surface is the name of one reward screen and one claim. It may name the origin its rewards are stored under, the reason the wallet logs
- * its coins under, and the kinds it never carries (`excludes`: a kind the owner decided that surface does not hold).
+ * its coins under, and the kinds it never carries (`excludes`: a kind that surface does not hold).
  *
  * A surface nobody declared is still a surface: the features that pay through {@see Rewards::grant()} never declared one, and they keep working.
  */

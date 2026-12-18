@@ -4,7 +4,7 @@ namespace App\Admin\Actions;
 
 use App\Admin\Support\HandleActionPolicy;
 use App\Http\Middleware\AuthenticateWeb;
-use Encore\Admin\Auth\Database\Administrator as AdminAccount;
+use App\Models\Admin as AdminAccount;
 use Encore\Admin\Actions\RowAction;
 use Illuminate\Database\Eloquent\Model;
 use Encore\Admin\Facades\Admin;
@@ -26,6 +26,7 @@ class DeleteUser extends RowAction
         return $user
             && $model instanceof AdminAccount
             && AuthenticateWeb::panelOwnsType('admin', $user->type)
+            && ! AuthenticateWeb::ownedByAFeature($model->type)
             && $user->can('delete-auth-users')
             && ! $this->isProtectedTarget($user, $model);
     }
@@ -63,6 +64,11 @@ class DeleteUser extends RowAction
     public function handle(Model $model)
     {
 
+
+        // a feature's account is deleted from the feature's own page (see AdminUserController::destroy)
+        if ($model && AuthenticateWeb::ownedByAFeature($model->type)) {
+            return $this->response()->error(__('This account belongs to a feature page. Delete it from there.'))->refresh();
+        }
 
         if ($model){
             $actor = Admin::user();

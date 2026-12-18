@@ -277,6 +277,12 @@ final class HandleActionPolicy
             return 'action is not rendered on that model';
         }
 
+        // `permissions => null` hands the whole decision to the action: a class with no authorize() of its own is allowed by the vendor
+        // for any signed-in admin, so it is refused here, for a platform admin too (read when asked, never at boot: a client's panel starts).
+        if ($permissions === null && ! self::authorizesItself($action)) {
+            return 'action registered without permissions must authorize itself';
+        }
+
         if ($action === \App\Admin\Actions\DeleteRole::class) {
             $role = $row();
 
@@ -296,6 +302,16 @@ final class HandleActionPolicy
         }
 
         return 'missing the permission the screen shows this action for';
+    }
+
+    /** The class (or a parent of the app's own) defines authorize(); the vendor's classes define none, so a class that only inherits from them does not. */
+    public static function authorizesItself(string $class): bool
+    {
+        if (! class_exists($class) || ! method_exists($class, 'authorize')) {
+            return false;
+        }
+
+        return ! str_starts_with((new \ReflectionMethod($class, 'authorize'))->getDeclaringClass()->getName(), 'Encore\\');
     }
 
     /**

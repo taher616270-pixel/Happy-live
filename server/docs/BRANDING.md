@@ -47,118 +47,74 @@ after it is opened and closed twice. There is no separate panel colour page.
 
 ## Mobile app (APK)
 
-This is the sibling `app/` repository — a neutral, ready-to-rebrand checkout
-with placeholder identity (`com.yourbrand.app`, "YOUR BRAND",
-`your-domain.com`). There is exactly one supported way to build a branded
-release APK:
+The app's code is neutral: its name, package id, icon, splash screen and deep link are set once by `tools/apply-identity.sh`, and the address of your server is given
+to the build. Nothing else in the code carries a brand. Run everything below from the root of the app's project (the folder with `pubspec.yaml`), in a bash shell (Git Bash
+on Windows).
 
+### The features of the app
+
+Skip this when the app has no feature of the market. The ZIP of a feature holds `app/`: copy what is inside it over the app's project, then register it. Do it
+once for all the features, before the steps below.
+
+```bash
+cp -r /path/to/<feature>/app/. .
+bash tools/apply-features.sh
 ```
-app/tools/build-client-apk.sh <name> [--out <dir>]
-```
 
-Do not build with a manual `flutter build apk` — the identity and endpoint
-values are `--dart-define` build flags, and this script is the only path that
-applies them safely and verifies the result. Building by hand risks shipping
-an APK with the wrong backend URL or, worse, someone else's signing key.
+Without `apply-features.sh` the build passes and the feature is not in the app. The script needs Python 3; if Git Bash on Windows does not find it, run
+`python tools/apply_features.py`, then `flutter pub get`. `lib/src/app_modules.dart` now names the module of each feature.
 
-### 1. Register your brand
+### 1. Your art and your names
 
-Edit `app/tools/clients.sh` and fill in the neutral row (or add a new key —
-either works for a single brand) in every array:
-
-- `CLIENT_APPLICATION_ID` — your Android package ID, e.g. `com.acme.live`
-- `CLIENT_ANDROID_LABEL` / `CLIENT_IOS_NAME` — the app's display name
-- `CLIENT_DEEPLINK_HOST` / `CLIENT_DEEPLINK_SCHEME` — your domain / a custom
-  URL scheme for deep links
-- `CLIENT_DART_DEFINES` — must include `API_BASE_URL`, `STORAGE_URL`
-  pointing at **your real, DNS-resolving backend**, and
-  `APP_BRAND_NAME`
-
-The build script actively checks this: it rejects `your-domain.com`,
-`example.com`, `localhost`, and any domain that doesn't resolve in DNS,
-failing loudly with a specific error rather than producing an APK that's
-silently dead on launch.
-
-### 2. Provide your brand assets
-
-Create `app/tools/brand/<name>/` containing:
+Make the folder `tools/brand/<name>/` (any short name, such as `mybrand`) with:
 
 | File | Required | Notes |
 |---|---|---|
-| `logo.png` | Yes | In-app logo + splash source |
-| `icon.png` | Yes | Launcher icon source, **1024×1024** |
-| `splash-color` | No | A hex color (e.g. `#FEC901`) for the splash background |
-| `google-services.json` | Yes, for Firebase Auth to work | From your own Firebase project's Android app |
-| `key.properties` | Yes | Android signing config (`storePassword`, `keyAlias`, `storeFile`) |
-| your `.jks` keystore | Yes | Named exactly as `storeFile` says in `key.properties` |
+| `logo.png` | Yes | the logo in the app and on the splash screen |
+| `icon.png` | Yes | the launcher icon, **1024x1024** |
+| `splash-color` | No | a hex color (such as `#FEC901`) for the splash background |
+| `stat-icon.png` | No | the small icon of a notification: white on transparent |
+| `identity` | No | the values of step 2 as lines (`app-id: com.acme.app`, `name: Acme`...), instead of the flags |
 
-**These must be exactly `logo.png` and `icon.png` — not `.jpg`, not
-`.jpeg`, not any other extension or filename.** The script that applies them
-(`apply-identity.sh`) checks for those exact filenames; anything else simply
-doesn't match the check and is skipped with no error and no warning. The
-build still succeeds — with whatever logo/icon was already in place before
-you ran it. If your rebrand didn't take, this is almost always why: check
-the exact filename and extension.
+**The names must be exactly `logo.png` and `icon.png`, and the files real PNG files.** A `logo.jpg` is skipped without an error, and the build keeps the picture that was there.
 
-Don't have a keystore yet? Create one:
+### 2. Apply them
+
+The script finds the project through git, so a project made from an unpacked archive needs `git init` once.
+It also needs Python 3 with Pillow (it draws the icon of the notifications):
 
 ```bash
-keytool -genkeypair -v -keystore your-app.jks -keyalg RSA -keysize 2048 \
-  -validity 10000 -alias your-alias
+pip install pillow
+git init && git add -A && git commit -m "first"
+tools/apply-identity.sh mybrand --app-id com.acme.app --name "Acme" --description "Acme app" --url-scheme acme --deep-link-host acme.com
 ```
 
-Keep this file and its password permanently — losing it means you can never
-publish an update to the same Play Store listing again.
+It prints one line for each value it set, regenerates the icons and the splash screen, and ends with `apply-identity: done`. A line that starts with `!!` is a step that
+failed. Running it again with the same values changes nothing. Choose the application id with care: it can never change after the first release on a store.
 
-A note on the password: with a PKCS12 keystore (the modern default), the key
-password and the store password must be identical. If they differ, the build
-fails when it tries to open the key, not when it creates the keystore.
-
-### 3. Build
-
-From the `app/` repository root, in a bash shell (Git Bash on Windows):
+### 3. The signing key
 
 ```bash
-tools/build-client-apk.sh <name> --out /path/to/output
+keytool -genkeypair -keystore android/app/upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Prerequisites on the build machine: Flutter SDK, the Android SDK's
-`build-tools` (for `apksigner`), a JDK (for `keytool`), and `bash`.
+Describe it in `android/key.properties` (git ignores both files); `storeFile` is relative to `android/app`:
 
-The script, in order:
+```properties
+storePassword=...
+keyPassword=...
+keyAlias=upload
+storeFile=upload.jks
+```
 
-1. Reads your entry from `clients.sh` and validates the API domain resolves.
-2. Copies your brand assets and signing files into place
-   (`apply-identity.sh`, plus `google-services.json`/`key.properties`/the
-   keystore).
-3. **Pre-build identity guard** — confirms `applicationId` in
-   `build.gradle`, `package_name` in `google-services.json`, and that your
-   keystore actually opens with the password in `key.properties`. Any
-   mismatch aborts before Flutter even runs.
-4. Runs `flutter build apk --release` with your defines.
-5. Confirms the API host is actually baked into the compiled binary (not
-   just passed as a flag that got dropped somewhere in the build).
-6. **Post-build signature guard** — computes the SHA-256 of the certificate
-   inside the built APK and compares it against your keystore's own
-   certificate, computed fresh from the `.jks` file itself. A mismatch fails
-   the build and no APK is delivered — this is what prevents an old build
-   (or someone else's signed APK) from ever being handed off as yours.
-7. Copies the result to your `--out` directory as
-   `<Name>-Live-<version>-<MMDD>.apk`.
+With a PKCS12 keystore (the default of a modern JDK) the two passwords must be the same: if they differ, the build fails when it opens the key. Keep the file and its
+password for good: **without them you can never publish an update of the same app.**
 
-Any guard failure stops the process with no APK produced — that's the point:
-there is no path through this script that can silently ship the wrong brand
-or the wrong signature.
+### 4. Build
 
-### What the build script does *not* change
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=https://yourdomain.com
+```
 
-`applicationId` in `build.gradle` and `android:label` / the deep-link host in
-`AndroidManifest.xml` are **verified** by the identity guard, not written by
-it. Set them yourself before your first build — the guard exists to stop you
-shipping a mismatch, not to fix one.
-
-Android's `namespace` value in `build.gradle` (distinct from
-`applicationId`) is also not touched by this tooling. It's an internal
-Gradle/Java package-naming detail, invisible in the installed app, the Play
-Store listing, or anything a user sees — only `applicationId` determines the
-app's real identity.
+`API_BASE_URL` is the host only, without `/api` and without a slash at the end. A build without it starts an app that reaches no server. For push notifications put the
+`google-services.json` of the same application id in `android/app/` before you build. The app's own `README.md` has the other build values.

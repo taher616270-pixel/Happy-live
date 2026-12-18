@@ -50,7 +50,7 @@ final class BigNumberColumns
         'user_target.target_days' => 'days',
         'user_target.target_hours' => 'hours',
         'user_target.target_agency_share' => 'a percent (the agency share of the level)',
-        'additional_infos.salary' => 'whole dollars an applicant types on the agency form (the earnings he expects): an answer, never summed or paid (Salim 11-17)',
+        'additional_infos.salary' => 'whole dollars an applicant types on the agency form (the earnings he expects): an answer, never summed or paid (11-17)',
         'admin_rewards.gave_reward_no' => 'count',
         'admin_rewards.no_reward' => 'a flag',
         'charges.amount_type' => 'a kind',
@@ -59,8 +59,8 @@ final class BigNumberColumns
         'gifts.music_gift' => 'a flag',
         'users.earnings_transfer_enabled' => 'a flag',
         'admin_users.earnings_transfer_enabled' => 'a flag',
-        'f_moments__scores.points' => 'a ranking score (decaying), not an amount of value; owner decision 11-16',
-        'f_moments__scores.score' => 'a ranking score (decaying), not an amount of value; owner decision 11-16',
+        'f_moments__scores.points' => 'a ranking score (decaying), not an amount of value',
+        'f_moments__scores.score' => 'a ranking score (decaying), not an amount of value',
     ];
 
     /**
@@ -68,7 +68,7 @@ final class BigNumberColumns
      * no figure in it to protect, and a migration for it would be churn).
      */
     public const DEAD = [
-        'targets.coin' => 'no reader or writer since the levels carry absolute dollar amounts (11-11); removed with the dead code card of the split plan (Salim 11-17)',
+        'targets.coin' => 'no reader or writer since the levels carry absolute dollar amounts (11-11); removed with the dead code card of the split plan (11-17)',
     ];
 
     /**

@@ -32,6 +32,10 @@ RUN set -eux; \
     test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
     ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
 
+# MariaDB's client refuses the self-signed certificate of the compose stack's own MySQL 8; what is left out, and when, is written in the script
+COPY docker/mysql-client.sh /usr/local/bin/mysql
+RUN chmod 755 /usr/local/bin/mysql && mysql --version > /dev/null
+
 # git, unzip and composer live in this stage only: nothing from it reaches the image except /app/vendor.
 FROM base AS vendor
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
@@ -100,4 +104,8 @@ ENV LOG_LEVEL=error
 
 EXPOSE 8000
 
+# the public files of the ENABLED features (Modules/<M>/Resources/public) are published to /app/public when the container STARTS
+# (docker/app-entrypoint.sh): /app/public is not a volume, so a recreated container would start without them; the switch file is on the storage volume
+RUN chmod +x /app/docker/app-entrypoint.sh
+ENTRYPOINT ["/app/docker/app-entrypoint.sh"]
 CMD ["/usr/bin/supervisord", "-n", "-c", "/etc/supervisor/conf.d/supervisord.conf"]

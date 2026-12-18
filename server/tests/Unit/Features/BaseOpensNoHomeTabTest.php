@@ -8,7 +8,7 @@ use App\Support\HomeTabs;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Owner's decision: the base has ONE tab, "me". Every other home tab is opened by the feature that draws it, from its own provider
+ * The base has ONE tab, "me". Every other home tab is opened by the feature that draws it, from its own provider
  * (HomeTabs::open), and the rooms register theirs when they open. So a base alone answers no tab, and nothing under app/, config/,
  * routes/ or database/ opens one or names a tab key such as 'room' for it.
  */

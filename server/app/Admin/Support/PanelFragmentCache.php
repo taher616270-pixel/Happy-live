@@ -34,6 +34,8 @@ final class PanelFragmentCache
 
     private const EPOCH_KEY = 'panel_fragment_epoch';
 
+    private const ADMIN_EPOCH_KEY = 'panel_fragment_admin_epoch:';
+
     /**
      * tables a cached fragment is built from: a write to any of them moves the epoch. `app_features` closes a feature's screens and hides
      * them from the menu (FeatureScreens::pruneMenuTree), so switching a feature on or off must redraw it.
@@ -93,6 +95,12 @@ final class PanelFragmentCache
         Cache::forever(self::EPOCH_KEY, (string) hrtime(true));
     }
 
+    /** this administrator's own epoch: a change that concerns only his sidebar (a dot he has seen) draws his fragments again and nobody else's */
+    public static function bumpAdmin(int $adminId): void
+    {
+        Cache::forever(self::ADMIN_EPOCH_KEY . $adminId, (string) hrtime(true));
+    }
+
     public static function epoch(): string
     {
         return (string) (Cache::get(self::EPOCH_KEY) ?? '0');
@@ -111,7 +119,7 @@ final class PanelFragmentCache
             // the links in the markup are absolute (admin_url(), url()): another domain or scheme is another entry
             md5(request()->getSchemeAndHttpHost()),
             app()->getLocale(),
-            self::epoch(), self::modulesStamp(), self::codeVersion(),
+            self::epoch(), (string) (Cache::get(self::ADMIN_EPOCH_KEY . (int) $admin->id) ?? '0'), self::modulesStamp(), self::codeVersion(),
         ]);
 
         return (string) Cache::remember($key, self::TTL_SECONDS, static fn () => (string) $render());

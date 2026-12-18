@@ -102,7 +102,7 @@ namespace Tests\Feature\Features {
             ProfileTabs::register('fs_fixture_tab', self::OWNER, 'Fixture', fn () => 'tab');
             UserRowActions::register('fs_fixture_action', self::OWNER, fn () => null);
             UserPayload::register('fs_fixture_key', self::OWNER, fn () => 'payload');
-            VersionPayload::register('fs_fixture_flag', self::OWNER, fn () => true);
+            VersionPayload::register('fs_fixture_flag', self::OWNER, fn () => true, public: true);
             FeatureCalls::register('fsfixture.answer', self::OWNER, fn () => 'from the feature');
             Event::listen('fs.fixture.event', [CountsEvents::class, 'handle']);
             Route::get('/fs-fixture-route', [FixtureController::class, 'index']);

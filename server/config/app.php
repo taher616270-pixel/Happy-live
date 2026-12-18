@@ -108,13 +108,14 @@ return [
     | Application Timezone
     |--------------------------------------------------------------------------
     |
-    | Here you may specify the default timezone for your application, which
-    | will be used by the PHP date and date-time functions. We have gone
-    | ahead and set this to a sensible default for you out of the box.
+    | The product has no time zone of its own: every server
+    | counts its days from 00:00 GMT, so the zone is fixed here and an APP_TIMEZONE
+    | in an .env is not read. App\Support\Boundaries is the one place that works
+    | a day, a week and a month out.
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'UTC'),
+    'timezone' => 'UTC',
 
     // Where settings() keeps its JSON store (App\Classes\AppSetting::dataPath).
     // Unset on every real install; only the test bootstraps set it, so a test

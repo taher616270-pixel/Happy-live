@@ -7,7 +7,7 @@ namespace Tests\Unit\Deploy;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The structure of the two images, checked without building them (the laptop has no docker; the build is checked by a person on appgo-test).
+ * The structure of the two images, checked without building them (the build is checked by a person on a server).
  * 17.7GB images came from: storage copied into the image and then copied again by chmod -R, two images with no layer in common, and build tools
  * (git, unzip, vim, composer, the -dev packages) shipped in the final image.
  */

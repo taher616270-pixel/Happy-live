@@ -13,7 +13,7 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * The defects the API inventory of appgo-test found in the base's own routes (2026-11-02): each case builds the broken shape and
+ * The defects an inventory of the API found in the base's own routes: each case builds the broken shape and
  * asserts the repaired answer.
  */
 final class BaseApiDefectsTest extends TestCase

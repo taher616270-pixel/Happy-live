@@ -64,7 +64,7 @@ final class FeatureCommandsModulesPathTest extends TestCase
         $this->assertSame('/qa/elsewhere/Modules', ModulesPath::get());
 
         // remove and verify build their objects themselves, so the proof is that all four take the folder from that one place
-        foreach (['Install', 'Upgrade', 'Remove', 'Verify'] as $c) {
+        foreach (['Install', 'Upgrade', 'Remove', 'Verify', 'Validate'] as $c) {
             $src = (string) file_get_contents(base_path("app/Console/Commands/Feature{$c}.php"));
             $this->assertStringContainsString('ModulesPath::get()', $src, "Feature{$c} must read the modules folder from ModulesPath");
             $this->assertStringNotContainsString("base_path('Modules')", $src, "Feature{$c} spells the default itself");

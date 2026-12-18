@@ -148,7 +148,8 @@ final class FeatureAfterInstallHookTest extends TestCase
 
         $this->assertSame(['jthooka'], $done['installed']);
         $this->assertSame(['jthooka:sync' => ['ran' => true, 'ok' => false]], $done['after_install']);
-        Log::shouldHaveReceived('warning')->once();
+        // the hook's own warning, by name: the install also imports the base's app texts, whose report has warnings of its own (i18n.value_rejected)
+        Log::shouldHaveReceived('warning')->withArgs(fn ($message) => str_starts_with((string) $message, 'after-install hook jthooka:sync did not finish OK'))->once();
     }
 
     public function test_a_feature_without_hooks_adds_nothing_to_the_result(): void

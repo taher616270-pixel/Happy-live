@@ -29,36 +29,12 @@ class VersionController extends Controller
     public function versionAndCache(Request $request)
     {
         $version = $request->version;
-        $versionName = $request->version_name;
 
         $osPrefix = $request->OS == 'Huawei' ? 'huawei' : ($request->OS == 'IOS' ? 'ios' : 'android');
 
-        $versionNames = json_decode(settings()->get($osPrefix . '_version_names') ?? '[]', true);
-        if (!is_array($versionNames)) $versionNames = [];
-
-        // Only persist the version-names map when this build is genuinely new
-        // (or its name changed). The old code wrote on EVERY request, turning the
-        // client open endpoint into a constant settings.json writer and a prime
-        // source of the lost-update race. Reads/response data are unchanged.
-        if ($versionName !== null && intval($version) > 0) {
-            $versionKey = strval(intval($version));
-            if (($versionNames[$versionKey] ?? null) !== $versionName) {
-                $versionNames[$versionKey] = $versionName;
-                settings()->set($osPrefix . '_version_names', json_encode($versionNames));
-            }
-        }
-
-        $existingCurrent = intval(settings()->get($osPrefix . '_current_version') ?? 0);
-        $newCurrent = max($existingCurrent, intval($version));
-        if ($newCurrent !== $existingCurrent) {
-            settings()->set($osPrefix . '_current_version', $newCurrent);
-        }
-        if (isset($versionNames[strval($newCurrent)])
-            && settings()->get($osPrefix . '_current_version_name') !== $versionNames[strval($newCurrent)]) {
-            settings()->set($osPrefix . '_current_version_name', $versionNames[strval($newCurrent)]);
-        }
-
-        $currentVersion  = settings()->get($request->OS == 'Huawei' ? 'huawei_current_version' : ($request->OS == 'IOS' ? 'ios_current_version' : 'android_current_version'));
+        // The open endpoint of every phone, with no login, WRITES NOTHING to the settings. It used to raise {os}_current_version to any number a
+        // caller sent and to store any version name under any number, so anyone on the internet could set the current version to 999999 or grow
+        // settings.json (read on every request) without limit. The current version is what the admin saves in Settings > App Updates.
 
         /*if ($version > $currentVersion){
             return Common::apiResponse(false, __('api_responses.disabled_version'));
@@ -176,7 +152,8 @@ class VersionController extends Controller
 
         //update current version for user
 
-        return response()->json($data);
+        // the answer is public: no key of a secret-looking name leaves, wherever it came from (a feature's part, its app_check_cache extras, the base)
+        return response()->json(\App\Support\VersionPayload::withoutSecrets($data, 'app-check'));
     }
 
     private function isAuth(): array

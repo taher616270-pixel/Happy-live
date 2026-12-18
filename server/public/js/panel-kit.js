@@ -173,7 +173,7 @@
   }
   var tabsWatcher = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (x) { keepActiveInView(x.target); }); }) : null;
   function fitAllTabs() {
-    document.querySelectorAll('.pnl-tabs:not(.pnl-tabs--pill):not(.pnl-tabs--wrap)').forEach(function (s) {
+    document.querySelectorAll('.pnl-tabs:not(.pnl-tabs--wrap)').forEach(function (s) {
       centreActiveTab(s, false);
       if (tabsWatcher && !s.hasAttribute('data-fit-watched')) { s.setAttribute('data-fit-watched', ''); tabsWatcher.observe(s); }
     });

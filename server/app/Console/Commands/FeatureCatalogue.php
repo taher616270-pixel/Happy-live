@@ -20,6 +20,8 @@ use Illuminate\Console\Command;
  *   feature:catalogue <slug> --sign   write the module's signature.json (folder + content hash + version + ledger), signed with the key FEATURE_SIGNING_KEY names (--sign-release is the same)
  *   feature:catalogue <slug> --sign-dev            write signature.dev.json: the dev build of the module (no ledger, [Unreleased] allowed), signed with the DEV key FEATURE_DEV_SIGNING_KEY names; only a server on FEATURES_CHANNEL=dev trusts it
  *   feature:catalogue --sign-dev --all-changed     the dev build of every catalogue module whose folder is not accepted by the dev channel as it stands (changed since its last signature)
+ *   feature:catalogue <slug> --sign-local          write signature.local.json: the server owner's own change to a module we released, signed with the owner's key FEATURE_LOCAL_SIGNING_KEY names (app/Features/signing-local.pub, made by feature:local-key)
+ *                                                  one feature at a time, by name: a local signature says "I read this change", so nothing signs every changed folder at once
  *   feature:catalogue --reserve       write app/Features/reserved-slugs.json: the slugs and app switches of every verified signed module (kept: names already in it), signed with the same key; it ships with the base
  *   feature:catalogue --json          the catalogue.json the market reads: version, release date, changelog and hash of every signed module
  * Reads and writes files only; it never touches the database.
@@ -32,7 +34,7 @@ class FeatureCatalogue extends Command
     /** test seam: the app guard's runner (appRepo, slug) => [exit, stdout], instead of running python on the app checkout */
     public static ?\Closure $appRunner = null;
 
-    protected $signature = 'feature:catalogue {slug? : a catalogue name} {--sign : record the module on disk as the signed build of this name} {--sign-release : the same as --sign, named for the channel} {--sign-dev : write signature.dev.json, the dev build of the module, signed with the dev key (the dev channel only trusts it)} {--all-changed : with --sign-dev and no slug: every catalogue module (or dev-signed module) the dev channel does not accept as it stands} {--app-repo= : the app repository checkout the ui_kit guard runs on when signing (or APP_REPO_PATH)} {--reserve : write reserved-slugs.json, the signed list of first-party slugs and app switches that travels with the base} {--json : print catalogue.json (version, release date, changelog, hash of every signed module)}';
+    protected $signature = 'feature:catalogue {slug? : a catalogue name} {--sign : record the module on disk as the signed build of this name} {--sign-release : the same as --sign, named for the channel} {--sign-dev : write signature.dev.json, the dev build of the module, signed with the dev key (the dev channel only trusts it)} {--sign-local : write signature.local.json, the change of the server owner to a module we released, signed with the key of the owner} {--all-changed : with --sign-dev and no slug: every catalogue module (or dev-signed module) the dev channel does not accept as it stands} {--app-repo= : the app repository checkout the ui_kit guard runs on when signing (or APP_REPO_PATH)} {--reserve : write reserved-slugs.json, the signed list of first-party slugs and app switches that travels with the base} {--json : print catalogue.json (version, release date, changelog, hash of every signed module)}';
 
     protected $description = 'Check or sign the first-party catalogue names (content hash and version of each shipped feature module); --json prints what the market shows';
 
@@ -53,19 +55,25 @@ class FeatureCatalogue extends Command
         }
 
         $dev = (bool) $this->option('sign-dev');
+        $local = (bool) $this->option('sign-local');
         $release = (bool) $this->option('sign') || (bool) $this->option('sign-release');
-        if ($dev && $release) {
-            $this->error('--sign-dev and --sign/--sign-release are two different signatures: give one.');
+        if ((int) $dev + (int) $local + (int) $release > 1) {
+            $this->error('--sign/--sign-release, --sign-dev and --sign-local are different signatures: give one.');
 
             return self::FAILURE;
         }
         if ($this->option('all-changed') && ! $dev) {
-            $this->error('--all-changed goes with --sign-dev.');
+            $this->error($local
+                ? '--all-changed does not go with --sign-local: name the feature (feature:catalogue <slug> --sign-local) once you have read what changed in it.'
+                : '--all-changed goes with --sign-dev.');
 
             return self::FAILURE;
         }
         if ($dev) {
             return $this->signDev($modules, $slug === null ? null : (string) $slug);
+        }
+        if ($local) {
+            return $this->signLocal($catalogue, $modules, $slug === null ? null : (string) $slug);
         }
 
         if ($slug === null) {
@@ -78,6 +86,10 @@ class FeatureCatalogue extends Command
                 }
                 $why = $catalogue->problemInFull($name, "{$modules}/{$e['module']}");
                 $version = $this->versionOf("{$modules}/{$e['module']}") ?? '?';
+                if ($why === null && $catalogue->isLocalFork($name, "{$modules}/{$e['module']}")) {
+                    $this->line("<fg=yellow>local</>     {$name}  {$version}  - your change to our release {$catalogue->localBuild($name)['base_version']} (local build {$catalogue->localBuild($name)['build']}); a market update replaces it");
+                    continue;
+                }
                 $this->line(($why === null ? 'signed    ' : '<fg=red>STALE</>     ') . $name . "  {$version}" . ($why === null ? '' : "  - {$why}"));
                 $stale += $why === null ? 0 : 1;
             }
@@ -157,6 +169,41 @@ class FeatureCatalogue extends Command
 ");
             FirstPartyCatalogue::forget();
             $this->info("dev-signed {$name} {$signed['base_version']}-dev.{$signed['build']}: module {$signed['dir']}, sha256 {$signed['hash']}, app kit clean at app commit {$signed['app_commit']}. Only a server on FEATURES_CHANNEL=dev trusts it.");
+        }
+
+        return $failed > 0 ? self::FAILURE : self::SUCCESS;
+    }
+
+    /** the owner's local build of ONE feature, named: never a batch of whatever changed (a planted file would be signed unseen) */
+    private function signLocal(FirstPartyCatalogue $catalogue, string $modules, ?string $slug): int
+    {
+        if ($slug === null) {
+            $this->error('Name the feature: feature:catalogue <slug> --sign-local.');
+
+            return self::FAILURE;
+        }
+        try {
+            $localPublic = ReleaseSignature::localPublicKey();
+            $secret = ReleaseSignature::localSecretKeyFromEnv($localPublic);
+        } catch (ReleaseRefused $e) {
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+        $slugs = [$slug];
+        $failed = 0;
+        foreach ($slugs as $name) {
+            try {
+                $signed = ReleaseSigner::signLocal($catalogue, $modules, $name, $localPublic);
+                $doc = ReleaseSignature::signLocal($name, $signed['dir'], $signed['base_version'], $signed['hash'], $signed['build'], $secret);
+            } catch (ReleaseRefused $e) {
+                $this->error("{$name}: " . $e->getMessage());
+                $failed++;
+                continue;
+            }
+            file_put_contents("{$modules}/{$signed['dir']}/" . ReleaseSignature::LOCAL_FILE, json_encode($doc, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+            FirstPartyCatalogue::forget();
+            $this->info("locally signed {$name} (your change to our release {$signed['base_version']}, local build {$signed['build']}): module {$signed['dir']}, sha256 {$signed['hash']}. Run feature:cache, then reload the workers.");
         }
 
         return $failed > 0 ? self::FAILURE : self::SUCCESS;

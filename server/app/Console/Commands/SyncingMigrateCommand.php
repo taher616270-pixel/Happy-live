@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Support\Sync\AppSync;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * `php artisan migrate`, and on a server that already ran migrations (an update) it ends with the sync of AppSync, so the sidebar, the
@@ -19,6 +21,21 @@ use Illuminate\Support\Facades\Log;
  */
 class SyncingMigrateCommand extends MigrateCommand
 {
+    /**
+     * The sync runs the new migrations of a feature with `migrate --path` (feature:upgrade), and artisan has ONE object per command: that inner
+     * run is this same object, and the framework points its output at the inner run's buffer and leaves it there. Everything the outer migrate
+     * said afterwards, the refusal of a feature included, went into that buffer: the server owner saw exit 1 and no word of why.
+     */
+    public function run(InputInterface $input, OutputInterface $output): int
+    {
+        $outer = [$this->input, $this->output, $this->components];
+        try {
+            return parent::run($input, $output);
+        } finally {
+            [$this->input, $this->output, $this->components] = $outer;
+        }
+    }
+
     public function handle()
     {
         $existing = $this->shouldSync();
@@ -42,7 +59,7 @@ class SyncingMigrateCommand extends MigrateCommand
         return (int) parent::handle();
     }
 
-    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>} */
+    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>,reasons?:array<int,string>} */
     protected function runSync(callable $say): array
     {
         return (new AppSync())->run($say);
@@ -75,6 +92,9 @@ class SyncingMigrateCommand extends MigrateCommand
         }
         if (! $result['ok']) {
             $this->components->error('The sync after migrate failed at: ' . implode(', ', $result['failed']) . '. The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
+            foreach ($result['reasons'] ?? [] as $reason) {
+                $this->error($reason);
+            }
 
             return false;
         }

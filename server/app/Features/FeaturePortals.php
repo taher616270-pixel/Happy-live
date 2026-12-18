@@ -138,7 +138,7 @@ final class FeaturePortals
     }
 
     /**
-     * Read from the module FOLDERS that are on this server, not from the registry on purpose: a buyer's install (or appgo-test) that does not
+     * Read from the module FOLDERS that are on this server, not from the registry on purpose: a buyer's install (or a development server) that does not
      * carry the feature that owns a portal simply does not know that portal, and a screen of it waits (awaitsPortal) instead of refusing the install.
      *
      * @return array{portals: array<string,string>, positions: array<string,string>}

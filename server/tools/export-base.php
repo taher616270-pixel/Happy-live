@@ -127,6 +127,12 @@ if ($pubRaw === false || $sig === false || strlen($sig) !== SODIUM_CRYPTO_SIGN_B
 ");
     exit(1);
 }
+// a server owner's local signing key or a local signature never ships in our base (a local key there could sign changes to every buyer's modules)
+require_once __DIR__ . '/lib/local-signing-leftovers.php';
+if (($leftovers = local_signing_leftovers($target)) !== []) {
+    fwrite(STDERR, "the export carries local signing files, which never ship in our base: " . implode(', ', $leftovers) . "\n");
+    exit(1);
+}
 @unlink("{$target}/docs/API.md");
 file_put_contents("{$target}/VERSION", $release . "\n");
 // BUILD_SHA names the commit the archive was cut from: two copies of one release cannot be told apart by VERSION alone.

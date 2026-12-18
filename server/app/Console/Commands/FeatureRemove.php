@@ -63,7 +63,7 @@ class FeatureRemove extends Command
 
         foreach ($plan['order'] as $slug) {
             $s = $plan['steps'][$slug];
-            $this->line("remove  {$slug}  (module {$s['module']}, switch {$s['app_switch']})");
+            $this->line("remove  {$slug}  (module {$s['module']}, switch {$s['app_switch']}" . ($s['switch_kept_for'] !== null ? " stays open: {$s['switch_kept_for']} carries it" : '') . ')');
             foreach ($s['preflight'] as $p) {
                 $this->line(sprintf('      preflight %s (%s): %s', $p['command'], $p['blocking'] ? 'blocking' : 'warning', $p['exit'] === 0 ? 'clear' : 'PENDING'));
             }

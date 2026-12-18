@@ -11,6 +11,12 @@ final class TranslationText
     /** The language the keys are written in. It is never counted as missing. */
     public const SOURCE_LANGUAGE = 'en';
 
+    /** English in any regional form (en, en-GB, en_US): the keys are already written in it, so it is never completed from another language */
+    public static function isSourceLanguage(string $code): bool
+    {
+        return preg_match('/^en([-_]|$)/i', $code) === 1;
+    }
+
     /**
      * The namespace the app's own keys live under. The translator never asks for it, so these rows can never change what the
      * server renders; they exist to be handed to the app as its bundle.

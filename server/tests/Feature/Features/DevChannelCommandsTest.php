@@ -48,7 +48,7 @@ final class DevChannelCommandsTest extends TestCase
 
         FeatureCatalogue::$appRunner = fn (string $repo, string $slug): array => [0, json_encode(['covered' => true, 'commit' => 'abc', 'dirty' => false, 'violations' => []])];
         FeatureChannel::$override = null;
-        // the server that runs this (appgo-test) sets FEATURES_CHANNEL=dev for itself: "no override" here means the default channel, not the machine's setting
+        // the server that runs this (a development server) sets FEATURES_CHANNEL=dev for itself: "no override" here means the default channel, not the machine's setting
         config(['features.channel' => 'release']);
         FirstPartyCatalogue::forget();
 

@@ -114,9 +114,10 @@ class AppFeatureController extends MainController
 
         $services = $this->servicesBySwitch();
         $notes = \App\Support\FeatureRegistrations::cardNotes();
+        $requiresWarnings = \App\Features\FeatureRegistry::make()->warnings();
         foreach ($features as $feature) {
             $cards[] = [
-                'note'      => isset($notes[$feature->slug]) ? $notes[$feature->slug]($feature) : null,
+                'note'      => trim((isset($notes[$feature->slug]) ? (string) $notes[$feature->slug]($feature) : '') . ' ' . implode(' ', $requiresWarnings[$feature->slug] ?? [])) ?: null,
                 'services'  => $services[$feature->slug] ?? [],
                 'toggle'    => 'feature',
                 'key'       => $feature->id,

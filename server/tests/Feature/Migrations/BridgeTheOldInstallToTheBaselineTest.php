@@ -12,7 +12,7 @@ use Tests\TestCase;
  * The baseline (database/schema/mysql-schema.sql) loads on an empty database only; an install older than 10-22 reaches 2026_10_31_000000 without
  * the tables and columns the removed migrations made, and `migrate` dies there (Table 'notification_templates' doesn't exist) with the rest never run.
  * 2026_10_11_000000_bridge_the_tables_between_the_old_install_and_the_baseline makes them. Proved on real scratch MySQL databases:
- *   (a) an install shaped like Meow Live's (the 5 tables and the 13 columns gone, users under the old names, expires_at with no default) and
+ *   (a) an install of the old shape (the 5 tables and the 13 columns gone, users under the old names, expires_at with no default) and
  *       one that also lacks the other 7 tables: a full `migrate` passes to the last migration, the tables and columns are the baseline's, the rows are kept/filled;
  *   (b) a database built from the baseline: the bridge changes nothing;
  *   (c) the bridge run twice leaves what the first run left.
@@ -70,8 +70,8 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
         return $db;
     }
 
-    /** the shape of an install that predates 10-22 (what Meow Live had), with rows that the removed migrations used to fill */
-    private function makeItMeowShaped(\Illuminate\Database\Connection $db, bool $alsoWithoutTheSeven): void
+    /** the shape of an install that predates 10-22, with rows that the removed migrations used to fill */
+    private function makeItOldShaped(\Illuminate\Database\Connection $db, bool $alsoWithoutTheSeven): void
     {
         $drop = $alsoWithoutTheSeven ? array_merge(self::FIVE, self::SEVEN) : self::FIVE;
         foreach ($drop as $table) {
@@ -174,10 +174,10 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
         $this->assertSame([true, false], $db->table('bans')->orderBy('id')->pluck('expiry_notified_at')->map(fn ($v) => $v !== null)->all());
     }
 
-    public function test_a_meow_shaped_install_migrates_to_the_last_migration_and_ends_as_the_baseline(): void
+    public function test_an_old_shaped_install_migrates_to_the_last_migration_and_ends_as_the_baseline(): void
     {
         $db = $this->scratch('a5');
-        $this->makeItMeowShaped($db, false);
+        $this->makeItOldShaped($db, false);
 
         $default = $db->selectOne('SELECT /*+ MAX_EXECUTION_TIME(10000) */ COLUMN_DEFAULT d FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', ['auth_email_codes', 'expires_at']);
         $this->assertNull($default->d, 'the shape under test has no default on expires_at');
@@ -190,7 +190,7 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
     public function test_an_install_without_the_five_the_seven_and_the_columns_migrates_to_the_last_migration(): void
     {
         $db = $this->scratch('a12');
-        $this->makeItMeowShaped($db, true);
+        $this->makeItOldShaped($db, true);
 
         $this->migrateAll();
 
@@ -223,7 +223,7 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
     public function test_the_bridge_run_twice_on_a_shaped_install_leaves_what_the_first_run_left(): void
     {
         $db = $this->scratch('c');
-        $this->makeItMeowShaped($db, true);
+        $this->makeItOldShaped($db, true);
 
         $default = DB::getDefaultConnection();
         DB::setDefaultConnection(self::CONNECTION);
@@ -265,7 +265,7 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
     public function test_the_views_on_uuid_answer_on_uid_after_the_bridge_and_keep_their_security_type(): void
     {
         $db = $this->scratch('views');
-        $this->makeItMeowShaped($db, false);
+        $this->makeItOldShaped($db, false);
         $this->makeTheViews($db);
 
         $this->runBridge($db);
@@ -283,7 +283,7 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
     public function test_the_permission_and_menu_rows_named_after_uuid_are_renamed(): void
     {
         $db = $this->scratch('screens');
-        $this->makeItMeowShaped($db, false);
+        $this->makeItOldShaped($db, false);
         $db->table('admin_permissions')->insert(['name' => 'Users uuid', 'slug' => 'users.uuid', 'http_path' => '/users/uuid']);
         $db->table('admin_menu')->insert(['title' => 'Uuid list', 'icon' => 'x', 'uri' => 'users/uuid']);
 
@@ -308,7 +308,7 @@ final class BridgeTheOldInstallToTheBaselineTest extends TestCase
     public function test_the_bridge_keeps_the_rows_of_a_table_that_exists(): void
     {
         $db = $this->scratch('rows');
-        $this->makeItMeowShaped($db, false);
+        $this->makeItOldShaped($db, false);
         $db->table('translation_keys')->insert(['key_text' => 'hello', 'key_hash' => str_repeat('a', 40)]);
         $db->table('user_notification_prefs')->insert(['user_id' => 1, 'type_key' => 'x']);
 

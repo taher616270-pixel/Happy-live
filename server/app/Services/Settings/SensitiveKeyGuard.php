@@ -51,12 +51,11 @@ class SensitiveKeyGuard
         'smtp_encryption',
         'mail_from_address',
         'mail_from_name',
-        // the retired week (#1314) and the two marks the freeze commands write: whoever could write a mark could let the setting go before the week was frozen,
-        // and whoever could write week_start would bring a second week back. Only the freeze commands and the retiring write them, inside withGuardedKeyWrite().
+        // the retired week: whoever could write week_start would bring a second week back. Only the retiring (RetireWeekSettings) writes them, inside withGuardedKeyWrite().
         'week_start',
         'week_end',
-        'week_freeze_done_at.ranking',
-        'week_freeze_done_at.salary',
+        // the one frozen week the data migration writes (App\Support\Boundaries): nobody moves the week from the panel
+        'week_cutover',
     ];
 
     /** @var array<string, list<string>> owner => keys a feature asked to be write-protected */
