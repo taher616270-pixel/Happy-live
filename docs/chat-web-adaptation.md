@@ -104,12 +104,33 @@ toggles, size caps, link preview; contact: support name/avatar), and
 Pusher status (configured yes/no per variable name only, missing-key
 warning, setup guidance, optional signed connection check, audited).
 
-**Configuration** — names only, never values in the repo:
-`PUSHER_APP_ID`, `PUSHER_KEY` (public, served to client via chat config),
-`PUSHER_SECRET`, `PUSHER_CLUSTER`, `PUSHER_ENCRYPTION_MASTER_KEY_BASE64`.
-Non-secrets as wrangler vars, secrets via `wrangler secret`, documented in
-`.env.example`/README. The owner sets real values in Cloudflare/Laravel
-secrets; they are never requested in chat.
+**Configuration — entered in the control panel, applied automatically**
+(owner requirement): the panel gets a Pusher settings section where the
+owner enters `app_id`, `key`, `secret`, `cluster`, and
+`encryption_master_key_base64`; saving applies immediately with no
+redeploy or file edits, and chat activates automatically after a
+successful save/connection test. Security requirements:
+
+- Owner-only editing, with re-confirmation/password check where the panel
+  supports it; every save/change/test is audited in `admin_audit_logs`
+  **without recording values**.
+- Secrets are encrypted at rest (migration `0072`:
+  `pusher_panel_settings` stores AES-GCM ciphertext + IV per key) using a
+  single server-side deploy secret, `SETTINGS_ENCRYPTION_KEY` — the one
+  documented deployment-time secret; daily operation needs no manual
+  Cloudflare/Laravel secret handling. If Laravel needs the same values,
+  it reads them through its own encrypted settings, never plaintext sync.
+- Stored secrets are **never returned to the panel**: it shows only
+  entered/not-entered state and a mask; leaving a field blank on edit
+  keeps the current value.
+- "Test connection" performs a real signed Pusher request and shows the
+  result; missing or failing keys show a clear warning in the panel.
+- Clients receive only public values (`key`, `cluster`) from the chat
+  config API; `secret` and the encryption master key never leave the
+  server.
+- The panel documents, briefly: create a Pusher Channels app, enable
+  client events, enable encrypted channels, generate the encryption
+  master key, then paste the five values and test.
 
 **Missing keys behaviour** — as in the original feature: chat endpoints
 return `503 chat_needs_pusher` and the UI shows chat as unavailable,
