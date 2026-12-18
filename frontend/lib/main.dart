@@ -100,11 +100,11 @@ Future<void> main() async {
 class HappyLiveApp extends StatelessWidget {
   const HappyLiveApp({super.key});
 
-  static Color get background => HL.c(0xFF0B0A12);
-  static Color get surface => HL.c(0xFF181724);
-  static Color get gold => HL.c(0xFFF0A62B);
-  static Color get purple => HL.c(0xFFF0A62B);
-  static const muted = Color(0xFFA6A2B8);
+  static Color get background => const Color(0xFFF6F8FC);
+  static Color get surface => Colors.white;
+  static Color get gold => const Color(0xFF047857);
+  static Color get purple => const Color(0xFF1D4ED8);
+  static const muted = Color(0xFF64748B);
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class HappyLiveApp extends StatelessWidget {
         return SnackBarTheme(
           data: SnackBarThemeData(
             behavior: SnackBarBehavior.floating,
-            backgroundColor: HL.c(0xEE181724),
+            backgroundColor: const Color(0xFF0B1020),
             contentTextStyle: const TextStyle(
               color: Colors.white,
               fontFamily: 'Tajawal',
@@ -145,7 +145,7 @@ class HappyLiveApp extends StatelessWidget {
               fontWeight: FontWeight.w700,
             ),
             shape: StadiumBorder(
-              side: BorderSide(color: HL.c(0x66F0A62B), width: 1),
+              side: BorderSide(color: Color(0x66047857), width: 1),
             ),
             elevation: 10,
           ),
@@ -155,11 +155,17 @@ class HappyLiveApp extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (effectiveDark)
-                  Positioned.fill(child: PurpleTechBackground())
-                else
-                  const Positioned.fill(
-                      child: ColoredBox(color: Color(0xFFF4F6F9))),
+                const Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFF6F8FC), Color(0xFFEAF1F8)],
+                      ),
+                    ),
+                  ),
+                ),
                 if (child != null) child,
                 Positioned.fill(
                   child:
@@ -175,8 +181,8 @@ class HappyLiveApp extends StatelessWidget {
         brightness: Brightness.light,
         scaffoldBackgroundColor: Colors.transparent,
         colorScheme: const ColorScheme.light(
-          primary: Color(0xFFB97A0E),
-          secondary: Color(0xFFB97A0E),
+          primary: Color(0xFF047857),
+          secondary: Color(0xFF1D4ED8),
           surface: Colors.white,
         ),
         useMaterial3: true,
@@ -2397,9 +2403,9 @@ class _SessionHomePageState extends State<SessionHomePage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              HL.c(0xFF0B0A12),
-              HL.c(0xFF14131F),
-              HL.c(0xFF0E0D16),
+              Color(0xFFF6F8FC),
+              Color(0xFFEFF4FA),
+              Color(0xFFEAF1F8),
             ],
             stops: [0.0, 0.45, 1.0],
           ),
@@ -3310,9 +3316,9 @@ class _HappyPlaceholderTab extends StatelessWidget {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              HL.c(0xFF0B0A12),
-              HL.c(0xFF14131F),
-              HL.c(0xFF0E0D16),
+              Color(0xFFF6F8FC),
+              Color(0xFFEFF4FA),
+              Color(0xFFEAF1F8),
             ],
             stops: [0.0, 0.45, 1.0],
           ),

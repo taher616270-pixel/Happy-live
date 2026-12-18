@@ -25,8 +25,6 @@ const String barIconsOnly = 'icons_only';
 const String barCompact = 'compact';
 const String barFloating = 'floating';
 const String barMico = 'mico';
-const String barNuo = 'nuo';
-const String barSnapy = 'snapy';
 const String shellKeepAlive = 'keep_alive';
 const String shellAudioSocial = 'audio_social';
 
@@ -100,17 +98,6 @@ void registerLayoutLooks() {
         build: (tabs, currentId, onTap) => MicoNavBar(tabs: tabs, currentId: currentId, onTap: onTap),
         hidesNewChatButton: true,
       ),
-    ))
-    // the gift themes Nuo and Snapy: one bar in the fixed colours of the theme chosen (their palettes differ, the shape is the same: DESIGN.md 1.3)
-    ..register(LookRegistration<NavBarLook>(
-      point: layoutBarPoint,
-      look: barNuo,
-      value: NavBarLook(build: (tabs, currentId, onTap) => PaletteNavBar(tabs: tabs, currentId: currentId, onTap: onTap, art: NavTabArts.of(barNuo))),
-    ))
-    ..register(LookRegistration<NavBarLook>(
-      point: layoutBarPoint,
-      look: barSnapy,
-      value: NavBarLook(build: (tabs, currentId, onTap) => PaletteNavBar(tabs: tabs, currentId: currentId, onTap: onTap, art: NavTabArts.of(barSnapy))),
     ))
     ..register(LookRegistration<NavBarLook>(
       point: layoutBarPoint,

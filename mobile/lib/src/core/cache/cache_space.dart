@@ -117,7 +117,7 @@ class CacheSpace extends AssetCacheBase {
       }
       final docs = Directory(EndPoints.localPath);
       if (!await docs.exists()) return;
-      final box = RegExp('^$_boxPrefix([a-z][a-z0-9_]*?)__.*\.(hive|lock)\$');
+      final box = RegExp('^$_boxPrefix([a-z][a-z0-9_]*?)__.*.(hive|lock)\$');
       await for (final e in docs.list(followLinks: false)) {
         if (e is! File) continue;
         final m = box.firstMatch(e.uri.pathSegments.last);

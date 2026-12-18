@@ -28,7 +28,8 @@ class ChatsTabGate extends StatefulWidget {
 
   final ValueListenable<bool?>? ready;
 
-  /// True once the settings fetcher gave up; the page then shows an error with a retry instead of loading.
+  /// True once the settings answer is overdue; the page then shows an error with a retry instead of loading.
+  /// Null lets the gate time the fetcher's own retry schedule itself (see [_ChatsTabGateState._armGaveUp]).
   final ValueListenable<bool>? exhausted;
   final VoidCallback? retry;
 
@@ -41,19 +42,39 @@ class ChatsTabGate extends StatefulWidget {
 
 class _ChatsTabGateState extends State<ChatsTabGate> {
   ValueListenable<bool?> get _ready => widget.ready ?? RemoteAppConfig.realtimeListenable;
-  ValueListenable<bool> get _exhausted => widget.exhausted ?? SettingsFetcher.exhausted;
+
+  /// The base fetcher retries on a schedule and then stops without a signal; the gate
+  /// runs that same schedule on its own clock so the retry button appears exactly when
+  /// the fetcher has given up, instead of loading forever.
+  final ValueNotifier<bool> _gaveUp = ValueNotifier<bool>(false);
+  Timer? _gaveUpTimer;
+  ValueListenable<bool> get _exhausted => widget.exhausted ?? _gaveUp;
   bool _retrying = false;
 
   @override
   void initState() {
     super.initState();
     _exhausted.addListener(_onExhausted);
+    _armGaveUp();
   }
 
   @override
   void dispose() {
+    _gaveUpTimer?.cancel();
     _exhausted.removeListener(_onExhausted);
+    _gaveUp.dispose();
     super.dispose();
+  }
+
+  void _armGaveUp() {
+    if (widget.exhausted != null) return;
+    _gaveUpTimer?.cancel();
+    var wait = Duration.zero;
+    for (var attempt = 0; attempt <= SettingsFetcher.maxAttempts; attempt++) {
+      final step = SettingsFetcher.firstDelay * (1 << attempt);
+      wait += step > SettingsFetcher.maxDelay ? SettingsFetcher.maxDelay : step;
+    }
+    _gaveUpTimer = Timer(wait, () => _gaveUp.value = true);
   }
 
   void _onExhausted() {
@@ -62,6 +83,8 @@ class _ChatsTabGateState extends State<ChatsTabGate> {
 
   void _retry() {
     setState(() => _retrying = true);
+    _gaveUp.value = false;
+    _armGaveUp();
     (widget.retry ?? SettingsFetcher.request)();
   }
 

@@ -1,4 +1,3 @@
-import 'package:general/src/core/ui/feature_pending.dart';
 import 'package:general/src/features/profile/social/presentation/social_service.dart';
 import 'package:general/src/features/profile/presentation/profile/view/widgets/unread_count_of.dart';
 import 'package:general/src/features/profile/profile_strings.dart';
@@ -52,8 +51,8 @@ class FFLFBody extends StatelessWidget {
                 count: '${data?.extras.integer('total_views') ?? "0"}',
                 title: StringManager.views.tr(),
                 unreadKey: null,
-                tappable: true,
-                onTap: () => showFeaturePending(context),
+                // A count only: no views list opens from it, so it is not a button.
+                onTap: () {},
               ),
             ),
           Expanded(

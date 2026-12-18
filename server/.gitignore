@@ -49,10 +49,7 @@ scratch/
 # Regression suite mutex (tests/regression-bootstrap.php)
 storage/framework/regression-suite.lock
 
-# ملاحظات داخلية — لا تدخل الريبو
-# ملاحظات داخلية — لا تدخل الريبو
-# ملاحظات داخلية — لا تدخل الريبو
-ا تدخل الريبو
+# local checkouts of other branches
 .claude/worktrees/
 
 # panel asset bundler (tools/panel-assets): the built output in public/build/panel IS committed
@@ -76,7 +73,7 @@ __pycache__/
 /public/vendor/laravel-admin/
 /public/vendor/laravel-admin-ext/
 
-# dev-channel signatures made by _ops/resign-dev.sh for mutation runs; never committed
+# dev-channel signatures made for mutation runs; never committed
 Modules/*/signature.dev.json
 
 # written by tools/export-base.php into the archive, never part of the source

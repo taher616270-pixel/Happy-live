@@ -29,12 +29,12 @@
             @endphp
             <x-panel.find
                 :id="$__find['filters']['id'] ?? null"
-                :action="request()->url()"
+                :action="\App\Admin\Support\GridFind::listUrl()"
                 :search="$__find['search']['name'] ?? null"
                 :value="$__find['search']['value'] ?? ''"
                 :placeholder="$__find['search']['placeholder'] ?? null"
                 :chips="$__find['chips']"
-                :clear="request()->url()"
+                :clear="\App\Admin\Support\GridFind::listUrl()"
                 :keep="\App\Admin\Support\GridFind::kept($__owned)"
             >{!! $__fields !!}</x-panel.find>
         @endif
@@ -94,7 +94,14 @@
 
     @if ($grid->showPagination())
     <div class="pnl-card__foot grid-foot">
-        <x-panel.pagination :paginator="$grid->model()->eloquent()" :per-page="$grid->perPages" />
+        @php
+            // the page links keep what the list was asked with (the filters, the sort and, in the picker modal, `selectable` and `args`), as laravel-admin's own pager did
+            $__pages = $grid->model()->eloquent();
+            if ($__pages instanceof \Illuminate\Contracts\Pagination\Paginator) {
+                $__pages->appends(request()->except(['_pjax']));
+            }
+        @endphp
+        <x-panel.pagination :paginator="$__pages" :per-page="$grid->perPages" />
     </div>
     @endif
 </div>

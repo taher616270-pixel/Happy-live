@@ -3,5 +3,5 @@
 // below to rebrand; PRODUCT_BUNDLE_IDENTIFIER (project.pbxproj) remains the
 // single source for the bundle id itself, referenced from Info.plist via
 // $(PRODUCT_BUNDLE_IDENTIFIER).
-APP_DISPLAY_NAME = App Go
+APP_DISPLAY_NAME = Happy Live
 APP_URL_SCHEME = appgo

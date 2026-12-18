@@ -1,5 +1,4 @@
 import 'package:general/src/components/id_look/decorated_id_view.dart';
-import 'package:general/src/core/ui/feature_pending.dart';
 import 'package:general/src/components/person_look/user_look.dart';
 import 'package:general/src/components/user_tiers/user_tiers.dart';
 import 'package:general/src/components/id_look/id_look_of_user.dart';
@@ -284,11 +283,10 @@ class GridStatsRow extends StatelessWidget {
               PlaceActions.fire('social.relations', {'op': 'open', 'context': context, 'tab': 'friends'});
             },
           ),
-          // Total views has no Happy Live list screen yet; answer the tap explicitly.
+          // Total views is a count only: no list screen opens from it, so it is not a button.
           _StatItem(
             count: '${data.extras.integer('total_views') ?? 0}',
             label: StringManager.views.tr(),
-            onTap: () => showFeaturePending(context),
           ),
         ],
       ),
@@ -299,12 +297,12 @@ class GridStatsRow extends StatelessWidget {
 class _StatItem extends StatelessWidget {
   final String count;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const _StatItem({
     required this.count,
     required this.label,
-    required this.onTap,
+    this.onTap,
   });
 
   @override

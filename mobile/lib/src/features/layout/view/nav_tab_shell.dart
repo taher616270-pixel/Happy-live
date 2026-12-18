@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:general/src/core/base/app_features.dart';
 import 'package:general/src/core/base/home_screen.dart';
 import 'package:general/src/core/base/nav_tab.dart';
 
@@ -33,10 +34,7 @@ class NavTabShell {
 
   /// The tabs of this shell's bar now, in order.
   List<NavTab> get tabs {
-    final bar = [
-      ...visibleNavTabs().where((t) => !hidden.contains(t.id)),
-      ...extra.map((t) => t.withFeaturePendingFallback()),
-    ];
+    final bar = [...visibleNavTabs().where((t) => !hidden.contains(t.id)), ...extra.where((t) => (t.feature == null || AppFeatures.isEnabled(t.feature!)) && (t.isAvailable == null || t.isAvailable!()))];
     // a stable sort: tabs of one order keep the order they were added in
     final indexed = bar.asMap().entries.toList()..sort((a, b) => a.value.order != b.value.order ? a.value.order.compareTo(b.value.order) : a.key.compareTo(b.key));
     return List.unmodifiable(indexed.map((e) => _drawn(e.value)));
@@ -52,9 +50,9 @@ class NavTabShell {
 
   NavTab? _byId(String? id) {
     for (final t in extra) {
-      if (t.id == id) return t.withFeaturePendingFallback();
+      if (t.id == id) return t;
     }
-    return navTabById(id)?.withFeaturePendingFallback();
+    return navTabById(id);
   }
 
   /// Opens the tab the panel's home choice names (`home_screen`, else the old `default_screen`; the first tab when neither is in the

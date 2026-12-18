@@ -23,12 +23,6 @@ abstract final class SettingsFetcher {
   static Stream<bool> Function() connectivity =
       () => ConnectivityService().connectionStream;
 
-  static final ValueNotifier<bool> _exhausted = ValueNotifier<bool>(false);
-
-  /// True when every try has gone unanswered (the server is down while the network is up): a screen
-  /// shows a retry button instead of loading forever. Back to false when [request] runs again or an answer comes.
-  static ValueListenable<bool> get exhausted => _exhausted;
-
   static Timer? _timer;
   static int _attempt = 0;
   static StreamSubscription<bool>? _network;
@@ -38,7 +32,6 @@ abstract final class SettingsFetcher {
   static void request() {
     if (!AuthService().isAuthenticated) return;
     _attempt = 0;
-    _exhausted.value = false;
     _bindNetwork();
     _fire();
   }
@@ -55,19 +48,15 @@ abstract final class SettingsFetcher {
     _timer = Timer(wait, () {
       _timer = null;
       if (RemoteAppConfig.settingsAnswered || !AuthService().isAuthenticated) return;
-      if (last) {
-        _exhausted.value = true;
-        return;
-      }
+      if (last) return;
       _fire();
     });
   }
 
-  /// The settings answer has been applied: the retries stop and [exhausted] clears.
+  /// The settings answer has been applied: the retries stop.
   static void answered() {
     _timer?.cancel();
     _timer = null;
-    _exhausted.value = false;
   }
 
   static void _bindNetwork() {
@@ -86,6 +75,5 @@ abstract final class SettingsFetcher {
     _network?.cancel();
     _network = null;
     _attempt = 0;
-    _exhausted.value = false;
   }
 }
