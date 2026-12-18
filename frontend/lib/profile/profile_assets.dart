@@ -1,0 +1,42 @@
+/// أصول البروفايل المنسوخة كما هي من حزمة feature-profile.
+abstract final class ProfileAssets {
+  static const String plus = 'assets/profile/icons/plus.png';
+  static const String defaultCover = 'assets/profile/images/profile_default_cover.jpg';
+  static const String agency = 'assets/profile/me_looks/icons/ic_me_agency.webp';
+  static const String shop = 'assets/profile/me_looks/icons/ic_me_shop.webp';
+  static const String vip = 'assets/profile/me_looks/icons/ic_me_vip.webp';
+  static const String family = 'assets/profile/me_looks/icons/ic_me_family.webp';
+  static const String invitation = 'assets/profile/me_looks/icons/ic_me_invitation.png';
+  static const String decoration = 'assets/profile/me_looks/icons/ic_decoration.webp';
+  static const String support = 'assets/profile/me_looks/icons/ic_me_support.webp';
+  static const String coinBg = 'assets/profile/me_looks/icons/ic_coin_bg_v2.webp';
+  static const String black = 'assets/profile/me_looks/icons/ic_me_black.webp';
+  static const String feedback = 'assets/profile/me_looks/icons/ic_me_feedback.webp';
+  static const String settings = 'assets/profile/me_looks/icons/ic_me_settings.webp';
+  static const String micoStore = 'assets/profile/me_looks/mico/store.webp';
+  static const String micoTasks = 'assets/profile/me_looks/mico/tasks.webp';
+  static const String micoBag = 'assets/profile/me_looks/mico/bag.webp';
+  static const String micoFamily = 'assets/profile/me_looks/mico/family.webp';
+  static const String micoBadge = 'assets/profile/me_looks/mico/badge.webp';
+  static const String micoAgency = 'assets/profile/me_looks/mico/agency.webp';
+  static const String micoInvite = 'assets/profile/me_looks/mico/invite_friends.webp';
+  static const String micoSupport = 'assets/profile/me_looks/mico/customer_service.webp';
+  static const String micoSettings = 'assets/profile/me_looks/mico/settings.webp';
+  static const String micoVipBanner = 'assets/profile/me_looks/mico/vip_banner.webp';
+  static const String micoCardOrange = 'assets/profile/me_looks/mico/card_orange.webp';
+  static const String micoCardPurple = 'assets/profile/me_looks/mico/card_purple.webp';
+  static const String micoBroadcaster = 'assets/profile/me_looks/mico/broadcaster_icon.png';
+  static const String micoWealth = 'assets/profile/me_looks/mico/wealth.webp';
+  static const String medal = 'assets/profile/me_looks/naddy/row_medal_84.webp';
+  static const String rowStore = 'assets/profile/me_looks/naddy/row_store_84.webp';
+  static const String rowTask = 'assets/profile/me_looks/naddy/row_task_84.webp';
+  static const String walletCard = 'assets/profile/me_looks/nuo/wallet_card.webp';
+  static const String vipCard = 'assets/profile/me_looks/nuo/vip_card.webp';
+  static const String vipLion = 'assets/profile/me_looks/nuo/vip_lion.webp';
+  static const String wealthShield = 'assets/profile/me_looks/nuo/wealth_shield.webp';
+  static const String wealthCard = 'assets/profile/me_looks/nuo/wealth_card.webp';
+  static const String bgMine = 'assets/profile/me_looks/images/bg_mine.svga';
+  static const String bgWallet1 = 'assets/profile/me_looks/images/bg_mine_wallet_1.webp';
+  static const String bgWallet2 = 'assets/profile/me_looks/images/bg_mine_wallet_2.webp';
+  static const String levels = 'assets/levels/levels.webp';
+}

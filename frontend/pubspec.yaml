@@ -72,6 +72,14 @@ flutter:
     - assets/voice_rooms/interactions/images/
     - assets/voice_rooms/board_standing/
     - assets/chat/
+    - assets/profile/icons/
+    - assets/profile/images/
+    - assets/profile/me_looks/icons/
+    - assets/profile/me_looks/images/
+    - assets/profile/me_looks/mico/
+    - assets/profile/me_looks/naddy/
+    - assets/profile/me_looks/nuo/
+    - assets/profile/me_looks/snapy/
     - web/assets/south-arabia-new.png
     - web/assets/images/profile_cover/profile_cover.jpg.JPG
     - shorebird.yaml

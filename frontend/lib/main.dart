@@ -2248,6 +2248,7 @@ class _SessionHomePageState extends State<SessionHomePage> {
         onSoon: _soon,
         onWallet: _openWallet,
         balance: _walletBalance,
+        accessToken: widget.accessToken,
       ),
     ];
 
