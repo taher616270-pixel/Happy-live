@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const worker = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8");
+const worker = readFileSync(new URL("../src/index.ts", import.meta.url), "utf8") +
+  readFileSync(new URL("../src/chat_api.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/0044_private_messaging.sql", import.meta.url), "utf8");
 const frontend = readFileSync(new URL("../../../frontend/lib/main.dart", import.meta.url), "utf8");
 
@@ -22,7 +23,7 @@ test("direct conversations are unique per user pair and groups are member scoped
 
 test("private messages enforce content bounds, pagination and anti-spam", () => {
   assert.match(migration, /length\(content\) BETWEEN 1 AND 2000/);
-  assert.match(worker, /ORDER BY m\.created_at DESC LIMIT \?/);
+  assert.match(worker, /ORDER BY m\.server_seq DESC LIMIT \?/);
   assert.match(worker, /recent\?\.total \?\? 0\) >= 30/);
 });
 
