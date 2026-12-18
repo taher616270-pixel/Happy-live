@@ -33,6 +33,7 @@ import 'pages/room_page.dart';
 import 'feed/feed_screen.dart';
 import 'feed/feed_repository.dart';
 import 'theme/app_themes.dart';
+import 'pack_assets/pack_asset_bundle.dart';
 
 Future<void> _openGlobalCannonRoom(
     BuildContext context, String targetRoomId) async {
@@ -88,7 +89,10 @@ Future<void> main() async {
   }
 
   await HL.load();
-  runApp(const HappyLiveApp());
+  runApp(DefaultAssetBundle(
+    bundle: PackAssetBundle(),
+    child: const HappyLiveApp(),
+  ));
 }
 
 class HappyLiveApp extends StatelessWidget {

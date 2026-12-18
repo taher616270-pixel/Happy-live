@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_svga/flutter_svga.dart';
 
+import '../pack_assets/pack_asset_bundle.dart';
 import 'room_interactions.dart';
 
 /// عرض نتيجة اللعبة السريعة في شات الغرفة كما في الحزمة:
@@ -23,7 +24,9 @@ class RoomInteractionResult extends StatefulWidget {
   State<RoomInteractionResult> createState() => _RoomInteractionResultState();
 }
 
-class _RoomInteractionResultState extends State<RoomInteractionResult> {
+class _RoomInteractionResultState extends State<RoomInteractionResult>
+    with SingleTickerProviderStateMixin {
+  SVGAAnimationController? _svgaController;
   bool _showFinal = false;
   Timer? _timer;
 
@@ -72,9 +75,34 @@ class _RoomInteractionResultState extends State<RoomInteractionResult> {
   }
 
   @override
+  void dispose() {
+    _svgaController?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     if (_showFinal) return Center(child: _finalFace());
     if (widget.kind == RoomInteractionKind.lucky) {
+      final bytes = PackAssetBundle.packBytes(RoomInteractionAssets.luckySvga);
+      if (bytes != null) {
+        _svgaController ??= SVGAAnimationController(vsync: this);
+        if (_svgaController!.videoItem == null) {
+          SVGAParser.shared.decodeFromBuffer(bytes).then((videoItem) {
+            if (!mounted) {
+              videoItem.dispose();
+              return;
+            }
+            _svgaController!
+              ..videoItem = videoItem
+              ..repeat();
+          });
+        }
+        return SizedBox(
+          height: 35,
+          child: SVGAImage(_svgaController!, fit: BoxFit.contain),
+        );
+      }
       return SizedBox(
         height: 35,
         child: SVGAEasyPlayer(
