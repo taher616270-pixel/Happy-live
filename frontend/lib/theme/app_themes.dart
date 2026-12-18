@@ -163,10 +163,18 @@ abstract final class HL {
 
   // Role colours for widgets drawn straight from the theme.
   static Color get background => palette?.background ?? const Color(0xFFF6F8FC);
+  static Color get backgroundAlt => palette?.backgroundAlt ?? const Color(0xFFEAF1F8);
+  static Color get header => palette?.header ?? const Color(0xFFFFFFFF);
   static Color get card => palette?.card ?? const Color(0xFFFFFFFF);
   static Color get surfaceAlt => palette?.surfaceAlt ?? const Color(0xFFEEF3F9);
   static Color get text => palette?.text ?? const Color(0xFF0B1020);
   static Color get textSecondary => palette?.textSecondary ?? const Color(0xFF64748B);
+  /// Faintest text/icon tone (App Go light #94A3B8); swaps with
+  /// [textSecondary] on the dark palette, where that is #94A3B8.
+  static Color get faint =>
+      HSLColor.fromColor(background).lightness > 0.5
+          ? const Color(0xFF94A3B8)
+          : const Color(0xFF64748B);
   static Color get border => palette?.border ?? const Color(0xFFDCE5F0);
   static Color get primary => palette?.primary ?? const Color(0xFF047857);
   static Color get secondary => palette?.secondary ?? const Color(0xFF1D4ED8);
