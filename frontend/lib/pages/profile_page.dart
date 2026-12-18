@@ -47,7 +47,15 @@ class HappyProfilePage extends StatelessWidget {
       onPrestige: () => onSoon('برستيج'),
       onSvip: () => onSoon('SVIP'),
       onAgency: () => onSoon('الوكالة'),
-      onMedals: () => onSoon('الأوسمة'),
+      onMedals: () {
+        Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => LevelsPage(
+            accessToken: accessToken,
+            name: name,
+            avatarUrl: photoUrl ?? '',
+          ),
+        ));
+      },
       onLevel: () {
         Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => LevelsPage(

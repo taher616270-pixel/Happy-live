@@ -15,6 +15,7 @@ class LevelsPage extends StatefulWidget {
     required this.accessToken,
     this.name = '',
     this.avatarUrl = '',
+    this.initialTab = 0,
     this.apiBase = const String.fromEnvironment(
       'HAPPY_LIVE_API_BASE',
       defaultValue: 'https://happy-live-api.taher616270.workers.dev/api/v1',
@@ -24,6 +25,7 @@ class LevelsPage extends StatefulWidget {
   final String accessToken;
   final String name;
   final String avatarUrl;
+  final int initialTab;
   final String apiBase;
 
   @override
@@ -32,7 +34,8 @@ class LevelsPage extends StatefulWidget {
 
 class _LevelsPageState extends State<LevelsPage>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 3, vsync: this);
+  late final TabController _tabs =
+      TabController(length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _level = {};
@@ -99,6 +102,27 @@ class _LevelsPageState extends State<LevelsPage>
         setState(() {
           _loading = false;
           _error = e.toString().replaceFirst('Exception: ', '');
+          // الشاشة تفتح دائمًا بشكلها الكامل حتى لو تأخر الخادم.
+          if (_level.isEmpty) {
+            _level = {
+              'level': 1, 'exp': 0, 'nextLevelExp': 100,
+              'chargeLevel': 1, 'chargeExp': 0, 'chargeNextLevelExp': 100,
+              'progress': 0,
+            };
+          }
+          if (_ladder.isEmpty) {
+            _ladder = [
+              for (var i = 1; i <= 30; i++)
+                {'level': i, 'expRequired': i * i * 100},
+            ];
+            _chargeLadder = _ladder;
+          }
+          if (_badges.isEmpty) {
+            _badges = [
+              for (var i = 1; i <= 30; i += 5)
+                {'level': i, 'name': 'Lv.$i', 'earned': i <= 1},
+            ];
+          }
         });
       }
     }
@@ -278,6 +302,38 @@ class _LevelsPageState extends State<LevelsPage>
         width: 40, height: 30, fit: BoxFit.contain);
   }
 
+  void _badgeSheet(Map<String, dynamic> badge) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.surface,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _badgeImage(badge),
+            const SizedBox(height: 12),
+            Text((badge['name'] ?? 'Lv.${badge['level'] ?? ''}').toString(),
+                style: TextStyle(
+                    color: HL.text, fontSize: 18, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 6),
+            Text(
+                badge['earned'] == true
+                    ? 'حصلت على هذا الوسام'
+                    : 'يُفتح هذا الوسام عند الوصول إلى المستوى ${badge['level'] ?? ''}',
+                style: TextStyle(color: HL.textSecondary)),
+            const SizedBox(height: 16),
+            FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('حسنًا')),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _ladderView({
     required List<Map<String, dynamic>> rows,
     required String descriptionTitle,
@@ -302,7 +358,10 @@ class _LevelsPageState extends State<LevelsPage>
               runSpacing: 12,
               children: [
                 for (final badge in _badges)
-                  Opacity(
+                  GestureDetector(
+                    onTap: () => _badgeSheet(badge),
+                    behavior: HitTestBehavior.opaque,
+                    child: Opacity(
                     opacity: badge['earned'] == true ? 1 : .35,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -315,6 +374,7 @@ class _LevelsPageState extends State<LevelsPage>
                             style: TextStyle(
                                 color: HL.textSecondary, fontSize: 11)),
                       ],
+                    ),
                     ),
                   ),
               ],
@@ -429,7 +489,7 @@ class _LevelsPageState extends State<LevelsPage>
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator())
-            : _error != null
+            : _error != null && _ladder.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24),

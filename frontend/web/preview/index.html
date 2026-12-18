@@ -102,13 +102,13 @@
     <div class="card"><div class="grid" id="profileGrid"></div></div>
     <div class="card">
       <div class="listrow"><img class="ic" data-asset="profile/me_looks/naddy/row_task_84.webp" alt=""><b>المهام</b><span style="margin-inline-start:auto" class="muted">‹</span></div>
-      <div class="listrow"><img class="ic" data-asset="profile/me_looks/naddy/row_medal_84.webp" alt=""><b>الأوسمة</b><span style="margin-inline-start:auto" class="muted">‹</span></div>
+      <div class="listrow" data-goto="levels" style="cursor:pointer"><img class="ic" data-asset="profile/me_looks/naddy/row_medal_84.webp" alt=""><b>الأوسمة</b><span style="margin-inline-start:auto" class="muted">‹</span></div>
       <div class="listrow" style="border:0"><img class="ic" data-asset="profile/me_looks/icons/ic_me_settings.webp" alt=""><b>الإعدادات</b><span style="margin-inline-start:auto" class="muted">‹</span></div>
     </div>
   </div>
 </div><figcaption>البروفايل</figcaption></figure>
 
-<figure><div class="phone">
+<figure id="levels"><div class="phone">
   <div class="bar">المستوى</div>
   <div class="tabs"><b>الثراء</b><span>الجاذبية</span><span>الشحن</span></div>
   <div class="scroll">
@@ -154,8 +154,15 @@
     ['المحظورون', 'profile/assets/me_looks/icons/ic_me_black.webp']
   ];
   document.getElementById('profileGrid').innerHTML = items.map(function (it) {
-    return '<div><img src="' + RAW + it[1] + '" alt=""><div>' + it[0] + '</div></div>';
+    var go = it[0] === 'المستوى' ? ' data-goto="levels" style="cursor:pointer"' : '';
+    return '<div' + go + '><img src="' + RAW + it[1] + '" alt=""><div>' + it[0] + '</div></div>';
   }).join('');
+  document.querySelectorAll('[data-goto]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      document.getElementById(el.getAttribute('data-goto'))
+        .scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
 </script>
 </body>
 </html>
