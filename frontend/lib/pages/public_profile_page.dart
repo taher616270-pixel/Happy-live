@@ -108,6 +108,17 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
   void initState() {
     super.initState();
     _loadProfile();
+    // Profile 2.11.47 visitors: opening a profile records the visit.
+    if (widget.accessToken.isNotEmpty && widget.userId.isNotEmpty) {
+      http
+          .post(
+            Uri.parse(
+                'https://happy-live-api.taher616270.workers.dev/api/v1/profile/${widget.userId}/visit'),
+            headers: {'Authorization': 'Bearer ${widget.accessToken}'},
+          )
+          .timeout(const Duration(seconds: 10))
+          .catchError((_) => http.Response('', 599));
+    }
   }
 
   // ترتيب الصفحات في PageView: المنشورات(0)، الوكالات(1)، الشخصية(2).
