@@ -42,6 +42,8 @@ import '../cannon/cannon_service.dart';
 import '../cannon/cannon_sheet.dart';
 import '../pk/pk_sheet.dart';
 import '../theme/app_themes.dart';
+import '../room_interactions/room_interactions.dart';
+import '../room_interactions/room_interaction_result.dart';
 
 class RoomPage extends StatefulWidget {
   const RoomPage({super.key, required this.room, required this.accessToken});
@@ -1360,6 +1362,8 @@ class _RoomPageState extends State<RoomPage> {
       imageUrl: (item['imageUrl'] ?? item['image_url'] ?? '').toString().trim().isEmpty
           ? null
           : (item['imageUrl'] ?? item['image_url']).toString().trim(),
+      kind: item['kind']?.toString(),
+      value: item['value']?.toString(),
       createdAt: DateTime.tryParse((item['createdAt'] ?? '').toString()) ?? DateTime.now(),
     );
   }
@@ -1781,6 +1785,46 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
+
+  Future<void> _playRoomInteraction(RoomInteractionKind kind) async {
+    // النتيجة يولّدها الخادم ويبثها في رسالة الغرفة (kind/value).
+    if (_chatSending) return;
+    if (!_chatSessionActive) {
+      await _startRoomChat();
+      if (!_chatSessionActive) {
+        if (mounted) _showMessage('تعذر الاتصال بالدردشة، حاول مرة أخرى');
+        return;
+      }
+    }
+    _chatSending = true;
+    try {
+      final response = await http.post(
+        _messagesUri,
+        headers: _headers,
+        body: jsonEncode({'message': '', 'kind': kind.wire}),
+      ).timeout(const Duration(seconds: 12));
+      final dynamic data = jsonDecode(response.body);
+      if (response.statusCode == 200 && data is Map && data['ok'] == true) {
+        _lastLocalMessageAt = DateTime.now();
+        final rawMessages = data['messages'];
+        if (rawMessages is List && rawMessages.isNotEmpty) {
+          _mergeRoomMessages(rawMessages
+              .whereType<Map>()
+              .map((item) => _messageFromApi(Map<String, dynamic>.from(item))));
+        }
+      } else if (mounted) {
+        final serverMessage = data is Map
+            ? (data['message'] ?? data['error'] ?? '').toString()
+            : '';
+        _showMessage(serverMessage.isNotEmpty ? serverMessage : 'تعذر إرسال اللعبة، حاول مرة أخرى');
+      }
+    } catch (_) {
+      if (mounted) _showMessage('تعذر إرسال اللعبة، تحقق من الاتصال');
+    } finally {
+      _chatSending = false;
+    }
+  }
+
   Widget _chatAvatar(String avatar, String name, {double size = 34, VoidCallback? onTap}) {
     final avatarWidget = HappyNetworkAvatar(
       url: avatar,
@@ -1950,7 +1994,7 @@ class _RoomPageState extends State<RoomPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (message.text.trim().isNotEmpty)
+            if (message.text.trim().isNotEmpty && RoomInteractionKindWire.fromWire(message.kind) == null)
               Text(
                 isSystem && isWelcome
                     ? 'دخل الغرفة'
@@ -1968,6 +2012,14 @@ class _RoomPageState extends State<RoomPage> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            if (RoomInteractionKindWire.fromWire(message.kind) != null) ...[
+              RoomInteractionResult(
+                key: ValueKey('room-interaction-${message.id}'),
+                kind: RoomInteractionKindWire.fromWire(message.kind)!,
+                value: message.value ?? message.text,
+              ),
+              const SizedBox(height: 4),
+            ],
             if (message.imageUrl != null && message.imageUrl!.startsWith('https://')) ...[
               if (message.text.trim().isNotEmpty) const SizedBox(height: 7),
               GestureDetector(
@@ -3942,6 +3994,7 @@ class _RoomPageState extends State<RoomPage> {
       onInviteToSeat: _inviteUserToSeat,
       onPickChatImage: _pickAndSendRoomImage,
       onOpenGames: () => _openRoomGames(context),
+      onPlayInteraction: _playRoomInteraction,
       onOpenCannonRoom: _openCannonBannerRoom,
       onRoomSettingsChanged: _refreshSeats,
       onRoomCoverChanged: _applyRoomCoverUpdate,
