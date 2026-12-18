@@ -28,10 +28,10 @@ void showCenteredNotification(BuildContext context, SnackBar snackBar) {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: maxWidth),
                 child: Material(
-                  color: snackBar.backgroundColor ?? theme.backgroundColor ?? HL.c(0xEE24202B),
+                  color: snackBar.backgroundColor ?? theme.backgroundColor ?? const Color(0xEE0B1020),
                   elevation: snackBar.elevation ?? theme.elevation ?? 10,
                   shape: snackBar.shape ?? theme.shape ?? StadiumBorder(
-                    side: BorderSide(color: HL.c(0x66E8C477), width: 1),
+                    side: BorderSide(color: HL.primary.withOpacity(0.4), width: 1),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Padding(

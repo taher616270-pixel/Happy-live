@@ -92,9 +92,9 @@ class ProfilePage extends StatelessWidget {
     this.onSettings,
   });
 
-  static const Color _pageBg = Color(0xFF070B16);
-  static const Color _cardBg = Color(0xFF0D1526);
-  static const Color _cardBorder = Color(0xFF1B2A47);
+  static Color get _pageBg => HL.background;
+  static Color get _cardBg => HL.card;
+  static Color get _cardBorder => HL.border;
 
   BoxDecoration _cardDeco() => BoxDecoration(
         color: _cardBg,
@@ -174,10 +174,10 @@ class ProfilePage extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _cardBorder),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFF0B2E35), Color(0xFF0D1526), Color(0xFF0A1020)],
+          colors: [HL.surfaceAlt, HL.card, HL.backgroundAlt],
         ),
       ),
       child: Column(
@@ -193,7 +193,7 @@ class ProfilePage extends StatelessWidget {
                       HappyNetworkAvatar(
                         url: avatar,
                         size: 72,
-                        backgroundColor: const Color(0xFF2A1B8F),
+                        backgroundColor: HL.secondary,
                         fallback: Text(
                           displayName.characters.first.toUpperCase(),
                           style: const TextStyle(
@@ -219,8 +219,8 @@ class ProfilePage extends StatelessWidget {
                       Text(displayName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              color: Colors.white,
+                          style: TextStyle(
+                              color: HL.text,
                               fontSize: 19,
                               fontWeight: FontWeight.w800)),
                       const SizedBox(height: 5),
@@ -234,10 +234,10 @@ class ProfilePage extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 9, vertical: 3),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(.08),
+                            color: HL.surfaceAlt,
                             borderRadius: BorderRadius.circular(11),
                             border:
-                                Border.all(color: Colors.white.withOpacity(.14)),
+                                Border.all(color: HL.border),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -245,14 +245,14 @@ class ProfilePage extends StatelessWidget {
                               Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Text('ID: ${data.userId}',
-                                    style: const TextStyle(
-                                        color: Colors.white70,
+                                    style: TextStyle(
+                                        color: HL.textSecondary,
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700)),
                               ),
                               const SizedBox(width: 5),
-                              const Icon(Icons.copy_rounded,
-                                  size: 13, color: Colors.white54),
+                              Icon(Icons.copy_rounded,
+                                  size: 13, color: HL.faint),
                             ],
                           ),
                         ),
@@ -263,8 +263,8 @@ class ProfilePage extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.edit_rounded,
-                                size: 13, color: Colors.white54),
+                            Icon(Icons.edit_rounded,
+                                size: 13, color: HL.faint),
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
@@ -273,8 +273,8 @@ class ProfilePage extends StatelessWidget {
                                     : bio,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                    color: Colors.white60, fontSize: 12),
+                                style: TextStyle(
+                                    color: HL.textSecondary, fontSize: 12),
                               ),
                             ),
                           ],
@@ -287,12 +287,12 @@ class ProfilePage extends StatelessWidget {
                   key: const ValueKey('tgparty_edit_profile_button'),
                   onPressed: onEdit,
                   tooltip: 'تعديل الملف الشخصي',
-                  icon: const Icon(Icons.edit_rounded, color: Colors.white70),
+                  icon: Icon(Icons.edit_rounded, color: HL.textSecondary),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: _cardBorder),
+          Divider(height: 1, color: _cardBorder),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Row(
@@ -321,8 +321,8 @@ class ProfilePage extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Text('$value',
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: HL.text,
                         fontSize: 17,
                         fontWeight: FontWeight.w800)),
                 if (badge > 0)
@@ -349,7 +349,7 @@ class ProfilePage extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(label,
-                style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                style: TextStyle(color: HL.textSecondary, fontSize: 12)),
           ],
         ),
       ),
@@ -362,7 +362,7 @@ class ProfilePage extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(colors: [HL.c(0xFFF6D27A), HL.c(0xFFD9A93C)]),
+        gradient: LinearGradient(colors: [HL.primary, HL.secondary]),
       ),
       child: Row(
         children: [
@@ -372,14 +372,14 @@ class ProfilePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('الكوينز',
+                Text('الكوينز',
                     style: TextStyle(
-                        color: Color(0xFF4A3200),
+                        color: HL.onPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w700)),
                 Text('$balance',
-                    style: const TextStyle(
-                        color: Color(0xFF2A1D00),
+                    style: TextStyle(
+                        color: HL.onPrimary,
                         fontSize: 22,
                         fontWeight: FontWeight.w900)),
               ],
@@ -388,8 +388,8 @@ class ProfilePage extends StatelessWidget {
           ElevatedButton(
             onPressed: onWallet,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2A1D00),
-              foregroundColor: Colors.white,
+              backgroundColor: HL.onPrimary,
+              foregroundColor: HL.primary,
               elevation: 0,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(18)),
@@ -488,8 +488,8 @@ class ProfilePage extends StatelessWidget {
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: HL.text,
                         fontSize: 13,
                         fontWeight: FontWeight.w700)),
               ],
@@ -513,12 +513,12 @@ class ProfilePage extends StatelessWidget {
                 Image.asset(asset, width: 36, height: 36, fit: BoxFit.contain),
                 const SizedBox(width: 14),
                 Text(title,
-                    style: const TextStyle(
-                        color: Colors.white,
+                    style: TextStyle(
+                        color: HL.text,
                         fontSize: 16,
                         fontWeight: FontWeight.w700)),
                 const Spacer(),
-                const Icon(Icons.chevron_left, color: Colors.white38, size: 26),
+                Icon(Icons.chevron_left, color: HL.faint, size: 26),
               ],
             ),
           ),
@@ -533,7 +533,7 @@ class ProfilePage extends StatelessWidget {
       child: Column(
         children: [
           tile(ProfileAssets.medal, 'الأوسمة', onMedals),
-          const Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
+          Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
           tile(ProfileAssets.feedback, 'الملاحظات',
               () => _openSupport(context, 'feedback')),
         ],
@@ -556,13 +556,13 @@ class ProfilePage extends StatelessWidget {
               children: [
                 Image.asset(ProfileAssets.settings, width: 36, height: 36),
                 const SizedBox(width: 14),
-                const Text('الإعدادات',
+                Text('الإعدادات',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: HL.text,
                         fontSize: 16,
                         fontWeight: FontWeight.w700)),
                 const Spacer(),
-                const Icon(Icons.chevron_left, color: Colors.white38, size: 26),
+                Icon(Icons.chevron_left, color: HL.faint, size: 26),
               ],
             ),
           ),
@@ -651,15 +651,15 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
       child: Scaffold(
         backgroundColor: ProfilePage._pageBg,
         appBar: AppBar(
-          backgroundColor: ProfilePage._pageBg,
-          foregroundColor: Colors.white,
+          backgroundColor: HL.header,
+          foregroundColor: HL.text,
           elevation: 0,
           title: const Text('الأصدقاء', style: TextStyle(fontWeight: FontWeight.w900)),
           bottom: TabBar(
             controller: _tabs,
             isScrollable: true,
             labelColor: HL.primary,
-            unselectedLabelColor: Colors.white60,
+            unselectedLabelColor: HL.textSecondary,
             indicatorColor: HL.primary,
             tabs: const [
               Tab(text: 'الأصدقاء'),
@@ -679,7 +679,7 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
                   : (_rows[tab] ?? const []).isEmpty
                       ? Center(
                           child: Text(_empty[tab],
-                              style: const TextStyle(color: Colors.white60)))
+                              style: TextStyle(color: HL.textSecondary)))
                       : ListView.builder(
                           itemCount: _rows[tab]!.length,
                           itemBuilder: (context, index) {
@@ -693,14 +693,14 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
                                     .toString(),
                                 size: 48,
                                 fallback: Text(name.characters.first,
-                                    style: const TextStyle(color: Colors.white)),
+                                    style: TextStyle(color: HL.text)),
                               ),
                               title: Text(name,
-                                  style: const TextStyle(color: Colors.white)),
+                                  style: TextStyle(color: HL.text)),
                               subtitle: Text(
                                   'ID: ${user['userCode'] ?? user['happy_id'] ?? user['id'] ?? ''}',
                                   style:
-                                      const TextStyle(color: Colors.white54)),
+                                      TextStyle(color: HL.faint)),
                             );
                           },
                         ),

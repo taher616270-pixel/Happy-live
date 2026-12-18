@@ -299,10 +299,10 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: HL.background,
         appBar: AppBar(
-          backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
+          backgroundColor: HL.header,
+          foregroundColor: HL.text,
           title: const Text('إنشاء منشور'),
           actions: [
             if (selected)
@@ -341,14 +341,14 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                                       ],
                                     ),
                                   )
-                                : const Column(
+                                : Column(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.video_file_outlined, color: Colors.white70, size: 54),
+                                      Icon(Icons.video_file_outlined, color: HL.textSecondary, size: 54),
                                       SizedBox(height: 10),
                                       Text(
                                         'سيتم تجهيز الفيديو للتشغيل عند النشر',
-                                        style: TextStyle(color: Colors.white70),
+                                        style: TextStyle(color: HL.textSecondary),
                                         textAlign: TextAlign.center,
                                       ),
                                     ],
@@ -365,13 +365,13 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                         maxLength: 2000,
                         maxLines: 2,
                         minLines: 1,
-                        style: const TextStyle(color: Colors.white),
+                        style: TextStyle(color: HL.text),
                         decoration: InputDecoration(
                           hintText: 'اكتب وصفاً لمنشورك...',
-                          hintStyle: const TextStyle(color: Colors.white54),
-                          counterStyle: const TextStyle(color: Colors.white38),
+                          hintStyle: TextStyle(color: HL.faint),
+                          counterStyle: TextStyle(color: HL.faint),
                           filled: true,
-                          fillColor: HL.c(0xFF202020),
+                          fillColor: HL.surfaceAlt,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -383,7 +383,7 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
                         child: Text(_error!, textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.redAccent)),
+                            style: const TextStyle(color: Color(0xFFE53E4D))),
                       ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
@@ -392,14 +392,14 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                         child: FilledButton(
                           onPressed: _busy ? null : _publish,
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFFF3158),
-                            foregroundColor: Colors.white,
+                            backgroundColor: HL.primary,
+                            foregroundColor: HL.onPrimary,
                             minimumSize: const Size.fromHeight(52),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                           child: _busy
-                              ? const SizedBox(width: 20, height: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              ? SizedBox(width: 20, height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: HL.onPrimary))
                               : const Text('نشر', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                         ),
                       ),
@@ -412,22 +412,22 @@ class _FeedCreateCameraPageState extends State<FeedCreateCameraPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.photo_library_outlined, color: Colors.white, size: 58),
+                        Icon(Icons.photo_library_outlined, color: HL.primary, size: 58),
                         const SizedBox(height: 16),
-                        const Text('اختر صورة أو فيديو من معرض جهازك',
+                        Text('اختر صورة أو فيديو من معرض جهازك',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white, fontSize: 16)),
+                            style: TextStyle(color: HL.text, fontSize: 16)),
                         if (_error != null) ...[
                           const SizedBox(height: 12),
                           Text(_error!, textAlign: TextAlign.center,
-                              style: const TextStyle(color: Colors.redAccent)),
+                              style: const TextStyle(color: Color(0xFFE53E4D))),
                         ],
                         const SizedBox(height: 22),
                         FilledButton.icon(
                           onPressed: _busy ? null : _chooseFromGallery,
                           icon: _busy
-                              ? const SizedBox(width: 18, height: 18,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                              ? SizedBox(width: 18, height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: HL.onPrimary))
                               : const Icon(Icons.folder_open),
                           label: Text(_busy ? 'جارٍ تجهيز الملف...' : 'فتح المعرض'),
                         ),

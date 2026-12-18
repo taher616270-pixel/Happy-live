@@ -28,7 +28,7 @@ Future<void> showFeedShare(
       ),
     );
 
-Color get _ink => HL.c(0xFF161823);
+Color get _ink => HL.text;
 
 class _Target {
   final String label;
@@ -89,7 +89,7 @@ class _ShareSheet extends StatelessWidget {
       _Target(
         'إعادة النشر',
         const Icon(Icons.repeat_rounded, color: white, size: 30),
-        HL.c(0xFFFFC107),
+        HL.primary,
         (link) async => _toast('تمت إعادة النشر'),
       ),
       _Target(
@@ -212,8 +212,8 @@ class _ShareSheet extends StatelessWidget {
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).padding.bottom + 12,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      decoration: BoxDecoration(
+        color: HL.card,
         borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
       ),
       child: Column(
@@ -281,14 +281,14 @@ class _ShareSheet extends StatelessWidget {
                           children: [
                             CircleAvatar(
                               radius: 31,
-                              backgroundColor: const Color(0xFFE6E6EA),
+                              backgroundColor: HL.surfaceAlt,
                               backgroundImage: friend.avatar.isNotEmpty
                                   ? NetworkImage(friend.avatar)
                                   : null,
                               child: friend.avatar.isEmpty
-                                  ? const Icon(
+                                  ? Icon(
                                       Icons.person,
-                                      color: Color(0xFF8A8B91),
+                                      color: HL.faint,
                                       size: 30,
                                     )
                                   : null,
@@ -306,8 +306,8 @@ class _ShareSheet extends StatelessWidget {
                             if (friend.streak > 0)
                               Text(
                                 '${friend.streak}🔥',
-                                style: const TextStyle(
-                                  color: Color(0xFF8A8B91),
+                                style: TextStyle(
+                                  color: HL.textSecondary,
                                   fontSize: 12,
                                 ),
                               ),
@@ -320,7 +320,7 @@ class _ShareSheet extends StatelessWidget {
               },
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFEDEDEF)),
+          Divider(height: 1, color: HL.border),
           const SizedBox(height: 14),
           SizedBox(
             height: 104,
@@ -350,10 +350,10 @@ class _ShareSheet extends StatelessWidget {
               itemBuilder: (_, index) => circleItem(
                 Icon(
                   actions[index].$2,
-                  color: HL.c(0xFF3A3A3C),
+                  color: HL.text,
                   size: 28,
                 ),
-                const Color(0xFFEFEFF1),
+                HL.surfaceAlt,
                 actions[index].$1,
                 () => done(actions[index].$3),
               ),

@@ -112,14 +112,14 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(milliseconds: 1200),
-        backgroundColor: HL.c(0xFF1B132C),
+        backgroundColor: const Color(0xFF0B1020),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         content: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(_muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-                color: _muted ? Colors.white70 : kNeonCyan, size: 20),
+                color: _muted ? Colors.white70 : HL.primary, size: 20),
             const SizedBox(width: 8),
             Text(
               _muted ? 'تم كتم الصوت' : 'تم تشغيل الصوت 🔊',
@@ -155,7 +155,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('تمت متابعة ${v.authorName} ✨'),
-        backgroundColor: HL.c(0xFF1B132C),
+        backgroundColor: const Color(0xFF0B1020),
       ),
     );
   }
@@ -171,11 +171,11 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
           return Container(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             decoration: BoxDecoration(
-              color: HL.c(0xFF130D24).withOpacity(0.97),
+              color: HL.card,
               borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-              border: Border.all(color: kNeonCyan.withOpacity(0.35)),
+              border: Border.all(color: HL.border),
               boxShadow: const [
-                BoxShadow(color: Color(0x6600F0FF), blurRadius: 20),
+                BoxShadow(color: Color(0x1A000000), blurRadius: 20),
               ],
             ),
             child: Column(
@@ -185,7 +185,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                   width: 38,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: HL.border,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -195,12 +195,12 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.card_giftcard_rounded, color: kNeonFuchsia, size: 22),
+                        Icon(Icons.card_giftcard_rounded, color: HL.primary, size: 22),
                         const SizedBox(width: 8),
                         Text(
                           'إرسال هدية إلى ${v.authorName}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: HL.text,
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -210,18 +210,18 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: HL.c(0xFF24153E),
+                        color: HL.surfaceAlt,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: kNeonAmber.withOpacity(0.5)),
+                        border: Border.all(color: HL.primary.withOpacity(0.5)),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.monetization_on_rounded, color: kNeonAmber, size: 14),
+                          Icon(Icons.monetization_on_rounded, color: HL.primary, size: 14),
                           const SizedBox(width: 4),
                           Text(
                             '$balance',
-                            style: TextStyle(color: kNeonAmber, fontSize: 12.5, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: HL.primary, fontSize: 12.5, fontWeight: FontWeight.bold),
                           ),
                           const SizedBox(width: 6),
                           GestureDetector(
@@ -231,7 +231,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                                 const SnackBar(content: Text('تمت إضافة 500 كوينز تجريبية للمحفظة 🪙')),
                               );
                             },
-                            child: const Text('شحن +', style: TextStyle(color: kNeonCyan, fontSize: 11, fontWeight: FontWeight.bold)),
+                            child: Text('شحن +', style: TextStyle(color: HL.primary, fontSize: 11, fontWeight: FontWeight.bold)),
                           ),
                         ],
                       ),
@@ -278,7 +278,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        backgroundColor: HL.c(0xFF1E1035),
+        backgroundColor: const Color(0xFF0B1020),
         content: Row(
           children: [
             Text(emoji, style: const TextStyle(fontSize: 24)),
@@ -295,9 +295,9 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
         onTap: onSend,
         child: Container(
           decoration: BoxDecoration(
-            color: HL.c(0xFF1E1433),
+            color: HL.surfaceAlt,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: kNeonFuchsia.withOpacity(0.3)),
+            border: Border.all(color: HL.border),
           ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -308,15 +308,15 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                 title,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                style: TextStyle(color: HL.text, fontSize: 11, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.monetization_on_rounded, color: kNeonAmber, size: 10),
+                  Icon(Icons.monetization_on_rounded, color: HL.primary, size: 10),
                   const SizedBox(width: 2),
-                  Text('$coins', style: TextStyle(color: kNeonAmber, fontSize: 10, fontWeight: FontWeight.bold)),
+                  Text('$coins', style: TextStyle(color: HL.primary, fontSize: 10, fontWeight: FontWeight.bold)),
                 ],
               ),
             ],
@@ -377,7 +377,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
     return Stack(
       fit: StackFit.expand,
       children: [
-        ColoredBox(color: HL.c(0xFF090710)),
+        const ColoredBox(color: Color(0xFF090710)),
 
         // Video / Image Media View
         if (v.isImage)
@@ -461,7 +461,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [HL.c(0x99000000), Colors.transparent],
+                  colors: [Color(0x99000000), Colors.transparent],
                 ),
               ),
             ),
@@ -478,7 +478,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
-                  colors: [HL.c(0xEE090710), HL.c(0x99090710), Colors.transparent],
+                  colors: [Color(0xEE090710), Color(0x99090710), Colors.transparent],
                 ),
               ),
             ),
@@ -496,7 +496,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: HL.c(0x66000000),
+                  color: const Color(0x66000000),
                   shape: BoxShape.circle,
                   border: Border.all(color: kNeonCyan.withOpacity(0.8), width: 2),
                   boxShadow: const [
@@ -529,7 +529,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: HL.c(0x66000000),
+                color: const Color(0x66000000),
                 borderRadius: BorderRadius.circular(18),
                 border: Border.all(
                   color: _muted ? Colors.white30 : kNeonCyan,
@@ -649,7 +649,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                             Shadow(color: Color(0xFFFF177D), blurRadius: 14),
                           ]
                         : [
-                            Shadow(color: HL.c(0x66000000), blurRadius: 6),
+                            Shadow(color: const Color(0x66000000), blurRadius: 6),
                           ],
                   ),
                 ),
@@ -665,7 +665,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                   color: Colors.white,
                   size: 29,
                   shadows: [
-                    Shadow(color: HL.c(0x66000000), blurRadius: 6),
+                    Shadow(color: const Color(0x66000000), blurRadius: 6),
                   ],
                 ),
                 fmtCount(v.comments),
@@ -707,10 +707,10 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                     size: 29,
                     shadows: v.saved
                         ? [
-                            Shadow(color: HL.c(0xFFFFB800), blurRadius: 12),
+                            Shadow(color: HL.primary, blurRadius: 12),
                           ]
                         : [
-                            Shadow(color: HL.c(0x66000000), blurRadius: 6),
+                            Shadow(color: const Color(0x66000000), blurRadius: 6),
                           ],
                   ),
                 ),
@@ -726,7 +726,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                   color: Colors.white,
                   size: 32,
                   shadows: [
-                    Shadow(color: HL.c(0x66000000), blurRadius: 6),
+                    Shadow(color: const Color(0x66000000), blurRadius: 6),
                   ],
                 ),
                 fmtCount(v.shares),
@@ -763,7 +763,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       shadows: [
-                        Shadow(color: HL.c(0xAA000000), blurRadius: 8),
+                        Shadow(color: Color(0xAA000000), blurRadius: 8),
                       ],
                     ),
                   ),
@@ -773,12 +773,12 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [HL.c(0xFFFFB800), HL.c(0xFFFF8A00)]),
+                      gradient: LinearGradient(colors: [HL.primary, HL.secondary]),
                       borderRadius: BorderRadius.circular(5),
                     ),
-                    child: const Text(
+                    child: Text(
                       'VIP',
-                      style: TextStyle(color: Colors.black, fontSize: 9.5, fontWeight: FontWeight.w900),
+                      style: TextStyle(color: HL.onPrimary, fontSize: 9.5, fontWeight: FontWeight.w900),
                     ),
                   ),
                 ],
@@ -797,7 +797,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                     fontSize: 13.5,
                     height: 1.35,
                     shadows: [
-                      Shadow(color: HL.c(0xAA000000), blurRadius: 6),
+                      Shadow(color: Color(0xAA000000), blurRadius: 6),
                     ],
                   ),
                 ),
@@ -810,7 +810,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: HL.c(0x44000000),
+                    color: const Color(0x44000000),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: Colors.white.withOpacity(0.15)),
                   ),
@@ -916,7 +916,7 @@ class _FeedItemState extends State<FeedItem> with TickerProviderStateMixin {
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
               shadows: [
-                Shadow(color: HL.c(0xAA000000), blurRadius: 4),
+                Shadow(color: Color(0xAA000000), blurRadius: 4),
               ],
             ),
           ),

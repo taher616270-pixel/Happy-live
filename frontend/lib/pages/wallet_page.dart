@@ -14,9 +14,9 @@ class WalletPage extends StatefulWidget {
 }
 
 class _WalletPageState extends State<WalletPage> {
-  static Color get _gold => HL.c(0xFFE8C477);
-  static Color get _surface => HL.c(0xFF17131F);
-  static const _muted = Color(0xFFAAA2B5);
+  static Color get _gold => HL.primary;
+  static Color get _surface => HL.card;
+  static Color get _muted => HL.textSecondary;
 
   bool _loading = true;
   String? _error;
@@ -84,10 +84,10 @@ class _WalletPageState extends State<WalletPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.transparent,
+        backgroundColor: HL.background,
         appBar: AppBar(
-          backgroundColor: HL.c(0xFF09080D),
-          foregroundColor: _gold,
+          backgroundColor: HL.header,
+          foregroundColor: HL.text,
           elevation: 0,
           centerTitle: true,
           title: const Text('المحفظة', style: TextStyle(fontWeight: FontWeight.w900)),
@@ -106,47 +106,47 @@ class _WalletPageState extends State<WalletPage> {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [HL.c(0xFF34253D), HL.c(0xFF17131F), HL.c(0xFF100E17)],
+                    colors: [HL.primary, HL.secondary],
                   ),
-                  border: Border.all(color: _gold.withOpacity(.55)),
-                  boxShadow: [BoxShadow(color: HL.c(0x332D1B3D), blurRadius: 22, offset: Offset(0, 8))],
+                  border: Border.all(color: HL.border),
+                  boxShadow: [BoxShadow(color: HL.primary.withOpacity(0.25), blurRadius: 22, offset: Offset(0, 8))],
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
-                      Icon(Icons.account_balance_wallet_rounded, color: _gold, size: 22),
+                      Icon(Icons.account_balance_wallet_rounded, color: HL.onPrimary, size: 22),
                       SizedBox(width: 9),
-                      Text('رصيد العملات', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w700)),
+                      Text('رصيد العملات', style: TextStyle(color: HL.onPrimary.withOpacity(0.85), fontSize: 13, fontWeight: FontWeight.w700)),
                     ]),
                     const SizedBox(height: 13),
                     if (_loading && _transactions.isEmpty)
-                      SizedBox(height: 42, child: Align(alignment: Alignment.centerRight, child: CircularProgressIndicator(color: _gold, strokeWidth: 2)))
+                      SizedBox(height: 42, child: Align(alignment: Alignment.centerRight, child: CircularProgressIndicator(color: HL.onPrimary, strokeWidth: 2)))
                     else
                       Row(children: [
                         Text(_balance.toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (m) => ','),
-                          style: const TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
+                          style: TextStyle(color: HL.onPrimary, fontSize: 34, fontWeight: FontWeight.w900)),
                         const SizedBox(width: 9),
-                        Icon(Icons.monetization_on_rounded, color: _gold, size: 27),
+                        Icon(Icons.monetization_on_rounded, color: HL.onPrimary, size: 27),
                       ]),
                     if (_userCode.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text('معرّف الحساب: $_userCode', style: const TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700)),
+                      Text('معرّف الحساب: $_userCode', style: TextStyle(color: HL.onPrimary.withOpacity(0.8), fontSize: 11, fontWeight: FontWeight.w700)),
                     ],
                   ],
                 ),
               ),
               const SizedBox(height: 22),
               Row(children: [
-                const Expanded(child: Text('سجل الحركات', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900))),
+                Expanded(child: Text('سجل الحركات', style: TextStyle(color: HL.text, fontSize: 17, fontWeight: FontWeight.w900))),
                 IconButton(onPressed: _loadWallet, icon: Icon(Icons.refresh_rounded, color: _gold), tooltip: 'تحديث'),
               ]),
               if (_error != null)
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: Colors.redAccent.withOpacity(.4))),
+                  decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: const Color(0xFFE53E4D).withOpacity(.4))),
                   child: Column(children: [
-                    Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: HL.textSecondary, fontSize: 12)),
                     const SizedBox(height: 8),
                     TextButton(onPressed: _loadWallet, child: const Text('إعادة المحاولة')),
                   ]),
@@ -156,11 +156,11 @@ class _WalletPageState extends State<WalletPage> {
               else if (_transactions.isEmpty)
                 Container(
                   padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 18),
-                  decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: HL.c(0xFF30263A))),
+                  decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(17), border: Border.all(color: HL.border)),
                   child: Column(children: [
                     Icon(Icons.receipt_long_rounded, color: _gold, size: 34),
                     SizedBox(height: 10),
-                    Text('لا توجد حركات حتى الآن', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                    Text('لا توجد حركات حتى الآن', style: TextStyle(color: HL.text, fontWeight: FontWeight.w800)),
                     SizedBox(height: 5),
                     Text('ستظهر هنا عمليات إضافة العملات واستخدامها.', textAlign: TextAlign.center, style: TextStyle(color: _muted, fontSize: 12)),
                   ]),
@@ -172,7 +172,7 @@ class _WalletPageState extends State<WalletPage> {
                   return Container(
                     margin: const EdgeInsets.only(bottom: 9),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                    decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: HL.c(0xFF30263A))),
+                    decoration: BoxDecoration(color: _surface, borderRadius: BorderRadius.circular(15), border: Border.all(color: HL.border)),
                     child: Row(children: [
                       Container(
                         width: 40, height: 40,
@@ -181,15 +181,15 @@ class _WalletPageState extends State<WalletPage> {
                       ),
                       const SizedBox(width: 11),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(_label(item), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                        Text(_label(item), maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: HL.text, fontSize: 12, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 4),
-                        Text(_date(item['createdAt']), style: const TextStyle(color: _muted, fontSize: 10)),
+                        Text(_date(item['createdAt']), style: TextStyle(color: _muted, fontSize: 10)),
                       ])),
                       const SizedBox(width: 8),
                       Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                        Text('${positive ? '+' : ''}${amount.toString()}', style: TextStyle(color: positive ? const Color(0xFF63CEBA) : const Color(0xFFFF7185), fontWeight: FontWeight.w900, fontSize: 14)),
+                        Text('${positive ? '+' : ''}${amount.toString()}', style: TextStyle(color: positive ? HL.primary : const Color(0xFFE53E4D), fontWeight: FontWeight.w900, fontSize: 14)),
                         const SizedBox(height: 4),
-                        Text('الرصيد ${(item['balanceAfter'] as num?)?.toInt() ?? 0}', style: const TextStyle(color: _muted, fontSize: 10)),
+                        Text('الرصيد ${(item['balanceAfter'] as num?)?.toInt() ?? 0}', style: TextStyle(color: _muted, fontSize: 10)),
                       ]),
                     ]),
                   );

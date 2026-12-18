@@ -213,11 +213,11 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
         decoration: BoxDecoration(
-          color: HL.c(0xFF130E22).withOpacity(0.98),
+          color: HL.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border.all(color: kNeonCyan.withOpacity(0.35)),
+          border: Border.all(color: HL.border),
           boxShadow: const [
-            BoxShadow(color: Color(0x6600F0FF), blurRadius: 20),
+            BoxShadow(color: Color(0x1A000000), blurRadius: 20),
           ],
         ),
         child: Column(
@@ -227,19 +227,19 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: HL.border,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'إضافة محتوى جديد إلى Happy Live ✨',
-              style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+              style: TextStyle(color: HL.text, fontSize: 16, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 6),
             Text(
               'شارك فيديوهاتك وصورك مع مجتمع التطبيق',
-              style: TextStyle(color: Colors.white.withOpacity(0.55), fontSize: 13),
+              style: TextStyle(color: HL.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 22),
             Row(
@@ -249,7 +249,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                   icon: Icons.videocam_rounded,
                   title: 'إضافة فيديو',
                   subtitle: 'مقطع فيديو قصير',
-                  gradient: const [kNeonFuchsia, Color(0xFF9D00FF)],
+                  gradient: [HL.primary, HL.secondary],
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndUploadMedia(isVideo: true);
@@ -259,7 +259,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                   icon: Icons.photo_library_rounded,
                   title: 'إضافة صورة',
                   subtitle: 'صورة أو قصة جديدة',
-                  gradient: const [kNeonCyan, Color(0xFF0077FF)],
+                  gradient: [HL.secondary, HL.primary],
                   onTap: () {
                     Navigator.pop(ctx);
                     _pickAndUploadMedia(isVideo: false);
@@ -269,7 +269,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
                   icon: Icons.podcasts_rounded,
                   title: 'بث مباشر',
                   subtitle: 'ابدأ بثاً صوتياً حياً',
-                  gradient: [kNeonAmber, Color(0xFFFF5500)],
+                  gradient: [const Color(0xFFE53E4D), HL.primary],
                   onTap: () {
                     Navigator.pop(ctx);
                     _triggerLiveAction();
@@ -296,7 +296,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
         width: 100,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         decoration: BoxDecoration(
-          color: HL.c(0xFF1E1533),
+          color: HL.surfaceAlt,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: gradient.first.withOpacity(0.4)),
         ),
@@ -318,13 +318,13 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
+              style: TextStyle(color: HL.text, fontSize: 13, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 3),
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 10.5),
+              style: TextStyle(color: HL.textSecondary, fontSize: 10.5),
             ),
           ],
         ),
@@ -360,7 +360,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(isVideo ? 'تم نشر الفيديو بنجاح! 🚀' : 'تم نشر الصورة بنجاح! 📸'),
-          backgroundColor: HL.c(0xFF1C1132),
+          backgroundColor: const Color(0xFF0B1020),
         ),
       );
     }
@@ -381,11 +381,11 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
       builder: (ctx) => Container(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 30),
         decoration: BoxDecoration(
-          color: HL.c(0xFF130E22).withOpacity(0.98),
+          color: HL.card,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-          border: Border.all(color: kNeonFuchsia.withOpacity(0.4)),
+          border: Border.all(color: HL.border),
           boxShadow: const [
-            BoxShadow(color: Color(0x66FF177D), blurRadius: 20),
+            BoxShadow(color: Color(0x1A000000), blurRadius: 20),
           ],
         ),
         child: Column(
@@ -394,7 +394,7 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
             Container(
               width: 40,
               height: 4,
-              decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(color: HL.border, borderRadius: BorderRadius.circular(2)),
             ),
             const SizedBox(height: 16),
             Row(
@@ -402,31 +402,31 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
               children: [
                 const LivePulseDot(size: 10),
                 const SizedBox(width: 8),
-                const Text(
+                Text(
                   'البث المباشر والغرف الحية 🎙️',
-                  style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800),
+                  style: TextStyle(color: HL.text, fontSize: 16, fontWeight: FontWeight.w800),
                 ),
               ],
             ),
             const SizedBox(height: 18),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              tileColor: HL.c(0xFF1E1533),
+              tileColor: HL.surfaceAlt,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: kNeonCyan.withOpacity(0.3)),
+                side: BorderSide(color: HL.border),
               ),
               leading: Container(
                 padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [kNeonCyan, Color(0xFF0066FF)]),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [HL.secondary, HL.primary]),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.explore_rounded, color: Colors.white, size: 24),
               ),
-              title: const Text('استكشاف الغرف والبثوث النشطة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              subtitle: Text('انضم إلى غرف الصوت وتحديات الـ PK الحية الآن', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: kNeonCyan, size: 16),
+              title: Text('استكشاف الغرف والبثوث النشطة', style: TextStyle(color: HL.text, fontWeight: FontWeight.bold)),
+              subtitle: Text('انضم إلى غرف الصوت وتحديات الـ PK الحية الآن', style: TextStyle(color: HL.textSecondary, fontSize: 12)),
+              trailing: Icon(Icons.arrow_forward_ios_rounded, color: HL.primary, size: 16),
               onTap: () {
                 Navigator.pop(ctx);
                 if (widget.onNavTap != null) {
@@ -437,22 +437,22 @@ class _FeedScreenState extends State<FeedScreen> with WidgetsBindingObserver {
             const SizedBox(height: 12),
             ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              tileColor: HL.c(0xFF1E1533),
+              tileColor: HL.surfaceAlt,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: BorderSide(color: kNeonFuchsia.withOpacity(0.3)),
+                side: BorderSide(color: HL.border),
               ),
               leading: Container(
                 padding: const EdgeInsets.all(10),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [kNeonFuchsia, Color(0xFF9D00FF)]),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [const Color(0xFFE53E4D), HL.primary]),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.podcasts_rounded, color: Colors.white, size: 24),
               ),
-              title: const Text('بدء بث مباشر / إنشاء غرفة', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-              subtitle: Text('ابدأ غرفتك الصوتية واستقبل أصدقاءك والهدايا', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12)),
-              trailing: const Icon(Icons.arrow_forward_ios_rounded, color: kNeonFuchsia, size: 16),
+              title: Text('بدء بث مباشر / إنشاء غرفة', style: TextStyle(color: HL.text, fontWeight: FontWeight.bold)),
+              subtitle: Text('ابدأ غرفتك الصوتية واستقبل أصدقاءك والهدايا', style: TextStyle(color: HL.textSecondary, fontSize: 12)),
+              trailing: Icon(Icons.arrow_forward_ios_rounded, color: HL.primary, size: 16),
               onTap: () {
                 Navigator.pop(ctx);
                 if (widget.onNavTap != null) {
@@ -683,12 +683,12 @@ class _StartLiveCamera extends StatelessWidget {
           height: 32,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: const LinearGradient(
-              colors: [Color(0xFFFF4D8D), Color(0xFFFF8A3D)],
+            gradient: LinearGradient(
+              colors: [Color(0xFFE53E4D), HL.primary],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            boxShadow: [BoxShadow(color: const Color(0xFFFF4D8D).withOpacity(0.35), blurRadius: 8)],
+            boxShadow: [BoxShadow(color: const Color(0xFFE53E4D).withOpacity(0.35), blurRadius: 8)],
           ),
           child: const Icon(Icons.videocam_rounded, color: Colors.white, size: 18),
         ),
@@ -816,7 +816,7 @@ class _LiveEmptyPanel extends StatelessWidget {
                   const PositionedDirectional(
                     top: 34,
                     end: 30,
-                    child: CircleAvatar(radius: 5, backgroundColor: Color(0xFFFF4D4F)),
+                    child: CircleAvatar(radius: 5, backgroundColor: Color(0xFFE53E4D)),
                   ),
                 ],
               ),

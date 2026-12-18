@@ -9,9 +9,9 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:file_picker/file_picker.dart';
 import '../theme/app_themes.dart';
 
-Color get _ink => HL.c(0xFF1E2233);
-const _grey = Color(0xFF8E8CA0);
-const _fieldBg = Color(0xFFF2F4F6);
+Color get _ink => HL.text;
+Color get _grey => HL.faint;
+Color get _fieldBg => HL.surfaceAlt;
 
 const List<String> _countryEntries = [
   'SOUTH_ARABIA|South Arabia|الجنوب العربي',
@@ -150,7 +150,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Future<void> _chooseAvatar() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: HL.card,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
@@ -163,7 +163,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(width: 42, height: 4,
-                  decoration: BoxDecoration(color: const Color(0xFFD8D8DE),
+                  decoration: BoxDecoration(color: HL.border,
                     borderRadius: BorderRadius.circular(8))),
                 const SizedBox(height: 16),
                 _avatarPickerOption(sheetContext, 'gif', 'GIF', Icons.gif_box_outlined),
@@ -172,8 +172,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 const SizedBox(height: 4),
                 SizedBox(width: double.infinity, child: TextButton(
                   onPressed: () => Navigator.pop(sheetContext, 'cancel'),
-                  child: const Text('الغاء', style: TextStyle(
-                    color: Color(0xFF777482), fontSize: 16, fontWeight: FontWeight.w700)),
+                  child: Text('الغاء', style: TextStyle(
+                    color: HL.textSecondary, fontSize: 16, fontWeight: FontWeight.w700)),
                 )),
               ],
             ),
@@ -193,7 +193,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   Widget _avatarPickerOption(BuildContext sheetContext, String value, String title, IconData icon) =>
       ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading: Icon(icon, color: HL.c(0xFFD99B25), size: 25),
+        leading: Icon(icon, color: HL.primary, size: 25),
         title: Text(title, style: TextStyle(
           color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
         onTap: () => Navigator.pop(sheetContext, value),
@@ -283,9 +283,9 @@ class _EditProfilePageState extends State<EditProfilePage> {
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'قص الصورة',
-            toolbarColor: HL.c(0xFF171321),
-            toolbarWidgetColor: Colors.white,
-            activeControlsWidgetColor: HL.c(0xFFF0A62B),
+            toolbarColor: HL.header,
+            toolbarWidgetColor: HL.text,
+            activeControlsWidgetColor: HL.primary,
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: true,
             aspectRatioPresets: [CropAspectRatioPreset.square],
@@ -383,7 +383,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
   }
 
   Future<String?> _pick(List<String> items) => showModalBottomSheet<String>(
-    context: context, backgroundColor: Colors.white, isScrollControlled: true,
+    context: context, backgroundColor: HL.card, isScrollControlled: true,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -403,7 +403,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   Future<String?> _pickCountry() async {
     return showModalBottomSheet<String>(
-      context: context, backgroundColor: Colors.white, isScrollControlled: true,
+      context: context, backgroundColor: HL.card, isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -427,18 +427,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
                 child: Column(children: [
                   const SizedBox(height: 14),
                   Container(width: 42, height: 4, decoration: BoxDecoration(
-                    color: const Color(0xFFD8D8DE), borderRadius: BorderRadius.circular(8))),
+                    color: HL.border, borderRadius: BorderRadius.circular(8))),
                   Padding(padding: EdgeInsets.fromLTRB(18, 16, 18, 12),
                     child: Align(alignment: Alignment.centerRight, child: Text(
                       'اختر البلد', style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)))),
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: TextField(
-                      style: const TextStyle(color: Colors.black),
-                      cursorColor: Colors.black,
+                      style: TextStyle(color: HL.text),
+                      cursorColor: HL.primary,
                       onChanged: (value) => setSheetState(() => query = value),
                       decoration: InputDecoration(
                         hintText: 'ابحث عن دولة',
-                        hintStyle: const TextStyle(color: Colors.black),
+                        hintStyle: TextStyle(color: HL.faint),
                         prefixIcon: const Icon(Icons.search),
                         filled: true, fillColor: _fieldBg,
                         border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
@@ -510,12 +510,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: HL.background,
         body: Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [HL.c(0xFFFAEDC8), Colors.white], stops: [0, .35],
+              colors: [HL.backgroundAlt, HL.background], stops: [0, .35],
             ),
           ),
           child: SafeArea(
@@ -587,8 +587,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     );
   }
 
-  static const _valueStyle = TextStyle(
-    color: Color(0xFF4A4A5C), fontSize: 15, fontWeight: FontWeight.w600,
+  static TextStyle get _valueStyle => TextStyle(
+    color: HL.textSecondary, fontSize: 15, fontWeight: FontWeight.w600,
   );
 
   Widget _appBar() => SizedBox(height: 52, child: Stack(
@@ -599,7 +599,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       )),
       PositionedDirectional(start: 16, child: GestureDetector(
         onTap: widget.onBack ?? () => Navigator.maybePop(context),
-        child: const Icon(Icons.arrow_forward, size: 26, color: Color(0xFF7A7770)),
+        child: Icon(Icons.arrow_forward, size: 26, color: HL.textSecondary),
       )),
     ],
   ));
@@ -613,8 +613,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
             errorBuilder: (_, __, ___) => _avatarFallback())
         else _avatarFallback(),
         if (_uploading) ColoredBox(
-          color: HL.c(0x66000000),
-          child: Center(child: CircularProgressIndicator(color: HL.c(0xFFF0A62B))),
+          color: const Color(0x66000000),
+          child: Center(child: CircularProgressIndicator(color: HL.primary)),
         ),
         const Align(alignment: Alignment.bottomCenter,
           child: Icon(Icons.camera_alt, size: 19, color: Colors.white)),
@@ -623,8 +623,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
   );
 
   Widget _avatarFallback() => Container(
-    color: const Color(0xFFE4E4EC),
-    child: const Icon(Icons.person, color: Colors.white, size: 36),
+    color: HL.surfaceAlt,
+    child: Icon(Icons.person, color: HL.faint, size: 36),
   );
 
   Widget _label(String title, {String? note}) => Padding(
@@ -633,7 +633,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       TextSpan(text: title, style: TextStyle(
         color: _ink, fontSize: 16, fontWeight: FontWeight.w800,
       )),
-      if (note != null) TextSpan(text: ' $note', style: const TextStyle(
+      if (note != null) TextSpan(text: ' $note', style: TextStyle(
         color: _grey, fontSize: 14, fontWeight: FontWeight.w400,
       )),
     ])),
@@ -646,14 +646,14 @@ class _EditProfilePageState extends State<EditProfilePage> {
         decoration: BoxDecoration(color: _fieldBg, borderRadius: BorderRadius.circular(16)),
         child: Row(children: [
           Expanded(child: Center(child: child)),
-          if (chevron) const Icon(Icons.chevron_left, size: 22, color: _grey),
+          if (chevron) Icon(Icons.chevron_left, size: 22, color: _grey),
         ]),
       ),
     );
 
   InputDecoration _inputDeco(String hint) => InputDecoration(
     isCollapsed: true, border: InputBorder.none, counterText: '',
-    hintText: hint, hintStyle: const TextStyle(color: Color(0xFFC3C6CF), fontSize: 14),
+    hintText: hint, hintStyle: TextStyle(color: HL.faint, fontSize: 14),
   );
 
   Widget _confirmButton() {
@@ -666,11 +666,11 @@ class _EditProfilePageState extends State<EditProfilePage> {
           duration: const Duration(milliseconds: 200), height: 46,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: enabled ? HL.c(0xFFF0A62B) : const Color(0xFFE9E7EF),
+            color: enabled ? HL.primary : HL.surfaceAlt,
             borderRadius: BorderRadius.circular(30),
           ),
           child: Text(_saving ? 'جارٍ الحفظ...' : 'تأكيد', style: TextStyle(
-            color: enabled ? Colors.white : const Color(0xFFB7B3C4),
+            color: enabled ? HL.onPrimary : HL.faint,
             fontSize: 17, fontWeight: FontWeight.w800,
           )),
         ),

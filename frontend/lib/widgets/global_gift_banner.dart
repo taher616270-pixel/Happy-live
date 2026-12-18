@@ -128,8 +128,8 @@ class _GiftBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final special = data.style == 'blue';
-    final start = special ? const Color(0xFF145C9E) : const Color(0xFF176B49);
-    final end = special ? const Color(0xFF102F67) : HL.c(0xFF103D35);
+    final start = special ? HL.secondary : HL.primary;
+    final end = Color.lerp(start, Colors.black, 0.35)!;
     final image = data.giftImage;
     final imageIsUrl = image.startsWith('https://') || image.startsWith('http://');
     return ConstrainedBox(
@@ -141,7 +141,7 @@ class _GiftBannerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(17),
           border: Border.all(color: Colors.white.withOpacity(.28)),
           boxShadow: [
-            BoxShadow(color: HL.c(0x66000000), blurRadius: 18, offset: Offset(0, 7)),
+            BoxShadow(color: const Color(0x66000000), blurRadius: 18, offset: Offset(0, 7)),
           ],
         ),
         child: Row(
@@ -166,7 +166,7 @@ class _GiftBannerCard extends StatelessWidget {
                     'إلى ${data.receiverName}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Color(0xFFDCE9E2), fontSize: 10),
+                    style: const TextStyle(color: Colors.white70, fontSize: 10),
                   ),
                 ],
               ),
@@ -231,9 +231,9 @@ class GiftComboBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: HL.c(0xE91A1720),
+        color: HL.card.withOpacity(0.94),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: HL.c(0x88D4AF37)),
+        border: Border.all(color: HL.primary.withOpacity(0.53)),
       ),
       child: Row(
         children: [
@@ -251,11 +251,11 @@ class GiftComboBanner extends StatelessWidget {
               '$senderName ← $receiverName',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+              style: TextStyle(color: HL.text, fontSize: 11, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: 7),
-          Text('×$count', style: TextStyle(color: HL.c(0xFFFFD76A), fontSize: 17, fontWeight: FontWeight.w900)),
+          Text('×$count', style: TextStyle(color: HL.primary, fontSize: 17, fontWeight: FontWeight.w900)),
           const SizedBox(width: 8),
           child,
         ],
@@ -332,20 +332,20 @@ class _GiftComboButtonState extends State<GiftComboButton> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: HL.c(0xE82B2419),
+              color: HL.card.withOpacity(0.94),
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: HL.c(0xFFD4AF37)),
+              border: Border.all(color: HL.primary),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.replay_rounded, color: HL.c(0xFFFFD76A), size: 17),
+                Icon(Icons.replay_rounded, color: HL.primary, size: 17),
                 const SizedBox(width: 7),
                 Text(_sending ? 'جارٍ التكرار…' : 'إرسال مرة أخرى',
-                    style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: HL.text, fontSize: 12, fontWeight: FontWeight.w800)),
                 const SizedBox(width: 9),
                 Text('${(_remainingMs / 1000).ceil()}',
-                    style: TextStyle(color: HL.c(0xFFFFD76A), fontSize: 12, fontWeight: FontWeight.w900)),
+                    style: TextStyle(color: HL.primary, fontSize: 12, fontWeight: FontWeight.w900)),
               ],
             ),
           ),

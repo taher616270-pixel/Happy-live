@@ -443,7 +443,7 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
             ),
             ListTile(
               leading:
-                  const Icon(Icons.delete_outline, color: Colors.redAccent),
+                  const Icon(Icons.delete_outline, color: Color(0xFFE53E4D)),
               title:
                   Text(ChatStrings.clearChat, style: TextStyle(color: HL.text)),
               onTap: () async {

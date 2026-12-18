@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_themes.dart';
+
 /// App Go 1.1.8 shell bar (classic look): white card frame, rounded top
 /// corners, primary-coloured active tab — the source's nav_background /
 /// nav_active / nav_inactive roles with the panel defaults
@@ -28,12 +30,12 @@ class CustomBottomNav extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(8, 8, 8, 8 + bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        border: Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+      decoration: BoxDecoration(
+        color: HL.navBackground,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        border: Border(top: BorderSide(color: HL.border)),
         boxShadow: [
-          BoxShadow(color: Color(0x140B1020), blurRadius: 18, offset: Offset(0, -4)),
+          BoxShadow(color: HL.text.withOpacity(0.08), blurRadius: 18, offset: const Offset(0, -4)),
         ],
       ),
       child: Row(
@@ -47,7 +49,7 @@ class CustomBottomNav extends StatelessWidget {
 
   Widget _item(int index, IconData icon, String label) {
     final active = currentIndex == index;
-    final color = active ? const Color(0xFF047857) : const Color(0xFF64748B);
+    final color = active ? HL.navActive : HL.navInactive;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
@@ -59,7 +61,7 @@ class CustomBottomNav extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 2),
         padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
         decoration: BoxDecoration(
-          color: active ? const Color(0x1A047857) : Colors.transparent,
+          color: active ? HL.navActive.withOpacity(0.1) : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(

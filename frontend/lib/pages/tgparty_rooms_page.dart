@@ -953,8 +953,8 @@ class _MyRoomHero extends StatelessWidget {
                         key: const ValueKey('tgparty_my_room_hero_button'),
                         onPressed: loading ? null : onTap,
                         style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: HL.onPrimary,
+                          backgroundColor: HL.card,
+                          foregroundColor: HL.primary,
                           shape: const StadiumBorder(),
                         ),
                         icon: Icon(hasRoom

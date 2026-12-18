@@ -78,12 +78,12 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: HL.c(0xFF090710),
+        backgroundColor: HL.background,
         appBar: AppBar(
-          backgroundColor: HL.c(0xFF130E20),
+          backgroundColor: HL.header,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_rounded, color: Colors.white, size: 20),
+            icon: Icon(Icons.arrow_back_ios_rounded, color: HL.text, size: 20),
             onPressed: () => Navigator.pop(context),
           ),
           titleSpacing: 0,
@@ -91,12 +91,12 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             height: 42,
             margin: const EdgeInsets.only(left: 12),
             decoration: BoxDecoration(
-              color: HL.c(0xFF1F1535),
+              color: HL.surfaceAlt,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: kNeonCyan.withOpacity(0.35), width: 1.2),
+              border: Border.all(color: HL.primary.withOpacity(0.35), width: 1.2),
               boxShadow: [
                 BoxShadow(
-                  color: kNeonCyan.withOpacity(0.12),
+                  color: HL.primary.withOpacity(0.12),
                   blurRadius: 8,
                 ),
               ],
@@ -106,14 +106,14 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
               autofocus: false,
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => _go(),
-              style: const TextStyle(color: Colors.white, fontSize: 14.5),
+              style: TextStyle(color: HL.text, fontSize: 14.5),
               decoration: InputDecoration(
                 hintText: 'ابحث عن منشئين، فيديوهات، أو بث مباشر...',
-                hintStyle: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 13.5),
-                prefixIcon: const Icon(Icons.search_rounded, color: kNeonCyan, size: 22),
+                hintStyle: TextStyle(color: HL.faint, fontSize: 13.5),
+                prefixIcon: Icon(Icons.search_rounded, color: HL.primary, size: 22),
                 suffixIcon: _t.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 18),
+                        icon: Icon(Icons.close_rounded, color: HL.textSecondary, size: 18),
                         onPressed: _clear,
                       )
                     : null,
@@ -132,14 +132,14 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [kNeonFuchsia, kNeonCyan],
+                    gradient: LinearGradient(
+                      colors: [HL.primary, HL.secondary],
                     ),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Text(
+                  child: Text(
                     'بحث',
-                    style: TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: HL.onPrimary, fontSize: 13.5, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -151,7 +151,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             // Filter categories pills
             Container(
               height: 46,
-              color: HL.c(0xFF130E20),
+              color: HL.header,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
@@ -166,17 +166,17 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: sel ? kNeonFuchsia.withOpacity(0.2) : HL.c(0xFF1E172F),
+                        color: sel ? HL.primary.withOpacity(0.14) : HL.surfaceAlt,
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
-                          color: sel ? kNeonFuchsia : Colors.white.withOpacity(0.1),
+                          color: sel ? HL.primary : HL.border,
                           width: 1.2,
                         ),
                       ),
                       child: Text(
                         f,
                         style: TextStyle(
-                          color: sel ? kNeonFuchsia : Colors.white70,
+                          color: sel ? HL.primary : HL.textSecondary,
                           fontSize: 13,
                           fontWeight: sel ? FontWeight.w700 : FontWeight.w500,
                         ),
@@ -189,8 +189,8 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
 
             Expanded(
               child: _loading
-                  ? const Center(
-                      child: CircularProgressIndicator(color: kNeonCyan, strokeWidth: 2),
+                  ? Center(
+                      child: CircularProgressIndicator(color: HL.primary, strokeWidth: 2),
                     )
                   : _searched
                       ? _buildSearchResults()
@@ -208,16 +208,16 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search_off_rounded, size: 70, color: Colors.white.withOpacity(0.25)),
+            Icon(Icons.search_off_rounded, size: 70, color: HL.faint),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'لا توجد نتائج مطابقة لبحثك',
-              style: TextStyle(color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w600),
+              style: TextStyle(color: HL.textSecondary, fontSize: 15, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 6),
             Text(
               'جرّب البحث بكلمات أخرى أو تصفح الهاشتاقات الرائجة',
-              style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 13),
+              style: TextStyle(color: HL.faint, fontSize: 13),
             ),
           ],
         ),
@@ -227,7 +227,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
     return ListView.separated(
       padding: const EdgeInsets.all(12),
       itemCount: _res.length,
-      separatorBuilder: (_, __) => const Divider(color: Color(0x22FFFFFF), height: 1),
+      separatorBuilder: (_, __) => Divider(color: HL.border, height: 1),
       itemBuilder: (_, i) {
         final item = _res[i];
         return ListTile(
@@ -236,10 +236,10 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: HL.c(0xFF24183E),
+                backgroundColor: HL.surfaceAlt,
                 backgroundImage: item.authorAvatar.isNotEmpty ? NetworkImage(item.authorAvatar) : null,
                 child: item.authorAvatar.isEmpty
-                    ? const Icon(Icons.person, color: kNeonCyan, size: 26)
+                    ? Icon(Icons.person, color: HL.primary, size: 26)
                     : null,
               ),
               Positioned(
@@ -249,11 +249,11 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                   width: 14,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: kNeonCyan,
+                    color: HL.primary,
                     shape: BoxShape.circle,
-                    border: Border.all(color: HL.c(0xFF090710), width: 2),
+                    border: Border.all(color: HL.background, width: 2),
                   ),
-                  child: const Icon(Icons.check, size: 9, color: Colors.black),
+                  child: Icon(Icons.check, size: 9, color: HL.onPrimary),
                 ),
               ),
             ],
@@ -262,17 +262,17 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
             children: [
               Text(
                 item.authorName,
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14.5),
+                style: TextStyle(color: HL.text, fontWeight: FontWeight.bold, fontSize: 14.5),
               ),
               const SizedBox(width: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
                 decoration: BoxDecoration(
-                  color: kNeonAmber.withOpacity(0.2),
+                  color: HL.primary.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: kNeonAmber.withOpacity(0.6)),
+                  border: Border.all(color: HL.primary.withOpacity(0.6)),
                 ),
-                child: Text('VIP', style: TextStyle(color: kNeonAmber, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                child: Text('VIP', style: TextStyle(color: HL.primary, fontSize: 9.5, fontWeight: FontWeight.w900)),
               ),
             ],
           ),
@@ -282,17 +282,17 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
               item.caption,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 12.5),
+              style: TextStyle(color: HL.textSecondary, fontSize: 12.5),
             ),
           ),
           trailing: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: kNeonFuchsia.withOpacity(0.18),
+              color: HL.primary.withOpacity(0.14),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kNeonFuchsia.withOpacity(0.5)),
+              border: Border.all(color: HL.primary.withOpacity(0.5)),
             ),
-            child: const Text('مشاهدة', style: TextStyle(color: kNeonFuchsia, fontSize: 12, fontWeight: FontWeight.w700)),
+            child: Text('مشاهدة', style: TextStyle(color: HL.primary, fontSize: 12, fontWeight: FontWeight.w700)),
           ),
           onTap: () => Navigator.pop(context, item),
         );
@@ -309,15 +309,15 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'عمليات البحث الأخيرة',
-                style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
+                style: TextStyle(color: HL.text, fontSize: 14, fontWeight: FontWeight.w700),
               ),
               GestureDetector(
                 onTap: () => setState(() => _recentSearches.clear()),
                 child: Text(
                   'مسح الكل',
-                  style: TextStyle(color: Colors.white.withOpacity(0.4), fontSize: 12),
+                  style: TextStyle(color: HL.faint, fontSize: 12),
                 ),
               ),
             ],
@@ -332,16 +332,16 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: HL.c(0xFF1B142A),
+                    color: HL.surfaceAlt,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.white.withOpacity(0.12)),
+                    border: Border.all(color: HL.border),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.history_rounded, color: Colors.white54, size: 14),
+                      Icon(Icons.history_rounded, color: HL.faint, size: 14),
                       const SizedBox(width: 5),
-                      Text(tag, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
+                      Text(tag, style: TextStyle(color: HL.textSecondary, fontSize: 12.5)),
                     ],
                   ),
                 ),
@@ -354,11 +354,11 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
         // Trending Hashtags
         Row(
           children: [
-            const Icon(Icons.local_fire_department_rounded, color: kNeonFuchsia, size: 20),
+            Icon(Icons.local_fire_department_rounded, color: HL.primary, size: 20),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'الهاشتاقات الأكثر تداولاً 🔥',
-              style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800),
+              style: TextStyle(color: HL.text, fontSize: 14.5, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -373,12 +373,12 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [HL.c(0xFF22163A), HL.c(0xFF140D26)],
+                    colors: [HL.surfaceAlt, HL.backgroundAlt],
                   ),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: kNeonCyan.withOpacity(0.35)),
+                  border: Border.all(color: HL.primary.withOpacity(0.35)),
                   boxShadow: [
-                    BoxShadow(color: kNeonCyan.withOpacity(0.08), blurRadius: 4),
+                    BoxShadow(color: HL.primary.withOpacity(0.08), blurRadius: 4),
                   ],
                 ),
                 child: Row(
@@ -386,16 +386,16 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                   children: [
                     Text(
                       tag,
-                      style: const TextStyle(color: kNeonCyan, fontSize: 13, fontWeight: FontWeight.w700),
+                      style: TextStyle(color: HL.primary, fontSize: 13, fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(width: 6),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                       decoration: BoxDecoration(
-                        color: kNeonFuchsia.withOpacity(0.2),
+                        color: HL.primary.withOpacity(0.14),
                         borderRadius: BorderRadius.circular(6),
                       ),
-                      child: const Text('ترند', style: TextStyle(color: kNeonFuchsia, fontSize: 9.5, fontWeight: FontWeight.bold)),
+                      child: Text('ترند', style: TextStyle(color: HL.primary, fontSize: 9.5, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -409,11 +409,11 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
         // Recommended Creators
         Row(
           children: [
-            Icon(Icons.star_rounded, color: kNeonAmber, size: 20),
+            Icon(Icons.star_rounded, color: HL.primary, size: 20),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'منشئو محتوى مقترحون لك',
-              style: TextStyle(color: Colors.white, fontSize: 14.5, fontWeight: FontWeight.w800),
+              style: TextStyle(color: HL.text, fontSize: 14.5, fontWeight: FontWeight.w800),
             ),
           ],
         ),
@@ -425,9 +425,9 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: HL.c(0xFF150F26),
+                color: HL.card,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.white.withOpacity(0.08)),
+                border: Border.all(color: HL.border),
               ),
               child: Row(
                 children: [
@@ -435,7 +435,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                     children: [
                       CircleAvatar(
                         radius: 22,
-                        backgroundColor: HL.c(0xFF2D1B4E),
+                        backgroundColor: HL.secondary,
                         child: Text(
                           c['name'][0],
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16),
@@ -449,7 +449,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                             decoration: BoxDecoration(
-                              color: kNeonFuchsia,
+                              color: const Color(0xFFE53E4D),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: const Text(
@@ -470,18 +470,18 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                           children: [
                             Text(
                               c['name'] as String,
-                              style: const TextStyle(color: Colors.white, fontSize: 13.5, fontWeight: FontWeight.bold),
+                              style: TextStyle(color: HL.text, fontSize: 13.5, fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                               decoration: BoxDecoration(
-                                color: kNeonAmber.withOpacity(0.2),
+                                color: HL.primary.withOpacity(0.14),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 c['vip'] as String,
-                                style: TextStyle(color: kNeonAmber, fontSize: 9, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: HL.primary, fontSize: 9, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -489,7 +489,7 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                         const SizedBox(height: 2),
                         Text(
                           '${c['tag']} • ${c['followers']} متابع',
-                          style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 12),
+                          style: TextStyle(color: HL.textSecondary, fontSize: 12),
                         ),
                       ],
                     ),
@@ -503,12 +503,12 @@ class _FeedSearchPageState extends State<FeedSearchPage> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [kNeonFuchsia, kNeonCyan]),
+                        gradient: LinearGradient(colors: [HL.primary, HL.secondary]),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Text(
+                      child: Text(
                         'متابعة',
-                        style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: HL.onPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
