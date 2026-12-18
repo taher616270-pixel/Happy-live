@@ -2949,6 +2949,14 @@ class _RoomPageState extends State<RoomPage> {
         .whereType<Map>()
         .map((game) => Map<String, dynamic>.from(game))
         .where((game) => game['id'] is String && game['name'] is String && game['url'] is String)
+        // Only games with a wired launcher are shown; catalog entries
+        // without one must not appear as tappable "coming soon" cards.
+        .where((game) => const {
+              '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841',
+              'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90',
+              '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90',
+              'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21',
+            }.contains(game['id']))
         .toList(growable: false);
   }
 
@@ -2979,7 +2987,7 @@ class _RoomPageState extends State<RoomPage> {
       } else if (id == 'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21') {
         await showPenaltyNationsGame(host, sessionToken: _createRegisteredGameSession(id));
       } else {
-        showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة مفعّلة في القائمة وسيتم ربط تشغيلها قريباً.')));
+        showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة غير متاحة داخل التطبيق.')));
       }
     } catch (_) {
       if (host.mounted) {

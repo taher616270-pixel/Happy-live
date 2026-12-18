@@ -1832,12 +1832,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
       const SizedBox(width: 9),
       circle(Icons.home_rounded, () => Navigator.of(context).popUntil((r) => r.isFirst)),
       const SizedBox(width: 9),
-      circle(
-        Icons.person_rounded,
-        () => showCenteredNotification(context, 
-          const SnackBar(content: Text('قريباً')),
-        ),
-      ),
     ]);
   }
 }

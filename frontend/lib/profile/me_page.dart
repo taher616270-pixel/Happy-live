@@ -65,17 +65,11 @@ class ProfilePage extends StatelessWidget {
   final int balance;
   final String accessToken;
   final VoidCallback? onBack,
-      onSvip,
-      onPrestige,
-      onAgency,
       onMedals,
       onLevel,
-      onStore,
       onWallet,
-      onTasks,
       onSettings,
       onEdit;
-  final ValueChanged<String>? onSoon;
 
   const ProfilePage({
     super.key,
@@ -92,16 +86,10 @@ class ProfilePage extends StatelessWidget {
     this.accessToken = '',
     this.onBack,
     this.onEdit,
-    this.onSvip,
-    this.onPrestige,
-    this.onAgency,
     this.onMedals,
     this.onLevel,
-    this.onStore,
     this.onWallet,
-    this.onTasks,
     this.onSettings,
-    this.onSoon,
   });
 
   static const Color _pageBg = Color(0xFF070B16);
@@ -114,13 +102,29 @@ class ProfilePage extends StatelessWidget {
         border: Border.all(color: _cardBorder),
       );
 
-  void _soon(BuildContext context, String label) {
-    if (onSoon != null) {
-      onSoon!(label);
-    } else {
-      showCenteredNotification(
-          context, SnackBar(content: Text('جاري تفعيل الميزة: $label')));
-    }
+  void _openMall(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => MallPage(accessToken: accessToken),
+    ));
+  }
+
+  void _openBag(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => BagPage(accessToken: accessToken),
+    ));
+  }
+
+  void _openSupport(BuildContext context, String kind) {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AppGoSupportPage(accessToken: accessToken, kind: kind),
+    ));
+  }
+
+  Future<void> _copyInviteCode(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: data.userId));
+    if (!context.mounted) return;
+    showCenteredNotification(context,
+        const SnackBar(content: Text('تم نسخ رمز الدعوة (ID حسابك)')));
   }
 
   void _openSocial(BuildContext context, int tab) {
@@ -404,43 +408,6 @@ class ProfilePage extends StatelessWidget {
         children: [
           Expanded(
             child: GestureDetector(
-              onTap: onSvip ?? () => _soon(context, 'VIP'),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(18),
-                child: Stack(
-                  children: [
-                    Image.asset(ProfileAssets.vipCard,
-                        height: 92, width: double.infinity, fit: BoxFit.cover),
-                    PositionedDirectional(
-                      start: 12,
-                      top: 12,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('كن VIP',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w900)),
-                          Text(data.vipText,
-                              style: const TextStyle(
-                                  color: Colors.white70, fontSize: 11)),
-                        ],
-                      ),
-                    ),
-                    PositionedDirectional(
-                      end: 6,
-                      bottom: 0,
-                      child: Image.asset(ProfileAssets.vipLion, height: 72),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: GestureDetector(
               onTap: onLevel,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(18),
@@ -485,15 +452,12 @@ class ProfilePage extends StatelessWidget {
     final items = <(String, String, VoidCallback?)>[
       ('محفظتي', ProfileAssets.micoBag, onWallet),
       ('المستوى', ProfileAssets.levels, onLevel),
-      ('الوكالة', ProfileAssets.agency, onAgency),
-      ('وكالة الشحن', ProfileAssets.micoAgency, () => _soon(context, 'وكالة الشحن')),
-      ('CP', ProfileAssets.family, () => _soon(context, 'CP')),
-      ('العائلة', ProfileAssets.micoFamily, () => _soon(context, 'العائلة')),
-      ('الحقيبة', ProfileAssets.decoration, () => _soon(context, 'الحقيبة')),
-      ('رمز الدعوة', ProfileAssets.invitation, () => _soon(context, 'رمز الدعوة')),
-      ('خدمة العملاء', ProfileAssets.support, () => _soon(context, 'خدمة العملاء')),
-      ('المتجر', ProfileAssets.shop, onStore),
-      ('VIP', ProfileAssets.vip, onSvip ?? () => _soon(context, 'VIP')),
+      ('رمز الدعوة', ProfileAssets.invitation,
+          () => _copyInviteCode(context)),
+      ('خدمة العملاء', ProfileAssets.support,
+          () => _openSupport(context, 'support')),
+      ('المتجر', ProfileAssets.shop, () => _openMall(context)),
+      ('الحقيبة', ProfileAssets.decoration, () => _openBag(context)),
       ('المحظورون', ProfileAssets.black, () => _openSocial(context, 4)),
     ];
     return Container(
@@ -568,15 +532,10 @@ class ProfilePage extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          tile(ProfileAssets.rowTask, 'المهام', onTasks),
-          const Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
           tile(ProfileAssets.medal, 'الأوسمة', onMedals),
           const Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
-          tile(ProfileAssets.decoration, 'الزخرفة', () => _soon(context, 'الزخرفة')),
-          const Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
-          tile(ProfileAssets.micoBroadcaster, 'مركز المذيع', () => _soon(context, 'مركز المذيع')),
-          const Divider(height: 1, indent: 66, endIndent: 16, color: _cardBorder),
-          tile(ProfileAssets.feedback, 'الملاحظات', () => _soon(context, 'الملاحظات')),
+          tile(ProfileAssets.feedback, 'الملاحظات',
+              () => _openSupport(context, 'feedback')),
         ],
       ),
     );
@@ -757,13 +716,11 @@ class ProfileSettingsPage extends StatelessWidget {
     super.key,
     required this.onLogout,
     this.onEdit,
-    this.onSoon,
     this.accessToken = '',
   });
 
   final VoidCallback onLogout;
   final VoidCallback? onEdit;
-  final ValueChanged<String>? onSoon;
   final String accessToken;
 
   @override

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../levels/levels_page.dart';
-import '../mall/mall_page.dart';
 import '../profile/me_page.dart';
 
 export '../profile/me_page.dart';
@@ -15,7 +14,6 @@ class HappyProfilePage extends StatelessWidget {
     required this.userId,
     required this.initial,
     required this.onLogout,
-    required this.onSoon,
     required this.onEdit,
     this.onWallet,
     this.photoUrl,
@@ -29,7 +27,6 @@ class HappyProfilePage extends StatelessWidget {
   final String userId;
   final String initial;
   final VoidCallback onLogout;
-  final ValueChanged<String> onSoon;
   final VoidCallback onEdit;
   final VoidCallback? onWallet;
   final String? photoUrl;
@@ -45,9 +42,6 @@ class HappyProfilePage extends StatelessWidget {
       balance: balance,
       accessToken: accessToken,
       onEdit: onEdit,
-      onPrestige: () => onSoon('برستيج'),
-      onSvip: () => onSoon('SVIP'),
-      onAgency: () => onSoon('الوكالة'),
       onMedals: () {
         Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => LevelsPage(
@@ -66,14 +60,7 @@ class HappyProfilePage extends StatelessWidget {
           ),
         ));
       },
-      onStore: () {
-        Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) => MallPage(accessToken: accessToken),
-        ));
-      },
-      onWallet: onWallet ?? () => onSoon('المحفظة'),
-      onTasks: () => onSoon('مركز المهام'),
-      onSoon: onSoon,
+      onWallet: onWallet,
       onSettings: () {
         Navigator.of(context).push(
           PageRouteBuilder<void>(
@@ -81,7 +68,6 @@ class HappyProfilePage extends StatelessWidget {
             pageBuilder: (_, __, ___) => ProfileSettingsPage(
               onLogout: onLogout,
               onEdit: onEdit,
-              onSoon: onSoon,
               accessToken: accessToken,
             ),
             transitionDuration: const Duration(milliseconds: 320),

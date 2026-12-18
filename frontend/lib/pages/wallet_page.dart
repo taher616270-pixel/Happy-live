@@ -79,21 +79,6 @@ class _WalletPageState extends State<WalletPage> {
     }
   }
 
-  void _showRechargeInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: _surface,
-        title: Text('شحن العملات', style: TextStyle(color: _gold, fontWeight: FontWeight.w800)),
-        content: const Text(
-          'الشحن الإلكتروني وبوابات الدفع لم يتم ربطها بعد. سيظهر خيار الشحن عند تفعيل وسيلة دفع معتمدة.',
-          style: TextStyle(color: Colors.white70, height: 1.6),
-        ),
-        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('حسنًا'))],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -148,21 +133,6 @@ class _WalletPageState extends State<WalletPage> {
                       const SizedBox(height: 8),
                       Text('معرّف الحساب: $_userCode', style: const TextStyle(color: _muted, fontSize: 11, fontWeight: FontWeight.w700)),
                     ],
-                    const SizedBox(height: 17),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _showRechargeInfo,
-                        icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-                        label: const Text('شحن العملات'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: _gold,
-                          side: BorderSide(color: _gold),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),

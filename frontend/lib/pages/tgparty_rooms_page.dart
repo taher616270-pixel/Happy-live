@@ -8,7 +8,7 @@ import 'package:flutter_svga/flutter_svga.dart';
 import 'package:http/http.dart' as http;
 
 import '../theme/app_themes.dart';
-import '../widgets/feature_soon.dart';
+import '../widgets/centered_notification.dart';
 import '../widgets/happy_network_image.dart';
 import 'create_room_page.dart';
 import 'explore_banner_destination_page.dart';
@@ -48,7 +48,6 @@ class TGPartyRoomsPage extends StatefulWidget {
 class _TGPartyRoomsPageState extends State<TGPartyRoomsPage>
     with TickerProviderStateMixin {
   late final TabController _homeTabs;
-  late final TabController _meTabs;
   late final http.Client _client;
   late final bool _ownsClient;
   final PageController _bannerPages = PageController();
@@ -74,7 +73,6 @@ class _TGPartyRoomsPageState extends State<TGPartyRoomsPage>
   void initState() {
     super.initState();
     _homeTabs = TabController(length: 2, initialIndex: 1, vsync: this);
-    _meTabs = TabController(length: 3, initialIndex: 1, vsync: this);
     _client = widget.httpClient ?? http.Client();
     _ownsClient = widget.httpClient == null;
     _loadPopular();
@@ -88,7 +86,6 @@ class _TGPartyRoomsPageState extends State<TGPartyRoomsPage>
     _bannerTimer?.cancel();
     _bannerPages.dispose();
     _homeTabs.dispose();
-    _meTabs.dispose();
     if (_ownsClient) _client.close();
     super.dispose();
   }
@@ -213,7 +210,10 @@ class _TGPartyRoomsPageState extends State<TGPartyRoomsPage>
 
   Future<void> _openRoom(Map<String, dynamic> room) async {
     if ((room['status'] ?? 'active').toString() != 'active') {
-      showFeatureSoon(context);
+      showCenteredNotification(
+        context,
+        const SnackBar(content: Text('هذه الغرفة غير متاحة حاليًا')),
+      );
       return;
     }
     if (widget.onOpenRoom != null) {
@@ -577,50 +577,7 @@ class _TGPartyRoomsPageState extends State<TGPartyRoomsPage>
           onTap: _openMyRoom,
         ),
         const SizedBox(height: 16),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
-            height: 44,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: HL.surfaceAlt,
-              borderRadius: BorderRadius.circular(30),
-            ),
-            child: TabBar(
-              controller: _meTabs,
-              dividerHeight: 0,
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicator: BoxDecoration(
-                color: HL.card,
-                borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: HL.border),
-              ),
-              labelColor: HL.text,
-              unselectedLabelColor: HL.textSecondary,
-              labelStyle:
-                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-              onTap: (index) {
-                if (index < 2) showFeatureSoon(context);
-              },
-              tabs: const [
-                Tab(text: 'الأصدقاء'),
-                Tab(text: 'أتابعهم'),
-                Tab(text: 'الأحدث'),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Expanded(
-          child: TabBarView(
-            controller: _meTabs,
-            children: [
-              _PendingRoomsList(onExplore: () => _homeTabs.animateTo(1)),
-              _PendingRoomsList(onExplore: () => _homeTabs.animateTo(1)),
-              _buildNewestPage(),
-            ],
-          ),
-        ),
+        Expanded(child: _buildNewestPage()),
       ],
     );
   }
@@ -1017,24 +974,6 @@ class _MyRoomHero extends StatelessWidget {
   }
 }
 
-class _PendingRoomsList extends StatelessWidget {
-  const _PendingRoomsList({required this.onExplore});
-
-  final VoidCallback onExplore;
-
-  @override
-  Widget build(BuildContext context) => ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        children: [
-          _RoomsMessage(
-            title: 'جاري تفعيل الميزة',
-            subtitle: 'ستظهر الغرف هنا عندما تُفتح',
-            action: 'استكشف الغرف',
-            onAction: onExplore,
-          ),
-        ],
-      );
-}
 
 class _RoomsMessage extends StatelessWidget {
   const _RoomsMessage(

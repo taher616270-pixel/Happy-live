@@ -1695,7 +1695,13 @@ class _CreatePostPageState extends State<_CreatePostPage> {
             child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(children: [
-              _toolButton(tooltip: 'وسم', onTap: () {}, icon: const Text('#', style: TextStyle(fontSize: 23, color: Color(0xFF555A61)))),
+              _toolButton(tooltip: 'وسم', onTap: () {
+                final text = _controller.text;
+                final needsSpace = text.isNotEmpty && !text.endsWith(' ') && !text.endsWith('\n');
+                _controller.text = '$text${needsSpace ? ' ' : ''}#';
+                _controller.selection = TextSelection.collapsed(offset: _controller.text.length);
+                _focusNode.requestFocus();
+              }, icon: const Text('#', style: TextStyle(fontSize: 23, color: Color(0xFF555A61)))),
               _toolButton(
                 tooltip: _emojiPanelOpen ? 'لوحة المفاتيح' : 'الإيموجي',
                 onTap: _toggleEmojiPanel,

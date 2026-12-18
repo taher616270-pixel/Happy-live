@@ -160,16 +160,12 @@ class _ShareSheet extends StatelessWidget {
       ),
     ];
 
-    final actions = <(String, IconData)>[
-      ('إبلاغ', Icons.flag_rounded),
-      ('غير مهتم', Icons.heart_broken_rounded),
-      ('تنزيل', Icons.download_rounded),
-      ('إضافة إلى قصة', Icons.add_circle_outline_rounded),
-      ('الترويج', Icons.local_fire_department_rounded),
-      ('دويتو', Icons.people_alt_rounded),
-      ('الدمج', Icons.vertical_split_rounded),
-      ('إنشاء مجموعة', Icons.group_add_rounded),
-      ('مشاركة كـ GIF', Icons.gif_box_rounded),
+    final actions = <(String, IconData, Future<void> Function())>[
+      (
+        'تنزيل',
+        Icons.download_rounded,
+        () => _open(video.url),
+      ),
     ];
 
     Widget circleItem(
@@ -359,10 +355,7 @@ class _ShareSheet extends StatelessWidget {
                 ),
                 const Color(0xFFEFEFF1),
                 actions[index].$1,
-                () {
-                  Navigator.pop(context);
-                  _toast('${actions[index].$1}: قريبا');
-                },
+                () => done(actions[index].$3),
               ),
             ),
           ),

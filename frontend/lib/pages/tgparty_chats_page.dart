@@ -8,7 +8,7 @@ import '../chat/chat_api.dart';
 import '../chat/chat_assets.dart';
 import '../chat/chat_models.dart';
 import '../theme/app_themes.dart';
-import '../widgets/feature_soon.dart';
+import '../widgets/centered_notification.dart';
 import '../widgets/happy_network_image.dart';
 import 'private_chat_page.dart';
 import 'public_profile_page.dart';
@@ -274,7 +274,10 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
     final id =
         (conversation['id'] ?? conversation['conversationId'] ?? '').toString();
     if (id.isEmpty) {
-      showFeatureSoon(context);
+      showCenteredNotification(
+        context,
+        const SnackBar(content: Text('تعذر فتح هذه المحادثة')),
+      );
       return;
     }
     Navigator.of(context)
@@ -300,7 +303,10 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
     final userId = (conversation['otherUserId'] ?? conversation['userId'] ?? '')
         .toString();
     if (userId.isEmpty) {
-      showFeatureSoon(context);
+      showCenteredNotification(
+        context,
+        const SnackBar(content: Text('تعذر فتح الملف الشخصي')),
+      );
       return;
     }
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -502,19 +508,6 @@ class _TGPartyChatsPageState extends State<TGPartyChatsPage>
                           ? const [Tab(text: 'الكل'), Tab(text: 'غير مقروءة')]
                           : const [Tab(text: 'الكل')],
                     ),
-                  ),
-                  PopupMenuButton<String>(
-                    key: const ValueKey('tgparty_chat_more_button'),
-                    color: HL.card,
-                    icon: Icon(Icons.more_vert_rounded, color: HL.primary),
-                    onSelected: (_) => showFeatureSoon(context),
-                    itemBuilder: (_) => [
-                      PopupMenuItem<String>(
-                        value: 'media',
-                        child: Text('إعدادات الوسائط',
-                            style: TextStyle(color: HL.text)),
-                      ),
-                    ],
                   ),
                 ],
               ),

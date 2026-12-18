@@ -13,7 +13,6 @@ import 'feed_search_page.dart';
 import 'feed_share_sheet.dart';
 import 'feed_create_camera_page.dart';
 import '../theme/app_themes.dart';
-import '../widgets/feature_soon.dart';
 
 class FeedScreen extends StatefulWidget {
   final FeedRepository repo;
@@ -621,22 +620,6 @@ class _LivePageHeader extends StatelessWidget {
               icon: Icon(Icons.add_box_outlined, color: ink, size: 24),
             ),
             _StartLiveCamera(onTap: onStartLive),
-            InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () => showFeatureSoon(context, name: 'عالمي'),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.public, color: ink, size: 20),
-                    const SizedBox(width: 4),
-                    Text('عالمي', style: TextStyle(color: ink, fontSize: 12, fontWeight: FontWeight.w600)),
-                    Icon(Icons.arrow_drop_down, color: ink, size: 18),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
