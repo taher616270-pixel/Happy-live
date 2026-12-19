@@ -7,3 +7,7 @@ SET active_theme_id = NULL,
     version = version + 1,
     updated_at = '2026-12-19T17:30:00.000Z'
 WHERE id = 1;
+
+UPDATE platform_settings
+SET setting_value = '{"themeId":"classic"}'
+WHERE setting_key = 'app_theme';

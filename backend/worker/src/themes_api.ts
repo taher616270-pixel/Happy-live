@@ -180,6 +180,10 @@ export async function handleThemesApi(
       const { themes, activeId, stateVersion } = await loadThemes(db);
       const active = themes.find((t) => t.id === activeId);
       if (active) return deps.json({ ok: true, theme: active, themes_version: stateVersion });
+      // No active theme means the classic default (photo design);
+      // never fall back to the legacy app_theme setting, which can
+      // resurrect an old theme the panel no longer shows as active.
+      if (stateVersion > 0) return deps.json({ ok: true, theme: templateTheme("classic"), themes_version: stateVersion });
     } catch { /* 0080 not applied yet: fall through to the legacy setting */ }
     try {
       const row = await db.prepare("SELECT setting_value FROM platform_settings WHERE setting_key = 'app_theme' LIMIT 1")
