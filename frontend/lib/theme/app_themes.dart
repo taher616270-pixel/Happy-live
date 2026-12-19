@@ -164,6 +164,27 @@ const List<HappyThemePalette> happyThemePalettes = [
 /// exactly as the theme picked it. [HL.revision] changes on every
 /// apply so the whole app redraws in the new look at once — choosing
 /// كلاسيك (empty looks) returns every page to its own classic look.
+class RoomStageStyle {
+  const RoomStageStyle({
+    this.capsuleFill,
+    this.capsuleBorder,
+    this.circleFill,
+    this.commentFill,
+    this.commentBorder,
+    this.commentRadius = 16,
+    this.commentMaxFactor = 0.78,
+    this.nameInk,
+  });
+  final Color? capsuleFill;
+  final Color? capsuleBorder;
+  final Color? circleFill;
+  final Color? commentFill;
+  final Color? commentBorder;
+  final double commentRadius;
+  final double commentMaxFactor;
+  final Color? nameInk;
+}
+
 abstract final class HL {
   const HL._();
 
@@ -242,6 +263,58 @@ abstract final class HL {
         return const HappySheetScene(surface: Color(0xFF15141C), radius: 20);
       default:
         return HappySheetScene(surface: palette.card, radius: 20);
+    }
+  }
+
+  /// Inside-room stage style of voice rooms 1.5.249, verbatim from
+  /// its stage style files: asri capsule of shadow 45% with accent
+  /// line and comment bubbles shadow 28% radius 12 max 75%; mico
+  /// dark see-through 35% capsule/circles 44, comments radius 14,
+  /// bottom bar 56 with gift plate 41; naqi no capsule, comment
+  /// boxes shadow 45% radius 8 max 67%, gift circle 48 rising 6;
+  /// zujaji glass capsule (scrim 70%, white line 28%), comments
+  /// glass radius 16 max 64%, floating glass bottom bar 56.
+  /// classic: the room's own default shapes.
+  static RoomStageStyle get roomStage {
+    switch (look('voice_rooms.top_bar')) {
+      case 'asri':
+        return RoomStageStyle(
+          capsuleFill: Colors.black.withValues(alpha: 0.45),
+          capsuleBorder: palette.primary,
+          circleFill: null,
+          commentFill: Colors.black.withValues(alpha: 0.28),
+          commentRadius: 12,
+          commentMaxFactor: 0.75,
+          nameInk: palette.primary,
+        );
+      case 'mico':
+        return RoomStageStyle(
+          capsuleFill: Colors.black.withValues(alpha: 0.35),
+          circleFill: Colors.black.withValues(alpha: 0.35),
+          commentFill: Colors.black.withValues(alpha: 0.35),
+          commentRadius: 14,
+        );
+      case 'naqi':
+        return RoomStageStyle(
+          capsuleFill: null,
+          circleFill: null,
+          commentFill: Colors.black.withValues(alpha: 0.45),
+          commentRadius: 8,
+          commentMaxFactor: 0.67,
+          nameInk: palette.primary,
+        );
+      case 'zujaji':
+        return RoomStageStyle(
+          capsuleFill: Colors.black.withValues(alpha: 0.70),
+          capsuleBorder: Colors.white.withValues(alpha: 0.28),
+          circleFill: null,
+          commentFill: Colors.black.withValues(alpha: 0.70),
+          commentBorder: Colors.white.withValues(alpha: 0.28),
+          commentRadius: 16,
+          commentMaxFactor: 0.64,
+        );
+      default:
+        return const RoomStageStyle();
     }
   }
 

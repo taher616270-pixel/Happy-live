@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../pages/room_page.dart';
+import '../events/events_hub_body.dart';
 import '../theme/app_themes.dart';
 import '../widgets/happy_network_image.dart';
 
@@ -381,6 +382,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                           segments: const [
                             ButtonSegment(value: 0, label: Text('اكتشف')),
                             ButtonSegment(value: 1, label: Text('مباشر')),
+                            ButtonSegment(value: 2, label: Text('الفعاليات')),
                           ],
                           selected: {_tab},
                           onSelectionChanged: (value) =>
@@ -416,6 +418,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                   segments: const [
                     ButtonSegment(value: 0, label: Text('اكتشف')),
                     ButtonSegment(value: 1, label: Text('مباشر')),
+                            ButtonSegment(value: 2, label: Text('الفعاليات')),
                   ],
                   selected: {_tab},
                   onSelectionChanged: (value) =>
@@ -473,6 +476,12 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                 ),
               ],
               const SizedBox(height: 16),
+              if (_tab == 2)
+                SizedBox(
+                  height: 520,
+                  child: EventsHubBody(accessToken: widget.accessToken),
+                )
+              else ...[
               Text(_tab == 1 ? 'مباشر الآن' : 'استكشف الغرف',
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w800)),
@@ -511,6 +520,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                     onTap: () => _enter(visible[index]),
                   ),
                 ),
+              ],
             ],
           ),
         ),

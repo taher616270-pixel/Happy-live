@@ -16,6 +16,7 @@ import { handleAppGoApi } from "./appgo_api";
 import { handleAdminSectionsApi } from "./admin_sections_api";
 import { handleAdminPanelApi } from "./admin_panel_api";
 import { handleThemesApi } from "./themes_api";
+import { handleEventsApi } from "./events_api";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -568,6 +569,15 @@ export default {
         hasAdminPermission(actor as AdminActor, permission as AdminPermission)
     });
     if (adminSectionsResponse) return adminSectionsResponse;
+
+    const eventsApiResponse = await handleEventsApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (eventsApiResponse) return eventsApiResponse;
 
     const themesApiResponse = await handleThemesApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),

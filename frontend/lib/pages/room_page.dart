@@ -1976,9 +1976,10 @@ class _RoomPageState extends State<RoomPage> {
         ? 'مالك الغرفة @ ${message.senderName}'
         : message.senderName;
 
+    final stage = HL.roomStage;
     final messageBubble = ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+        maxWidth: MediaQuery.sizeOf(context).width * stage.commentMaxFactor,
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -1986,9 +1987,11 @@ class _RoomPageState extends State<RoomPage> {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: HL.c(0xAA20182A),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
+          color: stage.commentFill ?? HL.c(0xAA20182A),
+          borderRadius: BorderRadius.circular(stage.commentRadius),
+          border: Border.all(
+              color: stage.commentBorder ?? Colors.white.withOpacity(.20),
+              width: .8),
           boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
         child: Column(
@@ -4432,7 +4435,8 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   Widget _topBar() {
-    return Row(
+    final stage = HL.roomStage;
+    final bar = Row(
       textDirection: TextDirection.rtl,
       children: [
         _roundAction(
@@ -4453,6 +4457,18 @@ class _RoomPageState extends State<RoomPage> {
           ),
         ),
       ],
+    );
+    if (stage.capsuleFill == null && stage.capsuleBorder == null) return bar;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: stage.capsuleFill,
+        borderRadius: BorderRadius.circular(999),
+        border: stage.capsuleBorder == null
+            ? null
+            : Border.all(color: stage.capsuleBorder!, width: 1),
+      ),
+      child: bar,
     );
   }
 
