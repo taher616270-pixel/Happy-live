@@ -1459,10 +1459,12 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   // ---- Naddy Star (nuo) ----
 
   Widget _nuoRankCards() {
+    // بطاقات الترتيب تحت البانر كما في صورة طاهر: سحر النجمة،
+    // الجاذبية، الثراء — بصور بطاقات الملف نفسها.
     final cards = <(Uint8List, String)>[
+      (naddyCardGamesBytes, 'سحر النجمة'),
+      (naddyCardCpBytes, 'جاذبية'),
       (naddyCardWealthBytes, 'ثراء'),
-      (naddyCardCpBytes, 'الـCP'),
-      (naddyCardGamesBytes, 'الألعاب'),
     ];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10),
