@@ -14,10 +14,14 @@ class CustomBottomNav extends StatelessWidget {
     super.key,
     required this.currentIndex,
     required this.onTap,
+    this.onLiveTap,
+    this.badgeCounts = const {},
   });
 
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final VoidCallback? onLiveTap;
+  final Map<int, int> badgeCounts;
 
   static const items = <(int, IconData, String)>[
     (0, Icons.home_rounded, 'الرئيسية'),
@@ -42,6 +46,33 @@ class CustomBottomNav extends StatelessWidget {
         // Home / Audio / Chat / Moments / Reels / Me, every one an
         // icon — here: الرئيسية، حفلة، الرسائل، اللحظات، أنا.
         final audioSocial = shell == 'audio_social';
+        if (look == 'classic' && shell == 'classic') {
+          // شريط صورة طاهر: حفلة/مباشر/اللحظات/فيديوهات/دردشة/أنا
+          // بأيقونات ملونة وشارة حمراء عند وجود عدد حقيقي.
+          final photoItems = <(int, IconData, String, Color)>[
+            (1, Icons.mic_rounded, 'حفلة', const Color(0xFF7C3AED)),
+            (-1, Icons.videocam_rounded, 'مباشر', const Color(0xFFEC4899)),
+            (2, Icons.camera_alt_rounded, 'اللحظات', const Color(0xFFF59E0B)),
+            (0, Icons.play_circle_fill_rounded, 'فيديوهات', const Color(0xFF06B6D4)),
+            (3, Icons.chat_bubble_rounded, 'دردشة', const Color(0xFF22C55E)),
+            (4, Icons.person_rounded, 'أنا', const Color(0xFF3B82F6)),
+          ];
+          return Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(4, 6, 4, 6 + bottomInset),
+            decoration: BoxDecoration(
+              color: HL.navBackground,
+              border: Border(top: BorderSide(color: HL.border)),
+              image: HL.navbarImage == null
+                  ? null
+                  : DecorationImage(image: NetworkImage(HL.navbarImage!), fit: BoxFit.cover),
+            ),
+            child: Row(children: [
+              for (final item in photoItems)
+                Expanded(child: _photoItem(item.$1, item.$2, item.$3, item.$4)),
+            ]),
+          );
+        }
         final ordered = audioSocial
             ? [items[0], items[1], items[3], items[2], items[4]]
             : items;
@@ -75,6 +106,48 @@ class CustomBottomNav extends StatelessWidget {
         );
         return bar;
       },
+    );
+  }
+
+  Widget _photoItem(int index, IconData icon, String label, Color color) {
+    final active = currentIndex == index;
+    final badge = badgeCounts[index] ?? 0;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (index == -1) {
+          onLiveTap?.call();
+        } else if (index != currentIndex) {
+          onTap(index);
+        }
+      },
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Stack(clipBehavior: Clip.none, children: [
+          Icon(icon, size: 26, color: active ? color : color.withOpacity(0.75)),
+          if (badge > 0)
+            PositionedDirectional(
+              end: -8, top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                decoration: BoxDecoration(
+                    color: const Color(0xFFEF4444),
+                    borderRadius: BorderRadius.circular(999)),
+                child: Text(badge > 99 ? '99+' : '$badge',
+                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+              ),
+            ),
+        ]),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(label,
+              maxLines: 1,
+              style: TextStyle(
+                  color: active ? HL.navActive : HL.navInactive,
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w800 : FontWeight.w600)),
+        ),
+      ]),
     );
   }
 

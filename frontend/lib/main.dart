@@ -1859,6 +1859,8 @@ class _SessionHomePageState extends State<SessionHomePage> {
           bottomNavigationBar: CustomBottomNav(
             currentIndex: _currentIndex,
             onTap: _selectTab,
+            onLiveTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => LivePage(accessToken: widget.accessToken))),
           ),
         ),
       ),
