@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:country_picker/country_picker.dart';
 import '../chat/messages_page.dart';
 import '../theme/app_themes.dart';
+import '../voice_rooms/moments_page.dart';
 
 class PublicProfilePage extends StatefulWidget {
   const PublicProfilePage({
@@ -412,14 +413,9 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                                               ),
                                             ),
                                             IconButton(
-                                              icon: Icon(Icons.more_horiz_rounded,
+                                              icon: Icon(Icons.more_vert,
                                                   color: iconColor, size: 28),
-                                              onPressed: () {
-                                                showCenteredNotification(context, 
-                                                  const SnackBar(
-                                                      content: Text('لا توجد خيارات إضافية حالياً')),
-                                                );
-                                              },
+                                              onPressed: _isMine ? null : _moreSheet,
                                             ),
                                           ]),
                                         ),
@@ -441,6 +437,87 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           ),
         ),
       );
+
+
+  // Profile 2.11.47 visitor sheet: إلغاء الصداقة / إضافة إلى قائمة
+  // الحظر / إبلاغ — every button calls its real endpoint.
+  Future<bool> _profilePost(String path, {Map<String, dynamic>? body}) async {
+    try {
+      final r = await http.post(
+        Uri.parse('https://happy-live-api.taher616270.workers.dev/api/v1$path'),
+        headers: {'Authorization': 'Bearer ${widget.accessToken}', 'Content-Type': 'application/json'},
+        body: body == null ? null : jsonEncode(body),
+      ).timeout(const Duration(seconds: 15));
+      return r.statusCode >= 200 && r.statusCode < 300;
+    } catch (_) { return false; }
+  }
+
+  void _moreSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ListTile(
+            leading: const Icon(Icons.person_remove_outlined),
+            title: const Text('إلغاء الصداقة'),
+            onTap: () async {
+              Navigator.of(sheetContext).pop();
+              final ok = await _profilePost('/profile/unfriend/${widget.userId}');
+              if (!mounted) return;
+              showCenteredNotification(context, SnackBar(content: Text(ok ? 'تم إلغاء الصداقة' : 'تعذر إلغاء الصداقة')));
+              if (ok) _loadProfile(showErrorView: false);
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.block),
+            title: const Text('إضافة إلى قائمة الحظر'),
+            onTap: () async {
+              Navigator.of(sheetContext).pop();
+              final ok = await _profilePost('/profile/blocks/${widget.userId}');
+              if (!mounted) return;
+              showCenteredNotification(context, SnackBar(content: Text(ok ? 'تم الحظر' : 'تعذر الحظر')));
+              if (ok) Navigator.of(context).maybePop();
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.flag_outlined),
+            title: const Text('إبلاغ'),
+            onTap: () async {
+              Navigator.of(sheetContext).pop();
+              final ok = await _profilePost('/profile/${widget.userId}/report',
+                  body: {'reason': 'بلاغ من صفحة البروفايل'});
+              if (!mounted) return;
+              showCenteredNotification(context, SnackBar(content: Text(ok ? 'تم إرسال البلاغ' : 'تعذر إرسال البلاغ')));
+            },
+          ),
+        ])),
+      ),
+    );
+  }
+
+  Future<void> _friendAction() async {
+    String status = 'none';
+    try {
+      final r = await http.get(
+        Uri.parse('https://happy-live-api.taher616270.workers.dev/api/v1/profile/friend-requests/status/${widget.userId}'),
+        headers: {'Authorization': 'Bearer ${widget.accessToken}'},
+      ).timeout(const Duration(seconds: 10));
+      final d = jsonDecode(r.body);
+      if (d is Map) status = '${d['status'] ?? 'none'}';
+    } catch (_) {}
+    if (!mounted) return;
+    final (label, path) = switch (status) {
+      'friends' => ('إلغاء الصداقة', '/profile/unfriend/${widget.userId}'),
+      'sent' => ('إلغاء طلب الصداقة', '/profile/friend-requests/${widget.userId}/cancel'),
+      'received' => ('قبول الطلب', '/profile/friend-requests/${widget.userId}/accept'),
+      _ => ('إضافة صديق', '/profile/friend-requests/${widget.userId}'),
+    };
+    final ok = await _profilePost(path);
+    if (!mounted) return;
+    showCenteredNotification(context,
+        SnackBar(content: Text(ok ? 'تم: $label' : 'تعذر: $label')));
+  }
 
   Widget _errorView() => Center(
         child: Padding(
@@ -1840,6 +1917,14 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
         label: 'الرسائل',
         onTap: widget.onChat ?? _openPrivateChat,
       ),
+      const SizedBox(width: 9),
+      if (!_isMine) circle(Icons.person_add_alt_1_outlined, _friendAction),
+      if (!_isMine) const SizedBox(width: 9),
+      // moments 1.4.25: تاب «لحظات» في بروفايل العضو.
+      circle(Icons.photo_library_rounded, () =>
+          Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => MomentsPage(
+                  accessToken: widget.accessToken, userId: widget.userId)))),
       const SizedBox(width: 9),
       circle(Icons.home_rounded, () => Navigator.of(context).popUntil((r) => r.isFirst)),
       const SizedBox(width: 9),

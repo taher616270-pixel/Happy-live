@@ -77,7 +77,7 @@ class _RoomToolsSheet extends StatelessWidget {
       if (c.role.canManage) ...[
         tool('clearChat', 'مسح الكتابة', admin, _w(Icons.cleaning_services_rounded), () => _confirmClear(sheetCtx)),
         simple('settings', 'إعدادات', admin, _w(Icons.tune_rounded), actions.settings),
-        simple('music', 'موسيقى', admin, _w(Icons.music_note_rounded), actions.music),
+        simple('music', 'الموسيقى', admin, Image.asset('assets/music/music.png', width: 26, height: 26), actions.music),
         simple('soundEffect', 'مؤثر صوتي', admin, _w(Icons.graphic_eq_rounded), actions.soundEffect),
         if (c.role == RoomRole.owner)
           tool(

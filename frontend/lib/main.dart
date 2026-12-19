@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'voice_rooms/voice_rooms_page.dart';
+import 'banners/banner_screen.dart';
 import 'voice_rooms/moments_page.dart';
 import 'chat/chats_page.dart';
 import 'profile/profile_page.dart';
@@ -27,10 +28,14 @@ import 'cannon/cannon_config.dart';
 import 'cannon/cannon_top_banner.dart';
 import 'pages/room_page.dart';
 import 'feed/feed_screen.dart';
+import 'live/live_page.dart';
+import 'word_filter/word_filter.dart';
 import 'feed/feed_repository.dart';
 import 'theme/app_themes.dart';
 import 'appgo/appgo_settings.dart';
 import 'pack_assets/pack_asset_bundle.dart';
+import 'account_switch/switch_accounts_page.dart';
+import 'onboarding/on_boarding_screen.dart';
 
 Future<void> _openGlobalCannonRoom(
     BuildContext context, String targetRoomId) async {
@@ -85,6 +90,12 @@ Future<void> main() async {
     );
   }
 
+  AccountSwitchRestart.handler = (context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute<void>(builder: (_) => const LoginPage()),
+      (route) => false,
+    );
+  };
   await HL.load();
   await AppGoPrefs.load();
   runApp(DefaultAssetBundle(
@@ -367,6 +378,9 @@ class _LoginPageState extends State<LoginPage> {
   bool _hasRegisteredOnThisDevice = false;
   bool _isSubmitting = false;
   bool _isRestoringSession = true;
+  bool _showOnboarding = false;
+  bool _googleEnabled = true;
+  String _googleClientIdValue = _googleClientId;
   String? _sessionRestoreError;
 
   static const String _apiBase = const String.fromEnvironment(
@@ -375,17 +389,42 @@ class _LoginPageState extends State<LoginPage> {
   static const String _googleClientId =
       '999298541545-5i0kn2d1emj2rohuvruj4o8ej49ho9kg.apps.googleusercontent.com';
   static const _registeredDeviceKey = 'happy_live_registered_on_device';
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: kIsWeb ? _googleClientId : null,
-    serverClientId: kIsWeb ? null : _googleClientId,
-    scopes: const ['email', 'profile'],
-  );
 
   @override
   void initState() {
     super.initState();
     _loadDeviceRegistration();
+    _loadLoginMethods();
     _restoreSession();
+  }
+
+  // Advanced Login 1.1.19: the Google button and its client id come
+  // from the panel (google_login_enabled / google_client_id).
+  Future<void> _loadLoginMethods() async {
+    try {
+      final response = await http
+          .get(Uri.parse('$_apiBase/auth/login-methods'))
+          .timeout(const Duration(seconds: 10));
+      final data = jsonDecode(response.body);
+      final google = data is Map ? data['google'] : null;
+      if (google is Map && mounted) {
+        setState(() {
+          _googleEnabled = google['enabled'] == true;
+          final clientId = (google['clientId'] ?? '').toString();
+          if (clientId.isNotEmpty) _googleClientIdValue = clientId;
+        });
+      }
+    } catch (_) {}
+  }
+
+  Future<String> _deviceId() async {
+    final prefs = await SharedPreferences.getInstance();
+    var id = prefs.getString('happy_live_device_id') ?? '';
+    if (id.isEmpty) {
+      id = 'web-${DateTime.now().microsecondsSinceEpoch}-${identityHashCode(this)}';
+      await prefs.setString('happy_live_device_id', id);
+    }
+    return id;
   }
 
   Future<void> _loadDeviceRegistration() async {
@@ -499,13 +538,20 @@ class _LoginPageState extends State<LoginPage> {
 
     setState(() => _isSubmitting = true);
     try {
-      final account = await _googleSignIn.signIn();
-      if (account == null) return;
+      final account = await GoogleSignIn(
+        clientId: kIsWeb ? _googleClientIdValue : null,
+        serverClientId: kIsWeb ? null : _googleClientIdValue,
+        scopes: const ['email', 'profile'],
+      ).signIn();
+      if (account == null) {
+        _showValidationNotice('ألغى المستخدم الدخول بـGoogle.');
+        return;
+      }
 
       final authentication = await account.authentication;
       final idToken = authentication.idToken;
       if (idToken == null || idToken.isEmpty) {
-        _showValidationNotice('لم نستلم رمز التحقق من Google. حاول مرة أخرى.');
+        _showValidationNotice('فشل الدخول بـGoogle، حاول مرة أخرى.');
         return;
       }
 
@@ -526,7 +572,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (response.statusCode != 200) {
         _showValidationNotice(
-            (data['message'] ?? 'تعذر تسجيل الدخول باستخدام Google')
+            (data['message'] ?? 'فشل الدخول بـGoogle، حاول مرة أخرى.')
                 .toString());
         return;
       }
@@ -572,7 +618,7 @@ class _LoginPageState extends State<LoginPage> {
     } catch (_) {
       if (mounted)
         _showValidationNotice(
-            'تعذر إكمال تسجيل الدخول عبر Google. حاول مرة أخرى.');
+            'فشل الدخول بـGoogle، حاول مرة أخرى.');
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
     }
@@ -630,7 +676,19 @@ class _LoginPageState extends State<LoginPage> {
       });
     }
     try {
-      final token = await SessionTokenStore.read();
+      // Onboarding 1.0.0: first run only, before the welcome page.
+      final onboardingDone = await OnboardingStore.isDone();
+      final existingToken = await SessionTokenStore.read();
+      if (!onboardingDone && (existingToken == null || existingToken.isEmpty)) {
+        if (mounted) {
+          setState(() {
+            _showOnboarding = true;
+            _isRestoringSession = false;
+          });
+        }
+        return;
+      }
+      final token = existingToken;
       if (token == null || token.isEmpty) {
         if (mounted) setState(() => _isRestoringSession = false);
         return;
@@ -749,6 +807,7 @@ class _LoginPageState extends State<LoginPage> {
       };
       if (isRegistering) {
         payload.addAll({
+          'deviceId': await _deviceId(),
           'name': _name.text.trim(),
           'birthday': _birthday.text.trim(),
           'acceptedTerms': _acceptedTerms,
@@ -1069,13 +1128,18 @@ class _LoginPageState extends State<LoginPage> {
                                 size: 24),
                             onTap: () => _openEmailForm(register: true),
                           ),
-                          const SizedBox(height: 14),
-                          _tgButton(
-                            label: 'تسجيل الدخول باستخدام Google',
-                            leading: const _GoogleMark(),
-                            isLoading: _isSubmitting && !_showEmailForm,
-                            onTap: _signInWithGoogle,
-                          ),
+                          if (_googleEnabled) ...[
+                            const SizedBox(height: 14),
+                            _tgButton(
+                              label: 'تسجيل الدخول بـGoogle',
+                              leading: Image.asset(
+                                  'assets/advanced_login/google_intro.png',
+                                  width: 30,
+                                  height: 30),
+                              isLoading: _isSubmitting && !_showEmailForm,
+                              onTap: _signInWithGoogle,
+                            ),
+                          ],
                           const SizedBox(height: 24),
                           Divider(
                               color: HL.border,
@@ -1535,6 +1599,7 @@ class _SessionHomePageState extends State<SessionHomePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _refreshProfile();
       _refreshWalletBalance();
+      _showOpeningBanner();
     });
   }
 
@@ -1547,6 +1612,18 @@ class _SessionHomePageState extends State<SessionHomePage> {
     if (_feedRepository is HttpFeedRepository) _feedRepository.close();
     CannonConfig.setAuthToken('');
     super.dispose();
+  }
+
+  // بنر الفتح (banners_splash): شاشة كاملة بعد الدخول مرة لكل
+  // مستخدم؛ لا بنر أو فشل الجلب = الدخول للرئيسية مباشرة.
+  Future<void> _showOpeningBanner() async {
+    final banner = await BannerSplash.fetch(
+        apiBase: _apiBase, accessToken: widget.accessToken);
+    if (banner == null || !mounted) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => BannerScreen(banner: banner),
+    ));
   }
 
   Future<void> _refreshProfile() async {
@@ -1620,6 +1697,15 @@ class _SessionHomePageState extends State<SessionHomePage> {
   }
 
   Future<void> _saveEditedProfile(EditProfileData data) async {
+    // Word Filter 1.1.10: الاسم يُفحص بنفس قائمة السيرفر قبل الحفظ.
+    final refusal = await WordFilter.refusal(data.name, 'name');
+    if (refusal != null) {
+      if (mounted) {
+        showCenteredNotification(context,
+            SnackBar(content: Text(refusal), behavior: SnackBarBehavior.floating));
+      }
+      return;
+    }
     try {
       final genderValue = data.gender == 'أنثى' ? 'female' : 'male';
       final response = await http
@@ -1721,7 +1807,8 @@ class _SessionHomePageState extends State<SessionHomePage> {
         showBottomNav: false,
         isActive: _currentIndex == 0,
         onNavTap: _selectTab,
-        onLiveTap: () => _selectTab(1),
+        onLiveTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => LivePage(accessToken: widget.accessToken))),
       ),
       VoiceRoomsPage(accessToken: widget.accessToken),
       MomentsPage(accessToken: widget.accessToken),
@@ -2518,19 +2605,6 @@ class _HappyConversationPageState extends State<_HappyConversationPage> {
       ),
     );
   }
-}
-
-class _GoogleMark extends StatelessWidget {
-  const _GoogleMark();
-
-  @override
-  Widget build(BuildContext context) => const Text(
-        'G',
-        style: TextStyle(
-            color: Color(0xFF4285F4),
-            fontSize: 21,
-            fontWeight: FontWeight.w900),
-      );
 }
 
 class LegalDocumentPage extends StatelessWidget {

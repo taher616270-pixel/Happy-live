@@ -57,6 +57,18 @@ async function profileSettings(db: D1Database): Promise<Record<string, string>> 
   return defaults;
 }
 
+// Red dots (profile 2.11.47): new rows since the list was last opened;
+// opening the list stamps it, a background refresh never does.
+async function badge(db: D1Database, userId: string, list: string, sql: string): Promise<number> {
+  try {
+    const seen = await db.prepare("SELECT seen_at FROM profile_list_seen WHERE user_id=? AND list=?")
+      .bind(userId, list).first<{ seen_at: string }>();
+    if (!seen) return 0;
+    const row = await db.prepare(sql).bind(userId, seen.seen_at).first<{ n: number }>();
+    return row?.n ?? 0;
+  } catch { return 0; }
+}
+
 const USER_SELECT =
   "SELECT u.id AS userId, p.display_name AS name, p.happy_id AS userCode, " +
   "p.avatar_key AS avatarUrl, p.country_name AS country, p.gender AS gender, p.bio AS bio " +
@@ -150,6 +162,16 @@ export async function handleProfileApi(
       await audit(db, actor, "profile.report.status", reportStatus[1], { status });
       return deps.json({ ok: true, id: reportStatus[1], status });
     }
+    if (path === "/api/v1/admin/profile/top-followers" && request.method === "GET") {
+      // بطاقة لوحة «أكثر الحسابات متابَعين» (statistics/top-followers).
+      if (!deps.hasAdminPermission(actor, "dashboard.read")) return deps.json({ error: "permission_denied" }, 403);
+      const rows = await db.prepare(
+        "SELECT p.display_name AS name, p.happy_id AS userCode, p.avatar_key AS avatarUrl, COUNT(f.follower_id) AS followers " +
+        "FROM user_follows f LEFT JOIN profiles p ON p.user_id=f.following_id " +
+        "GROUP BY f.following_id ORDER BY followers DESC LIMIT 10"
+      ).all().catch(() => ({ results: [] }));
+      return deps.json({ ok: true, users: rows.results ?? [] });
+    }
     if (path === "/api/v1/admin/profile/countries" && request.method === "GET") {
       if (!deps.hasAdminPermission(actor, "dashboard.read")) return deps.json({ error: "permission_denied" }, 403);
       const rows = await db.prepare(
@@ -208,7 +230,9 @@ export async function handleProfileApi(
     ]);
     return deps.json({
       ok: true,
-      stats: { following, followers, friends, visitors, likes, posts, unreadMessages: unread, friendRequests: pendingRequests, followersBadge: 0, visitorsBadge: 0 }
+      stats: { following, followers, friends, visitors, likes, posts, unreadMessages: unread, friendRequests: pendingRequests,
+        followersBadge: await badge(db, viewer.id, "followers", "SELECT COUNT(*) AS n FROM user_follows WHERE following_id = ? AND created_at > ?"),
+        visitorsBadge: await badge(db, viewer.id, "visitors", "SELECT COUNT(*) AS n FROM profile_visitors WHERE profile_user_id = ? AND visited_at > ?") }
     });
   }
 
@@ -229,7 +253,42 @@ export async function handleProfileApi(
     } else {
       users = await userRows(db, USER_SELECT + "INNER JOIN profile_friend_requests r ON r.sender_id = u.id WHERE r.receiver_id = ? AND r.status = 'pending' AND u.status = 'active' ORDER BY r.created_at DESC LIMIT 200", [viewer.id], viewer.id);
     }
+    try {
+      await db.prepare(
+        "INSERT INTO profile_list_seen (user_id, list, seen_at) VALUES (?,?,?) " +
+        "ON CONFLICT(user_id, list) DO UPDATE SET seen_at=excluded.seen_at"
+      ).bind(viewer.id, kind === "friend-requests" ? "friends" : kind, now()).run();
+    } catch { /* 0085 not applied yet */ }
     return deps.json({ ok: true, users });
+  }
+
+  const unfriend = path.match(/^\/api\/v1\/profile\/unfriend\/([0-9a-f-]{36})$/i);
+  if (unfriend && request.method === "POST") {
+    // إلغاء الصداقة: القبول كتب متابعتين، والإلغاء يمسحهما معًا.
+    await db.batch([
+      db.prepare("DELETE FROM user_follows WHERE follower_id=? AND following_id=?").bind(viewer.id, unfriend[1]),
+      db.prepare("DELETE FROM user_follows WHERE follower_id=? AND following_id=?").bind(unfriend[1], viewer.id),
+      db.prepare("DELETE FROM profile_friend_requests WHERE (sender_id=? AND receiver_id=?) OR (sender_id=? AND receiver_id=?)")
+        .bind(viewer.id, unfriend[1], unfriend[1], viewer.id)
+    ]).catch(() => null);
+    return deps.json({ ok: true, friends: false });
+  }
+
+  const friendStatus = path.match(/^\/api\/v1\/profile\/friend-requests\/status\/([0-9a-f-]{36})$/i);
+  if (friendStatus && request.method === "GET") {
+    const other = friendStatus[1];
+    const [mutual, outgoing, incoming] = await Promise.all([
+      count(db, "SELECT COUNT(*) AS n FROM user_follows a INNER JOIN user_follows b ON b.follower_id=a.following_id AND b.following_id=a.follower_id WHERE a.follower_id=? AND a.following_id=?", viewer.id, other),
+      count(db, "SELECT COUNT(*) AS n FROM profile_friend_requests WHERE sender_id=? AND receiver_id=? AND status='pending'", viewer.id, other),
+      count(db, "SELECT COUNT(*) AS n FROM profile_friend_requests WHERE sender_id=? AND receiver_id=? AND status='pending'", other, viewer.id)
+    ]);
+    return deps.json({ ok: true, status: mutual ? "friends" : outgoing ? "sent" : incoming ? "received" : "none" });
+  }
+  const friendCancel = path.match(/^\/api\/v1\/profile\/friend-requests\/([0-9a-f-]{36})\/cancel$/i);
+  if (friendCancel && request.method === "POST") {
+    await db.prepare("DELETE FROM profile_friend_requests WHERE sender_id=? AND receiver_id=? AND status='pending'")
+      .bind(viewer.id, friendCancel[1]).run().catch(() => null);
+    return deps.json({ ok: true, status: "none" });
   }
 
   const visit = path.match(/^\/api\/v1\/profile\/([0-9a-f-]{36})\/visit$/i);
@@ -253,9 +312,13 @@ export async function handleProfileApi(
       await db.prepare("DELETE FROM user_hidden_users WHERE user_id = ? AND hidden_user_id = ?").bind(viewer.id, block[1]).run();
       return deps.json({ ok: true, blocked: false });
     }
-    await db.prepare(
-      "INSERT OR IGNORE INTO user_hidden_users (user_id, hidden_user_id, created_at) VALUES (?, ?, ?)"
-    ).bind(viewer.id, block[1], now()).run();
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO user_hidden_users (user_id, hidden_user_id, created_at) VALUES (?, ?, ?)").bind(viewer.id, block[1], now()),
+      db.prepare("DELETE FROM user_follows WHERE (follower_id=? AND following_id=?) OR (follower_id=? AND following_id=?)").bind(viewer.id, block[1], block[1], viewer.id),
+      db.prepare("DELETE FROM profile_friend_requests WHERE (sender_id=? AND receiver_id=?) OR (sender_id=? AND receiver_id=?)").bind(viewer.id, block[1], block[1], viewer.id)
+    ]).catch(async () => {
+      await db.prepare("INSERT OR IGNORE INTO user_hidden_users (user_id, hidden_user_id, created_at) VALUES (?, ?, ?)").bind(viewer.id, block[1], now()).run();
+    });
     return deps.json({ ok: true, blocked: true });
   }
 

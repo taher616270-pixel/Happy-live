@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -51,6 +52,11 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   List<Map<String, dynamic>> _categories = const [];
   List<Map<String, dynamic>> _modes = const [];
   Map<String, dynamic>? _myRoom;
+  List<Map<String, dynamic>> _banners = const [];
+  int _podiumOffset = 0;
+  int _bannerPage = 0;
+  Timer? _bannerTimer;
+  final PageController _bannerController = PageController();
 
   Map<String, String> get _headers => {
         'Authorization': 'Bearer ${widget.accessToken}',
@@ -63,6 +69,29 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _bannerTimer?.cancel();
+    _bannerController.dispose();
+    super.dispose();
+  }
+
+  // تقليب الشريط التلقائي كما في الحزمة: كلاسيكي 5 ثوانٍ،
+  // ومدمج (banners_splash.carousel) 3 ثوانٍ.
+  void _armBannerAutoPlay() {
+    _bannerTimer?.cancel();
+    if (_banners.length < 2) return;
+    final compact = HL.look('banners_splash.carousel') == 'compact';
+    _bannerTimer = Timer.periodic(
+        Duration(seconds: compact ? 3 : 5), (_) {
+      if (!mounted || !_bannerController.hasClients) return;
+      final next = (_bannerPage + 1) % _banners.length;
+      _bannerController.animateToPage(next,
+          duration: Duration(milliseconds: compact ? 400 : 600),
+          curve: Curves.easeInOut);
+    });
   }
 
   Future<Map<String, dynamic>> _get(String path) async {
@@ -115,6 +144,19 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
       final settings = await _get('/room_settings');
       final data = await _get('/rooms');
       if (!mounted) return;
+      try {
+        final banners = await _get('/home_carousels?display_at=rooms_list');
+        _banners = _list(banners['banners'] ?? banners['carousels']);
+        if (_banners.isEmpty) throw Exception('no banners');
+      } catch (_) {
+        try {
+          final banners = await _get('/explore/banners');
+          _banners = _list(banners['banners']);
+        } catch (_) {
+          _banners = const [];
+        }
+      }
+      if (!mounted) return;
       setState(() {
         _categories = _list(settings['categories']);
         _modes = _list(settings['modes'] ?? data['modes']);
@@ -124,6 +166,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
             : null;
         _loading = false;
       });
+      _armBannerAutoPlay();
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -1222,7 +1265,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
     final rooms = _popular;
     if (rooms.isEmpty) return _emptyRooms();
     return Column(children: [
-      _classicPodium(rooms),
+      _roomsBanner(),
+      _rankCarousel(),
+      const SizedBox(height: 10),
+      _photoPodium(rooms),
       const SizedBox(height: 12),
       for (final room in rooms.skip(3)) ...[
         _classicRow(room),
@@ -1432,7 +1478,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
     if (_tab == 2) return _eventsBody();
     final rooms = _popular;
     if (rooms.isEmpty) return _emptyRooms();
-    return _grid(rooms, ratio: 0.78, spacing: 12, nameBelow: true, glass: true);
+    return Column(children: [
+      _roomsBanner(),
+      _grid(rooms, ratio: 0.78, spacing: 12, nameBelow: true, glass: true),
+    ]);
   }
 
   Widget _micoRow(Map<String, dynamic> room) {
@@ -1504,21 +1553,184 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   Widget _micoBody() {
     final rooms = _tab == 2 ? _fresh : _popular;
     if (rooms.isEmpty) return _emptyRooms();
-    return Column(children: [for (final room in rooms) _micoRow(room)]);
+    return Column(children: [
+      _roomsBanner(),
+      for (final room in rooms) _micoRow(room)
+    ]);
   }
 
   Widget _snapyBody() {
     if (_tab == 2) return _eventsBody();
     if (_tab == 0) {
       if (_popular.isEmpty) return _emptyRooms();
-      return Column(children: [for (final room in _popular) _micoRow(room)]);
+      return Column(children: [
+        _roomsBanner(),
+        for (final room in _popular) _micoRow(room)
+      ]);
     }
     final rooms = _popular;
     if (rooms.isEmpty) return _emptyRooms();
-    return _grid(rooms, ratio: 1.0, spacing: 8);
+    return Column(children: [
+      _roomsBanner(),
+      _grid(rooms, ratio: 1.0, spacing: 8),
+    ]);
   }
 
   // ---- Naddy Star (nuo) ----
+
+
+  // ---- بانر قائمة الغرف (banners.strip / rooms_list في TGParty) ----
+  // البيانات من لوحة التحكم عبر عقد البانرات؛ وعند فراغها يظهر
+  // البانر الأخضر بالمايك كما في صورة طاهر حتى يرفع الأدمن بانره.
+  Widget _roomsBanner() {
+    final compact = HL.look('banners_splash.carousel') == 'compact';
+    final withImages = _banners
+        .where((b) => '${b['imageUrl'] ?? b['img'] ?? b['image'] ?? ''}'
+            .trim()
+            .isNotEmpty)
+        .toList();
+    Widget greenDefault() => Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.centerRight,
+              end: Alignment.centerLeft,
+              colors: [Color(0xFF0B6B3A), Color(0xFF159947), Color(0xFF0B6B3A)],
+            ),
+          ),
+          child: Stack(children: [
+            for (var i = 0; i < 5; i++)
+              Positioned(
+                right: 18.0 + i * 34,
+                top: 14.0 + (i % 2) * 62,
+                child: Container(
+                  width: 54, height: 54,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white24, width: 10),
+                  ),
+                ),
+              ),
+            const Center(
+              child: Icon(Icons.mic, size: 64, color: Colors.white),
+            ),
+          ]),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          height: 132,
+          child: withImages.isEmpty
+              ? greenDefault()
+              : Stack(children: [
+                  PageView.builder(
+                    controller: _bannerController,
+                    itemCount: withImages.length,
+                    onPageChanged: (i) => setState(() => _bannerPage = i),
+                    itemBuilder: (context, i) {
+                      final banner = withImages[i];
+                      final imageUrl =
+                          '${banner['imageUrl'] ?? banner['img'] ?? banner['image'] ?? ''}';
+                      return HappyNetworkImage(imageUrl, fit: BoxFit.cover);
+                    },
+                  ),
+                  if (withImages.length > 1)
+                    PositionedDirectional(
+                      start: compact ? 0 : 15,
+                      end: compact ? 0 : null,
+                      bottom: compact ? 0 : 2,
+                      child: Row(
+                        mainAxisAlignment: compact
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.start,
+                        children: [
+                          for (var i = 0; i < withImages.length; i++)
+                            Container(
+                              width: i == _bannerPage
+                                  ? (compact ? 10 : 12)
+                                  : (compact ? 10 : 8),
+                              height: compact ? 4 : 8,
+                              margin: const EdgeInsetsDirectional.only(end: 4),
+                              decoration: BoxDecoration(
+                                color: i == _bannerPage
+                                    ? Colors.white
+                                    : Colors.white54,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ]),
+        ),
+      ),
+    );
+  }
+
+  // ---- كاروسيل بطاقات الترتيب العريضة كما في الصورة:
+  // سحر النجمة في الوسط كاملة والجاذبية والثراء مقصوصتان جانبيًا ----
+  Widget _rankCarousel() {
+    final cards = <(Uint8List, String)>[
+      (naddyCardCpBytes, 'جاذبية'),
+      (naddyCardGamesBytes, 'سحر النجمة'),
+      (naddyCardWealthBytes, 'ثراء'),
+    ];
+    return SizedBox(
+      height: 104,
+      child: PageView.builder(
+        controller: PageController(viewportFraction: 0.72, initialPage: 1),
+        itemCount: cards.length,
+        itemBuilder: (context, i) => Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          child: GestureDetector(
+            onTap: () => setState(() => _tab = 1),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: Stack(fit: StackFit.expand, children: [
+                Image.memory(cards[i].$1, fit: BoxFit.cover),
+                Positioned(
+                  top: 10, left: 0, right: 0,
+                  child: Text(cards[i].$2,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          shadows: [Shadow(blurRadius: 4, color: Colors.black54)])),
+                ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---- منصة الصورة: TOP1 كبيرة وTOP2/TOP3 مكدّستان بجانبها
+  // مع سهمي تنقّل يدوران بالغرف ----
+  Widget _photoPodium(List<Map<String, dynamic>> rooms) {
+    if (rooms.isEmpty) return const SizedBox.shrink();
+    final rotated = [
+      for (var i = 0; i < rooms.length; i++)
+        rooms[(i + _podiumOffset) % rooms.length]
+    ];
+    Widget arrow(IconData icon, int delta) => GestureDetector(
+          onTap: () => setState(() =>
+              _podiumOffset = (_podiumOffset + delta) % rooms.length),
+          child: Container(
+            width: 30, height: 30,
+            decoration: const BoxDecoration(
+                color: Color(0x66000000), shape: BoxShape.circle),
+            child: Icon(icon, color: Colors.white, size: 20),
+          ),
+        );
+    return Stack(alignment: Alignment.center, children: [
+      _classicPodium(rotated),
+      Positioned(right: 2, child: arrow(Icons.chevron_right, -1)),
+      Positioned(left: 2, child: arrow(Icons.chevron_left, 1)),
+    ]);
+  }
 
   Widget _nuoRankCards() {
     // بطاقات الترتيب تحت البانر كما في صورة طاهر: سحر النجمة،
@@ -1769,14 +1981,16 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
     if (_tab == 2) return _eventsBody();
     final rooms = _chip == 1 ? _fresh : _popular;
     return Column(children: [
-      _nuoRankCards(),
-      const SizedBox(height: 8),
-      _nuoChips(),
-      _nuoPodium(rooms),
+      _roomsBanner(),
+      _rankCarousel(),
+      const SizedBox(height: 10),
       if (rooms.isEmpty)
         _emptyRooms()
-      else
+      else ...[
+        _photoPodium(rooms),
+        const SizedBox(height: 8),
         for (final room in rooms.skip(3)) _nuoRow(room),
+      ],
     ]);
   }
 

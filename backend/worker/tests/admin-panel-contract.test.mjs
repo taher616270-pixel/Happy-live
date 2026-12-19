@@ -24,21 +24,29 @@ test("every source-panel domain without a Worker API has a real collection", () 
   for (const name of [
     "agencies", "agency_members", "agency_hosts", "agency_requests",
     "agency_withdrawals", "agency_salaries", "agency_settings",
-    "splash_banners", "checkin_rewards", "checkin_records",
-    "emojis", "emoji_packs", "events", "event_rewards",
-    "music_tracks", "music_categories",
-    "charging_packages", "charging_orders", "charging_gateways",
-    "recharge_records", "withdrawals", "withdrawal_methods",
-    "exchange_rates", "vip_plans", "vip_subscriptions",
-    "coin_ledger", "diamond_ledger", "charging_settings",
+    "checkin_rewards", "checkin_records",
+    "events", "event_rewards",
+    "vip_plans", "vip_subscriptions",
+    "diamond_ledger",
     "support_categories", "ranking_frames", "ranking_settings",
 "room_categories", "room_targets", "room_bom",
-    "wallet_settings", "device_accounts", "device_bans",
-    "word_filter", "moments_comments", "app_features", "developer_keys"
+    "device_bans",
+    "app_features", "developer_keys"
   ]) {
     assert.match(panelApi, new RegExp('"' + name + '"'), name + " in API allowlist");
     assert.match(migration, new RegExp("\\('" + name + "'"), name + " seeded in registry");
   }
+});
+
+test("old word_filter collection is gone (word-filter 1.1.10 has its own table)", () => {
+  assert.doesNotMatch(panelApi, /"word_filter"/);
+  assert.doesNotMatch(adminJs, /\["word_filter"/);
+});
+
+test("old splash collection is gone (banners_splash has its own tables)", () => {
+  assert.doesNotMatch(panelApi, /splash_banners/);
+  assert.doesNotMatch(adminJs, /splash_banners|exploreBannersPage/);
+  assert.doesNotMatch(adminHtml, /data-page="explore-banners"|data-page="splash"/);
 });
 
 test("old theme packages collection is gone (themes have their own API)", () => {
@@ -78,11 +86,11 @@ test("web panel is the source design: skin-black-light shell, full menu, no plac
   for (const page of [
     "overview", "users", "notifications", "admin-accounts", "roles", "audit",
     "app-settings", "third-party", "languages", "pages", "app-features",
-    "default-screen", "account", "developers", "agencies", "explore-banners",
-    "splash", "chat-stats", "checkin-rewards", "emojis", "events", "gifts",
-    "levels", "rooms", "store", "posts", "music-tracks", "charging-packages",
+    "default-screen", "account", "developers", "agencies", "home_carousels",
+    "banners", "country-banner-requests", "home-carousel-settings", "chat-stats", "checkin-rewards", "emojis", "events", "gifts",
+    "levels", "rooms", "store", "posts", "user-music", "emoji-categories", "charging-packages",
     "support-tickets", "ranking-frames", "themes", "room-categories",
-    "wallet", "device-accounts", "word-filter",
+    "wallet", "account-switch-settings", "word-filter",
     "pk", "cannon", "games", "mic-style", "host-level", "badges", "medals",
     "regions", "moderators", "wallets"
   ]) {
@@ -101,4 +109,15 @@ test("panel screens call real APIs, including the generic collections CRUD", () 
   ]) {
     assert.ok(adminJs.includes(path), path + " used by panel.js");
   }
+});
+
+test("old music/emoji/device-account collections are gone (packages have their own APIs)", () => {
+  for (const gone of ["emoji_packs", "music_tracks", "music_categories", "device_accounts"]) {
+    assert.doesNotMatch(panelApi, new RegExp('"' + gone + '"'), gone + " out of API allowlist");
+  }
+  assert.doesNotMatch(adminJs, /emoji-packs|music-tracks|music-categories|device-accounts/);
+  assert.doesNotMatch(adminHtml, /emoji-packs|music-tracks|music-categories|device-accounts/);
+  assert.match(adminHtml, /data-page="user-music"/);
+  assert.match(adminHtml, /data-page="emoji-categories"/);
+  assert.match(adminHtml, /data-page="account-switch-settings"/);
 });

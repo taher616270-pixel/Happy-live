@@ -18,7 +18,7 @@ Future<void> showRoomGiftSheet(
   required String avatarUrl,
   required List<Map<String, dynamic>> recipients,
   String initialRecipientId = '',
-  String initialTab = 'trending',
+  String initialTab = 'most_used',
   required GiftCatalogLoader loadGifts,
   required RoomGiftSender onSend,
   required CustomGiftRequester onRequestCustomGift,
@@ -81,7 +81,11 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       ? HL.c(0xFFE8C477)
       : HL.stageAccent;
   static const _muted = Color(0xFFAAA2B5);
+  // Gifts 1.3.11: «الأكثر استخدامًا» أولًا ثم فئات الكتالوج، وتبويب
+  // «حقيبتي» (هدية الحقيبة) بأيقونة briefcase الحزمة.
   static const _tabs = <List<String>>[
+    ['most_used', 'الأكثر استخدامًا'],
+    ['bag', 'حقيبتي'],
     ['event', 'حدث'],
     ['trending', 'رائج'],
     ['country', 'الدولة'],
@@ -117,8 +121,8 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
   void initState() {
     super.initState();
     _balance = widget.balance;
-    const supportedTabs = {'event', 'trending', 'country', 'lucky', 'custom'};
-    _tab = supportedTabs.contains(widget.initialTab) ? widget.initialTab : 'trending';
+    const supportedTabs = {'most_used', 'bag', 'event', 'trending', 'country', 'lucky', 'custom'};
+    _tab = supportedTabs.contains(widget.initialTab) ? widget.initialTab : 'most_used';
     _giftsFuture = widget.loadGifts(_tab);
     final initialId = widget.initialRecipientId.trim();
     if (initialId.isNotEmpty && widget.recipients.any((r) => (r['userId'] ?? '').toString() == initialId)) {
@@ -162,7 +166,13 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       return;
     }
     final price = (gift['coinPrice'] as num?)?.toInt() ?? 0;
-    if (price < 1 || price * sentQuantity * recipientIds.length > _balance) {
+    if (gift['bag'] == true &&
+        sentQuantity * recipientIds.length > ((gift['quantity'] as num?)?.toInt() ?? 0)) {
+      _showMessage('هدية الحقيبة غير متاحة بهذه الكمية');
+      return;
+    }
+    if (gift['bag'] != true &&
+        (price < 1 || price * sentQuantity * recipientIds.length > _balance)) {
       _showMessage('رصيدك من العملات غير كافٍ لإرسال الهدايا المحددة');
       return;
     }
@@ -514,10 +524,10 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
             ),
           ),
           GestureDetector(
-            onTap: widget.onOpenBag,
-            child: const Padding(
-              padding: EdgeInsetsDirectional.only(start: 4),
-              child: Icon(Icons.inventory_2_outlined, color: Colors.white, size: 22),
+            onTap: () => _selectTab('bag'),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 4),
+              child: Image.asset('assets/gifts/briefcase.png', width: 24, height: 24),
             ),
           ),
         ],
@@ -561,7 +571,9 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
           ]));
         }
         final gifts = snapshot.data ?? const <Map<String, dynamic>>[];
-        if (gifts.isEmpty) return const Center(child: Text('لا توجد هدايا متاحة حاليًا', style: TextStyle(color: _muted)));
+        if (gifts.isEmpty) return Center(child: Text(
+          _tab == 'most_used' ? 'أرسل هدية وستظهر هنا' : 'لا توجد هدايا متاحة حاليًا',
+          style: const TextStyle(color: _muted)));
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, childAspectRatio: .78, mainAxisSpacing: 5, crossAxisSpacing: 5),
@@ -588,8 +600,12 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text((gift['coinPrice'] ?? 0).toString(), style: const TextStyle(color: _muted, fontSize: 10)),
                     const SizedBox(width: 3),
-                    Icon(Icons.monetization_on, color: _gold, size: 11),
+                    Image.asset('assets/gifts/tiger_coin_icon.png', width: 11, height: 11),
                   ]),
+                  if (gift['bag'] == true)
+                    Text('×${gift['quantity'] ?? 0}${gift['expire'] == null ? '' : ' • ينتهي خلال: ${gift['expire']}'}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: _muted, fontSize: 9)),
                 ]),
               ),
             );

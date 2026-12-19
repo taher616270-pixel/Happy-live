@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../account_switch/switch_accounts_page.dart';
+import '../advanced_login/account_links_section.dart';
 import '../theme/app_themes.dart';
 
 /// App Go 1.1.8 base settings surface, rebuilt for the web track with the
@@ -465,6 +467,14 @@ class _AppGoSettingsPageState extends State<AppGoSettingsPage> {
           const SizedBox(height: 14),
           AppGoSection(children: [
             AppGoRow(
+              icon: Icons.swap_horiz_rounded,
+              title: 'تبديل الحساب',
+              onTap: () => _push(
+                  context,
+                  SwitchAccountsPage(
+                      apiBase: appGoApiBase, accessToken: token)),
+            ),
+            AppGoRow(
               icon: Icons.manage_accounts_outlined,
               title: 'إعدادات الحساب',
               subtitle: 'الحساب والمظهر واللغة والإشعارات',
@@ -684,6 +694,12 @@ class _AppGoAccountSettingsPageState extends State<AppGoAccountSettingsPage> {
                   _push(context, AppGoChangePasswordPage(accessToken: token)),
             ),
           ]),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: AccountLinksSection(
+                apiBase: appGoApiBase, accessToken: token),
+          ),
           const SizedBox(height: 6),
           ValueListenableBuilder<String>(
             valueListenable: AppGoPrefs.themeChoice,

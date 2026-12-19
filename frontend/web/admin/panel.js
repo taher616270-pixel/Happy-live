@@ -215,37 +215,17 @@ const COLLECTIONS = {
   "agency-withdrawals": ["agency_withdrawals", "سحوبات الوكالات", [F("agencyName", "الوكالة", "text", { required: true }), F("amount", "المبلغ", "number"), F("method", "طريقة السحب"), F("reference", "المرجع")]],
   "agency-salaries": ["agency_salaries", "رواتب الوكالات", [F("agencyName", "الوكالة", "text", { required: true }), F("hostName", "المضيف"), F("period", "الفترة"), F("amountCoins", "المبلغ (كوينز)", "number")]],
   "agency-settings": ["agency_settings", "إعدادات الوكالات", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
-  "splash": ["splash_banners", "بنرات السبلاش", [F("title", "العنوان", "text", { required: true }), F("imageUrl", "رابط الصورة", "url"), F("destinationUrl", "رابط الوجهة", "url"), F("durationSeconds", "المدة (ثوانٍ)", "number"), F("startsAt", "يبدأ في", "datetime"), F("endsAt", "ينتهي في", "datetime")]],
   "checkin-rewards": ["checkin_rewards", "مكافآت التسجيل الأسبوعي", [F("day", "اليوم", "number", { required: true }), F("rewardType", "نوع المكافأة", "select", { options: [["coins", "كوينز"], ["diamonds", "ألماس"], ["gift", "هدية"], ["exp", "خبرة"]] }), F("amount", "الكمية", "number"), F("iconUrl", "رابط الأيقونة", "url")]],
   "checkin-records": ["checkin_records", "سجلات التسجيل الأسبوعي", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("day", "اليوم", "number"), F("reward", "المكافأة"), F("checkedAt", "تاريخ التسجيل", "datetime")]],
-  "emojis": ["emojis", "الرموز التعبيرية", [F("name", "الاسم", "text", { required: true }), F("imageUrl", "رابط الصورة", "url"), F("pack", "الحزمة"), F("priceCoins", "السعر (كوينز)", "number"), F("vipOnly", "لـ VIP فقط", "checkbox")]],
-  "emoji-packs": ["emoji_packs", "حزم الرموز التعبيرية", [F("name", "اسم الحزمة", "text", { required: true }), F("coverUrl", "رابط الغلاف", "url"), F("priceCoins", "السعر (كوينز)", "number")]],
   "events": ["events", "الأحداث", [F("title", "عنوان الحدث", "text", { required: true }), F("imageUrl", "رابط الصورة", "url"), F("startsAt", "يبدأ في", "datetime"), F("endsAt", "ينتهي في", "datetime"), F("description", "الوصف", "textarea", { span: true })]],
   "event-rewards": ["event_rewards", "مكافآت الأحداث", [F("eventTitle", "الحدث", "text", { required: true }), F("rank", "المركز", "number"), F("reward", "المكافأة"), F("amountCoins", "المبلغ (كوينز)", "number")]],
-  "music-tracks": ["music_tracks", "المقاطع الموسيقية", [F("title", "العنوان", "text", { required: true }), F("artist", "الفنان"), F("category", "التصنيف"), F("audioUrl", "رابط الصوت", "url"), F("coverUrl", "رابط الغلاف", "url"), F("durationSeconds", "المدة (ثوانٍ)", "number")]],
-  "music-categories": ["music_categories", "تصنيفات الموسيقى", [F("name", "الاسم", "text", { required: true }), F("iconUrl", "رابط الأيقونة", "url")]],
-  "charging-packages": ["charging_packages", "باقات الشحن", [F("name", "اسم الباقة", "text", { required: true }), F("coins", "الكوينز", "number"), F("bonusCoins", "كوينز إضافية", "number"), F("price", "السعر", "number"), F("currency", "العملة"), F("imageUrl", "رابط الصورة", "url")]],
-  "charging-orders": ["charging_orders", "طلبات الشحن", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("packageName", "الباقة"), F("amount", "المبلغ", "number"), F("gateway", "البوابة"), F("reference", "المرجع")]],
-  "charging-gateways": ["charging_gateways", "بوابات الدفع", [F("name", "اسم البوابة", "text", { required: true }), F("code", "الرمز"), F("feePercent", "نسبة الرسوم %", "number"), F("notes", "ملاحظات", "textarea", { span: true })]],
-  "recharge-records": ["recharge_records", "سجلات الشحن", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("coins", "الكوينز", "number"), F("amount", "المبلغ", "number"), F("method", "الطريقة")]],
-  "withdrawals": ["withdrawals", "طلبات السحب", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("amount", "المبلغ", "number"), F("method", "طريقة السحب"), F("accountRef", "مرجع الحساب"), F("note", "ملاحظة", "textarea", { span: true })]],
-  "withdrawal-methods": ["withdrawal_methods", "طرق السحب", [F("name", "الاسم", "text", { required: true }), F("feePercent", "نسبة الرسوم %", "number"), F("minAmount", "الحد الأدنى", "number")]],
-  "exchange-rates": ["exchange_rates", "أسعار الصرف", [F("currency", "العملة", "text", { required: true }), F("coinsPerUnit", "كوينز لكل وحدة", "number"), F("diamondsPerUnit", "ألماس لكل وحدة", "number")]],
   "vip-plans": ["vip_plans", "خطط VIP", [F("name", "اسم الخطة", "text", { required: true }), F("level", "المستوى", "number"), F("priceCoins", "السعر (كوينز)", "number"), F("durationDays", "المدة (أيام)", "number"), F("perks", "المزايا", "textarea", { span: true })]],
   "vip-subscriptions": ["vip_subscriptions", "اشتراكات VIP", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("planName", "الخطة"), F("expiresAt", "ينتهي في", "datetime")]],
-  "coin-ledger": ["coin_ledger", "سجل الكوينز", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("amount", "المبلغ", "number"), F("reason", "السبب")]],
   "diamond-ledger": ["diamond_ledger", "سجل الألماس", [F("userName", "المستخدم", "text", { required: true }), F("userId", "معرف المستخدم"), F("amount", "المبلغ", "number"), F("reason", "السبب")]],
-  "charging-settings": ["charging_settings", "إعدادات الشحن", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
   "support-categories": ["support_categories", "تصنيفات الدعم", [F("name", "الاسم", "text", { required: true }), F("icon", "الأيقونة")]],
-  "ranking-frames": ["ranking_frames", "إطارات الترتيب", [F("name", "الاسم", "text", { required: true }), F("imageUrl", "رابط الإطار", "url"), F("rankFrom", "من المركز", "number"), F("rankTo", "إلى المركز", "number")]],
-  "ranking-settings": ["ranking_settings", "إعدادات الترتيب", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
   "room-target": ["room_targets", "تارجت الغرفة", [F("roomName", "الغرفة", "text", { required: true }), F("roomCode", "رقم الغرفة"), F("targetCoins", "الهدف (كوينز)", "number"), F("reward", "المكافأة")]],
   "room-bom": ["room_bom", "روم بوم", [F("roomName", "الغرفة", "text", { required: true }), F("roomCode", "رقم الغرفة"), F("prizeCoins", "الجائزة (كوينز)", "number"), F("startsAt", "يبدأ في", "datetime")]],
-  "wallet-settings": ["wallet_settings", "إعدادات المحفظة", [F("key", "المفتاح", "text", { required: true }), F("value", "القيمة"), F("label", "الوصف")]],
-  "device-accounts": ["device_accounts", "الحسابات لكل جهاز", [F("deviceId", "معرف الجهاز", "text", { required: true }), F("userName", "المستخدم"), F("userId", "معرف المستخدم"), F("platform", "المنصة", "select", { options: [["android", "Android"], ["ios", "iOS"], ["web", "Web"]] }), F("lastSeenAt", "آخر ظهور", "datetime")]],
   "device-bans": ["device_bans", "حظر الأجهزة", [F("deviceId", "معرف الجهاز", "text", { required: true }), F("reason", "السبب", "textarea", { span: true }), F("expiresAt", "ينتهي في", "datetime")]],
-  "word-filter": ["word_filter", "فلتر الكلمات", [F("word", "الكلمة", "text", { required: true }), F("replacement", "الاستبدال"), F("action", "الإجراء", "select", { options: [["replace", "استبدال"], ["block", "حظر الرسالة"], ["flag", "تنبيه الإشراف"]] }), F("language", "اللغة")]],
-  "moments-comments": ["moments_comments", "تعليقات اللحظات", [F("authorName", "الكاتب", "text", { required: true }), F("postRef", "مرجع المنشور"), F("content", "التعليق", "textarea", { span: true })]],
   "developers": ["developer_keys", "مفاتيح المطورين", [F("name", "اسم المفتاح", "text", { required: true }), F("keyHint", "تلميح المفتاح"), F("scopes", "الصلاحيات"), F("notes", "ملاحظات", "textarea", { span: true })]]
 };
 async function collectionPage(pageKey) {
@@ -1291,8 +1271,10 @@ async function thirdPartyPage() {
       '<p style="color:var(--text-secondary);font-size:var(--fs-sm)">إعدادات الصوت تُقرأ من أسرار Cloudflare Worker؛ الشهادة لا تُرسل إلى المتصفح.</p>' +
       (canManage() ? '<button class="btn ' + (voiceOn ? "btn-danger" : "btn-success") + '" id="agoraVoiceToggle" type="button"' +
         (!configured && !voiceOn ? " disabled" : "") + ">" + (voiceOn ? "إيقاف الصوت في التطبيق بالكامل" : "تشغيل الصوت في التطبيق بالكامل") + "</button>" : "")) +
+    '<div id="googleLoginBox"></div>' +
     box("Pusher — الشات الفوري", '<p style="color:var(--text-secondary);font-size:var(--fs-sm)">مفاتيح Pusher تُدخل من قسم الشات وتُحفظ مشفرة على الخادم.</p>' +
       '<a class="btn btn-primary" href="#/chat-pusher"><i class="fa fa-tower-broadcast"></i> إعدادات Pusher</a>');
+  await googleLoginBox();
   const toggle = $("agoraVoiceToggle");
   if (toggle) toggle.onclick = async () => {
     try { await patch("/admin/agora/voice", { enabled: !voiceOn }); await thirdPartyPage(); }
@@ -1390,11 +1372,12 @@ async function chatConversationsPage() {
   ], rows, { searchText: (r) => JSON.stringify(r), emptyText: "لا توجد محادثات" });
 }
 async function profileAdminPage() {
-  const [statsData, reportsData, countriesData, settingsData] = await Promise.all([
+  const [statsData, reportsData, countriesData, settingsData, topData] = await Promise.all([
     api("/admin/profile/stats").catch((e) => ({ error: e.message, stats: {} })),
     api("/admin/profile/reports").catch(() => ({ reports: [] })),
     api("/admin/profile/countries").catch(() => ({ countries: [] })),
-    api("/admin/profile/settings").catch(() => ({ settings: {} }))
+    api("/admin/profile/settings").catch(() => ({ settings: {} })),
+    api("/admin/profile/top-followers").catch(() => ({ users: [] }))
   ]);
   const stats = statsData.stats || {};
   const reports = reportsData.reports || [];
@@ -1409,6 +1392,11 @@ async function profileAdminPage() {
     smallBox(stats.openReports, "بلاغات بروفايل مفتوحة", "fa-flag", "yellow", "profile-reports") +
     "</div>" +
     (statsData.error ? '<div class="alert alert-danger">' + esc(statsData.error) + "</div>" : "") +
+    box("أكثر الحسابات متابَعين", (topData.users || []).length
+      ? '<div class="table-responsive"><table class="table"><thead><tr><th>المستخدم</th><th>ID</th><th>المتابِعون</th></tr></thead><tbody>' +
+        topData.users.map((u) => "<tr><td>" + esc(u.name || "مستخدم") + "</td><td>" + esc(u.userCode || "—") + "</td><td>" + fmt(u.followers) + "</td></tr>").join("") +
+        "</tbody></table></div>"
+      : '<p style="color:var(--text-muted)">لا توجد بيانات</p>') +
     gridBox("بلاغات البروفايل") +
     settingsBox("إعدادات الملف الشخصي والدولة", settingsData.settings || {},
       async (next) => { await patch("/admin/profile/settings", { settings: next }); await profileAdminPage(); }) +
@@ -2265,7 +2253,7 @@ async function appThemePage() {
 }
 
 
-// ---------- cannon / explore banners ----------
+// ---------- cannon ----------
 async function cannonPage() {
   const s = (await api("/admin/cannon/settings")).settings || {};
   let draftLevels = JSON.parse(JSON.stringify((s.levels || []).slice().sort((a, b) => Number(a.level) - Number(b.level))));
@@ -2366,55 +2354,422 @@ async function cannonPage() {
   };
   render();
 }
-async function exploreBannersPage() {
-  const settings = (await api("/admin/explore/banners")).settings || {};
-  let draft = (settings.banners || []).map((x) => Object.assign({}, x));
-  const canEdit = admin.role === "owner";
-  const render = () => {
-    $("content").innerHTML = box("بنرات استكشف",
-      '<div class="form-grid">' +
-      fieldHtml(F("exploreBannersEnabled", "تفعيل البنرات", "checkbox"), !!settings.enabled) +
-      fieldHtml(F("exploreBannerInterval", "فاصل التبديل (ثوانٍ)", "number"), settings.intervalSeconds == null ? 5 : settings.intervalSeconds) +
-      "</div>" +
-      draft.map((banner, i) =>
-        '<div class="form-grid" style="align-items:end">' +
-        '<div class="form-group"><label>العنوان</label><input class="form-control" data-banner-field="title" data-banner-index="' + i + '" value="' + esc(banner.title || "") + '"></div>' +
-        '<div class="form-group"><label>رابط الصورة</label><input class="form-control" data-banner-field="imageUrl" data-banner-index="' + i + '" value="' + esc(banner.imageUrl || "") + '"></div>' +
-        '<div class="form-group"><label>رابط الوجهة</label><input class="form-control" data-banner-field="destinationUrl" data-banner-index="' + i + '" value="' + esc(banner.destinationUrl || "") + '"></div>' +
-        '<div class="form-group"><button class="btn btn-default btn-sm" data-banner-image="' + i + '" type="button">رفع صورة</button> ' +
-        '<button class="btn btn-danger btn-xs" data-banner-remove="' + i + '" type="button">حذف</button></div></div>').join("") +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' +
-      '<button class="btn btn-default" id="addExploreBanner" type="button"><i class="fa fa-plus"></i> إضافة بنر</button>' +
-      (canEdit ? '<button class="btn btn-primary" id="saveExploreBanners" type="button"><i class="fa fa-floppy-disk"></i> حفظ بنرات استكشف</button>'
-        : '<span class="label label-warning">الحفظ متاح لمالك التطبيق فقط</span>') + "</div>");
-    const sync = () => document.querySelectorAll("[data-banner-field]").forEach((input) => {
-      draft[Number(input.dataset.bannerIndex)][input.dataset.bannerField] = input.value;
-    });
-    document.querySelectorAll("[data-banner-image]").forEach((b) => b.onclick = async () => {
-      const file = await chooseFile("image/png,image/jpeg,image/webp");
-      if (!file) return;
-      try { sync(); draft[Number(b.dataset.bannerImage)].imageUrl = await imageKitUpload(file, "/happy-live/banners"); render(); }
-      catch (e) { fail(e); }
-    });
-    document.querySelectorAll("[data-banner-remove]").forEach((b) => b.onclick = () => {
-      sync(); draft.splice(Number(b.dataset.bannerRemove), 1); render();
-    });
-    $("addExploreBanner").onclick = () => { sync(); draft.push({ title: "", imageUrl: "", destinationUrl: "" }); render(); };
-    if ($("saveExploreBanners")) $("saveExploreBanners").onclick = async () => {
-      sync();
-      try {
-        const saved = await patch("/admin/explore/banners", {
-          enabled: $("fld_exploreBannersEnabled").checked,
-          intervalSeconds: Number($("fld_exploreBannerInterval").value || 5),
-          banners: draft
-        });
-        draft = (saved.settings.banners || []).map((x) => Object.assign({}, x));
-        toast("تم حفظ بنرات استكشف");
-        render();
-      } catch (e) { fail(e); }
-    };
+
+// ---------- ranking 1.8.0 + daily prize 1.4.9 ----------
+async function rankingBoardPage() {
+  const cls = Number(sessionStorage.getItem("rankCls") || 1);
+  const type = Number(sessionStorage.getItem("rankType") || 1);
+  const limit = Number(sessionStorage.getItem("rankLimit") || 30);
+  const data = await api("/admin/ranking-board?class=" + cls + "&type=" + type + "&limit=" + limit)
+    .catch((e) => ({ error: e.message, rows: [], sections: [] }));
+  const sections = data.sections || [];
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("لوحة الترتيب",
+      '<p style="color:var(--text-muted)">دي نفس لوحات التطبيق، مقروءة من نفس المكان ومحسوبة بنفس الطريقة. للعرض فقط.</p>' +
+      '<div class="form-grid"><label>القائمة <select id="rankCls">' +
+      sections.map((x) => '<option value="' + x.class + '"' + (x.class === cls ? " selected" : "") + ">" + esc(x.label) + "</option>").join("") +
+      '</select></label><label>المدة <select id="rankType">' +
+      [[0,"كل ساعة"],[1,"يومي"],[2,"أسبوعي"],[3,"شهري"]].map((x) => '<option value="' + x[0] + '"' + (x[0] === type ? " selected" : "") + ">" + x[1] + "</option>").join("") +
+      '</select></label><label>عدد الصفوف <select id="rankLimit">' +
+      [10,30,50].map((n) => '<option' + (n === limit ? " selected" : "") + ">" + n + "</option>").join("") +
+      "</select></label></div>" +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>المركز</th><th>المستخدم</th><th>الرقم</th><th>الدرجة</th><th>الفرق عن الأعلى</th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + r.rank + "</td><td>" + esc(r.name) + "</td><td>" + esc(r.userCode || "—") + "</td><td>" + fmt(r.score) + "</td><td>" + fmt(r.gapToAbove) + "</td></tr>").join("") +
+          "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بيانات</p>'));
+  for (const [id, key] of [["rankCls","rankCls"],["rankType","rankType"],["rankLimit","rankLimit"]]) {
+    const el = $(id); if (el) el.onchange = () => { sessionStorage.setItem(key, el.value); rankingBoardPage(); };
+  }
+}
+
+async function rankingFramesPage() {
+  const data = await api("/admin/ranking-frames").catch((e) => ({ error: e.message, sections: [], frames: {} }));
+  const frames = data.frames || {};
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    (data.sections || []).map((sec) =>
+      box("إطارات المنصة — " + sec.label,
+        '<div class="form-grid">' +
+        [["frame1","إطار المركز الأول"],["frame2","إطار المركز الثاني"],["frame3","إطار المركز الثالث"],["bg","الخلفية خلف المنصة"]]
+          .map((f) => '<label>' + f[1] + ' <input type="url" data-frame="' + sec.id + "." + f[0] + '" value="' + esc(frames[sec.id + "." + f[0]] || "") + '" placeholder="رابط الصورة — فارغ = صورة الحزمة"></label>').join("") +
+        '</div><div class="row-actions"><button class="btn btn-primary btn-xs" data-frames-save="' + sec.id + '" type="button">حفظ</button>' +
+        '<button class="btn btn-danger btn-xs" data-frames-reset="' + sec.id + '" type="button">إعادة تعيين</button></div>')
+    ).join("");
+  document.querySelectorAll("[data-frames-save]").forEach((b) => b.onclick = async () => {
+    const sec = b.dataset.framesSave; const body = { section: sec };
+    document.querySelectorAll('[data-frame^="' + sec + '."]').forEach((i) => body[i.dataset.frame.split(".")[1]] = i.value.trim());
+    try { await post("/admin/ranking-frames", body); await rankingFramesPage(); } catch (e) { fail(e); }
+  });
+  document.querySelectorAll("[data-frames-reset]").forEach((b) => b.onclick = async () => {
+    try { await api("/admin/ranking-frames", { method: "DELETE", body: JSON.stringify({ section: b.dataset.framesReset }) }); await rankingFramesPage(); } catch (e) { fail(e); }
+  });
+}
+
+async function dailyGiftTypesPage() {
+  const data = await api("/admin/daily-gift-types").catch((e) => ({ error: e.message, weeks: [], dayLabels: [] }));
+  const dayLabels = data.dayLabels || [];
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    (data.weeks || []).map((w) =>
+      box("الدخول اليومي — " + w.label,
+        '<div class="table-responsive"><table class="table"><thead><tr><th>اليوم</th><th>الهدية</th><th>تفاصيل الهدية</th><th>تنتهي</th><th></th></tr></thead><tbody>' +
+        dayLabels.map((label, i) => {
+          const g = (w.gifts || []).find((x) => x.order === i + 1);
+          return "<tr><td>" + esc(label) + "</td><td>" + (g ? "كوينز" : "—") + "</td><td>" + (g ? fmt(g.target) + " كوينز" : "لا توجد هدية") + "</td><td>" + (g ? fmt(g.expire) : "—") + "</td>" +
+            '<td>' + (g ? '<button class="btn btn-danger btn-xs" data-daily-del="' + w.type + ":" + g.id + '" type="button">حذف</button>' : "") + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        '<div class="form-grid"><label>اليوم <select id="dailyDay' + w.type + '">' +
+        dayLabels.map((label, i) => '<option value="' + (i + 1) + '">' + esc(label) + "</option>").join("") +
+        '</select></label><label>نوع الهدية <select id="dailyKind' + w.type + '"><option value="coins">كوينز</option></select></label>' +
+        '<label>الجائزة (الكمية أو رقم العنصر) <input type="number" min="1" id="dailyTarget' + w.type + '"></label>' +
+        '<label>مدة الانتهاء <input type="number" min="0" value="0" id="dailyExpire' + w.type + '"></label></div>' +
+        '<button class="btn btn-primary btn-xs" data-daily-save="' + w.type + '" type="button">حفظ</button>')
+    ).join("");
+  document.querySelectorAll("[data-daily-save]").forEach((b) => b.onclick = async () => {
+    const w = b.dataset.dailySave;
+    try {
+      await post("/admin/daily-gifts/" + w, {
+        order: Number($("dailyDay" + w).value), gift_type: $("dailyKind" + w).value,
+        target: Number($("dailyTarget" + w).value), expire: Number($("dailyExpire" + w).value)
+      });
+      await dailyGiftTypesPage();
+    } catch (e) { fail(e); }
+  });
+  document.querySelectorAll("[data-daily-del]").forEach((b) => b.onclick = async () => {
+    const [w, id] = b.dataset.dailyDel.split(":");
+    try { await api("/admin/daily-gifts/" + w + "/" + id, { method: "DELETE" }); await dailyGiftTypesPage(); } catch (e) { fail(e); }
+  });
+}
+
+// ---------- banners & splash (feature-banners-splash-2.2.13) ----------
+// كاروسيل الرئيسية / السبلاش / طلبات البنرات / إعدادات الكاروسيل,
+// بنصوص الحزمة العربية، مربوطة بـAPI حقيقي على جداولها الستة.
+function bannerThumb(url) {
+  return url ? '<img class="thumb" src="' + esc(url) + '" alt="">' : "—";
+}
+function bannerImageField(id, label, value) {
+  return '<div class="form-group"><label>' + esc(label) + '</label>' +
+    '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+    '<img class="thumb" id="' + id + 'Preview" src="' + esc(value || "") + '" alt=""' +
+    (value ? "" : ' style="display:none"') + ">" +
+    '<input class="form-control" id="' + id + '" type="url" value="' + esc(value || "") +
+    '" placeholder="رابط الصورة" style="flex:1;min-width:180px">' +
+    '<button class="btn btn-default btn-sm" id="' + id + 'Upload" type="button">رفع صورة</button></div></div>';
+}
+function wireBannerImage(id) {
+  const btn = $(id + "Upload");
+  if (!btn) return;
+  btn.onclick = async () => {
+    const file = await chooseFile("image/png,image/jpeg,image/webp,image/gif,video/mp4");
+    if (!file) return;
+    try {
+      const url = await imageKitUpload(file, "/happy-live/banners");
+      $(id).value = url;
+      const preview = $(id + "Preview");
+      preview.src = url; preview.style.display = "";
+    } catch (e) { fail(e); }
   };
-  render();
+}
+function openBannerForm(title, bodyHtml, onSave) {
+  const close = openModal(title, '<form id="panelForm">' + bodyHtml + "</form>",
+    '<button class="btn btn-default" id="formCancel" type="button">إلغاء</button>' +
+    '<button class="btn btn-primary" id="formSave" type="button"><i class="fa fa-floppy-disk"></i> حفظ</button>');
+  $("formCancel").onclick = close;
+  $("formSave").onclick = async () => {
+    const btn = $("formSave"); btn.disabled = true;
+    try { await onSave(); close(); }
+    catch (e) { fail(e); btn.disabled = false; }
+  };
+  return close;
+}
+
+async function homeCarouselsPage() {
+  const data = await api("/admin/home_carousels");
+  const rows = data.items || [], places = data.places || [], countries = data.countries || [];
+  $("content").innerHTML = gridBox("كاروسيل الرئيسية",
+    canManage() ? '<button class="btn btn-primary btn-sm" id="carouselCreate" type="button"><i class="fa fa-plus"></i> إنشاء</button>' : "");
+  const columns = [
+    { label: "ID", render: (r) => esc(r.id) },
+    { label: "البانر", render: (r) => bannerThumb(r.img) }
+  ];
+  for (const place of places) {
+    columns.push({
+      label: place.label,
+      render: (r) => {
+        const p = (r.placements || []).find((x) => x.display_type === place.id) || {};
+        const remaining = p.remaining === "∞" ? "∞"
+          : p.remaining ? dateText(p.remaining) : "0";
+        return '<label class="checkbox-line"><input type="checkbox" data-place-toggle="' +
+          esc(r.id) + ":" + esc(place.id) + '"' + (p.on ? " checked" : "") +
+          (canManage() ? "" : " disabled") + "> " + esc(remaining) + "</label>";
+      }
+    });
+  }
+  columns.push({
+    label: "الحالة",
+    render: (r) => '<input type="checkbox" data-carousel-enable="' + esc(r.id) + '"' +
+      (r.enable ? " checked" : "") + (canManage() ? "" : " disabled") + ">"
+  });
+  columns.push({
+    label: "الترتيب",
+    render: (r) => '<input class="form-control" type="number" style="width:80px" data-carousel-sort="' +
+      esc(r.id) + '" value="' + esc(r.sort) + '"' + (canManage() ? "" : " disabled") + ">"
+  });
+  if (canManage()) {
+    columns.push({
+      label: "إجراءات",
+      render: (r) => '<div class="row-actions">' +
+        '<button class="btn btn-default btn-xs" data-carousel-edit="' + esc(r.id) + '" type="button"><i class="fa fa-pen"></i> تعديل</button>' +
+        '<button class="btn btn-danger btn-xs" data-carousel-delete="' + esc(r.id) + '" type="button"><i class="fa fa-trash"></i> حذف</button></div>'
+    });
+  }
+  const editor = (record) => {
+    const v = record || { sort: 0, img: "", form: 1, input: "", enable: 1, type: "normal", url: "", display_at: [], country_ids: [] };
+    const body =
+      '<div class="form-grid">' +
+      fieldHtml(F("sort", "الترتيب", "number"), v.sort) +
+      "</div>" +
+      bannerImageField("fld_img", "الصورة", v.img) +
+      '<div class="form-grid">' +
+      fieldHtml(F("form", "نوع مدة الظهور ", "select", {
+        options: [[1, "ساعات"], [2, "أيام"], [3, "شهور"], [4, "دائم"]]
+      }), v.form == null ? 1 : v.form) +
+      fieldHtml(F("input", "المدة", "number"), v.input || "") +
+      "</div>" +
+      '<p class="grid-meta">مدة ظهور البنر بالساعات / مدة ظهور البنر بالأيام / مدة ظهور البنر بالشهور (1-99)</p>' +
+      '<div class="form-grid">' +
+      fieldHtml(F("enable", "الحالة", "checkbox"), !!v.enable) +
+      fieldHtml(F("type", "النوع", "select", { options: [["normal", "عادي"], ["link", "URL"]] }), v.type || "normal") +
+      fieldHtml(F("url", "الرابط", "url"), v.url || "") +
+      "</div>" +
+      '<div class="form-group"><label>عرض في</label><div style="display:flex;gap:14px;flex-wrap:wrap">' +
+      places.map((p) => '<label class="checkbox-line"><input type="checkbox" data-display-at="' + esc(p.id) + '"' +
+        ((v.display_at || []).includes(p.id) ? " checked" : "") + "> " + esc(p.label) + "</label>").join("") +
+      "</div></div>" +
+      '<div class="form-group"><label>الدولة</label><div style="display:flex;gap:10px 16px;flex-wrap:wrap;max-height:150px;overflow:auto">' +
+      countries.map((c) => '<label class="checkbox-line"><input type="checkbox" data-country-id="' + esc(c.id) + '"' +
+        ((v.country_ids || []).includes(c.id) ? " checked" : "") + "> " +
+        esc((c.flag ? c.flag + " " : "") + c.name) + "</label>").join("") +
+      "</div></div>";
+    openBannerForm(record ? "تعديل بانر" : "إنشاء بانر", body, async () => {
+      const img = $("fld_img").value.trim();
+      if (!img) throw Error("الحقل مطلوب: الصورة");
+      const payload = {
+        sort: Number($("fld_sort").value || 0),
+        img,
+        form: Number($("fld_form").value),
+        input: $("fld_input").value === "" ? null : Number($("fld_input").value),
+        enable: $("fld_enable").checked,
+        type: $("fld_type").value,
+        url: $("fld_url").value.trim(),
+        display_at: [...document.querySelectorAll("[data-display-at]:checked")].map((el) => el.dataset.displayAt),
+        country_ids: [...document.querySelectorAll("[data-country-id]:checked")].map((el) => el.dataset.countryId)
+      };
+      if (record) await patch("/admin/home_carousels/" + record.id, payload);
+      else await post("/admin/home_carousels", payload);
+      toast("تم حفظ البانر بنجاح");
+      await homeCarouselsPage();
+    });
+    wireBannerImage("fld_img");
+  };
+  mountGrid($("gridHost"), columns, rows, {
+    searchText: (r) => [r.id, r.img, r.url, r.type].join(" "),
+    emptyText: "لا توجد بنرات بعد — أنشئ أول بانر",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-place-toggle]").forEach((input) => input.onchange = async () => {
+        const [id, place] = input.dataset.placeToggle.split(":");
+        try {
+          await post("/admin/home-carousel-display-toggle", {
+            home_carousel_id: Number(id), display_type: place, status: input.checked
+          });
+          toast("تم تحديث حالة الطلب بنجاح!");
+          await homeCarouselsPage();
+        } catch (e) { fail(e); await homeCarouselsPage(); }
+      });
+      el.querySelectorAll("[data-carousel-enable]").forEach((input) => input.onchange = async () => {
+        try {
+          await patch("/admin/home_carousels/" + input.dataset.carouselEnable, { enable: input.checked });
+          await homeCarouselsPage();
+        } catch (e) { fail(e); await homeCarouselsPage(); }
+      });
+      el.querySelectorAll("[data-carousel-sort]").forEach((input) => input.onchange = async () => {
+        try {
+          await patch("/admin/home_carousels/" + input.dataset.carouselSort, { sort: Number(input.value || 0) });
+          toast("تم الحفظ");
+          await homeCarouselsPage();
+        } catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-carousel-edit]").forEach((b) => b.onclick = () =>
+        editor(rows.find((r) => String(r.id) === b.dataset.carouselEdit)));
+      el.querySelectorAll("[data-carousel-delete]").forEach((b) => b.onclick = () =>
+        confirmAction("حذف هذا البانر نهائيًا؟", async () => {
+          await del("/admin/home_carousels/" + b.dataset.carouselDelete);
+          toast("تم الحذف");
+          await homeCarouselsPage();
+        }));
+    }
+  });
+  const createBtn = $("carouselCreate");
+  if (createBtn) createBtn.onclick = () => editor(null);
+}
+
+async function splashBannersPage() {
+  const data = await api("/admin/banners");
+  const rows = data.items || [];
+  $("content").innerHTML = gridBox("السبلاش",
+    canManage() ? '<button class="btn btn-primary btn-sm" id="splashCreate" type="button"><i class="fa fa-plus"></i> إنشاء</button>' : "");
+  const columns = [
+    { label: "Id", render: (r) => esc(r.id) },
+    { label: "الصورة", render: (r) => bannerThumb(r.image_url) },
+    {
+      label: "النشر في",
+      render: (r) => r.publish_at
+        ? '<span class="label label-info">' + esc(dateText(r.publish_at)) + "</span>"
+        : '<span class="label">غير منشور</span>'
+    },
+    {
+      label: "نشط",
+      render: (r) => '<input type="checkbox" data-splash-active="' + esc(r.id) + '"' +
+        (r.is_active ? " checked" : "") + (canManage() ? "" : " disabled") + ">"
+    },
+    { label: "آخر تحديث", render: (r) => esc(dateText(r.updated_at)) }
+  ];
+  if (canManage()) {
+    columns.push({
+      label: "إجراءات",
+      render: (r) => '<div class="row-actions">' +
+        '<button class="btn btn-default btn-xs" data-splash-edit="' + esc(r.id) + '" type="button"><i class="fa fa-pen"></i> تعديل</button>' +
+        '<button class="btn btn-danger btn-xs" data-splash-delete="' + esc(r.id) + '" type="button"><i class="fa fa-trash"></i> حذف</button></div>'
+    });
+  }
+  const editor = (record) => {
+    const v = record || { image_url: "", publish: 0, expire: "", is_active: 0 };
+    const body = bannerImageField("fld_image_url", "الصورة", v.image_url) +
+      '<div class="form-grid">' +
+      fieldHtml(F("publish", "النشر الآن", "checkbox"), !!v.publish) +
+      fieldHtml(F("expire", "المدة (أيام)", "number"), v.expire == null ? "" : v.expire) +
+      fieldHtml(F("is_active", "نشط", "checkbox"), !!v.is_active) +
+      "</div>";
+    openBannerForm(record ? "تعديل شاشة تحميل" : "إنشاء شاشة تحميل", body, async () => {
+      const imageUrl = $("fld_image_url").value.trim();
+      if (!imageUrl) throw Error("الحقل مطلوب: الصورة");
+      const payload = {
+        image_url: imageUrl,
+        publish: $("fld_publish").checked,
+        expire: $("fld_expire").value === "" ? null : Number($("fld_expire").value),
+        is_active: $("fld_is_active").checked
+      };
+      if (record) await patch("/admin/banners/" + record.id, payload);
+      else await post("/admin/banners", payload);
+      toast("تم الحفظ");
+      await splashBannersPage();
+    });
+    wireBannerImage("fld_image_url");
+  };
+  mountGrid($("gridHost"), columns, rows, {
+    searchText: (r) => [r.id, r.image_url].join(" "),
+    emptyText: "لا توجد بنرات سبلاش بعد — أنشئ أول بنر",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-splash-active]").forEach((input) => input.onchange = async () => {
+        try {
+          await patch("/admin/banners/" + input.dataset.splashActive, { is_active: input.checked });
+          await splashBannersPage();
+        } catch (e) { fail(e); await splashBannersPage(); }
+      });
+      el.querySelectorAll("[data-splash-edit]").forEach((b) => b.onclick = () =>
+        editor(rows.find((r) => String(r.id) === b.dataset.splashEdit)));
+      el.querySelectorAll("[data-splash-delete]").forEach((b) => b.onclick = () =>
+        confirmAction("حذف بنر السبلاش نهائيًا؟", async () => {
+          await del("/admin/banners/" + b.dataset.splashDelete);
+          toast("تم الحذف");
+          await splashBannersPage();
+        }));
+    }
+  });
+  const createBtn = $("splashCreate");
+  if (createBtn) createBtn.onclick = () => editor(null);
+}
+
+async function bannerRequestsPage() {
+  const data = await api("/admin/country-banner-requests");
+  const rows = data.items || [];
+  $("content").innerHTML = gridBox("طلبات البنرات");
+  const statusBadge = (s) => ({
+    pending: '<span class="label label-warning">معلق</span>',
+    approved: '<span class="label label-success">مقبول</span>',
+    rejected: '<span class="label label-danger">مرفوض</span>'
+  }[s] || esc(s));
+  mountGrid($("gridHost"), [
+    { label: "ID", render: (r) => esc(r.id) },
+    {
+      label: "الدولة",
+      render: (r) => esc(r.requester || "غير معروف") +
+        ((r.countries || []).length ? "<br>" + esc(r.countries.join("، ")) : "")
+    },
+    { label: "البانر", render: (r) => bannerThumb(r.img) },
+    { label: "تم خصم العملات", render: (r) => fmt(r.coins_deducted) },
+    { label: "الحالة", render: (r) => statusBadge(r.status) },
+    { label: "النوع", render: (r) => esc(r.place_label || r.notes || "—") },
+    { label: "ساعات", render: (r) => esc(r.hours == null ? "—" : r.hours) },
+    { label: "تاريخ الإنشاء", render: (r) => esc(dateText(r.created_at)) },
+    {
+      label: "إجراءات",
+      render: (r) => r.status !== "pending" ? statusBadge(r.status)
+        : canManage()
+          ? '<div class="row-actions">' +
+            '<button class="btn btn-primary btn-xs" data-request-approve="' + esc(r.id) + '" type="button"><i class="fa fa-check"></i> مقبول</button>' +
+            '<button class="btn btn-danger btn-xs" data-request-reject="' + esc(r.id) + '" type="button"><i class="fa fa-times"></i> رفض</button></div>'
+          : "—"
+    }
+  ], rows, {
+    searchText: (r) => [r.id, r.requester, r.status, r.place_label].join(" "),
+    emptyText: "لا توجد طلبات بنرات",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-request-approve]").forEach((b) => b.onclick = () =>
+        confirmAction("هل أنت متأكد أنك تريد الموافقة على هذا الطلب؟", async () => {
+          const saved = await post("/admin/country-banner-requests/" + b.dataset.requestApprove + "/approve", {});
+          toast(saved.message || "تمت الموافقة على البانر بنجاح");
+          await bannerRequestsPage();
+        }));
+      el.querySelectorAll("[data-request-reject]").forEach((b) => b.onclick = () =>
+        confirmAction("هل أنت متأكد أنك تريد رفض هذا الطلب؟", async () => {
+          const saved = await post("/admin/country-banner-requests/" + b.dataset.requestReject + "/reject", {});
+          toast(saved.message || "تم رفض البانر بنجاح");
+          await bannerRequestsPage();
+        }));
+    }
+  });
+}
+
+async function carouselSettingsPage() {
+  const data = await api("/admin/home-carousel-settings");
+  const places = data.places || [];
+  const hint = places.length
+    ? "تظهر البنرات في: " + places.map((p) => p.label).join("، ") + "."
+    : "لا توجد حاليًا صفحة تعرض البنرات: تظهر الأماكن هنا عند تركيب ميزة تعلن عن صفحة قائمة.";
+  $("content").innerHTML = box("إعدادات الكاروسيل",
+    '<div class="alert alert-info">' + esc(hint) + "</div>" +
+    '<div class="form-group"><label for="fld_banner_country_approval">بنرات مدير الدولة</label>' +
+    '<select class="form-control" id="fld_banner_country_approval">' +
+    '<option value="auto"' + (data.banner_country_approval === "auto" ? " selected" : "") + ">تلقائي</option>" +
+    '<option value="approve"' + (data.banner_country_approval === "approve" ? " selected" : "") + ">يحتاج موافقة</option>" +
+    "</select>" +
+    '<p class="grid-meta">تلقائي: يظهر البنر الذي يحفظه مدير الدولة في دولته فورًا. يحتاج موافقة: ينتظر في «طلبات البنرات» إلى أن يوافق عليه أحد مستخدمي لوحة التحكم.</p></div>' +
+    (canManage()
+      ? '<button class="btn btn-primary" id="saveCarouselSettings" type="button"><i class="fa fa-floppy-disk"></i> حفظ</button>'
+      : '<span class="label label-warning">الحفظ متاح للمالك ومدير التطبيق فقط</span>'));
+  const saveBtn = $("saveCarouselSettings");
+  if (saveBtn) saveBtn.onclick = async () => {
+    try {
+      await patch("/admin/home-carousel-settings", {
+        banner_country_approval: $("fld_banner_country_approval").value
+      });
+      toast("تم الحفظ");
+      await carouselSettingsPage();
+    } catch (e) { fail(e); }
+  };
 }
 
 // ---------- games ----------
@@ -2508,6 +2863,498 @@ const PAGE_TITLES = {};
 document.querySelectorAll("#sidebarMenu [data-page]").forEach((a) => {
   PAGE_TITLES[a.dataset.page] = a.querySelector(".crs-title").textContent.trim();
 });
+// ---------- Music 1.0.21 / Emoji 1.1.38 / Account Switch / Advanced Login ----------
+async function userMusicPage() {
+  const name = sessionStorage.getItem("umName") || "";
+  const uploaderId = sessionStorage.getItem("umUploaderId") || "";
+  const uploader = sessionStorage.getItem("umUploader") || "";
+  const date = sessionStorage.getItem("umDate") || "";
+  const qs = new URLSearchParams({ name, uploader_id: uploaderId, uploader, date }).toString();
+  const data = await api("/admin/user-music?" + qs).catch((e) => ({ error: e.message, rows: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("موسيقى المستخدمين",
+      '<p style="color:var(--text-muted)">الموسيقى المرفوعة من التطبيق</p>' +
+      '<div class="form-grid">' +
+      '<label>اسم المقطوعة <input id="umName" value="' + esc(name) + '"></label>' +
+      '<label>ID الرافع <input id="umUploaderId" value="' + esc(uploaderId) + '"></label>' +
+      '<label>اسم الرافع أو ID <input id="umUploader" value="' + esc(uploader) + '"></label>' +
+      '<label>تاريخ الرفع <input id="umDate" type="date" value="' + esc(date) + '"></label></div>' +
+      '<div class="row-actions"><button class="btn btn-primary btn-xs" id="umFilter" type="button">بحث</button></div>' +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>اسم المقطوعة</th><th>رفعها</th><th>الملف الصوتي</th><th>تاريخ الرفع</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + esc(r.name) + "</td><td>" + esc((r.user && r.user.name) || "—") +
+            (r.user && r.user.uid ? " (" + esc(r.user.uid) + ")" : "") + '</td><td><audio controls preload="none" src="' + esc(r.url) + '"></audio></td><td>' +
+            esc(dateText(r.created_at)) + '</td><td>' +
+            (canManage() ? '<button class="btn btn-danger btn-xs" data-um-del="' + r.id + '" type="button">حذف</button>' : "") +
+            "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بيانات</p>'));
+  $("umFilter").onclick = () => {
+    sessionStorage.setItem("umName", $("umName").value.trim());
+    sessionStorage.setItem("umUploaderId", $("umUploaderId").value.trim());
+    sessionStorage.setItem("umUploader", $("umUploader").value.trim());
+    sessionStorage.setItem("umDate", $("umDate").value);
+    userMusicPage();
+  };
+  document.querySelectorAll("[data-um-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذه المقطوعة؟", async () => { await del("/admin/user-music/" + b.dataset.umDel); await userMusicPage(); }));
+}
+
+function emojiTitleAr(title) {
+  try { const t = JSON.parse(title); return t.ar || t.en || title; } catch (e) { return title || ""; }
+}
+async function emojisPage() {
+  const cat = sessionStorage.getItem("emojiCat") || "";
+  const data = await api("/admin/emojis?emoji_category_id=" + encodeURIComponent(cat))
+    .catch((e) => ({ error: e.message, rows: [], categories: [] }));
+  const cats = data.categories || [];
+  const catOptions = cats.map((c) => [String(c.id), emojiTitleAr(c.title)]);
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("الرموز التعبيرية",
+      '<div class="form-grid"><label>التصنيفات <select id="emojiCat"><option value="">الكل</option>' +
+      catOptions.map((o) => '<option value="' + o[0] + '"' + (o[0] === cat ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") +
+      "</select></label></div>" +
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="emojiCreate" type="button">إنشاء</button>' +
+        '<button class="btn btn-default btn-xs" id="emojiMoveGroup" type="button">نقل</button></div>' : "") +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th></th><th>الرمز</th><th>الاسم</th><th>name_en</th><th>التصنيفات</th><th>نوع الصورة</th><th>المدة</th><th>مفعّل</th><th>الترتيب</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => '<tr><td><input type="checkbox" data-emoji-check="' + r.id + '"></td><td>' +
+            (/^https?:/.test(r.emoji || "") || (r.emoji || "").includes("/")
+              ? '<img class="thumb" src="' + esc(r.emoji) + '" alt="">' : esc(r.emoji)) +
+            "</td><td>" + esc(r.name || "") + "</td><td>" + esc(r.name_en || "") + "</td><td>" +
+            esc(emojiTitleAr(r.category_title)) + "</td><td>" + esc(r.image_type || "") + "</td><td>" +
+            esc(r.t_length) + "</td><td>" + (r.enable ? "نعم" : "لا") + "</td><td>" + esc(r.sort) + "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-default btn-xs" data-emoji-move="' + r.id + '" type="button">نقل</button> ' +
+                '<button class="btn btn-primary btn-xs" data-emoji-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-emoji-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بيانات</p>'));
+  $("emojiCat").onchange = () => { sessionStorage.setItem("emojiCat", $("emojiCat").value); emojisPage(); };
+  const fields = [
+    F("pid", "pid", "number"), F("name", "الاسم"), F("name_en", "name_en"),
+    F("emoji", "الرمز", "text", { required: true }),
+    F("emoji_category_id", "التصنيفات", "select", { options: [["", "—"]].concat(catOptions) }),
+    F("image_type", "نوع الصورة", "select", { options: [["svga","svga"],["alpha","alpha"],["mp4","mp4"],["vap","vap"],["image","image"],["webp","webp"]] }),
+    F("t_length", "المدة", "number"), F("enable", "مفعّل", "checkbox"), F("sort", "الترتيب", "number")
+  ];
+  const createBtn = $("emojiCreate");
+  if (createBtn) createBtn.onclick = () => openForm("إنشاء رمز تعبيري", fields, { enable: true, image_type: "webp", t_length: 1 },
+    async (v) => { await post("/admin/emojis", v); await emojisPage(); });
+  document.querySelectorAll("[data-emoji-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.emojiEdit);
+    openForm("تعديل الرموز التعبيرية", fields, row || {},
+      async (v) => { await patch("/admin/emojis/" + b.dataset.emojiEdit, v); await emojisPage(); });
+  });
+  document.querySelectorAll("[data-emoji-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذا الرمز؟", async () => { await del("/admin/emojis/" + b.dataset.emojiDel); await emojisPage(); }));
+  const move = (ids) => {
+    if (!ids.length) { toast("يرجى اختيار الفئة", true); return; }
+    openForm("نقل", [F("categoryId", "اختر الفئة", "select", { options: catOptions, required: true })], {},
+      async (v) => {
+        if (!v.categoryId) throw Error("يرجى اختيار الفئة");
+        const r = await post("/admin/emojis/move", { ids, categoryId: Number(v.categoryId) });
+        toast(r.message || "تم نقل الإيموجي بنجاح");
+        await emojisPage();
+      }, "نقل");
+  };
+  document.querySelectorAll("[data-emoji-move]").forEach((b) => b.onclick = () => move([Number(b.dataset.emojiMove)]));
+  const groupBtn = $("emojiMoveGroup");
+  if (groupBtn) groupBtn.onclick = () => move(
+    Array.from(document.querySelectorAll("[data-emoji-check]:checked")).map((c) => Number(c.dataset.emojiCheck)));
+}
+
+async function emojiCategoriesPage() {
+  const data = await api("/admin/emoji-categories").catch((e) => ({ error: e.message, rows: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("فئات الرموز التعبيرية",
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="catCreate" type="button">إنشاء</button></div>' : "") +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>العنوان</th><th>النوع</th><th>الترتيب</th><th>الرموز</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + esc(emojiTitleAr(r.title)) + "</td><td>" + esc(r.type || "") +
+            "</td><td>" + esc(r.sort) + "</td><td>" + fmt(r.emojis_count) + "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-primary btn-xs" data-cat-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-cat-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بيانات</p>'));
+  const fields = [F("title", "العنوان", "textarea", { required: true, span: true }), F("type", "النوع"), F("sort", "الترتيب", "number")];
+  const createBtn = $("catCreate");
+  if (createBtn) createBtn.onclick = () => openForm("إنشاء فئات الرموز التعبيرية", fields, {},
+    async (v) => { await post("/admin/emoji-categories", v); await emojiCategoriesPage(); });
+  document.querySelectorAll("[data-cat-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.catEdit);
+    openForm("تعديل فئات الرموز التعبيرية", fields, row || {},
+      async (v) => { await patch("/admin/emoji-categories/" + b.dataset.catEdit, v); await emojiCategoriesPage(); });
+  });
+  document.querySelectorAll("[data-cat-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذه الفئة؟", async () => { await del("/admin/emoji-categories/" + b.dataset.catDel); await emojiCategoriesPage(); }));
+}
+
+// ---------- word filter 1.1.10 + rewards 1.4.3 + live 1.0.112 + gifts 1.3.11 ----------
+async function sensitiveWordsPage() {
+  const lang = sessionStorage.getItem("wfLang") || "ar";
+  const show = sessionStorage.getItem("wfShow") === "1";
+  const data = await api("/admin/sensitive-words?lang=" + encodeURIComponent(lang))
+    .catch((e) => ({ error: e.message, languages: [], rows: [] }));
+  const mask = (term) => {
+    const t = String(term || "");
+    if (show || t.length <= 2) return t;
+    return t[0] + "*".repeat(Math.max(2, t.length - 2)) + t[t.length - 1];
+  };
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("فلتر الكلمات",
+      '<div class="row-actions">' +
+      (data.languages || []).map((l) =>
+        '<button class="btn btn-' + (l.lang === lang ? "primary" : "default") + ' btn-xs" data-wf-lang="' +
+        esc(l.lang) + '" type="button">' + esc(l.lang) + " (" + fmt(l.total) + ")</button>").join(" ") +
+      ' <button class="btn btn-default btn-xs" id="wfToggle" type="button">' +
+      (show ? "إخفاء الكلمات" : "إظهار الكلمات") + "</button>" +
+      (canManage() ? ' <button class="btn btn-primary btn-xs" id="wfAdd" type="button">إضافة كلمات</button>' : "") +
+      "</div>" +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>كلمة</th><th>الاستبدال</th><th>نشط</th><th>أُنشئت في</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + esc(mask(r.term)) + "</td><td>" + esc(r.replacement || "***") +
+            "</td><td>" + (Number(r.is_active) ? '<span class="label label-success">نعم</span>' : '<span class="label">لا</span>') +
+            "</td><td>" + esc(dateText(r.created_at)) + "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-primary btn-xs" data-wf-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-wf-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : "<p><b>لا توجد كلمات في هذه القائمة بعد</b><br>أضف الكلمات الممنوعة في هذه اللغة، كلمة في كل سطر.</p>"));
+  document.querySelectorAll("[data-wf-lang]").forEach((b) => b.onclick = () => {
+    sessionStorage.setItem("wfLang", b.dataset.wfLang); sensitiveWordsPage();
+  });
+  $("wfToggle").onclick = () => {
+    sessionStorage.setItem("wfShow", show ? "0" : "1"); sensitiveWordsPage();
+  };
+  const addBtn = $("wfAdd");
+  if (addBtn) addBtn.onclick = () => openForm("إضافة كلمات",
+    [F("lang", "اللغة", "text", { required: true }),
+     F("words", "الكلمات", "textarea", { required: true, span: true, placeholder: "كلمة في كل سطر. الكلمة الموجودة في هذه القائمة لا تُضاف مرة أخرى." })],
+    { lang }, async (v) => {
+      const r = await post("/admin/sensitive-words", v);
+      toast(r.message || "تمت الإضافة");
+      sessionStorage.setItem("wfLang", v.lang);
+      await sensitiveWordsPage();
+    }, "إضافة كلمات");
+  document.querySelectorAll("[data-wf-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.wfEdit) || {};
+    openForm("تعديل كلمة",
+      [F("term", "كلمة", "text", { required: true }), F("replacement", "الاستبدال"),
+       F("is_active", "نشط", "checkbox")],
+      { term: row.term, replacement: row.replacement, is_active: Number(row.is_active) === 1 },
+      async (v) => { await patch("/admin/sensitive-words/" + b.dataset.wfEdit, v); await sensitiveWordsPage(); });
+  });
+  document.querySelectorAll("[data-wf-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذه الكلمة؟", async () => { await del("/admin/sensitive-words/" + b.dataset.wfDel); await sensitiveWordsPage(); }));
+}
+
+async function rewardsPage() {
+  const surface = sessionStorage.getItem("rewardSurface") || "daily_prize";
+  const data = await api("/admin/rewards/options?surface=" + encodeURIComponent(surface))
+    .catch((e) => ({ error: e.message, options: [], surfaces: [], wares: [], gifts: [] }));
+  const grants = await api("/admin/rewards/grants").catch(() => ({ rows: [] }));
+  const kindOptions = (data.options || []).map((o) => [o.kind, o.label]);
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("المكافآت",
+      '<div class="row-actions"><label>السطح <select id="rewardSurface" class="form-control">' +
+      (data.surfaces || []).map((s) => '<option value="' + esc(s) + '"' + (s === surface ? " selected" : "") + ">" + esc(s) + "</option>").join("") +
+      "</select></label> " +
+      (canManage() ? '<button class="btn btn-primary btn-xs" id="rewardGrant" type="button">منح مكافأة</button>' : "") +
+      "</div><p>الأنواع المعروضة على هذا السطح: " +
+      esc((data.options || []).map((o) => o.label).join("، ") || "لا شيء") + "</p>") +
+    box("سجل الدفع",
+      (grants.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>السطح</th><th>النوع</th><th>المستخدم</th><th>الهدف/المبلغ</th><th>مفتاح الدفعة</th><th>التاريخ</th></tr></thead><tbody>' +
+          grants.rows.map((r) => "<tr><td>" + esc(r.surface) + "</td><td>" + esc(r.kind) + "</td><td>" +
+            esc(r.user_name || r.user_id) + "</td><td>" + esc(r.target || fmt(r.amount)) + "</td><td>" +
+            esc(r.grant_key) + "</td><td>" + esc(dateText(r.created_at)) + "</td></tr>").join("") +
+          "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد دفعات بعد</p>');
+  $("rewardSurface").onchange = () => {
+    sessionStorage.setItem("rewardSurface", $("rewardSurface").value); rewardsPage();
+  };
+  const grantBtn = $("rewardGrant");
+  if (grantBtn) grantBtn.onclick = () => openForm("منح مكافأة",
+    [F("userId", "المستخدم (المعرف أو Happy ID)", "text", { required: true }),
+     F("kind", "نوع المكافأة", "select", { options: kindOptions }),
+     F("amount", "الكمية (كوينز/عدد الهدايا)", "number"),
+     F("target", "العنصر (معرف منتج المتجر أو الهدية)"),
+     F("days", "الأيام (لعنصر المتجر فقط)", "number")],
+    {}, async (v) => {
+      const r = await post("/admin/rewards/grant", Object.assign({ surface }, v));
+      toast(r.message || "تم منح المكافأة");
+      await rewardsPage();
+    });
+}
+
+async function liveRoomsPage() {
+  const data = await api("/admin/live-rooms").catch((e) => ({ error: e.message, rows: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("البثوث",
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="liveCreate" type="button">إنشاء</button></div>' : "") +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>ID</th><th>صاحب البث</th><th>اسم البث</th><th>حالة البث</th><th>المشاهدون حتى الآن</th><th>أعلى بث</th><th>مثبت</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + r.id + "</td><td>" + esc((r.owner || {}).name || r.owner_id) +
+            "</td><td>" + esc(r.title) + "</td><td>" +
+            (r.is_live ? '<span class="label label-success">على الهواء</span>' : '<span class="label">متوقف</span>') +
+            "</td><td>" + fmt(r.live_viewers_total) + "</td><td>" + (Number(r.is_top) ? "نعم" : "لا") +
+            "</td><td>" + (Number(r.pin) ? "نعم" : "لا") + "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-primary btn-xs" data-live-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-live-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بثوث بعد</p>'));
+  const fields = [F("title", "اسم البث", "text", { required: true }), F("intro", "وصف البث", "textarea", { span: true }),
+    F("numid", "معرف مخصص"), F("cover", "صورة البث", "url"),
+    F("is_top", "أعلى بث (ترتيب الـAPI)", "checkbox"), F("pin", "مثبت", "checkbox")];
+  const createBtn = $("liveCreate");
+  if (createBtn) createBtn.onclick = () => openForm("إنشاء بث",
+    [F("owner_id", "صاحب البث (المعرف أو Happy ID)", "text", { required: true })].concat(fields), {},
+    async (v) => { await post("/admin/live-rooms", v); await liveRoomsPage(); });
+  document.querySelectorAll("[data-live-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.liveEdit) || {};
+    openForm("تعديل البث", fields,
+      { title: row.title, intro: row.intro, numid: row.numid, cover: row.cover,
+        is_top: Number(row.is_top) === 1, pin: Number(row.pin) === 1 },
+      async (v) => { await patch("/admin/live-rooms/" + b.dataset.liveEdit, v); await liveRoomsPage(); });
+  });
+  document.querySelectorAll("[data-live-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذا البث؟", async () => { await del("/admin/live-rooms/" + b.dataset.liveDel); await liveRoomsPage(); }));
+}
+
+async function liveReportsPage() {
+  const data = await api("/admin/live-reports").catch((e) => ({ error: e.message, rows: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("بلاغات البث — بلاغات قدّمها مستخدمون ضد شخص داخل البث",
+      (data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>مقدّم البلاغ</th><th>المُبلَّغ عنه</th><th>النوع</th><th>التفاصيل</th><th>تاريخ البلاغ</th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + esc(r.reporter_name || r.user_id) + "</td><td>" +
+            esc(r.reported_name || r.reported_user_id) + "</td><td>" + esc(r.type) + "</td><td>" +
+            esc(r.details) + "</td><td>" + esc(dateText(r.created_at)) + "</td></tr>").join("") +
+          "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بلاغات بعد</p>');
+}
+
+async function liveEngineSettingsPage() {
+  const data = await api("/admin/live-engine-settings").catch((e) => ({ error: e.message, settings: {} }));
+  const s = data.settings || {};
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("UTD Stream — محرك الصوت/الفيديو اللحظي — بيانات الاعتماد والإعدادات والـwebhooks",
+      '<p>محرك الويب الحالي: Agora. مفاتيح UTD Stream تُحفظ هنا لقرار المحرك.</p>' +
+      '<div class="form-grid">' +
+      fieldHtml(F("base_url", "رابط الخادم الأساسي", "url"), s["live.utd_stream.base_url"]) +
+      fieldHtml(F("app_key", "مفتاح التطبيق"), s["live.utd_stream.app_key"]) +
+      fieldHtml(F("server_secret", "سر الخادم", "password"), "") +
+      fieldHtml(F("callback_secret", "سر الاستدعاء — يُستخدم للتحقق من توقيعات الـwebhook", "password"), "") +
+      "</div>" +
+      (s["live.utd_stream.server_secret"] ? "<p>" + esc(s["live.utd_stream.server_secret"]) + "</p>" : "") +
+      '<label class="checkbox-line"><input type="checkbox" id="showVoiceRooms"' +
+      (s["live.show_voice_rooms"] === "true" ? " checked" : "") +
+      "> عرض الغرف الصوتية الشغالة في صفحة البث المباشر (مقفول افتراضيًا)</label>" +
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="liveEngineSave" type="button">حفظ</button></div>' : ""));
+  const save = $("liveEngineSave");
+  if (save) save.onclick = async () => {
+    try {
+      await post("/admin/live-engine-settings", {
+        "live.utd_stream.base_url": $("fld_base_url").value.trim(),
+        "live.utd_stream.app_key": $("fld_app_key").value.trim(),
+        "live.utd_stream.server_secret": $("fld_server_secret").value.trim(),
+        "live.utd_stream.callback_secret": $("fld_callback_secret").value.trim(),
+        "live.show_voice_rooms": $("showVoiceRooms").checked,
+      });
+      toast("تم الحفظ");
+      await liveEngineSettingsPage();
+    } catch (e) { fail(e); }
+  };
+}
+
+async function giftCategoriesPage() {
+  const data = await api("/admin/gift-categories").catch((e) => ({ error: e.message, rows: [] }));
+  const titleAr = (t) => (t && typeof t === "object" ? t.ar || Object.values(t)[0] || "" : t || "");
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("فئات الهدايا",
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="giftCatCreate" type="button">إنشاء</button></div>' : "") +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>العنوان</th><th>النوع</th><th>الترتيب</th><th>الهدايا</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + esc(titleAr(r.title)) + "</td><td>" + esc(r.type || "") +
+            "</td><td>" + esc(r.sort) + "</td><td>" + fmt(r.gifts_count) + "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-primary btn-xs" data-gcat-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-gcat-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد بيانات</p>'));
+  const fields = [F("title", "العنوان", "text", { required: true }), F("type", "النوع"), F("sort", "الترتيب", "number")];
+  const createBtn = $("giftCatCreate");
+  if (createBtn) createBtn.onclick = () => openForm("إنشاء فئة هدايا", fields, {},
+    async (v) => { await post("/admin/gift-categories", v); await giftCategoriesPage(); });
+  document.querySelectorAll("[data-gcat-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.gcatEdit) || {};
+    openForm("تعديل فئة هدايا", fields, { title: titleAr(row.title), type: row.type, sort: row.sort },
+      async (v) => { await patch("/admin/gift-categories/" + b.dataset.gcatEdit, v); await giftCategoriesPage(); });
+  });
+  document.querySelectorAll("[data-gcat-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذه الفئة؟", async () => { await del("/admin/gift-categories/" + b.dataset.gcatDel); await giftCategoriesPage(); }));
+}
+
+async function giftSummaryPage() {
+  const data = await api("/admin/gift-summary").catch((e) => ({ error: e.message, totals: {}, top: [] }));
+  const t = data.totals || {};
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    '<div class="row">' +
+    smallBox(t.sends, "مرات الإرسال", "fa-gift", "aqua") +
+    smallBox(t.total_coins, "إجمالي الكوينز", "fa-coins", "green") +
+    smallBox(t.platform_coins, "نصيب المنصة", "fa-building", "yellow") +
+    smallBox(t.receiver_coins, "نصيب المستقبل", "fa-user", "red") + "</div>" +
+    box("ملخص الهدايا",
+      (data.top || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>الهدية</th><th>مرات الإرسال</th><th>الإجمالي</th></tr></thead><tbody>' +
+          data.top.map((r) => "<tr><td>" + esc(r.gift_name || r.gift_id) + "</td><td>" + fmt(r.sends) +
+            "</td><td>" + fmt(r.total) + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد هدايا مرسلة بعد</p>');
+}
+
+async function giftBannerRangesPage() {
+  const data = await api("/admin/gift-banner-ranges").catch((e) => ({ error: e.message, rows: [] }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("نطاقات بانر الهدية",
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="rangeCreate" type="button">إنشاء</button></div>' : "") +
+      ((data.rows || []).length
+        ? '<div class="table-responsive"><table class="table"><thead><tr><th>من كوين</th><th>إلى كوين</th><th>صورة البانر</th><th>نوعها</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+          data.rows.map((r) => "<tr><td>" + fmt(r.min_coins) + "</td><td>" + fmt(r.max_coins) + "</td><td>" +
+            (r.banner_image ? '<img class="thumb" src="' + esc(r.banner_image) + '" alt="">' : "—") +
+            "</td><td>" + esc(r.image_type || "") + "</td><td>" +
+            (Number(r.status) ? '<span class="label label-success">نشط</span>' : '<span class="label">موقوف</span>') +
+            "</td><td>" +
+            (canManage()
+              ? '<button class="btn btn-primary btn-xs" data-range-edit="' + r.id + '" type="button">تعديل</button> ' +
+                '<button class="btn btn-danger btn-xs" data-range-del="' + r.id + '" type="button">حذف</button>'
+              : "") + "</td></tr>").join("") + "</tbody></table></div>"
+        : '<p style="color:var(--text-muted)">لا توجد نطاقات بعد</p>'));
+  const fields = [F("min_coins", "من كوين", "number"), F("max_coins", "إلى كوين", "number"),
+    F("banner_image", "صورة البانر", "url"), F("image_type", "نوع الصورة"), F("status", "الحالة", "checkbox")];
+  const createBtn = $("rangeCreate");
+  if (createBtn) createBtn.onclick = () => openForm("إنشاء نطاق بانر هدية", fields, { status: true },
+    async (v) => { await post("/admin/gift-banner-ranges", v); await giftBannerRangesPage(); });
+  document.querySelectorAll("[data-range-edit]").forEach((b) => b.onclick = () => {
+    const row = (data.rows || []).find((r) => String(r.id) === b.dataset.rangeEdit) || {};
+    openForm("تعديل نطاق بانر هدية", fields,
+      Object.assign({}, row, { status: Number(row.status) === 1 }),
+      async (v) => { await patch("/admin/gift-banner-ranges/" + b.dataset.rangeEdit, v); await giftBannerRangesPage(); });
+  });
+  document.querySelectorAll("[data-range-del]").forEach((b) => b.onclick = () =>
+    confirmAction("حذف هذا النطاق؟", async () => { await del("/admin/gift-banner-ranges/" + b.dataset.rangeDel); await giftBannerRangesPage(); }));
+}
+
+async function giftSettingsPage() {
+  const data = await api("/admin/gift-settings").catch((e) => ({ error: e.message, settings: {} }));
+  const s = data.settings || {};
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("إعدادات الهدايا",
+      '<div class="form-grid">' +
+      fieldHtml(F("total_gift_price", "عرض البانر من (كوينز) — فارغ يعني 2000", "number"), s.total_gift_price) +
+      fieldHtml(F("gift_combo_normal", "كومبو الهدايا العادية (ثوانٍ)", "number"), s.gift_combo_normal) +
+      fieldHtml(F("gift_combo_lucky", "كومبو هدايا الحظ (ثوانٍ)", "number"), s.gift_combo_lucky) +
+      "</div>" +
+      '<label class="checkbox-line"><input type="checkbox" id="closeOpenGifts"' +
+      (s.close_open_gifts === "1" || s.close_open_gifts == null ? " checked" : "") +
+      "> إرسال الهدايا مفتوح</label>" +
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="giftSettingsSave" type="button">حفظ</button></div>' : ""));
+  const save = $("giftSettingsSave");
+  if (save) save.onclick = async () => {
+    try {
+      await post("/admin/gift-settings", {
+        total_gift_price: Number($("fld_total_gift_price").value || 2000),
+        gift_combo_normal: Number($("fld_gift_combo_normal").value || 0),
+        gift_combo_lucky: Number($("fld_gift_combo_lucky").value || 0),
+        close_open_gifts: $("closeOpenGifts").checked,
+      });
+      toast("تم الحفظ");
+      await giftSettingsPage();
+    } catch (e) { fail(e); }
+  };
+}
+
+async function accountSwitchSettingsPage() {
+  const data = await api("/admin/account-switch/settings").catch((e) => ({ error: e.message, register_account: 3 }));
+  $("content").innerHTML =
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    box("حسابات مسجّلة",
+      '<div class="form-grid"><label>حساب مسجّل ' +
+      '<input id="registerAccount" type="number" min="1" max="1000" dir="ltr" value="' + esc(data.register_account) + '">' +
+      '<small style="color:var(--text-muted)">عدد الحسابات التي يمكن تسجيلها بنفس الجهاز</small></label></div>' +
+      (canManage() ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="registerAccountSave" type="button">حفظ</button></div>' : ""));
+  const save = $("registerAccountSave");
+  if (save) save.onclick = async () => {
+    try {
+      const r = await post("/admin/account-switch/settings",
+        { register_account: Number($("registerAccount").value) });
+      toast(r.message || "تم تحديث الإعدادات بنجاح!");
+      await accountSwitchSettingsPage();
+    } catch (e) { fail(e); }
+  };
+}
+
+async function googleLoginBox() {
+  const host = $("googleLoginBox");
+  if (!host) return;
+  const data = await api("/admin/login-methods/google").catch((e) => ({ error: e.message }));
+  host.innerHTML = box("تسجيل الدخول بـGoogle",
+    (data.error ? '<div class="alert alert-danger">' + esc(data.error) + "</div>" : "") +
+    '<p style="color:var(--text-secondary);font-size:var(--fs-sm)">تسجيل الدخول بحساب Google — الخادم يتحقق من رموز Google مقابل OAuth Client ID هذا.</p>' +
+    '<div class="form-grid">' +
+    '<label>إظهار تسجيل الدخول بـGoogle <select id="googleEnabled">' +
+    '<option value="yes"' + (data.google_login_enabled !== "no" ? " selected" : "") + '>نعم</option>' +
+    '<option value="no"' + (data.google_login_enabled === "no" ? " selected" : "") + '>لا</option></select>' +
+    '<small style="color:var(--text-muted)">عند اختيار لا يختفي زر Google من شاشات الدخول ويرفض الخادم الدخول بـGoogle. باقي طرق الدخول لا تتأثر.</small></label>' +
+    '<label>Google OAuth Client ID <input id="googleClientId" dir="ltr" value="' + esc(data.google_client_id || "") + '">' +
+    '<small style="color:var(--text-muted)">OAuth Client ID من نوع WEB من Google Cloud Console ← APIs &amp; Services ← Credentials (نفس مدخل client_type 3 داخل google-services.json). الخادم يتحقق أن رموز تسجيل الدخول بـGoogle صادرة لهذا الـID. اتركه فارغاً لاستخدام قيمة .env على الخادم.</small></label></div>' +
+    '<h4>إعداد تسجيل الدخول بـGoogle</h4>' +
+    '<p style="color:var(--text-secondary);font-size:var(--fs-sm)">نفّذ هذه الخطوات مرة واحدة؛ يظهر زر الدخول في التطبيق بعد انتهائها.</p>' +
+    '<ol style="line-height:1.9">' +
+    '<li><b>فتح Google Cloud Console</b> — من Google Cloud Console افتح APIs &amp; Services، ثم Credentials، وأنشئ OAuth client ID من نوع Web application.</li>' +
+    '<li><b>أنشئ OAuth client</b></li>' +
+    '<li><b>انسخ Web client ID</b> — الصق Client ID (ينتهي بـ .apps.googleusercontent.com) في الخانة أعلاه واحفظ. السيرفر يقبل فقط رموز Google الصادرة لهذا الـID.</li>' +
+    '<li><b>أضف التطبيق إلى Firebase</b> — في Firebase Authentication فعّل مزوّد Google، وأضف بصمتي SHA-1 وSHA-256 لتطبيق Android، وضع ملف google-services.json الجديد داخل بناء التطبيق.</li>' +
+    '<li>اضغط اختبار الاتصال: يتحقق من الـID ومن أن Google يرد من هذا السيرفر.</li></ol>' +
+    '<h4>الاتصال</h4><p style="color:var(--text-secondary);font-size:var(--fs-sm)">يتحقق بالمفاتيح المحفوظة أن المزوّد يرد. لا يسجّل دخول أحد.</p>' +
+    (canManage()
+      ? '<div class="row-actions"><button class="btn btn-primary btn-xs" id="googleSave" type="button">حفظ</button>' +
+        '<button class="btn btn-default btn-xs" id="googleTest" type="button">اختبار الاتصال</button></div>'
+      : ""));
+  const save = $("googleSave");
+  if (save) save.onclick = async () => {
+    try {
+      await post("/admin/login-methods/google", {
+        google_login_enabled: $("googleEnabled").value,
+        google_client_id: $("googleClientId").value.trim()
+      });
+      toast("تم الحفظ");
+      await googleLoginBox();
+    } catch (e) { fail(e); }
+  };
+  const test = $("googleTest");
+  if (test) test.onclick = async () => {
+    try {
+      const r = await post("/admin/login-methods/google/test", {});
+      toast(r.message || "الـID صحيح الشكل وGoogle يرد.");
+    } catch (e) { fail(e); }
+  };
+}
+
+
 async function render() {
   $("pageTitle").textContent = PAGE_TITLES[page] || "لوحة الإدارة";
   $("pageCrumb").textContent = PAGE_TITLES[page] || "لوحة الإدارة";
@@ -2543,7 +3390,17 @@ async function render() {
     else if (page === "app-theme" || page === "themes") await appThemePage();
     else if (page === "mic-style") await micStylePage();
     else if(page==="games")await gamesPage();
-    else if (page === "explore-banners") await exploreBannersPage();
+    else if (page === "ranking-board") await rankingBoardPage();
+    else if (page === "ranking-frames") await rankingFramesPage();
+    else if (page === "daily-gift-types") await dailyGiftTypesPage();
+    else if (page === "user-music") await userMusicPage();
+    else if (page === "emojis") await emojisPage();
+    else if (page === "emoji-categories") await emojiCategoriesPage();
+    else if (page === "account-switch-settings") await accountSwitchSettingsPage();
+    else if (page === "home_carousels") await homeCarouselsPage();
+    else if (page === "banners") await splashBannersPage();
+    else if (page === "country-banner-requests") await bannerRequestsPage();
+    else if (page === "home-carousel-settings") await carouselSettingsPage();
     else if (page === "chat-conversations") await chatConversationsPage();
     else if (page === "chat-stats") await chatStatsPage();
     else if (page === "chat-reports") await chatReportsPage();
@@ -2553,7 +3410,16 @@ async function render() {
     else if (page === "gifts") await giftsPage();
     else if (page === "gift-custom") await giftCustomPage();
     else if (page === "events" || page === "event-reports" || page === "general-rols") await eventsPage();
-    else if (page === "levels" || page === "host-level" || page === "badges" || page === "medals" || page === "rewards") await levelsPage();
+    else if (page === "levels" || page === "host-level" || page === "badges" || page === "medals") await levelsPage();
+    else if (page === "rewards") await rewardsPage();
+    else if (page === "word-filter") await sensitiveWordsPage();
+    else if (page === "live-rooms") await liveRoomsPage();
+    else if (page === "live-reports") await liveReportsPage();
+    else if (page === "live-engine-settings") await liveEngineSettingsPage();
+    else if (page === "gift-categories") await giftCategoriesPage();
+    else if (page === "gift-summary") await giftSummaryPage();
+    else if (page === "gift-banner-ranges") await giftBannerRangesPage();
+    else if (page === "gift-settings") await giftSettingsPage();
     else if (page === "rooms") await roomsPage();
     else if (page === "room-categories") await roomCategoriesPage();
     else if (page === "bans-rooms") await bansRoomsPage();
@@ -2563,7 +3429,19 @@ async function render() {
     else if (page === "pk") await pkPage();
     else if (page === "cannon") await cannonPage();
     else if (page === "store") await storePage();
-    else if (page === "posts") await postsPage();
+    else if (page === "posts" || page === "moments" || page === "moments-comments") await momentsAdminPage();
+    else if (page === "moment-reports") await momentReportsPage();
+    else if (page === "app-earned") await appEarnedPage();
+    else if (page === "wallet-settings" || page === "charging-settings" || page === "exchange-rates") await walletSettingsPage();
+    else if (page === "coin-reports" || page === "coin-ledger" || page === "recharge-records") await coinReportsPage();
+    else if (page === "withdrawals" || page === "withdrawal-methods") await walletWithdrawalsPage();
+    else if (page === "charging-packages" || page === "charging-gateways" || page === "payment-coins") await paymentCoinsPage();
+    else if (page === "charging-orders" || page === "trxs") await trxsPage();
+    else if (page === "held-orders") await heldOrdersPage();
+    else if (page === "payment-refunds") await paymentRefundsPage();
+    else if (page === "charge-agencies") await chargeAgenciesPage();
+    else if (page === "agency-topup-requests") await agencyRequestsPage("topup");
+    else if (page === "agency-withdraw-requests") await agencyRequestsPage("withdraw");
     else if (page === "wallets" || page === "wallet") await walletsPage();
     else if (page === "support-tickets") await supportTicketsPage();
     else if (COLLECTIONS[page]) await collectionPage(page);
@@ -2580,6 +3458,402 @@ function goto(nextPage) {
   if (location.hash !== "#/" + page) history.replaceState(null, "", "#/" + page);
   document.body.classList.remove("mobile-nav-open");
   render();
+}
+
+// ---------- Batch 5: moments 1.4.25 / wallet 1.26.1 /
+// payment-gateways 1.10.186 / animated-media 1.1.3 ----------
+async function momentsAdminPage() {
+  const data = await api("/admin/moments");
+  const rows = data.rows || [];
+  $("content").innerHTML = gridBox("اللحظات");
+  mountGrid($("gridHost"), [
+    { label: "الكاتب", render: (r) => esc(r.authorName || "—") + (r.authorUid ? " (" + esc(r.authorUid) + ")" : "") },
+    { label: "المنشور", render: (r) => esc(String(r.content || "").slice(0, 100)) },
+    { label: "المشاهدات", render: (r) => fmt(r.views) },
+    { label: "إعجاب", render: (r) => fmt(r.likes) },
+    { label: "تعليق", render: (r) => fmt(r.comments) },
+    { label: "هدايا", render: (r) => fmt(r.gifts) },
+    { label: "الحالة", render: (r) => badge(r.status) },
+    { label: "وقت النشر", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) =>
+        '<div class="row-actions"><button class="btn btn-default btn-xs" data-moment-view="' + esc(r.id) + '" type="button">عرض</button>' +
+        (canManage() && r.status !== "deleted"
+          ? '<button class="btn btn-danger btn-xs" data-moment-delete="' + esc(r.id) + '" type="button">حذف</button>' : "") + "</div>" }
+  ], rows, {
+    searchText: (r) => [r.authorName, r.content].join(" "),
+    emptyText: "لم يتم العثور على لحظات",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-moment-view]").forEach((b) => b.onclick = () => momentDetailPage(b.dataset.momentView));
+      el.querySelectorAll("[data-moment-delete]").forEach((b) => b.onclick = async () => {
+        try { await del("/admin/moments/" + encodeURIComponent(b.dataset.momentDelete)); await momentsAdminPage(); }
+        catch (e) { fail(e); }
+      });
+    }
+  });
+}
+async function momentDetailPage(id) {
+  const data = await api("/admin/moments/" + encodeURIComponent(id));
+  const m = data.moment || {};
+  const images = (data.images || []).map((img) =>
+    '<span style="display:inline-block;margin:4px"><img class="thumb" src="' + esc(img.image) + '" alt="">' +
+    (canManage() ? '<button class="btn btn-danger btn-xs" data-img-delete="' + esc(img.id) + '" type="button">حذف الصورة</button>' : "") + "</span>").join("");
+  const comments = (data.comments || []).map((c) =>
+    "<tr><td>" + esc(c.authorName || "—") + "</td><td>" + esc(c.content) + "</td><td>" + esc(dateText(c.createdAt)) + "</td>" +
+    "<td>" + (canManage() ? '<button class="btn btn-danger btn-xs" data-comment-delete="' + esc(c.id) + '" type="button">حذف التعليق</button>' : "") + "</td></tr>").join("");
+  const likes = (data.likes || []).map((l) => "<tr><td>" + esc(l.name || "—") + "</td></tr>").join("");
+  const gifts = (data.gifts || []).map((g) =>
+    "<tr><td>" + esc(g.giftName) + "</td><td>" + fmt(g.giftNum) + "</td><td>" + fmt(g.total) + "</td><td>" + esc(g.senderName || "—") + "</td></tr>").join("");
+  $("content").innerHTML =
+    '<button class="btn btn-default" id="momentBack" type="button">رجوع للحظات</button>' +
+    box("المنشور", "<p><b>الكاتب:</b> " + esc(m.authorName || "—") + "</p><p><b>وقت النشر:</b> " +
+      esc(dateText(m.created_at)) + "</p><p><b>المشاهدات:</b> " + fmt(m.views_count) + "</p><p>" + esc(m.content || "") + "</p>") +
+    box("الصور", images || "مفيش صور في اللحظة دي.") +
+    box("التعليقات", comments
+      ? '<div class="table-responsive"><table class="table"><thead><tr><th>الكاتب</th><th>التعليق</th><th>الوقت</th><th></th></tr></thead><tbody>' + comments + "</tbody></table></div>"
+      : "مفيش تعليقات لسه.") +
+    box("الإعجابات", likes
+      ? '<div class="table-responsive"><table class="table"><tbody>' + likes + "</tbody></table></div>"
+      : "مفيش إعجابات لسه.") +
+    box("الهدايا", gifts
+      ? '<div class="table-responsive"><table class="table"><thead><tr><th>الهدية</th><th>العدد</th><th>القيمة</th><th>المرسل</th></tr></thead><tbody>' + gifts + "</tbody></table></div>"
+      : "مفيش هدايا لسه.");
+  $("momentBack").onclick = () => momentsAdminPage();
+  document.querySelectorAll("[data-comment-delete]").forEach((b) => b.onclick = async () => {
+    if (!confirm("تحذف التعليق ده؟")) return;
+    try {
+      await post("/admin/moments/" + encodeURIComponent(id) + "/comments/" + encodeURIComponent(b.dataset.commentDelete) + "/delete");
+      await momentDetailPage(id);
+    } catch (e) { fail(e); }
+  });
+  document.querySelectorAll("[data-img-delete]").forEach((b) => b.onclick = async () => {
+    try {
+      await post("/admin/delete-moment/" + encodeURIComponent(id) + "/" + encodeURIComponent(b.dataset.imgDelete));
+      await momentDetailPage(id);
+    } catch (e) { fail(e); }
+  });
+}
+async function momentReportsPage() {
+  const data = await api("/admin/moment-reports");
+  $("content").innerHTML = gridBox("بلاغات اللحظات");
+  mountGrid($("gridHost"), [
+    { label: "المُبلِّغ", render: (r) => esc(r.reporterName || "—") },
+    { label: "الكاتب", render: (r) => esc(r.authorName || "—") },
+    { label: "السبب", render: (r) => esc(r.reason || "—") },
+    { label: "التفاصيل", render: (r) => esc(String(r.details || "").slice(0, 100)) },
+    { label: "المنشور", render: (r) => esc(String(r.momentContent || "").slice(0, 80)) },
+    { label: "الحالة", render: (r) => badge(r.status) },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) => canManage()
+        ? '<div class="row-actions"><button class="btn btn-default btn-xs" data-report-view="' + esc(r.momentId) + '" type="button">عرض اللحظة</button>' +
+          '<button class="btn btn-success btn-xs" data-report-status="' + esc(r.id) + '" data-next="reviewed" type="button">تمت المراجعة</button>' +
+          '<button class="btn btn-default btn-xs" data-report-status="' + esc(r.id) + '" data-next="dismissed" type="button">رفض</button></div>' : "—" }
+  ], data.rows || [], {
+    searchText: (r) => [r.reporterName, r.reason, r.momentContent].join(" "),
+    emptyText: "لا توجد بلاغات لحظات",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-report-view]").forEach((b) => b.onclick = () => momentDetailPage(b.dataset.reportView));
+      el.querySelectorAll("[data-report-status]").forEach((b) => b.onclick = async () => {
+        try {
+          await patch("/admin/moment-reports/" + encodeURIComponent(b.dataset.reportStatus), { status: b.dataset.next });
+          await momentReportsPage();
+        } catch (e) { fail(e); }
+      });
+    }
+  });
+}
+async function appEarnedPage() {
+  const data = await api("/admin/app-earned");
+  const months = (data.months || []).map((m) =>
+    "<tr><td>" + esc(m.month) + "</td><td>" + fmt(m.coinsSold) + "</td><td>" + fmt(m.credited) +
+    "</td><td>" + fmt(m.debited) + "</td><td>" + fmt(Number(m.credited || 0) - Number(m.debited || 0)) + "</td></tr>").join("");
+  $("content").innerHTML =
+    '<div class="alert">أرباح التطبيق: اللي دخل، واللي خرج، واللي فاضل، واللي لسه على التطبيق للناس. ' +
+    "سعر الكوين: " + fmt(data.coinRate) + " كوين = 1 دولار</div>" +
+    '<div class="small-boxes">' +
+    smallBox(data.totals && data.totals.outstanding, "الحالي (في محافظ الناس)", "fa-wallet", "aqua") +
+    smallBox(data.todayCredited, "النهارده", "fa-coins", "green") +
+    "</div>" +
+    box("شهر بشهر", months
+      ? '<div class="table-responsive"><table class="table"><thead><tr><th>الشهر</th><th>الكوين المباع</th><th>داخل (مبيعات)</th><th>خارج (سحوبات)</th><th>الصافي</th></tr></thead><tbody>' + months + "</tbody></table></div>"
+      : "لا توجد حركات بعد");
+}
+async function walletSettingsPage() {
+  const data = await api("/admin/wallet-settings");
+  const s = data.settings || {};
+  $("content").innerHTML = box("إعدادات المحفظة",
+    '<div class="form-grid">' +
+    fieldHtml(F("coin_rate", "سعر الكوين (كوين = 1 دولار)", "number"), s.coin_rate) +
+    fieldHtml(F("diamond_rate", "سعر الماس (كوين لكل ماس)", "number"), s.diamond_rate) +
+    fieldHtml(F("frozen", "تجميد المحفظة لكل المستخدمين", "checkbox"), s.frozen) +
+    fieldHtml(F("charges_enabled", "الشحن مفعّل", "checkbox"), s.charges_enabled) +
+    fieldHtml(F("withdraw_from_day", "السحب من يوم", "number"), s.withdraw_from_day) +
+    fieldHtml(F("withdraw_to_day", "السحب إلى يوم", "number"), s.withdraw_to_day) +
+    "</div>" +
+    (canManage() ? '<button class="btn btn-primary" id="walletSettingsSave" type="button">حفظ</button>' : ""));
+  const save = $("walletSettingsSave");
+  if (save) save.onclick = async () => {
+    try {
+      await post("/admin/wallet-settings", {
+        coin_rate: Number($("fld_coin_rate").value || 1000),
+        diamond_rate: Number($("fld_diamond_rate").value || 1),
+        frozen: $("fld_frozen").checked,
+        charges_enabled: $("fld_charges_enabled").checked,
+        withdraw_from_day: Number($("fld_withdraw_from_day").value || 1),
+        withdraw_to_day: Number($("fld_withdraw_to_day").value || 31)
+      });
+      toast("تم حفظ إعدادات المحفظة");
+      await walletSettingsPage();
+    } catch (e) { fail(e); }
+  };
+}
+async function coinReportsPage() {
+  const data = await api("/admin/coin-reports");
+  $("content").innerHTML = gridBox("تقارير الكوين");
+  mountGrid($("gridHost"), [
+    { label: "المستخدم", render: (r) => esc(r.name || "—") + (r.uid ? " (" + esc(r.uid) + ")" : "") },
+    { label: "المبلغ", render: (r) => '<span class="label ' + (Number(r.amount) >= 0 ? "label-success" : "label-danger") + '">' + fmt(r.amount) + "</span>" },
+    { label: "الرصيد بعدها", render: (r) => fmt(r.balanceAfter) },
+    { label: "النوع", render: (r) => esc(r.type || "—") },
+    { label: "الوصف", render: (r) => esc(r.description || "—") },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) }
+  ], data.rows || [], {
+    searchText: (r) => [r.name, r.type, r.description].join(" "),
+    emptyText: "لا توجد حركات كوين"
+  });
+}
+async function walletWithdrawalsPage() {
+  const data = await api("/admin/wallet-withdrawals");
+  $("content").innerHTML = gridBox("طلبات السحب",
+    canManage() ? '<button class="btn btn-primary btn-sm" id="templateCreate" type="button">قالب سحب جديد</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "المستخدم", render: (r) => esc(r.name || "—") },
+    { label: "المبلغ (دولار)", render: (r) => (Number(r.amountCents || 0) / 100).toFixed(2) },
+    { label: "الحالة", render: (r) => badge(r.status) },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) => canManage() && r.status === "pending"
+        ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-withdraw-approve="' + esc(r.id) + '" type="button">قبول</button>' +
+          '<button class="btn btn-danger btn-xs" data-withdraw-reject="' + esc(r.id) + '" type="button">رفض</button></div>' : "—" }
+  ], data.rows || [], {
+    searchText: (r) => r.name || "",
+    emptyText: "لا توجد طلبات سحب",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-withdraw-approve]").forEach((b) => b.onclick = async () => {
+        try { await post("/admin/wallet-withdrawals/" + b.dataset.withdrawApprove + "/approve"); await walletWithdrawalsPage(); }
+        catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-withdraw-reject]").forEach((b) => b.onclick = async () => {
+        try { await post("/admin/wallet-withdrawals/" + b.dataset.withdrawReject + "/reject", { reason: "" }); await walletWithdrawalsPage(); }
+        catch (e) { fail(e); }
+      });
+    }
+  });
+  const create = $("templateCreate");
+  if (create) create.onclick = () => openForm("قالب سحب",
+    [F("name", "اسم القالب", "text", { required: true }),
+     F("fields", "الحقول (كل حقل في سطر)", "textarea", { span: true })], {},
+    async (v) => {
+      await post("/admin/wallet-templates", {
+        name: v.name,
+        fields: String(v.fields || "").split("\n").map((x) => x.trim()).filter(Boolean)
+      });
+      await walletWithdrawalsPage();
+    }, "إنشاء");
+}
+async function paymentCoinsPage() {
+  const data = await api("/admin/payment-coins");
+  const gateways = data.gateways || [], packages = data.packages || [];
+  const gatewayRows = gateways.map((g) =>
+    "<tr><td>" + esc(g.name || g.type) + "</td><td>" + esc(g.type) + "</td>" +
+    "<td>" + (g.isActive ? '<span class="label label-success">مفعّلة</span>' : '<span class="label">متوقفة</span>') + "</td>" +
+    "<td>محفوظ - اتركه فارغًا</td>" +
+    "<td>" + (canManage()
+      ? '<button class="btn btn-default btn-xs" data-gateway-toggle="' + esc(g.id) + '" data-next="' + (g.isActive ? "0" : "1") + '" data-name="' + esc(g.name || g.type) + '" type="button">' + (g.isActive ? "إيقاف" : "تفعيل") + "</button>" +
+        ' <button class="btn btn-danger btn-xs" data-gateway-delete="' + esc(g.id) + '" type="button">حذف</button>' : "") + "</td></tr>").join("");
+  $("content").innerHTML =
+    '<div class="alert">مركز الشحن: كل بوابة (Stripe وGoogle Pay وOPay وCashfree وغيرها) إضافة مستقلة بسائقها ومفاتيحها من لوحتها الخارجية. ' +
+    "بدون إضافة البوابة لا شراء فعلي؛ الشحن اليدوي ووكالة الشحن يعملان. أسرار البوابة لا تُعرض ولا تُمسح بكتابة فارغة.</div>" +
+    box("بوابات الدفع", (gatewayRows
+      ? '<div class="table-responsive"><table class="table"><thead><tr><th>البوابة</th><th>النوع</th><th>الحالة</th><th>الأسرار</th><th></th></tr></thead><tbody>' + gatewayRows + "</tbody></table></div>"
+      : "لا توجد بوابات بعد") +
+      (canManage() ? '<button class="btn btn-primary" id="gatewayCreate" type="button">إضافة بوابة</button>' : "")) +
+    gridBox("باقات الكوين", canManage()
+      ? '<button class="btn btn-primary btn-sm" id="packageCreate" type="button">باقة جديدة</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "الباقة", render: (r) => esc(r.name || "—") },
+    { label: "الكوينز", render: (r) => fmt(Number(r.coins || 0) + Number(r.bonusCoins || 0)) },
+    { label: "السعر", render: (r) => esc(r.price) + " " + esc(r.currency || "") },
+    { label: "النوع", render: (r) => r.packageType === "shipping_agency" ? "وكيل شحن" : "مستخدم" },
+    { label: "الحالة", render: (r) => r.isActive ? badge("active") : badge("inactive") },
+    { label: "إجراء", render: (r) => canManage()
+        ? '<button class="btn btn-danger btn-xs" data-package-delete="' + esc(r.id) + '" type="button">حذف</button>' : "—" }
+  ], packages, {
+    searchText: (r) => r.name || "",
+    emptyText: "لا توجد باقات",
+    onDraw: (el) => el.querySelectorAll("[data-package-delete]").forEach((b) => b.onclick = async () => {
+      try { await del("/admin/coins-packages/" + b.dataset.packageDelete); await paymentCoinsPage(); }
+      catch (e) { fail(e); }
+    })
+  });
+  document.querySelectorAll("[data-gateway-toggle]").forEach((b) => b.onclick = async () => {
+    try {
+      await patch("/admin/payment-coins/" + b.dataset.gatewayToggle,
+        { name: b.dataset.name, is_active: b.dataset.next === "1" });
+      await paymentCoinsPage();
+    } catch (e) { fail(e); }
+  });
+  document.querySelectorAll("[data-gateway-delete]").forEach((b) => b.onclick = async () => {
+    try { await del("/admin/payment-coins/" + b.dataset.gatewayDelete); await paymentCoinsPage(); }
+    catch (e) { fail(e); }
+  });
+  const gatewayCreate = $("gatewayCreate");
+  if (gatewayCreate) gatewayCreate.onclick = () => openForm("بوابة دفع",
+    [F("type", "نوع البوابة (stripe / paypal / opay ...)", "text", { required: true }),
+     F("name", "الاسم", "text", { required: true }),
+     F("is_active", "مفعّلة", "checkbox")], {},
+    async (v) => { await post("/admin/payment-coins", v); await paymentCoinsPage(); }, "إضافة");
+  const packageCreate = $("packageCreate");
+  if (packageCreate) packageCreate.onclick = () => openForm("باقة كوين",
+    [F("paymentCoinId", "رقم البوابة", "number"),
+     F("name", "اسم الباقة", "text", { required: true }),
+     F("coins", "الكوينز", "number"),
+     F("bonusCoins", "كوينز إضافية", "number"),
+     F("price", "السعر", "number"),
+     F("currency", "العملة"),
+     F("packageType", "النوع", "select", { options: [["user", "مستخدم"], ["shipping_agency", "وكيل شحن"]] })],
+    { currency: "USD", packageType: "user" },
+    async (v) => { await post("/admin/coins-packages", v); await paymentCoinsPage(); }, "إضافة");
+}
+async function trxsPage() {
+  const data = await api("/admin/trxs");
+  $("content").innerHTML = gridBox("مشتريات الكوين");
+  mountGrid($("gridHost"), [
+    { label: "المستخدم", render: (r) => esc(r.name || "—") },
+    { label: "البوابة", render: (r) => esc(r.gatewayType || "—") },
+    { label: "الكوينز", render: (r) => fmt(r.coins) },
+    { label: "السعر", render: (r) => esc(r.price) + " " + esc(r.currency || "") },
+    { label: "المعاملة", render: (r) => esc(r.trx || "—") },
+    { label: "الحالة", render: (r) => Number(r.status) === 1 ? badge("approved") : badge("pending") },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) }
+  ], data.rows || [], { searchText: (r) => [r.name, r.gatewayType].join(" "), emptyText: "لا توجد مشتريات" });
+}
+async function heldOrdersPage() {
+  const data = await api("/admin/held-orders");
+  $("content").innerHTML = gridBox("الطلبات المدفوعة المعلّقة");
+  mountGrid($("gridHost"), [
+    { label: "المستخدم", render: (r) => esc(r.name || "—") },
+    { label: "الكوينز", render: (r) => fmt(r.coins) },
+    { label: "الحالة", render: (r) => r.status === "held" ? badge("pending") : badge("approved") },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) => canManage() && r.status === "held"
+        ? '<button class="btn btn-success btn-xs" data-held-deliver="' + esc(r.id) + '" type="button">سلّم</button>' : "—" }
+  ], data.rows || [], {
+    searchText: (r) => r.name || "", emptyText: "لا توجد طلبات محجوزة",
+    onDraw: (el) => el.querySelectorAll("[data-held-deliver]").forEach((b) => b.onclick = async () => {
+      try { await post("/admin/held-orders/" + b.dataset.heldDeliver + "/deliver"); await heldOrdersPage(); }
+      catch (e) { fail(e); }
+    })
+  });
+}
+async function paymentRefundsPage() {
+  const data = await api("/admin/payment-refunds");
+  $("content").innerHTML =
+    '<div class="alert">سجل الاستردادات من البنك: يُسجَّل مرة واحدة ولا خصم تلقائي من الرصيد أبدًا؛ الأدمن يتصرف.</div>' +
+    gridBox("استردادات الدفع");
+  mountGrid($("gridHost"), [
+    { label: "البوابة", render: (r) => esc(r.gatewayType || "—") },
+    { label: "النوع", render: (r) => esc(r.kind || "—") },
+    { label: "المبلغ", render: (r) => esc(r.amount) + " " + esc(r.currency || "") },
+    { label: "المرجع الخارجي", render: (r) => esc(r.externalId || "—") },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) }
+  ], data.rows || [], { searchText: (r) => r.gatewayType || "", emptyText: "لا توجد استردادات" });
+}
+async function chargeAgenciesPage() {
+  const data = await api("/admin/charge-agencies");
+  $("content").innerHTML = gridBox("وكالات الشحن",
+    canManage() ? '<button class="btn btn-primary btn-sm" id="agencyCreate" type="button">وكالة جديدة</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "الوكالة", render: (r) => esc(r.name || "—") },
+    { label: "صاحب الوكالة", render: (r) => esc(r.ownerName || "—") + (r.ownerUid ? " (" + esc(r.ownerUid) + ")" : "") },
+    { label: "الدولة", render: (r) => esc(r.country || "—") },
+    { label: "الرصيد", render: (r) => fmt(r.balance) },
+    { label: "الحالة", render: (r) => Number(r.status) === 1 ? badge("active") : '<span class="label label-danger">متوقفة</span>' },
+    { label: "التوثيق", render: (r) => r.isTrusted ? '<span class="label label-success">موثّقة</span>' : "—" },
+    { label: "إجراء", render: (r) => canManage()
+        ? '<div class="row-actions">' +
+          '<button class="btn btn-default btn-xs" data-agency-status="' + esc(r.id) + '" data-next="' + (Number(r.status) === 1 ? "0" : "1") + '" type="button">تشغيل الوكالة أو إيقافها</button>' +
+          '<button class="btn btn-default btn-xs" data-agency-trusted="' + esc(r.id) + '" data-next="' + (r.isTrusted ? "0" : "1") + '" type="button">تفعيل علامة التوثيق أو إلغاؤها</button>' +
+          '<button class="btn btn-success btn-xs" data-agency-add="' + esc(r.id) + '" type="button">إضافة كوينز</button>' +
+          '<button class="btn btn-danger btn-xs" data-agency-delete="' + esc(r.id) + '" type="button">حذف</button></div>' : "—" }
+  ], data.rows || [], {
+    searchText: (r) => [r.name, r.ownerName, r.country].join(" "),
+    emptyText: "لا توجد وكالات شحن",
+    onDraw: (el) => {
+      el.querySelectorAll("[data-agency-status]").forEach((b) => b.onclick = async () => {
+        try { await post("/admin/charge-agencies/" + b.dataset.agencyStatus + "/status", { value: b.dataset.next === "1" }); await chargeAgenciesPage(); }
+        catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-agency-trusted]").forEach((b) => b.onclick = async () => {
+        try { await post("/admin/charge-agencies/" + b.dataset.agencyTrusted + "/trusted", { value: b.dataset.next === "1" }); await chargeAgenciesPage(); }
+        catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-agency-add]").forEach((b) => b.onclick = () => openForm("إضافة كوينز",
+        [F("kind", "نوع العملية", "select", { options: [["add", "زيادة رصيد الكوينز"], ["deduct", "إنقاص رصيد الكوينز"]] }),
+         F("amount", "عدد الكوينز", "number", { required: true }),
+         F("note", "ملاحظة")], { kind: "add" },
+        async (v) => {
+          const amount = Math.abs(Number(v.amount || 0)) * (v.kind === "deduct" ? -1 : 1);
+          await post("/admin/charge-agencies/" + b.dataset.agencyAdd + "/add-coins", { amount, note: v.note });
+          await chargeAgenciesPage();
+        }, "تنفيذ"));
+      el.querySelectorAll("[data-agency-delete]").forEach((b) => b.onclick = async () => {
+        try { await del("/admin/charge-agencies/" + b.dataset.agencyDelete); await chargeAgenciesPage(); }
+        catch (e) { fail(e); }
+      });
+    }
+  });
+  const create = $("agencyCreate");
+  if (create) create.onclick = () => openForm("وكالة شحن",
+    [F("name", "اسم الوكالة", "text", { required: true }),
+     F("uid", "UID صاحب الوكالة", "text", { required: true }),
+     F("country", "الدولة")], {},
+    async (v) => { await post("/admin/charge-agencies", v); await chargeAgenciesPage(); }, "إنشاء");
+}
+async function agencyRequestsPage(kind) {
+  const isTopup = kind === "topup";
+  const data = await api(isTopup ? "/admin/agency-topup-requests" : "/admin/agency-withdraw-requests");
+  $("content").innerHTML = gridBox(isTopup ? "طلبات شحن الوكالة" : "طلبات سحب الوكالة",
+    !isTopup && canManage() ? '<button class="btn btn-primary btn-sm" id="withdrawMethodCreate" type="button">طريقة سحب جديدة</button>' : "");
+  mountGrid($("gridHost"), [
+    { label: "الوكالة", render: (r) => esc(r.agencyName || "—") },
+    { label: "الكوينز", render: (r) => fmt(r.coins) },
+    { label: isTopup ? "المبلغ" : "المبلغ بعد العمولة",
+      render: (r) => esc(isTopup ? r.price : r.amount) + " " + esc(r.currency || "") },
+    ...(isTopup ? [{ label: "الإيصال", render: (r) => r.receiptUrl
+        ? '<a href="' + esc(r.receiptUrl) + '" target="_blank" rel="noopener">عرض الإيصال</a>' : "—" }] : []),
+    { label: "الحالة", render: (r) => badge(r.status) },
+    { label: "التاريخ", render: (r) => esc(dateText(r.createdAt)) },
+    { label: "إجراء", render: (r) => canManage() && r.status === "pending"
+        ? '<div class="row-actions"><button class="btn btn-success btn-xs" data-req-approve="' + esc(r.id) + '" type="button">موافقة</button>' +
+          '<button class="btn btn-danger btn-xs" data-req-reject="' + esc(r.id) + '" type="button">رفض</button></div>' : "—" }
+  ], data.rows || [], {
+    searchText: (r) => r.agencyName || "",
+    emptyText: "لا توجد طلبات",
+    onDraw: (el) => {
+      const base = isTopup ? "/admin/agency-topup-requests/" : "/admin/agency-withdraw-requests/";
+      el.querySelectorAll("[data-req-approve]").forEach((b) => b.onclick = async () => {
+        try { await post(base + b.dataset.reqApprove + "/approve"); await agencyRequestsPage(kind); }
+        catch (e) { fail(e); }
+      });
+      el.querySelectorAll("[data-req-reject]").forEach((b) => b.onclick = () => openForm("رفض الطلب",
+        [F("reason", "سبب الرفض", "textarea", { span: true })], {},
+        async (v) => { await post(base + b.dataset.reqReject + "/reject", v); await agencyRequestsPage(kind); }, "رفض"));
+    }
+  });
+  const create = $("withdrawMethodCreate");
+  if (create) create.onclick = () => openForm("طريقة سحب وكالة",
+    [F("name", "الاسم", "text", { required: true }),
+     F("commissionPercent", "العمولة %", "number")], {},
+    async (v) => { await post("/admin/agency-withdraw-methods", v); await agencyRequestsPage(kind); }, "إضافة");
 }
 
 // ---------- shell bindings ----------

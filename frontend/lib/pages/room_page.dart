@@ -25,6 +25,7 @@ import 'package:gif_view/gif_view.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../room_tools/room_tools_controller.dart';
+import '../word_filter/word_filter.dart';
 import '../room_tools/room_tools_models.dart';
 import '../room_tools/room_tools_api.dart';
 import '../room_tools/room_tools_sheet.dart';
@@ -45,6 +46,8 @@ import '../pk/pk_sheet.dart';
 import '../theme/app_themes.dart';
 import '../room_interactions/room_interactions.dart';
 import '../room_interactions/room_interaction_result.dart';
+import '../music/music_room.dart';
+import '../room_emoji/room_emoji.dart';
 
 class RoomPage extends StatefulWidget {
   const RoomPage({super.key, required this.room, required this.accessToken});
@@ -119,6 +122,11 @@ class _RoomPageState extends State<RoomPage> {
   final Map<int, Stopwatch> _seatMoveTimers = <int, Stopwatch>{};
   final SeatStateStore _seatStateStore = SeatStateStore();
   RoomSeatSocket? _seatSocket;
+  // Music 1.0.21 shared player + Emoji 1.1.38 seat overlay state.
+  late final MusicRoomController _musicController = MusicRoomController(
+    myUserId: '',
+    broadcast: (payload) => _seatSocket?.send(payload),
+  );
   bool _agoraSyncInProgress = false;
   bool? _agoraDesiredPublish;
   bool? _agoraJoinedPublish;
@@ -252,6 +260,7 @@ class _RoomPageState extends State<RoomPage> {
     _chatTabsEnabled = widget.room['chatTabsEnabled'] == true || widget.room['chat_tabs_enabled'] == 1;
     _roomCoverUrl = (widget.room['imageUrl'] ?? widget.room['image_url'] ?? widget.room['coverUrl'] ?? widget.room['cover_url'] ?? '').toString();
     _restoreRoomPreviewCache();
+    unawaited(_musicController.init());
     unawaited(_restoreCountryNameCache());
 
     // Let Flutter paint the room immediately from the room card data first.
@@ -369,6 +378,25 @@ class _RoomPageState extends State<RoomPage> {
         _ => 'تعذر إرسال دعوة المايك',
       };
       _showMessage(message);
+      return;
+    }
+    if (type == 'musicSync' || type == 'playMusicForOneUser' ||
+        type == 'destroyMusic') {
+      _musicController.myUserId = _seatStateStore.currentUserId;
+      unawaited(_musicController.applyRemote(event));
+      return;
+    }
+    if (type == 'showEmojie') {
+      final senderId = (event['id_user'] ?? '').toString();
+      EmojieController.showingEmojie(
+        senderId,
+        RoomEmojiData(
+          id: (event['id'] as num?)?.toInt() ?? 0,
+          emoji: (event['emoji'] ?? '').toString(),
+          tLength: (event['t_length'] as num?)?.toInt() ?? 0,
+          type: (event['emoji_type'] ?? event['type'] ?? 'webp').toString(),
+        ),
+      );
       return;
     }
     if (type == 'room_gift') {
@@ -646,6 +674,9 @@ class _RoomPageState extends State<RoomPage> {
     _chatFallbackTimer?.cancel();
     _chatSubscription?.cancel();
     _chatChannel?.sink.close();
+    unawaited(_musicController.destroy());
+    _musicController.dispose();
+    EmojieController.reset();
     unawaited(_seatSocket?.dispose());
     _seatStateStore.dispose();
     _seatMoveTimers.clear();
@@ -1726,6 +1757,12 @@ class _RoomPageState extends State<RoomPage> {
       _showMessage('الرسالة يجب ألا تتجاوز 100 حرف');
       return;
     }
+    // Word Filter 1.1.10: فحص محلي بنفس قائمة السيرفر قبل الإرسال.
+    final refusal = await WordFilter.refusal(text, 'message');
+    if (refusal != null) {
+      _showMessage(refusal);
+      return;
+    }
 
     // Wait for the room chat session instead of silently dropping the first tap
     // while the room is still connecting.
@@ -2547,8 +2584,17 @@ class _RoomPageState extends State<RoomPage> {
           return false;
         },
         settings: _openRoomSettings,
-        music: (ctx) => showRoomToolsMediaSheet(ctx, music: true),
-        soundEffect: (ctx) => showRoomToolsMediaSheet(ctx, music: false),
+        music: (ctx) {
+          _musicController.myUserId = _seatStateStore.currentUserId;
+          Navigator.of(ctx).push(MaterialPageRoute<void>(
+            builder: (_) => MusicServerPage(
+              apiBase: _apiBase,
+              accessToken: widget.accessToken,
+              controller: _musicController,
+            ),
+          ));
+        },
+        soundEffect: (ctx) => showRoomToolsMediaSheet(ctx),
         micMode: _changeRoomMicLayout,
         background: _openRoomSettings,
         visualEffect: (ctx) => _openRoomGiftPicker(initialCategory: 'trending'),
@@ -3893,6 +3939,21 @@ class _RoomPageState extends State<RoomPage> {
         initialRecipientId: (targetRecipient?['userId'] ?? targetRecipient?['id'] ?? '').toString(),
         initialTab: initialCategory,
         loadGifts: (category) async {
+          // Gifts 1.3.11: الأكثر استخدامًا/حقيبتي من gifts/v2،
+          // وفئات الكتالوج كما كانت.
+          if (category == 'most_used' || category == 'bag') {
+            final r = await http.get(
+              Uri.parse('$_apiBase/gifts/v2?type=$category'),
+              headers: _headers,
+            ).timeout(const Duration(seconds: 12));
+            final d = jsonDecode(r.body);
+            final list = d is Map ? d['gifts'] ?? d['data'] : null;
+            if (list is! List) throw Exception('تعذر تحميل الهدايا');
+            return list
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList();
+          }
           final uri = Uri.parse('$_apiBase/gifts/catalog').replace(
             queryParameters: {'tab': category},
           );
@@ -3915,6 +3976,33 @@ class _RoomPageState extends State<RoomPage> {
               .toList();
         },
         onSend: (gift, quantity, recipientId) async {
+          // هدية الحقيبة تُخصم من user_gifts لا من الكوينز (gifts/v2/send).
+          if (gift['bag'] == true) {
+            final r = await http.post(
+              Uri.parse('$_apiBase/gifts/v2/send'),
+              headers: _headers,
+              body: jsonEncode({
+                'place': 'room',
+                'place_id': _roomId,
+                'id': gift['id'],
+                'toUid': recipientId,
+                'num': quantity,
+                'from_bag': true,
+                'idempotencyKey':
+                    'roombag:${DateTime.now().microsecondsSinceEpoch}:${gift['id']}:$recipientId',
+              }),
+            ).timeout(const Duration(seconds: 12));
+            final d = jsonDecode(r.body);
+            if (d is! Map || d['ok'] != true) {
+              throw Exception(
+                  (d is Map ? d['message'] ?? d['error'] : null)?.toString() ??
+                      'تعذر إرسال هدية الحقيبة');
+            }
+            final data = d['data'];
+            return data is Map
+                ? (data['balance'] as num?)?.toInt() ?? walletBalance
+                : walletBalance;
+          }
           final idempotencyKey =
               'roomgift:${DateTime.now().microsecondsSinceEpoch}:${gift['id']}:$recipientId';
           final response = await http.post(
@@ -4206,6 +4294,24 @@ class _RoomPageState extends State<RoomPage> {
       showRoomActions: _showRoomActions,
       onRoomActions: () => setState(() => _showRoomActions = !_showRoomActions),
       onRoomTools: _openRoomTools,
+      onOpenEmoji: () => showRoomEmojiSheet(
+        context,
+        apiBase: _apiBase,
+        accessToken: widget.accessToken,
+        isOnSeat: _mySeat != null,
+        onSend: (data) {
+          EmojieController.showingEmojie(
+              _seatStateStore.currentUserId, data);
+          _seatSocket?.send({
+            'type': EmojieController.showEmojie,
+            'id_user': _seatStateStore.currentUserId,
+            'id': data.id,
+            'emoji': data.emoji,
+            't_length': data.tLength,
+            'emoji_type': data.type,
+          });
+        },
+      ),
       onMinimizeRoom: _minimizeRoom,
       onCloseRoom: _closeRoom,
       onPkReset: () => unawaited(_submitRoomBattleAction('reset')),
@@ -4273,7 +4379,8 @@ class _RoomPageState extends State<RoomPage> {
       micChairOpacity: _micChairOpacity,
       micLockOpacity: _micLockOpacity,
           ),
-        ),        if (_roomCounter != null) _roomCounterBanner(),
+        ),        MusicFloatingPlayer(controller: _musicController),
+        if (_roomCounter != null) _roomCounterBanner(),
         if (_activeRoomGift != null) _roomGiftFullscreenOverlay(),
         ],
         ),

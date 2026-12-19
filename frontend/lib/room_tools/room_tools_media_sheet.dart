@@ -5,21 +5,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_themes.dart';
 
-Future<void> showRoomToolsMediaSheet(
-  BuildContext context, {
-  required bool music,
-}) {
+/// Sound-effect sheet only. Room music is Music 1.0.21
+/// (lib/music/music_room.dart); the old local-only music mode is gone.
+Future<void> showRoomToolsMediaSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => _RoomToolsMediaSheet(music: music),
+    builder: (_) => const _RoomToolsMediaSheet(),
   );
 }
 
 class _RoomToolsMediaSheet extends StatefulWidget {
-  const _RoomToolsMediaSheet({required this.music});
-  final bool music;
+  const _RoomToolsMediaSheet();
 
   @override
   State<_RoomToolsMediaSheet> createState() => _RoomToolsMediaSheetState();
@@ -36,7 +34,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
   @override
   void initState() {
     super.initState();
-    _player.setReleaseMode(widget.music ? ReleaseMode.loop : ReleaseMode.stop);
+    _player.setReleaseMode(ReleaseMode.stop);
     _player.onPlayerStateChanged.listen((state) {
       if (mounted) setState(() => _state = state);
     });
@@ -100,16 +98,8 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
 
   Future<void> _togglePlayback() async {
     if (_busy) return;
-    if (_state == PlayerState.playing && widget.music) {
-      await _player.pause();
-      return;
-    }
     if (_bytes == null) {
       await _pickFile();
-      return;
-    }
-    if (_state == PlayerState.paused && widget.music) {
-      await _player.resume();
       return;
     }
     await _play();
@@ -117,8 +107,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.music ? 'موسيقى الغرفة' : 'مؤثر صوتي';
-    final playing = _state == PlayerState.playing;
+    const title = 'مؤثر صوتي';
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
@@ -147,7 +136,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
                 decoration: BoxDecoration(color: const Color(0x1AFFFFFF), borderRadius: BorderRadius.circular(14)),
                 child: Row(
                   children: [
-                    Icon(widget.music ? Icons.music_note_rounded : Icons.graphic_eq_rounded, color: HL.c(0xFFE8C477), size: 26),
+                    Icon(Icons.graphic_eq_rounded, color: HL.c(0xFFE8C477), size: 26),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -174,24 +163,13 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: _busy ? null : _togglePlayback,
-                      icon: Icon(playing && widget.music ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                      label: Text(_busy ? 'جارٍ التشغيل…' : playing && widget.music ? 'إيقاف مؤقت' : 'تشغيل'),
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(_busy ? 'جارٍ التشغيل…' : 'تشغيل'),
                       style: FilledButton.styleFrom(backgroundColor: HL.c(0xFFE8C477), foregroundColor: HL.c(0xFF21152F)),
                     ),
                   ),
                 ],
               ),
-              if (widget.music && _bytes != null) ...[
-                const SizedBox(height: 6),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: _busy ? null : () => _player.stop(),
-                    icon: const Icon(Icons.stop_rounded),
-                    label: const Text('إيقاف الموسيقى'),
-                  ),
-                ),
-              ],
               if (_error != null) Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(_error!, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 12)),

@@ -667,6 +667,55 @@ export class RoomSeatsHub {
       return;
     }
 
+    // Music 1.0.21 sync + Emoji 1.1.38 showEmojie, on the room's own
+    // wire with the package message names. Music frames are moderator
+    // frames (owner or room admin); an emoji is shown over the seat of
+    // the person who sent it, so the sender id is forced from identity.
+    if (message.type === "musicSync" || message.type === "playMusicForOneUser" ||
+        message.type === "destroyMusic") {
+      if (!identity.isRoomOwner && !identity.isRoomModerator) {
+        this.send(socket, { type: "error", code: "permission_denied" });
+        return;
+      }
+      const songUrl = typeof message.song_url === "string" ? message.song_url.slice(0, 1000) : "";
+      if (message.type !== "destroyMusic" && songUrl &&
+          !/^https:\/\/[^\s]+\.(mp3|wav|m4a|aac|ogg)(\?[^\s]*)?$/i.test(songUrl)) {
+        this.send(socket, { type: "error", code: "invalid_music_url" });
+        return;
+      }
+      this.broadcast({
+        type: message.type,
+        message: message.type,
+        sub_action: typeof message.sub_action === "string" ? message.sub_action.slice(0, 40) : "",
+        song_url: songUrl,
+        song_name: typeof message.song_name === "string" ? message.song_name.slice(0, 255) : "",
+        volume: Math.min(100, Math.max(0, Number(message.volume) || 50)),
+        position: Math.max(0, Math.trunc(Number(message.position) || 0)),
+        now_playing: Math.trunc(Number(message.now_playing) || 0),
+        controller_id: identity.userId
+      }, socket);
+      return;
+    }
+
+    if (message.type === "showEmojie") {
+      const seated = Object.values(this.snapshot.seats).some((seat) => seat.userId === identity.userId);
+      if (!seated) {
+        this.send(socket, { type: "error", code: "not_on_seat" });
+        return;
+      }
+      const emoji = typeof message.emoji === "string" ? message.emoji.slice(0, 1000) : "";
+      if (!emoji) return;
+      this.broadcast({
+        type: "showEmojie",
+        id_user: identity.userId,
+        id: Math.trunc(Number(message.id) || 0),
+        emoji,
+        t_length: Math.min(30, Math.max(0, Math.trunc(Number(message.t_length) || 0))),
+        emoji_type: typeof message.emoji_type === "string" ? message.emoji_type.slice(0, 20) : "webp"
+      }, socket);
+      return;
+    }
+
     if (message.type === "seat_heartbeat") {
       const member = Object.values(this.snapshot.seats).find((seat) => seat.userId === identity.userId);
       if (member) {

@@ -17,6 +17,14 @@ import { handleAdminSectionsApi } from "./admin_sections_api";
 import { handleAdminPanelApi } from "./admin_panel_api";
 import { handleThemesApi } from "./themes_api";
 import { handleEventsApi } from "./events_api";
+import { handleBannersApi } from "./banners_api";
+import { handleRankingApi } from "./ranking_api";
+import { handleDailyPrizeApi } from "./daily_prize_api";
+import { handleMusicEmojiApi } from "./music_emoji_api";
+import { googleConfig, handleAccountLoginApi, verifyGoogleIdToken } from "./account_login_api";
+import { handleWordFilterRewardsApi, rejectBannedWords } from "./word_filter_rewards_api";
+import { handleLiveGiftsApi } from "./live_gifts_api";
+import { handleMomentsWalletPaymentApi } from "./moments_wallet_payment_api";
 export { RoomSeatsHub } from "./room_seats_hub";
 export { GlobalGiftHub } from "./global_gift_hub";
 import type { GlobalGiftHub } from "./global_gift_hub";
@@ -487,6 +495,12 @@ export default {
       return new Response(null, { status: 204, headers });
     }
 
+    // Word Filter 1.1.10 gate: declared text fields are refused with
+    // 422 word_filter.banned_word before anything is saved.
+    const bannedWordResponse = await rejectBannedWords(request, env,
+      (data, status = 200) => json(data, status, origin, env));
+    if (bannedWordResponse) return bannedWordResponse;
+
     const roomToolsResponse = await handleRoomTools(
       request,
       env,
@@ -544,6 +558,17 @@ export default {
     });
     if (mallApiResponse) return mallApiResponse;
 
+    // Batch 5: moments/wallet/payment/animated-media own their routes
+    // (moments before the voice-rooms legacy handler).
+    const momentsWalletPaymentResponse = await handleMomentsWalletPaymentApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (momentsWalletPaymentResponse) return momentsWalletPaymentResponse;
+
     const voiceRoomsApiResponse = await handleVoiceRoomsApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),
       authenticatedUser,
@@ -578,6 +603,85 @@ export default {
         hasAdminPermission(actor as AdminActor, permission as AdminPermission)
     });
     if (eventsApiResponse) return eventsApiResponse;
+
+    const bannersApiResponse = await handleBannersApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (bannersApiResponse) return bannersApiResponse;
+
+    const rankingApiResponse = await handleRankingApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (rankingApiResponse) return rankingApiResponse;
+
+    const dailyPrizeApiResponse = await handleDailyPrizeApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (dailyPrizeApiResponse) return dailyPrizeApiResponse;
+
+    const musicEmojiApiResponse = await handleMusicEmojiApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (musicEmojiApiResponse) return musicEmojiApiResponse;
+
+    const accountLoginApiResponse = await handleAccountLoginApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission),
+      sha256,
+      createSession,
+      defaultGoogleClientId: DEFAULT_GOOGLE_CLIENT_ID
+    });
+    if (accountLoginApiResponse) return accountLoginApiResponse;
+
+    const wordFilterRewardsResponse = await handleWordFilterRewardsApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission)
+    });
+    if (wordFilterRewardsResponse) return wordFilterRewardsResponse;
+
+    const liveGiftsResponse = await handleLiveGiftsApi(request, env, {
+      json: (data, status = 200) => json(data, status, origin, env),
+      authenticatedUser,
+      authenticatedAdmin,
+      hasAdminPermission: (actor, permission) =>
+        hasAdminPermission(actor as AdminActor, permission as AdminPermission),
+      sha256,
+      // Live 1.0.112 on the web engine (Agora): host publishes
+      // camera+mic, viewers subscribe; UTD keys stay a panel decision.
+      agoraToken: async (channel, uid, publish) => {
+        if (!env.DB || !env.AGORA_APP_ID || !env.AGORA_APP_CERTIFICATE ||
+            !(await isAgoraVoiceEnabled(env.DB, env))) return null;
+        const ttl = 3600;
+        const token = RtcTokenBuilder.buildTokenWithUidAndPrivilege(
+          env.AGORA_APP_ID, env.AGORA_APP_CERTIFICATE, channel, uid,
+          ttl, ttl, publish ? ttl : 0, publish ? ttl : 0, 0
+        );
+        return { appId: env.AGORA_APP_ID, token };
+      }
+    });
+    if (liveGiftsResponse) return liveGiftsResponse;
 
     const themesApiResponse = await handleThemesApi(request, env, {
       json: (data, status = 200) => json(data, status, origin, env),
@@ -1909,7 +2013,9 @@ export default {
 
     if (url.pathname === "/api/v1/auth/google" && request.method === "POST") {
       if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
-      const expectedGoogleClientId = env.GOOGLE_CLIENT_ID ?? DEFAULT_GOOGLE_CLIENT_ID;
+      const googleCfg = await googleConfig(env.DB, env.GOOGLE_CLIENT_ID, DEFAULT_GOOGLE_CLIENT_ID).catch(() => ({ enabled: true, clientId: env.GOOGLE_CLIENT_ID ?? DEFAULT_GOOGLE_CLIENT_ID, clientIdFromPanel: false }));
+      if (!googleCfg.enabled) return json({ error: "google_login_disabled", message: "الدخول بـGoogle غير مُعدّ" }, 403, origin, env);
+      const expectedGoogleClientId = googleCfg.clientId;
       const ip = request.headers.get("CF-Connecting-IP") ?? "unknown";
       try {
         if (!await checkAuthRateLimit(env.DB, ip)) return json({ error: "too_many_attempts" }, 429, origin, env);
@@ -1947,8 +2053,11 @@ export default {
         }
 
         let user = await env.DB!.prepare(
-          "SELECT u.id, u.email, u.status, p.display_name, p.happy_id FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.auth_provider = 'google' AND u.auth_subject = ? LIMIT 1"
-        ).bind(subject).first<{ id: string; email: string; status: string; display_name: string | null; happy_id: string | null }>();
+          "SELECT u.id, u.email, u.status, p.display_name, p.happy_id FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE (u.auth_provider = 'google' AND u.auth_subject = ?) OR u.google_id = ? LIMIT 1"
+        ).bind(subject, subject).first<{ id: string; email: string; status: string; display_name: string | null; happy_id: string | null }>()
+          .catch(async () => env.DB!.prepare(
+            "SELECT u.id, u.email, u.status, p.display_name, p.happy_id FROM users u LEFT JOIN profiles p ON p.user_id = u.id WHERE u.auth_provider = 'google' AND u.auth_subject = ? LIMIT 1"
+          ).bind(subject).first<{ id: string; email: string; status: string; display_name: string | null; happy_id: string | null }>());
 
         let isNewUser = false;
         if (!user) {
@@ -2001,6 +2110,8 @@ export default {
         }
 
         if (user.status !== "active") return json({ error: "account_unavailable", message: "هذا الحساب موقوف حاليًا" }, 403, origin, env);
+        await env.DB!.prepare("UPDATE users SET google_id = ? WHERE id = ? AND google_id IS NULL")
+          .bind(subject, user.id).run().catch(() => null);
         user.happy_id = await ensurePublicUserId(env.DB, user.id, user.happy_id);
         const session = await createSession(env.DB, user.id);
         return json({
@@ -2030,6 +2141,19 @@ export default {
         const age = calculateAge(birthday);
         if (age === null || age < 18) return json({ error: "age_restriction", message: "يجب أن يكون عمرك 18 سنة أو أكثر" }, 400, origin, env);
         if (!acceptedTerms) return json({ error: "terms_required", message: "يجب الموافقة على الشروط والأحكام" }, 400, origin, env);
+        const deviceId = typeof body.deviceId === "string" ? body.deviceId.trim().slice(0, 128) : "";
+        if (deviceId) {
+          const limitRow = await env.DB!.prepare(
+            "SELECT setting_value FROM platform_settings WHERE setting_key = 'register_account' LIMIT 1"
+          ).first<{ setting_value: string }>().catch(() => null);
+          const deviceLimit = Math.min(1000, Math.max(1, Math.trunc(Number(limitRow?.setting_value) || 3)));
+          const deviceCount = await env.DB!.prepare(
+            "SELECT COUNT(*) AS total FROM users WHERE device_id = ?"
+          ).bind(deviceId).first<{ total: number }>().catch(() => null);
+          if (deviceCount && deviceCount.total >= deviceLimit) {
+            return json({ error: "device_account_limit", message: "تم الوصول إلى حد الحسابات المسجّلة على هذا الجهاز" }, 403, origin, env);
+          }
+        }
 
         const userId = crypto.randomUUID();
         let publicId = "";
@@ -2057,6 +2181,10 @@ export default {
           const existing = await env.DB!.prepare("SELECT id FROM users WHERE email = ? LIMIT 1").bind(email).first();
           if (existing) return json({ error: "email_already_registered", message: "هذا البريد مسجل بالفعل، سجّل الدخول بدلًا من ذلك" }, 409, origin, env);
           throw error;
+        }
+        if (deviceId) {
+          await env.DB!.prepare("UPDATE users SET device_id = ? WHERE id = ?")
+            .bind(deviceId, userId).run().catch(() => null);
         }
         return json({ ok: true, accessToken: sessionToken, expiresAt, user: { id: userId, happy_id: publicId, email, name } }, 201, origin, env);
       } catch (error) {
@@ -3240,6 +3368,19 @@ export default {
           }
         } catch (globalBroadcastError) {
           console.warn("[gifts.global.broadcast] skipped", globalBroadcastError instanceof Error ? globalBroadcastError.message : "UnknownError");
+        }
+        // Gifts 1.3.11: the unified gift_logs row for supporters /
+        // my_gifts / summary (best-effort; the economy already settled).
+        try {
+          await env.DB!.prepare(
+            "INSERT OR IGNORE INTO gift_logs (gift_id, gift_name, gift_num, gift_price, total, sender_id, receiver_id, room_id, platform_obtain, receiver_obtain, source_type, idempotency_key, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+          ).bind(giftId, String(gift?.name ?? ""), quantity,
+            quantity > 0 ? Math.trunc(Number(transaction.coinCost ?? 0) / quantity) : Number(transaction.coinCost ?? 0),
+            Number(transaction.coinCost ?? 0), user.id, recipientUserId, roomId,
+            Number(transaction.appCoins ?? 0), Number(transaction.recipientCoins ?? 0),
+            "room", idempotencyKey, new Date().toISOString()).run();
+        } catch (logError) {
+          console.warn("[gifts.log] skipped", logError instanceof Error ? logError.message : "UnknownError");
         }
         return json({ ok: true, duplicate: false, transaction }, 201, origin, env);
       } catch (error) {

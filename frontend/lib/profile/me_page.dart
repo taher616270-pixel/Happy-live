@@ -5,10 +5,17 @@ import 'package:flutter/services.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:http/http.dart' as http;
 
+import '../account_switch/switch_accounts_page.dart';
 import '../appgo/appgo_settings.dart';
+import '../daily_prize/daily_prize_dialog.dart';
+import '../gifts/supporters_page.dart';
 import '../mall/mall_page.dart';
+import '../payment_gateways/charge_agency_page.dart';
+import '../ranking/rank_screen.dart';
+import '../voice_rooms/moments_page.dart';
 import '../theme/app_themes.dart';
 import '../widgets/centered_notification.dart';
+import 'member_card.dart';
 import 'profile_assets.dart';
 
 /// صفحة «أنا» بشكل حزمة البروفايل الأصلية: بطاقة رأس داكنة بالصورة
@@ -360,13 +367,42 @@ class ProfilePage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(displayName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: HL.text,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800)),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: HL.text,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.w800)),
+                          ),
+                          // Account Switch 1.1.20: the arrow beside the
+                          // name in the profile header (44x44 target).
+                          SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: IconButton(
+                              tooltip: 'تبديل الحساب',
+                              padding: EdgeInsets.zero,
+                              onPressed: accessToken.isEmpty
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                        MaterialPageRoute<void>(
+                                          builder: (_) => SwitchAccountsPage(
+                                            apiBase: apiBase,
+                                            accessToken: accessToken,
+                                          ),
+                                        ),
+                                      ),
+                              icon: Icon(Icons.keyboard_arrow_down_rounded,
+                                  color: HL.textSecondary),
+                            ),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: 5),
                       GestureDetector(
                         onTap: () {
@@ -611,6 +647,26 @@ class ProfilePage extends StatelessWidget {
       ('المتجر', ProfileAssets.shop, () => _openMall(context)),
       ('حقيبتي', ProfileAssets.decoration, () => _openBag(context)),
       ('المحظورون', ProfileAssets.black, () => _openSocial(context, 4)),
+      // ranking 1.8.0 زر الكأس + daily_prize 1.4.9 مدخل القائمة.
+      ('تصنيف', '../mobile/lib/src/features/profile/assets/me_looks/snapy/svc_rank.png',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => RankScreen(accessToken: accessToken, apiBase: apiBase)))),
+      ('تسجيل الدخول اليومي', DailyPrize.menuIcon,
+          () => DailyPrize.show(context, apiBase: apiBase, accessToken: accessToken)),
+      // gifts 1.3.11: الداعمون + الهدايا المرسلة بأيقونة الحزمة.
+      ('الداعمون', 'assets/gifts/gifts_192.webp',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => SupportersPage(accessToken: accessToken, apiBase: apiBase)))),
+      // moments 1.4.25 + payment-gateways 1.10.186 بأيقونات الحزم.
+      ('لحظات', 'assets/moments/moment.webp',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => MomentsPage(accessToken: accessToken)))),
+      ('وكالة الشحن', 'assets/payment_gateways/charge_agency.webp',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => ChargeAgencyPage(apiBase: apiBase, accessToken: accessToken)))),
+      ('الهدايا المرسلة', 'assets/gifts/briefcase.png',
+          () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => SupportersPage(accessToken: accessToken, apiBase: apiBase, sentOnly: true)))),
     ];
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 14),
@@ -897,20 +953,11 @@ class _ProfileSocialPageState extends State<ProfileSocialPage>
                             final name =
                                 (user['name'] ?? user['displayName'] ?? 'مستخدم')
                                     .toString();
-                            return ListTile(
-                              leading: HappyNetworkAvatar(
-                                url: (user['avatarUrl'] ?? user['avatar'] ?? '')
-                                    .toString(),
-                                size: 48,
-                                fallback: Text(name.characters.first,
-                                    style: TextStyle(color: HL.text)),
-                              ),
-                              title: Text(name,
-                                  style: TextStyle(color: HL.text)),
-                              subtitle: Text(
-                                  'ID: ${user['userCode'] ?? user['happy_id'] ?? user['id'] ?? ''}',
-                                  style:
-                                      TextStyle(color: HL.faint)),
+                            return MemberCard(
+                              name: name,
+                              avatarUrl: (user['avatarUrl'] ?? user['avatar'] ?? '').toString(),
+                              userCode: '${user['userCode'] ?? user['happy_id'] ?? user['id'] ?? ''}',
+                              country: '${user['country'] ?? ''}',
                               trailing: _rowAction(tab, user),
                             );
                           },

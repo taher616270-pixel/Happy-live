@@ -1,4 +1,5 @@
 import '../widgets/voice_seat_chair_icon.dart';
+import '../room_emoji/room_emoji.dart';
 import '../widgets/centered_notification.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -77,6 +78,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.showRoomActions = false,
     this.onRoomActions,
     this.onRoomTools,
+    this.onOpenEmoji,
     this.onMinimizeRoom,
     this.onCloseRoom,
     this.onPkReset,
@@ -170,6 +172,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final bool showRoomActions;
   final VoidCallback? onRoomActions;
   final VoidCallback? onRoomTools;
+  final VoidCallback? onOpenEmoji;
   final VoidCallback? onMinimizeRoom;
   final VoidCallback? onCloseRoom;
   final VoidCallback? onPkReset;
@@ -740,6 +743,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                       isSpeaking: isSpeaking,
                       isLocked: locked,
                       isOccupied: occupied,
+                      seatUserId: userId,
                       micStyleUrl: micStyleUrl,
                       micChairStyleUrl: micChairStyleUrl,
                       micLockStyleUrl: micLockStyleUrl,
@@ -2307,6 +2311,7 @@ Widget _roomActionButton({
                     isSpeaking: isSpeaking,
                       isLocked: locked,
                     isOccupied: occupied,
+                      seatUserId: (seat?['userId'] ?? '').toString(),
                     micStyleUrl: micStyleUrl,
                     micChairStyleUrl: micChairStyleUrl,
                     micLockStyleUrl: micLockStyleUrl,
@@ -2637,6 +2642,7 @@ Widget _roomActionButton({
                           isSpeaking: isSpeaking,
                           isLocked: locked,
                           isOccupied: occupied,
+                      seatUserId: (seat?['userId'] ?? '').toString(),
                           micStyleUrl: micStyleUrl,
                           micChairStyleUrl: micChairStyleUrl,
                           micLockStyleUrl: micLockStyleUrl,
@@ -3481,6 +3487,13 @@ Widget _roomActionButton({
               tool(
                   RoomPictureIcon(speakerMuted ? 'sound_off' : 'sound_on'),
                   onToggleSpeaker),
+              if (onOpenEmoji != null) ...[
+                const SizedBox(width: 12),
+                tool(
+                    const Icon(Icons.emoji_emotions,
+                        color: Colors.white, size: 28),
+                    onOpenEmoji),
+              ],
               if (isOnSeat) ...[
                 const SizedBox(width: 12),
                 tool(
@@ -3577,6 +3590,12 @@ Widget _roomActionButton({
       textDirection: TextDirection.rtl,
       children: [
         if (stage.compactBottom) Expanded(child: field) else field,
+        if (onOpenEmoji != null) ...[
+          const SizedBox(width: 10),
+          tool(
+              const Icon(Icons.emoji_emotions, color: Colors.white, size: 28),
+              onOpenEmoji),
+        ],
         const SizedBox(width: 10),
         tool(
             Icon(
@@ -3699,6 +3718,17 @@ Widget _roomActionButton({
             if (onPlayInteraction != null)
               RoomInteractionsButton(onPlay: onPlayInteraction!),
             if (onPlayInteraction != null) const SizedBox(width: 13),
+            if (onOpenEmoji != null) ...[
+              InkWell(
+                onTap: onOpenEmoji,
+                borderRadius: BorderRadius.circular(24),
+                child: const Padding(
+                  padding: EdgeInsets.all(3),
+                  child: Icon(Icons.emoji_emotions, color: Colors.white, size: 30),
+                ),
+              ),
+              const SizedBox(width: 13),
+            ],
             InkWell(
               onTap: onOpenGifts,
               borderRadius: BorderRadius.circular(24),
@@ -5457,11 +5487,13 @@ class _GoldenVoiceWave extends StatefulWidget {
     this.micChairOpacity = 100,
     this.micLockOpacity = 100,
     this.isOccupied = false,
+    this.seatUserId = '',
   });
 
   final bool isSpeaking;
   final bool isLocked;
   final bool isOccupied;
+  final String seatUserId;
   final Widget avatar;
   final double avatarSize;
   final double rippleStartSize;
@@ -5630,6 +5662,12 @@ class _GoldenVoiceWaveState extends State<_GoldenVoiceWave>
                   ? 1.0
                   : (widget.micStyleUrl.startsWith('https://') ? 0.76 : 1.0),
               child: widget.avatar,
+            ),
+          // Emoji 1.1.38: shown over the sender's seat, avatar-sized.
+          if (widget.isOccupied && widget.seatUserId.isNotEmpty)
+            Positioned.fill(
+              child: RoomEmojiSeatOverlay(
+                  userId: widget.seatUserId, size: widget.avatarSize),
             ),
         ],
       ),

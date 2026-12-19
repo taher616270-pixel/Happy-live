@@ -1,7 +1,7 @@
 // Admin panel collections (migration 0076): real CRUD storage for the panel
 // sections that have no dedicated Worker domain yet (agencies, charging,
-// weekly check-in, emojis, events, music, ranking frames, word filter,
-// splash banners and friends). Every record is a real D1
+// weekly check-in, events, ranking frames, word filter,
+// and friends). Every record is a real D1
 // row in panel_records, scoped by collection, created/edited/deleted from
 // the web panel (frontend/web/admin) and audited. Collections start empty;
 // nothing here is seeded with fake data. Before 0076 is applied the routes
@@ -19,22 +19,14 @@ export type PanelDeps = {
 export const PANEL_COLLECTIONS = [
   "agencies", "agency_members", "agency_hosts", "agency_requests",
   "agency_withdrawals", "agency_salaries", "agency_settings",
-  "splash_banners",
   "checkin_rewards", "checkin_records",
-  "emojis", "emoji_packs",
   "events", "event_rewards",
-  "music_tracks", "music_categories",
-  "charging_packages", "charging_orders", "charging_gateways",
-  "recharge_records", "withdrawals", "withdrawal_methods",
-  "exchange_rates", "vip_plans", "vip_subscriptions",
-  "coin_ledger", "diamond_ledger", "charging_settings",
+  "vip_plans", "vip_subscriptions",
+  "diamond_ledger",
   "support_categories",
   "ranking_frames", "ranking_settings",
   "room_categories", "room_targets", "room_bom",
-  "wallet_settings",
-  "device_accounts", "device_bans",
-  "word_filter",
-  "moments_comments",
+  "device_bans",
   "app_features", "developer_keys"
 ] as const;
 
