@@ -43,8 +43,10 @@ void main() {
 
     final nav =
         File('lib/widgets/custom_bottom_nav.dart').readAsStringSync();
-    // أسماء قاعدة App Go: Home وMine.
-    expect(nav, contains('الصفحة الرئيسية'));
+    // شريط صورة طاهر: حفلة/مباشر/اللحظات/فيديوهات/دردشة/أنا.
+    expect(nav, contains("'حفلة'"));
+    expect(nav, contains("'مباشر'"));
+    expect(nav, contains("'دردشة'"));
     expect(nav, contains("'أنا'"));
     expect(nav, isNot(contains('الخاص بي')));
 

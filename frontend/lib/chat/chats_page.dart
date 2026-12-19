@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'chat_api.dart';
 import 'chat_assets.dart';
@@ -473,6 +474,31 @@ class _ChatsPageState extends State<ChatsPage>
     );
   }
 
+  void _showMoreMenu() {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.card,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: SafeArea(
+          child: ListTile(
+            leading: Icon(Icons.image_outlined, color: HL.text),
+            title: Text(ChatStrings.mediaSettings,
+                style: TextStyle(color: HL.text)),
+            onTap: () {
+              Navigator.pop(sheetContext);
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const _MediaSettingsScreen()),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final searching = _search.text.trim().length >= 2;
@@ -523,6 +549,12 @@ class _ChatsPageState extends State<ChatsPage>
                           ? const [Tab(text: 'الكل'), Tab(text: 'غير مقروءة')]
                           : const [Tab(text: 'الكل')],
                     ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('chats_more_button'),
+                    icon: Icon(Icons.more_vert, color: HL.text),
+                    tooltip: 'المزيد',
+                    onPressed: _showMoreMenu,
                   ),
                 ],
               ),
@@ -914,5 +946,175 @@ class _ChatsPageState extends State<ChatsPage>
     if (diff.inHours < 24) return '${diff.inHours} س';
     if (diff.inDays < 7) return '${diff.inDays} ي';
     return '${date.day}/${date.month}';
+  }
+}
+
+
+/// إعدادات الوسائط كما في حزمة chat (media_settings_screen.dart):
+/// التحميل التلقائي للصور والفيديو ومتى يتم، محفوظة محليًا.
+class _MediaSettingsScreen extends StatefulWidget {
+  const _MediaSettingsScreen();
+
+  @override
+  State<_MediaSettingsScreen> createState() => _MediaSettingsScreenState();
+}
+
+class _MediaSettingsScreenState extends State<_MediaSettingsScreen> {
+  bool _autoPhotos = true;
+  bool _autoVideos = false;
+  String _policy = 'always';
+  bool _loaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _autoPhotos = prefs.getBool('chat_auto_download_photos') ?? true;
+      _autoVideos = prefs.getBool('chat_auto_download_videos') ?? false;
+      _policy = prefs.getString('chat_media_network_policy') ?? 'always';
+      _loaded = true;
+    });
+  }
+
+  Future<void> _setAuto(String key, bool value) async {
+    setState(() {
+      if (key == 'chat_auto_download_photos') {
+        _autoPhotos = value;
+      } else {
+        _autoVideos = value;
+      }
+    });
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(key, value);
+  }
+
+  Future<void> _setPolicy(String value) async {
+    setState(() => _policy = value);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('chat_media_network_policy', value);
+  }
+
+  Widget _section(String text) => Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 4),
+        child: Text(text,
+            style: TextStyle(
+                color: HL.text, fontSize: 15, fontWeight: FontWeight.w700)),
+      );
+
+  Widget _switchTile(Key key, String title, String subtitle, bool value,
+          ValueChanged<bool> onChanged) =>
+      Container(
+        key: key,
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        decoration: BoxDecoration(
+            color: HL.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+        child: Row(children: [
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title, style: TextStyle(color: HL.text, fontSize: 16)),
+                Text(subtitle,
+                    style: TextStyle(color: HL.textSecondary, fontSize: 13)),
+              ])),
+          Switch(value: value, onChanged: onChanged),
+        ]),
+      );
+
+  Widget _radioTile(String title, String subtitle, String value) {
+    final selected = _policy == value;
+    return InkWell(
+      onTap: () => _setPolicy(value),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? HL.primary.withValues(alpha: 0.10) : HL.surfaceAlt,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: selected ? HL.primary : Colors.transparent),
+        ),
+        child: Row(children: [
+          Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_off,
+              color: selected ? HL.primary : HL.textSecondary,
+              size: 22),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(title, style: TextStyle(color: HL.text, fontSize: 16)),
+                Text(subtitle,
+                    style: TextStyle(color: HL.textSecondary, fontSize: 13)),
+              ])),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: HL.background,
+        appBar: AppBar(
+          backgroundColor: HL.background,
+          foregroundColor: HL.text,
+          elevation: 0,
+          title: Text(ChatStrings.mediaSettings),
+        ),
+        body: !_loaded
+            ? const Center(child: CircularProgressIndicator())
+            : ListView(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                children: [
+                  _section('التحميل التلقائي'),
+                  _switchTile(
+                    const ValueKey('auto_download_photos'),
+                    'تحميل تلقائي للصور',
+                    _autoPhotos
+                        ? 'الصور تُحمَّل تلقائيًا'
+                        : 'يجب الضغط على الوسائط لتحميلها (يوفّر المزيد من البيانات)',
+                    _autoPhotos,
+                    (v) => _setAuto('chat_auto_download_photos', v),
+                  ),
+                  _switchTile(
+                    const ValueKey('auto_download_videos'),
+                    'تحميل تلقائي للفيديو',
+                    _autoVideos
+                        ? 'الفيديوهات تُحمَّل تلقائيًا'
+                        : 'يجب الضغط على الوسائط لتحميلها (يوفّر المزيد من البيانات)',
+                    _autoVideos,
+                    (v) => _setAuto('chat_auto_download_videos', v),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 4),
+                    child: Text('الرسائل الصوتية تُحمَّل تلقائيًا دائمًا',
+                        style:
+                            TextStyle(color: HL.textSecondary, fontSize: 13)),
+                  ),
+                  if (_autoPhotos || _autoVideos) ...[
+                    _section('متى يتم التحميل التلقائي'),
+                    _radioTile('دائمًا', 'Wi-Fi + بيانات الجوال', 'always'),
+                    _radioTile('Wi-Fi فقط', 'يوفّر بيانات الجوال', 'wifiOnly'),
+                    _radioTile('بيانات الجوال فقط',
+                        'مفيد إذا كان Wi-Fi محدودًا', 'mobileOnly'),
+                  ],
+                ],
+              ),
+      ),
+    );
   }
 }

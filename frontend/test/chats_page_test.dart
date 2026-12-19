@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:happy_live/chat/chats_page.dart';
+import 'package:happy_live/pack_assets/pack_asset_bundle.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -61,7 +63,8 @@ http.Client chatsClient() => MockClient((request) async {
       return jsonResponse({'ok': false}, 404);
     });
 
-Widget host(Widget child) => MaterialApp(home: child);
+Widget host(Widget child) => DefaultAssetBundle(
+    bundle: PackAssetBundle(), child: MaterialApp(home: child));
 
 void main() {
   testWidgets(
@@ -131,7 +134,8 @@ void main() {
     expect(opened?['otherUserId'], 'user-3');
   });
 
-  testWidgets('Media settings uses the exact pending message', (tester) async {
+  testWidgets('Media settings opens the package screen', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(host(ChatsPage(
       accessToken: 'token',
       apiBase: 'https://test.local/api/v1',
@@ -139,11 +143,12 @@ void main() {
       enableAutoRefresh: false,
     )));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('chats_chat_more_button')));
+    await tester.tap(find.byKey(const ValueKey('chats_more_button')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إعدادات الوسائط'));
-    await tester.pump();
-    expect(find.text('جاري تفعيل الميزة'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('التحميل التلقائي'), findsOneWidget);
+    expect(find.byKey(const ValueKey('auto_download_photos')), findsOneWidget);
+    expect(find.byKey(const ValueKey('auto_download_videos')), findsOneWidget);
   });
 }
