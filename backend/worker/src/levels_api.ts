@@ -4,8 +4,8 @@
 // * Every user has a wealth level (الثراء, from what he pays: gifts and
 //   purchases) and a charm level (الجاذبية, from what he receives).
 //   Each ladder is a table of tiers (level_tiers; type 1 = receiver /
-//   charm, type 2 = sender / wealth; type 5 = charge belongs to the
-//   levels_charge addon, which is not in this file, so no charge
+//   charm, type 2 = sender / wealth, type 5 = charge / الشحن
+//   (its tab shows beside wealth and charm at Taher's request)
 //   ladder is served here).
 // * The first level of both ladders is 0 with zero exp (there is no
 //   level-0 row: zero exp means level 0); a new user is 0 on both,
@@ -43,6 +43,7 @@ type Tier = { id: string; type: number; level: number; exp: number; img: string;
 
 const TYPE_RECEIVER = 1; // charm الجاذبية
 const TYPE_SENDER = 2; // wealth الثراء
+const TYPE_CHARGE = 5; // charge الشحن
 const SHOW_EVERY_LEVEL_UP_TO = 30;
 export const DEFAULT_FIRST_EXP = 500;
 export const DEFAULT_LAST_EXP = 50_000_000;
@@ -189,18 +190,20 @@ async function audit(db: D1Database, actor: LevelsAdmin, action: string,
 }
 
 export async function handleLevelsApi(
-  request: Request, env: { DB: D1Database }, deps: LevelsDeps
+  request: Request, env: { DB?: D1Database }, deps: LevelsDeps
 ): Promise<Response | null> {
   const url = new URL(request.url);
   const path = url.pathname;
   const original = ["/api/v1/user-levels", "/api/v1/users/level"];
   if (!path.startsWith("/api/v1/levels/") && !path.startsWith("/api/v1/admin/levels/")
     && !original.includes(path)) return null;
+  if (!env.DB) return deps.json({ error: "database_unavailable" }, 503);
   const db = env.DB;
   const now = new Date().toISOString();
   const tiers = await readTiers(db);
   const senderTiers = ladder(tiers, TYPE_SENDER);
   const receiverTiers = ladder(tiers, TYPE_RECEIVER);
+  const chargeTiers = ladder(tiers, TYPE_CHARGE);
 
   if (path.startsWith("/api/v1/admin/levels/")) {
     const actor = await deps.authenticatedAdmin(request, db);
@@ -237,11 +240,12 @@ export async function handleLevelsApi(
           totalChargeExp: totals?.chargeExp ?? 0,
           senderTiers: senderTiers.length,
           receiverTiers: receiverTiers.length,
+          chargeTiers: chargeTiers.length,
           topUsers: (top.results ?? []).map((row) => ({
             ...row,
             senderLevel: levelForExp(senderTiers, row.senderExp).level,
             receiverLevel: levelForExp(receiverTiers, row.receiverExp).level,
-            chargeLevel: 0
+            chargeLevel: levelForExp(chargeTiers, row.chargeExp).level
           }))
         }
       });
@@ -250,7 +254,7 @@ export async function handleLevelsApi(
     // The levels screen of the panel (vips): the wealth and charm
     // tier lists the admin adds his levels and pictures to.
     if (path === "/api/v1/admin/levels/tiers" && request.method === "GET") {
-      return deps.json({ ok: true, sender: senderTiers, receiver: receiverTiers, tiers });
+      return deps.json({ ok: true, sender: senderTiers, receiver: receiverTiers, charge: chargeTiers, tiers });
     }
 
     if (path === "/api/v1/admin/levels/tiers" && request.method === "POST") {
@@ -261,7 +265,7 @@ export async function handleLevelsApi(
       const exp = Math.trunc(Number(body.exp));
       const img = typeof body.img === "string" ? body.img.slice(0, 500) : "";
       const name = typeof body.name === "string" ? body.name.slice(0, 120) : "";
-      if ((type !== TYPE_RECEIVER && type !== TYPE_SENDER) || !(level >= 1) || !(exp >= 0)) {
+      if ((type !== TYPE_RECEIVER && type !== TYPE_SENDER && type !== TYPE_CHARGE) || !(level >= 1) || !(exp >= 0)) {
         return deps.json({ error: "invalid_tier" }, 400);
       }
       const id = typeof body.id === "string" && body.id ? body.id : crypto.randomUUID();
@@ -304,7 +308,7 @@ export async function handleLevelsApi(
         return deps.json({ error: "invalid_curve", message: (e as Error).message }, 400);
       }
       const result: Record<string, { created: number; updated: number; skipped?: boolean }> = {};
-      for (const [name, type] of [["wealth", TYPE_SENDER], ["charm", TYPE_RECEIVER]] as const) {
+      for (const [name, type] of [["wealth", TYPE_SENDER], ["charm", TYPE_RECEIVER], ["charge", TYPE_CHARGE]] as const) {
         const existing = ladder(tiers, type);
         if (existing.length > 0 && !force) {
           result[name] = { created: 0, updated: 0, skipped: true };
@@ -327,7 +331,7 @@ export async function handleLevelsApi(
             // المستوى» images, the rest completed in the same
             // style) are seeded in img as badge:<side>:<decade>,
             // editable/uploadable in the dashboard.
-            const badgeSide = type === 2 ? "sender" : "receiver";
+            const badgeSide = type === 2 ? "sender" : type === 5 ? "charge" : "receiver";
             const badgeImg =
               `badge:${badgeSide}:${Math.min(100, Math.ceil(level / 10) * 10)}`;
             statements.push(db.prepare(
@@ -417,6 +421,7 @@ export async function handleLevelsApi(
     const { senderExp, receiverExp, chargeExp } = await readUserExp(db, viewer.id);
     const sender = levelForExp(senderTiers, senderExp);
     const receiver = levelForExp(receiverTiers, receiverExp);
+    const charge = levelForExp(chargeTiers, chargeExp);
     return deps.json({
       ok: true,
       level: {
@@ -426,8 +431,9 @@ export async function handleLevelsApi(
         receiverExp, receiverLevel: receiver.level, receiverNextLevel: receiver.nextLevel,
         receiverNextLevelExp: receiver.nextLevelExp, receiverRemaining: receiver.remaining,
         receiverProgress: receiver.progress, receiverBadge: receiver.badge,
-        chargeExp, chargeLevel: 0, chargeNextLevel: 0,
-        chargeNextLevelExp: 0, chargeRemaining: 0, chargeProgress: 1
+        chargeExp, chargeLevel: charge.level, chargeNextLevel: charge.nextLevel,
+        chargeNextLevelExp: charge.nextLevelExp, chargeRemaining: charge.remaining,
+        chargeProgress: charge.progress, chargeBadge: charge.badge
       },
       // users/level answer shape of the source.
       sender_level: sender.level,
@@ -452,7 +458,7 @@ export async function handleLevelsApi(
       sender: badgeChunks(senderTiers),
       reciver: badgeChunks(receiverTiers),
       receiver: badgeChunks(receiverTiers),
-      charge: []
+      charge: badgeChunks(chargeTiers)
     });
   }
 
@@ -464,7 +470,8 @@ export async function handleLevelsApi(
       const exp = await readUserExp(db, id);
       identity[id] =
         `${levelForExp(senderTiers, exp.senderExp).level},` +
-        `${levelForExp(receiverTiers, exp.receiverExp).level},0`;
+        `${levelForExp(receiverTiers, exp.receiverExp).level},` +
+        `${levelForExp(chargeTiers, exp.chargeExp).level}`;
     }
     return deps.json({ ok: true, identity });
   }
@@ -474,6 +481,7 @@ export async function handleLevelsApi(
     const catalog: Record<string, { img: string }> = {};
     for (const tier of senderTiers) catalog[`s${tier.level}`] = { img: tier.img ?? "" };
     for (const tier of receiverTiers) catalog[`r${tier.level}`] = { img: tier.img ?? "" };
+    for (const tier of chargeTiers) catalog[`c${tier.level}`] = { img: tier.img ?? "" };
     return deps.json({ ok: true, catalog });
   }
 
@@ -482,6 +490,7 @@ export async function handleLevelsApi(
       ok: true,
       sender: senderTiers,
       receiver: receiverTiers,
+      charge: chargeTiers,
       levels: senderTiers.map((t) => ({ level: t.level, expRequired: t.exp, img: t.img, name: t.name }))
     });
   }

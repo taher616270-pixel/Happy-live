@@ -41,12 +41,13 @@ class LevelsPage extends StatefulWidget {
 class _LevelsPageState extends State<LevelsPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(
-      length: 2, vsync: this, initialIndex: widget.initialTab.clamp(0, 1));
+      length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _level = {};
   List<Map<String, dynamic>> _senderBadges = const [];
   List<Map<String, dynamic>> _receiverBadges = const [];
+  List<Map<String, dynamic>> _chargeBadges = const [];
 
   Map<String, String> get _headers => {
         'Authorization': 'Bearer ${widget.accessToken}',
@@ -100,6 +101,7 @@ class _LevelsPageState extends State<LevelsPage>
             : {};
         _senderBadges = rows(badges['sender']);
         _receiverBadges = rows(badges['reciver'] ?? badges['receiver']);
+        _chargeBadges = rows(badges['charge']);
         _loading = false;
       });
     } catch (e) {
@@ -402,15 +404,14 @@ class _LevelsPageState extends State<LevelsPage>
     // zero exp; level 1 is a step above zero (500 until the admin
     // changes the tiers in the dashboard).
     final wealth = index == 0;
-    final level = wealth ? _num('senderLevel') : _num('receiverLevel');
-    final nextLevel =
-        wealth ? _num('senderNextLevel') : _num('receiverNextLevel');
-    final exp = wealth ? _num('senderExp') : _num('receiverExp');
-    final remaining =
-        wealth ? _num('senderRemaining') : _num('receiverRemaining');
-    final progress =
-        wealth ? _dbl('senderProgress') : _dbl('receiverProgress');
-    final rows = wealth ? _senderBadges : _receiverBadges;
+    final charge = index == 2;
+    final prefix = wealth ? 'sender' : charge ? 'charge' : 'receiver';
+    final level = _num('${prefix}Level');
+    final nextLevel = _num('${prefix}NextLevel');
+    final exp = _num('${prefix}Exp');
+    final remaining = _num('${prefix}Remaining');
+    final progress = _dbl('${prefix}Progress');
+    final rows = wealth ? _senderBadges : charge ? _chargeBadges : _receiverBadges;
     if (rows.isEmpty) {
       // Installed empty: no ladder yet, level 0 and an empty badge.
       return RefreshIndicator(
@@ -419,7 +420,7 @@ class _LevelsPageState extends State<LevelsPage>
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             _card(
-              title: wealth ? 'مستوى الثراء' : 'مستوى الجاذبية',
+              title: wealth ? 'مستوى الثراء' : charge ? 'مستوى الشحن' : 'مستوى الجاذبية',
               level: level,
               nextLevel: nextLevel,
               exp: exp,
@@ -449,19 +450,21 @@ class _LevelsPageState extends State<LevelsPage>
     }
     return _ladderView(
       card: _card(
-        title: wealth ? 'مستوى الثراء' : 'مستوى الجاذبية',
+        title: wealth ? 'مستوى الثراء' : charge ? 'مستوى الشحن' : 'مستوى الجاذبية',
         level: level,
         nextLevel: nextLevel,
         exp: exp,
         remaining: remaining,
         progress: progress,
       ),
-      descriptionTitle: wealth ? 'وصف مستوى الثراء' : 'وصف مستوى الجاذبية',
+      descriptionTitle: wealth ? 'وصف مستوى الثراء' : charge ? 'وصف مستوى الشحن' : 'وصف مستوى الجاذبية',
       description: wealth
           ? 'إرسال الهدايا يزيد خبرة الثراء. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.'
-          : 'استلام الهدايا يزيد خبرة الجاذبية. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.',
+          : charge
+              ? 'الشحن يزيد خبرة الشحن. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.'
+              : 'استلام الهدايا يزيد خبرة الجاذبية. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.',
       rows: rows,
-      side: wealth ? 'sender' : 'receiver',
+      side: wealth ? 'sender' : charge ? 'charge' : 'receiver',
     );
   }
 
@@ -485,6 +488,7 @@ class _LevelsPageState extends State<LevelsPage>
             tabs: const [
               Tab(text: 'الثراء'),
               Tab(text: 'الجاذبية'),
+              Tab(text: 'الشحن'),
             ],
           ),
         ),
@@ -522,7 +526,7 @@ class _LevelsPageState extends State<LevelsPage>
                   )
                 : TabBarView(
                     controller: _tabs,
-                    children: [_tabBody(0), _tabBody(1)],
+                    children: [_tabBody(0), _tabBody(1), _tabBody(2)],
                   ),
       ),
     );
