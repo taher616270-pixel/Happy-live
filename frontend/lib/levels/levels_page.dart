@@ -5,9 +5,10 @@ import 'package:http/http.dart' as http;
 
 import '../theme/app_themes.dart';
 import '../widgets/happy_network_image.dart';
+import 'level_badges_art.dart';
 
 /// شاشة المستوى بشكل حزمة levels 2.22.1 الأصلية تمامًا (level_page.dart):
-/// عنوان «المستوى»، تبويبات الثراء/الجاذبية (والشحن تبويب الإضافة) داخل
+/// عنوان «المستوى»، تبويبا الثراء/الجاذبية داخل
 /// الترويسة، بطاقة المستوى بلون التطبيق مع الصورة وشريط التقدم ورقمي
 /// الخبرة، ثم وصف السلم وجدول أيقونات المستوى (المستوى | أيقونات
 /// المستوى) بصفوف النطاقات. الثراء خبرة الإرسال والجاذبية خبرة الاستلام
@@ -40,13 +41,12 @@ class LevelsPage extends StatefulWidget {
 class _LevelsPageState extends State<LevelsPage>
     with SingleTickerProviderStateMixin {
   late final TabController _tabs = TabController(
-      length: 3, vsync: this, initialIndex: widget.initialTab.clamp(0, 2));
+      length: 2, vsync: this, initialIndex: widget.initialTab.clamp(0, 1));
   bool _loading = true;
   String? _error;
   Map<String, dynamic> _level = {};
   List<Map<String, dynamic>> _senderBadges = const [];
   List<Map<String, dynamic>> _receiverBadges = const [];
-  List<Map<String, dynamic>> _chargeBadges = const [];
 
   Map<String, String> get _headers => {
         'Authorization': 'Bearer ${widget.accessToken}',
@@ -100,7 +100,6 @@ class _LevelsPageState extends State<LevelsPage>
             : {};
         _senderBadges = rows(badges['sender']);
         _receiverBadges = rows(badges['reciver'] ?? badges['receiver']);
-        _chargeBadges = rows(badges['charge']);
         _loading = false;
       });
     } catch (e) {
@@ -123,6 +122,7 @@ class _LevelsPageState extends State<LevelsPage>
   Widget _card({
     required String title,
     required int level,
+    required int nextLevel,
     required int exp,
     required int remaining,
     required double progress,
@@ -214,7 +214,7 @@ class _LevelsPageState extends State<LevelsPage>
                                   Text('المستوى $level',
                                       style:
                                           TextStyle(color: ink, fontSize: 15)),
-                                  Text('المستوى ${level + 1}',
+                                  Text('المستوى $nextLevel',
                                       style:
                                           TextStyle(color: ink, fontSize: 15)),
                                 ],
@@ -283,7 +283,7 @@ class _LevelsPageState extends State<LevelsPage>
 
   /// LevelIconsTable of the source: header row (المستوى | أيقونات المستوى),
   /// then a striped row per range with its icon (70x25).
-  Widget _iconsTable(List<Map<String, dynamic>> rows) {
+  Widget _iconsTable(List<Map<String, dynamic>> rows, String side) {
     final ink = HL.text;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -322,7 +322,7 @@ class _LevelsPageState extends State<LevelsPage>
                           ? '${row['minlevel'] ?? ''}'
                           : '${row['minlevel'] ?? ''}-${row['maxlevel'] ?? ''}',
                       style: TextStyle(color: ink, fontSize: 16)),
-                  _badgeImage(row),
+                  _badgeImage(row, side),
                 ],
               ),
             ),
@@ -331,24 +331,28 @@ class _LevelsPageState extends State<LevelsPage>
     );
   }
 
-  Widget _badgeImage(Map<String, dynamic> badge) {
+  Widget _badgeImage(Map<String, dynamic> badge, String side) {
     final icon = (badge['badge'] ?? badge['icon'] ?? '').toString();
+    // badge:<decade> in level_tiers.img: Taher's badge plates
+    // (Lv.10..Lv.90) extracted from his «أيقونات المستوى» image.
+    if (icon.startsWith('badge:')) {
+      final parts = icon.split(':');
+      final decade = int.tryParse(parts.last) ?? 0;
+      final badgeSide = parts.length > 2 ? parts[1] : side;
+      return LevelBadgeArt(level: decade, side: badgeSide);
+    }
     if (icon.startsWith('http')) {
       return Image.network(icon,
           width: 70,
           height: 25,
           fit: BoxFit.contain,
-          errorBuilder: (_, __, ___) => Image.asset(
-              '../mobile/lib/src/features/levels/assets/icons/levels.webp',
-              width: 70,
-              height: 25,
-              fit: BoxFit.contain));
+          errorBuilder: (_, __, ___) =>
+              const SizedBox(width: 70, height: 25));
     }
-    return Image.asset(
-        '../mobile/lib/src/features/levels/assets/icons/levels.webp',
-        width: 70,
-        height: 25,
-        fit: BoxFit.contain);
+    // No picture uploaded for this tier: Taher's decade plate for
+    // the range (Lv.10..Lv.90), empty below Lv.10.
+    final maxLevel = (badge['maxlevel'] as num?)?.toInt() ?? 0;
+    return LevelBadgeArt(level: maxLevel, side: side);
   }
 
   /// LevelLadderView of the source: card, description, icons table.
@@ -357,6 +361,7 @@ class _LevelsPageState extends State<LevelsPage>
     required String descriptionTitle,
     required String description,
     required List<Map<String, dynamic>> rows,
+    required String side,
   }) {
     return RefreshIndicator(
       onRefresh: _load,
@@ -382,7 +387,7 @@ class _LevelsPageState extends State<LevelsPage>
               ),
             ),
             const SizedBox(height: 20),
-            _iconsTable(rows),
+            _iconsTable(rows, side),
             const SizedBox(height: 20),
           ],
         ),
@@ -391,37 +396,62 @@ class _LevelsPageState extends State<LevelsPage>
   }
 
   Widget _tabBody(int index) {
-    // sender = wealth (الثراء), reciever = charm (الجاذبية), charge addon.
+    // sender = wealth (الثراء, type 2), reciever = charm (الجاذبية,
+    // type 1). The charge ladder is the levels_charge addon, not in
+    // this file, so it has no tab here. Ladders start at level 0 with
+    // zero exp; level 1 is a step above zero (500 until the admin
+    // changes the tiers in the dashboard).
     final wealth = index == 0;
-    final charge = index == 2;
-    final level = charge
-        ? _num('chargeLevel')
-        : wealth
-            ? _num('senderLevel')
-            : _num('receiverLevel');
-    final exp = charge
-        ? _num('chargeExp')
-        : wealth
-            ? _num('senderExp')
-            : _num('receiverExp');
-    final remaining = charge
-        ? _num('chargeRemaining')
-        : wealth
-            ? _num('senderRemaining')
-            : _num('receiverRemaining');
-    final progress = charge
-        ? _dbl('chargeProgress')
-        : wealth
-            ? _dbl('senderProgress')
-            : _dbl('receiverProgress');
+    final level = wealth ? _num('senderLevel') : _num('receiverLevel');
+    final nextLevel =
+        wealth ? _num('senderNextLevel') : _num('receiverNextLevel');
+    final exp = wealth ? _num('senderExp') : _num('receiverExp');
+    final remaining =
+        wealth ? _num('senderRemaining') : _num('receiverRemaining');
+    final progress =
+        wealth ? _dbl('senderProgress') : _dbl('receiverProgress');
+    final rows = wealth ? _senderBadges : _receiverBadges;
+    if (rows.isEmpty) {
+      // Installed empty: no ladder yet, level 0 and an empty badge.
+      return RefreshIndicator(
+        onRefresh: _load,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            _card(
+              title: wealth ? 'مستوى الثراء' : 'مستوى الجاذبية',
+              level: level,
+              nextLevel: nextLevel,
+              exp: exp,
+              remaining: remaining,
+              progress: progress,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Text('لا توجد مستويات متاحة',
+                      style: TextStyle(
+                          color: HL.text,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Text(
+                      'لم نتمكن من العثور على أي مستويات. يرجى المحاولة مرة أخرى لاحقًا.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: HL.textSecondary)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return _ladderView(
       card: _card(
-        title: charge
-            ? 'مستوى الشحن'
-            : wealth
-                ? 'مستوى الثراء'
-                : 'مستوى الجاذبية',
+        title: wealth ? 'مستوى الثراء' : 'مستوى الجاذبية',
         level: level,
+        nextLevel: nextLevel,
         exp: exp,
         remaining: remaining,
         progress: progress,
@@ -430,11 +460,8 @@ class _LevelsPageState extends State<LevelsPage>
       description: wealth
           ? 'إرسال الهدايا يزيد خبرة الثراء. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.'
           : 'استلام الهدايا يزيد خبرة الجاذبية. ومع ترقية مستواك، سيتغير لون أيقونة مستواك وفقًا لذلك.',
-      rows: charge
-          ? _chargeBadges
-          : wealth
-              ? _senderBadges
-              : _receiverBadges,
+      rows: rows,
+      side: wealth ? 'sender' : 'receiver',
     );
   }
 
@@ -458,7 +485,6 @@ class _LevelsPageState extends State<LevelsPage>
             tabs: const [
               Tab(text: 'الثراء'),
               Tab(text: 'الجاذبية'),
-              Tab(text: 'الشحن'),
             ],
           ),
         ),
@@ -496,7 +522,7 @@ class _LevelsPageState extends State<LevelsPage>
                   )
                 : TabBarView(
                     controller: _tabs,
-                    children: [_tabBody(0), _tabBody(1), _tabBody(2)],
+                    children: [_tabBody(0), _tabBody(1)],
                   ),
       ),
     );
@@ -505,12 +531,17 @@ class _LevelsPageState extends State<LevelsPage>
 
 /// شارة مستوى صغيرة كما في الحزمة (Lv.{level}).
 class LevelChip extends StatelessWidget {
-  const LevelChip({super.key, required this.level, this.color});
+  const LevelChip({super.key, required this.level, this.color, this.side = 'sender'});
   final int level;
+  final String side;
   final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    // Beside the name the badge plate itself shows (Lv.10..Lv.90).
+    if (levelBadgeDecade(level) != null) {
+      return LevelBadgeArt(level: level, side: side, width: 56, height: 20);
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(

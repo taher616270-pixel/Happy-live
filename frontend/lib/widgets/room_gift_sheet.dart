@@ -29,7 +29,9 @@ Future<void> showRoomGiftSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: HL.c(0x66000000),
+    // sheet.scene (themes 1.18.5): mico clear barrier, asri/classic
+    // the base barrier.
+    barrierColor: HL.sheetScene.barrier ?? HL.c(0x66000000),
     builder: (_) => _RoomGiftSheet(
       balance: balance,
       avatarUrl: avatarUrl,
@@ -296,8 +298,14 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * .56,
         decoration: BoxDecoration(
-          color: HL.c(0xF20B0912),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
+          // gifts.sheet (themes 1.18.5): modern (عصري/نقي), mico,
+          // nuo (Naddy Star), snapy (V-One), zujaji wear the theme
+          // sheet scene; classic is the sheet's own dark look.
+          color: HL.look('gifts.sheet') == 'classic'
+              ? HL.c(0xF20B0912)
+              : HL.sheetScene.surface,
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(HL.sheetScene.radius)),
           border: Border(top: BorderSide(color: HL.c(0x33E8C477))),
         ),
         child: SafeArea(

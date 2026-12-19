@@ -104,12 +104,19 @@ class HappyLiveApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // App Go base: language + appearance choices repaint the whole app.
-    return ValueListenableBuilder<String>(
-      valueListenable: AppGoPrefs.language,
-      builder: (context, language, _) => ValueListenableBuilder<String>(
-        valueListenable: AppGoPrefs.themeChoice,
-        builder: (context, themeChoice, _) => _buildApp(language, themeChoice),
+    // App Go base: language + appearance choices repaint the whole app,
+    // and so does the active theme (themes 1.18.5): turning a theme on
+    // in the dashboard redraws every page in its look at once, and
+    // كلاسيك (empty looks) returns every page to its own classic look.
+    return ValueListenableBuilder<int>(
+      valueListenable: HL.revision,
+      builder: (context, _, __) => ValueListenableBuilder<String>(
+        valueListenable: AppGoPrefs.language,
+        builder: (context, language, _) => ValueListenableBuilder<String>(
+          valueListenable: AppGoPrefs.themeChoice,
+          builder: (context, themeChoice, _) =>
+              _buildApp(language, themeChoice),
+        ),
       ),
     );
   }
@@ -118,8 +125,14 @@ class HappyLiveApp extends StatelessWidget {
     final systemDark =
         WidgetsBinding.instance.platformDispatcher.platformBrightness ==
             Brightness.dark;
-    final effectiveDark =
-        themeChoice == 'dark' || (themeChoice == 'system' && systemDark);
+    // themes.mode (themes 1.18.5): light keeps the light palette until
+    // the user picks dark; follow follows the phone.
+    final themeForcesLight =
+        HL.looks.value['themes.mode'] == 'light' && themeChoice != 'dark';
+    final effectiveDark = !themeForcesLight &&
+        (themeChoice == 'dark' || (themeChoice == 'system' && systemDark));
+    HL.brightness.value =
+        effectiveDark ? Brightness.dark : Brightness.light;
     return MaterialApp(
       title: 'Happy Live',
       debugShowCheckedModeBanner: false,
@@ -172,8 +185,8 @@ class HappyLiveApp extends StatelessWidget {
           ),
         );
       },
-      themeMode: AppGoPrefs.themeMode,
-      theme: ThemeData(
+      themeMode: effectiveDark ? ThemeMode.dark : ThemeMode.light,
+      theme: HL.themeData(ThemeData(
         brightness: Brightness.light,
         scaffoldBackgroundColor: Colors.transparent,
         colorScheme: ColorScheme.light(
@@ -183,7 +196,7 @@ class HappyLiveApp extends StatelessWidget {
         ),
         useMaterial3: true,
         fontFamily: 'Tajawal',
-      ),
+      )),
       darkTheme: HL.themeData(ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.transparent,
@@ -833,7 +846,14 @@ class _LoginPageState extends State<LoginPage> {
   Color get _tgOnPrimary => HL.onPrimary;
   Color get _tgInk => HL.background;
   Color get _tgDeep => HL.backgroundAlt;
-  List<Color> get _tgGlows => [HL.primary, HL.secondary, HL.primary];
+  // auth.welcome / auth.login (themes 1.18.5): gradient is the look
+  // عصري and زجاجي pick — dark gradient with pink blurred circles in
+  // the file, here the palette's own glow roles; كلاسيك is the plain
+  // panel backdrop with no glows.
+  bool get _gradientLook =>
+      HL.look(_showEmailForm ? 'auth.login' : 'auth.welcome') == 'gradient';
+  List<Color> get _tgGlows =>
+      _gradientLook ? [HL.glow1, HL.glow2, HL.glow3] : const [];
 
   void _openEmailForm({required bool register}) {
     setState(() {
@@ -932,9 +952,9 @@ class _LoginPageState extends State<LoginPage> {
       ),
       child: Stack(
         children: [
-          glow(glows[0], top: -60, right: -80),
-          glow(glows[1], top: 220, left: -100),
-          glow(glows[2], bottom: -40, right: 20),
+          if (glows.length > 0) glow(glows[0], top: -60, right: -80),
+          if (glows.length > 1) glow(glows[1], top: 220, left: -100),
+          if (glows.length > 2) glow(glows[2], bottom: -40, right: 20),
         ],
       ),
     );

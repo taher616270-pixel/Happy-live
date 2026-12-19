@@ -37,6 +37,14 @@ class CustomBottomNav extends StatelessWidget {
         final bottomInset = MediaQuery.of(context).padding.bottom;
         final floating = look == 'floating';
         final compact = look == 'compact';
+        // layout.shell (themes 1.18.5): party names the rooms tab
+        // «حفلة» and keeps opened tabs alive; audio_social (ميكو) is
+        // Home / Audio / Chat / Moments / Reels / Me, every one an
+        // icon — here: الرئيسية، حفلة، الرسائل، اللحظات، أنا.
+        final audioSocial = shell == 'audio_social';
+        final ordered = audioSocial
+            ? [items[0], items[1], items[3], items[2], items[4]]
+            : items;
         final bar = Container(
           width: double.infinity,
           margin: floating ? const EdgeInsets.fromLTRB(16, 0, 16, 10) : EdgeInsets.zero,
@@ -57,8 +65,11 @@ class CustomBottomNav extends StatelessWidget {
           ),
           child: Row(
             children: [
-              for (final item in items)
-                Expanded(child: _item(item.$1, item.$2, _label(item.$1, item.$3, shell), look)),
+              for (final item in ordered)
+                Expanded(
+                    child: _item(item.$1, item.$2,
+                        _label(item.$1, item.$3, shell), look,
+                        iconsOnly: audioSocial)),
             ],
           ),
         );
@@ -73,10 +84,11 @@ class CustomBottomNav extends StatelessWidget {
     return label;
   }
 
-  Widget _item(int index, IconData icon, String label, String look) {
+  Widget _item(int index, IconData icon, String label, String look,
+      {bool iconsOnly = false}) {
     final active = currentIndex == index;
     final color = active ? HL.navActive : HL.navInactive;
-    final iconsOnly = look == 'icons_only';
+    iconsOnly = iconsOnly || look == 'icons_only';
     final center = look == 'floating' && index == 2;
     final Widget picture;
     if (look == 'nuo' || look == 'snapy' || look == 'mico') {

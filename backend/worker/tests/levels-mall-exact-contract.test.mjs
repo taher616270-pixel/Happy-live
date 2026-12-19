@@ -33,3 +33,21 @@ test("mall 2.1.136: original endpoint names answer", () => {
   }
   assert.match(mall, /WARE_TYPES = \[5, 4, 6, 28, 12\]/);
 });
+
+test("levels 2.22.1: tiers seeded ready with badge plates, ladders start at 0", () => {
+  const tiers = readFileSync(
+    new URL("../migrations/0081_levels_tiers.sql", import.meta.url), "utf8");
+  assert.match(tiers, /CREATE TABLE IF NOT EXISTS level_tiers/);
+  assert.ok(tiers.includes("INSERT OR IGNORE INTO level_tiers"), "seeded ready");
+  for (const decade of [10,20,30,40,50,60,70,80,90,100]) {
+    assert.ok(tiers.includes(`badge:sender:${decade}`), `sender badge ${decade}`);
+    assert.ok(tiers.includes(`badge:receiver:${decade}`), `receiver badge ${decade}`);
+  }
+  assert.match(tiers, /exp_charge_percentage/);
+  assert.match(levels, /level_tiers/);
+  assert.match(levels, /DEFAULT_FIRST_EXP = 500/);
+  assert.match(levels, /DEFAULT_LAST_EXP = 50_000_000/);
+  assert.match(levels, /SHOW_EVERY_LEVEL_UP_TO = 30/);
+  assert.ok(!levels.includes("curve_multiplier"), "invented curve removed");
+  assert.ok(!levels.includes("exp_per_level"), "invented curve removed");
+});

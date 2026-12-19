@@ -174,6 +174,64 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // profile.me (themes 1.18.5), labels verbatim from the file:
+    // classic كلاسيكي (بطاقة من الأيقونات), grid شبكة اختصارات (عصري),
+    // chips شرائح وأيقونات سريعة (زجاجي), header_art غلاف فني مع
+    // شبكات أيقونات (نقي), mico رأس متدرّج مع زرّين للرصيد وبانر VIP
+    // وبلاطات (ميكو), nuo Naddy Star, snapy V-One. Same sections and
+    // buttons; the look picks their order and the header's dress.
+    final look = HL.look('profile.me');
+    final sections = <Widget>[];
+    void add(Widget w) {
+      if (sections.isNotEmpty) sections.add(const SizedBox(height: 14));
+      sections.add(w);
+    }
+
+    switch (look) {
+      case 'grid':
+        add(_header(context));
+        add(_gridCard(context));
+        add(_walletBanner(context));
+        add(_vipWealthCards(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+      case 'chips':
+        add(_header(context));
+        add(_quickChips(context));
+        add(_walletBanner(context));
+        add(_gridCard(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+      case 'header_art':
+        add(ThemeHeader(child: _header(context)));
+        add(_gridCard(context));
+        add(_walletBanner(context));
+        add(_vipWealthCards(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+      case 'mico':
+        add(ThemeHeader(child: _header(context)));
+        add(_balanceButtons(context));
+        add(_vipWealthCards(context));
+        add(_gridCard(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+      case 'nuo':
+      case 'snapy':
+        add(ThemeHeader(child: _header(context)));
+        add(_walletBanner(context));
+        add(_gridCard(context));
+        add(_vipWealthCards(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+      default: // classic: the page's own look
+        add(_header(context));
+        add(_walletBanner(context));
+        add(_vipWealthCards(context));
+        add(_gridCard(context));
+        add(_rowsCard(context));
+        add(_settingsCard(context));
+    }
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
@@ -182,23 +240,69 @@ class ProfilePage extends StatelessWidget {
           bottom: false,
           child: SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 24),
-            child: Column(
-              children: [
-                _header(context),
-                const SizedBox(height: 14),
-                _walletBanner(context),
-                const SizedBox(height: 14),
-                _vipWealthCards(context),
-                const SizedBox(height: 14),
-                _gridCard(context),
-                const SizedBox(height: 14),
-                _rowsCard(context),
-                const SizedBox(height: 14),
-                _settingsCard(context),
-              ],
-            ),
+            child: Column(children: sections),
           ),
         ),
+      ),
+    );
+  }
+
+  /// chips look: quick-action chips above the sections.
+  Widget _quickChips(BuildContext context) {
+    final chips = <(String, VoidCallback?)>[
+      ('محفظتي', onWallet),
+      ('المتجر', () => _openMall(context)),
+      ('حقيبتي', () => _openBag(context)),
+      ('المستوى', onLevel),
+      ('الأوسمة', onMedals),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final (label, onTap) in chips)
+            ActionChip(
+              label: Text(label),
+              onPressed: onTap,
+              backgroundColor: _cardBg,
+              side: BorderSide(color: _cardBorder),
+              labelStyle: TextStyle(
+                  color: HL.text, fontSize: 13, fontWeight: FontWeight.w700),
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// mico look: two balance buttons under the gradient header.
+  Widget _balanceButtons(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: [
+          Expanded(
+            child: FilledButton.icon(
+              onPressed: onWallet,
+              icon: const Icon(Icons.account_balance_wallet_rounded),
+              label: Text('الكوينز $balance'),
+              style: FilledButton.styleFrom(
+                  backgroundColor: HL.primary, foregroundColor: HL.onPrimary),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: onLevel,
+              icon: const Icon(Icons.military_tech_rounded),
+              label: const Text('المستوى'),
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: HL.primary,
+                  side: BorderSide(color: HL.primary)),
+            ),
+          ),
+        ],
       ),
     );
   }

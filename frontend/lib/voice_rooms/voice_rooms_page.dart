@@ -282,8 +282,53 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
     }
   }
 
+  Widget _categoryChips() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          ChoiceChip(
+            label: const Text('الكل'),
+            selected: _category.isEmpty,
+            onSelected: (_) {
+              setState(() => _category = '');
+              _load();
+            },
+          ),
+          for (final c in _categories) ...[
+            const SizedBox(width: 8),
+            ChoiceChip(
+              label: Text('${c['name']}'),
+              selected: _category == '${c['id']}',
+              onSelected: (_) {
+                setState(() => _category = '${c['id']}');
+                _load();
+              },
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // voice_rooms.home / voice_rooms.header (themes 1.18.5):
+    // classic is the page's own look; header_tabs (عصري), mico, nuo
+    // (Naddy Star) and snapy (V-One) draw the title and tabs inside
+    // the theme header; sticky_tabs (نقي) and chip_filters (زجاجي)
+    // put the category chips first.
+    final homeLook = HL.look('voice_rooms.home');
+    final headerLook = HL.look('voice_rooms.header');
+    final inHeader = homeLook == 'header_tabs' ||
+        homeLook == 'mico' ||
+        homeLook == 'nuo' ||
+        homeLook == 'snapy' ||
+        headerLook == 'mico' ||
+        headerLook == 'nuo' ||
+        headerLook == 'snapy' ||
+        headerLook == 'bar_games';
+    final chipsFirst = homeLook == 'sticky_tabs' || homeLook == 'chip_filters';
     final visible = _tab == 1
         ? _rooms.where((r) => (r['visitorsCount'] as num? ?? 0) > 0).toList()
         : _rooms;
@@ -301,7 +346,52 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
             children: [
-              Row(
+              if (inHeader)
+                ThemeHeader(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text('Happy Live',
+                                  style: TextStyle(
+                                      color: HL.onHeader,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w900)),
+                            ),
+                            IconButton(
+                              tooltip: 'بحث',
+                              onPressed: _load,
+                              icon: Icon(Icons.search_rounded,
+                                  color: HL.onHeader),
+                            ),
+                            IconButton(
+                              tooltip: 'تحديث',
+                              onPressed: _load,
+                              icon: Icon(Icons.refresh_rounded,
+                                  color: HL.onHeader),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        SegmentedButton<int>(
+                          segments: const [
+                            ButtonSegment(value: 0, label: Text('اكتشف')),
+                            ButtonSegment(value: 1, label: Text('مباشر')),
+                          ],
+                          selected: {_tab},
+                          onSelectionChanged: (value) =>
+                              setState(() => _tab = value.first),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Row(
                 children: [
                   const Expanded(
                     child: Text('Happy Live',
@@ -320,16 +410,22 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('اكتشف')),
-                  ButtonSegment(value: 1, label: Text('مباشر')),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (value) =>
-                    setState(() => _tab = value.first),
-              ),
+              if (!inHeader) ...[
+                const SizedBox(height: 12),
+                SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 0, label: Text('اكتشف')),
+                    ButtonSegment(value: 1, label: Text('مباشر')),
+                  ],
+                  selected: {_tab},
+                  onSelectionChanged: (value) =>
+                      setState(() => _tab = value.first),
+                ),
+              ],
+              if (chipsFirst && _categories.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _categoryChips(),
+              ],
               const SizedBox(height: 12),
               TextField(
                 controller: _search,
@@ -347,7 +443,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                 const SizedBox(height: 16),
                 _MyRoomCard(room: _myRoom!, onTap: () => _enter(_myRoom!)),
               ],
-              if (_categories.isNotEmpty) ...[
+              if (!chipsFirst && _categories.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -461,8 +557,26 @@ class _RoomCard extends StatelessWidget {
       if (room['isRecommended'] == 1) 'موصى بها',
       if (room['isPinned'] == 1) 'مثبتة',
     ];
+    // voice_rooms.card (themes 1.18.5): flat (عصري) no shadow on the
+    // surface tone, glass (زجاجي) translucent, mico / snapy (V-One)
+    // on the card tone with the theme radius, classic the page's own.
+    final cardLook = HL.look('voice_rooms.card');
     return Card(
       clipBehavior: Clip.antiAlias,
+      elevation: cardLook == 'flat' ? 0 : null,
+      color: switch (cardLook) {
+        'flat' => HL.surfaceAlt,
+        'glass' => HL.card.withValues(alpha: 0.65),
+        'mico' || 'snapy' => HL.card,
+        _ => null,
+      },
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(
+            cardLook == 'glass' ? 20 : cardLook == 'flat' ? 12 : 16),
+        side: cardLook == 'glass'
+            ? BorderSide(color: HL.border.withValues(alpha: 0.6))
+            : BorderSide.none,
+      ),
       child: InkWell(
         onTap: onTap,
         child: Column(
