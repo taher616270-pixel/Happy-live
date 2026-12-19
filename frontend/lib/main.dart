@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
-import 'pages/voice_rooms_page.dart';
+import 'voice_rooms/voice_rooms_page.dart';
 import 'voice_rooms/moments_page.dart';
 import 'chat/chats_page.dart';
 import 'profile/profile_page.dart';

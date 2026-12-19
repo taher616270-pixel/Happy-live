@@ -23,12 +23,15 @@ Future<void> showRoomGiftSheet(
   required RoomGiftSender onSend,
   required CustomGiftRequester onRequestCustomGift,
   required VoidCallback onRecharge,
+  VoidCallback? onOpenBag,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: HL.c(0x66000000),
+    // sheet.scene (themes 1.18.5): mico clear barrier, asri/classic
+    // the base barrier.
+    barrierColor: HL.sheetScene.barrier ?? HL.c(0x66000000),
     builder: (_) => _RoomGiftSheet(
       balance: balance,
       avatarUrl: avatarUrl,
@@ -39,6 +42,7 @@ Future<void> showRoomGiftSheet(
       onSend: onSend,
       onRequestCustomGift: onRequestCustomGift,
       onRecharge: onRecharge,
+      onOpenBag: onOpenBag,
     ),
   );
 }
@@ -54,6 +58,7 @@ class _RoomGiftSheet extends StatefulWidget {
     required this.onSend,
     required this.onRequestCustomGift,
     required this.onRecharge,
+    this.onOpenBag,
   });
 
   final int balance;
@@ -65,20 +70,22 @@ class _RoomGiftSheet extends StatefulWidget {
   final RoomGiftSender onSend;
   final CustomGiftRequester onRequestCustomGift;
   final VoidCallback onRecharge;
+  final VoidCallback? onOpenBag;
 
   @override
   State<_RoomGiftSheet> createState() => _RoomGiftSheetState();
 }
 
 class _RoomGiftSheetState extends State<_RoomGiftSheet> {
-  static Color get _gold => HL.c(0xFFE8C477);
+  static Color get _gold => HL.look('gifts.sheet') == 'classic'
+      ? HL.c(0xFFE8C477)
+      : HL.stageAccent;
   static const _muted = Color(0xFFAAA2B5);
   static const _tabs = <List<String>>[
     ['event', 'حدث'],
     ['trending', 'رائج'],
     ['country', 'الدولة'],
     ['lucky', 'حظ'],
-    ['vip', 'VIP'],
     ['custom', 'مخصص'],
   ];
   static const _quantities = <int>[1, 7, 17, 77, 177, 777];
@@ -133,7 +140,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       _tab = tab;
       _selectedGift = null;
       _customCreating = false;
-      if (tab != 'vip') _giftsFuture = widget.loadGifts(tab);
+      _giftsFuture = widget.loadGifts(tab);
     });
   }
 
@@ -293,9 +300,19 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
       child: Container(
         height: MediaQuery.of(context).size.height * .56,
         decoration: BoxDecoration(
-          color: HL.c(0xF20B0912),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-          border: Border(top: BorderSide(color: HL.c(0x33E8C477))),
+          // gifts.sheet (themes 1.18.5): modern (عصري/نقي), mico,
+          // nuo (Naddy Star), snapy (V-One), zujaji wear the theme
+          // sheet scene; classic is the sheet's own dark look.
+          color: HL.look('gifts.sheet') == 'classic'
+              ? HL.c(0xF20B0912)
+              : HL.sheetScene.surface,
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(HL.sheetScene.radius)),
+          border: Border(
+              top: BorderSide(
+                  color: HL.look('gifts.sheet') == 'classic'
+                      ? HL.c(0x33E8C477)
+                      : HL.stageAccent.withValues(alpha: 0.4))),
         ),
         child: SafeArea(
           top: false,
@@ -305,9 +322,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
                 children: [
                   _topRow(),
                   _tabsRow(),
-                  if (_tab == 'vip')
-                    const Expanded(child: Center(child: Text('قريبًا', style: TextStyle(color: _muted, fontSize: 15))))
-                  else if (_tab == 'custom')
+                  if (_tab == 'custom')
                     Expanded(child: _customCreating ? _customRequestForm() : _customHome())
                   else
                     Expanded(child: _giftGrid()),
@@ -499,7 +514,7 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
             ),
           ),
           GestureDetector(
-            onTap: () => _showMessage('الحقيبة قريبًا'),
+            onTap: widget.onOpenBag,
             child: const Padding(
               padding: EdgeInsetsDirectional.only(start: 4),
               child: Icon(Icons.inventory_2_outlined, color: Colors.white, size: 22),

@@ -19,6 +19,7 @@ import 'package:happy_live/services/agora_room_bridge.dart';
 import 'package:happy_live/services/room_seat_socket.dart';
 import 'package:happy_live/pages/wallet_page.dart';
 import 'package:happy_live/widgets/room_gift_sheet.dart';
+import '../mall/mall_page.dart';
 import 'package:flutter_svga/flutter_svga.dart';
 import 'package:gif_view/gif_view.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
@@ -42,6 +43,8 @@ import '../cannon/cannon_service.dart';
 import '../cannon/cannon_sheet.dart';
 import '../pk/pk_sheet.dart';
 import '../theme/app_themes.dart';
+import '../room_interactions/room_interactions.dart';
+import '../room_interactions/room_interaction_result.dart';
 
 class RoomPage extends StatefulWidget {
   const RoomPage({super.key, required this.room, required this.accessToken});
@@ -123,6 +126,9 @@ class _RoomPageState extends State<RoomPage> {
   bool _amRoomOwner = false;
   bool _amRoomModerator = false;
   bool _selfMicMuted = false;
+  bool _speakerMuted = false;
+  bool _chatTabsEnabled = false;
+  int _commentTab = 0; // 0 الكل، 1 الدردشة، 2 الألعاب، 3 الهدايا
   bool _isBannedFromRoom = false;
   String? _loadError;
   int? _mySeat;
@@ -243,6 +249,7 @@ class _RoomPageState extends State<RoomPage> {
   void initState() {
     super.initState();
     _roomAnnouncement = (widget.room['announcement'] ?? widget.room['description'] ?? '').toString();
+    _chatTabsEnabled = widget.room['chatTabsEnabled'] == true || widget.room['chat_tabs_enabled'] == 1;
     _roomCoverUrl = (widget.room['imageUrl'] ?? widget.room['image_url'] ?? widget.room['coverUrl'] ?? widget.room['cover_url'] ?? '').toString();
     _restoreRoomPreviewCache();
     unawaited(_restoreCountryNameCache());
@@ -1360,6 +1367,8 @@ class _RoomPageState extends State<RoomPage> {
       imageUrl: (item['imageUrl'] ?? item['image_url'] ?? '').toString().trim().isEmpty
           ? null
           : (item['imageUrl'] ?? item['image_url']).toString().trim(),
+      kind: item['kind']?.toString(),
+      value: item['value']?.toString(),
       createdAt: DateTime.tryParse((item['createdAt'] ?? '').toString()) ?? DateTime.now(),
     );
   }
@@ -1781,6 +1790,46 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
+
+  Future<void> _playRoomInteraction(RoomInteractionKind kind) async {
+    // النتيجة يولّدها الخادم ويبثها في رسالة الغرفة (kind/value).
+    if (_chatSending) return;
+    if (!_chatSessionActive) {
+      await _startRoomChat();
+      if (!_chatSessionActive) {
+        if (mounted) _showMessage('تعذر الاتصال بالدردشة، حاول مرة أخرى');
+        return;
+      }
+    }
+    _chatSending = true;
+    try {
+      final response = await http.post(
+        _messagesUri,
+        headers: _headers,
+        body: jsonEncode({'message': '', 'kind': kind.wire}),
+      ).timeout(const Duration(seconds: 12));
+      final dynamic data = jsonDecode(response.body);
+      if (response.statusCode == 200 && data is Map && data['ok'] == true) {
+        _lastLocalMessageAt = DateTime.now();
+        final rawMessages = data['messages'];
+        if (rawMessages is List && rawMessages.isNotEmpty) {
+          _mergeRoomMessages(rawMessages
+              .whereType<Map>()
+              .map((item) => _messageFromApi(Map<String, dynamic>.from(item))));
+        }
+      } else if (mounted) {
+        final serverMessage = data is Map
+            ? (data['message'] ?? data['error'] ?? '').toString()
+            : '';
+        _showMessage(serverMessage.isNotEmpty ? serverMessage : 'تعذر إرسال اللعبة، حاول مرة أخرى');
+      }
+    } catch (_) {
+      if (mounted) _showMessage('تعذر إرسال اللعبة، تحقق من الاتصال');
+    } finally {
+      _chatSending = false;
+    }
+  }
+
   Widget _chatAvatar(String avatar, String name, {double size = 34, VoidCallback? onTap}) {
     final avatarWidget = HappyNetworkAvatar(
       url: avatar,
@@ -1931,9 +1980,10 @@ class _RoomPageState extends State<RoomPage> {
         ? 'مالك الغرفة @ ${message.senderName}'
         : message.senderName;
 
-    final messageBubble = ConstrainedBox(
+    final stage = HL.roomStage;
+    final bubbleBody = ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * 0.78,
+        maxWidth: MediaQuery.sizeOf(context).width * stage.commentMaxFactor,
       ),
       child: Container(
         padding: const EdgeInsets.symmetric(
@@ -1941,16 +1991,22 @@ class _RoomPageState extends State<RoomPage> {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: HL.c(0xAA20182A),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
+          color: stage.commentsLook == 'zujaji'
+              ? Colors.transparent
+              : stage.commentFill ?? HL.c(0xAA20182A),
+          borderRadius: BorderRadius.circular(stage.commentRadius),
+          border: stage.commentsLook == 'zujaji'
+              ? null
+              : Border.all(
+                  color: stage.commentBorder ?? Colors.white.withOpacity(.20),
+                  width: .8),
           boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (message.text.trim().isNotEmpty)
+            if (message.text.trim().isNotEmpty && RoomInteractionKindWire.fromWire(message.kind) == null)
               Text(
                 isSystem && isWelcome
                     ? 'دخل الغرفة'
@@ -1961,13 +2017,23 @@ class _RoomPageState extends State<RoomPage> {
                             : message.text,
                 textAlign: TextAlign.right,
                 softWrap: true,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isSystem
+                      ? (stage.systemInk ?? Colors.white)
+                      : Colors.white,
                   fontSize: 12,
                   height: 1.35,
                   fontWeight: FontWeight.w600,
                 ),
               ),
+            if (RoomInteractionKindWire.fromWire(message.kind) != null) ...[
+              RoomInteractionResult(
+                key: ValueKey('room-interaction-${message.id}'),
+                kind: RoomInteractionKindWire.fromWire(message.kind)!,
+                value: message.value ?? message.text,
+              ),
+              const SizedBox(height: 4),
+            ],
             if (message.imageUrl != null && message.imageUrl!.startsWith('https://')) ...[
               if (message.text.trim().isNotEmpty) const SizedBox(height: 7),
               GestureDetector(
@@ -1992,6 +2058,15 @@ class _RoomPageState extends State<RoomPage> {
       ),
     );
 
+    final messageBubble = stage.commentsLook == 'zujaji'
+        ? RoomGlassSurface(
+            fill: stage.commentFill!,
+            border: stage.commentBorder!,
+            radius: stage.commentRadius,
+            blur: stage.glassBlur,
+            child: bubbleBody,
+          )
+        : bubbleBody;
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: GestureDetector(
@@ -2030,8 +2105,10 @@ class _RoomPageState extends State<RoomPage> {
                                 child: Text(
                                   senderLabel,
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: stage.nameInk ??
+                                        (isSystem ? stage.systemInk : null) ??
+                                        Colors.white,
                                     fontSize: 11,
                                     height: 1.2,
                                     fontWeight: FontWeight.w800,
@@ -2109,42 +2186,198 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Widget _roomMessagesPanel() {
-    return SizedBox.expand(
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: SizedBox(
-          width: double.infinity,
-          height: double.infinity,
-          child: Scrollbar(
-            controller: _roomMessagesController,
-            thumbVisibility: true,
-            interactive: true,
-            child: AnimatedList(
-              key: _roomAnimatedListKey,
-              controller: _roomMessagesController,
-              reverse: false,
-              primary: false,
-              shrinkWrap: false,
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
+  /// The comment tabs of the file (tabbed_messages_view.dart): the
+  /// owner's one switch (chat_tabs_enabled, default off) puts the
+  /// All / Chat / Games / Gift filter row above the list; off, it is
+  /// one list. The strip wears the comments look: tabsFill behind
+  /// it and the tabUnderline bar under the lit tab.
+  bool _messageInTab(Message message) {
+    final isGame = (message.kind ?? '').isNotEmpty ||
+        message.type == 'game' ||
+        message.text.contains('gameType');
+    final isGift = message.type == 'gift' ||
+        message.text.contains('Send a gift') ||
+        message.text.contains('ارسل هدية') ||
+        message.text == 'lucky_gift_winner';
+    return switch (_commentTab) {
+      1 => !isGame && !isGift,
+      2 => isGame,
+      3 => isGift,
+      _ => true,
+    };
+  }
+
+  Widget _commentTabsBar() {
+    final stage = HL.roomStage;
+    const titles = ['الكل', 'الدردشة', 'الألعاب', 'الهدية'];
+    final bar = Container(
+      height: 32,
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: stage.tabsFill ?? Colors.black.withValues(alpha: 0.3),
+      ),
+      child: Row(
+        key: const ValueKey('room_comment_tabs'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < titles.length; i++)
+            GestureDetector(
+              onTap: () => setState(() => _commentTab = i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                decoration: BoxDecoration(
+                  border: _commentTab == i
+                      ? Border(
+                          bottom: BorderSide(
+                            color: stage.tabUnderline ?? Colors.white,
+                            width: 2,
+                          ),
+                        )
+                      : null,
+                ),
+                child: Text(
+                  titles[i],
+                  style: TextStyle(
+                    color: _commentTab == i ? Colors.white : Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    shadows: stage.inkHalo
+                        ? [
+                            Shadow(
+                                blurRadius: 2,
+                                color: Colors.black.withValues(alpha: 0.9)),
+                            Shadow(
+                                blurRadius: 6,
+                                color: Colors.black.withValues(alpha: 0.6)),
+                          ]
+                        : null,
+                  ),
+                ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 0),
-              initialItemCount: _messages.length + 1,
-              itemBuilder: (context, index, animation) {
-              if (index == 0) {
-                return SizeTransition(
-                  sizeFactor: CurvedAnimation(parent: animation, curve: Curves.easeOutQuart),
-                  axisAlignment: -1,
-                  child: _roomAnnouncementCard(),
-                );
-              }
-                return _roomMessageAnimatedItem(_messages[index - 1], animation);
-              },
             ),
+        ],
+      ),
+    );
+    if (stage.commentsLook != 'zujaji') return bar;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: RoomGlassSurface(
+        fill: stage.tabsFill!,
+        border: stage.commentBorder!,
+        radius: 0,
+        blur: stage.glassBlur,
+        child: Container(
+          height: 32,
+          child: Row(
+            key: const ValueKey('room_comment_tabs'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < titles.length; i++)
+                GestureDetector(
+                  onTap: () => setState(() => _commentTab = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 4),
+                    decoration: BoxDecoration(
+                      border: _commentTab == i
+                          ? Border(
+                              bottom: BorderSide(
+                                color: stage.tabUnderline ?? Colors.white,
+                                width: 2,
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Text(titles[i],
+                        style: TextStyle(
+                            color: _commentTab == i
+                                ? Colors.white
+                                : Colors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500)),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _roomMessagesPanel() {
+    final visible = _chatTabsEnabled
+        ? _messages.where(_messageInTab).toList()
+        : _messages;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_chatTabsEnabled) ...[
+          _commentTabsBar(),
+          const SizedBox(height: 8),
+        ],
+        Expanded(
+          child: SizedBox.expand(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: double.infinity,
+                height: double.infinity,
+                child: Scrollbar(
+                  controller: _roomMessagesController,
+                  thumbVisibility: true,
+                  interactive: true,
+                  child: _chatTabsEnabled
+                      ? ListView.builder(
+                    controller: _roomMessagesController,
+                    reverse: false,
+                    primary: false,
+                    shrinkWrap: false,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 0),
+                    itemCount: visible.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) return _roomAnnouncementCard();
+                      return _roomMessageItem(visible[index - 1]);
+                    },
+                        )
+                      : AnimatedList(
+                          key: _roomAnimatedListKey,
+                          controller: _roomMessagesController,
+                          reverse: false,
+                          primary: false,
+                          shrinkWrap: false,
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 0),
+                          initialItemCount: _messages.length + 1,
+                          itemBuilder: (context, index, animation) {
+                            if (index == 0) {
+                              return SizeTransition(
+                                sizeFactor: CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutQuart),
+                                axisAlignment: -1,
+                                child: _roomAnnouncementCard(),
+                              );
+                            }
+                            return _roomMessageAnimatedItem(
+                                _messages[index - 1], animation);
+                          },
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -2153,7 +2386,7 @@ class _RoomPageState extends State<RoomPage> {
       margin: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: HL.c(0x8820182A),
+        color: HL.roomStage.tabsFill ?? HL.c(0x8820182A),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
         boxShadow: [BoxShadow(color: HL.c(0x55000000), blurRadius: 7, offset: Offset(0, 2))],
@@ -2275,6 +2508,7 @@ class _RoomPageState extends State<RoomPage> {
           ? RoomRole.owner
           : (_amRoomModerator ? RoomRole.admin : RoomRole.member),
       micOpen: !_selfMicMuted,
+      chatTabsEnabled: _chatTabsEnabled,
       actions: RoomToolsActions(
         counter: _showRoomCounter,
         pk: _openRoomBattleTools,
@@ -2288,6 +2522,30 @@ class _RoomPageState extends State<RoomPage> {
           return _toggleSelfMic();
         },
         clearChat: _clearRoomChatForEveryone,
+        onChatTabsToggle: (enabled) async {
+          try {
+            final response = await http
+                .post(
+                  Uri.parse('$_apiBase/rooms/$_roomId/chat_tabs'),
+                  headers: _headers,
+                  body: jsonEncode({'status': enabled, 'enabled': enabled}),
+                )
+                .timeout(const Duration(seconds: 10));
+            final payload = jsonDecode(response.body);
+            if (response.statusCode == 200 &&
+                payload is Map &&
+                payload['ok'] == true) {
+              if (mounted) {
+                setState(() {
+                  _chatTabsEnabled = enabled;
+                  if (!enabled) _commentTab = 0;
+                });
+              }
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        },
         settings: _openRoomSettings,
         music: (ctx) => showRoomToolsMediaSheet(ctx, music: true),
         soundEffect: (ctx) => showRoomToolsMediaSheet(ctx, music: false),
@@ -2897,6 +3155,14 @@ class _RoomPageState extends State<RoomPage> {
         .whereType<Map>()
         .map((game) => Map<String, dynamic>.from(game))
         .where((game) => game['id'] is String && game['name'] is String && game['url'] is String)
+        // Only games with a wired launcher are shown; catalog entries
+        // without one must not appear as tappable "coming soon" cards.
+        .where((game) => const {
+              '4bcb9b74-3c87-4d9e-9f26-2b61c9a5f841',
+              'f21d2c7a-8f1b-4d72-9a63-5c8f7e1d4b90',
+              '7c9a2f31-6e84-4b12-9d57-2f6a8c1e4b90',
+              'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21',
+            }.contains(game['id']))
         .toList(growable: false);
   }
 
@@ -2927,7 +3193,7 @@ class _RoomPageState extends State<RoomPage> {
       } else if (id == 'd29d70c8-5a8f-4e61-9a32-6c0b4f7d8e21') {
         await showPenaltyNationsGame(host, sessionToken: _createRegisteredGameSession(id));
       } else {
-        showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة مفعّلة في القائمة وسيتم ربط تشغيلها قريباً.')));
+        showCenteredNotification(host, const SnackBar(content: Text('هذه اللعبة غير متاحة داخل التطبيق.')));
       }
     } catch (_) {
       if (host.mounted) {
@@ -3794,6 +4060,13 @@ class _RoomPageState extends State<RoomPage> {
             throw Exception(error?.toString() ?? 'تعذر إرسال اقتراح الهدية');
           }
         },
+        onOpenBag: () {
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => MallPage(accessToken: widget.accessToken),
+            ),
+          );
+        },
         onRecharge: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -3922,6 +4195,12 @@ class _RoomPageState extends State<RoomPage> {
       canModerateUsers: _isRoomOwner || _amRoomModerator,
       selfMicMuted: _selfMicMuted,
       onToggleSelfMic: _toggleSelfMic,
+      speakerMuted: _speakerMuted,
+      onToggleSpeaker: () {
+        setState(() => _speakerMuted = !_speakerMuted);
+        unawaited(AgoraRoomBridge.setSpeakerMuted(_speakerMuted));
+      },
+      isOnSeat: _mySeat != null,
       onModerateUser: _moderateRoomUser,
       onModerateSeat: _moderateRoomSeat,
       showRoomActions: _showRoomActions,
@@ -3942,6 +4221,7 @@ class _RoomPageState extends State<RoomPage> {
       onInviteToSeat: _inviteUserToSeat,
       onPickChatImage: _pickAndSendRoomImage,
       onOpenGames: () => _openRoomGames(context),
+      onPlayInteraction: _playRoomInteraction,
       onOpenCannonRoom: _openCannonBannerRoom,
       onRoomSettingsChanged: _refreshSeats,
       onRoomCoverChanged: _applyRoomCoverUpdate,
@@ -4363,7 +4643,8 @@ class _RoomPageState extends State<RoomPage> {
   }
 
   Widget _topBar() {
-    return Row(
+    final stage = HL.roomStage;
+    final bar = Row(
       textDirection: TextDirection.rtl,
       children: [
         _roundAction(
@@ -4384,6 +4665,18 @@ class _RoomPageState extends State<RoomPage> {
           ),
         ),
       ],
+    );
+    if (stage.capsuleFill == null && stage.capsuleBorder == null) return bar;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: stage.capsuleFill,
+        borderRadius: BorderRadius.circular(999),
+        border: stage.capsuleBorder == null
+            ? null
+            : Border.all(color: stage.capsuleBorder!, width: 1),
+      ),
+      child: bar,
     );
   }
 
