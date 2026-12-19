@@ -36,6 +36,7 @@ import '../cannon/cannon_service.dart';
 import '../theme/app_themes.dart';
 import '../chat/chats_page.dart';
 import 'room_picture_icons.dart';
+import 'room_page.dart';
 import '../room_interactions/room_interactions.dart';
 import '../room_interactions/room_interactions_button.dart';
 import '../cannon/cannon_top_banner.dart'; // Global cannon banner overlay for room view.
@@ -2934,6 +2935,8 @@ Widget _roomActionButton({
       context,
       onLeave: () => onCloseRoom?.call(),
       onMinimize: () => onMinimizeRoom?.call(),
+      accessToken: accessToken,
+      currentRoomId: '${room['id'] ?? ''}',
     );
   }
 
@@ -5013,34 +5016,47 @@ class _SkyPainter extends CustomPainter {
 }
 
 /// نافذة خيارات زر X: مغادرة الغرفة أو تصغيرها.
-class ExitMenuOverlay extends StatelessWidget {
+/// ورقة «المزيد من الغرف» من ملف الغرف 1.5.249 (exit_panel.dart):
+/// درج جانبي فوق الغرفة بقائمة الغرف الشعبية نفسها (الغلاف 72،
+/// الاسم والعلم، المستمعون والألماس، وسم حفلة)، وزرا تصغير وخروج
+/// دائريان بلون primary وأيقونتا الملف. الضغط على غرفة يبدّل إليها.
+class ExitMenuOverlay extends StatefulWidget {
   final VoidCallback onLeave;
   final VoidCallback onMinimize;
+  final String accessToken;
+  final String currentRoomId;
 
   const ExitMenuOverlay({
     super.key,
     required this.onLeave,
     required this.onMinimize,
+    required this.accessToken,
+    required this.currentRoomId,
   });
 
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onLeave,
     required VoidCallback onMinimize,
+    required String accessToken,
+    required String currentRoomId,
   }) {
     return Navigator.of(context).push(PageRouteBuilder(
       opaque: false,
-      barrierColor: Colors.transparent,
-      transitionDuration: const Duration(milliseconds: 420),
-      pageBuilder: (_, __, ___) =>
-          ExitMenuOverlay(onLeave: onLeave, onMinimize: onMinimize),
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      transitionDuration: const Duration(milliseconds: 320),
+      pageBuilder: (_, __, ___) => ExitMenuOverlay(
+          onLeave: onLeave,
+          onMinimize: onMinimize,
+          accessToken: accessToken,
+          currentRoomId: currentRoomId),
       transitionsBuilder: (_, animation, __, child) {
-        final curve = CurvedAnimation(
-          parent: animation,
-          curve: Curves.easeOutCubic,
-        );
-        return FadeTransition(
-          opacity: curve,
+        final curve =
+            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+        return SlideTransition(
+          position: Tween<Offset>(
+                  begin: const Offset(-1, 0), end: Offset.zero)
+              .animate(curve),
           child: child,
         );
       },
@@ -5048,135 +5064,319 @@ class ExitMenuOverlay extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: HL.c(0xF2121217),
-        body: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => Navigator.of(context).pop(),
-          child: SafeArea(
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _ExitHalfPanel(
-                    fromRight: true,
-                    icon: Icons.close_fullscreen,
-                    label: 'تصغير',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      onMinimize();
-                    },
-                  ),
-                  _ExitHalfPanel(
-                    fromRight: false,
-                    icon: Icons.power_settings_new,
-                    label: 'اغلاق',
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      onLeave();
-                    },
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  State<ExitMenuOverlay> createState() => _ExitMenuOverlayState();
 }
 
-class _ExitHalfPanel extends StatefulWidget {
-  final bool fromRight;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  const _ExitHalfPanel({
-    required this.fromRight,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  State<_ExitHalfPanel> createState() => _ExitHalfPanelState();
-}
-
-class _ExitHalfPanelState extends State<_ExitHalfPanel>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 380),
-  );
-  late final Animation<Offset> _slide = Tween<Offset>(
-    begin: Offset(widget.fromRight ? 1 : -1, 0),
-    end: Offset.zero,
-  ).animate(CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutCubic,
-  ));
+class _ExitMenuOverlayState extends State<ExitMenuOverlay> {
+  List<Map<String, dynamic>> _rooms = const [];
+  bool _loading = true;
 
   @override
   void initState() {
     super.initState();
-    _controller.forward();
+    _load();
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  Future<void> _load() async {
+    try {
+      final response = await http.get(
+        Uri.parse(
+            'https://happy-live-api.taher616270.workers.dev/api/v1/rooms'),
+        headers: {'Authorization': 'Bearer ${widget.accessToken}'},
+      ).timeout(const Duration(seconds: 15));
+      final decoded = jsonDecode(response.body);
+      if (!mounted) return;
+      setState(() {
+        _rooms = decoded is Map && decoded['rooms'] is List
+            ? (decoded['rooms'] as List)
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList()
+            : const [];
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _switch(Map<String, dynamic> room) async {
+    if ('${room['id']}' == widget.currentRoomId) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    await navigator.pushReplacement(MaterialPageRoute<void>(
+      builder: (_) =>
+          RoomPage(room: room, accessToken: widget.accessToken),
+    ));
+  }
+
+  Widget _circleAction(String b64, String label, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: HL.primary,
+            shape: BoxShape.circle,
+          ),
+          child: Image.memory(base64Decode(b64),
+              width: 32, height: 32, color: HL.onPrimary),
+        ),
+        const SizedBox(height: 8),
+        Text(label,
+            style: TextStyle(
+                color: HL.text, fontSize: 15, fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+
+  Widget _roomCard(Map<String, dynamic> room) {
+    final cover = '${room['cover'] ?? room['imageUrl'] ?? room['ownerImage'] ?? ''}';
+    final gifts = '${room['giftPrice'] ?? room['diamonds'] ?? ''}';
+    return GestureDetector(
+      onTap: () => _switch(room),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: HL.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: HL.primary),
+        ),
+        child: Row(children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: SizedBox(
+              width: 72,
+              height: 72,
+              child: cover.startsWith('http')
+                  ? HappyNetworkImage(cover, fit: BoxFit.cover)
+                  : Container(
+                      color: HL.surfaceAlt,
+                      alignment: Alignment.center,
+                      child: Text(
+                          '${room['name'] ?? 'غ'}'.characters.first,
+                          style: TextStyle(
+                              color: HL.primary,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800))),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    Expanded(
+                      child: Text('${room['name'] ?? 'غرفة'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: HL.text,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                    if ('${room['country'] ?? ''}'.trim().isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 6),
+                        child: Text('${room['country']}',
+                            style: const TextStyle(fontSize: 16)),
+                      ),
+                  ]),
+                  const SizedBox(height: 8),
+                  Row(children: [
+                    Icon(Icons.headset, size: 14, color: HL.textSecondary),
+                    const SizedBox(width: 4),
+                    Text('${room['visitorsCount'] ?? 0}',
+                        style: TextStyle(
+                            color: HL.textSecondary, fontSize: 12)),
+                    if (gifts.isNotEmpty && gifts != 'null') ...[
+                      const SizedBox(width: 12),
+                      Icon(Icons.diamond_outlined,
+                          size: 14, color: HL.textSecondary),
+                      const SizedBox(width: 4),
+                      Text(gifts,
+                          style: TextStyle(
+                              color: HL.textSecondary, fontSize: 12)),
+                    ],
+                  ]),
+                ]),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: HL.primary,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Text('حفلة',
+                style: TextStyle(
+                    color: HL.onPrimary,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ]),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: SlideTransition(
-        position: _slide,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onTap,
-          child: Container(
-            height: 150,
-            decoration: const BoxDecoration(
-              color: Colors.transparent,
+    final width = MediaQuery.sizeOf(context).width * 0.82;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Row(children: [
+          Container(
+            width: width.clamp(280, 420),
+            decoration: BoxDecoration(
+              color: HL.background,
+              borderRadius: const BorderRadius.horizontal(
+                  left: Radius.circular(24)),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withOpacity(.10),
+            child: SafeArea(
+              left: false,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 24, bottom: 16),
+                child: Column(children: [
+                  Text('المزيد من الغرف',
+                      style: TextStyle(
+                          color: HL.text,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 12),
+                  Expanded(
+                    child: _loading
+                        ? const Center(child: CircularProgressIndicator())
+                        : _rooms.isEmpty
+                            ? Center(
+                                child: Text('لا توجد غرف',
+                                    style: TextStyle(
+                                        color: HL.textSecondary)))
+                            : ListView.separated(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 12),
+                                itemCount: _rooms.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 12),
+                                itemBuilder: (context, i) =>
+                                    _roomCard(_rooms[i]),
+                              ),
                   ),
-                  child: Icon(
-                    widget.icon,
-                    color: Colors.white.withOpacity(.88),
-                    size: 38,
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _circleAction(_miniRoomIcon, 'تصغير', () {
+                        Navigator.of(context).pop();
+                        widget.onMinimize();
+                      }),
+                      _circleAction(_exitRoomIcon, 'خروج', () {
+                        Navigator.of(context).pop();
+                        widget.onLeave();
+                      }),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  widget.label,
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(.72),
-                    fontSize: 14,
-                  ),
-                ),
-              ],
+                ]),
+              ),
             ),
           ),
-        ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+          ),
+        ]),
       ),
     );
   }
 }
+
+const String _miniRoomIcon =
+    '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';
+const String _exitRoomIcon =
+    'iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAACXBIWXMAAAdiAAAHYgE4epnbAAAC8VBMVEUAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADF5N8AAAA+3RS'
+    'TlMA//79/O/7iN3W6wQCEkd8sQ8L5hfpcIDRkfIHDBARJFVE7Nwm7cvlI3aG9z1L4ii23jjYSHE1We7A9jAzPlaQ4X28V291rU6P'
+    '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';
+
 class _SeatVoiceBars extends StatelessWidget {
   const _SeatVoiceBars(this.level);
   final double level;
