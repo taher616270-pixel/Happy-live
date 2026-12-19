@@ -359,6 +359,7 @@ class _LoginPageState extends State<LoginPage> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
+  final _birthday = TextEditingController();
   bool _isRegister = false;
   bool _hidePassword = true;
   bool _hideConfirmPassword = true;
@@ -408,6 +409,7 @@ class _LoginPageState extends State<LoginPage> {
     _email.dispose();
     _password.dispose();
     _confirmPassword.dispose();
+    _birthday.dispose();
     super.dispose();
   }
 
@@ -714,6 +716,20 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  Future<void> _pickBirthday() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(now.year - 25, now.month, now.day),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (picked == null || !mounted) return;
+    final month = picked.month.toString().padLeft(2, '0');
+    final day = picked.day.toString().padLeft(2, '0');
+    setState(() => _birthday.text = '${picked.year}-$month-$day');
+  }
+
   Future<void> _submit() async {
     if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
@@ -734,6 +750,7 @@ class _LoginPageState extends State<LoginPage> {
       if (isRegistering) {
         payload.addAll({
           'name': _name.text.trim(),
+          'birthday': _birthday.text.trim(),
           'acceptedTerms': _acceptedTerms,
         });
       }
@@ -1150,6 +1167,34 @@ class _LoginPageState extends State<LoginPage> {
                                 (value == null || value.trim().isEmpty)
                                     ? 'اكتب اسمك'
                                     : null,
+                          ),
+                          const SizedBox(height: 18),
+                          label('تاريخ الميلاد'),
+                          TextFormField(
+                            controller: _birthday,
+                            readOnly: true,
+                            onTap: _pickBirthday,
+                            style: TextStyle(color: HL.text),
+                            decoration: _inputDecoration(
+                                hint: 'اختر تاريخ ميلادك',
+                                icon: Icons.cake_outlined),
+                            validator: (value) {
+                              final birth =
+                                  DateTime.tryParse(value?.trim() ?? '');
+                              if (birth == null) {
+                                return 'اختر تاريخ ميلادك';
+                              }
+                              final now = DateTime.now();
+                              var age = now.year - birth.year;
+                              if (now.month < birth.month ||
+                                  (now.month == birth.month &&
+                                      now.day < birth.day)) {
+                                age--;
+                              }
+                              return age < 18
+                                  ? 'يجب أن يكون عمرك 18 سنة أو أكثر'
+                                  : null;
+                            },
                           ),
                           const SizedBox(height: 18),
                         ],
