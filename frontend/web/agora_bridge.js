@@ -8,6 +8,7 @@
   let currentVolumeLevels = {};
   let audioUnlockButton = null;
   let audioEventsRegistered = false;
+  let speakerMuted = false;
   const remoteAudioTracks = new Map();
 
   function sampleVolumeLevels() {
@@ -65,7 +66,7 @@
   }
 
   function playRemoteAudio() {
-    if (!client) return;
+    if (!client || speakerMuted) return;
     client.remoteUsers.forEach(function (user) {
       if (!user.audioTrack) return;
       try {
@@ -171,6 +172,7 @@
           await nextClient.subscribe(user, mediaType);
           if (mediaType === "audio" && user.audioTrack) {
             remoteAudioTracks.set(String(user.uid), user.audioTrack);
+            if (speakerMuted) return;
             const playback = user.audioTrack.play();
             if (playback && typeof playback.catch === "function") {
               playback.catch(function (error) {
@@ -248,7 +250,7 @@
             await nextClient.subscribe(user, "audio");
             if (user.audioTrack) {
               remoteAudioTracks.set(String(user.uid), user.audioTrack);
-              user.audioTrack.play();
+              if (!speakerMuted) user.audioTrack.play();
             }
           } catch (error) {
             console.warn("[HappyLive Agora] initial audio subscribe failed", error);
@@ -314,6 +316,17 @@
     join: join,
     leave: leaveCurrent,
     setMuted: setMuted,
+    setSpeakerMuted: async function (muted) {
+      speakerMuted = !!muted;
+      remoteAudioTracks.forEach(function (track) {
+        try {
+          if (speakerMuted) track.stop();
+          else track.play();
+        } catch (_) {}
+      });
+      if (!speakerMuted) playRemoteAudio();
+      return true;
+    },
     setPublishing: setPublishing,
     getVolumeLevels: function () { return JSON.stringify(currentVolumeLevels); },
     resumeAudio: async function () {

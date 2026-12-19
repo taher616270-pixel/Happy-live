@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -180,6 +182,7 @@ class RoomStageStyle {
     this.capsuleFill,
     this.capsuleBorder,
     this.capsuleGlass = false,
+    this.glassBlur = 0,
     this.circleFill,
     this.circleSize = 36,
     this.topInk,
@@ -222,6 +225,9 @@ class RoomStageStyle {
   final Color? capsuleFill;
   final Color? capsuleBorder;
   final bool capsuleGlass;
+  // zujaji glass: blur 14 of what is behind it (room_glass_blur.dart:
+  // off for the rest of the stay on a phone that cannot keep up).
+  final double glassBlur;
   final Color? circleFill;
   final double circleSize;
   final Color? topInk;
@@ -266,6 +272,128 @@ class RoomStageStyle {
               : (barHeight - giftSize) / 2)
           .clamp(0, double.infinity)
           .toDouble();
+}
+
+
+/// The switch of the blur behind the glass of the room, verbatim from
+/// voice_rooms 1.5.249 room_glass_blur.dart: on while the phone keeps
+/// up, off for the rest of THIS stay in the room on a phone that does
+/// not. No setting for the admin or the user, and nothing is kept.
+abstract final class RoomGlassBlur {
+  static const Duration slowFrame = Duration(milliseconds: 20);
+  static const Duration warmUp = Duration(seconds: 3);
+  static const int window = 90;
+  static const int slowLimit = 30;
+  static const int slowWindowsToOff = 2;
+  static final ValueNotifier<bool> enabled = ValueNotifier<bool>(true);
+  static final Stopwatch _stay = Stopwatch();
+  static int _seen = 0;
+  static int _slow = 0;
+  static int _slowWindows = 0;
+  static int _surfaces = 0;
+
+  static void mount() {
+    if (_surfaces++ == 0) {
+      enabled.value = true;
+      _seen = 0;
+      _slow = 0;
+      _slowWindows = 0;
+      _stay
+        ..reset()
+        ..start();
+      SchedulerBinding.instance.addTimingsCallback(_onTimings);
+    }
+  }
+
+  static void unmount() {
+    if (_surfaces > 0 && --_surfaces == 0) {
+      SchedulerBinding.instance.removeTimingsCallback(_onTimings);
+      _stay.stop();
+    }
+  }
+
+  static void _onTimings(List<FrameTiming> timings) {
+    for (final t in timings) {
+      record(t.rasterDuration);
+    }
+  }
+
+  static void record(Duration raster) {
+    if (!enabled.value) return;
+    if (_stay.elapsed < warmUp) return;
+    _seen++;
+    if (raster > slowFrame) _slow++;
+    if (_seen < window) return;
+    final tooSlow = _slow >= slowLimit;
+    _seen = 0;
+    _slow = 0;
+    _slowWindows = tooSlow ? _slowWindows + 1 : 0;
+    if (_slowWindows >= slowWindowsToOff) enabled.value = false;
+  }
+}
+
+/// A glass surface of the zujaji room (room_stage_looks.dart
+/// RoomGlassSurface): clipped, blurred behind while the phone keeps
+/// up, filled and lined. The fill and the line stay when the blur
+/// goes off.
+class RoomGlassSurface extends StatefulWidget {
+  const RoomGlassSurface({
+    super.key,
+    required this.fill,
+    required this.border,
+    required this.radius,
+    this.blur = 14,
+    required this.child,
+  });
+  final Color fill;
+  final Color border;
+  final double radius;
+  final double blur;
+  final Widget child;
+
+  @override
+  State<RoomGlassSurface> createState() => _RoomGlassSurfaceState();
+}
+
+class _RoomGlassSurfaceState extends State<RoomGlassSurface> {
+  @override
+  void initState() {
+    super.initState();
+    RoomGlassBlur.mount();
+  }
+
+  @override
+  void dispose() {
+    RoomGlassBlur.unmount();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fixed = DecoratedBox(
+      decoration: BoxDecoration(
+        color: widget.fill,
+        borderRadius: BorderRadius.circular(widget.radius),
+        border: Border.all(color: widget.border, width: 1),
+      ),
+      child: widget.child,
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(widget.radius),
+      child: widget.blur > 0
+          ? ValueListenableBuilder<bool>(
+              valueListenable: RoomGlassBlur.enabled,
+              builder: (_, on, child) => on
+                  ? BackdropFilter(
+                      filter: ImageFilter.blur(
+                          sigmaX: widget.blur, sigmaY: widget.blur),
+                      child: child)
+                  : child!,
+              child: fixed,
+            )
+          : fixed,
+    );
+  }
 }
 
 abstract final class HL {
@@ -376,6 +504,7 @@ abstract final class HL {
     Color? capsuleFill;
     Color? capsuleBorder;
     var capsuleGlass = false;
+    var glassBlur = 0.0;
     Color? circleFill;
     var circleSize = 36.0;
     Color? topInk;
@@ -404,6 +533,7 @@ abstract final class HL {
         capsuleFill = scrim(0.70);
         capsuleBorder = onCover.withValues(alpha: 0.28);
         capsuleGlass = true;
+        glassBlur = 14;
         circleSize = 44;
     }
 
@@ -445,6 +575,7 @@ abstract final class HL {
         commentRadius = 8;
         systemInk = accent;
       case 'zujaji': // glass bubbles radius 16, max 64%
+        glassBlur = 14;
         tabsFill = scrim(0.70);
         tabUnderline = accent;
         commentFill = scrim(0.70);
@@ -484,6 +615,7 @@ abstract final class HL {
         fieldWidth = 124;
         giftFill = accent;
       case 'zujaji': // floating glass bar 56, field 40, gift 44
+        glassBlur = 14;
         barGlass = true;
         barHeight = 56;
         fieldFill = scrim(0.25);
@@ -502,6 +634,7 @@ abstract final class HL {
       capsuleFill: capsuleFill,
       capsuleBorder: capsuleBorder,
       capsuleGlass: capsuleGlass,
+      glassBlur: glassBlur,
       circleFill: circleFill,
       circleSize: circleSize,
       topInk: topInk,

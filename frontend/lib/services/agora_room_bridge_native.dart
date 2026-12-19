@@ -114,6 +114,12 @@ class AgoraRoomBridge {
     if (muted) { _volumeLevels.clear(); _volumeSeenAt.clear(); }
   }
 
+  static Future<void> setSpeakerMuted(bool muted) async {
+    final engine = _engine;
+    if (engine == null || !_joined) return;
+    await engine.muteAllRemoteAudioStreams(muted);
+  }
+
   static Future<Map<int, double>> getVolumeLevels() async {
     final cutoff = DateTime.now().subtract(const Duration(milliseconds: 650));
     _volumeSeenAt.removeWhere((uid, seenAt) {

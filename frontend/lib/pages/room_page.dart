@@ -126,6 +126,9 @@ class _RoomPageState extends State<RoomPage> {
   bool _amRoomOwner = false;
   bool _amRoomModerator = false;
   bool _selfMicMuted = false;
+  bool _speakerMuted = false;
+  bool _chatTabsEnabled = false;
+  int _commentTab = 0; // 0 الكل، 1 الدردشة، 2 الألعاب، 3 الهدايا
   bool _isBannedFromRoom = false;
   String? _loadError;
   int? _mySeat;
@@ -246,6 +249,7 @@ class _RoomPageState extends State<RoomPage> {
   void initState() {
     super.initState();
     _roomAnnouncement = (widget.room['announcement'] ?? widget.room['description'] ?? '').toString();
+    _chatTabsEnabled = widget.room['chatTabsEnabled'] == true || widget.room['chat_tabs_enabled'] == 1;
     _roomCoverUrl = (widget.room['imageUrl'] ?? widget.room['image_url'] ?? widget.room['coverUrl'] ?? widget.room['cover_url'] ?? '').toString();
     _restoreRoomPreviewCache();
     unawaited(_restoreCountryNameCache());
@@ -1977,7 +1981,7 @@ class _RoomPageState extends State<RoomPage> {
         : message.senderName;
 
     final stage = HL.roomStage;
-    final messageBubble = ConstrainedBox(
+    final bubbleBody = ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: MediaQuery.sizeOf(context).width * stage.commentMaxFactor,
       ),
@@ -1987,11 +1991,15 @@ class _RoomPageState extends State<RoomPage> {
           vertical: 9,
         ),
         decoration: BoxDecoration(
-          color: stage.commentFill ?? HL.c(0xAA20182A),
+          color: stage.commentsLook == 'zujaji'
+              ? Colors.transparent
+              : stage.commentFill ?? HL.c(0xAA20182A),
           borderRadius: BorderRadius.circular(stage.commentRadius),
-          border: Border.all(
-              color: stage.commentBorder ?? Colors.white.withOpacity(.20),
-              width: .8),
+          border: stage.commentsLook == 'zujaji'
+              ? null
+              : Border.all(
+                  color: stage.commentBorder ?? Colors.white.withOpacity(.20),
+                  width: .8),
           boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
         ),
         child: Column(
@@ -2050,6 +2058,15 @@ class _RoomPageState extends State<RoomPage> {
       ),
     );
 
+    final messageBubble = stage.commentsLook == 'zujaji'
+        ? RoomGlassSurface(
+            fill: stage.commentFill!,
+            border: stage.commentBorder!,
+            radius: stage.commentRadius,
+            blur: stage.glassBlur,
+            child: bubbleBody,
+          )
+        : bubbleBody;
     return Align(
       alignment: AlignmentDirectional.centerEnd,
       child: GestureDetector(
@@ -2169,42 +2186,198 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Widget _roomMessagesPanel() {
-    return SizedBox.expand(
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: SizedBox(
-          width: double.infinity,
-          height: double.infinity,
-          child: Scrollbar(
-            controller: _roomMessagesController,
-            thumbVisibility: true,
-            interactive: true,
-            child: AnimatedList(
-              key: _roomAnimatedListKey,
-              controller: _roomMessagesController,
-              reverse: false,
-              primary: false,
-              shrinkWrap: false,
-              physics: const BouncingScrollPhysics(
-                parent: AlwaysScrollableScrollPhysics(),
+  /// The comment tabs of the file (tabbed_messages_view.dart): the
+  /// owner's one switch (chat_tabs_enabled, default off) puts the
+  /// All / Chat / Games / Gift filter row above the list; off, it is
+  /// one list. The strip wears the comments look: tabsFill behind
+  /// it and the tabUnderline bar under the lit tab.
+  bool _messageInTab(Message message) {
+    final isGame = (message.kind ?? '').isNotEmpty ||
+        message.type == 'game' ||
+        message.text.contains('gameType');
+    final isGift = message.type == 'gift' ||
+        message.text.contains('Send a gift') ||
+        message.text.contains('ارسل هدية') ||
+        message.text == 'lucky_gift_winner';
+    return switch (_commentTab) {
+      1 => !isGame && !isGift,
+      2 => isGame,
+      3 => isGift,
+      _ => true,
+    };
+  }
+
+  Widget _commentTabsBar() {
+    final stage = HL.roomStage;
+    const titles = ['الكل', 'الدردشة', 'الألعاب', 'الهدية'];
+    final bar = Container(
+      height: 32,
+      margin: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(
+        color: stage.tabsFill ?? Colors.black.withValues(alpha: 0.3),
+      ),
+      child: Row(
+        key: const ValueKey('room_comment_tabs'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < titles.length; i++)
+            GestureDetector(
+              onTap: () => setState(() => _commentTab = i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                decoration: BoxDecoration(
+                  border: _commentTab == i
+                      ? Border(
+                          bottom: BorderSide(
+                            color: stage.tabUnderline ?? Colors.white,
+                            width: 2,
+                          ),
+                        )
+                      : null,
+                ),
+                child: Text(
+                  titles[i],
+                  style: TextStyle(
+                    color: _commentTab == i ? Colors.white : Colors.white70,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    shadows: stage.inkHalo
+                        ? [
+                            Shadow(
+                                blurRadius: 2,
+                                color: Colors.black.withValues(alpha: 0.9)),
+                            Shadow(
+                                blurRadius: 6,
+                                color: Colors.black.withValues(alpha: 0.6)),
+                          ]
+                        : null,
+                  ),
+                ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 0),
-              initialItemCount: _messages.length + 1,
-              itemBuilder: (context, index, animation) {
-              if (index == 0) {
-                return SizeTransition(
-                  sizeFactor: CurvedAnimation(parent: animation, curve: Curves.easeOutQuart),
-                  axisAlignment: -1,
-                  child: _roomAnnouncementCard(),
-                );
-              }
-                return _roomMessageAnimatedItem(_messages[index - 1], animation);
-              },
             ),
+        ],
+      ),
+    );
+    if (stage.commentsLook != 'zujaji') return bar;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: RoomGlassSurface(
+        fill: stage.tabsFill!,
+        border: stage.commentBorder!,
+        radius: 0,
+        blur: stage.glassBlur,
+        child: Container(
+          height: 32,
+          child: Row(
+            key: const ValueKey('room_comment_tabs'),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < titles.length; i++)
+                GestureDetector(
+                  onTap: () => setState(() => _commentTab = i),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 4),
+                    decoration: BoxDecoration(
+                      border: _commentTab == i
+                          ? Border(
+                              bottom: BorderSide(
+                                color: stage.tabUnderline ?? Colors.white,
+                                width: 2,
+                              ),
+                            )
+                          : null,
+                    ),
+                    child: Text(titles[i],
+                        style: TextStyle(
+                            color: _commentTab == i
+                                ? Colors.white
+                                : Colors.white70,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w500)),
+                  ),
+                ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _roomMessagesPanel() {
+    final visible = _chatTabsEnabled
+        ? _messages.where(_messageInTab).toList()
+        : _messages;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_chatTabsEnabled) ...[
+          _commentTabsBar(),
+          const SizedBox(height: 8),
+        ],
+        Expanded(
+          child: SizedBox.expand(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: double.infinity,
+                height: double.infinity,
+                child: Scrollbar(
+                  controller: _roomMessagesController,
+                  thumbVisibility: true,
+                  interactive: true,
+                  child: _chatTabsEnabled
+                      ? ListView.builder(
+                    controller: _roomMessagesController,
+                    reverse: false,
+                    primary: false,
+                    shrinkWrap: false,
+                    physics: const BouncingScrollPhysics(
+                      parent: AlwaysScrollableScrollPhysics(),
+                    ),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 0),
+                    itemCount: visible.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == 0) return _roomAnnouncementCard();
+                      return _roomMessageItem(visible[index - 1]);
+                    },
+                        )
+                      : AnimatedList(
+                          key: _roomAnimatedListKey,
+                          controller: _roomMessagesController,
+                          reverse: false,
+                          primary: false,
+                          shrinkWrap: false,
+                          physics: const BouncingScrollPhysics(
+                            parent: AlwaysScrollableScrollPhysics(),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 7, vertical: 0),
+                          initialItemCount: _messages.length + 1,
+                          itemBuilder: (context, index, animation) {
+                            if (index == 0) {
+                              return SizeTransition(
+                                sizeFactor: CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeOutQuart),
+                                axisAlignment: -1,
+                                child: _roomAnnouncementCard(),
+                              );
+                            }
+                            return _roomMessageAnimatedItem(
+                                _messages[index - 1], animation);
+                          },
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -2335,6 +2508,7 @@ class _RoomPageState extends State<RoomPage> {
           ? RoomRole.owner
           : (_amRoomModerator ? RoomRole.admin : RoomRole.member),
       micOpen: !_selfMicMuted,
+      chatTabsEnabled: _chatTabsEnabled,
       actions: RoomToolsActions(
         counter: _showRoomCounter,
         pk: _openRoomBattleTools,
@@ -2348,6 +2522,30 @@ class _RoomPageState extends State<RoomPage> {
           return _toggleSelfMic();
         },
         clearChat: _clearRoomChatForEveryone,
+        onChatTabsToggle: (enabled) async {
+          try {
+            final response = await http
+                .post(
+                  Uri.parse('$_apiBase/rooms/$_roomId/chat_tabs'),
+                  headers: _headers,
+                  body: jsonEncode({'status': enabled, 'enabled': enabled}),
+                )
+                .timeout(const Duration(seconds: 10));
+            final payload = jsonDecode(response.body);
+            if (response.statusCode == 200 &&
+                payload is Map &&
+                payload['ok'] == true) {
+              if (mounted) {
+                setState(() {
+                  _chatTabsEnabled = enabled;
+                  if (!enabled) _commentTab = 0;
+                });
+              }
+              return true;
+            }
+          } catch (_) {}
+          return false;
+        },
         settings: _openRoomSettings,
         music: (ctx) => showRoomToolsMediaSheet(ctx, music: true),
         soundEffect: (ctx) => showRoomToolsMediaSheet(ctx, music: false),
@@ -3997,6 +4195,12 @@ class _RoomPageState extends State<RoomPage> {
       canModerateUsers: _isRoomOwner || _amRoomModerator,
       selfMicMuted: _selfMicMuted,
       onToggleSelfMic: _toggleSelfMic,
+      speakerMuted: _speakerMuted,
+      onToggleSpeaker: () {
+        setState(() => _speakerMuted = !_speakerMuted);
+        unawaited(AgoraRoomBridge.setSpeakerMuted(_speakerMuted));
+      },
+      isOnSeat: _mySeat != null,
       onModerateUser: _moderateRoomUser,
       onModerateSeat: _moderateRoomSeat,
       showRoomActions: _showRoomActions,

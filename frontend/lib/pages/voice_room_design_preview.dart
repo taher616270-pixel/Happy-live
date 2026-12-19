@@ -34,6 +34,8 @@ import '../cannon/cannon_art.dart';
 import '../cannon/cannon_config.dart';
 import '../cannon/cannon_service.dart';
 import '../theme/app_themes.dart';
+import '../chat/chats_page.dart';
+import 'room_picture_icons.dart';
 import '../room_interactions/room_interactions.dart';
 import '../room_interactions/room_interactions_button.dart';
 import '../cannon/cannon_top_banner.dart'; // Global cannon banner overlay for room view.
@@ -66,6 +68,9 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.canModerateUsers = false,
     this.selfMicMuted = false,
     this.onToggleSelfMic,
+    this.speakerMuted = false,
+    this.onToggleSpeaker,
+    this.isOnSeat = false,
     this.onModerateUser,
     this.onModerateSeat,
     this.showRoomActions = false,
@@ -156,6 +161,9 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final bool canModerateUsers;
   final bool selfMicMuted;
   final Future<bool> Function()? onToggleSelfMic;
+  final bool speakerMuted;
+  final VoidCallback? onToggleSpeaker;
+  final bool isOnSeat;
   final Future<bool> Function(String targetUserId, String action)? onModerateUser;
   final Future<bool> Function(int seatNumber, String action)? onModerateSeat;
   final bool showRoomActions;
@@ -1527,7 +1535,15 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                     Positioned.fill(
                       child: Transform.translate(
                         offset: const Offset(2, 0),
-                        child: DecoratedBox(
+                        child: stage.capsuleGlass
+                            ? RoomGlassSurface(
+                                fill: stage.capsuleFill!,
+                                border: stage.capsuleBorder!,
+                                radius: 24,
+                                blur: stage.glassBlur,
+                                child: const SizedBox.expand(),
+                              )
+                            : DecoratedBox(
                           decoration: BoxDecoration(
                             color: stage.themed
                                 ? stage.capsuleFill
@@ -1745,7 +1761,10 @@ class VoiceRoomDesignPreview extends StatelessWidget {
               ),
             ),
           ),
-          if (stage.compactTop || stage.visitorsPill) ...[
+          if (stage.visitorsOnChairs) ...[
+            const SizedBox(width: 10),
+            _visitorsChairs(context),
+          ] else if (stage.compactTop || stage.visitorsPill) ...[
             const SizedBox(width: 10),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -2918,9 +2937,25 @@ Widget _roomActionButton({
     );
   }
 
-  Widget _listeners(BuildContext context, {bool isPk = false}) => Container(
+  Widget _listeners(BuildContext context, {bool isPk = false}) {
+    final bar = _listenersBar(context, isPk: isPk);
+    final stage = HL.roomStage;
+    if (stage.commentsLook != 'zujaji') return bar;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: isPk ? 4 : 12),
+      child: RoomGlassSurface(
+        fill: stage.commentFill!,
+        border: stage.commentBorder!,
+        radius: stage.visitorsPill ? 999 : 16,
+        blur: stage.glassBlur,
+        child: bar,
+      ),
+    );
+  }
+
+  Widget _listenersBar(BuildContext context, {bool isPk = false}) => Container(
     height: 30,
-    margin: EdgeInsets.symmetric(horizontal: isPk ? 4 : 12),
+    margin: EdgeInsets.symmetric(horizontal: HL.roomStage.commentsLook == 'zujaji' ? 0 : (isPk ? 4 : 12)),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
       color: HL.roomStage.themed
@@ -3249,8 +3284,240 @@ Widget _roomActionButton({
     );
   }
 
+
+  /// The mico visitors strip (number_visitor.dart): each visitor in
+  /// the header strip sits on a small chair, empty chairs fill the
+  /// strip to three, at most six faces, a gold +N badge past seven
+  /// and the count beside it up to seven. An empty chair is a soft
+  /// circle with the seat picture at 55%; a taken one is just the
+  /// avatar over the whole slot.
+  Widget _visitorsChairs(BuildContext context) {
+    const size = 27.5;
+    final count = audienceCount;
+    final shown = count == 6 ? 6 : count > 6 ? 5 : count;
+    final faces = shown < audienceUsers.length ? shown : audienceUsers.length;
+    final slots = faces < 3 ? 3 : faces;
+    return InkWell(
+      onTap: () => _showVisitorsSheet(context),
+      customBorder: const StadiumBorder(),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (count > 7)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFD4A017),
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Text('+${count - 6}',
+                style: const TextStyle(color: Colors.white, fontSize: 12)),
+          ),
+        SizedBox(
+          height: size,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < slots; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: i < faces
+                    ? InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => _showUserProfile(context, audienceUsers[i]),
+                        child: HappyNetworkAvatar(
+                          url: (audienceUsers[i]['avatarUrl'] ??
+                                  audienceUsers[i]['avatar'] ??
+                                  audienceUsers[i]['photoUrl'] ??
+                                  '')
+                              .toString(),
+                          size: size,
+                          backgroundColor: Colors.white24,
+                          fallback: const Icon(Icons.person,
+                              color: Colors.white70, size: 14),
+                        ),
+                      )
+                    : Container(
+                        width: size,
+                        height: size,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.08),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.35)),
+                        ),
+                        child: Image.asset(
+                          'assets/tgparty/rooms/seat.png',
+                          width: size * 0.55,
+                          height: size * 0.55,
+                          color: Colors.white.withValues(alpha: 0.7),
+                        ),
+                      ),
+              ),
+          ]),
+        ),
+        if (count <= 7)
+          Text('$count',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
+
+  void _showVisitorsSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: HL.card,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text('$audienceCount',
+                  style: TextStyle(
+                      color: HL.text,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w700)),
+            ),
+            const SizedBox(height: 12),
+            if (audienceUsers.isEmpty)
+              Text('لا يوجد زوار الآن', style: TextStyle(color: HL.textSecondary))
+            else
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final user in audienceUsers)
+                  InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _showUserProfile(context, user);
+                    },
+                    child: HappyNetworkAvatar(
+                      url: (user['avatarUrl'] ??
+                              user['avatar'] ??
+                              user['photoUrl'] ??
+                              '')
+                          .toString(),
+                      size: 44,
+                      backgroundColor: HL.surfaceAlt,
+                      fallback: Icon(Icons.person, color: HL.textSecondary),
+                    ),
+                  ),
+              ]),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  /// The picture-icons bottom bar (buttom_bar_widget.dart
+  /// _buildPictureButtons): the writing field (or the chat picture
+  /// when no bottom-bar look is chosen), the speaker picture, the
+  /// microphone picture while on a seat, the gift, then the chat
+  /// picture, the games and the tools picture. Every picture 36x36.
+  Widget _pictureBottomBar(BuildContext context) {
+    final stage = HL.roomStage;
+    Widget tool(Widget child, VoidCallback? onTap) => InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: child,
+        );
+    final field = stage.bottomLook == 'classic'
+        ? tool(const RoomPictureIcon('chat_icon'),
+            () => _openChatComposer(context))
+        : InkWell(
+            onTap: () => _openChatComposer(context),
+            borderRadius: BorderRadius.circular(999),
+            child: Container(
+              width: stage.fieldWidth,
+              height: stage.fieldHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: AlignmentDirectional.centerStart,
+              decoration: BoxDecoration(
+                color: stage.fieldFill,
+                borderRadius: BorderRadius.circular(999),
+                border: stage.fieldBorder == null
+                    ? null
+                    : Border.all(color: stage.fieldBorder!, width: 1),
+              ),
+              child: Text('مرحبا',
+                  style: TextStyle(
+                      color: stage.fieldInk ?? Colors.white, fontSize: 14)),
+            ),
+          );
+    final gift = tool(
+        Image.asset('assets/tgparty/rooms/send_gift_room.png',
+            width: 32, height: 32, fit: BoxFit.contain),
+        onOpenGifts);
+    final giftPlated = stage.giftFill == null
+        ? gift
+        : Transform.translate(
+            offset: Offset(0, -stage.giftLiftInside),
+            child: Container(
+              width: stage.giftSize,
+              height: stage.giftSize,
+              alignment: Alignment.center,
+              decoration:
+                  BoxDecoration(color: stage.giftFill, shape: BoxShape.circle),
+              child: gift,
+            ),
+          );
+    return SizedBox(
+      width: double.infinity,
+      height: stage.bottomLook == 'classic' ? 52 : stage.barHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
+        child: Row(
+          textDirection: TextDirection.rtl,
+          mainAxisAlignment: MainAxisAlignment.spaceAround,
+          children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              field,
+              const SizedBox(width: 12),
+              tool(
+                  RoomPictureIcon(speakerMuted ? 'sound_off' : 'sound_on'),
+                  onToggleSpeaker),
+              if (isOnSeat) ...[
+                const SizedBox(width: 12),
+                tool(
+                    RoomPictureIcon(selfMicMuted ? 'mic_off' : 'mic_on'),
+                    onToggleSelfMic == null
+                        ? null
+                        : () => unawaited(onToggleSelfMic!())),
+              ],
+            ]),
+            giftPlated,
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              tool(
+                  const RoomPictureIcon('message-icon'),
+                  () => Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              ChatsPage(accessToken: accessToken),
+                        ),
+                      )),
+              const SizedBox(width: 12),
+              tool(
+                  const Icon(Icons.sports_esports_outlined,
+                      color: Colors.white, size: 28),
+                  onOpenGames),
+              if (onPlayInteraction != null) ...[
+                const SizedBox(width: 12),
+                RoomInteractionsButton(onPlay: onPlayInteraction!),
+              ],
+              const SizedBox(width: 12),
+              tool(const RoomPictureIcon('basic_tool'), onRoomTools),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _bottomBar(BuildContext context) {
     final stage = HL.roomStage;
+    if (stage.pictureIcons) return _pictureBottomBar(context);
     if (stage.bottomLook == 'classic') return _classicBottomBar(context);
     // voice_rooms.bottom_bar of the file: writing field capsule,
     // mic/chat/tools/gift; mico compact keeps field+mic+chat+tools+
@@ -3341,17 +3608,21 @@ Widget _roomActionButton({
       ],
     );
     if (stage.barGlass) {
-      return Container(
-        height: stage.barHeight,
-        margin: EdgeInsets.symmetric(horizontal: stage.barMargin),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.70),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-              color: Colors.white.withValues(alpha: 0.28), width: 1),
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: stage.barMargin),
+        child: RoomGlassSurface(
+          fill: Colors.black.withValues(alpha: 0.70),
+          border: Colors.white.withValues(alpha: 0.28),
+          radius: stage.barHeight / 2,
+          blur: stage.glassBlur,
+          child: SizedBox(
+            height: stage.barHeight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: row,
+            ),
+          ),
         ),
-        child: row,
       );
     }
     return SizedBox(

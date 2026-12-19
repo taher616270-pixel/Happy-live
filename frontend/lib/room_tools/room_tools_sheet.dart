@@ -98,6 +98,26 @@ class _RoomToolsSheet extends StatelessWidget {
             () => _openRoomLockDialog(sheetCtx),
           ),
         simple('micMode', 'وضع الميكروفون', admin, _w(Icons.event_seat_rounded), actions.micMode),
+        if (actions.onChatTabsToggle != null)
+          tool(
+            'chatTabs',
+            c.chatTabsBusy
+                ? 'جارٍ التنفيذ'
+                : (c.chatTabsEnabled
+                    ? 'إظهار تبويبات الدردشة: مفعّلة'
+                    : 'إظهار تبويبات الدردشة'),
+            admin,
+            _w(Icons.tab_rounded),
+            () async {
+              if (c.chatTabsBusy) return;
+              final ok = await c.toggleChatTabs();
+              if (!ok && host.mounted) {
+                showCenteredNotification(host,
+                  const SnackBar(content: Text('تعذر تغيير تبويبات الدردشة')),
+                );
+              }
+            },
+          ),
         simple('background', 'خلفية', admin, _w(Icons.image_outlined), actions.background),
         tool('kickLog', 'سجل الطرد', admin, _w(Icons.person_remove_alt_1_rounded), () {
           Navigator.of(sheetCtx).pop();

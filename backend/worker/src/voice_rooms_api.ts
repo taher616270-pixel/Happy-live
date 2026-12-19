@@ -833,7 +833,7 @@ export async function handleVoiceRoomsApi(
   if (pathRoom?.[2] === "chat_tabs" && request.method === "POST" && room) {
     const denied = needAdmin();
     if (denied) return denied;
-    const enabled = body.enabled === true || body.enabled === 1 ? 1 : 0;
+    const enabled = body.enabled === true || body.enabled === 1 || body.status === true || body.status === 1 ? 1 : 0;
     await db.prepare("UPDATE rooms SET chat_tabs_enabled = ?, updated_at = ? WHERE id = ?")
       .bind(enabled, now, room.id).run();
     return deps.json({ ok: true, chatTabsEnabled: enabled === 1 });
