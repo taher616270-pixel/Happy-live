@@ -189,6 +189,11 @@ export async function handleVoiceRoomsApi(
     || path === "/api/v1/stream/token" || path.startsWith("/api/v1/moments")
     || path.startsWith("/api/v1/admin/voice-rooms")
     || path.startsWith("/api/v1/admin/moments");
+  // Old room routes live in index.ts (Agora token, seats, chat, gifts,
+  // moderation, upgrade, streams); never swallow them here.
+  if (/^\/api\/v1\/rooms\/[^/]+\/(agora-token|seats|seat-stream|chat-stream|chat-session|messages|announcement|battle|gifts\/send|settings|moderation|upgrade)$/.test(path)
+    || path === "/api/v1/rooms/recommended" || path === "/api/v1/rooms/recent"
+    || /^\/api\/v1\/rooms\/by-code\/\d{7,8}$/.test(path)) return null;
   if (!mine) return null;
   if (!env.DB) return deps.json({ error: "database_unavailable" }, 503);
   const db = env.DB;

@@ -23,7 +23,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/models/mic_layout.dart';
-import '../profile/edit_profile_page.dart' show countryFlagForProfileName;
+import '../profile/edit_profile_page.dart';
 import 'public_profile_page.dart';
 import 'package:share_plus/share_plus.dart';
 import '../contrib/contrib_api.dart';
@@ -34,11 +34,6 @@ import '../cannon/cannon_art.dart';
 import '../cannon/cannon_config.dart';
 import '../cannon/cannon_service.dart';
 import '../theme/app_themes.dart';
-import '../chat/chats_page.dart';
-import 'room_picture_icons.dart';
-import 'room_page.dart';
-import '../room_interactions/room_interactions.dart';
-import '../room_interactions/room_interactions_button.dart';
 import '../cannon/cannon_top_banner.dart'; // Global cannon banner overlay for room view.
 
 Color _micColorFromHex(String value, Color fallback) {
@@ -69,9 +64,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.canModerateUsers = false,
     this.selfMicMuted = false,
     this.onToggleSelfMic,
-    this.speakerMuted = false,
-    this.onToggleSpeaker,
-    this.isOnSeat = false,
     this.onModerateUser,
     this.onModerateSeat,
     this.showRoomActions = false,
@@ -88,7 +80,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
     this.onInviteToSeat,
     this.onPickChatImage,
     this.onOpenGames,
-    this.onPlayInteraction,
     this.onRoomSettingsChanged,
     this.onRoomCoverChanged,
     required this.chatController,
@@ -162,9 +153,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final bool canModerateUsers;
   final bool selfMicMuted;
   final Future<bool> Function()? onToggleSelfMic;
-  final bool speakerMuted;
-  final VoidCallback? onToggleSpeaker;
-  final bool isOnSeat;
   final Future<bool> Function(String targetUserId, String action)? onModerateUser;
   final Future<bool> Function(int seatNumber, String action)? onModerateSeat;
   final bool showRoomActions;
@@ -181,7 +169,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   final Future<bool> Function(int seatNumber, Map<String, dynamic> target)? onInviteToSeat;
   final Future<void> Function()? onPickChatImage;
   final VoidCallback? onOpenGames;
-  final ValueChanged<RoomInteractionKind>? onPlayInteraction;
   final VoidCallback? onRoomSettingsChanged;
   final ValueChanged<String>? onRoomCoverChanged;
   final TextEditingController chatController;
@@ -270,39 +257,17 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: HL.hasFixedPalette
-          ? HL.palette.backdropBottom
-          : const Color(0xFF0E1A3A),
+      backgroundColor: const Color(0xFF0E1A3A),
       resizeToAvoidBottomInset: false,
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: HL.hasFixedPalette
-                ? DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          HL.palette.backdropTop,
-                          HL.palette.backdropBottom,
-                        ],
-                      ),
-                    ),
-                    child: _cover == null
-                        ? null
-                        : Opacity(
-                            opacity: 0.55,
-                            child: HappyNetworkImage(_cover!,
-                                fit: BoxFit.cover),
-                          ),
-                  )
-                : Image.asset(
-                    'assets/images/room_background/happy_live_room_bg.png.PNG',
-                    fit: BoxFit.cover,
-                    alignment: Alignment.center,
-                  ),
+            child: Image.asset(
+              'assets/images/room_background/happy_live_room_bg.png.PNG',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
           ),
           SafeArea(
             bottom: false,
@@ -1513,7 +1478,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
             ? ownerAvatarUrl.trim()
             : (room['ownerAvatar'] ?? room['ownerAvatarUrl'] ?? '').toString().trim());
     final trophies = (room['trophies'] ?? room['trophyCount'] ?? 0).toString();
-    final stage = HL.roomStage;
     return Transform.translate(
       offset: Theme.of(context).platform == TargetPlatform.android
           ? const Offset(0, -17)
@@ -1532,39 +1496,22 @@ class VoiceRoomDesignPreview extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 0, end: 6, top: 4, bottom: 4),
               child: Stack(
                 children: [
-                  if (!stage.themed || stage.capsuleFill != null)
-                    Positioned.fill(
-                      child: Transform.translate(
-                        offset: const Offset(2, 0),
-                        child: stage.capsuleGlass
-                            ? RoomGlassSurface(
-                                fill: stage.capsuleFill!,
-                                border: stage.capsuleBorder!,
-                                radius: 24,
-                                blur: stage.glassBlur,
-                                child: const SizedBox.expand(),
-                              )
-                            : DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: stage.themed
-                                ? stage.capsuleFill
-                                : Colors.black.withOpacity(.20),
-                            borderRadius: stage.themed
-                                ? BorderRadius.circular(24)
-                                : const BorderRadiusDirectional.only(
-                                    topStart: Radius.circular(8),
-                                    bottomStart: Radius.circular(8),
-                                    topEnd: Radius.circular(22),
-                                    bottomEnd: Radius.circular(22),
-                                  ),
-                            border: stage.capsuleBorder == null
-                                ? null
-                                : Border.all(
-                                    color: stage.capsuleBorder!, width: 1),
+                  Positioned.fill(
+                    child: Transform.translate(
+                      offset: const Offset(2, 0),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(.20),
+                          borderRadius: const BorderRadiusDirectional.only(
+                            topStart: Radius.circular(8),
+                            bottomStart: Radius.circular(8),
+                            topEnd: Radius.circular(22),
+                            bottomEnd: Radius.circular(22),
                           ),
                         ),
                       ),
                     ),
+                  ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1642,10 +1589,10 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                 width: 44,
                                 height: 30,
                                 decoration: BoxDecoration(
-                                  color: stage.themed ? Colors.black.withValues(alpha: 0.35) : HL.c(0xD93D2E1F),
+                                  color: HL.c(0xD93D2E1F),
                                   borderRadius: BorderRadius.circular(15),
                                   border: Border.all(
-                                    color: stage.themed ? stage.accent : HL.c(0xCCD4B779),
+                                    color: HL.c(0xCCD4B779),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
@@ -1762,58 +1709,16 @@ class VoiceRoomDesignPreview extends StatelessWidget {
               ),
             ),
           ),
-          if (stage.visitorsOnChairs) ...[
-            const SizedBox(width: 10),
-            _visitorsChairs(context),
-          ] else if (stage.compactTop || stage.visitorsPill) ...[
-            const SizedBox(width: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.graphic_eq_rounded,
-                    color: Colors.white, size: 16),
-                const SizedBox(width: 4),
-                Text('$audienceCount',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700)),
-              ]),
-            ),
-          ],
-          if (!stage.compactTop) ...[
-            const SizedBox(width: 10),
-            _headerAction(Icons.share_outlined, () {
-              final roomCode =
-                  _roomInfoString(['roomCode', 'room_code', 'code']);
-              final inviteText = roomCode.isEmpty
-                  ? 'تعال إلى غرفة $_name على Happy Live'
-                  : 'تعال إلى غرفة $_name على Happy Live\nرمز الغرفة: $roomCode';
-              unawaited(
-                  Share.share(inviteText, subject: 'دعوة إلى غرفة $_name'));
-            }, 24),
-          ],
           const SizedBox(width: 10),
-          _headerAction(
-              Icons.close_rounded,
-              stage.exitsDirectly
-                  ? onCloseRoom
-                  : () => _showSaveLeaveDialog(context),
-              28),
+          _headerAction(Icons.close_rounded, () => _showSaveLeaveDialog(context), 28),
         ],
       ),
       ),
     );
   }
 
-  Widget _headerAction(IconData icon, VoidCallback? onTap, double size) {
-    final stage = HL.roomStage;
-    if (stage.topLook == 'classic') {
-      return InkWell(
+  Widget _headerAction(IconData icon, VoidCallback? onTap, double size) =>
+      InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
@@ -1822,36 +1727,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
           child: Icon(icon, color: Colors.white, size: size),
         ),
       );
-    }
-    final side = stage.circleFill == null && stage.circleSize < 44
-        ? 44.0
-        : stage.circleSize;
-    return InkWell(
-      onTap: onTap,
-      customBorder: const CircleBorder(),
-      child: Container(
-        width: side,
-        height: side,
-        alignment: Alignment.center,
-        decoration: stage.circleFill == null
-            ? null
-            : BoxDecoration(color: stage.circleFill, shape: BoxShape.circle),
-        child: Icon(icon,
-            color: stage.topInk ?? Colors.white,
-            size: size,
-            shadows: stage.inkHalo
-                ? [
-                    Shadow(
-                        blurRadius: 2,
-                        color: Colors.black.withValues(alpha: 0.9)),
-                    Shadow(
-                        blurRadius: 6,
-                        color: Colors.black.withValues(alpha: 0.6)),
-                  ]
-                : null),
-      ),
-    );
-  }
 
   void _showRoomMenu(BuildContext context) {
     showGeneralDialog<void>(
@@ -2268,7 +2143,7 @@ Widget _roomActionButton({
         final voiceLevel = speakerUid == null ? 0.0 : (speakerLevels[speakerUid] ?? 0.0);
         final isSpeaking = occupied && !muted && voiceLevel >=
             (Theme.of(context).platform == TargetPlatform.android ? 0.02 : 0.6);
-        final seatDiameter = (slot.big ? 50.0 : 44.0) * HL.roomStage.seatScale;
+        final seatDiameter = slot.big ? 50.0 : 44.0;
         final seatBoxWidth = slot.big ? 66.0 : 58.0;
         // The row offset is applied by the parent Transform above;
         // the seat itself keeps its original 88px hit target and visuals.
@@ -2366,9 +2241,7 @@ Widget _roomActionButton({
                                     ? pkBorderColor
                                     : pkTeamMode && layout.id == 'm8'
                                         ? (number <= 4 ? pkBlueBorderColor : pkRedBorderColor)
-                                        : (HL.roomStage.themed && occupied
-                                            ? HL.roomStage.accent
-                                            : micBorderColor),
+                                        : micBorderColor,
                                 width: pkTwelveSeatLayout
                                     ? pkMicBorderWidth
                                     : pkTeamMode && layout.id == 'm8'
@@ -2473,7 +2346,7 @@ Widget _roomActionButton({
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 10 + HL.roomStage.seatNameStep,
+                      fontSize: 10,
                       fontWeight: FontWeight.w700,
                       shadows: [
                         Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
@@ -2557,9 +2430,7 @@ Widget _roomActionButton({
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: disabled
-                ? Colors.white.withOpacity(.55)
-                : (HL.roomStage.themed ? HL.roomStage.accent : Colors.white),
+            color: disabled ? Colors.white.withOpacity(.55) : Colors.white,
             borderRadius: BorderRadius.circular(10),
           ),
           child: const Text(
@@ -2935,41 +2806,17 @@ Widget _roomActionButton({
       context,
       onLeave: () => onCloseRoom?.call(),
       onMinimize: () => onMinimizeRoom?.call(),
-      accessToken: accessToken,
-      currentRoomId: '${room['id'] ?? ''}',
     );
   }
 
-  Widget _listeners(BuildContext context, {bool isPk = false}) {
-    final bar = _listenersBar(context, isPk: isPk);
-    final stage = HL.roomStage;
-    if (stage.commentsLook != 'zujaji') return bar;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: isPk ? 4 : 12),
-      child: RoomGlassSurface(
-        fill: stage.commentFill!,
-        border: stage.commentBorder!,
-        radius: stage.visitorsPill ? 999 : 16,
-        blur: stage.glassBlur,
-        child: bar,
-      ),
-    );
-  }
-
-  Widget _listenersBar(BuildContext context, {bool isPk = false}) => Container(
+  Widget _listeners(BuildContext context, {bool isPk = false}) => Container(
     height: 30,
-    margin: EdgeInsets.symmetric(horizontal: HL.roomStage.commentsLook == 'zujaji' ? 0 : (isPk ? 4 : 12)),
+    margin: EdgeInsets.symmetric(horizontal: isPk ? 4 : 12),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: HL.roomStage.themed
-          ? (HL.roomStage.commentFill ??
-              Colors.black.withValues(alpha: 0.35))
-          : Colors.black.withOpacity(.30),
-      borderRadius: BorderRadius.circular(HL.roomStage.visitorsPill ? 999 : 16),
-      border: Border.all(
-          color: HL.roomStage.commentBorder ??
-              Colors.white.withOpacity(.24),
-          width: 1),
+      color: Colors.black.withOpacity(.30),
+      borderRadius: BorderRadius.circular(16),
+      border: Border.all(color: Colors.white.withOpacity(.24), width: 1),
       boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
     ),
     child: Row(
@@ -3287,358 +3134,7 @@ Widget _roomActionButton({
     );
   }
 
-
-  /// The mico visitors strip (number_visitor.dart): each visitor in
-  /// the header strip sits on a small chair, empty chairs fill the
-  /// strip to three, at most six faces, a gold +N badge past seven
-  /// and the count beside it up to seven. An empty chair is a soft
-  /// circle with the seat picture at 55%; a taken one is just the
-  /// avatar over the whole slot.
-  Widget _visitorsChairs(BuildContext context) {
-    const size = 27.5;
-    final count = audienceCount;
-    final shown = count == 6 ? 6 : count > 6 ? 5 : count;
-    final faces = shown < audienceUsers.length ? shown : audienceUsers.length;
-    final slots = faces < 3 ? 3 : faces;
-    return InkWell(
-      onTap: () => _showVisitorsSheet(context),
-      customBorder: const StadiumBorder(),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (count > 7)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFFD4A017),
-              borderRadius: BorderRadius.circular(40),
-            ),
-            child: Text('+${count - 6}',
-                style: const TextStyle(color: Colors.white, fontSize: 12)),
-          ),
-        SizedBox(
-          height: size,
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < slots; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: i < faces
-                    ? InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => _showUserProfile(context, audienceUsers[i]),
-                        child: HappyNetworkAvatar(
-                          url: (audienceUsers[i]['avatarUrl'] ??
-                                  audienceUsers[i]['avatar'] ??
-                                  audienceUsers[i]['photoUrl'] ??
-                                  '')
-                              .toString(),
-                          size: size,
-                          backgroundColor: Colors.white24,
-                          fallback: const Icon(Icons.person,
-                              color: Colors.white70, size: 14),
-                        ),
-                      )
-                    : Container(
-                        width: size,
-                        height: size,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.08),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.35)),
-                        ),
-                        child: Image.asset(
-                          'assets/tgparty/rooms/seat.png',
-                          width: size * 0.55,
-                          height: size * 0.55,
-                          color: Colors.white.withValues(alpha: 0.7),
-                        ),
-                      ),
-              ),
-          ]),
-        ),
-        if (count <= 7)
-          Text('$count',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600)),
-      ]),
-    );
-  }
-
-  void _showVisitorsSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: HL.card,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16))),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Text('$audienceCount',
-                  style: TextStyle(
-                      color: HL.text,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(height: 12),
-            if (audienceUsers.isEmpty)
-              Text('لا يوجد زوار الآن', style: TextStyle(color: HL.textSecondary))
-            else
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final user in audienceUsers)
-                  InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () {
-                      Navigator.of(sheetContext).pop();
-                      _showUserProfile(context, user);
-                    },
-                    child: HappyNetworkAvatar(
-                      url: (user['avatarUrl'] ??
-                              user['avatar'] ??
-                              user['photoUrl'] ??
-                              '')
-                          .toString(),
-                      size: 44,
-                      backgroundColor: HL.surfaceAlt,
-                      fallback: Icon(Icons.person, color: HL.textSecondary),
-                    ),
-                  ),
-              ]),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  /// The picture-icons bottom bar (buttom_bar_widget.dart
-  /// _buildPictureButtons): the writing field (or the chat picture
-  /// when no bottom-bar look is chosen), the speaker picture, the
-  /// microphone picture while on a seat, the gift, then the chat
-  /// picture, the games and the tools picture. Every picture 36x36.
-  Widget _pictureBottomBar(BuildContext context) {
-    final stage = HL.roomStage;
-    Widget tool(Widget child, VoidCallback? onTap) => InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: child,
-        );
-    final field = stage.bottomLook == 'classic'
-        ? tool(const RoomPictureIcon('chat_icon'),
-            () => _openChatComposer(context))
-        : InkWell(
-            onTap: () => _openChatComposer(context),
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              width: stage.fieldWidth,
-              height: stage.fieldHeight,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              alignment: AlignmentDirectional.centerStart,
-              decoration: BoxDecoration(
-                color: stage.fieldFill,
-                borderRadius: BorderRadius.circular(999),
-                border: stage.fieldBorder == null
-                    ? null
-                    : Border.all(color: stage.fieldBorder!, width: 1),
-              ),
-              child: Text('مرحبا',
-                  style: TextStyle(
-                      color: stage.fieldInk ?? Colors.white, fontSize: 14)),
-            ),
-          );
-    final gift = tool(
-        Image.asset('assets/tgparty/rooms/send_gift_room.png',
-            width: 32, height: 32, fit: BoxFit.contain),
-        onOpenGifts);
-    final giftPlated = stage.giftFill == null
-        ? gift
-        : Transform.translate(
-            offset: Offset(0, -stage.giftLiftInside),
-            child: Container(
-              width: stage.giftSize,
-              height: stage.giftSize,
-              alignment: Alignment.center,
-              decoration:
-                  BoxDecoration(color: stage.giftFill, shape: BoxShape.circle),
-              child: gift,
-            ),
-          );
-    return SizedBox(
-      width: double.infinity,
-      height: stage.bottomLook == 'classic' ? 52 : stage.barHeight,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
-        child: Row(
-          textDirection: TextDirection.rtl,
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              field,
-              const SizedBox(width: 12),
-              tool(
-                  RoomPictureIcon(speakerMuted ? 'sound_off' : 'sound_on'),
-                  onToggleSpeaker),
-              if (isOnSeat) ...[
-                const SizedBox(width: 12),
-                tool(
-                    RoomPictureIcon(selfMicMuted ? 'mic_off' : 'mic_on'),
-                    onToggleSelfMic == null
-                        ? null
-                        : () => unawaited(onToggleSelfMic!())),
-              ],
-            ]),
-            giftPlated,
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              tool(
-                  const RoomPictureIcon('message-icon'),
-                  () => Navigator.of(context).push<void>(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              ChatsPage(accessToken: accessToken),
-                        ),
-                      )),
-              const SizedBox(width: 12),
-              tool(
-                  const Icon(Icons.sports_esports_outlined,
-                      color: Colors.white, size: 28),
-                  onOpenGames),
-              if (onPlayInteraction != null) ...[
-                const SizedBox(width: 12),
-                RoomInteractionsButton(onPlay: onPlayInteraction!),
-              ],
-              const SizedBox(width: 12),
-              tool(const RoomPictureIcon('basic_tool'), onRoomTools),
-            ]),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _bottomBar(BuildContext context) {
-    final stage = HL.roomStage;
-    if (stage.pictureIcons) return _pictureBottomBar(context);
-    if (stage.bottomLook == 'classic') return _classicBottomBar(context);
-    // voice_rooms.bottom_bar of the file: writing field capsule,
-    // mic/chat/tools/gift; mico compact keeps field+mic+chat+tools+
-    // gift and the rest are tiles of the tools sheet; zujaji is one
-    // floating glass capsule with margin round it.
-    final field = InkWell(
-      onTap: () => _openChatComposer(context),
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        width: stage.compactBottom ? null : stage.fieldWidth,
-        height: stage.fieldHeight,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(
-          color: stage.fieldFill,
-          borderRadius: BorderRadius.circular(999),
-          border: stage.fieldBorder == null
-              ? null
-              : Border.all(color: stage.fieldBorder!, width: 1),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Image.asset('assets/tgparty/rooms/chat_icon.webp',
-              width: 20, height: 20, fit: BoxFit.contain),
-          const SizedBox(width: 7),
-          Text('مرحبا',
-              style: TextStyle(
-                  color: stage.fieldInk ?? Colors.white, fontSize: 14)),
-        ]),
-      ),
-    );
-    Widget tool(Widget child, VoidCallback? onTap) => InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: Padding(padding: const EdgeInsets.all(3), child: child),
-        );
-    final gift = tool(
-        Image.asset('assets/tgparty/rooms/send_gift_room.png',
-            width: 32, height: 32, fit: BoxFit.contain),
-        onOpenGifts);
-    final giftPlated = stage.giftFill == null
-        ? gift
-        : Transform.translate(
-            offset: Offset(0, -stage.giftLiftInside),
-            child: Container(
-              width: stage.giftSize,
-              height: stage.giftSize,
-              alignment: Alignment.center,
-              decoration:
-                  BoxDecoration(color: stage.giftFill, shape: BoxShape.circle),
-              child: gift,
-            ),
-          );
-    final row = Row(
-      textDirection: TextDirection.rtl,
-      children: [
-        if (stage.compactBottom) Expanded(child: field) else field,
-        const SizedBox(width: 10),
-        tool(
-            Icon(
-                selfMicMuted
-                    ? Icons.mic_off_rounded
-                    : Icons.mic_rounded,
-                color: Colors.white,
-                size: 28),
-            onToggleSelfMic == null
-                ? null
-                : () => unawaited(onToggleSelfMic!())),
-        if (!stage.compactBottom) ...[
-          const SizedBox(width: 10),
-          tool(
-              const Icon(Icons.sports_esports_outlined,
-                  color: Colors.white, size: 28),
-              onOpenGames),
-          if (onPlayInteraction != null) ...[
-            const SizedBox(width: 10),
-            RoomInteractionsButton(onPlay: onPlayInteraction!),
-          ],
-        ],
-        const Spacer(),
-        tool(
-            Image.asset('assets/tgparty/rooms/basic_tool.webp',
-                width: stage.pictureIcons ? 36 : 28,
-                height: stage.pictureIcons ? 36 : 28,
-                fit: BoxFit.contain),
-            onRoomTools),
-        const SizedBox(width: 10),
-        giftPlated,
-      ],
-    );
-    if (stage.barGlass) {
-      return Padding(
-        padding: EdgeInsets.symmetric(horizontal: stage.barMargin),
-        child: RoomGlassSurface(
-          fill: Colors.black.withValues(alpha: 0.70),
-          border: Colors.white.withValues(alpha: 0.28),
-          radius: stage.barHeight / 2,
-          blur: stage.glassBlur,
-          child: SizedBox(
-            height: stage.barHeight,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: row,
-            ),
-          ),
-        ),
-      );
-    }
-    return SizedBox(
-      width: double.infinity,
-      height: stage.barHeight,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
-        child: row,
-      ),
-    );
-  }
-
-  Widget _classicBottomBar(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 58,
@@ -3696,9 +3192,6 @@ Widget _roomActionButton({
               ),
             ),
             const SizedBox(width: 13),
-            if (onPlayInteraction != null)
-              RoomInteractionsButton(onPlay: onPlayInteraction!),
-            if (onPlayInteraction != null) const SizedBox(width: 13),
             InkWell(
               onTap: onOpenGifts,
               borderRadius: BorderRadius.circular(24),
@@ -5016,47 +4509,34 @@ class _SkyPainter extends CustomPainter {
 }
 
 /// نافذة خيارات زر X: مغادرة الغرفة أو تصغيرها.
-/// ورقة «المزيد من الغرف» من ملف الغرف 1.5.249 (exit_panel.dart):
-/// درج جانبي فوق الغرفة بقائمة الغرف الشعبية نفسها (الغلاف 72،
-/// الاسم والعلم، المستمعون والألماس، وسم حفلة)، وزرا تصغير وخروج
-/// دائريان بلون primary وأيقونتا الملف. الضغط على غرفة يبدّل إليها.
-class ExitMenuOverlay extends StatefulWidget {
+class ExitMenuOverlay extends StatelessWidget {
   final VoidCallback onLeave;
   final VoidCallback onMinimize;
-  final String accessToken;
-  final String currentRoomId;
 
   const ExitMenuOverlay({
     super.key,
     required this.onLeave,
     required this.onMinimize,
-    required this.accessToken,
-    required this.currentRoomId,
   });
 
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onLeave,
     required VoidCallback onMinimize,
-    required String accessToken,
-    required String currentRoomId,
   }) {
     return Navigator.of(context).push(PageRouteBuilder(
       opaque: false,
-      barrierColor: Colors.black.withValues(alpha: 0.35),
-      transitionDuration: const Duration(milliseconds: 320),
-      pageBuilder: (_, __, ___) => ExitMenuOverlay(
-          onLeave: onLeave,
-          onMinimize: onMinimize,
-          accessToken: accessToken,
-          currentRoomId: currentRoomId),
+      barrierColor: Colors.transparent,
+      transitionDuration: const Duration(milliseconds: 420),
+      pageBuilder: (_, __, ___) =>
+          ExitMenuOverlay(onLeave: onLeave, onMinimize: onMinimize),
       transitionsBuilder: (_, animation, __, child) {
-        final curve =
-            CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-        return SlideTransition(
-          position: Tween<Offset>(
-                  begin: const Offset(-1, 0), end: Offset.zero)
-              .animate(curve),
+        final curve = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+        );
+        return FadeTransition(
+          opacity: curve,
           child: child,
         );
       },
@@ -5064,319 +4544,135 @@ class ExitMenuOverlay extends StatefulWidget {
   }
 
   @override
-  State<ExitMenuOverlay> createState() => _ExitMenuOverlayState();
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: HL.c(0xF2121217),
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => Navigator.of(context).pop(),
+          child: SafeArea(
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _ExitHalfPanel(
+                    fromRight: true,
+                    icon: Icons.close_fullscreen,
+                    label: 'تصغير',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      onMinimize();
+                    },
+                  ),
+                  _ExitHalfPanel(
+                    fromRight: false,
+                    icon: Icons.power_settings_new,
+                    label: 'اغلاق',
+                    onTap: () {
+                      Navigator.of(context).pop();
+                      onLeave();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _ExitMenuOverlayState extends State<ExitMenuOverlay> {
-  List<Map<String, dynamic>> _rooms = const [];
-  bool _loading = true;
+class _ExitHalfPanel extends StatefulWidget {
+  final bool fromRight;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ExitHalfPanel({
+    required this.fromRight,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_ExitHalfPanel> createState() => _ExitHalfPanelState();
+}
+
+class _ExitHalfPanelState extends State<_ExitHalfPanel>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 380),
+  );
+  late final Animation<Offset> _slide = Tween<Offset>(
+    begin: Offset(widget.fromRight ? 1 : -1, 0),
+    end: Offset.zero,
+  ).animate(CurvedAnimation(
+    parent: _controller,
+    curve: Curves.easeOutCubic,
+  ));
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _controller.forward();
   }
 
-  Future<void> _load() async {
-    try {
-      final response = await http.get(
-        Uri.parse(
-            'https://happy-live-api.taher616270.workers.dev/api/v1/rooms'),
-        headers: {'Authorization': 'Bearer ${widget.accessToken}'},
-      ).timeout(const Duration(seconds: 15));
-      final decoded = jsonDecode(response.body);
-      if (!mounted) return;
-      setState(() {
-        _rooms = decoded is Map && decoded['rooms'] is List
-            ? (decoded['rooms'] as List)
-                .whereType<Map>()
-                .map((e) => Map<String, dynamic>.from(e))
-                .toList()
-            : const [];
-        _loading = false;
-      });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  Future<void> _switch(Map<String, dynamic> room) async {
-    if ('${room['id']}' == widget.currentRoomId) {
-      Navigator.of(context).pop();
-      return;
-    }
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    await navigator.pushReplacement(MaterialPageRoute<void>(
-      builder: (_) =>
-          RoomPage(room: room, accessToken: widget.accessToken),
-    ));
-  }
-
-  Widget _circleAction(String b64, String label, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(
-            color: HL.primary,
-            shape: BoxShape.circle,
-          ),
-          child: Image.memory(base64Decode(b64),
-              width: 32, height: 32, color: HL.onPrimary),
-        ),
-        const SizedBox(height: 8),
-        Text(label,
-            style: TextStyle(
-                color: HL.text, fontSize: 15, fontWeight: FontWeight.w600)),
-      ]),
-    );
-  }
-
-  Widget _roomCard(Map<String, dynamic> room) {
-    final cover = '${room['cover'] ?? room['imageUrl'] ?? room['ownerImage'] ?? ''}';
-    final gifts = '${room['giftPrice'] ?? room['diamonds'] ?? ''}';
-    return GestureDetector(
-      onTap: () => _switch(room),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: HL.card,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: HL.primary),
-        ),
-        child: Row(children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              width: 72,
-              height: 72,
-              child: cover.startsWith('http')
-                  ? HappyNetworkImage(cover, fit: BoxFit.cover)
-                  : Container(
-                      color: HL.surfaceAlt,
-                      alignment: Alignment.center,
-                      child: Text(
-                          '${room['name'] ?? 'غ'}'.characters.first,
-                          style: TextStyle(
-                              color: HL.primary,
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800))),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text('${room['name'] ?? 'غرفة'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                              color: HL.text,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600)),
-                    ),
-                    if ('${room['country'] ?? ''}'.trim().isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 6),
-                        child: Text('${room['country']}',
-                            style: const TextStyle(fontSize: 16)),
-                      ),
-                  ]),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Icon(Icons.headset, size: 14, color: HL.textSecondary),
-                    const SizedBox(width: 4),
-                    Text('${room['visitorsCount'] ?? 0}',
-                        style: TextStyle(
-                            color: HL.textSecondary, fontSize: 12)),
-                    if (gifts.isNotEmpty && gifts != 'null') ...[
-                      const SizedBox(width: 12),
-                      Icon(Icons.diamond_outlined,
-                          size: 14, color: HL.textSecondary),
-                      const SizedBox(width: 4),
-                      Text(gifts,
-                          style: TextStyle(
-                              color: HL.textSecondary, fontSize: 12)),
-                    ],
-                  ]),
-                ]),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: HL.primary,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text('حفلة',
-                style: TextStyle(
-                    color: HL.onPrimary,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600)),
-          ),
-        ]),
-      ),
-    );
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width * 0.82;
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Row(children: [
-          Container(
-            width: width.clamp(280, 420),
-            decoration: BoxDecoration(
-              color: HL.background,
-              borderRadius: const BorderRadius.horizontal(
-                  left: Radius.circular(24)),
+    return Expanded(
+      child: SlideTransition(
+        position: _slide,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Container(
+            height: 150,
+            decoration: const BoxDecoration(
+              color: Colors.transparent,
             ),
-            child: SafeArea(
-              left: false,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 24, bottom: 16),
-                child: Column(children: [
-                  Text('المزيد من الغرف',
-                      style: TextStyle(
-                          color: HL.text,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  Expanded(
-                    child: _loading
-                        ? const Center(child: CircularProgressIndicator())
-                        : _rooms.isEmpty
-                            ? Center(
-                                child: Text('لا توجد غرف',
-                                    style: TextStyle(
-                                        color: HL.textSecondary)))
-                            : ListView.separated(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 12),
-                                itemCount: _rooms.length,
-                                separatorBuilder: (_, __) =>
-                                    const SizedBox(height: 12),
-                                itemBuilder: (context, i) =>
-                                    _roomCard(_rooms[i]),
-                              ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withOpacity(.10),
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _circleAction(_miniRoomIcon, 'تصغير', () {
-                        Navigator.of(context).pop();
-                        widget.onMinimize();
-                      }),
-                      _circleAction(_exitRoomIcon, 'خروج', () {
-                        Navigator.of(context).pop();
-                        widget.onLeave();
-                      }),
-                    ],
+                  child: Icon(
+                    widget.icon,
+                    color: Colors.white.withOpacity(.88),
+                    size: 38,
                   ),
-                ]),
-              ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(.72),
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
           ),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ]),
+        ),
       ),
     );
   }
 }
-
-const String _miniRoomIcon =
-    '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';
-const String _exitRoomIcon =
-    'iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAMAAABrrFhUAAAACXBIWXMAAAdiAAAHYgE4epnbAAAC8VBMVEUAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADF5N8AAAA+3RS'
-    'TlMA//79/O/7iN3W6wQCEkd8sQ8L5hfpcIDRkfIHDBARJFVE7Nwm7cvlI3aG9z1L4ii23jjYSHE1We7A9jAzPlaQ4X28V291rU6P'
-    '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';
-
 class _SeatVoiceBars extends StatelessWidget {
   const _SeatVoiceBars(this.level);
   final double level;

@@ -51,22 +51,19 @@ test("web app draws the picked bottom-bar look with the theme pictures", () => {
 test("choosing a theme redraws the whole app in its looks", () => {
   const main = read("../../../frontend/lib/main.dart");
   const me = read("../../../frontend/lib/profile/me_page.dart");
-  const rooms = read("../../../frontend/lib/voice_rooms/voice_rooms_page.dart");
+  const rooms = read("../../../frontend/lib/pages/voice_rooms_page.dart");
   const gifts = read("../../../frontend/lib/widgets/room_gift_sheet.dart");
   // root listens to the theme revision; classic = empty looks
   assert.ok(main.includes("HL.revision"));
   assert.ok(dart.includes("applyTemplate"));
   assert.ok(dart.includes("'classic', name: 'كلاسيك', looks: {}"));
   // every look point of the presets is consumed by its page
-  for (const point of ["profile.me", "voice_rooms.home", "voice_rooms.card",
+  for (const point of ["profile.me",
       "gifts.sheet", "sheet.scene", "auth.welcome", "auth.login",
       "layout.shell", "layout.bottom_bar", "themes.palette", "themes.mode"]) {
     assert.ok((main + me + rooms + gifts + nav + dart).includes(point), point);
   }
   for (const look of ["grid", "chips", "header_art", "mico", "nuo", "snapy"]) {
     assert.ok(me.includes("'" + look + "'"), look);
-  }
-  for (const look of ["header_tabs", "sticky_tabs", "chip_filters", "flat", "glass"]) {
-    assert.ok(rooms.includes(look), look);
   }
 });

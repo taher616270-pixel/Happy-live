@@ -30,11 +30,21 @@ class _RoomToolsSheet extends StatelessWidget {
   final BuildContext host;
   const _RoomToolsSheet({required this.controller, required this.host});
 
-  void _run(BuildContext sheetCtx, ToolCb cb) {
+  void _soon(String name) {
+    showCenteredNotification(host, 
+      SnackBar(content: Text('$name: لم يتم ربط خدمته بعد'), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  void _run(BuildContext sheetCtx, ToolCb? cb, String name) {
     Navigator.of(sheetCtx).pop();
     Future.microtask(() {
       if (!host.mounted) return;
-      cb(host);
+      if (cb != null) {
+        cb(host);
+      } else {
+        _soon(name);
+      }
     });
   }
 
@@ -45,19 +55,15 @@ class _RoomToolsSheet extends StatelessWidget {
     final c = controller;
     RoomTool tool(String id, String label, ToolSection section, Widget icon, VoidCallback onTap) =>
         RoomTool(id: id, label: label, section: section, icon: icon, onTap: onTap);
-    // Tools without a wired callback are not shown at all instead of
-    // appearing as tappable entries that only report "not connected".
-    RoomTool? simple(String id, String label, ToolSection section, Widget icon, ToolCb? callback) =>
-        callback == null
-            ? null
-            : tool(id, label, section, icon, () => _run(sheetCtx, callback));
+    RoomTool simple(String id, String label, ToolSection section, Widget icon, ToolCb? callback) =>
+        tool(id, label, section, icon, () => _run(sheetCtx, callback, label));
 
     const interactive = ToolSection.interactive;
     const admin = ToolSection.admin;
     const other = ToolSection.other;
     const more = ToolSection.more;
 
-    return <RoomTool?>[
+    return [
       simple('counter', 'عداد', interactive, Icon(Icons.shield_rounded, color: HL.c(0xFFFFA726), size: 30), actions.counter),
       if (c.role.canManage) simple('pk', 'PK', interactive, const _PkIcon(), actions.pk),
       tool('salute', 'تحية', interactive, const CannonArt(level: 1, size: 36), () {
@@ -98,26 +104,6 @@ class _RoomToolsSheet extends StatelessWidget {
             () => _openRoomLockDialog(sheetCtx),
           ),
         simple('micMode', 'وضع الميكروفون', admin, _w(Icons.event_seat_rounded), actions.micMode),
-        if (actions.onChatTabsToggle != null)
-          tool(
-            'chatTabs',
-            c.chatTabsBusy
-                ? 'جارٍ التنفيذ'
-                : (c.chatTabsEnabled
-                    ? 'إظهار تبويبات الدردشة: مفعّلة'
-                    : 'إظهار تبويبات الدردشة'),
-            admin,
-            _w(Icons.tab_rounded),
-            () async {
-              if (c.chatTabsBusy) return;
-              final ok = await c.toggleChatTabs();
-              if (!ok && host.mounted) {
-                showCenteredNotification(host,
-                  const SnackBar(content: Text('تعذر تغيير تبويبات الدردشة')),
-                );
-              }
-            },
-          ),
         simple('background', 'خلفية', admin, _w(Icons.image_outlined), actions.background),
         tool('kickLog', 'سجل الطرد', admin, _w(Icons.person_remove_alt_1_rounded), () {
           Navigator.of(sheetCtx).pop();
@@ -156,7 +142,7 @@ class _RoomToolsSheet extends StatelessWidget {
 
       simple('store', 'متجر', more, _w(Icons.storefront_outlined), actions.store),
       simple('activity', 'نشاط', more, _w(Icons.flag_outlined), actions.activity),
-    ].whereType<RoomTool>().toList();
+    ];
   }
 
   Future<void> _openRoomLockDialog(BuildContext sheetCtx) async {
@@ -326,8 +312,7 @@ class _RoomToolsSheet extends StatelessWidget {
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                final clearChat = controller.actions.clearChat;
-                if (clearChat != null) _run(sheetCtx, clearChat);
+                _run(sheetCtx, controller.actions.clearChat, 'مسح الكتابة');
               },
               child: const Text('مسح', style: TextStyle(color: Color(0xFFFF6B6B))),
             ),
