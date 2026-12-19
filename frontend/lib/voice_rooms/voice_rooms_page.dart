@@ -1429,31 +1429,93 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   }
 
   Widget _zujajiBody() {
-    if (_tab == 3) return _eventsBody();
-    final rooms = _tab == 2
-        ? _popular.where((r) => _visitors(r) > 0).toList()
-        : _popular;
+    if (_tab == 2) return _eventsBody();
+    final rooms = _popular;
     if (rooms.isEmpty) return _emptyRooms();
     return _grid(rooms, ratio: 0.78, spacing: 12, nameBelow: true, glass: true);
   }
 
+  Widget _micoRow(Map<String, dynamic> room) {
+    // صف ميكو من الملف: تدرج وردي FAE6FA إلى سماوي EEFBFF، حد
+    // 0x80F0B8E6، نصف قطر 20، غلاف 78 نصف قطر 14.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
+      child: GestureDetector(
+        onTap: () => _enter(room),
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+                colors: [Color(0xFFFAE6FA), Color(0xFFEEFBFF)]),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0x80F0B8E6), width: 0.8),
+          ),
+          child: Row(children: [
+            _cover(room, 78, radius: 14),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(children: [
+                      _flag(room, w: 18, h: 14),
+                      Flexible(
+                        child: Text('${room['name'] ?? 'غرفة'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Color(0xFF1F1B2E),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600)),
+                      ),
+                    ]),
+                    if ('${room['description'] ?? ''}'.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Text('${room['description']}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Color(0xFF5F5F70), fontSize: 12)),
+                      ),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      _lockBadge(room),
+                      const Spacer(),
+                      Text('${_visitors(room)}',
+                          style: const TextStyle(
+                              color: Color(0xFF5F5F70),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              fontStyle: FontStyle.italic)),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.equalizer_rounded,
+                          size: 16, color: Color(0xFF5F5F70)),
+                    ]),
+                  ]),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   Widget _micoBody() {
-    if (_tab == 2) return _eventsBody();
-    final rooms = _popular;
+    final rooms = _tab == 2 ? _fresh : _popular;
     if (rooms.isEmpty) return _emptyRooms();
-    return _grid(rooms, ratio: 0.85, spacing: 10);
+    return Column(children: [for (final room in rooms) _micoRow(room)]);
   }
 
   Widget _snapyBody() {
     if (_tab == 2) return _eventsBody();
+    if (_tab == 0) {
+      if (_popular.isEmpty) return _emptyRooms();
+      return Column(children: [for (final room in _popular) _micoRow(room)]);
+    }
     final rooms = _popular;
     if (rooms.isEmpty) return _emptyRooms();
-    return Column(children: [
-      for (final room in rooms) ...[
-        _classicRow(room),
-        const SizedBox(height: 10),
-      ],
-    ]);
+    return _grid(rooms, ratio: 1.0, spacing: 8);
   }
 
   // ---- Naddy Star (nuo) ----
@@ -1753,7 +1815,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
               child: Row(children: [
                 Expanded(
-                    child: _textTabs(const ['متابعة', 'الأكثر رواجًا', 'الفعاليات'],
+                    child: _textTabs(const ['متابعة', 'الرائج', 'غرفة جديدة'],
                         ink: HL.onHeader,
                         muted: HL.onHeader.withValues(alpha: 0.55),
                         indicator: HL.primary)),
@@ -1778,7 +1840,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
               padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
               child: Row(children: [
                 Expanded(
-                    child: _textTabs(const ['متابعة', 'الأكثر شعبية', 'الفعاليات'],
+                    child: _textTabs(const ['أتابعهم', 'لك', 'الفعاليات', 'استكشف'],
                         ink: HL.onHeader,
                         muted: HL.onHeader.withValues(alpha: 0.55),
                         indicator: HL.primary)),
@@ -1865,10 +1927,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                             ),
                             child: Text(
                                 const [
-                                  'مرتبطة',
-                                  'الأكثر رواجًا',
-                                  'مباشر',
-                                  'الفعاليات'
+                                  'ذات صلة',
+                                  'الرائج',
+                                  'الفعاليات',
+                                  'اكتشف'
                                 ][i],
                                 style: TextStyle(
                                     color:
