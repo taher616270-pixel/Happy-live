@@ -228,9 +228,18 @@ export async function handleProfileApi(
       count(db, "SELECT COUNT(*) AS n FROM conversation_members WHERE user_id = ? AND last_read_at IS NULL", viewer.id),
       count(db, "SELECT COUNT(*) AS n FROM profile_friend_requests WHERE receiver_id = ? AND status = 'pending'", viewer.id)
     ]);
+    const prof = await db.prepare("SELECT country_code, country_name FROM profiles WHERE user_id = ? LIMIT 1")
+      .bind(viewer.id).first<{ country_code: string | null; country_name: string | null }>().catch(() => null);
+    const notificationsUnread = await count(db,
+      "SELECT COUNT(*) AS n FROM app_notifications n LEFT JOIN notification_reads r " +
+      "ON r.notification_id = n.id AND r.user_id = ? " +
+      "WHERE (n.audience = 'all' OR n.target_user_id = ?) AND r.notification_id IS NULL",
+      viewer.id, viewer.id);
     return deps.json({
       ok: true,
       stats: { following, followers, friends, visitors, likes, posts, unreadMessages: unread, friendRequests: pendingRequests,
+        countryCode: prof?.country_code ?? "", countryName: prof?.country_name ?? "",
+        notificationsUnread,
         followersBadge: await badge(db, viewer.id, "followers", "SELECT COUNT(*) AS n FROM user_follows WHERE following_id = ? AND created_at > ?"),
         visitorsBadge: await badge(db, viewer.id, "visitors", "SELECT COUNT(*) AS n FROM profile_visitors WHERE profile_user_id = ? AND visited_at > ?") }
     });

@@ -15,6 +15,7 @@ import '../ranking/rank_screen.dart';
 import '../voice_rooms/moments_page.dart';
 import '../theme/app_themes.dart';
 import '../widgets/centered_notification.dart';
+import '../widgets/square_country_flag.dart';
 import 'member_card.dart';
 import 'profile_assets.dart';
 
@@ -146,10 +147,10 @@ class ProfilePage extends StatelessWidget {
     ));
   }
 
-  static Future<Map<String, int>>? _statsCache;
+  static Future<Map<String, dynamic>>? _statsCache;
   static String _statsToken = '';
 
-  Future<Map<String, int>> _statsFuture() {
+  Future<Map<String, dynamic>> _statsFuture() {
     if (accessToken.isEmpty) return Future.value(const {});
     if (_statsCache != null && _statsToken == accessToken) return _statsCache!;
     _statsToken = accessToken;
@@ -161,7 +162,7 @@ class ProfilePage extends StatelessWidget {
         ).timeout(const Duration(seconds: 15));
         final decoded = jsonDecode(response.body);
         final stats = decoded is Map ? decoded['stats'] : null;
-        if (stats is! Map) return const <String, int>{};
+        if (stats is! Map) return const <String, dynamic>{};
         int v(String k) => (stats[k] as num?)?.toInt() ?? 0;
         return {
           'following': v('following'),
@@ -171,9 +172,11 @@ class ProfilePage extends StatelessWidget {
           'followersBadge': v('followersBadge'),
           'visitorsBadge': v('visitorsBadge'),
           'likes': v('likes'),
+          'notificationsUnread': v('notificationsUnread'),
+          'countryCode': '${stats['countryCode'] ?? ''}',
         };
       } catch (_) {
-        return const <String, int>{};
+        return const <String, dynamic>{};
       }
     }();
     return _statsCache!;
@@ -188,6 +191,7 @@ class ProfilePage extends StatelessWidget {
     // وبلاطات (ميكو), nuo Naddy Star, snapy V-One. Same sections and
     // buttons; the look picks their order and the header's dress.
     final look = HL.look('profile.me');
+    if (look == 'nuo') return _nuoPage(context);
     final sections = <Widget>[];
     void add(Widget w) {
       if (sections.isNotEmpty) sections.add(const SizedBox(height: 14));
@@ -252,6 +256,482 @@ class ProfilePage extends StatelessWidget {
             child: Column(children: sections),
           ),
         ),
+      ),
+    );
+  }
+
+  // ---- Naddy Star (nuo) كما في صورة طاهر وملف البروفايل حرفيًا ----
+  Future<int> _wealthLevel() async {
+    if (accessToken.isEmpty) return 0;
+    try {
+      final r = await http.get(Uri.parse('$apiBase/levels/me'),
+          headers: {'Authorization': 'Bearer $accessToken'})
+          .timeout(const Duration(seconds: 15));
+      final d = jsonDecode(r.body);
+      if (d is Map && d['level'] is Map) {
+        return ((d['level'] as Map)['senderLevel'] as num?)?.toInt() ?? 0;
+      }
+    } catch (_) {}
+    return 0;
+  }
+
+  Widget _nuoPage(BuildContext context) {
+    final displayName =
+        data.displayName.trim().isEmpty ? 'مستخدم Happy Live' : data.displayName;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF6EBFF),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.only(bottom: 24),
+          child: FutureBuilder<Map<String, dynamic>>(
+            future: _statsFuture(),
+            builder: (context, snap) {
+              final s = snap.data ?? const <String, dynamic>{};
+              int v(String k, int fallback) => (s[k] as int?) ?? fallback;
+              return Column(
+                children: [
+                  Stack(
+                    children: [
+                      const Positioned.fill(child: ThemeHeader(child: SizedBox.expand())),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                // أيقونة الدخول اليومي في الهيدر كما في الملف.
+                                InkWell(
+                                  onTap: () => DailyPrize.show(context,
+                                      apiBase: apiBase, accessToken: accessToken),
+                                  child: Image.asset(DailyPrize.menuIcon,
+                                      width: 40, height: 40),
+                                ),
+                                const Spacer(),
+                                IconButton(
+                                  onPressed: onSettings,
+                                  tooltip: 'الإعدادات',
+                                  icon: const Icon(Icons.settings_outlined,
+                                      color: Color(0xFF190626)),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                GestureDetector(
+                                  onTap: onEdit,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(3),
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: const Color(0xFF8A12D0),
+                                          width: 3),
+                                    ),
+                                    child: HappyNetworkAvatar(
+                                      url: data.photoUrl ?? '',
+                                      size: 86,
+                                      backgroundColor:
+                                          const Color(0xFF3A1A5E),
+                                      fallback: Text(
+                                        displayName.characters.first
+                                            .toUpperCase(),
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w900),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Flexible(
+                                            child: Text(displayName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: const TextStyle(
+                                                    color: Color(0xFF190626),
+                                                    fontSize: 22,
+                                                    fontWeight:
+                                                        FontWeight.w800)),
+                                          ),
+                                          SizedBox(
+                                            width: 36,
+                                            height: 36,
+                                            child: IconButton(
+                                              tooltip: 'تبديل الحساب',
+                                              padding: EdgeInsets.zero,
+                                              onPressed: accessToken.isEmpty
+                                                  ? null
+                                                  : () => Navigator.of(context)
+                                                      .push(MaterialPageRoute<
+                                                          void>(
+                                                        builder: (_) =>
+                                                            SwitchAccountsPage(
+                                                          apiBase: apiBase,
+                                                          accessToken:
+                                                              accessToken,
+                                                        ),
+                                                      )),
+                                              icon: const Icon(
+                                                  Icons
+                                                      .keyboard_arrow_down_rounded,
+                                                  color: Color(0xFF190626)),
+                                            ),
+                                          ),
+                                          _nuoBell(context,
+                                              v('notificationsUnread', 0)),
+                                          const SizedBox(width: 6),
+                                          if ('${s['countryCode'] ?? ''}'
+                                              .isNotEmpty)
+                                            SquareCountryFlag(
+                                                '${s['countryCode']}',
+                                                size: 26),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Row(
+                                        children: [
+                                          _nuoChip(
+                                            'UID:${data.userId}',
+                                            Icons.copy_rounded,
+                                            () {
+                                              Clipboard.setData(ClipboardData(
+                                                  text: data.userId));
+                                              showCenteredNotification(
+                                                  context,
+                                                  const SnackBar(
+                                                      content:
+                                                          Text('تم النسخ')));
+                                            },
+                                          ),
+                                          const SizedBox(width: 8),
+                                          FutureBuilder<int>(
+                                            future: _wealthLevel(),
+                                            builder: (context, lv) =>
+                                                _nuoChip(
+                                              'Lv.${lv.data ?? 0}',
+                                              Icons.bolt_rounded,
+                                              onLevel,
+                                              filled: true,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 18),
+                            Row(
+                              children: [
+                                _nuoStat(context, 'أتابعهم',
+                                    v('following', following), 2),
+                                _nuoStat(context, 'المتابعون',
+                                    v('followers', followers), 1,
+                                    badge: v('followersBadge', followersBadge)),
+                                _nuoStat(context, 'الأصدقاء',
+                                    v('friends', friends), 0),
+                                _nuoStat(context, 'الزوار',
+                                    v('visitors', visitors), 3,
+                                    badge: v('visitorsBadge', visitorsBadge)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _nuoWallet(context),
+                  const SizedBox(height: 12),
+                  _NuoPair(
+                    onVip: () => _openMall(context),
+                    onWealth: onLevel,
+                    wealthLevel: _wealthLevel(),
+                  ),
+                  const SizedBox(height: 12),
+                  _nuoRows(context, main: true),
+                  const SizedBox(height: 12),
+                  _nuoRows(context, main: false),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _nuoBell(BuildContext context, int unread) {
+    return InkWell(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => AppGoNotificationsPage(accessToken: accessToken),
+      )),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.notifications_none_rounded,
+              color: Color(0xFF190626), size: 28),
+          if (unread > 0)
+            PositionedDirectional(
+              start: -8,
+              top: -8,
+              child: Container(
+                constraints:
+                    const BoxConstraints(minWidth: 20, minHeight: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE53E4D),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Text('$unread',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _nuoChip(String label, IconData icon, VoidCallback? onTap,
+      {bool filled = false}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: filled ? const Color(0xFF29B6F6) : Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: filled
+                  ? const Color(0xFF29B6F6)
+                  : const Color(0xFFE2D3F0)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon,
+                size: 14,
+                color: filled ? Colors.white : const Color(0xFF5A4470)),
+            const SizedBox(width: 5),
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(label,
+                  style: TextStyle(
+                      color:
+                          filled ? Colors.white : const Color(0xFF190626),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _nuoStat(BuildContext context, String label, int value, int tab,
+      {int badge = 0}) {
+    return Expanded(
+      child: InkWell(
+        onTap: () => _openSocial(context, tab),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            children: [
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Text('$value',
+                      style: const TextStyle(
+                          color: Color(0xFF190626),
+                          fontSize: 19,
+                          fontWeight: FontWeight.w800)),
+                  if (badge > 0)
+                    PositionedDirectional(
+                      start: -20,
+                      top: -8,
+                      child: Container(
+                        constraints: const BoxConstraints(
+                            minWidth: 18, minHeight: 18),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE53E4D),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text('$badge',
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 3),
+              Text(label,
+                  style: const TextStyle(
+                      color: Color(0xFF5A4470), fontSize: 14)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _nuoWallet(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: InkWell(
+        onTap: onWallet,
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 1035 / 218,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.rotationY(3.14159),
+                  child: Image.asset(ProfileAssets.walletCard,
+                      fit: BoxFit.cover),
+                ),
+              ),
+              PositionedDirectional(
+                start: 20,
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('محفظتي',
+                        style: TextStyle(
+                            color: Color(0xFF190626),
+                            fontSize: 19,
+                            fontWeight: FontWeight.w800)),
+                    Text('$balance',
+                        style: const TextStyle(
+                            color: Color(0xFF190626),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _nuoRows(BuildContext context, {required bool main}) {
+    final rows = main
+        ? <(String, String, VoidCallback?)>[
+            (ProfileAssets.medal, 'الميداليات', onMedals),
+            (ProfileAssets.rowStore, 'المتجر', () => _openMall(context)),
+            (ProfileAssets.family, 'مركز CP', () => _openSocial(context, 0)),
+            (ProfileAssets.invitation, 'دعوة', () => _copyInviteCode(context)),
+          ]
+        : <(String, String, VoidCallback?)>[
+            (ProfileAssets.decoration, 'حقيبتي', () => _openBag(context)),
+            (ProfileAssets.levels, 'المستوى', onLevel),
+            (
+              '../mobile/lib/src/features/profile/assets/me_looks/snapy/svc_rank.png',
+              'تصنيف',
+              () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) =>
+                      RankScreen(accessToken: accessToken, apiBase: apiBase)))
+            ),
+            (
+              DailyPrize.menuIcon,
+              'تسجيل الدخول اليومي',
+              () => DailyPrize.show(context,
+                  apiBase: apiBase, accessToken: accessToken)
+            ),
+            (
+              'assets/gifts/gifts_192.webp',
+              'الداعمون',
+              () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => SupportersPage(
+                      accessToken: accessToken, apiBase: apiBase)))
+            ),
+            (
+              'assets/moments/moment.webp',
+              'لحظات',
+              () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => MomentsPage(accessToken: accessToken)))
+            ),
+            (
+              'assets/payment_gateways/charge_agency.webp',
+              'وكالة الشحن',
+              () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => ChargeAgencyPage(
+                      apiBase: apiBase, accessToken: accessToken)))
+            ),
+            (ProfileAssets.black, 'المحظورون', () => _openSocial(context, 4)),
+            (
+              ProfileAssets.feedback,
+              'الملاحظات',
+              () => _openSupport(context, 'feedback')
+            ),
+            (ProfileAssets.settings, 'الإعدادات', onSettings),
+          ];
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+          color: Colors.white, borderRadius: BorderRadius.circular(14)),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                  height: 1, indent: 16, endIndent: 66, color: Color(0xFFF1E8FA)),
+            InkWell(
+              onTap: rows[i].$3,
+              child: SizedBox(
+                height: 64,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      Image.asset(rows[i].$1,
+                          width: 36, height: 36, fit: BoxFit.contain),
+                      const SizedBox(width: 14),
+                      Text(rows[i].$2,
+                          style: const TextStyle(
+                              color: Color(0xFF190626),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600)),
+                      const Spacer(),
+                      const Icon(Icons.chevron_left,
+                          color: Color(0xFFB9A9D6), size: 26),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -475,18 +955,18 @@ class ProfilePage extends StatelessWidget {
           Divider(height: 1, color: _cardBorder),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
-            child: FutureBuilder<Map<String, int>>(
+            child: FutureBuilder<Map<String, dynamic>>(
               future: _statsFuture(),
               builder: (context, snap) {
-                final s = snap.data ?? const <String, int>{};
+                final s = snap.data ?? const <String, dynamic>{};
                 return Row(
                   children: [
-                    _stat(context, 'أتابعهم', s['following'] ?? following, 2),
-                    _stat(context, 'يتابعوني', s['followers'] ?? followers, 1,
-                        badge: s['followersBadge'] ?? followersBadge),
-                    _stat(context, 'الأصدقاء', s['friends'] ?? friends, 0),
-                    _stat(context, 'الزوار', s['visitors'] ?? visitors, 3,
-                        badge: s['visitorsBadge'] ?? visitorsBadge),
+                    _stat(context, 'أتابعهم', (s['following'] as int?) ?? following, 2),
+                    _stat(context, 'يتابعوني', (s['followers'] as int?) ?? followers, 1,
+                        badge: (s['followersBadge'] as int?) ?? followersBadge),
+                    _stat(context, 'الأصدقاء', (s['friends'] as int?) ?? friends, 0),
+                    _stat(context, 'الزوار', (s['visitors'] as int?) ?? visitors, 3,
+                        badge: (s['visitorsBadge'] as int?) ?? visitorsBadge),
                   ],
                 );
               },
@@ -1001,6 +1481,106 @@ class ProfileSettingsPage extends StatelessWidget {
           builder: (_) => MallPage(accessToken: accessToken),
         ));
       },
+    );
+  }
+}
+
+/// بطاقتا VIP والثراء بسهمي تنقل جانبيين كما في صورة Naddy Star؛
+/// السهم يبدّل ترتيبهما، والضغط على البطاقة يفتح وجهتها.
+class _NuoPair extends StatefulWidget {
+  const _NuoPair({required this.onVip, required this.onWealth, required this.wealthLevel});
+  final VoidCallback? onVip;
+  final VoidCallback? onWealth;
+  final Future<int> wealthLevel;
+  @override
+  State<_NuoPair> createState() => _NuoPairState();
+}
+
+class _NuoPairState extends State<_NuoPair> {
+  bool _swapped = false;
+
+  Widget _card(String asset, String art, String title, Widget sub, VoidCallback? onTap) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: AspectRatio(
+          aspectRatio: 506 / 203,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.rotationY(3.14159),
+                  child: Image.asset(asset, fit: BoxFit.cover),
+                ),
+              ),
+              PositionedDirectional(
+                end: 8, top: 0, bottom: 0,
+                child: Image.asset(art, width: 72, fit: BoxFit.contain),
+              ),
+              PositionedDirectional(
+                start: 14, top: 0, bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 4),
+                    sub,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vip = _card(ProfileAssets.vipCard, ProfileAssets.vipLion, 'VIP',
+        const SizedBox.shrink(), widget.onVip);
+    final wealth = _card(
+      ProfileAssets.wealthCard, ProfileAssets.wealthShield, 'الثراء',
+      FutureBuilder<int>(
+        future: widget.wealthLevel,
+        builder: (context, lv) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: BoxDecoration(color: const Color(0xFF29B6F6), borderRadius: BorderRadius.circular(12)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text('Lv.${lv.data ?? 0}', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+          ),
+        ),
+      ),
+      widget.onWealth,
+    );
+    Widget arrow(IconData icon) => InkWell(
+          onTap: () => setState(() => _swapped = !_swapped),
+          customBorder: const CircleBorder(),
+          child: Container(
+            width: 34, height: 34,
+            decoration: const BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle),
+            child: Icon(icon, color: Colors.white, size: 22),
+          ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          arrow(Icons.chevron_right),
+          const SizedBox(width: 4),
+          if (_swapped) wealth else vip,
+          const SizedBox(width: 10),
+          if (_swapped) vip else wealth,
+          const SizedBox(width: 4),
+          arrow(Icons.chevron_left),
+        ],
+      ),
     );
   }
 }
