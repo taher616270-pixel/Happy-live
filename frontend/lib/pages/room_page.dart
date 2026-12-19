@@ -2009,8 +2009,10 @@ class _RoomPageState extends State<RoomPage> {
                             : message.text,
                 textAlign: TextAlign.right,
                 softWrap: true,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: isSystem
+                      ? (stage.systemInk ?? Colors.white)
+                      : Colors.white,
                   fontSize: 12,
                   height: 1.35,
                   fontWeight: FontWeight.w600,
@@ -2086,8 +2088,10 @@ class _RoomPageState extends State<RoomPage> {
                                 child: Text(
                                   senderLabel,
                                   textAlign: TextAlign.right,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: stage.nameInk ??
+                                        (isSystem ? stage.systemInk : null) ??
+                                        Colors.white,
                                     fontSize: 11,
                                     height: 1.2,
                                     fontWeight: FontWeight.w800,
@@ -2209,7 +2213,7 @@ class _RoomPageState extends State<RoomPage> {
       margin: const EdgeInsets.fromLTRB(4, 0, 4, 8),
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
       decoration: BoxDecoration(
-        color: HL.c(0x8820182A),
+        color: HL.roomStage.tabsFill ?? HL.c(0x8820182A),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
         boxShadow: [BoxShadow(color: HL.c(0x55000000), blurRadius: 7, offset: Offset(0, 2))],

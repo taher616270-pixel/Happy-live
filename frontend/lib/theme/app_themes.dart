@@ -164,25 +164,108 @@ const List<HappyThemePalette> happyThemePalettes = [
 /// exactly as the theme picked it. [HL.revision] changes on every
 /// apply so the whole app redraws in the new look at once — choosing
 /// كلاسيك (empty looks) returns every page to its own classic look.
+/// Inside-room stage style, verbatim from voice_rooms 1.5.249
+/// (room_stage_looks.dart + home_looks/{asri,mico,naqi,nuo,zujaji}/
+/// *_stage_styles.dart, room_controls_looks.dart,
+/// room_visitors_looks.dart, room_layout_looks.dart). The seats are
+/// the mode's; the top bar, the comments, the bottom bar and the
+/// gift box are the theme's. classic is never registered: the room
+/// draws as it always did. V-One (snapy) has no reference room: it
+/// is made like the Naqi room, reading the V-One palette.
 class RoomStageStyle {
   const RoomStageStyle({
+    this.topLook = 'classic',
+    this.commentsLook = 'classic',
+    this.bottomLook = 'classic',
     this.capsuleFill,
     this.capsuleBorder,
+    this.capsuleGlass = false,
     this.circleFill,
+    this.circleSize = 36,
+    this.topInk,
+    this.inkHalo = false,
+    this.compactTop = false,
+    this.exitsDirectly = false,
     this.commentFill,
     this.commentBorder,
     this.commentRadius = 16,
     this.commentMaxFactor = 0.78,
     this.nameInk,
+    this.systemInk,
+    this.tabsFill,
+    this.tabUnderline,
+    this.barHeight = 52,
+    this.fieldWidth = 156,
+    this.fieldHeight = 36,
+    this.fieldFill,
+    this.fieldBorder,
+    this.fieldInk,
+    this.giftFill,
+    this.giftSize = 48,
+    this.giftLift = 6,
+    this.barGlass = false,
+    this.barMargin = 12,
+    this.compactBottom = false,
+    this.pictureIcons = false,
+    this.visitorsPill = false,
+    this.seatScale = 1,
+    this.seatNameStep = 0,
+    this.visitorsOnChairs = false,
+    required this.accent,
   });
+  final String topLook;
+  final String commentsLook;
+  final String bottomLook;
+  // voice_rooms.top_bar: capsule the picture/name/ID sit in (null =
+  // no capsule, straight on the room) and circles behind share/exit
+  // (null = icon alone in a touch box of at least 44).
   final Color? capsuleFill;
   final Color? capsuleBorder;
+  final bool capsuleGlass;
   final Color? circleFill;
+  final double circleSize;
+  final Color? topInk;
+  final bool inkHalo;
+  final bool compactTop;
+  final bool exitsDirectly;
+  // voice_rooms.comments
   final Color? commentFill;
   final Color? commentBorder;
   final double commentRadius;
   final double commentMaxFactor;
   final Color? nameInk;
+  final Color? systemInk;
+  final Color? tabsFill;
+  final Color? tabUnderline;
+  // voice_rooms.bottom_bar
+  final double barHeight;
+  final double fieldWidth;
+  final double fieldHeight;
+  final Color? fieldFill;
+  final Color? fieldBorder;
+  final Color? fieldInk;
+  final Color? giftFill;
+  final double giftSize;
+  final double giftLift;
+  final bool barGlass;
+  final double barMargin;
+  final bool compactBottom;
+  // voice_rooms.controls / visitors / room_layout
+  final bool pictureIcons;
+  final bool visitorsPill;
+  final double seatScale;
+  final double seatNameStep;
+  final bool visitorsOnChairs;
+  final Color accent;
+
+  bool get themed => topLook != 'classic' || commentsLook != 'classic' ||
+      bottomLook != 'classic';
+  double get giftLiftInside =>
+      (giftLift < (barHeight - giftSize) / 2
+              ? giftLift
+              : (barHeight - giftSize) / 2)
+          .clamp(0, double.infinity)
+          .toDouble();
 }
 
 abstract final class HL {
@@ -265,56 +348,192 @@ abstract final class HL {
     }
   }
 
-  /// Inside-room stage style of voice rooms 1.5.249, verbatim from
-  /// its stage style files: asri capsule of shadow 45% with accent
-  /// line and comment bubbles shadow 28% radius 12 max 75%; mico
-  /// dark see-through 35% capsule/circles 44, comments radius 14,
-  /// bottom bar 56 with gift plate 41; naqi no capsule, comment
-  /// boxes shadow 45% radius 8 max 67%, gift circle 48 rising 6;
-  /// zujaji glass capsule (scrim 70%, white line 28%), comments
-  /// glass radius 16 max 64%, floating glass bottom bar 56.
-  /// classic: the room's own default shapes.
+  /// The palette accent the room stage styles read
+  /// (paletteHomeColors().accent of the file): the gold of
+  /// Naddy Star and the orange of V-One, the primary elsewhere.
+  static Color get stageAccent {
+    final id = looks.value['themes.palette'] ?? themeId.value;
+    return (id == 'nuo' || id == 'snapy') ? palette.secondary : palette.primary;
+  }
+
+  /// Inside-room stage style of the active theme, each point read
+  /// on its own exactly as the file registers it: a theme that
+  /// leaves a point on default draws that part classic (Naddy Star
+  /// picks no bottom_bar, so its bottom bar stays the room's own).
   static RoomStageStyle get roomStage {
-    switch (look('voice_rooms.top_bar')) {
-      case 'asri':
-        return RoomStageStyle(
-          capsuleFill: Colors.black.withValues(alpha: 0.45),
-          capsuleBorder: palette.primary,
-          circleFill: null,
-          commentFill: Colors.black.withValues(alpha: 0.28),
-          commentRadius: 12,
-          commentMaxFactor: 0.75,
-          nameInk: palette.primary,
-        );
-      case 'mico':
-        return RoomStageStyle(
-          capsuleFill: Colors.black.withValues(alpha: 0.35),
-          circleFill: Colors.black.withValues(alpha: 0.35),
-          commentFill: Colors.black.withValues(alpha: 0.35),
-          commentRadius: 14,
-        );
-      case 'naqi':
-        return RoomStageStyle(
-          capsuleFill: null,
-          circleFill: null,
-          commentFill: Colors.black.withValues(alpha: 0.45),
-          commentRadius: 8,
-          commentMaxFactor: 0.67,
-          nameInk: palette.primary,
-        );
-      case 'zujaji':
-        return RoomStageStyle(
-          capsuleFill: Colors.black.withValues(alpha: 0.70),
-          capsuleBorder: Colors.white.withValues(alpha: 0.28),
-          circleFill: null,
-          commentFill: Colors.black.withValues(alpha: 0.70),
-          commentBorder: Colors.white.withValues(alpha: 0.28),
-          commentRadius: 16,
-          commentMaxFactor: 0.64,
-        );
-      default:
-        return const RoomStageStyle();
+    final accent = stageAccent;
+    final shadow = Colors.black;
+    Color scrim(double a) => shadow.withValues(alpha: a);
+    final onCover = Colors.white;
+    var top = look('voice_rooms.top_bar');
+    var comments = look('voice_rooms.comments');
+    var bottom = look('voice_rooms.bottom_bar');
+    // V-One room = Naqi styles on the V-One palette (file comment).
+    if (top == 'snapy') top = 'naqi';
+    if (comments == 'snapy') comments = 'naqi';
+    if (bottom == 'snapy') bottom = 'naqi';
+
+    Color? capsuleFill;
+    Color? capsuleBorder;
+    var capsuleGlass = false;
+    Color? circleFill;
+    var circleSize = 36.0;
+    Color? topInk;
+    var inkHalo = false;
+    var compactTop = false;
+    var exitsDirectly = false;
+    switch (top) {
+      case 'asri': // capsule shadow 45% + accent line, no circles
+        capsuleFill = scrim(0.45);
+        capsuleBorder = accent;
+        circleSize = 44;
+      case 'mico': // dark see-through 35% capsule + circles 44
+        capsuleFill = scrim(0.35);
+        circleFill = scrim(0.35);
+        circleSize = 44;
+        inkHalo = true;
+        compactTop = true;
+        exitsDirectly = true;
+        topInk = onCover;
+      case 'naqi': // no capsule, no circles
+        circleSize = 44;
+      case 'nuo': // dark see-through capsule + circles
+        capsuleFill = scrim(0.35);
+        circleFill = scrim(0.35);
+      case 'zujaji': // glass capsule scrim 70%, white line 28%
+        capsuleFill = scrim(0.70);
+        capsuleBorder = onCover.withValues(alpha: 0.28);
+        capsuleGlass = true;
+        circleSize = 44;
     }
+
+    Color? commentFill;
+    Color? commentBorder;
+    var commentRadius = 16.0;
+    var commentMaxFactor = 0.78;
+    Color? nameInk;
+    Color? systemInk;
+    Color? tabsFill;
+    Color? tabUnderline;
+    switch (comments) {
+      case 'asri': // bubbles shadow 28%, radius 12, max 75%
+        tabsFill = scrim(0.28);
+        tabUnderline = accent;
+        commentFill = scrim(0.28);
+        commentRadius = 12;
+        commentMaxFactor = 0.75;
+        systemInk = accent;
+        nameInk = accent;
+      case 'mico': // dark see-through 35%, radius 14, halo
+        tabsFill = scrim(0.35);
+        tabUnderline = onCover;
+        commentFill = scrim(0.35);
+        commentRadius = 14;
+        systemInk = onCover;
+        inkHalo = true;
+      case 'naqi': // boxes shadow 45%, radius 8, max 67%
+        tabsFill = scrim(0.45);
+        tabUnderline = accent;
+        commentFill = scrim(0.45);
+        commentRadius = 8;
+        commentMaxFactor = 0.67;
+        systemInk = accent;
+      case 'nuo': // dark boxes radius 8, gold tab bar + system ink
+        tabsFill = scrim(0.35);
+        tabUnderline = accent;
+        commentFill = scrim(0.35);
+        commentRadius = 8;
+        systemInk = accent;
+      case 'zujaji': // glass bubbles radius 16, max 64%
+        tabsFill = scrim(0.70);
+        tabUnderline = accent;
+        commentFill = scrim(0.70);
+        commentBorder = onCover.withValues(alpha: 0.28);
+        commentRadius = 16;
+        commentMaxFactor = 0.64;
+        systemInk = onCover;
+    }
+
+    var barHeight = 52.0;
+    var fieldWidth = 156.0;
+    var fieldHeight = 36.0;
+    Color? fieldFill;
+    Color? fieldBorder;
+    Color? fieldInk;
+    Color? giftFill;
+    var giftSize = 48.0;
+    var giftLift = 6.0;
+    var barGlass = false;
+    var compactBottom = false;
+    switch (bottom) {
+      case 'asri': // field capsule 156x36, white line 50%, no fill
+        fieldBorder = onCover.withValues(alpha: 0.5);
+        fieldInk = onCover.withValues(alpha: 0.7);
+      case 'mico': // bar 56, compact, gift plate 41 accent
+        compactBottom = true;
+        fieldFill = scrim(0.35);
+        fieldInk = onCover.withValues(alpha: 0.7);
+        barHeight = 56;
+        giftFill = accent;
+        giftSize = 41;
+        giftLift = 0;
+      case 'naqi': // bar 56, field 124x36 shadow 45%, gift 48 +6
+        fieldFill = scrim(0.45);
+        fieldInk = onCover.withValues(alpha: 0.7);
+        barHeight = 56;
+        fieldWidth = 124;
+        giftFill = accent;
+      case 'zujaji': // floating glass bar 56, field 40, gift 44
+        barGlass = true;
+        barHeight = 56;
+        fieldFill = scrim(0.25);
+        fieldInk = onCover.withValues(alpha: 0.7);
+        fieldHeight = 40;
+        giftFill = accent;
+        giftSize = 44;
+        giftLift = 0;
+    }
+
+    final micoLayout = look('voice_rooms.room_layout') == 'mico';
+    return RoomStageStyle(
+      topLook: top,
+      commentsLook: comments,
+      bottomLook: bottom,
+      capsuleFill: capsuleFill,
+      capsuleBorder: capsuleBorder,
+      capsuleGlass: capsuleGlass,
+      circleFill: circleFill,
+      circleSize: circleSize,
+      topInk: topInk,
+      inkHalo: inkHalo,
+      compactTop: compactTop,
+      exitsDirectly: exitsDirectly,
+      commentFill: commentFill,
+      commentBorder: commentBorder,
+      commentRadius: commentRadius,
+      commentMaxFactor: commentMaxFactor,
+      nameInk: nameInk,
+      systemInk: systemInk,
+      tabsFill: tabsFill,
+      tabUnderline: tabUnderline,
+      barHeight: barHeight,
+      fieldWidth: fieldWidth,
+      fieldHeight: fieldHeight,
+      fieldFill: fieldFill,
+      fieldBorder: fieldBorder,
+      fieldInk: fieldInk,
+      giftFill: giftFill,
+      giftSize: giftSize,
+      giftLift: giftLift,
+      barGlass: barGlass,
+      compactBottom: compactBottom,
+      pictureIcons: look('voice_rooms.controls') == 'picture_icons',
+      visitorsPill: look('voice_rooms.visitors') == 'pill',
+      seatScale: micoLayout ? 0.75 : 1,
+      seatNameStep: micoLayout ? 1 : 0,
+      visitorsOnChairs: micoLayout,
+      accent: accent,
+    );
   }
 
   static void _apply(String id, Map<String, String> nextLooks,

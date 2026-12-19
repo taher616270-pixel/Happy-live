@@ -261,17 +261,39 @@ class VoiceRoomDesignPreview extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Scaffold(
-      backgroundColor: const Color(0xFF0E1A3A),
+      backgroundColor: HL.hasFixedPalette
+          ? HL.palette.backdropBottom
+          : const Color(0xFF0E1A3A),
       resizeToAvoidBottomInset: false,
       body: Stack(
         fit: StackFit.expand,
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/room_background/happy_live_room_bg.png.PNG',
-              fit: BoxFit.cover,
-              alignment: Alignment.center,
-            ),
+            child: HL.hasFixedPalette
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          HL.palette.backdropTop,
+                          HL.palette.backdropBottom,
+                        ],
+                      ),
+                    ),
+                    child: _cover == null
+                        ? null
+                        : Opacity(
+                            opacity: 0.55,
+                            child: HappyNetworkImage(_cover!,
+                                fit: BoxFit.cover),
+                          ),
+                  )
+                : Image.asset(
+                    'assets/images/room_background/happy_live_room_bg.png.PNG',
+                    fit: BoxFit.cover,
+                    alignment: Alignment.center,
+                  ),
           ),
           SafeArea(
             bottom: false,
@@ -1482,6 +1504,7 @@ class VoiceRoomDesignPreview extends StatelessWidget {
             ? ownerAvatarUrl.trim()
             : (room['ownerAvatar'] ?? room['ownerAvatarUrl'] ?? '').toString().trim());
     final trophies = (room['trophies'] ?? room['trophyCount'] ?? 0).toString();
+    final stage = HL.roomStage;
     return Transform.translate(
       offset: Theme.of(context).platform == TargetPlatform.android
           ? const Offset(0, -17)
@@ -1500,22 +1523,31 @@ class VoiceRoomDesignPreview extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(start: 0, end: 6, top: 4, bottom: 4),
               child: Stack(
                 children: [
-                  Positioned.fill(
-                    child: Transform.translate(
-                      offset: const Offset(2, 0),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(.20),
-                          borderRadius: const BorderRadiusDirectional.only(
-                            topStart: Radius.circular(8),
-                            bottomStart: Radius.circular(8),
-                            topEnd: Radius.circular(22),
-                            bottomEnd: Radius.circular(22),
+                  if (!stage.themed || stage.capsuleFill != null)
+                    Positioned.fill(
+                      child: Transform.translate(
+                        offset: const Offset(2, 0),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: stage.themed
+                                ? stage.capsuleFill
+                                : Colors.black.withOpacity(.20),
+                            borderRadius: stage.themed
+                                ? BorderRadius.circular(24)
+                                : const BorderRadiusDirectional.only(
+                                    topStart: Radius.circular(8),
+                                    bottomStart: Radius.circular(8),
+                                    topEnd: Radius.circular(22),
+                                    bottomEnd: Radius.circular(22),
+                                  ),
+                            border: stage.capsuleBorder == null
+                                ? null
+                                : Border.all(
+                                    color: stage.capsuleBorder!, width: 1),
                           ),
                         ),
                       ),
                     ),
-                  ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1593,10 +1625,10 @@ class VoiceRoomDesignPreview extends StatelessWidget {
                                 width: 44,
                                 height: 30,
                                 decoration: BoxDecoration(
-                                  color: HL.c(0xD93D2E1F),
+                                  color: stage.themed ? Colors.black.withValues(alpha: 0.35) : HL.c(0xD93D2E1F),
                                   borderRadius: BorderRadius.circular(15),
                                   border: Border.all(
-                                    color: HL.c(0xCCD4B779),
+                                    color: stage.themed ? stage.accent : HL.c(0xCCD4B779),
                                     width: 1.2,
                                   ),
                                   boxShadow: [
@@ -1713,16 +1745,55 @@ class VoiceRoomDesignPreview extends StatelessWidget {
               ),
             ),
           ),
+          if (stage.compactTop || stage.visitorsPill) ...[
+            const SizedBox(width: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.black.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.graphic_eq_rounded,
+                    color: Colors.white, size: 16),
+                const SizedBox(width: 4),
+                Text('$audienceCount',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700)),
+              ]),
+            ),
+          ],
+          if (!stage.compactTop) ...[
+            const SizedBox(width: 10),
+            _headerAction(Icons.share_outlined, () {
+              final roomCode =
+                  _roomInfoString(['roomCode', 'room_code', 'code']);
+              final inviteText = roomCode.isEmpty
+                  ? 'تعال إلى غرفة $_name على Happy Live'
+                  : 'تعال إلى غرفة $_name على Happy Live\nرمز الغرفة: $roomCode';
+              unawaited(
+                  Share.share(inviteText, subject: 'دعوة إلى غرفة $_name'));
+            }, 24),
+          ],
           const SizedBox(width: 10),
-          _headerAction(Icons.close_rounded, () => _showSaveLeaveDialog(context), 28),
+          _headerAction(
+              Icons.close_rounded,
+              stage.exitsDirectly
+                  ? onCloseRoom
+                  : () => _showSaveLeaveDialog(context),
+              28),
         ],
       ),
       ),
     );
   }
 
-  Widget _headerAction(IconData icon, VoidCallback? onTap, double size) =>
-      InkWell(
+  Widget _headerAction(IconData icon, VoidCallback? onTap, double size) {
+    final stage = HL.roomStage;
+    if (stage.topLook == 'classic') {
+      return InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(20),
         child: SizedBox(
@@ -1731,6 +1802,36 @@ class VoiceRoomDesignPreview extends StatelessWidget {
           child: Icon(icon, color: Colors.white, size: size),
         ),
       );
+    }
+    final side = stage.circleFill == null && stage.circleSize < 44
+        ? 44.0
+        : stage.circleSize;
+    return InkWell(
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: Container(
+        width: side,
+        height: side,
+        alignment: Alignment.center,
+        decoration: stage.circleFill == null
+            ? null
+            : BoxDecoration(color: stage.circleFill, shape: BoxShape.circle),
+        child: Icon(icon,
+            color: stage.topInk ?? Colors.white,
+            size: size,
+            shadows: stage.inkHalo
+                ? [
+                    Shadow(
+                        blurRadius: 2,
+                        color: Colors.black.withValues(alpha: 0.9)),
+                    Shadow(
+                        blurRadius: 6,
+                        color: Colors.black.withValues(alpha: 0.6)),
+                  ]
+                : null),
+      ),
+    );
+  }
 
   void _showRoomMenu(BuildContext context) {
     showGeneralDialog<void>(
@@ -2147,7 +2248,7 @@ Widget _roomActionButton({
         final voiceLevel = speakerUid == null ? 0.0 : (speakerLevels[speakerUid] ?? 0.0);
         final isSpeaking = occupied && !muted && voiceLevel >=
             (Theme.of(context).platform == TargetPlatform.android ? 0.02 : 0.6);
-        final seatDiameter = slot.big ? 50.0 : 44.0;
+        final seatDiameter = (slot.big ? 50.0 : 44.0) * HL.roomStage.seatScale;
         final seatBoxWidth = slot.big ? 66.0 : 58.0;
         // The row offset is applied by the parent Transform above;
         // the seat itself keeps its original 88px hit target and visuals.
@@ -2245,7 +2346,9 @@ Widget _roomActionButton({
                                     ? pkBorderColor
                                     : pkTeamMode && layout.id == 'm8'
                                         ? (number <= 4 ? pkBlueBorderColor : pkRedBorderColor)
-                                        : micBorderColor,
+                                        : (HL.roomStage.themed && occupied
+                                            ? HL.roomStage.accent
+                                            : micBorderColor),
                                 width: pkTwelveSeatLayout
                                     ? pkMicBorderWidth
                                     : pkTeamMode && layout.id == 'm8'
@@ -2350,7 +2453,7 @@ Widget _roomActionButton({
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 10,
+                      fontSize: 10 + HL.roomStage.seatNameStep,
                       fontWeight: FontWeight.w700,
                       shadows: [
                         Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
@@ -2434,7 +2537,9 @@ Widget _roomActionButton({
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
           decoration: BoxDecoration(
-            color: disabled ? Colors.white.withOpacity(.55) : Colors.white,
+            color: disabled
+                ? Colors.white.withOpacity(.55)
+                : (HL.roomStage.themed ? HL.roomStage.accent : Colors.white),
             borderRadius: BorderRadius.circular(10),
           ),
           child: const Text(
@@ -2818,9 +2923,15 @@ Widget _roomActionButton({
     margin: EdgeInsets.symmetric(horizontal: isPk ? 4 : 12),
     padding: const EdgeInsets.symmetric(horizontal: 12),
     decoration: BoxDecoration(
-      color: Colors.black.withOpacity(.30),
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: Colors.white.withOpacity(.24), width: 1),
+      color: HL.roomStage.themed
+          ? (HL.roomStage.commentFill ??
+              Colors.black.withValues(alpha: 0.35))
+          : Colors.black.withOpacity(.30),
+      borderRadius: BorderRadius.circular(HL.roomStage.visitorsPill ? 999 : 16),
+      border: Border.all(
+          color: HL.roomStage.commentBorder ??
+              Colors.white.withOpacity(.24),
+          width: 1),
       boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
     ),
     child: Row(
@@ -3139,6 +3250,121 @@ Widget _roomActionButton({
   }
 
   Widget _bottomBar(BuildContext context) {
+    final stage = HL.roomStage;
+    if (stage.bottomLook == 'classic') return _classicBottomBar(context);
+    // voice_rooms.bottom_bar of the file: writing field capsule,
+    // mic/chat/tools/gift; mico compact keeps field+mic+chat+tools+
+    // gift and the rest are tiles of the tools sheet; zujaji is one
+    // floating glass capsule with margin round it.
+    final field = InkWell(
+      onTap: () => _openChatComposer(context),
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        width: stage.compactBottom ? null : stage.fieldWidth,
+        height: stage.fieldHeight,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        alignment: AlignmentDirectional.centerStart,
+        decoration: BoxDecoration(
+          color: stage.fieldFill,
+          borderRadius: BorderRadius.circular(999),
+          border: stage.fieldBorder == null
+              ? null
+              : Border.all(color: stage.fieldBorder!, width: 1),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Image.asset('assets/tgparty/rooms/chat_icon.webp',
+              width: 20, height: 20, fit: BoxFit.contain),
+          const SizedBox(width: 7),
+          Text('مرحبا',
+              style: TextStyle(
+                  color: stage.fieldInk ?? Colors.white, fontSize: 14)),
+        ]),
+      ),
+    );
+    Widget tool(Widget child, VoidCallback? onTap) => InkWell(
+          onTap: onTap,
+          customBorder: const CircleBorder(),
+          child: Padding(padding: const EdgeInsets.all(3), child: child),
+        );
+    final gift = tool(
+        Image.asset('assets/tgparty/rooms/send_gift_room.png',
+            width: 32, height: 32, fit: BoxFit.contain),
+        onOpenGifts);
+    final giftPlated = stage.giftFill == null
+        ? gift
+        : Transform.translate(
+            offset: Offset(0, -stage.giftLiftInside),
+            child: Container(
+              width: stage.giftSize,
+              height: stage.giftSize,
+              alignment: Alignment.center,
+              decoration:
+                  BoxDecoration(color: stage.giftFill, shape: BoxShape.circle),
+              child: gift,
+            ),
+          );
+    final row = Row(
+      textDirection: TextDirection.rtl,
+      children: [
+        if (stage.compactBottom) Expanded(child: field) else field,
+        const SizedBox(width: 10),
+        tool(
+            Icon(
+                selfMicMuted
+                    ? Icons.mic_off_rounded
+                    : Icons.mic_rounded,
+                color: Colors.white,
+                size: 28),
+            onToggleSelfMic == null
+                ? null
+                : () => unawaited(onToggleSelfMic!())),
+        if (!stage.compactBottom) ...[
+          const SizedBox(width: 10),
+          tool(
+              const Icon(Icons.sports_esports_outlined,
+                  color: Colors.white, size: 28),
+              onOpenGames),
+          if (onPlayInteraction != null) ...[
+            const SizedBox(width: 10),
+            RoomInteractionsButton(onPlay: onPlayInteraction!),
+          ],
+        ],
+        const Spacer(),
+        tool(
+            Image.asset('assets/tgparty/rooms/basic_tool.webp',
+                width: stage.pictureIcons ? 36 : 28,
+                height: stage.pictureIcons ? 36 : 28,
+                fit: BoxFit.contain),
+            onRoomTools),
+        const SizedBox(width: 10),
+        giftPlated,
+      ],
+    );
+    if (stage.barGlass) {
+      return Container(
+        height: stage.barHeight,
+        margin: EdgeInsets.symmetric(horizontal: stage.barMargin),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.70),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+              color: Colors.white.withValues(alpha: 0.28), width: 1),
+        ),
+        child: row,
+      );
+    }
+    return SizedBox(
+      width: double.infinity,
+      height: stage.barHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 5, 16, 0),
+        child: row,
+      ),
+    );
+  }
+
+  Widget _classicBottomBar(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 58,

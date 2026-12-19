@@ -77,7 +77,9 @@ class _RoomGiftSheet extends StatefulWidget {
 }
 
 class _RoomGiftSheetState extends State<_RoomGiftSheet> {
-  static Color get _gold => HL.c(0xFFE8C477);
+  static Color get _gold => HL.look('gifts.sheet') == 'classic'
+      ? HL.c(0xFFE8C477)
+      : HL.stageAccent;
   static const _muted = Color(0xFFAAA2B5);
   static const _tabs = <List<String>>[
     ['event', 'حدث'],
@@ -306,7 +308,11 @@ class _RoomGiftSheetState extends State<_RoomGiftSheet> {
               : HL.sheetScene.surface,
           borderRadius:
               BorderRadius.vertical(top: Radius.circular(HL.sheetScene.radius)),
-          border: Border(top: BorderSide(color: HL.c(0x33E8C477))),
+          border: Border(
+              top: BorderSide(
+                  color: HL.look('gifts.sheet') == 'classic'
+                      ? HL.c(0x33E8C477)
+                      : HL.stageAccent.withValues(alpha: 0.4))),
         ),
         child: SafeArea(
           top: false,
