@@ -73,10 +73,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
           centerTitle: true,
           leading: IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 19),
+            icon: Icon(Icons.arrow_back_ios_new_rounded, color: HL.c(0xFFFFFFFF), size: 19),
           ),
-          title: const Text('الغرف الصوتية',
-              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+          title: Text('الغرف الصوتية',
+              style: TextStyle(color: HL.c(0xFFFFFFFF), fontSize: 18, fontWeight: FontWeight.w900)),
           actions: [
             IconButton(
               onPressed: _loading ? null : _loadRooms,
@@ -94,10 +94,10 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
               : _error != null && _rooms.isEmpty
                   ? ListView(children: [
                       const SizedBox(height: 150),
-                      Icon(Icons.wifi_off_rounded, color: Colors.white.withOpacity(.55), size: 42),
+                      Icon(Icons.wifi_off_rounded, color: HL.c(0xFFFFFFFF).withOpacity(.55), size: 42),
                       const SizedBox(height: 14),
                       Text(_error!, textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                          style: TextStyle(color: HL.c(0xB3FFFFFF), fontSize: 13)),
                       const SizedBox(height: 14),
                       Center(child: TextButton(onPressed: _loadRooms,
                           child: Text('إعادة المحاولة', style: TextStyle(color: _gold)))),
@@ -109,11 +109,11 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                           SizedBox(height: 14),
                           Text('لا توجد غرف صوتية نشطة حاليًا',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
+                              style: TextStyle(color: HL.c(0xFFFFFFFF), fontSize: 14, fontWeight: FontWeight.w700)),
                           SizedBox(height: 7),
                           Text('اسحب للأسفل لتحديث القائمة',
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: Colors.white54, fontSize: 11)),
+                              style: TextStyle(color: HL.c(0x8AFFFFFF), fontSize: 11)),
                         ])
                       : ListView.separated(
                           physics: const AlwaysScrollableScrollPhysics(),
@@ -154,11 +154,11 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w900)),
+                                            style: TextStyle(color: HL.c(0xFFFFFFFF), fontSize: 14, fontWeight: FontWeight.w900)),
                                         if (description.isNotEmpty) ...[
                                           const SizedBox(height: 4),
                                           Text(description, maxLines: 1, overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(color: Colors.white60, fontSize: 11)),
+                                              style: TextStyle(color: HL.c(0x99FFFFFF), fontSize: 11)),
                                         ],
                                         const SizedBox(height: 5),
                                         Text('ID: $code', style: TextStyle(color: _gold, fontSize: 10)),
