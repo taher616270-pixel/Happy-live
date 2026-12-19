@@ -625,6 +625,9 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                               fontWeight: FontWeight.w500)),
                     ),
                     _visitorsCount(room, color: HL.text, fontSize: 10),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.sports_esports,
+                        size: 18, color: Color(0xFF7C3AED)),
                   ]),
                   if ('${room['description'] ?? ''}'.isNotEmpty)
                     Padding(
@@ -2175,8 +2178,6 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
                   child: _textTabs(const ['أنا', 'الأكثر شعبية', 'الفعاليات'],
                       ink: HL.text,
                       muted: HL.text.withValues(alpha: 0.4))),
-              _iconButton(
-                  Icon(Icons.search, size: 24.5, color: HL.icon), _search),
               _iconButton(
                   Icon(Icons.add_circle_outline, size: 24.5, color: HL.icon),
                   _startLive),
