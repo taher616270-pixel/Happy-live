@@ -1978,7 +1978,7 @@ async function micStylePage() {
 // first and the ones used before are kept below; deleting a theme takes
 // only the admin's copy, never the template. Every page of a theme has
 // the picture of its look beside it (light and dark, small, opens full
-// size), or says "لا توجد لقطة". The pictures are the feature's own
+// size), or says "مفيش لقطة". The pictures are the feature's own
 // (theme-shots.js: Resources/public/shots/<template>/<page>-<mode>.webp
 // and Resources/public/theme-shots/<point>/<look>-<mode>.webp); a page
 // that sits inside one screen shares its picture. The form picks the
@@ -2030,7 +2030,7 @@ function themeShot(point, look, template) {
 }
 function themeShotHtml(point, look, template, alt) {
   const shot = themeShot(point, look, template);
-  if (!shot) return '<span class="thg-none">لا توجد لقطة</span>';
+  if (!shot) return '<span class="thg-none">مفيش لقطة</span>';
   return '<span class="thg-shot">' + [["light", "فاتح"], ["dark", "غامق"]].map(([mode, label]) =>
     shot[mode]
       ? '<button type="button" class="thg-shot__btn" data-theme-lightbox="' + esc(shot[mode]) +
@@ -2161,7 +2161,7 @@ async function appThemePage() {
       (t.palette.fixed ? "ألوان ثابتة للثيم ده (ألوان لوحة التحكم ماتأثرش عليه)" : "ألوان لوحة التحكم (الثيم الافتراضي)") +
       "</small>" + swatches(t.palette) + "</div>" +
       (strip ? '<div class="thg-tpl__strip">' + strip + "</div>"
-             : "<small>كل صفحة تعرض شكلها الافتراضي.</small>") +
+             : "<small>كل الصفحات بشكلها الافتراضي.</small>") +
       "</div>";
   }).join("");
   $("content").innerHTML =
@@ -2200,7 +2200,7 @@ async function appThemePage() {
           "الملف اللي بيترسم بيه أعلى كل صفحة، من تصميم المصمم بتاعك: أنيميشن Lottie (.json) أو WebP متحرك أو صورة (png وjpg وwebp وsvg). بيمشي مع الثيم.") +
         imageRow(theme, "navbar_image", "ملف الشريط السفلي",
           "الملف اللي بيترسم ورا الشريط السفلي، من تصميم المصمم بتاعك: صورة (png وjpg وwebp وsvg) أو WebP متحرك أو أنيميشن Lottie (.json). بيتمد لحد آخر الشاشة تحت أزرار الهاتف نفسها. من غيره الشريط يفضل بلونه. بيمشي مع الثيم.") +
-        '<table class="table table-bordered" style="margin-top:10px"><thead><tr><th>الصفحة</th><th>الشكل</th><th>لقطة الشاشة</th></tr></thead><tbody>' +
+        '<table class="table table-bordered" style="margin-top:10px"><thead><tr><th>الصفحة</th><th>الشكل</th><th>اللقطة</th></tr></thead><tbody>' +
         declared.map((d) => {
           const picked = (theme.looks || {})[d.point];
           const def = d.looks.find((l) => l.default);
