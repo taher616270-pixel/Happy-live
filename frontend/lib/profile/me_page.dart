@@ -218,9 +218,11 @@ class ProfilePage extends StatelessWidget {
         add(_settingsCard(context));
       case 'nuo':
       case 'snapy':
+        // Naddy Star / V-One as the file's own pictures draw the page
+        // (shots/nuo/profile_me-light.webp): the ornate header, the
+        // gold wallet banner, the wealth/VIP cards, then the rows.
         add(ThemeHeader(child: _header(context)));
         add(_walletBanner(context));
-        add(_gridCard(context));
         add(_vipWealthCards(context));
         add(_rowsCard(context));
         add(_settingsCard(context));
