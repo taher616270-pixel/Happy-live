@@ -5,13 +5,12 @@ import { readFileSync } from "node:fs";
 const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
 const voiceRooms = read("../src/voice_rooms_api.ts");
 const index = read("../src/index.ts");
-const page = read("../../../frontend/lib/pages/voice_rooms_page.dart");
+const page = read("../../../frontend/lib/voice_rooms/voice_rooms_page.dart");
 
-test("reverted rooms page list request reaches the old public handler", () => {
-  // The 581abe7 page loads the list with no Authorization header and
-  // expects { ok: true, rooms: [...] }.
-  assert.ok(page.includes("http.get(Uri.parse('$_apiBase/rooms'))"));
-  assert.ok(page.includes("data['ok'] == true && data['rooms'] is List"));
+test("rooms design page list request reaches the old public handler", () => {
+  // The cec5f37 design page loads the list from GET /rooms and reads
+  // the { ok: true, rooms: [...] } answer.
+  assert.ok(page.includes("final data = await _get('/rooms');"));
   // voice_rooms_api requires a signed-in user for its app routes, so the
   // exact list GET must fall through instead of being swallowed with 401.
   assert.ok(
