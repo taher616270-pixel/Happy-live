@@ -46,7 +46,7 @@ class CustomBottomNav extends StatelessWidget {
         // Home / Audio / Chat / Moments / Reels / Me, every one an
         // icon — here: الرئيسية، حفلة، الرسائل، اللحظات، أنا.
         final audioSocial = shell == 'audio_social';
-        if (look == 'classic' && shell == 'classic') {
+        if (look == 'classic') {
           // شريط صورة طاهر: حفلة/مباشر/اللحظات/فيديوهات/دردشة/أنا
           // بأيقونات ملونة وشارة حمراء عند وجود عدد حقيقي.
           final photoItems = <(int, IconData, String, Color)>[

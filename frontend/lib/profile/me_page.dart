@@ -616,12 +616,12 @@ class ProfilePage extends StatelessWidget {
                 ),
               ),
               PositionedDirectional(
-                start: 20,
+                end: 20,
                 top: 0,
                 bottom: 0,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     const Text('محفظتي',
                         style: TextStyle(
@@ -648,8 +648,8 @@ class ProfilePage extends StatelessWidget {
         ? <(String, String, VoidCallback?)>[
             (ProfileAssets.medal, 'الميداليات', onMedals),
             (ProfileAssets.rowStore, 'المتجر', () => _openMall(context)),
-            (ProfileAssets.family, 'مركز CP', () => _openSocial(context, 0)),
-            (ProfileAssets.invitation, 'دعوة', () => _copyInviteCode(context)),
+            ('../mobile/lib/src/features/events/assets/icons/event_cp.webp', 'مركز CP', () => _openSocial(context, 0)),
+            (ProfileAssets.micoInvite, 'دعوة', () => _copyInviteCode(context)),
           ]
         : <(String, String, VoidCallback?)>[
             (ProfileAssets.decoration, 'حقيبتي', () => _openBag(context)),
@@ -1485,8 +1485,7 @@ class ProfileSettingsPage extends StatelessWidget {
   }
 }
 
-/// بطاقتا VIP والثراء بسهمي تنقل جانبيين كما في صورة Naddy Star؛
-/// السهم يبدّل ترتيبهما، والضغط على البطاقة يفتح وجهتها.
+/// بطاقتا VIP والثراء كما في صورة Naddy Star؛ الضغط على البطاقة يفتح وجهتها.
 class _NuoPair extends StatefulWidget {
   const _NuoPair({required this.onVip, required this.onWealth, required this.wealthLevel});
   final VoidCallback? onVip;
@@ -1497,8 +1496,6 @@ class _NuoPair extends StatefulWidget {
 }
 
 class _NuoPairState extends State<_NuoPair> {
-  bool _swapped = false;
-
   Widget _card(String asset, String art, String title, Widget sub, VoidCallback? onTap) {
     return Expanded(
       child: InkWell(
@@ -1559,26 +1556,13 @@ class _NuoPairState extends State<_NuoPair> {
       ),
       widget.onWealth,
     );
-    Widget arrow(IconData icon) => InkWell(
-          onTap: () => setState(() => _swapped = !_swapped),
-          customBorder: const CircleBorder(),
-          child: Container(
-            width: 34, height: 34,
-            decoration: const BoxDecoration(color: Color(0x99000000), shape: BoxShape.circle),
-            child: Icon(icon, color: Colors.white, size: 22),
-          ),
-        );
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
-          arrow(Icons.chevron_right),
-          const SizedBox(width: 4),
-          if (_swapped) wealth else vip,
+          vip,
           const SizedBox(width: 10),
-          if (_swapped) vip else wealth,
-          const SizedBox(width: 4),
-          arrow(Icons.chevron_left),
+          wealth,
         ],
       ),
     );

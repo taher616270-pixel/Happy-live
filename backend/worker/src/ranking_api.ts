@@ -120,11 +120,11 @@ export async function handleRankingApi(request: Request, env: { DB?: D1Database 
   if (!viewer) return deps.json({ ok: false, error: "authentication_required" }, 401);
 
   if (path === "/api/v1/ranking/top_user_ranking" && request.method === "GET") {
-    const [charm, wealth] = await Promise.all([board(db, 1, 1, 3), board(db, 2, 1, 3)]);
+    const [charm, wealth, games] = await Promise.all([board(db, 1, 1, 3), board(db, 2, 1, 3), board(db, 6, 1, 3)]);
     const top = (rows: Record<string, unknown>[]) => rows.map((r, i) => ({
       rank: i + 1, userId: r.userId, name: r.name || "مستخدم", avatarUrl: r.avatarUrl ?? null
     }));
-    return deps.json({ ok: true, charm: top(charm), wealth: top(wealth), frames: await frames(db) });
+    return deps.json({ ok: true, charm: top(charm), wealth: top(wealth), games: top(games), frames: await frames(db) });
   }
   if (path === "/api/v1/ranking" && request.method === "POST") {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;

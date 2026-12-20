@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 
 import '../events/events_hub_body.dart';
 import '../pages/room_page.dart';
+import '../ranking/rank_screen.dart';
 import '../theme/app_themes.dart';
 import '../widgets/happy_network_image.dart';
 import 'room_home_assets.dart';
@@ -53,7 +54,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   List<Map<String, dynamic>> _modes = const [];
   Map<String, dynamic>? _myRoom;
   List<Map<String, dynamic>> _banners = const [];
-  int _podiumOffset = 0;
+  Map<String, List<Map<String, dynamic>>> _topRanking = const {};
   int _bannerPage = 0;
   Timer? _bannerTimer;
   final PageController _bannerController = PageController();
@@ -155,6 +156,16 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
         } catch (_) {
           _banners = const [];
         }
+      }
+      try {
+        final top = await _get('/ranking/top_user_ranking');
+        _topRanking = {
+          'charm': _list(top['charm']),
+          'wealth': _list(top['wealth']),
+          'games': _list(top['games']),
+        };
+      } catch (_) {
+        _topRanking = const {};
       }
       if (!mounted) return;
       setState(() {
@@ -692,7 +703,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
           right: 0,
           bottom: 0,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(8, 14, 8, 6),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -1674,65 +1685,91 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
   // ---- كاروسيل بطاقات الترتيب العريضة كما في الصورة:
   // سحر النجمة في الوسط كاملة والجاذبية والثراء مقصوصتان جانبيًا ----
   Widget _rankCarousel() {
-    final cards = <(Uint8List, String)>[
-      (naddyCardCpBytes, 'جاذبية'),
-      (naddyCardGamesBytes, 'سحر النجمة'),
-      (naddyCardWealthBytes, 'ثراء'),
+    final cards = <(Uint8List, String, String)>[
+      (naddyCardCpBytes, 'جاذبية', 'charm'),
+      (naddyCardGamesBytes, 'سحر النجمة', 'games'),
+      (naddyCardWealthBytes, 'ثراء', 'wealth'),
     ];
     return SizedBox(
       height: 104,
       child: PageView.builder(
         controller: PageController(viewportFraction: 0.72, initialPage: 1),
         itemCount: cards.length,
-        itemBuilder: (context, i) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: GestureDetector(
-            onTap: () => setState(() => _tab = 1),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Stack(fit: StackFit.expand, children: [
-                Image.memory(cards[i].$1, fit: BoxFit.cover),
-                Positioned(
-                  top: 10, left: 0, right: 0,
-                  child: Text(cards[i].$2,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w800,
-                          shadows: [Shadow(blurRadius: 4, color: Colors.black54)])),
-                ),
-              ]),
+        itemBuilder: (context, i) {
+          final top = _topRanking[cards[i].$3] ?? const [];
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            child: GestureDetector(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => RankScreen(
+                      accessToken: widget.accessToken,
+                      apiBase: widget.apiBase))),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Stack(fit: StackFit.expand, children: [
+                  Image.memory(cards[i].$1, fit: BoxFit.cover),
+                  Positioned(
+                    top: 8, left: 0, right: 0,
+                    child: Text(cards[i].$2,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                            shadows: [Shadow(blurRadius: 4, color: Colors.black54)])),
+                  ),
+                  if (top.isNotEmpty)
+                    Positioned(
+                      left: 0, right: 0, bottom: 8,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final user in top.take(3))
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 6),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                ClipOval(
+                                  child: SizedBox(
+                                    width: 40, height: 40,
+                                    child: '${user['avatarUrl'] ?? ''}'.isNotEmpty
+                                        ? HappyNetworkImage('${user['avatarUrl']}', fit: BoxFit.cover)
+                                        : Container(
+                                            color: Colors.white24,
+                                            alignment: Alignment.center,
+                                            child: const Icon(Icons.person, color: Colors.white, size: 22)),
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                SizedBox(
+                                  width: 64,
+                                  child: Text('${user['name'] ?? ''}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          shadows: [Shadow(blurRadius: 3, color: Colors.black54)])),
+                                ),
+                              ]),
+                            ),
+                        ],
+                      ),
+                    ),
+                ]),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
 
-  // ---- منصة الصورة: TOP1 كبيرة وTOP2/TOP3 مكدّستان بجانبها
-  // مع سهمي تنقّل يدوران بالغرف ----
+  // ---- منصة الصورة: TOP1 كبيرة وTOP2/TOP3 مكدّستان بجانبها ----
   Widget _photoPodium(List<Map<String, dynamic>> rooms) {
     if (rooms.isEmpty) return const SizedBox.shrink();
-    final rotated = [
-      for (var i = 0; i < rooms.length; i++)
-        rooms[(i + _podiumOffset) % rooms.length]
-    ];
-    Widget arrow(IconData icon, int delta) => GestureDetector(
-          onTap: () => setState(() =>
-              _podiumOffset = (_podiumOffset + delta) % rooms.length),
-          child: Container(
-            width: 30, height: 30,
-            decoration: const BoxDecoration(
-                color: Color(0x66000000), shape: BoxShape.circle),
-            child: Icon(icon, color: Colors.white, size: 20),
-          ),
-        );
-    return Stack(alignment: Alignment.center, children: [
-      _classicPodium(rotated),
-      Positioned(right: 2, child: arrow(Icons.chevron_right, -1)),
-      Positioned(left: 2, child: arrow(Icons.chevron_left, 1)),
-    ]);
+    return _classicPodium(rooms);
   }
 
   Widget _nuoRankCards() {
