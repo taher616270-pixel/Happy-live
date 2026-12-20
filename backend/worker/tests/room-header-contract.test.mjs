@@ -16,6 +16,8 @@ test("room rank figure is the room's real successful-gift total", () => {
     )
   );
   assert.ok(index.includes("giftPrice: String(Number(giftTotal?.total ?? 0))"));
+  // The intro bubble reads the room description from the same snapshot.
+  assert.ok(index.includes("description: room.description, announcement: room.announcement"));
   // The room page carries it from the seats snapshot into the header.
   assert.ok(roomPage.includes("roomData['giftPrice']"));
   assert.ok(roomPage.includes("'giftPrice': _roomGiftPrice"));
