@@ -1516,7 +1516,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
         : (ownerAvatarUrl.trim().isNotEmpty
             ? ownerAvatarUrl.trim()
             : (room['ownerAvatar'] ?? room['ownerAvatarUrl'] ?? '').toString().trim());
-    final trophies = (room['trophies'] ?? room['trophyCount'] ?? 0).toString();
     final stage = HL.roomStage;
     return Transform.translate(
       offset: Theme.of(context).platform == TargetPlatform.android
@@ -1723,49 +1722,6 @@ class VoiceRoomDesignPreview extends StatelessWidget {
           ),
           ),
           const Spacer(),
-          const SizedBox(width: 10),
-          InkWell(
-            onTap: () {
-              final roomId = _roomInfoString(['id', 'roomId', 'room_id']).trim();
-              if (roomId.isEmpty || accessToken.trim().isEmpty) {
-                showCenteredNotification(context, 
-                  const SnackBar(content: Text('تعذر فتح تصنيف المساهمين: بيانات الغرفة أو الدخول غير مكتملة')),
-                );
-                return;
-              }
-              openContribSheet(context, roomId, accessToken: accessToken);
-            },
-            borderRadius: BorderRadius.circular(8),
-            child: Container(
-              width: 38,
-              height: 30,
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                color: Colors.black.withOpacity(.3),
-                borderRadius: BorderRadius.circular(7),
-              ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  const Align(
-                    alignment: Alignment.centerRight,
-                    child: Text('🏆', style: TextStyle(fontSize: 16)),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      trophies,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
           if (stage.visitorsOnChairs) ...[
             const SizedBox(width: 10),
             _visitorsChairs(context),
@@ -2029,16 +1985,137 @@ Widget _roomActionButton({
     ),
   );
 
-  Widget _subHeader(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 0),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: RoomLevelChip(
-        data: _roomLevelData(),
-        onTap: () => _openRoomLevelSheet(context, room),
+  /// The header's second row of the file (room_header.dart): the room
+  /// rank capsule at the start, the visitors strip at the end (the
+  /// compact/mico/pill looks keep their visitors in the top row), and
+  /// the room intro bubble hanging above the rank for its first
+  /// seconds. The room level chip stays beside the rank.
+  Widget _subHeader(BuildContext context) {
+    final stage = HL.roomStage;
+    final showVisitors =
+        !stage.visitorsOnChairs && !stage.compactTop && !stage.visitorsPill;
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 0),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Row(
+            children: [
+              _roomRankCapsule(context),
+              const SizedBox(width: 8),
+              RoomLevelChip(
+                data: _roomLevelData(),
+                onTap: () => _openRoomLevelSheet(context, room),
+              ),
+              const Spacer(),
+              if (showVisitors) _visitorsStrip(context),
+            ],
+          ),
+          PositionedDirectional(
+            start: 0,
+            bottom: 34,
+            child: _RoomIntroBubble(
+              text: _roomInfoString(['description', 'room_description']),
+            ),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+  }
+
+  /// RankWidget of the file (rank_room/rank_widget.dart): a black 25%
+  /// capsule with the reward cup picture and the room's giftPrice
+  /// figure (`0.0` while the room has none); tapping opens the room
+  /// rank (the contributors sheet).
+  Widget _roomRankCapsule(BuildContext context) {
+    final entered = _roomInfoString(['giftPrice', 'gift_price']).trim();
+    final label = (entered.isEmpty || entered == 'null' || entered == '0')
+        ? '0.0'
+        : entered;
+    return InkWell(
+      onTap: () {
+        final roomId = _roomInfoString(['id', 'roomId', 'room_id']).trim();
+        if (roomId.isEmpty || accessToken.trim().isEmpty) {
+          showCenteredNotification(context,
+            const SnackBar(content: Text('تعذر فتح تصنيف المساهمين: بيانات الغرفة أو الدخول غير مكتملة')),
+          );
+          return;
+        }
+        openContribSheet(context, roomId, accessToken: accessToken);
+      },
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          const RoomPictureIcon('family_detail_reward_cup_ic', size: 16),
+          const SizedBox(width: 4),
+          Text(' $label',
+              style: const TextStyle(color: Colors.white, fontSize: 12)),
+        ]),
+      ),
+    );
+  }
+
+  /// NumberOfVisitor of the file (number_visitor.dart) without chairs:
+  /// at most six faces (five past six), a gold +N badge past seven,
+  /// the count beside the faces up to seven; tapping opens the
+  /// visitors sheet.
+  Widget _visitorsStrip(BuildContext context) {
+    final count = audienceCount;
+    final shown = count == 6 ? 6 : count > 6 ? 5 : count;
+    final faces = shown < audienceUsers.length ? shown : audienceUsers.length;
+    final size = count == 6 ? 29.0 : 30.0;
+    return InkWell(
+      onTap: () => _showVisitorsSheet(context),
+      customBorder: const StadiumBorder(),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (count > 7)
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFD4A017),
+              borderRadius: BorderRadius.circular(40),
+            ),
+            child: Text('+${count - 6}',
+                style: const TextStyle(color: Colors.white, fontSize: 12)),
+          ),
+        SizedBox(
+          height: 27.5,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            for (var i = 0; i < faces; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => _showUserProfile(context, audienceUsers[i]),
+                  child: HappyNetworkAvatar(
+                    url: (audienceUsers[i]['avatarUrl'] ??
+                            audienceUsers[i]['avatar'] ??
+                            audienceUsers[i]['photoUrl'] ??
+                            '')
+                        .toString(),
+                    size: size,
+                    backgroundColor: Colors.white24,
+                    fallback: const Icon(Icons.person,
+                        color: Colors.white70, size: 14),
+                  ),
+                ),
+              ),
+          ]),
+        ),
+        if (count <= 7)
+          Text('$count',
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600)),
+      ]),
+    );
+  }
 
   Widget _seats(BuildContext context) {
     final configuredLayoutId =
@@ -2472,19 +2549,35 @@ Widget _roomActionButton({
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(14),
                   ),
-                  child: Text(
-                    name.isEmpty ? 'مستخدم' : name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 10 + HL.roomStage.seatNameStep,
-                      fontWeight: FontWeight.w700,
-                      shadows: [
-                        Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
-                      ],
+                  // The party seat's role mark beside the name, in the
+                  // same line (seat_avatar_widget.dart): the owner's
+                  // house, an admin's person; the name is cut to what
+                  // the mark leaves, the mark never.
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (seatState.isRoomOwner || seatState.isRoomModerator) ...[
+                      _SeatRoleMark(
+                        isOwner: seatState.isRoomOwner,
+                        size: math.max(
+                            12.0, 10 + HL.roomStage.seatNameStep + 2),
+                      ),
+                      const SizedBox(width: 3),
+                    ],
+                    Flexible(
+                      child: Text(
+                        name.isEmpty ? 'مستخدم' : name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10 + HL.roomStage.seatNameStep,
+                          fontWeight: FontWeight.w700,
+                          shadows: [
+                            Shadow(color: HL.c(0xCC000000), blurRadius: 4, offset: Offset(0, 1)),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  ]),
                 )
               else if (number == firstJoinSeat)
                 _joinMicButton(
@@ -4936,6 +5029,112 @@ class _ProfileActionButton extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The room intro bubble of the file (room_intro_bubble.dart): the
+/// intro the owner wrote in the room data, shown once above the room
+/// rank when the user enters and gone after ten seconds. It never
+/// takes the click and never moves the seats. The clock starts when
+/// there is a text to read.
+class _RoomIntroBubble extends StatefulWidget {
+  const _RoomIntroBubble({required this.text});
+
+  final String text;
+
+  @override
+  State<_RoomIntroBubble> createState() => _RoomIntroBubbleState();
+}
+
+class _RoomIntroBubbleState extends State<_RoomIntroBubble> {
+  Timer? _timer;
+  bool _expired = false;
+
+  bool get _hasText => widget.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _startClock();
+  }
+
+  @override
+  void didUpdateWidget(_RoomIntroBubble old) {
+    super.didUpdateWidget(old);
+    _startClock();
+  }
+
+  void _startClock() {
+    if (_timer != null || _expired || !_hasText) return;
+    _timer = Timer(const Duration(seconds: 10), () {
+      if (mounted) setState(() => _expired = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_hasText || _expired) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: ConstrainedBox(
+          constraints:
+              BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.7),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              widget.text.trim(),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white, fontSize: 11),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The seat role mark of the file (seat_role_mark.dart): the small
+/// disc beside a seat's name — a house on gold (#FFB300) for the room
+/// owner, a person on blue (#2962FF) for an admin.
+class _SeatRoleMark extends StatelessWidget {
+  const _SeatRoleMark({required this.isOwner, required this.size});
+
+  final bool isOwner;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: isOwner ? 'المالك' : 'مشرف',
+      child: ExcludeSemantics(
+        child: Container(
+          key: ValueKey(isOwner ? 'seatRoleOwner' : 'seatRoleAdmin'),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: isOwner ? const Color(0xFFFFB300) : const Color(0xFF2962FF),
+            shape: BoxShape.circle,
+          ),
+          child: Icon(
+            isOwner ? Icons.home_rounded : Icons.person_rounded,
+            size: size * (isOwner ? 0.72 : 0.64),
+            color: isOwner ? const Color(0xFF2B1A00) : Colors.white,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _Notice extends StatelessWidget {

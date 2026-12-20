@@ -102,6 +102,10 @@ class _RoomPageState extends State<RoomPage> {
   final ScrollController _roomMessagesController = ScrollController();
   DateTime _lastLocalMessageAt = DateTime.fromMillisecondsSinceEpoch(0);
   late String _roomAnnouncement;
+  // The room intro the owner wrote (room_description) and the room rank
+  // figure (giftPrice) of the file's header, from the seats snapshot.
+  String _roomDescription = '';
+  String _roomGiftPrice = '';
   DateTime _lastHeartbeat = DateTime.fromMillisecondsSinceEpoch(0);
   bool _isLoading = true;
   bool _roomDataReady = false;
@@ -257,6 +261,8 @@ class _RoomPageState extends State<RoomPage> {
   void initState() {
     super.initState();
     _roomAnnouncement = (widget.room['announcement'] ?? widget.room['description'] ?? '').toString();
+    _roomDescription = (widget.room['description'] ?? '').toString();
+    _roomGiftPrice = (widget.room['giftPrice'] ?? '').toString();
     _chatTabsEnabled = widget.room['chatTabsEnabled'] == true || widget.room['chat_tabs_enabled'] == 1;
     _roomCoverUrl = (widget.room['imageUrl'] ?? widget.room['image_url'] ?? widget.room['coverUrl'] ?? widget.room['cover_url'] ?? '').toString();
     _restoreRoomPreviewCache();
@@ -908,6 +914,12 @@ class _RoomPageState extends State<RoomPage> {
     final nextAnnouncement = roomData is Map && roomData['announcement'] != null
         ? roomData['announcement'].toString()
         : _roomAnnouncement;
+    final nextDescription = roomData is Map && roomData['description'] != null
+        ? roomData['description'].toString()
+        : _roomDescription;
+    final nextGiftPrice = roomData is Map && roomData['giftPrice'] != null
+        ? roomData['giftPrice'].toString()
+        : _roomGiftPrice;
     final nextMicCount = roomData is Map && roomData['micCount'] is num
         ? (roomData['micCount'] as num).toInt().clamp(2, 24).toInt()
         : _micCount;
@@ -948,6 +960,8 @@ class _RoomPageState extends State<RoomPage> {
         _ownerAvatarUrl != nextOwnerAvatarUrl ||
         _ownerCountryName != nextOwnerCountryName ||
         _roomAnnouncement != nextAnnouncement ||
+        _roomDescription != nextDescription ||
+        _roomGiftPrice != nextGiftPrice ||
         _micCount != nextMicCount ||
         _micLayoutId != nextMicLayoutId ||
         _roomLevel != nextRoomLevel ||
@@ -981,6 +995,8 @@ class _RoomPageState extends State<RoomPage> {
       _ownerAvatarUrl = nextOwnerAvatarUrl;
       _ownerCountryName = nextOwnerCountryName;
       _roomAnnouncement = nextAnnouncement;
+      _roomDescription = nextDescription;
+      _roomGiftPrice = nextGiftPrice;
       _micCount = nextMicCount;
       _micLayoutId = nextMicLayoutId;
       _roomLevel = nextRoomLevel;
@@ -4248,6 +4264,8 @@ class _RoomPageState extends State<RoomPage> {
         'dailyExperienceExp': _roomDailyExperienceExp,
         'micCount': _micCount,
         'micLayoutId': _micLayoutId,
+        'description': _roomDescription,
+        'giftPrice': _roomGiftPrice,
         'palaceStatus': _roomLevel >= 5 ? 'مفعّل' : 'غير مفعّل',
       },
       chatMessagesPanel: _roomMessagesPanel(),
