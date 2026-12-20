@@ -4168,7 +4168,7 @@ export default {
             isRoomModerator: visitor.is_room_moderator === 1
           }));
         const experience = roomExperienceProgress(Number(room.total_exp ?? 0));
-        const [dailyExperience, dailyMicExperience, dailyGiftExperience] = await Promise.all([
+        const [dailyExperience, dailyMicExperience, dailyGiftExperience, giftTotal] = await Promise.all([
           env.DB!.prepare(
             "SELECT COALESCE((SELECT SUM(points) FROM room_exp_awards WHERE room_id = ? AND day_key = ?), 0) + COALESCE((SELECT SUM(points) FROM room_exp_gift_awards WHERE room_id = ? AND day_key = ?), 0) AS points"
           ).bind(room.id, dayKey, room.id, dayKey).first<{ points: number }>(),
@@ -4177,7 +4177,12 @@ export default {
           ).bind(room.id, dayKey).first<{ points: number }>(),
           env.DB!.prepare(
             "SELECT COALESCE(SUM(points), 0) AS points FROM room_exp_gift_awards WHERE room_id = ? AND day_key = ?"
-          ).bind(room.id, dayKey).first<{ points: number }>()
+          ).bind(room.id, dayKey).first<{ points: number }>(),
+          // The room rank figure of the file (giftPrice): the room's
+          // authoritative running total of successful gifts.
+          env.DB!.prepare(
+            "SELECT COALESCE(SUM(coin_cost), 0) AS total FROM gift_transactions WHERE room_id = ? AND status = 'succeeded'"
+          ).bind(room.id).first<{ total: number }>()
         ]);
         return json({
           ok: true,
@@ -4185,7 +4190,7 @@ export default {
           audienceUsers,
           voiceEnabled,
           seatRevision: snapshot.revision ?? 0,
-          room: { id: room.id, name: room.name, description: room.description, announcement: room.announcement, imageUrl: room.image_url, roomCode: room.room_code, locked: room.locked === 1, level: room.level, palaceStatus: room.level >= 5 ? 'مفعّل' : 'غير مفعّل', experienceLevel: experience.level, experienceExp: experience.exp, experienceNextLevelExp: experience.nextLevelExp, experienceTotalExp: Number(room.total_exp ?? 0), micCount: Number(roomSettings.seats ?? 8), micLayoutId: String(roomSettings.micLayoutId ?? ("m" + Number(roomSettings.seats ?? 8))), dailyExperienceExp: Number(dailyExperience?.points ?? 0), dailyMicExperienceExp: Number(dailyMicExperience?.points ?? 0), dailyGiftExperienceExp: Number(dailyGiftExperience?.points ?? 0), dailyExperienceMax: ROOM_EXP_DAILY_ROOM_CAP, dailyResetInSeconds: secondsUntilSaudiMidnight(now), dailyExperienceUpdatedAt: now, dailyExperienceBreakdown: { total: Number(dailyExperience?.points ?? 0), microphone: Number(dailyMicExperience?.points ?? 0), gifts: Number(dailyGiftExperience?.points ?? 0) } },
+          room: { id: room.id, name: room.name, description: room.description, announcement: room.announcement, imageUrl: room.image_url, roomCode: room.room_code, locked: room.locked === 1, giftPrice: String(Number(giftTotal?.total ?? 0)), level: room.level, palaceStatus: room.level >= 5 ? 'مفعّل' : 'غير مفعّل', experienceLevel: experience.level, experienceExp: experience.exp, experienceNextLevelExp: experience.nextLevelExp, experienceTotalExp: Number(room.total_exp ?? 0), micCount: Number(roomSettings.seats ?? 8), micLayoutId: String(roomSettings.micLayoutId ?? ("m" + Number(roomSettings.seats ?? 8))), dailyExperienceExp: Number(dailyExperience?.points ?? 0), dailyMicExperienceExp: Number(dailyMicExperience?.points ?? 0), dailyGiftExperienceExp: Number(dailyGiftExperience?.points ?? 0), dailyExperienceMax: ROOM_EXP_DAILY_ROOM_CAP, dailyResetInSeconds: secondsUntilSaudiMidnight(now), dailyExperienceUpdatedAt: now, dailyExperienceBreakdown: { total: Number(dailyExperience?.points ?? 0), microphone: Number(dailyMicExperience?.points ?? 0), gifts: Number(dailyGiftExperience?.points ?? 0) } },
           owner: { id: room.owner_user_id, name: room.owner_name?.trim() || "صاحب الغرفة", avatarUrl: room.owner_avatar_url ?? "", countryName: room.owner_country_name ?? "" },
           me: { id: user.id, name: user.display_name?.trim() || "مستخدم", userCode: user.happy_id ?? "", avatarUrl: profile?.avatar_key ?? "", countryName: profile?.country_name ?? "", isMuted: myControl?.is_muted === 1, isBanned: !!activeBan },
           isOwner: room.owner_user_id === user.id,
