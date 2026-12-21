@@ -250,7 +250,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
                   errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                 )
               : SvgPicture.memory(
-                  _cachedFile!.readAsBytesSync(),
+                  _cachedBytes ?? File(_cachedFilePath).readAsBytesSync(),
                   fit: widget.boxFit ?? BoxFit.contain,
                   alignment: Alignment.center,
                   errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
