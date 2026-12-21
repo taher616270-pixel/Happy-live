@@ -2277,7 +2277,7 @@ class _RoomPageState extends State<RoomPage> {
         TextSpan(children: [
           TextSpan(
             text: message.senderName.trim(),
-            style: TextStyle(color: systemInk, fontSize: 12),
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
           TextSpan(
             text: entered ? ' دخل الغرفة' : ' غادر الغرفة',
@@ -2292,11 +2292,12 @@ class _RoomPageState extends State<RoomPage> {
       );
     }
     final box = Container(
-      padding: const EdgeInsets.all(5),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
         color: stage.commentsLook == 'zujaji'
             ? Colors.transparent
-            : stage.commentFill ?? _lineGrey,
+            : Colors.white.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(
             stage.commentsLook == 'classic' ? 4 : stage.commentRadius),
         border: stage.commentBorder == null

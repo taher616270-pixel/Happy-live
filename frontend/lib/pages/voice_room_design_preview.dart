@@ -398,8 +398,16 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
       final value = (room[key] ?? '').toString().trim();
       if (value.startsWith('https://')) return value;
     }
-    return _coverUrl.startsWith('https://') ? _coverUrl : null;
+    return null;
   }
+
+  /// The purple stage of the reference picture, drawn from the
+  /// picture itself and shipped inside the app; a room background
+  /// the owner uploaded still wins over it.
+  Widget _stageBackground() => _backgroundUrl == null
+      ? Image.asset('assets/tgparty/rooms/stage_background.jpg',
+          fit: BoxFit.cover)
+      : HappyNetworkImage(_backgroundUrl!, fit: BoxFit.cover);
 
   String get _levelBadgeUrl =>
       _roomInfoString(['levelBadgeUrl', 'level_badge_url']);
@@ -419,7 +427,7 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
     }
     final micCount =
         int.tryParse(_roomInfoString(['micCount', 'mic_count'], '0')) ?? 0;
-    return micCount > 0 ? 'm$micCount' : 'm9';
+    return micCount > 0 ? 'm$micCount' : 'm22';
   }
 
   @override
@@ -455,14 +463,7 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
         backgroundColor: const Color(0xFF120826),
         body: Stack(children: [
           Positioned.fill(
-            child: _backgroundUrl == null
-                ? const ColoredBox(color: Color(0xFF120826))
-                : Opacity(
-                    opacity: 0.35,
-                    child:
-                        HappyNetworkImage(_backgroundUrl!, fit: BoxFit.cover),
-                  ),
-          ),
+              child: Opacity(opacity: 0.35, child: _stageBackground())),
           Positioned(
             left: left,
             top: top,
@@ -509,11 +510,7 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              Positioned.fill(
-                child: _backgroundUrl == null
-                    ? const ColoredBox(color: Color(0xFF1D0B3D))
-                    : HappyNetworkImage(_backgroundUrl!, fit: BoxFit.cover),
-              ),
+              Positioned.fill(child: _stageBackground()),
               SafeArea(
                 bottom: false,
                 child: isRoomDataReady
@@ -526,14 +523,21 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                             _buildPkRoomView(context)
                           else
                             _seats(context),
+                          _roomIntroBlock(context),
                           Expanded(
                             child: chatMessagesPanel == null
                                 ? const SizedBox.shrink()
                                 : Align(
                                     alignment: Alignment.topRight,
-                                    child: SizedBox(
+                                    child: Container(
                                       width: MediaQuery.sizeOf(context).width *
                                           0.70,
+                                      margin: const EdgeInsets.only(right: 8),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.16),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
                                       child: chatMessagesPanel!,
                                     ),
                                   ),
@@ -553,12 +557,12 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
               if (isRoomDataReady && !pkVisualMode) ...[
                 Positioned(
                   left: 6,
-                  top: MediaQuery.sizeOf(context).height * 0.42,
+                  top: MediaQuery.sizeOf(context).height * 0.49,
                   child: _sideArrow(context, '<'),
                 ),
                 Positioned(
                   right: 6,
-                  top: MediaQuery.sizeOf(context).height * 0.42,
+                  top: MediaQuery.sizeOf(context).height * 0.49,
                   child: _sideArrow(context, '>'),
                 ),
               ],
@@ -578,9 +582,10 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
             color: Colors.black.withValues(alpha: 0.45),
             shape: BoxShape.circle,
           ),
-          child: Text(glyph,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 20, height: 1)),
+          child: Icon(
+              glyph == '<' ? Icons.chevron_left : Icons.chevron_right,
+              color: Colors.white,
+              size: 22),
         ),
       );
 
@@ -1612,6 +1617,95 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
   /// level badge on its corner, the name, and `ID: <owner code>` with
   /// a working copy button — and the pictured share/exit buttons at
   /// the end, dropped 10px. Tapping the capsule opens room info.
+  /// «نبذة عن الغرفة» of the reference picture: title and text at
+  /// the right above the messages, the blue megaphone circle beside
+  /// them, and the dark A circle above it. Tapping opens room info.
+  Widget _roomIntroBlock(BuildContext context) {
+    final description =
+        _roomInfoString(['description', 'room_description']).trim();
+    if (description.isEmpty) return const SizedBox.shrink();
+    return Align(
+      alignment: Alignment.centerRight,
+      child: SizedBox(
+        width: MediaQuery.sizeOf(context).width * 0.70,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            InkWell(
+              onTap: () => _openRoomInfo(context),
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 40,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF101018),
+                  shape: BoxShape.circle,
+                ),
+                child: const Text('A',
+                    style: TextStyle(
+                        color: Color(0xFF2EE6A8),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800)),
+              ),
+            ),
+            const SizedBox(height: 4),
+            InkWell(
+              onTap: () => _openRoomInfo(context),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 6, 8, 6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  textDirection: TextDirection.rtl,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF1597D6),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        'assets/tgparty/rooms/roomIntroMessageIcon.png',
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('نبذة عن الغرفة',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600)),
+                          Text(description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _header(BuildContext context) {
     final avatar = _coverUrl.startsWith('https://')
         ? _coverUrl
@@ -1628,21 +1722,16 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
           InkWell(
             onTap: () => _openRoomInfo(context),
             borderRadius: BorderRadius.circular(25),
-            child: Container(
-              width: 165,
-              height: 50,
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(25),
-              ),
+            child: SizedBox(
+              width: 190,
+              height: 54,
               child: Row(children: [
                 Stack(
                   clipBehavior: Clip.none,
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(9),
                         border: Border.all(
@@ -1677,14 +1766,19 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                         ],
                         Flexible(
                           child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 85),
+                            constraints: const BoxConstraints(maxWidth: 120),
                             child: Text(_name,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500)),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                    shadows: [
+                                      Shadow(
+                                          color: Color(0xB3000000),
+                                          blurRadius: 3)
+                                    ])),
                           ),
                         ),
                       ]),
@@ -1725,7 +1819,7 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
           ),
           const Spacer(),
           Padding(
-            padding: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.only(top: 4),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               InkWell(
                 onTap: () {
@@ -1744,9 +1838,16 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
               InkWell(
                 onTap: () => _showSaveLeaveDialog(context),
                 customBorder: const CircleBorder(),
-                child: const Padding(
-                  padding: EdgeInsets.all(4),
-                  child: RoomPictureIcon('exit_room_icon', size: 26),
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close,
+                      color: Colors.white, size: 20),
                 ),
               ),
             ]),
@@ -1771,13 +1872,6 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
               const Spacer(),
               _visitorsStrip(context),
             ],
-          ),
-          PositionedDirectional(
-            start: 0,
-            bottom: 34,
-            child: _RoomIntroBubble(
-              text: _roomInfoString(['description', 'room_description']),
-            ),
           ),
         ],
       ),
@@ -1816,10 +1910,13 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(label,
-              style: const TextStyle(color: Colors.white, fontSize: 12)),
+          const RoomPictureIcon('family_detail_reward_cup_ic', size: 18),
           const SizedBox(width: 4),
-          const RoomPictureIcon('family_detail_reward_cup_ic', size: 16),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600)),
         ]),
       ),
     );
@@ -1931,7 +2028,7 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                           : _seatCell(
                               context,
                               layout.seatNumber(slot),
-                              diameter: slot.big ? diameter + 6 : diameter,
+                              diameter: slot.big ? diameter + 16 : diameter,
                               star: layout.isStar,
                             ),
                     ),
@@ -2027,31 +2124,26 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
             child: HappyNetworkImage(lockUrl,
                 width: diameter, height: diameter, fit: BoxFit.cover),
           );
-        } else if (!locked && chairUrl.isNotEmpty) {
+        } else if (locked) {
+          circle = Stack(alignment: Alignment.center, children: [
+            Image.asset('assets/tgparty/rooms/seat_disc.png',
+                width: diameter, height: diameter, fit: BoxFit.contain),
+            Image.asset('assets/tgparty/rooms/lock_seat.png',
+                width: diameter * 0.45,
+                height: diameter * 0.45,
+                fit: BoxFit.contain),
+          ]);
+        } else if (chairUrl.isNotEmpty) {
           // A bought seat picture fills the circle, cover, untinted.
           circle = ClipOval(
             child: HappyNetworkImage(chairUrl,
                 width: diameter, height: diameter, fit: BoxFit.cover),
           );
         } else {
-          circle = Container(
-            width: diameter,
-            height: diameter,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.40),
-            ),
-            alignment: Alignment.center,
-            child: Image.asset(
-              locked
-                  ? 'assets/tgparty/rooms/lock_seat.png'
-                  : 'assets/tgparty/rooms/seat.png',
-              width: diameter * 0.62,
-              height: diameter * 0.62,
-              fit: BoxFit.contain,
-              color: Colors.white.withValues(alpha: 0.50),
-            ),
-          );
+          // The reference picture's empty seat: the pink heart couch
+          // on its dark-red disc, drawn from the picture itself.
+          circle = Image.asset('assets/tgparty/rooms/seat_disc.png',
+              width: diameter, height: diameter, fit: BoxFit.contain);
         }
 
         final badge = _seatBadge(seatState);
@@ -2102,6 +2194,20 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                   ],
                 ),
               ),
+              if (number == 2 && !occupied)
+                Container(
+                  width: diameter * 0.95,
+                  height: 7,
+                  margin: const EdgeInsets.only(top: 1),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [
+                      Color(0xFF8A5A12),
+                      Color(0xFFF6C453),
+                      Color(0xFF8A5A12),
+                    ]),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
               const SizedBox(height: 4),
               if (occupied)
                 Container(
@@ -2113,13 +2219,6 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                     borderRadius: BorderRadius.circular(999),
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (seatState.isRoomOwner || seatState.isRoomModerator) ...[
-                      _SeatRoleMark(
-                        isOwner: seatState.isRoomOwner,
-                        size: (nameFont + 3).clamp(12.0, 14.0).toDouble(),
-                      ),
-                      const SizedBox(width: 3),
-                    ],
                     Flexible(
                       child: Text(
                         seatState.name.trim().isEmpty
@@ -2139,6 +2238,13 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
                         ),
                       ),
                     ),
+                    if (seatState.isRoomOwner || seatState.isRoomModerator) ...[
+                      const SizedBox(width: 3),
+                      _SeatRoleMark(
+                        isOwner: seatState.isRoomOwner,
+                        size: (nameFont + 3).clamp(12.0, 14.0).toDouble(),
+                      ),
+                    ],
                   ]),
                 )
               else
@@ -2832,7 +2938,6 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
   /// TGParty picture; no Material icons in this bar.
   Widget _bottomBar(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final canSpeak = isCurrentUserRoomOwner || isOnSeat;
     Widget circle(Widget child, VoidCallback? onTap, {double radius = 19}) =>
         InkWell(
           onTap: onTap,
@@ -2881,14 +2986,12 @@ class _VoiceRoomDesignPreviewState extends State<VoiceRoomDesignPreview> {
               ),
             ),
             _UnreadMailButton(accessToken: accessToken),
-            if (canSpeak)
-              circle(
-                const CustomPaint(
-                    size: Size(26, 26), painter: _EmojiFacePainter()),
-                onOpenEmoji,
-              ),
-            if (canSpeak)
-              circle(
+            circle(
+              const CustomPaint(
+                  size: Size(26, 26), painter: _EmojiFacePainter()),
+              onOpenEmoji,
+            ),
+            circle(
                 Image.asset(
                   selfMicMuted
                       ? 'assets/tgparty/rooms/mic_off.webp'
@@ -2989,8 +3092,8 @@ class _UnreadMailButtonState extends State<_UnreadMailButton> {
             child: const RoomPictureIcon('message-icon', size: 26),
           ),
           if (_unread > 0)
-            PositionedDirectional(
-              end: -2,
+            Positioned(
+              right: -2,
               top: -2,
               child: Container(
                 constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
@@ -3573,77 +3676,6 @@ class _UserInfoBottomSheetState extends State<UserInfoBottomSheet> {
       );
 }
 
-class _RoomIntroBubble extends StatefulWidget {
-  const _RoomIntroBubble({required this.text});
-
-  final String text;
-
-  @override
-  State<_RoomIntroBubble> createState() => _RoomIntroBubbleState();
-}
-
-class _RoomIntroBubbleState extends State<_RoomIntroBubble> {
-  Timer? _timer;
-  bool _expired = false;
-
-  bool get _hasText => widget.text.trim().isNotEmpty;
-
-  @override
-  void initState() {
-    super.initState();
-    _startClock();
-  }
-
-  @override
-  void didUpdateWidget(_RoomIntroBubble old) {
-    super.didUpdateWidget(old);
-    _startClock();
-  }
-
-  void _startClock() {
-    if (_timer != null || _expired || !_hasText) return;
-    _timer = Timer(const Duration(seconds: 10), () {
-      if (mounted) setState(() => _expired = true);
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!_hasText || _expired) return const SizedBox.shrink();
-    return IgnorePointer(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 4),
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.7),
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.4),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Text(
-              widget.text.trim(),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: Colors.white, fontSize: 11),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The seat role mark (seat_role_mark.dart), drawn: a dark house on
-/// a gold disc for the room owner, a white person on a blue disc for
-/// an admin.
 class _SeatRoleMark extends StatelessWidget {
   const _SeatRoleMark({required this.isOwner, required this.size});
 

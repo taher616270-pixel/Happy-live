@@ -23,15 +23,18 @@ test("room rank figure is the room's real successful-gift total", () => {
   assert.ok(roomPage.includes("'giftPrice': _roomGiftPrice"));
 });
 
-test("header second row: rank capsule, visitors strip, intro bubble", () => {
+test("header second row: rank capsule, visitors strip, intro block", () => {
   assert.ok(preview.includes("_roomRankCapsule(context)"));
-  assert.ok(preview.includes("RoomPictureIcon('family_detail_reward_cup_ic', size: 16)"));
+  assert.ok(preview.includes("RoomPictureIcon('family_detail_reward_cup_ic', size: 18)"));
   assert.ok(pictureIcons.includes("'family_detail_reward_cup_ic':"));
   // 0.0 while the room has no figure, as the file draws it.
   assert.ok(preview.includes("return '0.0'"));
   assert.ok(preview.includes("_visitorsStrip(context)"));
-  assert.ok(preview.includes("class _RoomIntroBubble extends StatefulWidget"));
-  assert.ok(preview.includes("Timer(const Duration(seconds: 10)"));
+  // The intro sits above the messages as in the reference picture,
+  // with its title and blue megaphone, not as a timed header bubble.
+  assert.ok(preview.includes("_roomIntroBlock(context)"));
+  assert.ok(preview.includes("نبذة عن الغرفة"));
+  assert.ok(!preview.includes("_RoomIntroBubble"));
   // The old invented trophy-emoji button is gone.
   assert.ok(!preview.includes("🏆"));
 });
