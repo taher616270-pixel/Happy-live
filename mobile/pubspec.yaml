@@ -72,6 +72,10 @@ dependencies:
   # OS Keystore/Keychain-backed storage for account tokens
   flutter_secure_storage: ^9.2.2
   pusher_channels_flutter: ^2.6.0
+  # Web realtime: the browser WebSocket behind PusherPort (pusher_web_port)
+  # and the NaCl secretbox that decrypts private-encrypted- channels there.
+  web: ^1.1.1
+  pinenacl: ^0.6.0
 
   # Custom splash screen
   flutter_native_splash: ^2.4.1
@@ -260,6 +264,21 @@ dependency_overrides:
   # audio engine underneath a release without a single line of our code
   # changing. Asked the Stream team for a tagged release; bump this ref when
   # they ship one.
+  # Web stage: the same fork (v1.4.0-utd.1) vendored under packages/, with
+  # only WebRTC.initialized + a no-op initialize() added on web (the fork's
+  # web class lacked the member utd_media_client reads, and its initialize
+  # threw). Native code is byte-identical to the pinned git ref.
+  flutter_webrtc:
+    path: packages/flutter_webrtc
+  # Web stage: the published kits vendored with only kIsWeb guards around
+  # dart:io Platform (PiP/device-class/audio-mode/bluetooth routing) and a
+  # `web:` platform declaration. Versions are the resolved pub.dev ones
+  # (utd_audio_room_kit 4.5.1, utd_live_room_kit 4.3.1); native behaviour
+  # is unchanged. Upstreaming the guards would let these two go.
+  utd_audio_room_kit:
+    path: packages/utd_audio_room_kit
+  utd_live_room_kit:
+    path: packages/utd_live_room_kit
   # Local fork that fixes the abandoned upstream's own name mismatch (#7):
   # its `dependencies:` pull in `on_audio_query_android_v1_8` for the real
   # Android implementation, but its `plugin.platforms.android.default_package`
@@ -321,6 +340,11 @@ flutter:
     - lib/src/features/events/assets/icons/event_pk.webp
     - lib/src/features/events/assets/icons/event_ranking.webp
     - lib/src/features/events/assets/icons/event_rewards.webp
+    - lib/src/features/games/assets/icons/coin_payment.png
+    - lib/src/features/games/assets/icons/family_detail_reward_cup_ic.png
+    - lib/src/features/games/assets/icons/games.webp
+    - lib/src/features/games/assets/videos/games_background.mp4
+    - lib/src/features/games_utd/assets/images/banner_game_win_screen.svga
     - lib/src/features/gift/assets/icons/briefcase.png
     - lib/src/features/gift/assets/icons/coin_payment.png
     - lib/src/features/gift/assets/icons/gift_button.svga

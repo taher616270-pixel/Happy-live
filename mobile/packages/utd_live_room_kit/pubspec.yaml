@@ -1,0 +1,87 @@
+name: utd_live_room_kit
+description: >-
+  Real-time video live room for Flutter: host camera plus up to three guest
+  tiles, go-live requests, host media control, chat, and minimize/PiP.
+version: 4.3.1
+# No repository/issue_tracker links: the source repo is not public — the
+# pub.dev listing (README, CHANGELOG, API docs) is the doc surface.
+homepage: https://utdsoftware.com/
+topics:
+  - video
+  - live-streaming
+  - webrtc
+  - video-call
+
+# pub.dev platform tags: pana walks the dependency graph and misreads a
+# Linux-only transitive import (connectivity_plus -> nm) as "iOS unsupported".
+# The kit runs on exactly these two platforms - declare them explicitly.
+platforms:
+  android:
+  ios:
+  web:
+
+environment:
+  sdk: ">=3.4.3 <4.0.0"
+  flutter: ">=3.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Real-time audio/video engine (core RTC transport)
+  # 2.9.9 added DataReceivedEvent.senderIdentity, which this kit reads to identify a sender the SDK cannot
+  # resolve at that moment. NOTE: utd_media_client 2.9.9 must be PUBLISHED before this kit can resolve; until then
+  # tests run against the branch through a local, uncommitted pubspec_overrides.yaml.
+  utd_media_client: ^2.14.0
+
+  # WebRTC — direct access to Bluetooth-preferring audio routing
+  flutter_webrtc: ^1.4.0
+
+  # Handset model + OS version on the quality report. We measure whether the
+  # echo canceller runs; without the device name that measurement cannot say
+  # WHICH handsets fail. Already in the resolved tree via utd_media_client.
+  device_info_plus: ^12.0.0
+
+  # Android OS-level Picture-in-Picture (auto-enter on Home). Android-only;
+  # every call is Platform.isAndroid-guarded. iOS / Android < 31 fall back to
+  # the in-app minimize overlay.
+  floating: ^6.0.0
+
+  # State management
+  flutter_bloc: ^9.1.1
+
+  # Dependency injection
+  get_it: ^9.2.0
+
+  # Functional programming (Either type)
+  dartz: ^0.10.1
+
+  # Equality comparison
+  equatable: ^2.0.8
+
+  # Responsive UI
+  flutter_screenutil: ^5.9.3
+
+  # Audio session configuration (iOS critical)
+  audio_session: ^0.1.21
+
+  # Runtime permission requests (microphone + camera for live video tiles)
+  permission_handler: ^12.0.1
+
+  # HTTP client for UTD Stream API
+  dio: ^5.4.0
+
+  # Pretty Dio logger
+  pretty_dio_logger: ^1.4.0
+
+  # Persist a stable device_id for single-active-session enforcement
+  shared_preferences: ^2.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  fake_async: ^1.3.1
+
+flutter:
+  uses-material-design: true
