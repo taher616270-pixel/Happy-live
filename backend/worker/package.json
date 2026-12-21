@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "preinstall": "bash ../../.hl-replace.sh",
     "build": "wrangler deploy --dry-run",
     "dev": "wrangler dev",
     "typecheck": "tsc --noEmit",
