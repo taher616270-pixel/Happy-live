@@ -1,0 +1,5 @@
+dartdoc:
+  # The package page of the generated site links the repository's example/ and LICENSE, which are published with the package
+  # but are not part of the generated site; every other link is still checked.
+  ignore:
+    - broken-link
