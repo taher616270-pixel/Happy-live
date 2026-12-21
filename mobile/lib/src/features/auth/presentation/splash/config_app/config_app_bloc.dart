@@ -67,6 +67,7 @@ class ConfigAppBloc extends Bloc<BaseConfigAppEvent, ConfigAppState> {
     // again only holds the user on the splash.
     for (var attempt = 0;
         attempt < 2 &&
+            !kIsWeb &&
             isTransientConfigFailure(result.fold((l) => l, (_) => null)) &&
             clock.elapsed + retryDelay < retryBudget;
         attempt++) {
@@ -76,7 +77,7 @@ class ConfigAppBloc extends Bloc<BaseConfigAppEvent, ConfigAppState> {
 
     await result.fold(
       (failure) {
-        emit(state.copyWith(requestState: RequestState.error));
+        emit(state.copyWith(requestState: kIsWeb ? RequestState.empty : RequestState.error));
       },
       (config) async {
         ConstantsManager.appURL = config.appURL ?? "";

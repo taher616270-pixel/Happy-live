@@ -320,6 +320,7 @@ flutter:
   uses-material-design: true # Enable Material icons
 
   assets:
+    - assets/translations/ar.json
     - assets/icons/google-play.png
     - assets/icons/kit/
     - assets/images/app_icon.png

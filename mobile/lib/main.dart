@@ -308,27 +308,14 @@ Future<void> main() async {
 }
 
 /// Runs an optional browser boot request without taking down the visible UI.
+/// Failure is silent: the bundled translations and palette already render,
+/// and a server answer replaces them whenever one arrives.
 Future<void> _webStartupTask(String name, Future<dynamic> Function() task) async {
-  void showFailure() {
-    final context = navKey.currentContext;
-    if (context == null) return;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    messenger?.hideCurrentSnackBar();
-    messenger?.showSnackBar(
-      SnackBar(
-        content: Text('تعذر الاتصال بالخادم ($name). الواجهة تعمل، أعد المحاولة لاحقاً.'),
-        duration: const Duration(seconds: 6),
-      ),
-    );
-  }
-
   try {
-    final result = await task();
-    if (result == false) showFailure();
+    await task();
   } catch (error, stack) {
-    Methods.printLog('Web startup $name failed; continuing with cached/default UI: $error');
+    Methods.printLog('Web startup $name failed; continuing with bundled UI: $error');
     Methods.printLog('$stack');
-    showFailure();
   }
 }
 

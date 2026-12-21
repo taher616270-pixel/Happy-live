@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:general/src/core/index.dart';
 
 /// The app texts of each language the user has picked, kept on the device so the
@@ -11,11 +13,35 @@ class LanguageBundles {
   static Future<Box> _open() => HiveManager().openBox(_box);
 
   /// The stored strings of [code], or null when it was never downloaded.
+  /// Arabic also ships inside the build (`assets/translations/ar.json`, the
+  /// union of the packages' own `ar.json` files) so a first start with no
+  /// server to download from still speaks Arabic instead of refusing the
+  /// language; a downloaded bundle, when one lands, replaces it.
   static Future<Map<String, String>?> strings(String code) async {
     final stored = (await _open()).get(code);
-    if (stored is! Map || stored['strings'] is! Map) return null;
-    return (stored['strings'] as Map)
-        .map((k, v) => MapEntry(k.toString(), v.toString()));
+    if (stored is Map && stored['strings'] is Map) {
+      return (stored['strings'] as Map)
+          .map((k, v) => MapEntry(k.toString(), v.toString()));
+    }
+    if (code == 'ar') return _bundledArabic();
+    return null;
+  }
+
+  static Map<String, String>? _bundled;
+
+  static Future<Map<String, String>?> _bundledArabic() async {
+    if (_bundled != null) return _bundled;
+    try {
+      final raw = await rootBundle.loadString('assets/translations/ar.json');
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return _bundled =
+            decoded.map((k, v) => MapEntry(k.toString(), v.toString()));
+      }
+    } catch (_) {
+      // No bundled texts in this build: the server bundle remains the source.
+    }
+    return null;
   }
 
   /// True when the texts of [code] are on the device.
