@@ -271,7 +271,7 @@ class Handler extends ExceptionHandler
             $errno = $e->errorInfo[1] ?? ($e->errorInfo[0] ?? null);
         }
 
-        Log::error('Unhandled API exception', [
+        Log::channel('stderr')->error('Unhandled API exception', [
             'msg' => $e->getMessage(),
             'class' => get_class($e),
             'errno' => $errno,

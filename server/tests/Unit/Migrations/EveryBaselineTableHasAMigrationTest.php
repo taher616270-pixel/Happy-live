@@ -35,7 +35,7 @@ final class EveryBaselineTableHasAMigrationTest extends TestCase
         'admin_user_permissions' => 4, 'admin_users' => 20, 'app_features' => 10, 'ban_types' => 7, 'bans' => 21, 'brand_images' => 4,
         'codes' => 8, 'configs' => 10, 'delete_accounts' => 5, 'devices_token_histories' => 5, 'idempotency_keys' => 10, 'ips' => 6,
         'languages' => 12, 'official_messages' => 14, 'pages' => 8, 'permission_types' => 5, 'role_categories' => 8, 'search_histories' => 7,
-        'settings' => 8, 'tickets' => 10, 'user_counters' => 6, 'user_devices_histories' => 6, 'user_settings' => 4, 'users' => 23,
+        'tickets' => 10, 'user_counters' => 6, 'user_devices_histories' => 6, 'user_settings' => 4, 'users' => 23,
     ];
 
     /** table => the columns of the baseline that the bridge adds (or renames from the old name) */

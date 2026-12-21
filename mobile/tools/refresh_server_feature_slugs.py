@@ -2,7 +2,7 @@
 """Rewrites test/features/room_pk/fixtures/server_feature_slugs.txt from the server's Modules/*/feature.json (every feature the server can
 send under `features.<slug>`, the catalogued ones and the closed ones alike: `feature:catalogue` lists only the first-party catalogue).
 
-  python tools/refresh_server_feature_slugs.py <server repo>      e.g. ../server
+  python tools/refresh_server_feature_slugs.py <server repo>      e.g. E:/New projects/MeowLive_new/_wt/int-final-srv
 """
 import glob, json, sys
 from pathlib import Path

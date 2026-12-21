@@ -283,10 +283,13 @@ class GridStatsRow extends StatelessWidget {
               PlaceActions.fire('social.relations', {'op': 'open', 'context': context, 'tab': 'friends'});
             },
           ),
-          // Total views is a count only: no list screen opens from it, so it is not a button.
+          // Total views = reels + moments + profile views (backend total_views).
+          // Read straight from MyDataEntity; falls back to 0 when absent/null.
+          // Display-only: there is no dedicated views screen.
           _StatItem(
             count: '${data.extras.integer('total_views') ?? 0}',
             label: StringManager.views.tr(),
+            onTap: () {},
           ),
         ],
       ),
@@ -297,12 +300,12 @@ class GridStatsRow extends StatelessWidget {
 class _StatItem extends StatelessWidget {
   final String count;
   final String label;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
 
   const _StatItem({
     required this.count,
     required this.label,
-    this.onTap,
+    required this.onTap,
   });
 
   @override

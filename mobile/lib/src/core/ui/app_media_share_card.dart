@@ -76,7 +76,7 @@ class AppMediaShareCard extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
+                    padding: EdgeInsets.symmetric(horizontal: AppSpace.sm, vertical: AppSpace.sm),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -91,13 +91,13 @@ class AppMediaShareCard extends StatelessWidget {
                           ),
                         if (name.isNotEmpty || ownerAvatar != null)
                           Padding(
-                            padding: const EdgeInsets.only(top: AppSpace.xs),
+                            padding: EdgeInsets.only(top: AppSpace.xs),
                             child: Row(
                               key: const ValueKey('media_share_card_owner'),
                               children: [
                                 if (ownerAvatar != null)
                                   SizedBox(width: AppSize.avatarSm.h * 0.5, height: AppSize.avatarSm.h * 0.5, child: ClipOval(child: ownerAvatar)),
-                                if (ownerAvatar != null && name.isNotEmpty) const SizedBox(width: AppSpace.xs),
+                                if (ownerAvatar != null && name.isNotEmpty) SizedBox(width: AppSpace.xs),
                                 if (name.isNotEmpty)
                                   Expanded(
                                     child: Text(

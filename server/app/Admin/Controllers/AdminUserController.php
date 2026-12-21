@@ -68,12 +68,6 @@ class AdminUserController extends EncorUsersController
             if ($user && $user->isPlatformAdmin()) {
                 return response ()->json (['error'=>'','message'=>__('admin cant be deleted')]);
             }
-            // This page is the platform panel's. An account a feature owns (a BD, a country or region manager and their sub-accounts, whatever a
-            // feature adds tomorrow) is deleted from that feature's own page, where its balances, agencies and app user are settled; deleting it
-            // here would only run the generic observer and leave the rest behind. Refused for the whole batch, before any write.
-            if ($user && \App\Http\Middleware\AuthenticateWeb::ownedByAFeature($user->type)) {
-                return response ()->json (['error'=>'','message'=>__('This account belongs to a feature page. Delete it from there.')]);
-            }
         }
 
         // What a feature owns is never deleted with its owner's account here: the permission check lives in

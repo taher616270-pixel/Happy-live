@@ -47,9 +47,9 @@ class HandleParametersHaveOneSourceTest extends TestCase
     private function admin(array $attributes = []): Admin
     {
         $id = DB::table('admin_users')->insertGetId(array_merge([
-            'email'   => 'split_' . uniqid(),
+            'email'   => 'i131s_' . uniqid(),
             'password'   => bcrypt('x'),
-            'name'       => 'split handle',
+            'name'       => 'issue 131 split',
             'type'       => 'employee',
             'created_at' => now(),
             'updated_at' => now(),

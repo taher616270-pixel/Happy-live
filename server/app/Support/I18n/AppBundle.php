@@ -73,29 +73,8 @@ final class AppBundle
         return self::build($languageCode);
     }
 
-    /**
-     * The language's own texts, then - for every key it has no text at all - the default language's text, so a language that is not
-     * finished never shows English inside a default-Arabic (or any other default) app. The source language (English) is exactly what the
-     * app's own files already say, so it is never filled from the default: a customer who picks English on purpose gets English.
-     *
-     * @return array<string, string>
-     */
-    public static function build(string $languageCode): array
-    {
-        $strings = self::rows($languageCode);
-
-        $default = Language::defaultCode();
-        if (! TranslationText::isSourceLanguage($languageCode) && ! TranslationText::isSourceLanguage($default) && $default !== $languageCode) {
-            $strings += self::rows($default);
-        }
-
-        // a text equal to its English key is no translation: the app keeps its own file's text for that key (it still counts as "has a
-        // text" above, so the default does not overwrite a word the translator chose to leave as it is)
-        return array_filter($strings, fn (string $text, string $key) => $text !== (string) $key, ARRAY_FILTER_USE_BOTH);
-    }
-
     /** @return array<string, string> */
-    private static function rows(string $languageCode): array
+    public static function build(string $languageCode): array
     {
         $strings = [];
 
@@ -108,7 +87,10 @@ final class AppBundle
             ->orderBy('v.id')
             ->chunkById(2000, function ($rows) use (&$strings) {
                 foreach ($rows as $row) {
-                    $strings[$row->key_text] = $row->text;
+                    // a text equal to its English key is no translation: the app keeps its own file's text for that key
+                    if ($row->text !== $row->key_text) {
+                        $strings[$row->key_text] = $row->text;
+                    }
                 }
             }, 'v.id', 'id');
 

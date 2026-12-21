@@ -22,7 +22,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use ReflectionMethod;
 use Tests\Feature\Rewards\Support\CostedProbeKind;
-use Tests\Feature\Rewards\Support\NonRevocableProbeKind;
 use Tests\Feature\Rewards\Support\ProbeKind;
 use Tests\TestCase;
 
@@ -347,6 +346,7 @@ class RewardEngineTest extends TestCase
         $this->assertSame('host-level', RewardContext::of($this->probe->granted[0][3])->coinReason());
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('needs-features')]
     public function test_revoke_asks_a_kind_that_can_and_stamps_the_ledger_and_refuses_one_that_cannot(): void
     {
         $this->engine()->give('unit', $this->user, [new RewardItem('probe', 7, null, 1)], new RewardContext(key: 'unit:r', origin: 'Role:3'));
@@ -360,8 +360,7 @@ class RewardEngineTest extends TestCase
         $this->assertNull(DB::table('reward_grants')->where('ledger_key', 'unit:r2|2')->value('revoked_at'), 'only the rows of that origin');
         $this->assertNull(DB::table('reward_grants')->where('origin', 'Role:4')->value('revoked_at'));
 
-        app(RewardKinds::class)->register(new NonRevocableProbeKind('coins'));
-        $this->assertNotInstanceOf(RevocableKind::class, app(RewardKinds::class)->for('coins'));
+        $this->assertNotInstanceOf(RevocableKind::class, new \Modules\Wallet\Services\Rewards\CoinsKind());
         $this->assertFalse($this->engine()->revoke('coins', $this->user, 5, RewardSource::stored('Role:3'))->isRevoked());
         $this->assertFalse($this->engine()->revoke('ghost', $this->user, 5, RewardSource::stored('Role:3'))->isRevoked());
     }

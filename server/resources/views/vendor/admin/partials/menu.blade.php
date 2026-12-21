@@ -69,19 +69,6 @@ $title = (string) $title;
 $children = Arr::get($item, 'children', []);
 $visibleChildren = $filterChildren($children);
 
-/* a row planted after the menu existed (admin_menu.is_new) carries a red dot, and so does the section that holds one anywhere below it; it is per administrator: it goes for him when he opens the page or moves/saves it (MarkMenuPageSeen, admin_menu_seen) */
-$seenNew = \App\Support\MenuNewDot::seenIds((int) Admin::user()->id);
-$isNew = fn ($row) => ! empty($row['is_new']) && ! in_array((int) ($row['id'] ?? 0), $seenNew, true);
-$holdsNew = function ($rows) use (&$holdsNew, $isNew) {
-    foreach ($rows as $row) {
-        if ($isNew($row) || $holdsNew(Arr::get($row, 'children', []))) {
-            return true;
-        }
-    }
-
-    return false;
-};
-
 /* =========================================================
  | FINAL visibility decision
  |=========================================================*/
@@ -108,12 +95,11 @@ if (($gate = \App\Admin\Support\PanelSlots::get('menu.row_gate', (string) $uri))
     $isRtl = \App\Models\Language::isRtl(app()->getLocale());
     $iconHtml = Str::startsWith($item['icon'] ?? '', 'fa-') ? '<i class="fa '.e($item['icon']).'"></i>' : e($item['icon'] ?? '•');
     $rowBadge = ($badgeSlot = \App\Admin\Support\PanelSlots::get('menu.row_badge', (string) $uri)) ? rescue(fn () => max(0, (int) ($badgeSlot['count'])()), 0) : 0;
-    $newDot = $isNew($item) || $holdsNew($visibleChildren);
 @endphp
 @if(count($visibleChildren) === 0)
-<li class="crs-item" data-crs-id="{{ $itemId }}"><a href="{{ $href }}" class="crs-link crs-leaf"><span class="crs-icon">{!! $iconHtml !!}</span> <span class="crs-title">{{ $title }}</span>@if($newDot)<span class="crs-dot" aria-hidden="true"></span>@endif{{ '' }}@if($rowBadge > 0) <span class="crs-badge">{{ $rowBadge > 99 ? '99+' : $rowBadge }}</span>@endif</a></li>
+<li class="crs-item" data-crs-id="{{ $itemId }}"><a href="{{ $href }}" class="crs-link crs-leaf"><span class="crs-icon">{!! $iconHtml !!}</span> <span class="crs-title">{{ $title }}</span>@if($rowBadge > 0) <span class="crs-badge">{{ $rowBadge > 99 ? '99+' : $rowBadge }}</span>@endif</a></li>
 @else
-<li class="crs-tree crs-item" data-crs-id="{{ $itemId }}"><a href="#" class="crs-link crs-toggle"><span class="crs-icon">{!! $iconHtml !!}</span> <span class="crs-title">{{ $title }}</span>@if($newDot)<span class="crs-dot" aria-hidden="true"></span>@endif <i class="fa {{ $isRtl ? 'fa-angle-left' : 'fa-angle-right' }}"></i></a>
+<li class="crs-tree crs-item" data-crs-id="{{ $itemId }}"><a href="#" class="crs-link crs-toggle"><span class="crs-icon">{!! $iconHtml !!}</span> <span class="crs-title">{{ $title }}</span> <i class="fa {{ $isRtl ? 'fa-angle-left' : 'fa-angle-right' }}"></i></a>
 <ul class="crs-submenu">
 @foreach($visibleChildren as $child)
 @include('vendor.admin.partials.menu', ['item' => $child, 'renderedMenu' => $renderedMenu])

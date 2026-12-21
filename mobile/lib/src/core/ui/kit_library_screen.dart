@@ -218,12 +218,12 @@ class _KitLibraryScreenState extends State<KitLibraryScreen> {
           spacing: AppSpace.sm.w,
           runSpacing: AppSpace.sm.h,
           children: [
-            const AppChip(label: '1234567', icon: Icons.tag),
-            const AppChip(label: '1234567', tone: AppChipTone.accent),
+            AppChip(label: '1234567', icon: Icons.tag),
+            AppChip(label: '1234567', tone: AppChipTone.accent),
             Container(
               color: AppRole.textPrimary,
               padding: EdgeInsets.all(AppSpace.sm.w),
-              child: const AppChip(label: '1234567', tone: AppChipTone.onCover),
+              child: AppChip(label: '1234567', tone: AppChipTone.onCover),
             ),
           ],
         ),
@@ -450,7 +450,7 @@ class _KitLibraryScreenState extends State<KitLibraryScreen> {
         SizedBox(height: 120.h, child: const AppLoading()),
         SizedBox(
           height: 220.h,
-          child: const AppEmptyState(
+          child: AppEmptyState(
             title: StringManager.homeEmptyTitle,
           ),
         ),

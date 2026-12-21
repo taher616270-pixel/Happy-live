@@ -41,11 +41,6 @@ final class TranslationWriter
             throw new TranslationRejected($codes);
         }
 
-        // the default's app bundle as it is BEFORE this write: publish() compares it with the new one to see which other languages are touched
-        if ($publish && (int) $key->kind === TranslationKey::KIND_UI && $language === Language::defaultCode()) {
-            AppBundle::strings($language, \App\Models\I18n\TranslationVersion::current($language, \App\Models\I18n\TranslationVersion::SCOPE_APP));
-        }
-
         $now = now();
         if ($keepExisting) {
             $row = [

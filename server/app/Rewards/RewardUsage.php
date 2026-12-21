@@ -26,7 +26,7 @@ final class RewardUsage
 
     /**
      * Every reward that names these items, whether the feature that pays it is on or off. The owner of an item asks THIS before it deletes one: a reward of a
-     * switched-off feature pays nothing now but pays again when the feature opens, so the item it names is not deleted.
+     * switched-off feature pays nothing now but pays again when the feature opens, so the item it names is not deleted (owner, 2026-11-04).
      *
      * @param  list<int|string>  $targets
      * @return list<array{target:int|string,reward:string,url:?string,feature:string}>

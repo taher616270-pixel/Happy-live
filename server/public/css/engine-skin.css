@@ -131,7 +131,8 @@
    and does NOT wrap the field in .has-error - which is the only thing
    Bootstrap's red comes from. So the message rendered in the same colour as
    an ordinary field label: the operator was told "too many days for this
-   period" in the same black as "Days" above it, and read past it.
+   period" in the same black as "Days" above it, and read past it. Reported
+   by the owner, 2026-09-07.
 
    for="inputError" is hardcoded by that template and appears nowhere else,
    so this cannot catch a normal label. */
@@ -480,12 +481,9 @@
         margin: 56px 8px 16px !important;
     }
 
-    /* the dialog fits the screen under its 56px top and 16px bottom margin: the body scrolls inside, the header and the Save / Cancel footer stay in view
-       (the whole content used to scroll, so a long form pushed the footer off the screen) */
-    .modal-dialog .modal-content {
-        max-height: calc(100vh - 72px);
-        max-height: calc(100dvh - 72px);
-        overflow: hidden;
+    .modal-content {
+        max-height: calc(100vh - 80px);
+        overflow-y: auto;
     }
 
     .modal .modal-body img {

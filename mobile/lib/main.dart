@@ -46,11 +46,12 @@ Future<void> main() async {
       // panel-driven; no identity is hardcoded. FCM HYBRID: when no runtime config resolves, we initialize
       // WITHOUT options so the native google-services.json / GoogleService-Info.plist
       // still drives the FCM background isolate + native token registration.
-      final FirebaseOptions? runtimeFirebaseOptions =
-          await FirebaseConfigStore.instance.load().timeout(
-        const Duration(seconds: 10),
-        onTimeout: () => null,
-      );
+      final FirebaseOptions? runtimeFirebaseOptions = kIsWeb
+          ? null
+          : await FirebaseConfigStore.instance.load().timeout(
+              const Duration(seconds: 10),
+              onTimeout: () => null,
+            );
 
       await Future.wait([
         _initFirebase(runtimeFirebaseOptions),
@@ -107,14 +108,15 @@ Future<void> main() async {
       await Future.wait([
         DependencyInjectionService.init(),
         _openHiveBoxes(),
-        Methods.getLocalPath().then((localPath) {
-          if (Platform.isIOS) {
-            EndPoints.iosPath = localPath;
-          } else {
-            EndPoints.androidPath = localPath;
-          }
-          Methods.printLog("📂 Local path initialized: $localPath");
-        }),
+        if (!kIsWeb)
+          Methods.getLocalPath().then((localPath) {
+            if (Platform.isIOS) {
+              EndPoints.iosPath = localPath;
+            } else {
+              EndPoints.androidPath = localPath;
+            }
+            Methods.printLog("📂 Local path initialized: $localPath");
+          }),
       ]);
       Methods.printLog("✅ Phase 2 complete (DI, Hive boxes, local path)");
 
@@ -122,6 +124,16 @@ Future<void> main() async {
       // the panel answers. A phone with none (or a damaged cache) waits behind AppBoot below, before any screen paints with a role.
       // Right after the boxes open so nothing later in this block can leave a phone that has them without them.
       PanelColors.restoreCached();
+      // A browser must never wait for a panel answer before it can paint.
+      // These two neutral seed colours let PanelColors fill the remaining roles;
+      // the real panel palette replaces them asynchronously after the first frame.
+      if (kIsWeb && !PanelColors.isLoaded) {
+        PanelColors.install({
+          'version': 'web-fallback',
+          'light': {'background': '#F5F6FA', 'text': '#202431'},
+          'dark': {'background': '#171923', 'text': '#F5F6FA'},
+        });
+      }
 
       // Same for the primary session token, PLUS warms the
       // in-memory cache every hot-path reader (Dio, AuthService, SplashBloc)
@@ -158,9 +170,11 @@ Future<void> main() async {
       // Push isn't needed to render splash/home, so keep FCM init OFF the
       // pre-runApp critical path: fire it unawaited (still capped at 8s so a
       // fresh Firebase project can't hang it). Removes it from time-to-first-frame.
-      unawaited(NotificationService()
-          .initialize()
-          .timeout(const Duration(seconds: 8), onTimeout: () {}));
+      if (!kIsWeb) {
+        unawaited(NotificationService()
+            .initialize()
+            .timeout(const Duration(seconds: 8), onTimeout: () {}));
+      }
     } catch (error, stack) {
       Methods.printLog("❌ Initialization failed: $error");
       Methods.printLog("StackTrace: $stack");
@@ -206,13 +220,31 @@ Future<void> main() async {
     // button and waits for a tap. A kept answer short of a role the app learnt since is completed from its nearest roles and goes
     // straight in too; the gate asks the panel for the real value in the background. Newer texts arrive with the version
     // /config/settings carries.
-    final booted = await AppBoot.gate(
-      show: runApp,
-      fetchColors: () => di<ColorsBloc>().fetchAndApplyColors(forceRefresh: true),
-    );
-    // A feature that read a colour while registering waited for them (a first start has none yet): they are in now.
-    await DependencyInjectionService.registerDeferred();
-    if (!booted && !AuthService().isAuthenticated) {
+    // Native builds retain the strict panel-colour/language gate. Web gets a
+    // neutral palette above and must render immediately even when the API is
+    // offline; its first network reads are deliberately post-frame.
+    final booted = kIsWeb
+        ? false
+        : await AppBoot.gate(
+            show: runApp,
+            fetchColors: () => di<ColorsBloc>()
+                .fetchAndApplyColors(forceRefresh: true)
+                .timeout(const Duration(seconds: 12), onTimeout: () => false),
+          );
+    // Deferred feature startup is best-effort on web: a plugin or optional
+    // feature must never prevent runApp() and leave the browser on a blank page.
+    try {
+      final deferredStartup = DependencyInjectionService.registerDeferred();
+      if (kIsWeb) {
+        await deferredStartup.timeout(const Duration(seconds: 4));
+      } else {
+        await deferredStartup;
+      }
+    } catch (error, stack) {
+      Methods.printLog('Deferred feature registration failed; continuing to render app: $error');
+      Methods.printLog('$stack');
+    }
+    if (!kIsWeb && !booted && !AuthService().isAuthenticated) {
       // /config/settings is closed before sign-in: the language list carries the version.
       unawaited(LanguageCatalog.syncFromList());
     }
@@ -249,11 +281,51 @@ Future<void> main() async {
     // Deferred to after first frame: these are already non-blocking, but keeping
     // them out of the pre-runApp block trims the time-to-first-frame window.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Browser startup is UI-first: translations and colours are bounded,
+      // best-effort requests. Failure never blocks or removes the first frame.
+      if (kIsWeb) {
+        unawaited(_webStartupTask(
+          'translations',
+          () => LanguageCatalog.syncFromList()
+              .timeout(const Duration(seconds: 20)),
+        ));
+        unawaited(_webStartupTask(
+          'colors',
+          () => di<ColorsBloc>()
+              .fetchAndApplyColors(forceRefresh: true)
+              .timeout(const Duration(seconds: 12)),
+        ));
+      }
       // Non-blocking: cache eviction
       unawaited(CacheClearers.evictExpired());
       unawaited(CacheSpace.sweepOrphans());
     });
   }, (error, stack) => UncaughtErrors.zone(error, stack, firebaseReady: firebaseReady));
+}
+
+/// Runs an optional browser boot request without taking down the visible UI.
+Future<void> _webStartupTask(String name, Future<dynamic> Function() task) async {
+  void showFailure() {
+    final context = navKey.currentContext;
+    if (context == null) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.hideCurrentSnackBar();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text('تعذر الاتصال بالخادم ($name). الواجهة تعمل، أعد المحاولة لاحقاً.'),
+        duration: const Duration(seconds: 6),
+      ),
+    );
+  }
+
+  try {
+    final result = await task();
+    if (result == false) showFailure();
+  } catch (error, stack) {
+    Methods.printLog('Web startup $name failed; continuing with cached/default UI: $error');
+    Methods.printLog('$stack');
+    showFailure();
+  }
 }
 
 /// Initializes Firebase from the runtime (panel-driven) options when available,
@@ -265,6 +337,9 @@ Future<void> main() async {
 /// resolved, so we initialize WITHOUT options and let the bundled native
 /// google-services.json / GoogleService-Info.plist serve the FCM isolate.
 Future<void> _initFirebase(FirebaseOptions? options) async {
+  // Browser startup does not require native Firebase/FCM initialization.
+  // Web Firebase configuration is optional and must not block the first frame.
+  if (kIsWeb) return;
   try {
     if (options != null) {
       await Firebase.initializeApp(options: options);

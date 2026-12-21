@@ -17,7 +17,7 @@ import 'package:general/src/core/base/slot_registry.dart';
 /// the owner decides the type, and asks for it with the same type.
 @immutable
 class LookRegistration<T extends Object> implements SlotEntry {
-  const LookRegistration({required this.point, required this.look, required this.value, this.requiresFeatures = const <String>[]});
+  const LookRegistration({required this.point, required this.look, required this.value});
 
   /// The page, as the owning feature names it.
   final String point;
@@ -26,10 +26,6 @@ class LookRegistration<T extends Object> implements SlotEntry {
   final String look;
 
   final T value;
-
-  /// The features (server keys, as in `feature:` of a tab) this look cannot be drawn without: the ones the server lists in
-  /// `requires_features` of the look. Empty = it stands alone. The owner declares it where it registers the look, so no table elsewhere repeats it.
-  final List<String> requiresFeatures;
 
   @override
   String get id => '$point#$look';
@@ -102,13 +98,6 @@ abstract final class Look {
     }
     return null;
   }
-
-  /// The features the registered look [look] needs (of [point] when given, else of every point that registered a look by that name), or
-  /// empty for a look nobody registered or one that needs none.
-  static Set<String> requiresOf(String look, {String? point}) => {
-        for (final e in lookRegistry.all)
-          if (e.look == look && (point == null || e.point == point)) ...e.requiresFeatures,
-      };
 
   @visibleForTesting
   static void reset() {

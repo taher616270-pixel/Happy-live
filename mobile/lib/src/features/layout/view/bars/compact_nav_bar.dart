@@ -36,11 +36,11 @@ class CompactNavBar extends StatelessWidget {
       // Panel-driven nav region background when present; otherwise the legacy
       // single-color derived gradient so existing clients look identical.
       child: RegionBackground(
-        descriptor: AppRole.navRegion,
+        descriptor: ColorManager.navRegion,
         fallback: (_) => DecoratedBox(
           decoration: BoxDecoration(
             gradient: GradientHelper.buildGradientFromBottomColor(
-              AppRole.navBar,
+              ColorManager.bottomNavColor,
             ),
           ),
         ),
@@ -74,8 +74,8 @@ class CompactNavBar extends StatelessWidget {
               tab.drawnLabelKey.tr(),
               style: TextStyle(
                 color: isSelected
-                    ? AppRole.navActive
-                    : AppRole.navInactive,
+                    ? ColorManager.bottomNavActiveColor
+                    : ColorManager.bottomNavInactiveColor,
                 fontSize: _labelSize.sp,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
               ),

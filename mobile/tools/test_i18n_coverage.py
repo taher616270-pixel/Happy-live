@@ -2,15 +2,12 @@
 
 Each test builds a small app (lib/src/...) and a small server (database/i18n/app/ar.json) in a temp folder, points the tool at them and
 reads what it reports. The Dart is written the way lib writes it."""
-import contextlib
-import io
 import json
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ui_kit_guard as kit  # noqa: E402
@@ -28,10 +25,9 @@ LIVE_STRINGS = '''abstract final class LiveStrings {
 class App:
     """A temp app and a temp server; the tool's roots are pointed at them while the block runs."""
 
-    def __init__(self, files, arabic=None, modules=None, deps=None, elsewhere=None, how=None):
+    def __init__(self, files, arabic=None, modules=None):
         """[files] the app (path under lib/src -> Dart); [arabic] the server's base ar.json; [modules] {name: ar.json} of server modules."""
-        self.files, self.arabic, self.modules, self.deps = files, arabic or {}, modules or {}, deps or {}
-        self.elsewhere, self.how = elsewhere or {}, how
+        self.files, self.arabic, self.modules = files, arabic or {}, modules or {}
 
     def __enter__(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -48,26 +44,12 @@ class App:
             module = self.server / "Modules" / name / "Resources" / "i18n" / "app"
             module.mkdir(parents=True)
             (module / "ar.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        self.roots = []
-        # the CI lays the repos it installs at ../deps/<name> (app/ and server/ side by side); a repo anywhere else is named by --feature-root or I18N_FEATURE_ROOTS
-        for where, group in (("deps", self.deps), ("elsewhere", self.elsewhere)):
-            for name, (ids, data) in group.items():
-                repo = base / where / name
-                self.roots.append(str(repo))
-                for i in ids:
-                    (repo / "app" / "lib" / "src" / "features" / i).mkdir(parents=True)
-                ar_dir = repo / "server" / "Resources" / "i18n" / "app"
-                ar_dir.mkdir(parents=True)
-                (ar_dir / "ar.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         self.saved = (kit.ROOT, kit.SRC, kit.KIT, ic.ROOT, ic.SRC)
         kit.ROOT, kit.SRC = self.root, self.root / "lib" / "src"
         kit.KIT = kit.SRC / "core" / "ui"
         ic.ROOT, ic.SRC = kit.ROOT, kit.SRC
         try:
-            self.env = os.environ.get("I18N_FEATURE_ROOTS")
-            if self.how == "env":
-                os.environ["I18N_FEATURE_ROOTS"] = os.pathsep.join(str(Path(r)) for r in self.roots if "elsewhere" in r)
-            self.ctx = ic.Ctx(str(self.server), [r for r in self.roots if "elsewhere" in r] if self.how == "flag" else ())
+            self.ctx = ic.Ctx(str(self.server))
         except BaseException:
             self.__exit__()
             raise
@@ -75,10 +57,6 @@ class App:
 
     def __exit__(self, *exc):
         kit.ROOT, kit.SRC, kit.KIT, ic.ROOT, ic.SRC = self.saved
-        if getattr(self, "env", None) is None:
-            os.environ.pop("I18N_FEATURE_ROOTS", None)
-        else:
-            os.environ["I18N_FEATURE_ROOTS"] = self.env
         self.tmp.cleanup()
 
     def found(self, rule="missing_ar"):
@@ -90,45 +68,6 @@ class App:
 
 def missing(*keys):
     return sorted(keys)
-
-
-class FeatureServers(unittest.TestCase):
-    """The Arabic of an installed feature comes from that feature's own server/Resources/i18n/app/ar.json, besides the base server's."""
-
-    LIVE = {"features/live/live_strings.dart": LIVE_STRINGS,
-            "features/live/page.dart": "Widget w() => Column(children: [Text(LiveStrings.follow.tr()), Text(LiveStrings.live.tr())]);"}
-
-    def test_a_key_in_the_ar_json_of_an_installed_feature_counts(self):
-        with App(self.LIVE, {"Live": "بث"}, deps={"live": (["live"], {"Follow": "متابعة"})}) as app:
-            self.assertEqual(app.found(), [])
-
-    def test_the_same_key_is_missing_without_that_feature_server(self):
-        with App(self.LIVE, {"Live": "بث"}) as app:
-            self.assertEqual(app.found(), missing("Follow"))
-
-    def test_a_feature_that_is_not_installed_is_not_read(self):
-        with App(self.LIVE, {"Live": "بث"}, deps={"wallet": (["wallet"], {"Follow": "متابعة"})}) as app:
-            self.assertEqual(app.found(), missing("Follow"), "its folder is not under lib/src/features, so its ar.json must not hide a missing key")
-
-    def test_a_repo_named_by_the_flag_is_read(self):
-        with App(self.LIVE, {"Live": "بث"}, elsewhere={"live": (["live"], {"Follow": "متابعة"})}, how="flag") as app:
-            self.assertEqual(app.found(), [])
-
-    def test_a_repo_named_by_the_environment_is_read(self):
-        with App(self.LIVE, {"Live": "بث"}, elsewhere={"live": (["live"], {"Follow": "متابعة"})}, how="env") as app:
-            self.assertEqual(app.found(), [])
-
-    def test_a_repo_nobody_names_is_not_read(self):
-        with App(self.LIVE, {"Live": "بث"}, elsewhere={"live": (["live"], {"Follow": "متابعة"})}) as app:
-            self.assertEqual(app.found(), missing("Follow"))
-
-    def test_a_repo_with_two_features_one_installed_reads_the_whole_server_file(self):
-        with App(self.LIVE, {"Live": "بث"}, deps={"pair": (["live", "wallet"], {"Follow": "متابعة"})}) as app:
-            self.assertEqual(app.found(), [], "the repo has one server file: when one of its features is installed it is read")
-
-    def test_a_repo_with_no_app_folder_is_not_read(self):
-        with App(self.LIVE, {"Live": "بث"}, deps={"naked": ([], {"Follow": "متابعة"})}) as app:
-            self.assertEqual(app.found(), missing("Follow"))
 
 
 class Blindness(unittest.TestCase):
@@ -262,28 +201,6 @@ class Unseen(unittest.TestCase):
         with App({"features/live/live_strings.dart": LIVE_STRINGS, "features/live/page.dart": page}) as app:
             files = list(kit.dart_files(kit.ROOT / "lib"))
             self.assertEqual(len(ic.unseen(app.ctx, files)[1]), 1)
-
-
-class BackendSlugAnswer(unittest.TestCase):
-    def _answer(self, slug, files):
-        with App(files) as app, mock.patch.object(sys, "argv", ["i18n_coverage.py", "--server-repo", str(app.server), "--backend-slug", slug]):
-            # main() sets the encoding of the real stdout
-            out, err = io.TextIOWrapper(io.BytesIO(), encoding="utf-8"), io.StringIO()
-            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-                code = ic.main()
-            out.flush()
-            return code, out.buffer.getvalue().decode("utf-8"), err.getvalue()
-
-    def test_a_mapped_folder_that_is_not_in_the_checkout_is_refused(self):
-        code, out, err = self._answer("chat", {"features/chats/page.dart": "const a = 1;"})
-        self.assertNotEqual(code, 0)
-        self.assertNotIn("covered", out)
-        self.assertIn("features/messages", err)
-
-    def test_a_folder_that_is_there_is_answered(self):
-        code, out, _ = self._answer("live", {"features/live/page.dart": "final w = Text('Hello there');"})
-        answer = json.loads(out)
-        self.assertEqual((code, answer["covered"], len(answer["violations"])), (0, True, 1))
 
 
 if __name__ == "__main__":

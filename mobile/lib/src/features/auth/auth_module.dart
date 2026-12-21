@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 
 import 'package:general/src/core/base/feature_module.dart';
-import 'package:general/src/core/base/home_screen.dart';
 import 'package:general/src/core/base/join_timeline_switch.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/base/push_kinds.dart';
@@ -53,7 +52,6 @@ class AuthModule implements FeatureModule, PushKindOwner {
   @override
   void registerDependencies(GetIt di) {
     JoinTimelineSwitch.register();
-    HomeScreenSetting.register();
     di.registerLazySingleton<BaseAuthenticationRemoteDataSource>(
       () => AuthenticationRemoteDataSourceImp(dio: di<DioFactory>()),
     );

@@ -16,7 +16,7 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * A shown number (the public number, a worn one) is a look on a name; everything that acts runs on the small ID.
+ * Owner rule 11-05: a shown number (the public number, a worn one) is a look on a name; everything that acts runs on the small ID.
  * The shape: user A wears the number N, user B's small ID is N. The search by what the person typed (searchByUid) finds both, A first
  * (a feature that lets people wear a number widens it exactly like this); a ban typed with N must land on B only, and the guard that
  * turns a number into an id must not hand back A.

@@ -17,7 +17,7 @@ class AppHeaderAction extends StatelessWidget {
 /// mark beside it, a line under it, and action icons at the end. [onTap] covers the whole title block (picture, title and
 /// line). The fill and ink come from [AppRole.bar] / [AppRole.onBar], so it reads in the light and the dark theme and
 /// follows a buyer's header colour. Give it to [AppScaffold.appBar]. It knows nothing about what the conversation is.
-class AppConversationHeader extends StatelessWidget implements PreferredSizeWidget, HasToolbarExtent {
+class AppConversationHeader extends StatelessWidget implements PreferredSizeWidget {
   const AppConversationHeader({
     super.key,
     required this.title,
@@ -46,9 +46,6 @@ class AppConversationHeader extends StatelessWidget implements PreferredSizeWidg
 
   /// Replaces the automatic back arrow.
   final Widget? leading;
-
-  @override
-  double get toolbarExtent => kToolbarHeight;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -96,7 +93,7 @@ class AppConversationHeader extends StatelessWidget implements PreferredSizeWidg
     );
     return AppBar(
       backgroundColor: paint != null ? ColorManager.transparent : AppRole.bar,
-      flexibleSpace: paint == null || ThemeHeaderScope.of(context) ? null : SizedBox.expand(child: DecoratedBox(key: const ValueKey('page_header_fill'), decoration: BoxDecoration(gradient: paint.gradient))),
+      flexibleSpace: paint == null ? null : SizedBox.expand(child: DecoratedBox(key: const ValueKey('page_header_fill'), decoration: BoxDecoration(gradient: paint.gradient))),
       systemOverlayStyle: paint?.overlay,
       foregroundColor: ink,
       iconTheme: IconThemeData(color: ink),

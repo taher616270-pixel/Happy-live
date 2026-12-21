@@ -24,6 +24,14 @@ final class AuthMethodRegistry
 
     public function find(string $type): ?LoginMethod
     {
+        // Older mobile builds used these email/password labels. Normalize them
+        // to the canonical method instead of rejecting a valid sign-in method.
+        $normalizedType = strtolower(trim($type));
+        $type = match ($normalizedType) {
+            'email', 'email_password', 'email-password', 'email_pass' => 'email_pass',
+            default => $type,
+        };
+
         $method = $this->methods[$type] ?? null;
         if ($method === null) {
             return null;

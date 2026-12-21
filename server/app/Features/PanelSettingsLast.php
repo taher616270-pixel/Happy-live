@@ -8,7 +8,7 @@ use App\Support\SchemaProbe;
 use Illuminate\Support\Facades\DB;
 
 /**
- * The rule: in every section of the sidebar the settings page is the LAST item ("you do not open Chat and find its
+ * The owner's rule (2026-11-05): in every section of the sidebar the settings page is the LAST item ("you do not open Chat and find its
  * settings on top"). A section with several settings pages keeps them together at the end, in the order they had.
  *
  * The base names no feature. A page is a settings page when the word "setting" is in its title or its uri ("Chat Settings", "Box Settings",

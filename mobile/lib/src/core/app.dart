@@ -120,7 +120,7 @@ class _MainLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      bottom: !Platform.isIOS,
+      bottom: !kIsWeb && !Platform.isIOS,
       top: false,
       child: ListenableBuilder(
         listenable: Listenable.merge([
@@ -134,23 +134,23 @@ class _MainLayout extends StatelessWidget {
           // background to the root layer; [BodyThemeBackground] picks which of
           // the two actually paints.
           final isBodyThemeEnabled =
-              AppRole.pagePainted;
+              ColorManager.hasBodyThemeDesign;
 
           Widget content = _buildMainContent(context);
 
           if (isBodyThemeEnabled) {
-            // Panel-driven text color. AppRole.textPrimary already falls
+            // Panel-driven text color. ColorManager.textPrimary already falls
             // back to the adaptive white(dark)/black(light) default when no
             // panel override is set; a panel override wins over that default.
-            final textColor = AppRole.textPrimary;
+            final textColor = ColorManager.textPrimary;
             final currentTheme = Theme.of(context);
 
             content = Theme(
               data: currentTheme.copyWith(
-                scaffoldBackgroundColor: Colors.transparent,
+                scaffoldBackgroundColor: ColorManager.transparent,
                 appBarTheme: const AppBarTheme(
-                  backgroundColor: Colors.transparent,
-                  surfaceTintColor: Colors.transparent,
+                  backgroundColor: ColorManager.transparent,
+                  surfaceTintColor: ColorManager.transparent,
                 ),
                 textTheme: currentTheme.textTheme.apply(
                   bodyColor: textColor,
@@ -174,7 +174,7 @@ class _MainLayout extends StatelessWidget {
 
   Widget _buildMainContent(BuildContext context) {
     return Container(
-      color: Colors.transparent,
+      color: ColorManager.transparent,
       // The offline strip takes its own row above the screens (it never covers a header).
       child: ConnectionBarShell(
         // The app-wide layer a feature installed (the strip + floating windows); without one the strip alone is drawn.

@@ -31,7 +31,7 @@ class LoginBackgroundVideoTest extends TestCase
     private function admin(string $role = 'administrator'): Admin
     {
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'login_bg_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'video uploader',
+            'email' => 'i362_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'issue 362',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('admin_role_users')->insert([
@@ -54,7 +54,7 @@ class LoginBackgroundVideoTest extends TestCase
     /** A real file on disk (not Laravel's fake): the type is read from the bytes, as for a browser upload. */
     private function realFile(string $name, string $bytes): UploadedFile
     {
-        $path = tempnam(sys_get_temp_dir(), 'login_bg');
+        $path = tempnam(sys_get_temp_dir(), 'i362');
         file_put_contents($path, $bytes);
 
         return new UploadedFile($path, $name, null, null, true);
@@ -77,10 +77,10 @@ class LoginBackgroundVideoTest extends TestCase
     {
         $suffix = uniqid();
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'login_bg_oth_' . $suffix, 'password' => bcrypt('x'), 'name' => 'other',
+            'email' => 'i362_oth_' . $suffix, 'password' => bcrypt('x'), 'name' => 'other',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
-        $roleId = $this->adminRoleId('login-bg-oth-' . $suffix, ['name' => 'other']);
+        $roleId = $this->adminRoleId('i362-oth-' . $suffix, ['name' => 'other']);
         DB::table('admin_role_users')->insert(['role_id' => $roleId, 'user_id' => $id, 'created_at' => now(), 'updated_at' => now()]);
         foreach (['browse-settings', 'browse-users'] as $slug) {
             $permissionId = DB::table('admin_permissions')->where('slug', $slug)->value('id')

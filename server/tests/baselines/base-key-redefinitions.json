@@ -3,7 +3,7 @@
     "groups": [
         {
             "kind": "closed",
-            "reason": "closed feature (nobody edits a closed feature)",
+            "reason": "closed feature (owner decision 11-04, nobody edits a closed feature)",
             "pairs": {
                 "ar": {
                     "Action completed successfully!": [

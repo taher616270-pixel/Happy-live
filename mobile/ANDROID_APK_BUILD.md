@@ -1,0 +1,1 @@
+Android APK builds are handled by the GitHub Actions workflow at .github/workflows/android-apk.yml. The generated APK is published as the TGParty-Android-APK-arm64 workflow artifact.

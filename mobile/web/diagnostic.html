@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TGParty Web Diagnostic</title>
+<style>
+body{font:16px system-ui;background:#101321;color:#f4f5fb;margin:0;padding:22px}
+main{max-width:850px;margin:auto}h1{font-size:24px}.sub{color:#b9bfd2}
+.card{background:#1b2032;border:1px solid #343b55;border-radius:12px;padding:14px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bad{color:#ff7777}.ok{color:#70e0a0}.wait{color:#ffd36a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left;background:#0b0e18;padding:12px;border-radius:8px;font-size:12px}
+button{background:#6c63ff;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px}
+</style></head><body><main>
+<h1>تشخيص TGParty Web</h1><p class="sub">هذه الصفحة تفحص تحميل ملفات الويب واتصال المتصفح بالخادم. لا تغيّر بياناتك أو قاعدة البيانات.</p>
+<button onclick="run()">إعادة الفحص</button><div id="results"></div><h3>سجل الأخطاء والتفاصيل</h3><pre id="log">بدء التشخيص…</pre>
+</main><script>
+const out=document.getElementById('results'), logEl=document.getElementById('log');
+function log(s){logEl.textContent+='\n'+new Date().toISOString()+' '+s}
+function item(name,status,detail){const d=document.createElement('section');d.className='card';d.innerHTML='<div class="row"><b>'+name+'</b><strong class="'+(status==='نجاح'?'ok':status==='فشل'?'bad':'wait')+'">'+status+'</strong></div><div>'+detail+'</div>';out.appendChild(d)}
+window.addEventListener('error',e=>log('WINDOW_ERROR '+(e.message||'')+' '+(e.filename||'')+':'+(e.lineno||'')));
+window.addEventListener('unhandledrejection',e=>log('UNHANDLED_REJECTION '+String(e.reason)));
+async function check(name,url,opts={}){try{const r=await fetch(url,{...opts,cache:'no-store'});const body=await r.text();log(name+' HTTP '+r.status+' '+url+' BODY '+body.slice(0,500));item(name,r.ok?'نجاح':'فشل','HTTP '+r.status+' — '+url+'<br><small>'+body.slice(0,180).replace(/[<>&]/g,' ')+'</small>');return r}catch(e){log(name+' FETCH_ERROR '+String(e));item(name,'فشل',String(e));return null}}
+async function run(){out.innerHTML='';logEl.textContent='TGParty diagnostic';item('المتصفح','نجاح',navigator.userAgent);
+await check('Flutter web root','/');
+await check('Backend health','https://tgparty.ethiodeploy.app/api/health');
+await check('Backend config settings (401 متوقع بدون تسجيل دخول)','https://tgparty.ethiodeploy.app/api/config/settings');
+try{const r=await fetch('/');const html=await r.text();const scripts=[...html.matchAll(/(?:src|href)=["']([^"']+\.(?:js|mjs))[^"']*["']/g)].map(x=>x[1]);log('INDEX_SCRIPT_REFERENCES '+JSON.stringify(scripts));for(const src of scripts.slice(0,8)){await check('Web asset '+src,new URL(src,location.href).href)}if(!html.includes('flutter_bootstrap.js')&&!html.includes('main.dart.js')){log('WARNING: Flutter bootstrap reference not found in index html')}}catch(e){log('INDEX_INSPECTION_ERROR '+String(e))}
+item('انتهى الفحص','نجاح','انسخ سجل الأخطاء كاملاً وأرسله للدعم.');
+}
+run();
+</script></body></html>

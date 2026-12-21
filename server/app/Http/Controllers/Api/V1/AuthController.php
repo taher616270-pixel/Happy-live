@@ -78,7 +78,7 @@ class AuthController extends Controller
     public function restoreAccount(Request $request)
     {
         $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:255'],
             'notification_id' => ['sometimes', 'nullable', 'string', 'max:255'],
             'device_token' => ['sometimes', 'nullable', 'string', 'max:255'],

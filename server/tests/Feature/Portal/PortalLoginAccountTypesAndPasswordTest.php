@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
- * What the login door of each of the five panels owes: only the account type of that panel signs in, and a
+ * What the login door of each of the five panels owes (security review, mariam3): only the account type of that panel signs in, and a
  * password change ends the account's other sessions and its remember token while a refused change touches nothing.
  */
 class PortalLoginAccountTypesAndPasswordTest extends TestCase

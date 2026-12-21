@@ -10,7 +10,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * The admin gives his staff permissions out of his own. A staff member who holds the role / account management permissions but
+ * Owner rule: the admin gives his staff permissions out of his own. A staff member who holds the role / account management permissions but
  * not permission X must not be able to give X to himself or to anyone else: through the role form, a direct POST, an edit of the role his
  * own account holds, or an account he creates or edits.
  */

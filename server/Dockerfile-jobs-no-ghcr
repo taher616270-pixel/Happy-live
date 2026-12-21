@@ -1,0 +1,95 @@
+# The stages base / vendor / build / app are the SAME text in Dockerfile-octana (tests/Unit/Deploy/DockerfilesShareTheirStagesTest.php fails when they drift):
+# an identical instruction on an identical parent is one cached layer, so the two images share everything up to `app` and only the last stage differs.
+# The comments of the shared stages are in Dockerfile-octana.
+
+# GHCR-independent fallback. This compiles the PHP extensions and Swoole during each uncached deploy.
+# Prefer Dockerfile-jobs when the private GHCR image is accessible.
+FROM php:8.3.36-cli AS base
+
+# Swoole is compiled here but deliberately not enabled. The Octane image enables it;
+# the jobs image does not load it. Keep build libraries in this one-time base image:
+# removing packages by scanning executable files misses shared-library dependencies
+# of PHP extension .so files (intl/zip), which caused broken runtime images.
+RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client \
+      pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev \
+      libjpeg-dev libfreetype6-dev libwebp-dev; \
+    printf '%s\\n' '[client]' 'ssl=1' '[client-mariadb]' 'disable-ssl-verify-server-cert' > /etc/mysql/conf.d/zz-tgparty-migration-client.cnf; \
+    pecl channel-update pecl.php.net; \
+    pecl install redis-6.3.0; \
+    docker-php-ext-enable redis; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\\n"); exit(1); } }'
+
+# Separate expensive Swoole compile into its own layer for BuildKit layer caching.
+RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
+    printf "no\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\n" | pecl install swoole-6.2.1; \
+    docker-php-source delete; \
+    rm -rf /tmp/pear/build /tmp/pear/download /tmp/pear/temp; \
+    find /tmp -mindepth 1 -maxdepth 1 ! -name pear -exec rm -rf {} +; \
+    rm -f /root/.pearrc; \
+    PHP_EXT_DIR="$(php -n -r 'echo ini_get("extension_dir");')"; \
+    test -s "$PHP_EXT_DIR/swoole.so"; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\\n"); exit(1); } }'; \
+    ffmpeg -version > /dev/null; \
+    mysql --version > /dev/null; \
+    supervisord --version > /dev/null; \
+    rm -rf /var/lib/apt/lists/*
+
+
+
+FROM base AS vendor
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY composer.json composer.lock /app/
+# Feature module manifests must be present before Composer resolves the merged root requirements.
+COPY Modules/ /app/Modules/
+COPY tools/feature-packages.php /app/tools/feature-packages.php
+COPY app/Features/FeaturePackages.php /app/app/Features/FeaturePackages.php
+# Add only missing feature packages to the lock before install; do not upgrade unrelated dependencies.
+RUN php tools/feature-packages.php --update /app
+# No --ignore-platform-reqs: the lock is resolved against the pinned PHP 8.3 platform, so a mismatch must fail the build instead of drifting silently.
+# Defer autoload generation and its post-autoload-dump hooks until the build stage, after the full source tree is copied.
+RUN --mount=type=cache,target=/tmp/composer-cache,sharing=locked env COMPOSER_CACHE_DIR=/tmp/composer-cache REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts --no-autoloader
+
+FROM vendor AS build
+COPY . /app
+# Restore the lock resolved in the vendor stage; the source tree contains the older committed lock.
+COPY --from=vendor /app/composer.lock /app/composer.lock
+RUN php tools/feature-packages.php /app
+RUN set -eux; \
+    mkdir -p /app/bootstrap/cache /app/storage/logs /app/storage/jobs-logs /app/storage/app/public /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views; \
+    env CACHE_DRIVER=file SESSION_DRIVER=array QUEUE_CONNECTION=sync composer dump-autoload --optimize; \
+    touch /app/public/settings.json; \
+    ln -sfn /app/storage/app/public /app/public/storage; \
+    chmod -R 777 /app/storage /app/bootstrap/cache; \
+    chmod 777 /app/public/settings.json; \
+    export CACHE_DRIVER=file QUEUE_CONNECTION=sync SESSION_DRIVER=array; \
+    php artisan config:clear; php artisan route:clear; php artisan view:clear; php artisan clear-compiled; \
+    php artisan view:cache; \
+    rm -rf /app/storage/framework/cache/data/*
+
+FROM base AS app
+WORKDIR /app
+COPY --from=build /app /app
+
+FROM app AS jobs-image
+# cron is the only package this image adds on top of the shared base
+RUN apt-get update && apt-get install -y --no-install-recommends cron && rm -rf /var/lib/apt/lists/*
+
+COPY docker/99-appjob-mem.ini /usr/local/etc/php/conf.d/
+COPY docker/99-short-open-tag.ini /usr/local/etc/php/conf.d/
+
+COPY docker/cron /etc/cron.d/app-cron
+RUN chmod 0644 /etc/cron.d/app-cron && touch /var/log/cron.log && crontab -u root /etc/cron.d/app-cron
+
+COPY docker/jobs-supervisor.conf /etc/supervisor/conf.d/supervisord.conf
+# the supervisor programs of the ENABLED modules (Modules/<M>/deploy/supervisor/jobs/*.conf) are gathered when the container STARTS (docker/jobs-entrypoint.sh),
+# from the switch file on the storage volume: at build time that file does not exist yet, so the folder would always be empty
+RUN mkdir -p /etc/supervisor/conf.d/modules && chmod +x /app/docker/jobs-entrypoint.sh
+
+CMD ["/app/docker/jobs-entrypoint.sh"]

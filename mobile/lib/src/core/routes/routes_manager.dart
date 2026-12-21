@@ -29,7 +29,7 @@ class RouteGenerator {
       settings: settings,
       builder: (_) => AppScaffold(
         title: StringManager.notFoundPage.tr(),
-        body: const AppEmptyState(
+        body: AppEmptyState(
           icon: Icons.search_off_rounded,
           title: StringManager.notFoundPage,
         ),

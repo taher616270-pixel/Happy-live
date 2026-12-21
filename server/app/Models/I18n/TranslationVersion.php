@@ -54,8 +54,17 @@ class TranslationVersion extends Model
 
     public static function current(string $languageCode, int $scope): int
     {
-        return (int) Cache::remember(self::cacheKey($languageCode, $scope), self::CACHE_SECONDS, fn () => (int) DB::table('translation_versions')
-            ->where('language_code', $languageCode)->where('scope', $scope)->value('version'));
+        try {
+            return (int) Cache::remember(self::cacheKey($languageCode, $scope), self::CACHE_SECONDS, fn () => (int) DB::table('translation_versions')
+                ->where('language_code', $languageCode)->where('scope', $scope)->value('version'));
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e, 'translation_versions')) {
+                throw $e;
+            }
+
+            // The source-language files remain usable until the repair migration creates this table.
+            return 0;
+        }
     }
 
     /** One string that changes whenever either scope of this language changes: "<app>-<panel>". */

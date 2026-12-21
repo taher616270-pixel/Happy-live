@@ -10,7 +10,7 @@ namespace App\Support\I18n;
  * The rule is "what the text can DO is a subset of what the source can do" - simpler and stronger than sanitising:
  *  - the words of Glossary::KEEP (ID, URL, Token, Firebase...) stay as the source writes them, and the name of a field copied from a provider's
  *    dashboard (Glossary::KEEP_FIELD_NAMES) is the source itself: a translation typed in the panel, filled in by a sheet or the AI may not turn them
- *    into local words. A lang FILE is held to it by GlossaryTest (the base) and by the feature's own turn ($kept = false here);
+ *    into local words (owner, 10-30 and 11-02). A lang FILE is held to it by GlossaryTest (the base) and by the feature's own turn ($kept = false here);
  *  - placeholders: the same ones as the source; plural forms (`{1} ...|[3,10] ...`) only where the source is a plural text - each
  *    language has its own number of forms (Arabic six, English two), so the selectors themselves may differ;
  *  - a source with no `<` gives a text with no `<` at all; otherwise the text is READ as HTML by a small tokenizer (below) and every

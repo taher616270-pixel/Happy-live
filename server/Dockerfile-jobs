@@ -2,43 +2,27 @@
 # an identical instruction on an identical parent is one cached layer, so the two images share everything up to `app` and only the last stage differs.
 # The comments of the shared stages are in Dockerfile-octana.
 
-FROM php:8.3.36-cli AS base
-
-RUN set -eux; \
-    apt-get update; \
-    apt-get install -y --no-install-recommends supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client; \
-    savedAptMark="$(apt-mark showmanual)"; \
-    apt-get install -y --no-install-recommends pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
-    pecl channel-update pecl.php.net; \
-    printf "no\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\nno\n" | pecl install swoole-6.2.1; \
-    pecl install redis-6.3.0; \
-    docker-php-ext-enable redis; \
-    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
-    docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
-    docker-php-source delete; \
-    rm -rf /tmp/pear /tmp/* /root/.pearrc; \
-    apt-mark auto '.*' > /dev/null; \
-    [ -z "$savedAptMark" ] || apt-mark manual $savedAptMark; \
-    find /usr/local -type f -executable -exec ldd '{}' ';' | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); printf "*%s\n", so }' | sort -u | xargs -r dpkg-query --search | grep -v "^diversion by" | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
-    apt-get purge -y --auto-remove -o APT::AutoRemove::RecursiveRemove=true; \
-    rm -rf /var/lib/apt/lists/*; \
-    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\n"); exit(1); } }'; \
-    test -f "$(php -r 'echo ini_get("extension_dir");')/swoole.so"; \
-    ffmpeg -version > /dev/null; mysql --version > /dev/null; supervisord --version > /dev/null
-
-# MariaDB's client refuses the self-signed certificate of the compose stack's own MySQL 8; what is left out, and when, is written in the script
-COPY docker/mysql-client.sh /usr/local/bin/mysql
-RUN chmod 755 /usr/local/bin/mysql && mysql --version > /dev/null
+FROM ghcr.io/taher616270-pixel/tgparty-php-runtime:php-8.3.36-swoole-6.2.1 AS base
 
 FROM base AS vendor
 RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY composer.json composer.lock /app/
-RUN env REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts
+# Feature module manifests must be present before Composer resolves the merged root requirements.
+COPY Modules/ /app/Modules/
+COPY tools/feature-packages.php /app/tools/feature-packages.php
+COPY app/Features/FeaturePackages.php /app/app/Features/FeaturePackages.php
+# Add only missing feature packages to the lock before install; do not upgrade unrelated dependencies.
+RUN php tools/feature-packages.php --update /app
+# No --ignore-platform-reqs: the lock is resolved against the pinned PHP 8.3 platform, so a mismatch must fail the build instead of drifting silently.
+# Defer autoload generation and its post-autoload-dump hooks until the build stage, after the full source tree is copied.
+RUN --mount=type=cache,target=/tmp/composer-cache,sharing=locked env COMPOSER_CACHE_DIR=/tmp/composer-cache REDIS_HOST=172.17.0.1 composer install --no-dev --no-interaction --no-scripts --no-autoloader
 
 FROM vendor AS build
 COPY . /app
+# Restore the lock resolved in the vendor stage; the source tree contains the older committed lock.
+COPY --from=vendor /app/composer.lock /app/composer.lock
 RUN php tools/feature-packages.php /app
 RUN set -eux; \
     mkdir -p /app/bootstrap/cache /app/storage/logs /app/storage/jobs-logs /app/storage/app/public /app/storage/framework/cache/data /app/storage/framework/sessions /app/storage/framework/views; \

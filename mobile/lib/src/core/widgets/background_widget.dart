@@ -1,14 +1,14 @@
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/theme_palette.dart';
 
+enum HeaderMode { main }
+
 class BackgroundImgWidget extends StatelessWidget {
   final Widget child;
   final String? img;
   final bool? resize;
   final double? bottom;
-
-  /// The big header that melts into the page is for the pages of the bottom tabs only ([HeaderMode.main]); the rest wear the small clean one.
-  final HeaderMode headerMode;
+  final HeaderMode? headerMode;
 
   const BackgroundImgWidget({
     required this.child,
@@ -16,14 +16,14 @@ class BackgroundImgWidget extends StatelessWidget {
     this.img,
     super.key,
     this.resize,
-    this.headerMode = HeaderMode.inner,
+    this.headerMode,
   });
 
   /// True when the buyer CHOSE the top bar — the seven brand colours, or a
   /// header colours — instead of the app deriving a band from whichever
   /// accent the palette ships with.
   static bool get hasChosenHeaderBand =>
-      _namedTheme != null || AppRole.barColorsAreExplicit;
+      _namedTheme != null || ColorManager.barColorsAreExplicit;
 
   static PageHeaderPaint? get _namedTheme => PageHeaderPaint.current();
 
@@ -32,12 +32,12 @@ class BackgroundImgWidget extends StatelessWidget {
 
   /// The wash behind the header when no file is drawn: a named theme's own colours, fading into the page; without one the panel's header colour, as always.
   static Gradient get bandGradient {
-    final colors = themeColors(AppRole.isDark ? Brightness.dark : Brightness.light);
-    if (colors == null) return GradientHelper.buildGradientFromHeaderColor(AppRole.headerBand);
+    final colors = themeColors(ColorManager.palette.isDark ? Brightness.dark : Brightness.light);
+    if (colors == null) return GradientHelper.buildGradientFromHeaderColor(ColorManager.headerBg);
     return LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [colors.headerTop, colors.headerEnd, AppRole.background],
+      colors: [colors.headerTop, colors.headerEnd, ColorManager.background],
     );
   }
 
@@ -48,8 +48,8 @@ class BackgroundImgWidget extends StatelessWidget {
   /// ONE place answers this for every such shell. Separate copies of one decision
   /// are how two screens of the same look came to disagree about
   /// `brand_header_bg`.
-  static Widget headerBandIfChosen(Widget child, {HeaderMode mode = HeaderMode.inner}) =>
-      hasChosenHeaderBand ? BackgroundImgWidget(headerMode: mode, child: child) : child;
+  static Widget headerBandIfChosen(Widget child, {HeaderMode? mode}) =>
+      hasChosenHeaderBand ? BackgroundImgWidget(child: child, headerMode: mode) : child;
 
   /// A page's own fill, or transparent while the band is behind it.
   ///
@@ -59,13 +59,13 @@ class BackgroundImgWidget extends StatelessWidget {
   /// The fill this replaces is the palette background the wrapper paints under
   /// the band anyway, so nothing below the band moves.
   static Color? pageFillUnderHeaderBand(Color? own) =>
-      hasChosenHeaderBand ? Colors.transparent : own;
+      hasChosenHeaderBand ? ColorManager.transparent : own;
 
   /// The gradient version of [pageFillUnderHeaderBand], for a page that fills
   /// itself with a full-bleed [BoxDecoration] instead of a scaffold colour.
   ///
   /// A page that wraps itself in the band and then lays
-  /// [AppRole.pageGradient] over the whole body, which is the
+  /// [ColorManager.bodyBackgroundGradient] over the whole body, which is the
   /// same as never having wrapped.
   static Gradient? pageGradientUnderHeaderBand(Gradient? own) =>
       hasChosenHeaderBand ? null : own;
@@ -74,16 +74,13 @@ class BackgroundImgWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     // Same central gate as _MainLayout: only real image/gradient designs
     // switch this scaffold to transparent (the panel layer paints the page).
-    final isBodyThemeEnabled = AppRole.pagePainted;
+    final isBodyThemeEnabled = ColorManager.hasBodyThemeDesign;
     if (isBodyThemeEnabled) {
       return _buildBodyTheme(context);
     }
 
     return _buildDefaultBackground(context);
   }
-
-  Widget _header(BuildContext context) =>
-      headerMode == HeaderMode.main ? ThemeHeader(solidUntil: ThemeHeader.barReach(context)) : ThemeHeader.inner(reach: ThemeHeader.toolbarReach(context));
 
   Widget _buildBodyTheme(BuildContext context) {
     // A panel BODY design paints the page from the app root, so this shell has
@@ -95,16 +92,16 @@ class BackgroundImgWidget extends StatelessWidget {
     if (!hasChosenHeaderBand) {
       return Scaffold(
         resizeToAvoidBottomInset: resize ?? true,
-        backgroundColor: Colors.transparent,
+        backgroundColor: ColorManager.transparent,
         body: child,
       );
     }
     return Scaffold(
       resizeToAvoidBottomInset: resize ?? true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: ColorManager.transparent,
       body: Stack(
         children: [
-          Positioned(top: 0, left: 0, right: 0, child: _header(context)),
+          Positioned(top: 0, left: 0, right: 0, child: ThemeHeader(solidUntil: ThemeHeader.barReach(context))),
           ThemeHeaderScope(child: child),
         ],
       ),
@@ -127,18 +124,18 @@ class BackgroundImgWidget extends StatelessWidget {
               shaderCallback: (bounds) => LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [AppRole.shadow(1), AppRole.shadow(0.7), AppRole.shadow(0.3), Colors.transparent],
+                colors: [AppRole.shadow(1), AppRole.shadow(0.7), AppRole.shadow(0.3), ColorManager.transparent],
                 stops: const [0.0, 0.3, 0.7, 1.0],
               ).createShader(bounds),
               blendMode: BlendMode.dstIn,
               child: ImageViewWidget(url: background, height: 220.h, width: ScreenUtil().screenWidth, boxFit: BoxFit.cover),
             ),
           )
-        : _header(context);
+        : ThemeHeader(solidUntil: ThemeHeader.barReach(context));
 
     return Scaffold(
       resizeToAvoidBottomInset: resize ?? true,
-      backgroundColor: AppRole.page,
+      backgroundColor: ColorManager.scaffoldBg,
       body: Stack(
         children: [
           Positioned(top: 0, left: 0, right: 0, child: top),
@@ -157,7 +154,7 @@ class GradientHelper {
   /// [endColor] pins the final stop; callers that need a fixed surface pass the
   /// theme-independent dark surface so the fade never follows
   /// the app theme. Defaults to the theme-driven
-  /// [AppRole.background].
+  /// [ColorManager.background].
   static LinearGradient buildGradientFromHeaderColor(Color baseColor,
       {Color? endColor}) {
     // A DARK page (the default dark palette):
@@ -175,15 +172,15 @@ class GradientHelper {
     // the branch keyed off "is the page dark", which
     // is true of any dark brand, and then returned two hardcoded violets.
     if (endColor == null &&
-        AppRole.isDark &&
-        !AppRole.barColorsAreExplicit) {
+        ColorManager.palette.isDark &&
+        !ColorManager.barColorsAreExplicit) {
       return LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          AppRole.backdropTop,
-          AppRole.backdropBottom,
-          AppRole.background,
+          ColorManager.role.backdropTop,
+          ColorManager.role.backdropBottom,
+          ColorManager.background,
         ],
         stops: const [0.0, 0.55, 1.0],
       );
@@ -192,11 +189,11 @@ class GradientHelper {
     // stops below were invented for palettes whose header was derived from the
     // accent, and lightening an already-light colour by 60% is very nearly
     // white — which turned a single chosen bar colour into a fade to white.
-    if (endColor == null && AppRole.barColorsAreExplicit) {
+    if (endColor == null && ColorManager.barColorsAreExplicit) {
       return LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [baseColor, AppRole.background],
+        colors: [baseColor, ColorManager.background],
       );
     }
     return LinearGradient(
@@ -206,7 +203,7 @@ class GradientHelper {
         baseColor,
         _lighten(baseColor, 0.3),
         _lighten(baseColor, 0.6),
-        endColor ?? AppRole.background,
+        endColor ?? ColorManager.background,
       ],
       stops: const [0.0, 0.3, 0.7, 1.0],
     );
@@ -217,13 +214,13 @@ class GradientHelper {
     // saturated mid-blue band that clashed with the dark page.
     // Keep the bar inside the same dark navy shade instead. Palette-driven for
     // the same reason as above.
-    if (AppRole.isDark) {
+    if (ColorManager.palette.isDark) {
       return LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          AppRole.navBar,
-          AppRole.background,
+          ColorManager.bottomNavColor,
+          ColorManager.background,
         ],
       );
     }
@@ -231,7 +228,7 @@ class GradientHelper {
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        AppRole.background,
+        ColorManager.background,
         _lighten(baseColor, 0.4),
         _lighten(baseColor, 0.3),
         baseColor,
@@ -243,9 +240,9 @@ class GradientHelper {
   static LinearGradient buildGradientFromRightColor(Color baseColor) {
     return LinearGradient(
       colors: [
-        AppRole.accent,
-        AppRole.accent.withValues(alpha: (0.7)),
-        AppRole.background
+        ColorManager.primary,
+        ColorManager.primary.withValues(alpha: (0.7)),
+        ColorManager.background
       ],
       stops: const [
         0.0,

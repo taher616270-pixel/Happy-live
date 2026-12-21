@@ -33,11 +33,11 @@ class ClassicNavBar extends StatelessWidget {
       // otherwise the legacy single-color derived gradient
       // so existing apps look identical.
       child: RegionBackground(
-        descriptor: AppRole.navRegion,
+        descriptor: ColorManager.navRegion,
         fallback: (_) => DecoratedBox(
           decoration: BoxDecoration(
             gradient: GradientHelper.buildGradientFromBottomColor(
-              AppRole.navBar,
+              ColorManager.bottomNavColor,
             ),
           ),
         ),
@@ -55,21 +55,21 @@ class ClassicNavBar extends StatelessWidget {
                     label: tab.drawnLabelKey.tr(),
                   ),
               ],
-              backgroundColor: Colors.transparent,
+              backgroundColor: ColorManager.transparent,
               currentIndex: index,
               type: BottomNavigationBarType.fixed,
               onTap: (i) => onTap(tabs[i]),
               elevation: 0,
-              selectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(AppRole.navActive),
+              selectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(ColorManager.bottomNavActiveColor),
               showSelectedLabels: showLabels,
               showUnselectedLabels: showLabels,
-              selectedItemColor: AppRole.navActive,
+              selectedItemColor: ColorManager.bottomNavActiveColor,
               // Two bugs in one expression. The literal white hid every other tab on
               // any bar that is not dark — a buyer's bar can be white now. And the
               // `..withValues` was a CASCADE, so the alpha it looks like it applies was
               // thrown away and the colour went out at full strength.
-              unselectedItemColor: AppRole.navInactive,
-              unselectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(AppRole.navInactive),
+              unselectedItemColor: ColorManager.bottomNavInactiveColor,
+              unselectedLabelStyle: context.bodyMedium.size(11).w500.colorExt(ColorManager.bottomNavInactiveColor),
             ),
           ),
         ),

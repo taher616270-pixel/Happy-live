@@ -2,8 +2,6 @@
 
 namespace App\Helpers;
 
-use App\Contracts\HostResolver;
-use App\Support\Network\DnsHostResolver;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
@@ -148,23 +146,27 @@ class UrlValidator
                 }
             }
 
-            // Resolve hostname to IP. Only a test may swap the resolver: outside tests a binding from an
-            // installed feature is ignored, so no feature can switch the SSRF check off.
-            $resolver = app()->runningUnitTests() ? app(HostResolver::class) : new DnsHostResolver();
-            $ip = $resolver->resolve($host);
+            // Resolve hostname to IP
+            $ip = gethostbyname($host);
 
-            if ($ip === null) {
-                Log::warning('Failed to resolve URL hostname', [
-                    'url' => $url,
-                    'host' => $host,
-                    'ip' => request()->ip()
-                ]);
+            if ($ip === $host) {
+                // gethostbyname returns input if DNS resolution fails
+                // But if input was already an IP, validate it
+                if (filter_var($host, FILTER_VALIDATE_IP)) {
+                    $ip = $host;
+                } else {
+                    Log::warning('Failed to resolve URL hostname', [
+                        'url' => $url,
+                        'host' => $host,
+                        'ip' => request()->ip()
+                    ]);
 
-                return [
-                    'valid' => false,
-                    'url' => null,
-                    'error' => __('Unable to resolve URL hostname')
-                ];
+                    return [
+                        'valid' => false,
+                        'url' => null,
+                        'error' => __('Unable to resolve URL hostname')
+                    ];
+                }
             }
 
             // Check if resolved IP is in blocked ranges

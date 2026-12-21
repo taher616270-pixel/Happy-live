@@ -279,7 +279,8 @@ return [
 
     'swoole' => [
         'options' => [
-            'log_level' => env('SWOOLE_LOG_LEVEL', 5),
+            'log_level' => env('SWOOLE_LOG_LEVEL', 0),
+            'log_file' => env('SWOOLE_LOG_FILE', '/dev/stderr'),
 
             // From docker/octane.php. The package forces enable_coroutine to false; it stays true. It is load-bearing: FixedRecoveryResponseTime
             // (the 150 ms floor on password recovery) waits with Swoole\Coroutine::sleep() when it runs inside a

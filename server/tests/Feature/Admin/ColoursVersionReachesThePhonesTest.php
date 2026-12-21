@@ -13,7 +13,7 @@ use Tests\Concerns\IsolatesAppSettingsFile;
 use Tests\TestCase;
 
 /**
- * The migration that cut the panel's colours to six moved the colours version in the settings TABLE. The version a phone
+ * appgo-test, 11-04: the migration that cut the panel's colours to six moved the colours version in the settings TABLE. The version a phone
  * compares (app-check's cache_update.colors and color_time, the palette.version of GET colors) is read from the settings FILE, which stayed on
  * its 10-29 number, so no phone that had fetched the old colours was told to fetch the six (app-check with the old number answered
  * colors=false). The migration that publishes the version moves it in the file, the way a save in the panel does.
@@ -24,7 +24,7 @@ class ColoursVersionReachesThePhonesTest extends TestCase
 {
     use DatabaseTransactions, IsolatesAppSettingsFile;
 
-    /** the number a phone kept the day it fetched the old colours (2026-10-29) */
+    /** the number a phone kept the day it fetched the old colours (appgo-test: 2026-10-29) */
     private const OLD = 1793280987;
 
     private const REDUCE = '2026_11_11_000000_reduce_panel_colors_to_six.php';

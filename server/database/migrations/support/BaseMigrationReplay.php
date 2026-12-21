@@ -61,10 +61,10 @@ final class BaseMigrationReplay
         $carriedByAFeature = (glob(base_path('Modules/*/Database/Migrations/' . $baseMigration . '.php')) ?: []) !== [];
         if ($base === null && ! $carriedByAFeature) {
             $base = DB::table('migrations')->where('migration', self::BASELINE)->value('batch');
-            // Neither the base migration's row nor the baseline's: a server that ran the old history (a monolith with ~1400 `migrations` rows, no baseline row)
+            // Neither the base migration's row nor the baseline's: a server that ran the old history (Meow Live, Nuo: a monolith with ~1400 `migrations` rows, no baseline row)
             // and was dumped before this migration was written. The base never ran it, so it did not do the work: the feature's replay does it, once the feature ran.
             // Every replay is guarded step by step (a server that is already right changes nothing), so running it is safe; skipping it (as this did until 2026-11-19, for
-            // every migration but the two uid renames; "keep everything" meant the customer's data at upgrade time, which the backups keep, not the dead schema) left the dead columns, tables and the broken view of 2026-10-21 on a customer's server and the demo while the wrapper's row said "done".
+            // every migration but the two uid renames; "keep everything" meant the customer's data at upgrade time, which the backups keep, not the dead schema) left the dead columns, tables and the broken view of 2026-10-21 on Nuo and the demo while the wrapper's row said "done".
             if ($base === null && DB::table('migrations')->where('migration', $featureFirstMigration)->exists()) {
                 $step();
 
@@ -313,22 +313,8 @@ final class BaseMigrationReplay
         return array_values(array_unique(array_map('strtolower', $tables)));
     }
 
-    /**
-     * The name becomes a file path in resolve: `sub/x` or `../x` would run a file outside the migration folders, which the inventory never
-     * hashed. `\z`, not `$`: `$` also matches before a trailing newline.
-     */
-    private static function migrationName(string $name): string
-    {
-        if (preg_match('/^\d{4}_\d{2}_\d{2}_\d{6}_\w+\z/', $name) !== 1) {
-            throw new \InvalidArgumentException("'{$name}' is not a migration name (YYYY_MM_DD_HHMMSS_name): a replay resolves migrations only.");
-        }
-
-        return $name;
-    }
-
     private static function resolve(string $name): object
     {
-        $name = self::migrationName($name);
         $class = Str::studly(implode('_', array_slice(explode('_', $name), 4)));
         if (class_exists($class, false)) {
             return new $class();   // an old-style named migration already loaded in this process

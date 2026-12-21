@@ -78,9 +78,6 @@ Dependencies are explicit:
 | `auth` | 1 | the sign-in methods (`LoginMethod`, `BindsIdentity`, `AuthMethodRegistry`) |
 | `settings` | 1 | the settings store (`Setting`, `SettingsService`) and the panel's settings pages |
 | `notifier` | 2 | 1 = `Notifier::send` and the inbox; 2 = `opts.replace` (a notice that repeats updates the earlier row instead of adding one) |
-| `version_payload` | 3 | 1 = `VersionPayload::register/value/all/nested`; 2 = `VersionPayload::takeOver` (the key moves to the feature that took it over whichever provider boots first; the older owner's `register` is ignored with a warning); 3 = a key is sent only when announced (`register(..., public: true)` or `LEGACY_PUBLIC_KEYS`), and no secret-named key leaves the public answer at any depth (`withoutSecrets`) |
-| `boundaries` | 1 | `App\Support\Boundaries` (`today()`, `startOfDate()`, `range()`, `window()`): the day from 00:00 GMT, the week from Sunday, the month, with no setting; the `->atUtcDay()` schedule macro; the `week_cutover` of a server whose old week was not Sunday |
-| `stream_engine` | 1 | what the voice rooms and the live streams share: `App\Contracts\StreamEngine` (engine port; no engine = `NullStreamEngine`), `App\Support\StreamData` and `PushStreamDataJob` (data channel), `UtdStreamWebhookReceived`, `App\Contracts\GiftRooms` (+ `GiftRoom`) and `StreamPkBattles` |
 
 A feature writes the lowest level that has everything it uses, for example `"requires": ["base:users@1", "base:notifier@2"]`. A level only goes
 up, and a level includes everything of the levels below it. The commit that gives a component a new capability raises its level in `LEVELS` and in
@@ -262,29 +259,15 @@ loader does not start it either (`App\Features\FeatureActivator` leaves out what
 `feature.json`, a requirement that is not installed, a cycle, a signature that no longer matches), so its routes disappear and its
 provider does not run until it is signed again. Sign before you run a module's tests in a worktree you have edited it in. A new feature starts at `1.0.0` with its `CHANGELOG.md` and its `signature.json`, in the same change. `feature:catalogue --json` is the single source the market reads.
 
-A released block of `CHANGELOG.md` stays as it was signed: its hash is in the ledger, and the signer refuses the next version when an old block changed or
-went. A change that has to happen is declared in `Modules/<X>/CHANGELOG.amendments.json` (version, hash before, hash after or `null`, reason), in the same PR:
-
-```
-php tools/changelog/amendments.php --module=<X>                          # what changed and is not declared
-php tools/changelog/amendments.php --module=<X> --write --reason="..."   # declares it; the reason ships with the module
-```
-
-A block the ledger holds no hash for (older than the ledger) passes and gets its hash at that signing. A module with no difference needs no file.
-
 ## 10. Install, remove, check
 
 ```
 php artisan feature:validate <slug>             # or --all
 php artisan feature:contract <slug>             # run it before you hand a feature over: it must say OK (docs/FEATURE-CONTRACT.md)
-php artisan feature:install <slug>              # prints the plan and changes nothing
-php artisan feature:install <slug> --apply --backup-done --force --no-interaction </dev/null
+php artisan feature:install <slug> --apply --force --no-interaction </dev/null   # without --apply it prints the plan
 php artisan feature:open <slug>                 # the install leaves it closed
 php artisan feature:remove <slug> --apply       # detaches; nothing is deleted
 ```
-
-With `APP_ENV=production` the install refuses to run without `--backup-done`. The option takes no backup: it is your word that you have one. Take it and
-check it first; the commands for a server are in [INSTALL.md](INSTALL.md), step 5.
 
 Removal closes the feature's row and switches the module off. Tables, rows and permissions stay, and the base keeps working with its
 own defaults. Write that behaviour in the feature's `FEATURE.md`, section "How to remove it", and prove it with a test that runs

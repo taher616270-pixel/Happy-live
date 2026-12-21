@@ -106,7 +106,7 @@ class _BannedScreenState extends State<BannedScreen> {
     return PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppRole.page,
+        backgroundColor: ColorManager.scaffoldBg,
         body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
@@ -122,7 +122,7 @@ class _BannedScreenState extends State<BannedScreen> {
                             : StringManager.accountBannedTitle)
                         .tr(),
                     textAlign: TextAlign.center,
-                    style: context.bodyLarge.w600.colorExt(AppRole.fillForInk(AppRole.dangerText, AppRole.page, minRatio: 6)),
+                    style: context.bodyLarge.w600.colorExt(ColorManager.fillForInk(AppRole.dangerText, ColorManager.scaffoldBg, minRatio: 6)),
                   ),
                   AppSpace.md.hBox,
                   TextWidget(
@@ -132,7 +132,7 @@ class _BannedScreenState extends State<BannedScreen> {
                         .tr(),
                     textAlign: TextAlign.center,
                     style: context.bodyMedium
-                        .copyWith(color: AppRole.textSecondary),
+                        .copyWith(color: ColorManager.secondaryText),
                   ),
                   if (temporary) ...[
                     AppSpace.xl.hBox,
@@ -144,14 +144,14 @@ class _BannedScreenState extends State<BannedScreen> {
                       StringManager.banReason.tr(),
                       textAlign: TextAlign.center,
                       style: context.bodyMedium.w600
-                          .colorExt(AppRole.textPrimary),
+                          .colorExt(ColorManager.textPrimary),
                     ),
                     AppSpace.xs.hBox,
                     TextWidget(
                       reason,
                       textAlign: TextAlign.center,
                       style: context.bodyMedium
-                          .copyWith(color: AppRole.textSecondary),
+                          .copyWith(color: ColorManager.secondaryText),
                     ),
                   ],
                   if (notice.isPermanent || temporary) ...[
@@ -164,20 +164,20 @@ class _BannedScreenState extends State<BannedScreen> {
                             ),
                       textAlign: TextAlign.center,
                       style: context.bodyMedium.w600
-                          .colorExt(AppRole.textPrimary),
+                          .colorExt(ColorManager.textPrimary),
                     ),
                   ],
                   if (_userId != null) ...[
                     AppSpace.md.hBox,
                     PublicIdView(value: _userId!, copyable: false, mainAxisAlignment: MainAxisAlignment.center, textStyle: context.bodyMedium
-                          .copyWith(color: AppRole.textSecondary)),
+                          .copyWith(color: ColorManager.secondaryText)),
                   ],
                   AppSpace.xxl.hBox,
                   TextWidget(
                     StringManager.banContactSupport.tr(),
                     textAlign: TextAlign.center,
                     style: context.bodyMedium
-                        .copyWith(color: AppRole.textSecondary),
+                        .copyWith(color: ColorManager.secondaryText),
                   ),
                   if (support != null)
                     SupportContactButtons(
@@ -247,12 +247,12 @@ class _Countdown extends StatelessWidget {
                 TextWidget(
                   value.toString().padLeft(2, '0'),
                   style: context.bodyLarge.w600
-                      .colorExt(AppRole.textPrimary),
+                      .colorExt(ColorManager.textPrimary),
                 ),
                 TextWidget(
                   label.tr(),
                   style: context.bodyMedium
-                      .copyWith(color: AppRole.textSecondary),
+                      .copyWith(color: ColorManager.secondaryText),
                 ),
               ],
             ),

@@ -847,6 +847,9 @@
         "Modules/Wallet/Tests/Unit/JobsQueuedBeforeTheMoveStillRunTest.php": [
             "AgencyApp"
         ],
+        "tests/Feature/Deploy/EverySupervisorProgramNamesARegisteredCommandTest.php": [
+            "VoiceRooms"
+        ],
         "tests/Feature/Regression/DeadPagesRemovedTest.php": [
             "LoginPhone"
         ],
@@ -1062,6 +1065,9 @@
             "trait GatesCanaryOverHttp"
         ],
         "tests/Feature/Admin/MenuPermissionPickerOffersInstalledOnlyTest.php": [
+            "Module::has(variable) with a skip"
+        ],
+        "tests/Feature/Deploy/EverySupervisorProgramNamesARegisteredCommandTest.php": [
             "Module::has(variable) with a skip"
         ],
         "tests/Unit/Testing/TestsThatNeedFeaturesCarryTheirGroupRatchetTest.php": [

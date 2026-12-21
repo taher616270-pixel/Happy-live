@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Every colour of the product comes from Settings > App colors, none is typed in the code. The notification e-mail was the one
+ * Owner decision 2026-11-03: every colour of the product comes from Settings > App colors, none is typed in the code. The notification e-mail was the one
  * PHP file of the base that typed two (the text #222 and the app's name #777): an app painted green and cream sent a mail in grey-black. It is painted with
  * PanelTheme::mail(), the values the other e-mail of the base already reads (an e-mail cannot read a CSS variable).
  */

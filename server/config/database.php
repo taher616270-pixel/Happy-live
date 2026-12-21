@@ -2,6 +2,49 @@
 
 use Illuminate\Support\Str;
 
+// Parse EthioDeploy's REDIS_URL once, without exposing credentials.
+// Individual REDIS_* variables remain supported as a fallback.
+$redisUrl = (string) env('REDIS_URL', '');
+$redisUrlParts = $redisUrl !== '' ? parse_url($redisUrl) : false;
+
+if ($redisUrl !== '' && $redisUrlParts === false) {
+    throw new RuntimeException('REDIS_URL is not a valid URL.');
+}
+
+$redisUrlScheme = is_array($redisUrlParts) ? strtolower((string) ($redisUrlParts['scheme'] ?? 'redis')) : 'redis';
+$redisUrlHost = is_array($redisUrlParts) ? (string) ($redisUrlParts['host'] ?? '') : '';
+$redisUrlPort = is_array($redisUrlParts) ? (int) ($redisUrlParts['port'] ?? 6379) : 6379;
+$redisUrlUser = is_array($redisUrlParts) && isset($redisUrlParts['user'])
+    ? rawurldecode((string) $redisUrlParts['user'])
+    : null;
+$redisUrlPassword = is_array($redisUrlParts) && isset($redisUrlParts['pass'])
+    ? rawurldecode((string) $redisUrlParts['pass'])
+    : null;
+$redisUrlDatabase = is_array($redisUrlParts)
+    ? ltrim((string) ($redisUrlParts['path'] ?? ''), '/')
+    : '';
+
+if (! in_array($redisUrlScheme, ['redis', 'rediss', 'tcp', 'tls'], true)) {
+    throw new RuntimeException('Unsupported REDIS_URL scheme. Use redis:// or rediss://.');
+}
+
+$redisHost = $redisUrlHost !== '' ? $redisUrlHost : (string) env('REDIS_HOST', '127.0.0.1');
+$redisPort = $redisUrlHost !== '' ? $redisUrlPort : (int) env('REDIS_PORT', 6379);
+$redisPassword = $redisUrlPassword ?? env('REDIS_PASSWORD');
+$redisUsername = $redisUrlUser ?? env('REDIS_USERNAME');
+$redisTransportHost = in_array($redisUrlScheme, ['rediss', 'tls'], true)
+    ? 'tls://' . $redisHost
+    : $redisHost;
+$redisDefaultDatabase = $redisUrlDatabase !== '' ? $redisUrlDatabase : '0';
+
+// MySQL SSL policy. DISABLED (the safe compatibility default for providers
+// using self-signed certificates) disables certificate verification.
+// VERIFY_CA / VERIFY_IDENTITY explicitly opt back into certificate validation.
+// Read in config so config:cache and Octane workers use the same resolved value.
+$mysqlSslMode = strtoupper((string) (env('MYSQL_SSL_MODE') ?: env('DB_SSLMODE', 'DISABLED')));
+$mysqlVerifyServerCertificate = in_array($mysqlSslMode, ['VERIFY_CA', 'VERIFY_IDENTITY'], true);
+$mysqlSslCa = $mysqlVerifyServerCertificate ? env('MYSQL_ATTR_SSL_CA') : null;
+
 return [
 
     /*
@@ -64,7 +107,11 @@ return [
             // (OCTANE_WORKERS + OCTANE_TASK_WORKERS) x replicas. Capacity is controlled
             // by sizing the worker count against max_connections on the database server, not through this key.
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                // Honor MYSQL_SSL_MODE first, then DB_SSLMODE. DISABLED avoids
+                // rejecting self-signed provider certificates; verification can
+                // be explicitly enabled with VERIFY_CA or VERIFY_IDENTITY.
+                PDO::MYSQL_ATTR_SSL_CA => $mysqlSslCa,
+                PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT => $mysqlVerifyServerCertificate,
                 PDO::ATTR_TIMEOUT => env('DB_CONNECTION_TIMEOUT', 10),
                 // ✅ Heartbeat to detect stale connections
                 //
@@ -162,11 +209,12 @@ return [
         ],
 
         'default' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
+            'database' => env('REDIS_DB', $redisDefaultDatabase),
             'read_timeout' => 2.0,
             'timeout' => 2.0,
             'retry_after' => 5000,
@@ -184,31 +232,34 @@ return [
         // Only the read timeout differs, and it has to stay above every block_for
         // in config/queue.php; QueueBlocksLongerThanItsSocketWaitsTest holds that.
         'queue' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
-            'database' => env('REDIS_DB', '0'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
+            'database' => env('REDIS_DB', $redisDefaultDatabase),
             'read_timeout' => (float) env('REDIS_QUEUE_READ_TIMEOUT', 60),
             'timeout' => 2.0,
             'retry_after' => 5000,
         ],
 
         'cache' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
             'database' => env('REDIS_CACHE_DB', '1'),
             'read_timeout' => 2.0,
             'timeout' => 2.0,
         ],
 
         'session' => [
-            'url' => env('REDIS_URL'),
-            'host' => env('REDIS_HOST', '127.0.0.1'),
-            'password' => env('REDIS_PASSWORD', null),
-            'port' => env('REDIS_PORT', '6379'),
+            'url' => null,
+            'host' => $redisTransportHost,
+            'username' => $redisUsername,
+            'password' => $redisPassword,
+            'port' => $redisPort,
             'database' => env('REDIS_SESSION_DB', '2'),
             'read_timeout' => 2.0,
             'timeout' => 2.0,

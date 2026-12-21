@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\FixedColours;
 
 /**
- * No colour is typed into the panel's stylesheet or pages; every one is the app's palette (the six colours of Settings > App colors,
+ * Owner decision 2026-11-03: no colour is typed into the panel's stylesheet or pages; every one is the app's palette (the six colours of Settings > App colors,
  * App\Support\PanelPalette through App\Support\PanelTheme). The same idea as the app's test/architecture/fixed_colors_by_folder_test.dart.
  *
  * One reader decides what a colour typed into a file is: Tests\Support\FixedColours (its header lists every shape: hex, the colour functions rgb( hsl( hwb( lab( lch(

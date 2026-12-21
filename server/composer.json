@@ -9,7 +9,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
-        "composer/semver": "^3.4",
         "ext-bcmath": "*",
         "ext-curl": "*",
         "ext-intl": "*",
@@ -102,9 +101,7 @@
          "audit": {
             "block-insecure": false,
             "ignore": {
-                "PKSA-fwvh-pm3c-1m7b": "CVE-2023-24249, encore/laravel-admin <=1.8.19 has no fixed release. Arbitrary file upload is closed in our code: every upload field of the panel (File, Image, MultipleFile, MultipleImage) goes through the NamesUploadsByContent field trait (app/Admin/Fields), which takes the extension from the file content and refuses anything that is not media.",
-                "PKSA-f9j7-4qg7-xnh7": "predis 2.x has no fixed release (the fix is in 3.x). The default Redis client of the base is phpredis (config/database.php, .env.example, the Docker image); a server that chooses REDIS_CLIENT=predis (INSTALL.md, for a PHP without the redis extension) still does not reach the advisory: the base opens one Redis connection, never a cluster or replication connection (config/database.php defines no clusters).",
-                "PKSA-b567-hr8h-6y87": "predis 2.x has no fixed release (the fix is in 3.x). The default Redis client of the base is phpredis (config/database.php, .env.example, the Docker image); a server that chooses REDIS_CLIENT=predis (INSTALL.md, for a PHP without the redis extension) still does not reach the advisory: the base opens one Redis connection, never a cluster or replication connection (config/database.php defines no clusters), and never runs MONITOR."
+                "PKSA-fwvh-pm3c-1m7b": "CVE-2023-24249, encore/laravel-admin <=1.8.19 has no fixed release. Arbitrary file upload is closed in our code: every upload field of the panel (File, Image, MultipleFile, MultipleImage) goes through the NamesUploadsByContent field trait (app/Admin/Fields), which takes the extension from the file content and refuses anything that is not media."
             }
         },
         "optimize-autoloader": true,

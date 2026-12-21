@@ -114,7 +114,7 @@ class ColorController extends Controller
         ];
 
         return [
-            // The whole palette, every role in both looks.
+            // The whole palette, every role in both looks (contract: _ops/certificate/panel-colors-contract.md).
             'palette' => [
                 'version' => (string) (settings()->get('colors_updated_at') ?? '0'),
                 'light' => $this->palette['light'],

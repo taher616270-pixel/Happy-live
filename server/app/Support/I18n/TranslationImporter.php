@@ -25,9 +25,6 @@ class TranslationImporter
 
     private const CHUNK = 1000;
 
-    /** `{name}` and `:name`: what a key carries that is no word to translate */
-    private const PLACEHOLDERS = '/\{[A-Za-z_][A-Za-z0-9_.]*\}|(?<![A-Za-z0-9]):[A-Za-z_][A-Za-z0-9_]*/';
-
     /** the app's own files are a few hundred KB; anything beyond this is not one */
     private const MAX_JSON_BYTES = 20 * 1024 * 1024;
 
@@ -186,7 +183,7 @@ class TranslationImporter
                     $hash = TranslationText::keyHash(TranslationText::APP_NAMESPACE, null, $key);
                     $entries[$hash] ??= $this->entry(TranslationText::APP_NAMESPACE, null, $key, TranslationKey::SOURCE_APP_ASSET);
                     if (is_string($text) && $text !== '') {
-                        $entries[$hash][self::repeatsItsKey($text, $key) ? self::keptTermBucket($code, $key) : 'values'][$code] = $text;
+                        $entries[$hash][self::repeatsItsKey($text, $key) ? 'kept_as_key' : 'values'][$code] = $text;
                         $entries[$hash]['files'][$code] = $file;
                     }
                 }
@@ -311,15 +308,8 @@ class TranslationImporter
         if (! is_string($text) || $text === '') {
             return;
         }
-        if ($group === null && self::repeatsItsKey($text, $key) && ($bucket = self::keptTermBucket($code, $key)) !== 'values') {
-            if ($bucket === 'key_not_english') {
-                $entries[$hash]['key_not_english'][$code] = $text;
-                if ($file !== null) {
-                    $entries[$hash]['files'][$code] = $file;
-                }
-            }
-
-            return;
+        if ($group === null && self::repeatsItsKey($text, $key)) {
+            return; // the file only repeats the key: that is "not translated" (or English that equals its key), not a value
         }
         $entries[$hash]['values'][$code] = $text;
         if ($file !== null) {
@@ -330,28 +320,7 @@ class TranslationImporter
     /** a text equal to its key says nothing - unless the key has no word to translate ("#", "{appName}"): then it is the translation */
     private static function repeatsItsKey(string $text, string $key): bool
     {
-        return $text === $key && preg_match('/\p{L}/u', (string) preg_replace(self::PLACEHOLDERS, '', $key)) === 1;
-    }
-
-    /**
-     * Where a file text equal to its key goes. In a translated language the file says on purpose "this stays as it is" (ID: {id}, WhatsApp):
-     * that is the language's text, so it is a value - otherwise the key has no text in any language and the language never reads as complete.
-     * In English it is only the key again (the key is the English text). A key that is not English (written in Arabic) is no translation of
-     * anything: it stays missing and is named in the report, so the feature that wrote it sees it.
-     */
-    private static function keptTermBucket(string $code, string $key): string
-    {
-        if (TranslationText::isSourceLanguage($code)) {
-            return 'kept_as_key';
-        }
-
-        return self::isEnglishKey($key) ? 'values' : 'key_not_english';
-    }
-
-    /** a key whose letters, outside its placeholders, are all Latin */
-    private static function isEnglishKey(string $key): bool
-    {
-        return preg_match('/[^\P{L}\p{Latin}]/u', (string) preg_replace(self::PLACEHOLDERS, '', $key)) !== 1;
+        return $text === $key && preg_match('/\p{L}/u', (string) preg_replace('/\{[A-Za-z_][A-Za-z0-9_.]*\}|(?<![A-Za-z0-9]):[A-Za-z_][A-Za-z0-9_]*/', '', $key)) === 1;
     }
 
     private function entry(string $ns, ?string $group, string $key, int $source): array
@@ -472,11 +441,11 @@ class TranslationImporter
      * @param array<string, mixed> $report
      * @param array<string, mixed> $e
      */
-    private function noteRejected(array &$report, array $e, string $code, string $sourceText, string $text, ?array $reasons = null): void
+    private function noteRejected(array &$report, array $e, string $code, string $sourceText, string $text): void
     {
         $file = (string) ($e['files'][$code] ?? '');
         $feature = preg_match('~[/\\\\]Modules[/\\\\]([^/\\\\]+)[/\\\\]~', $file, $m) === 1 ? $m[1] : 'base';
-        $reasons ??= TranslationGuard::violations($sourceText, $text, null, false);
+        $reasons = TranslationGuard::violations($sourceText, $text, null, false);
         $key = (! in_array($e['ns'], ['*', TranslationText::APP_NAMESPACE], true) ? $e['ns'] . '::' : '') . ($e['group'] !== null ? $e['group'] . '.' : '') . $e['key'];
         $report['rejected'][] = ['feature' => $feature, 'language' => $code, 'key' => $key, 'reasons' => $reasons];
         Log::warning('i18n.value_rejected', ['feature' => $feature, 'language' => $code, 'key' => $key, 'reasons' => $reasons]);
@@ -547,13 +516,7 @@ class TranslationImporter
                 }
             }
 
-            // a key written in another language than English: its text equal to the key translates nothing, so the language still lacks it
-            foreach ($e['key_not_english'] ?? [] as $code => $text) {
-                $report['values_rejected']++;
-                $this->noteRejected($report, $e, (string) $code, $sourceText, $text, ['key_not_english']);
-            }
-
-            // an English file that now repeats its key replaces the older English text that came from a file; the key itself is the English, so it is no value for a new row
+            // a file that now repeats its key (ID, WhatsApp: a term that stays in English) replaces the older translation that came from a file; it is no value for a new row
             foreach ($refresh ? array_diff_key($e['kept_as_key'] ?? [], $e['values']) : [] as $code => $text) {
                 $current = $keyId !== null ? ($have[$keyId . '|' . $code] ?? null) : null;
                 if ($current !== null && (int) $current->origin === TranslationValue::ORIGIN_FILE && $current->text !== $text) {

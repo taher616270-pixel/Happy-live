@@ -5,6 +5,7 @@ import 'package:general/src/core/base/look.dart';
 import 'package:general/src/core/base/theme_header_arts.dart';
 import 'package:general/src/core/base/theme_images.dart';
 import 'package:general/src/core/base/theme_palette.dart';
+import 'package:general/src/core/constants/constants_manager.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/utils/app_lifecycle_signal.dart';
 
@@ -14,18 +15,7 @@ import 'package:general/src/core/utils/app_lifecycle_signal.dart';
 ///
 /// It listens to the look, the pictures and the colours, so a theme that arrives after the page was built redraws the header at once.
 class ThemeHeader extends StatelessWidget {
-  const ThemeHeader({super.key, this.height, this.solidUntil = 0, this.fadeTo}) : sharp = false;
-
-  /// The header of an inner page: only as tall as the status bar and the toolbar ([reach], see [toolbarReach]), with a clean edge and no fade. What hangs under the bar
-  /// (tabs, a search box) sits on the page colour, and the picture never goes behind the content.
-  const ThemeHeader.inner({super.key, required double reach})
-      : height = reach,
-        solidUntil = reach,
-        fadeTo = null,
-        sharp = true;
-
-  /// True for the inner-page header: the file or colour ends at [height] with a straight edge.
-  final bool sharp;
+  const ThemeHeader({super.key, this.height, this.solidUntil = 0, this.fadeTo});
 
   /// The slot of the panel's header file in [ThemeImages].
   static const String slot = 'header_image';
@@ -48,10 +38,6 @@ class ThemeHeader extends StatelessWidget {
 
   /// How far down the bar of a page reaches: the status bar, plus the bar and whatever hangs under it ([bar]'s preferred height, tabs included); a page that does not know its bar is
   /// given the standard one. This is the [solidUntil] of every shell that draws the header, so the ink of a bar is always read on the full colour.
-  /// The reach of the inner-page header: the status bar plus the toolbar of [bar] only (its [AppBar.bottom] / tabs hang below it, on the page colour).
-  static double toolbarReach(BuildContext context, [PreferredSizeWidget? bar]) =>
-      MediaQuery.paddingOf(context).top + (bar is HasToolbarExtent ? (bar as HasToolbarExtent).toolbarExtent : (bar?.preferredSize.height ?? kToolbarHeight));
-
   static double barReach(BuildContext context, [PreferredSizeWidget? bar]) => MediaQuery.paddingOf(context).top + (bar?.preferredSize.height ?? kToolbarHeight);
 
   /// The fade of the bottom: where it is (share of the fade run) and how much of the page colour covers the file there.
@@ -88,7 +74,7 @@ class ThemeHeader extends StatelessWidget {
         final h = (raw * dpr).roundToDouble() / dpr;
         final page = fadeTo ?? ColorManager.scaffoldBg;
         final source = sourceNow(brightness);
-        final moving = TickerMode.valuesOf(context).enabled && AppLifecycleSignal.isForeground.value && !MediaQuery.disableAnimationsOf(context);
+        final moving = TickerMode.of(context) && AppLifecycleSignal.isForeground.value && !MediaQuery.disableAnimationsOf(context);
         final from = (solidUntil / h).clamp(0.0, 0.9);
         final gradient = _fallback(brightness, from);
         final base = source.isGradient
@@ -117,7 +103,6 @@ class ThemeHeader extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   base,
-                  if (!sharp)
                   DecoratedBox(
                     key: const ValueKey('theme_header_fade'),
                     decoration: BoxDecoration(
@@ -162,12 +147,3 @@ class ThemeHeaderScope extends InheritedWidget {
   @override
   bool updateShouldNotify(ThemeHeaderScope oldWidget) => false;
 }
-
-/// A bar that knows how tall its toolbar row is, without what hangs under it (tabs in `bottom`): the inner-page header covers this much.
-abstract interface class HasToolbarExtent {
-  double get toolbarExtent;
-}
-
-/// Which header a page wears. [main] is the big one that melts into the page (the pages of the bottom tabs); [inner] (the default, every page opened from inside) is the small clean
-/// one the height of the status bar and the toolbar. The bar and its tabs are see-through over either, never a colour of their own.
-enum HeaderMode { main, inner }

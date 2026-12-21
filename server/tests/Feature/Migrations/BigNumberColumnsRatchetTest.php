@@ -8,7 +8,7 @@ use Tests\TestCase;
 require_once dirname(__DIR__, 3).'/tools/lib/big-number-columns.php';
 
 /**
- * Every coin / diamond / point / exp / target / balance / price / score column holds 9,000,000,000,000,000 (9e15, the limit of JSON,
+ * Owner's rule (11-16): every coin / diamond / point / exp / target / balance / price / score column holds 9,000,000,000,000,000 (9e15, the limit of JSON,
  * JavaScript and a Dart double), because a buyer who sets $1 = 50,000,000 coins reaches 100 billion at once. bigint, or a decimal with 16+ digits before
  * the point; never int, mediumint, float, double or decimal(15,2).
  *

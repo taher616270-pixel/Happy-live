@@ -6,7 +6,7 @@ use App\Support\Secrets\SecretInventory;
 use Tests\TestCase;
 
 /**
- * The inventory of the settings that hold a secret (App\Support\Secrets\SecretInventory) against the real feature.json files: the vault
+ * The inventory of the settings that hold a secret (App\Support\Secrets\SecretInventory, from adam's review) against the real feature.json files: the vault
  * encrypts only what a manifest (slots.data.secrets) declares, so a secret nobody declared is stored in the clear. No invented manifests: the files on disk.
  *
  * The ceiling is tests/baselines/secrets-declared-ratchet.json - the pairs not declared yet. It only goes down: a pair outside it that is not declared

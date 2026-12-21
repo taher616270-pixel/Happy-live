@@ -22,31 +22,14 @@ For reading/changing code on your own machine without Docker, use
 
 ## 1. Get the code and the per-server files
 
-The ZIP of the market is called `app-go-<release>.zip` (write the name of your own file if your browser saved it under another one). It holds
-two folders: `server/`, the code of this guide, and `app/`, the code of the mobile app. **Only `server/` goes on the server.** `app/` stays on the
-computer where you build the app ([BRANDING.md](BRANDING.md)).
-
-Copy the ZIP to the server and run this next to it. It puts the server's code in a new folder, `appgo/`; nothing below needs git:
+Copy the source archive you downloaded to the server and unpack it into `appgo/`; nothing below needs git:
 
 ```bash
-(
-  set -e
-  is_server() {   # a folder, then more files it must hold: stops unless the folder is the root of the server's code
-    d=$1; shift
-    for f in server/artisan pubspec.yaml; do [ ! -e "$d/$f" ] || { echo "stop: $d/ holds $f, so it is the whole ZIP or the mobile app, not the server's code. Nothing was deleted."; exit 1; }; done
-    for f in artisan composer.json public/index.php "$@"; do [ -f "$d/$f" ] || { echo "stop: $d/ is not the server's code, $f is not there. Nothing was deleted."; exit 1; }; done
-  }
-  take_server() {   # a ZIP, a new folder: unpacks the ZIP and leaves only the server's code in the folder
-    [ ! -e "$2" ] || { echo "stop: $2/ is already there"; exit 1; }
-    rm -rf "$2.unzip"; case "$1" in *.tgz|*.tar.gz) mkdir "$2.unzip" && tar -xzf "$1" -C "$2.unzip";; *) unzip -q "$1" -d "$2.unzip";; esac || { echo "stop: $1 was not unpacked"; exit 1; }
-    s=$2.unzip; [ ! -f "$s/server/artisan" ] || s=$s/server
-    is_server "$s"; mv "$s" "$2" || exit 1; rm -rf "$2.unzip"
-  }
-  take_server app-go-<release>.zip appgo
-) && cd appgo
+mkdir appgo && unzip appgo-server-<release>.zip -d appgo      # or: tar -xzf <the archive> -C appgo
+cd appgo
 ```
 
-`artisan`, `composer.json` and `VERSION` are now directly inside `appgo/`. `VERSION` holds the release number and `BUILD_SHA` the commit the archive was cut from; keep the archive until the next update.
+`VERSION` holds the release number and `BUILD_SHA` the commit the archive was cut from; keep the archive until the next update.
 
 Three files are per-server and therefore **not tracked in git** — every
 install starts by creating its own copy of each from the example checked in:
@@ -127,19 +110,6 @@ Secret and Cluster in the panel once the stack is up (Settings → General Setti
 are blank).
 
 ## 4. Build and start
-
-**Installing a feature of the market at the same time?** Put its code in place now, before the build: the code is inside the image. The ZIP of a feature
-holds `server/` and `app/`; only `server/` goes here, as `Modules/<Module>`, where `<Module>` is the `name` in its `module.json` (`Banners`
-for the feature `banners_splash`). Run this inside `appgo/`, with the name of your own ZIP, and do not edit a file of the feature: its signature no longer matches then, and the server refuses it.
-
-```bash
-rm -rf ../feature.unzip && mkdir -p Modules && unzip -q ../<feature>.zip 'server/*' -d ../feature.unzip
-grep '"name"' ../feature.unzip/server/module.json     # the name to write in the next lines
-mv ../feature.unzip/server Modules/<Module>
-ls Modules/<Module>/feature.json Modules/<Module>/signature.json
-```
-
-Step 5 has the commands that install it. A feature without a `server/` folder has nothing to do on the server.
 
 ```bash
 docker compose up -d --build
@@ -233,24 +203,6 @@ throws instead, stop — that exception means a role or menu row the panel
 depends on is missing, and continuing leaves you with an admin panel whose
 sidebar or permissions are silently incomplete.
 
-### Install the features you put in `Modules/`
-
-For each one, with its slug (the value of `slug` in its `feature.json`). Take the database backup first: with `APP_ENV=production`, `feature:install --apply`
-refuses to run without `--backup-done`, which says that a backup you have checked exists.
-
-```bash
-docker compose exec appgo-app php artisan feature:validate <slug>
-docker compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines "$MYSQL_DATABASE"' \
-  | gzip > ../backup-before-<slug>.sql.gz
-gunzip -c ../backup-before-<slug>.sql.gz | tail -n 1     # must say: Dump completed
-docker compose exec appgo-app php artisan feature:install <slug> --apply --backup-done --force --no-interaction
-docker compose exec appgo-app php artisan feature:open <slug>     # the install leaves it closed
-docker compose restart appgo-app appgo-jobs
-```
-
-On a server that is already running, put the code in `Modules/<Module>` as in step 4, run `docker compose up -d --build appgo-app appgo-jobs`, then the same commands.
-The app has its own part of a feature: [BRANDING.md](BRANDING.md), "The features of the app".
-
 ## 6. Log in and change the password immediately
 
 Open `https://yourdomain.com/admin` and sign in with the credentials your
@@ -307,20 +259,11 @@ server sends none. The client-side Firebase keys are on another tab of the same 
    never picked up.
 
    The container gathers the supervisor programs of the features that are on (`Modules/<Module>/deploy/supervisor/jobs/*.conf`,
-   read against the switch file the app reads: `MODULES_STATUSES_FILE` when the container sets it, as the example compose does for the storage
-   volume, else `/app/modules_statuses.json`) **every time it starts**, not when the image is built.
+   read against `/app/storage/app/modules_statuses.json` on the storage volume) **every time it starts**, not when the image is built.
    After `feature:install`, `feature:upgrade`, `feature:remove`, `feature:open` or `feature:close`, run
-   `docker compose restart appgo-jobs` so the workers of that feature start (or stop). `docker compose logs --since 3m appgo-jobs | grep "entered RUNNING"`,
-   a minute later, lists what runs. Keep `QUEUE_CONNECTION=redis` on a live server: under `sync` the work runs inside the request (the panel
+   `docker compose restart appgo-jobs` so the workers of that feature start (or stop). `docker compose exec appgo-jobs supervisorctl status`
+   lists what runs. Keep `QUEUE_CONNECTION=redis` on a live server: under `sync` the work runs inside the request (the panel
    password-reset mail then takes as long as the mail server does, and that time reaches the caller).
-
-   `appgo-app` does the same for the public files of the features that are on (`Modules/<Module>/Resources/public`, served from
-   `public/`): **each time it starts** it runs `php artisan feature:assets` before Octane (`docker/app-entrypoint.sh`), so a recreated
-   container gets them back with no step by hand. It reads the switch file the app reads (`MODULES_STATUSES_FILE` when the container
-   sets it, else `/app/modules_statuses.json`) and sets no variable of its own. A start that cannot publish writes one `app-entrypoint: ERROR feature:assets ...`
-   line with the reason (`docker compose logs appgo-app`) and starts anyway: the feature that could not publish its files, a
-   `modules_statuses.json` that is not valid JSON (no feature is named then), or a publish cut after 120 seconds. Code copied into the running container by a
-   deploy is published by running `feature:assets` again (or `docker compose restart appgo-app`).
 7. **After any change to `.env` from here on, remember:**
    `docker compose restart <service>` does **not** re-read `.env` — the
    values were already baked into the container's environment when it was
@@ -390,176 +333,47 @@ use it to update. The sync is idempotent and keeps what an admin changed (the si
 
    ```bash
    docker compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines "$MYSQL_DATABASE"' \
-     | gzip > "../backup-$(date +%F-%H%M).sql.gz"
-   ls -l ../backup-*.sql.gz     # next to appgo/, not inside it (the update removes what it does not know). Not empty: open it, or restore it somewhere, before you rely on it
+     | gzip > "backup-$(date +%F-%H%M).sql.gz"
+   ls -l backup-*.sql.gz        # not empty: open it, or restore it somewhere, before you rely on it
    ```
 
-   This one is a spare: people still use the server while step 2 and the build run. Step 3 takes a second backup with the services stopped, and that is the
-   one step 6 goes back to.
-
-2. **Put the new code in place.** Follow the copy of this guide that is inside the NEW ZIP (`server/docs/INSTALL.md`), not the one on your server: before
-   1.1.6 this step unpacked the whole ZIP as if it were the server's code. The first block takes only `server/` out of the new ZIP, into a fresh
-   folder next to `appgo/`, and the second syncs it over, so a file the release deleted is deleted on the server too (unpacking on top of the old tree leaves the removed files behind, and a leftover
-   class can still be autoloaded). **Run every command of this step from the folder that CONTAINS `appgo/`** (`cd ..` if step 1 left you
-   inside it); the commands of steps 3 to 5 run from inside `appgo/`. It needs `rsync` (version 3 or newer) and `unzip`: the first block
-   checks for them, and for the form of the rsync output it reads. `app-go-<new release>.zip` and `app-go-<old release>.zip` are the two ZIPs of
-   the market: write the names of your own files. An older archive that holds the server's code directly, with no `server/` folder, works too, and so does a
-   `.tgz`.
-   The mobile app's code, `app/` in the same ZIP, never goes on the server.
-
-   Before anything is deleted, both blocks check that `appgo-new/` and `appgo/` are the root of the server's code (`artisan`, `composer.json`, ...), and
-   stop if one of them is not. If it stops because `appgo/` holds `server/artisan`, the whole ZIP was unpacked into `appgo/` one day. When your `.env` and
-   `docker-compose.yml` are in `appgo/server/` too, that is the folder your server runs from: make it `appgo/`, then start this step again. Look first that
-   `docker-compose.yml` has the line `name: appgo`: the volumes of the database are found by that name. Without the line they are found by the name of
-   the folder, so add `name: server` (the name of the folder you leave) before the first command.
+2. **Put the new code in place.** Unpack the new source archive into a fresh directory next to the old one and sync it over, so a file the
+   release deleted is deleted on the server too (unpacking on top of the old tree leaves the removed files behind, and a leftover
+   class can still be autoloaded). Keep `.env`, `docker-compose.yml` and `Caddyfile`: they are per-server and are not in the archive.
 
    ```bash
-   mv appgo appgo-zip && mv appgo-zip/server appgo
-   (cd appgo && docker compose up -d --no-deps caddy)      # caddy reads its Caddyfile from the folder it was started in: start it again from the new one
+   unzip appgo-server-<new release>.zip -d appgo-new
+   rsync -a --delete --exclude=.env --exclude=docker-compose.yml --exclude=Caddyfile --exclude=storage/ appgo-new/ appgo/
+   cat appgo/VERSION appgo/BUILD_SHA      # the release and the commit you meant
    ```
-
-   Keep `.env`, `docker-compose.yml`, `docker-compose.override.yml` and `Caddyfile*`: they are per-server and are not in the archive. Keep
-   the installed features (`Modules/`, `modules_statuses*.json`) too: the archive has no `Modules/` folder. Each of these is written with
-   a leading `/`, so it names the file at the top of the tree only: without the `/`, `Caddyfile` also protects a copy deep inside a folder
-   that `--delete` is removing, and rsync then ends with `cannot delete non-empty directory` and a non-zero exit code, which stops any
-   script that runs with `set -e`. A file or folder of your own that is not in the archive is removed by `--delete`: the first block lists
-   them, and you keep one by adding a line `/<path>` to the file `update-excludes.txt` (next to `appgo/`, created empty by the first block).
-   The dry run, the real sync and the rollback of step 6 all read that file, so a path you keep here is kept there too.
-
-   `public/` is synced a second time, WITHOUT `--delete`: the image bakes `public/` in, and files there that the archive does not ship
-   (`firebase-messaging-sw.js`, `images/`, `build/`, panel assets under `vendor/`, ...) exist only on your server, so a `--delete` would
-   remove them. A file of the old release that the new one dropped stays in `public/`, on purpose. The same sync writes the archive's copy
-   over a file of the same name, so a `favicon.ico` or a logo you replaced would be lost, now or in the rollback of step 6: the first block copies those files into
-   `public-mine/` (listed in `customised.txt`), and the second block puts YOUR version back after the sync. The release's own version of
-   such a file is then in `appgo-new/public/`. `resources/views/vendor/` and `public/vendor/` that the archive ships are part of the release
-   and are updated like the rest. Never exclude a folder just called `vendor`: only the composer one, `/vendor`, in the root. That one IS excluded, in every sync command, and so is `/bootstrap/cache/`: the composer step below writes `vendor/` and the generated files of `bootstrap/cache/` into `appgo/` on the server (the image build ignores them), and the check and the rollback must not stop on them. The rest of `bootstrap/` is part of the release and is updated.
-
-   The sync replaces `composer.json` and `composer.lock` with the release's, which do not list the packages of the features you installed
-   (the image build stops with `The composer package ... is not in composer.lock`). `tools/feature-packages.php --update` adds them back
-   to the new lock, for the features that are in `Modules/`, and changes nothing else. It must run on the PHP of the image (8.3, with its
-   extensions), not in the plain `composer` image, whose newer PHP makes composer lock packages that the image cannot install: so the
-   commands below build the `base` stage of `Dockerfile-octana`, add composer to it, and run the tool inside.
-
-   The commands name the service `appgo-app`. Your `docker-compose.yml` may call it differently: use your own
-   name in every `docker compose` command of this guide.
-
-   **First block: check.** It lists what `--delete` would remove and stops (a non-zero exit) on every path that the OLD release never
-   shipped: that is a file or folder of yours, not one the release dropped. It changes nothing on the server (it only copies your changed
-   public files into `public-mine/`). No old archive: write `mkdir appgo-old` instead of the second `take_server` line: every path is then listed and the block always stops. Read the list; when you accept it as it is, `: > yours.txt` lets the second block run.
-   If it stops, the last lines print the top-level names, one per line: add the ones that run your server (a compose override, a
-   Caddyfile, a `.env` copy) as `/<path>` lines to `update-excludes.txt`; a leftover of an older install is copied away or left to `--delete`.
-   Run the block again until it ends without a stop (it starts clean each time). If the second block stopped after its `public/` sync, look
-   into `public-mine/` before you run the first one again: it removes `public-mine/`, and it holds your only copy of those files.
-
-   The block reads your `.env` first, with the parser of Laravel, inside the image you run now (`tools/env-check.php` of the new release,
-   both files mounted read-only). docker compose takes a value such as `RES_OPTIONS=ndots:1 timeout:2` as it is, so your server runs with it,
-   but the composer step of the second block hands the FILE to Laravel, which stops there with `The environment file is invalid!`. When a
-   line is refused, the block stops and names the key and its line (never its value): write that value between single quotes, as it is
-   (`RES_OPTIONS='ndots:1 timeout:2'`; between double quotes when it holds a `'` or a `$`, as the message says). docker compose reads the
-   same value from it, and the block changes nothing in your `.env` itself. The check prints the same in Arabic.
-
-   ```bash
-   (
-     set -e
-     for c in rsync unzip; do command -v "$c" >/dev/null || { echo "install $c first (rsync 3 or newer)"; exit 1; }; done
-     touch update-excludes.txt
-     rm -rf appgo-new appgo-old public-mine
-     rm -f itemize.txt deleting.txt yours.txt customised.txt
-     is_server() {   # a folder, then more files it must hold: stops unless the folder is the root of the server's code
-       d=$1; shift
-       for f in server/artisan pubspec.yaml; do [ ! -e "$d/$f" ] || { echo "stop: $d/ holds $f, so it is the whole ZIP or the mobile app, not the server's code. Nothing was deleted."; exit 1; }; done
-       for f in artisan composer.json public/index.php "$@"; do [ -f "$d/$f" ] || { echo "stop: $d/ is not the server's code, $f is not there. Nothing was deleted."; exit 1; }; done
-     }
-     take_server() {   # a ZIP, a new folder: unpacks the ZIP and leaves only the server's code in the folder
-       [ ! -e "$2" ] || { echo "stop: $2/ is already there"; exit 1; }
-       rm -rf "$2.unzip"; case "$1" in *.tgz|*.tar.gz) mkdir "$2.unzip" && tar -xzf "$1" -C "$2.unzip";; *) unzip -q "$1" -d "$2.unzip";; esac || { echo "stop: $1 was not unpacked"; exit 1; }
-       s=$2.unzip; [ ! -f "$s/server/artisan" ] || s=$s/server
-       is_server "$s"; mv "$s" "$2" || exit 1; rm -rf "$2.unzip"
-     }
-     is_server appgo
-     take_server app-go-<new release>.zip appgo-new
-     take_server app-go-<old release>.zip appgo-old        # the ZIP you kept in step 1
-     is_server appgo-new VERSION Dockerfile-octana tools/env-check.php
-     [ ! -f appgo/.env ] || (cd appgo && docker compose run --rm --no-deps -T --entrypoint php -v "$PWD/../appgo-new/tools/env-check.php:/tmp/env-check.php:ro" -v "$PWD/.env:/tmp/env-check.env:ro" appgo-app /tmp/env-check.php /tmp/env-check.env) \
-       || { echo "stop: appgo/.env did not pass the check above. Nothing was changed"; exit 1; }
-     rsync -a --delete --dry-run --itemize-changes --exclude=/.env --exclude=/docker-compose.yml --exclude='/Caddyfile*' --exclude=/docker-compose.override.yml --exclude=/storage/ --exclude=/Modules/ --exclude='/modules_statuses*.json' --exclude=/public/ --exclude=/vendor/ --exclude=/bootstrap/cache/ --exclude-from=update-excludes.txt appgo-new/ appgo/ > itemize.txt || { echo "the dry run failed: do not go on"; exit 1; }
-     sed -n 's/^\*deleting   //p' itemize.txt > deleting.txt
-     [ "$(grep -Ec '^\*?deleting ' itemize.txt)" -eq "$(wc -l < deleting.txt)" ] || { echo "unexpected rsync output (is rsync older than 3?): do not go on"; exit 1; }
-     echo "$(wc -l < deleting.txt) paths would be deleted"
-     for d in appgo-new appgo-old; do [ ! -d $d/public ] || (cd $d/public && find . -type f | sed 's#^\./##'); done | sort -u | while IFS= read -r f; do [ -e "appgo/public/$f" ] && { [ ! -e "appgo-old/public/$f" ] || ! cmp -s "appgo/public/$f" "appgo-old/public/$f"; } && ! cmp -s "appgo/public/$f" "appgo-new/public/$f" && echo "$f"; done > customised.txt || true
-     while IFS= read -r f; do mkdir -p "public-mine/$(dirname "$f")"; cp -p "appgo/public/$f" "public-mine/$f"; done < customised.txt
-     [ ! -s customised.txt ] || { echo "the new release, or the old one in step 6, writes over these files of public/ that you changed: copied to public-mine/, put back after the sync:"; cat customised.txt; }
-     while IFS= read -r p; do [ -e "appgo-old/$p" ] || echo "$p"; done < deleting.txt > yours.txt
-     if [ -s yours.txt ]; then echo "YOURS, would be deleted, by top-level name (the full list is in yours.txt):"; cut -d/ -f1 yours.txt | sort -u; echo "stop: add the ones to keep as /<path> lines to update-excludes.txt, then run this block again"; exit 1; fi
-   )
-   ```
-
-   **Second block: sync.** It refuses to start unless the first block finished and left `yours.txt` empty, and it stops at the first command
-   that fails, so pasting both blocks one after the other is safe: a stop of the first block leaves `yours.txt` non-empty (or missing),
-   and the second does nothing.
-
-   ```bash
-   (
-     set -e
-     [ -f yours.txt ] || { echo "run the check above first"; exit 1; }
-     [ ! -s yours.txt ] || { echo "yours.txt is not empty: do not go on"; exit 1; }
-     is_server() {   # a folder, then more files it must hold: stops unless the folder is the root of the server's code
-       d=$1; shift
-       for f in server/artisan pubspec.yaml; do [ ! -e "$d/$f" ] || { echo "stop: $d/ holds $f, so it is the whole ZIP or the mobile app, not the server's code. Nothing was deleted."; exit 1; }; done
-       for f in artisan composer.json public/index.php "$@"; do [ -f "$d/$f" ] || { echo "stop: $d/ is not the server's code, $f is not there. Nothing was deleted."; exit 1; }; done
-     }
-     is_server appgo-new VERSION Dockerfile-octana; is_server appgo
-     rsync -a --delete --exclude=/.env --exclude=/docker-compose.yml --exclude='/Caddyfile*' --exclude=/docker-compose.override.yml --exclude=/storage/ --exclude=/Modules/ --exclude='/modules_statuses*.json' --exclude=/public/ --exclude=/vendor/ --exclude=/bootstrap/cache/ --exclude-from=update-excludes.txt appgo-new/ appgo/
-     rsync -a appgo-new/public/ appgo/public/
-     [ ! -d public-mine ] || cp -pR public-mine/. appgo/public/
-     docker build --target base -t appgo-base -f appgo/Dockerfile-octana appgo
-     printf 'FROM appgo-base\nRUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*\nCOPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer\n' | docker build -t appgo-composer -
-     docker run --rm -v "$PWD/appgo:/app" -w /app appgo-composer php tools/feature-packages.php --update /app
-     (cd appgo && docker compose run --rm --no-deps -e CACHE_DRIVER=file -e SESSION_DRIVER=array -e QUEUE_CONNECTION=sync -v "$PWD/public:/app/public" appgo-app \
-       php artisan vendor:publish --tag=laravel-admin-assets --tag=laravel-admin-grid-sortable --force)
-     cat appgo/VERSION appgo/BUILD_SHA      # the release and the commit you meant
-   )
-   ```
-
-   The `vendor:publish` puts the panel's own assets (`public/vendor/laravel-admin` and the sortable grid) back into `public/` before the
-   image is built; without them the panel breaks right after sign-in. It runs from the image of the release you are on NOW (the new one is not
-   built yet): if the release changes the version of `encore/laravel-admin` (`grep -A1 '"name": "encore/laravel-admin"' appgo-old/composer.lock appgo-new/composer.lock`),
-   run the same `vendor:publish` command again after step 3, from inside `appgo/`, then `docker compose build appgo-app appgo-jobs` and `docker compose up -d --no-deps appgo-app appgo-jobs` once more. The language menu of the
-   sign-in page is not one of these assets: its view, `resources/views/vendor/multi-language/`, ships in the archive, and the `multi-language`
-   tag publishes nothing (the package has no assets).
 
    If the release changed `.env.example` or `docker-compose.example.yml`, diff them against your own copies and carry the new lines over.
 
-3. **Build, stop, back up, migrate, start.** The build takes minutes, and the old code answers while it runs: the server is away only from `stop` to
-   `up -d` (requests get a 502 from the proxy for that minute or two). The order matters:
-
-   - The new code must not answer a request before the migrate has changed the tables it reads and writes. The code is inside the image, so the migrate
-     runs in a one-off container of the NEW image while the two services are stopped. Do not rely on `php artisan down` for this: it writes
-     `storage/framework/down`, which is inside the container and not on a volume, so the `up -d` that follows deletes it.
-   - The backup is taken after `stop`, so every purchase and gift up to that moment is in it. The block reads its last line, which `mysqldump` writes
-     only when it finished: when it is not there, the old release starts again and nothing is migrated.
+3. **Stop the app, build the new image, migrate from it, then start it.** The new code must not answer a request before the migrate has
+   changed the tables it reads and writes. Do not rely on `php artisan down` for this: it writes `storage/framework/down`, which is inside the
+   container and not on a volume, so the rebuild and `up -d` that follow delete it. Order the steps instead. The code is inside the image, so
+   `appgo-app` and `appgo-jobs` are rebuilt together, from the same source, and the migrate runs in a one-off container of the NEW image
+   while the two services are stopped (requests get a 502 from the proxy for that minute):
 
    ```bash
-   cd appgo                       # from here on, steps 3 to 5 run inside appgo/
-   (
-     set -e
-     BACKUP="../backup-stopped-$(date +%F-%H%M).sql.gz"
-     docker compose build appgo-app appgo-jobs
-     docker compose stop appgo-app appgo-jobs
-     docker compose exec -T mysql sh -c 'exec mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" --single-transaction --routines "$MYSQL_DATABASE"' | gzip > "$BACKUP" || true
-     gunzip -c "$BACKUP" | tail -n 1 | grep -q "Dump completed" || { docker compose start appgo-app appgo-jobs; echo "stop: the backup is not complete. The old release is running again and the database was not changed"; exit 1; }
-     echo "step 6 goes back to this file: $BACKUP"
-     docker compose run --rm appgo-app php artisan migrate --force || { echo "stop: the migrate failed and the services are stopped. Read the error above, then the text under this block"; exit 1; }
-     docker compose up -d --no-deps appgo-app appgo-jobs
-     docker compose ps          # both Up
-   )
+   docker compose stop appgo-app appgo-jobs
+   docker compose build appgo-app appgo-jobs
    ```
 
-   If the build fails, the old release is still running and nothing was changed. If the migrate fails, the services stay stopped: go back with step 6, or fix
-   the cause and run only the `migrate` line and the `up -d` line again. Do not run the whole block again after a failed migrate: its backup would hold a
-   half-migrated database.
+4. **Migrate.** The sync comes with it, by itself. `run` makes sure mysql and redis are up, and removes its container after:
 
-4. **Read what the migrate printed.** The sync comes with the migrate, by itself.
+   ```bash
+   docker compose run --rm appgo-app php artisan migrate --force
+   ```
+
+   Only when it finished without an error, start the new code:
+
+   ```bash
+   docker compose up -d --no-deps appgo-app appgo-jobs
+   docker compose ps          # both Up
+   ```
+
+   If the migrate fails, the services stay stopped: read the error, fix the cause (or restore the backup of step 1 and the old code) before `up -d`.
 
    The output ends with `sync: ...` lines, one per step (seeders, panel rows of the installed features, translation keys,
    feature registry). A `sync: FAILED ...` line, or a `refused to retire` warning (the translations kept a key the new release no longer ships because an admin edited it), is not hidden: read it, fix the
@@ -587,61 +401,13 @@ use it to update. The sync is idempotent and keeps what an admin changed (the si
    An installed feature that gained pages or permissions in this release shows them too (`appgo:sync` plants what is missing and grants no role:
    the role editor is where you give a new permission to a role).
 
-6. **If something went wrong, go back.** Migrations are forward-only: restoring the code alone does not undo the schema. So the code and
-   the database go back together, in one block that stops at the first command that fails (a database restored under the new code, or the
-   new database under the old code, is the worst state to be in). Run it from inside `appgo/` (where step 5 left you): the block checks that, then goes up one
-   folder, which still has `appgo-new/`
-   (the release you are leaving) and `update-excludes.txt` from step 2. Before it deletes anything it does the same check as step 2, against
-   `appgo-new/`: a path that the release you are leaving never shipped is yours, and the block stops on it; keep it with a `/<path>` line in
-   `update-excludes.txt`, as in step 2, and run the block again. All the checks and the build of the old image run while the server
-   still answers: a block that stops on one of them has not stopped the services or touched the database.
+6. **If something went wrong, go back.** Migrations are forward-only: restoring the code alone does not undo the schema. So:
 
    ```bash
-   (
-     set -e
-     [ -f docker-compose.yml ] || { echo "run this block from inside appgo/ (where docker-compose.yml is): nothing was changed"; exit 1; }
-     cd ..
-     [ -d appgo-new ] || { echo "appgo-new is gone: unpack the ZIP of the release you are leaving and put its server/ folder here as appgo-new first"; exit 1; }
-     is_server() {   # a folder, then more files it must hold: stops unless the folder is the root of the server's code
-       d=$1; shift
-       for f in server/artisan pubspec.yaml; do [ ! -e "$d/$f" ] || { echo "stop: $d/ holds $f, so it is the whole ZIP or the mobile app, not the server's code. Nothing was deleted."; exit 1; }; done
-       for f in artisan composer.json public/index.php "$@"; do [ -f "$d/$f" ] || { echo "stop: $d/ is not the server's code, $f is not there. Nothing was deleted."; exit 1; }; done
-     }
-     take_server() {   # a ZIP, a new folder: unpacks the ZIP and leaves only the server's code in the folder
-       [ ! -e "$2" ] || { echo "stop: $2/ is already there"; exit 1; }
-       rm -rf "$2.unzip"; case "$1" in *.tgz|*.tar.gz) mkdir "$2.unzip" && tar -xzf "$1" -C "$2.unzip";; *) unzip -q "$1" -d "$2.unzip";; esac || { echo "stop: $1 was not unpacked"; exit 1; }
-       s=$2.unzip; [ ! -f "$s/server/artisan" ] || s=$s/server
-       is_server "$s"; mv "$s" "$2" || exit 1; rm -rf "$2.unzip"
-     }
-     touch update-excludes.txt
-     rm -rf appgo-back
-     rm -f itemize.txt deleting.txt yours.txt
-     take_server app-go-<old release>.zip appgo-back      # the release from step 1
-     is_server appgo-back VERSION Dockerfile-octana; is_server appgo-new; is_server appgo
-     rsync -a --delete --dry-run --itemize-changes --exclude=/.env --exclude=/docker-compose.yml --exclude='/Caddyfile*' --exclude=/docker-compose.override.yml --exclude=/storage/ --exclude=/Modules/ --exclude='/modules_statuses*.json' --exclude=/public/ --exclude=/vendor/ --exclude=/bootstrap/cache/ --exclude-from=update-excludes.txt appgo-back/ appgo/ > itemize.txt || { echo "the dry run failed: do not go on"; exit 1; }
-     sed -n 's/^\*deleting   //p' itemize.txt > deleting.txt
-     [ "$(grep -Ec '^\*?deleting ' itemize.txt)" -eq "$(wc -l < deleting.txt)" ] || { echo "unexpected rsync output (is rsync older than 3?): do not go on"; exit 1; }
-     while IFS= read -r p; do [ -e "appgo-new/$p" ] || echo "$p"; done < deleting.txt > yours.txt
-     if [ -s yours.txt ]; then echo "YOURS, would be deleted, by top-level name (the full list is in yours.txt):"; cut -d/ -f1 yours.txt | sort -u; echo "stop: add the ones to keep as /<path> lines to update-excludes.txt, then run this block again"; exit 1; fi
-     gzip -t "backup-stopped-<the time of step 3>.sql.gz"
-     is_server appgo-back VERSION Dockerfile-octana; is_server appgo
-     rsync -a --delete --exclude=/.env --exclude=/docker-compose.yml --exclude='/Caddyfile*' --exclude=/docker-compose.override.yml --exclude=/storage/ --exclude=/Modules/ --exclude='/modules_statuses*.json' --exclude=/public/ --exclude=/vendor/ --exclude=/bootstrap/cache/ --exclude-from=update-excludes.txt appgo-back/ appgo/
-     rsync -a appgo-back/public/ appgo/public/
-     [ ! -d public-mine ] || cp -pR public-mine/. appgo/public/
-     docker build --target base -t appgo-base -f appgo/Dockerfile-octana appgo
-     printf 'FROM appgo-base\nRUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*\nCOPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer\n' | docker build -t appgo-composer -
-     docker run --rm -v "$PWD/appgo:/app" -w /app appgo-composer php tools/feature-packages.php --update /app
-     cd appgo
-     docker compose build appgo-app appgo-jobs
-     docker compose stop appgo-app appgo-jobs      # the checks and the build are behind us: the server goes away only from here
-     gunzip -c "../backup-stopped-<the time of step 3>.sql.gz" | docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
-     docker compose up -d --no-deps appgo-app appgo-jobs
-   )
+   docker compose stop appgo-app appgo-jobs
+   unzip the old archive over a fresh directory and rsync it as in step 2   # the release from step 1
+   gunzip -c backup-<the file from step 1>.sql.gz | docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"'
+   docker compose build appgo-app appgo-jobs && docker compose up -d --no-deps appgo-app appgo-jobs
    ```
 
-   The old archive's `composer.lock` does not list the packages of your installed features either, so the same `feature-packages.php --update`
-   runs here: without it the build stops at the same message. The block goes back to the backup that step 3 took
-   with the services stopped, `backup-stopped-...` next to `appgo/`, and not to the one of step 1: `gzip -t` checks that it is there and readable before the services stop.
-
-   Everything people did after step 3 started the new release (purchases, gifts, registrations) is lost with the restore, so decide quickly and tell the users
-   when you stop.
+   Anything written after the backup is lost with the restore (orders, registrations), so decide quickly and tell the users when you stop.

@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The report: "the panel always makes me scroll down while the screen is empty below; every page". The cause: AdminLTE's layout.fix() (the engine's app.min.js)
+ * Owner, 2026-11-10: "the panel always makes me scroll down while the screen is empty below; every page". The cause: AdminLTE's layout.fix() (the engine's app.min.js)
  * writes an inline min-height into .content-wrapper, and when the side menu is taller than the window that value is the height of the menu, so a short page was as long
  * as the menu and scrolled over an empty screen. The menu scrolls on its own, so it must never lengthen the page. The inline value is beaten in the stylesheet
  * (!important wins over a non-important inline style), because the script writes it again on every resize.

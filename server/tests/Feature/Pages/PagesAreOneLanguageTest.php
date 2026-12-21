@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * A text the panel holds is written ONCE (the default language's) and every other language is the translation
+ * Owner rule (2026-11-13): a text the panel holds is written ONCE (the default language's) and every other language is the translation
  * system's. A public page and the answers of the app say ONE text, in the reader's language, with the fallback (his language, the default
  * language, English, Arabic): never the two copies side by side.
  */

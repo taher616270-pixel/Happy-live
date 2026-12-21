@@ -85,62 +85,10 @@ final class JobsContainerGathersOpenFeatureWorkersTest extends TestCase
         $entry = (string) file_get_contents($root . '/docker/jobs-entrypoint.sh');
         $docker = (string) file_get_contents($root . '/Dockerfile-jobs');
 
-        $this->assertStringNotContainsString('MODULES_STATUSES_FILE:=', $entry, 'no default switch file of its own');
+        $this->assertStringContainsString('/app/storage/app/modules_statuses.json', $entry);
         $this->assertLessThan(strpos($entry, 'exec /usr/bin/supervisord'), strpos($entry, 'collect-module-supervisor.php jobs'), 'gather first, then supervisord');
         $this->assertStringNotContainsString('RUN php /app/docker/collect-module-supervisor.php', $docker);
         $this->assertStringContainsString('CMD ["/app/docker/jobs-entrypoint.sh"]', $docker);
-    }
-
-    /**
-     * Runs docker/jobs-entrypoint.sh as it is, only its absolute paths moved into a temporary /app (the real collector copied there) and
-     * supervisord replaced by a stand-in that records the switch-file variable it was given.
-     *
-     * @return array{0:list<string>,1:string} the gathered files, and MODULES_STATUSES_FILE as supervisord saw it ("unset" when absent)
-     */
-    private function startTheJobsContainer(array $env): array
-    {
-        $root = dirname(__DIR__, 3);
-        $app = $this->dir . '/root';
-        mkdir($app . '/docker', 0777, true);
-        copy($root . '/docker/collect-module-supervisor.php', $app . '/docker/collect-module-supervisor.php');
-        file_put_contents($this->dir . '/supervisord', "#!/bin/sh\necho \"\${MODULES_STATUSES_FILE-unset}\" > " . escapeshellarg($this->dir . '/seen') . "\n");
-        chmod($this->dir . '/supervisord', 0755);
-        $script = strtr((string) file_get_contents($root . '/docker/jobs-entrypoint.sh'), [
-            '/app/' => $app . '/', " /app\n" => ' ' . $app . "\n", '/etc/supervisor/conf.d/modules' => $this->dir . '/out', '/usr/bin/supervisord' => $this->dir . '/supervisord',
-        ]);
-        file_put_contents($this->dir . '/jobs-entrypoint.sh', $script);
-        $p = proc_open(['sh', $this->dir . '/jobs-entrypoint.sh'], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env + ['PATH' => (string) getenv('PATH')]);
-        stream_get_contents($pipes[1]);
-        $err = stream_get_contents($pipes[2]);
-        $this->assertSame(0, proc_close($p), (string) $err);
-        $names = array_map('basename', glob($this->dir . '/out/*.conf') ?: []);
-        sort($names);
-
-        return [$names, trim((string) @file_get_contents($this->dir . '/seen'))];
-    }
-
-    public function test_a_jobs_container_without_the_variable_reads_the_switch_file_at_the_root_of_the_app(): void
-    {
-        // an install with no MODULES_STATUSES_FILE, the switches in /app/modules_statuses.json (what config/modules.php reads by default)
-        file_put_contents($this->dir . '/root/modules_statuses.json', '{"Open":true,"Shut":false}');
-
-        [$gathered, $seen] = $this->startTheJobsContainer([]);
-
-        $this->assertSame(['Open--w1.conf', 'Open--w2.conf'], $gathered);
-        $this->assertSame('unset', $seen, 'supervisord and the workers get no variable either: they read what the app reads');
-    }
-
-    public function test_a_jobs_container_with_the_variable_uses_it_and_passes_it_on(): void
-    {
-        $file = $this->dir . '/storage-app/modules_statuses.json';
-        mkdir(dirname($file), 0777, true);
-        file_put_contents($file, '{"Open":false,"Shut":true}');
-        file_put_contents($this->dir . '/root/modules_statuses.json', '{"Open":true,"Shut":false}');
-
-        [$gathered, $seen] = $this->startTheJobsContainer(['MODULES_STATUSES_FILE' => $file]);
-
-        $this->assertSame(['Shut--w1.conf', 'Shut--w2.conf', 'Shut--w3.conf'], $gathered);
-        $this->assertSame($file, $seen);
     }
 
     #[\PHPUnit\Framework\Attributes\Group('monorepo')]

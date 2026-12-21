@@ -134,7 +134,9 @@ class AdminMenuRebuildSeeder extends Seeder
             // standalone Permissions page leaves the menu (permissions are
             // managed from inside the role create/edit form); Menu moves to
             // Other; Operation Log stays here.
-            $this->renameAdminSection();
+            DB::table('admin_menu')
+                ->where('title', 'Admin')->whereNull('uri')
+                ->update(['title' => 'Users & Permissions', 'updated_at' => now()]);
             $this->moveToSection('For Developers', ['auth/menu']);
             // Everything below only ever existed as a migration, so an install whose menu
             // was rebuilt from tree() never received it. Same class as the
@@ -241,11 +243,11 @@ class AdminMenuRebuildSeeder extends Seeder
     {
         $settings = DB::table('admin_menu')->where('title', 'Settings')->whereNull('uri')->value('id');
         if ($settings) {
-            $this->notArranged(DB::table('admin_menu')->where('parent_id', $settings)->where('uri', 'settings')->where('title', 'Settings'))
+            DB::table('admin_menu')->where('parent_id', $settings)->where('uri', 'settings')->where('title', 'Settings')
                 ->update(['title' => 'General Settings', 'updated_at' => now()]);
             DB::table('admin_menu')->where('parent_id', $settings)->whereIn('uri', ['account-deletion-requests'])->delete();
         }
-        $this->notArranged(DB::table('admin_menu')->where('uri', 'trashed-users')->whereIn('title', ['Trashed Users', 'Account Deletion']))
+        DB::table('admin_menu')->where('uri', 'trashed-users')->whereIn('title', ['Trashed Users', 'Account Deletion'])
             ->update(['title' => 'Deleted Accounts', 'updated_at' => now()]);
 
         // Screens the base no longer has (their routes are gone, so the row is a 404): the duplicate user editor, the Dev Dashboard, the two
@@ -263,7 +265,7 @@ class AdminMenuRebuildSeeder extends Seeder
 
 
         $this->moveToSection('For Developers', ['auth/menu']);
-        $this->notArranged(DB::table('admin_menu')->where('uri', 'auth/menu')->where('title', 'Menu'))
+        DB::table('admin_menu')->where('uri', 'auth/menu')->where('title', 'Menu')
             ->update(['title' => 'Menu Order', 'updated_at' => now()]);
 
         $this->mergeLeftoverSections();
@@ -298,21 +300,8 @@ class AdminMenuRebuildSeeder extends Seeder
             DB::table('admin_menu')->where('id', $moderation->id)->delete();
         }
 
-        $this->notArranged(DB::table('admin_menu')->where('parent_id', 0)->where('title', 'Dashboard')->whereNull('uri'))
+        DB::table('admin_menu')->where('parent_id', 0)->where('title', 'Dashboard')->whereNull('uri')
             ->update(['uri' => '/', 'updated_at' => now()]);
-    }
-
-    /** "Admin" became "Users & Permissions"; a section the admin arranged keeps the name he gave it, even when it is the old one */
-    private function renameAdminSection(): void
-    {
-        $this->notArranged(DB::table('admin_menu')->where('title', 'Admin')->whereNull('uri'))
-            ->update(['title' => 'Users & Permissions', 'updated_at' => now()]);
-    }
-
-    /** a row the admin placed or renamed in Menu Order (arranged = 1) is his; the seeder never rewrites it */
-    private function notArranged(\Illuminate\Database\Query\Builder $query): \Illuminate\Database\Query\Builder
-    {
-        return \App\Support\SchemaProbe::hasColumn('admin_menu', 'arranged') ? $query->where('arranged', 0) : $query;
     }
 
     /**
@@ -438,7 +427,7 @@ class AdminMenuRebuildSeeder extends Seeder
                     'uri' => $section['uri'] ?? null,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ] + \App\Support\MenuNewDot::planted());
+                ]);
             }
 
             $order = (int) DB::table('admin_menu')->where('parent_id', $parentId)->max('order');
@@ -452,7 +441,7 @@ class AdminMenuRebuildSeeder extends Seeder
                     'permission' => self::URI_PERMISSION[$uri] ?? null,
                     'created_at' => now(),
                     'updated_at' => now(),
-                ] + \App\Support\MenuNewDot::planted());
+                ]);
             }
         }
     }
@@ -497,7 +486,7 @@ class AdminMenuRebuildSeeder extends Seeder
                 'uri' => $section['uri'] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ] + \App\Support\MenuNewDot::planted());
+            ]);
         }
 
         $maxChildOrder = (int) DB::table('admin_menu')->where('parent_id', $parentId)->max('order');
@@ -517,7 +506,7 @@ class AdminMenuRebuildSeeder extends Seeder
                 'permission' => self::URI_PERMISSION[$uri] ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
-            ] + \App\Support\MenuNewDot::planted());
+            ]);
         }
     }
 

@@ -6,13 +6,13 @@ import 'package:general/src/core/index.dart';
 /// When the boot has stopped asking ([failed] turns true) the circle gives way to a retry icon on the same screen:
 /// the texts of a language are one of the two things the boot is waiting for. Beside the icon, one sentence says why it is there.
 ///
-/// That sentence is the one text of the app written in the code: when this screen shows, the phone has no
+/// That sentence is the one text of the app written in the code (owner decision 2026-11-05): when this screen shows, the phone has no
 /// translations from the server yet, so there is nothing to ask for them. It is in the language of the phone where the server has
 /// that language (today Arabic) and in English everywhere else. `i18n_coverage_test` allows exactly these two sentences, in this file.
 ///
 /// It paints before any colour has reached the phone, so it reads no role, no theme and no brand: white on a phone in light
 /// mode, black on a phone in dark mode, and the circle and the icon in the other one of the two. These two lines are the only
-/// colours the app names itself; `core_no_fixed_colors_test` allows exactly them, in this file.
+/// colours the app names itself (owner decision 2026-11-04); `core_no_fixed_colors_test` allows exactly them, in this file.
 class AppBootScreen extends StatelessWidget {
   const AppBootScreen({super.key, this.failed, this.onRetry, this.brightness});
 

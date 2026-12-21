@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:general/src/core/base/slots.dart';
-import 'package:general/src/core/ui/app_tokens.dart';
+import 'package:general/src/core/ui/color_manager.dart';
 
 /// Draws the home actions features registered for [placement], side by side,
 /// in their order. A base with no such feature draws nothing — which is how a
@@ -60,7 +60,7 @@ class HomeActionsRow extends StatelessWidget {
     }
 
     return HomeActionStyle(
-      color: color ?? AppRole.icon,
+      color: color ?? ColorManager.iconColor,
       size: size,
       glyphs: glyphs,
       skin: skin,

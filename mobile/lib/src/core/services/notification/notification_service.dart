@@ -505,7 +505,7 @@ class NotificationService {
   /// The accent a local notification takes on Android: `primary` of the colours in force, or null (the system's own) while the
   /// phone holds none. A push the system draws itself (the app closed or in the background) takes its accent from the push.
   @visibleForTesting
-  static Color? get accent => PanelColors.isLoaded ? AppRole.accent : null;
+  static Color? get accent => PanelColors.isLoaded ? ColorManager.role.primary : null;
 
   /// The Android half of the upload-progress notification.
   @visibleForTesting

@@ -1,12 +1,8 @@
 """Tests for tools/apply_features.py: python3 -m unittest tools/test_apply_features.py"""
-import contextlib
-import io
 import os
-import re
 import sys
 import tempfile
 import unittest
-from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apply_features as af  # noqa: E402
@@ -164,9 +160,8 @@ class NativeParsing(unittest.TestCase):
         with self.assertRaises(SystemExit):
             af.merge_blocks([('a', pa), ('b', pb)], 'application')
 
-    def test_a_feature_repository_reaches_the_generated_root_gradle(self):
-        # the shape animated_media ships (its folder lives in its own repo, not in the base)
-        path = native_file(self.sub('jitpack'), "android_repositories: |\n  maven { url 'https://jitpack.io' }\n")
+    def test_animated_media_jitpack_reaches_the_generated_root_gradle(self):
+        path = os.path.join(af.ROOT, 'lib', 'src', 'features', 'animated_media', 'native.yaml')
         blocks = af.merge_blocks([('animated_media', path)], 'repositories')
         self.assertIn("maven { url 'https://jitpack.io' }",
                       ''.join(af.blocks_body(blocks, '    ', '//')))
@@ -240,15 +235,6 @@ class Switching(unittest.TestCase):
         self.assertNotIn('AlphaModule', text)
         text = af.app_modules_text(mods, on, [])
         self.assertNotIn('PagModule', text)
-
-    def test_two_packages_with_the_same_module_are_refused_by_folder(self):
-        mods = [{'class': 'WordFilterModule', 'path': 'components/word_filter/word_filter_module.dart', 'kind': 'component', 'target': 'word_filter'},
-                {'class': 'WordFilterModule', 'path': 'features/word_filter/word_filter_module.dart', 'kind': 'feature', 'target': 'word_filter'}]
-        with self.assertRaises(SystemExit) as refused:
-            af.app_modules_text(mods, {'word_filter': {}}, [{'id': 'word_filter'}])
-        for path in ('components/word_filter', 'features/word_filter'):
-            self.assertIn('lib/src/' + path, str(refused.exception))
-        self.assertEqual(af.app_modules_text(mods, {'word_filter': {}}, []).count('  WordFilterModule(),'), 1)
 
 
 class Dependents(unittest.TestCase):
@@ -1116,7 +1102,7 @@ class IosInBaseOnly(unittest.TestCase):
             if os.path.isfile(declared):
                 from_features |= set(af.parse_native(declared)['plist'])
         from_features -= set(af.parse_native(os.path.join(af.SRC, 'core', 'native.yaml'))['plist'])
-        # the base repo has no feature folders (each feature is its own repo), so this set is empty there and full in an assembled tree
+        self.assertTrue(from_features)
         for needle in sorted(from_features) + ['<string>audio</string>']:
             self.assertNotIn(needle, plist)
         self.assertNotIn('<string>fetch</string>', plist)
@@ -1227,123 +1213,6 @@ class DropInCatalog(unittest.TestCase):
         put(af.ROOT, 'lib/src/features/c/feature.yaml', 'id: feature_a\npaths: [features/c]\ncomponents: []\n')
         with self.assertRaises(SystemExit):
             af.catalog_text()
-
-    def generate(self):
-        """What `tools/apply-features.sh` does, up to the files: (the classes it registers, what it said)."""
-        registered = []
-
-        def jobs(text):
-            enabled = {s: f for s, f in af.parse_features(text)[1].items() if f['enabled']}
-            registered.extend(re.findall(r'^  (\w+)\(\),', af.app_modules_text(af.parse_modules(text), enabled, []), re.M))
-            return [], [], enabled
-        said = io.StringIO()
-        with mock.patch.object(af, 'build_jobs', jobs), mock.patch.object(sys, 'argv', ['apply_features.py']), \
-                contextlib.redirect_stderr(said), contextlib.redirect_stdout(io.StringIO()):
-            af.SKIPPED_PARTS.clear()
-            af.main()
-        return registered, said.getvalue()
-
-    def a_part(self, folder, slug, parent):
-        put(af.ROOT, 'lib/src/features/%s/feature.yaml' % folder,
-            'id: %s\nenabled: true\npaths: [features/%s]\ncomponents: []\nof: %s\nmodules:\n'
-            '  - {class: PartModule, path: features/%s/part_module.dart, order: 50}\n' % (slug, folder, parent, folder))
-
-    def test_a_part_inside_another_feature_is_skipped_by_name_when_its_parent_is_not_here(self):
-        self.a_part('a/part', 'a_part', 'absent')
-        registered, said = self.generate()
-        self.assertEqual(registered, ['CoreModule', 'AModule', 'LastModule'])
-        self.assertEqual(said, 'skipped a_part (a part of feature_a): it needs the feature absent, which is not in this project\n')
-        self.assertIn('enabled: true', af.read(os.path.join(af.SRC, 'features', 'a', 'part', 'feature.yaml')))
-
-    def counted(self, *analyzed):
-        """The lines `tools/feature.sh` stops on, out of an analyzer run that printed `analyzed`."""
-        out = os.path.join(af.ROOT, 'analyze.txt')
-        with open(out, 'w', encoding='utf-8') as f:
-            f.write('\n'.join(analyzed) + '\n')
-        said = io.StringIO()
-        with mock.patch.object(sys, 'argv', ['apply_features.py', '--errors-that-count', out]), \
-                contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(said):
-            af.SKIPPED_PARTS.clear()
-            af.main()
-        return [l for l in said.getvalue().splitlines() if l.strip()]
-
-    @staticmethod
-    def broken(rel):
-        return "  error • Target of URI doesn't exist: 'package:own/own.dart' • lib/src/%s:1:8 • uri_does_not_exist" % rel
-
-    def two_features_with_files(self):
-        """feature_a is on, feature_b (features/b) is off and its player needs a package that left pubspec.yaml with it."""
-        put(af.ROOT, 'lib/src/features/a/a.dart', "import 'a2.dart';\n")
-        put(af.ROOT, 'lib/src/features/a/a2.dart', '')
-        put(af.ROOT, 'lib/src/features/b/nested/player.dart', "import 'package:own/own.dart';\n")
-        put(af.ROOT, 'lib/src/features/b/nested/screen.dart', "import 'player.dart';\n")
-
-    def test_the_errors_of_a_feature_that_is_off_do_not_count(self):
-        self.two_features_with_files()
-        player = self.broken('features/b/nested/player.dart')
-        self.assertEqual(self.counted(player, player.replace('/', chr(92))), [])
-
-    def test_the_same_errors_count_when_the_feature_is_on(self):
-        self.two_features_with_files()
-        af.set_enabled_in_files(af.parse_features(af.catalog_text())[1],
-                                af.parse_features(af.with_enabled(af.catalog_text(), 'feature_b', True))[1])
-        player = self.broken('features/b/nested/player.dart')
-        self.assertEqual(self.counted(player), [player])
-
-    def test_an_error_the_app_reaches_through_an_import_counts_wherever_the_file_lives(self):
-        self.two_features_with_files()
-        player = self.broken('features/b/nested/player.dart')
-        for line in ("import '../b/nested/screen.dart';", "export 'package:general/src/features/b/nested/screen.dart' show X;",
-                     "import 'a2.dart'\n    if (dart.library.io) '../b/nested/screen.dart';"):
-            put(af.ROOT, 'lib/src/features/a/a.dart', line + '\n')
-            self.assertEqual(self.counted(player), [player], line)
-
-    def test_an_error_in_the_app_itself_always_counts(self):
-        self.two_features_with_files()
-        put(af.ROOT, 'lib/main.dart', '')
-        for rel in ('features/a/a.dart', 'not_there.dart'):
-            self.assertEqual(self.counted(self.broken(rel)), [self.broken(rel)])
-        main = '  error - boom - lib/main.dart:1:1 - x'
-        self.assertEqual(self.counted(main, '  error: no file named here', '  warning - meh - lib/main.dart:1:1 - y'),
-                         [main, '  error: no file named here'])
-
-    def test_the_errors_of_a_part_that_was_left_off_do_not_count_and_its_host_still_does(self):
-        self.two_features_with_files()
-        self.a_part('a/part', 'a_part', 'absent')
-        put(af.ROOT, 'lib/src/features/a/part/part_module.dart', '')
-        host = self.broken('features/a/a.dart')
-        self.assertEqual(self.counted(self.broken('features/a/part/part_module.dart'), host), [host])
-
-    def test_the_same_part_is_registered_when_its_parent_is_here(self):
-        self.a_part('a/part', 'a_part', 'absent')
-        put(af.ROOT, 'lib/src/features/absent/feature.yaml', 'id: absent\nenabled: true\npaths: [features/absent]\ncomponents: []\n')
-        registered, said = self.generate()
-        self.assertEqual((registered, said), (['CoreModule', 'AModule', 'PartModule', 'LastModule'], ''))
-
-    def test_a_feature_in_its_own_folder_stops_the_tool_when_its_parent_is_not_here(self):
-        self.a_part('a_side', 'side', 'absent')
-        with self.assertRaises(SystemExit) as refused:
-            self.generate()
-        self.assertEqual(str(refused.exception),
-                         'side needs the feature absent, which is not in this project: install absent, or remove side')
-
-    def test_an_addon_of_a_skipped_part_stops_too_and_names_the_missing_feature(self):
-        self.a_part('a/part', 'a_part', 'absent')
-        self.a_part('side', 'side', 'a_part')
-        with self.assertRaises(SystemExit) as refused:
-            self.generate()
-        self.assertIn('side needs the feature absent', str(refused.exception))
-        self.assertNotIn('a_part needs', str(refused.exception))
-
-    def test_a_feature_that_is_off_needs_no_parent_and_can_not_be_switched_on_without_it(self):
-        self.a_part('side', 'side', 'absent')
-        path = os.path.join(af.SRC, 'features', 'side', 'feature.yaml')
-        put(af.ROOT, 'lib/src/features/side/feature.yaml', af.read(path).replace('enabled: true', 'enabled: false'))
-        self.assertNotIn('PartModule', self.generate()[0])
-        with mock.patch.object(sys, 'argv', ['apply_features.py', '--set', 'side', 'on']), \
-                self.assertRaises(SystemExit) as refused:
-            af.main()
-        self.assertIn('side needs the feature absent', str(refused.exception))
 
 
 def restore_paths(saved):

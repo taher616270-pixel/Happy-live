@@ -10,7 +10,7 @@ use Monolog\Handler\NullHandler;
 use Tests\TestCase;
 
 /**
- * A PHP deprecation wrote an EMERGENCY line to laravel.log ("Unable to create configured logger. Using emergency logger.",
+ * appgo-test, 11-04: a PHP deprecation wrote an EMERGENCY line to laravel.log ("Unable to create configured logger. Using emergency logger.",
  * "Log [deprecations] is not defined"). config/logging.php read LOG_DEPRECATIONS_CHANNEL with env()'s default, and that default stands in only
  * for a variable that is NOT SET: a server .env that has the line with nothing after the = (docs/CONFIGURATION.md lists the variable as "empty")
  * gives '', Laravel looks for a channel with that name, finds none and falls back to its emergency logger. An empty value now means what no value means.

@@ -1,0 +1,13 @@
+{
+    "name": "AnimatedMedia",
+    "alias": "animatedmedia",
+    "description": "The animation formats of the panel and its uploads: svga, VAP and alpha video, and pag. Detects them by content, stores them under their real extension, draws them in the panel grids and forms, and plays svga in the browser. A small shared feature the gifts, the store, the VIP, the badges and the other features that carry animated art require.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AnimatedMedia\\Providers\\AnimatedMediaServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

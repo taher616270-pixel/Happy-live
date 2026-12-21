@@ -2,11 +2,3 @@ tags:
   # A test that cannot hold with every feature deleted (tool/apply_features.py --base-only
   # runs with --exclude-tags skip-base-only). The reason sits above the test.
   skip-base-only:
-  # A test of the team's own monorepo, not of a buyer's copy: a ratchet on counts and file lists of the whole app, or the guard of one feature that
-  # reads that feature's files. On a copy that has other features (or none) it fails by design (a file is gone, a count dropped, a folder is missing).
-  # tools/feature.sh install runs the guards with --exclude-tags monorepo-only. monorepo_tags_test.dart: each test that reads a baseline or a ratchet table carries it.
-  monorepo-only:
-  # A count of how the features look (kit shapes, colours, players, number formats, icon keys) against the numbers of the day the base came out. The features of
-  # a buyer are older or newer than that, so tools/feature.sh leaves these out too. The CI runs them: never add this tag to its --exclude-tags.
-  # The tests that carry it are written by name in monorepo_tags_test.dart.
-  look-ratchet:

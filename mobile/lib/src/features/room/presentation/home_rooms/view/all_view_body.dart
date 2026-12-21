@@ -173,7 +173,7 @@ class _AllViewBodyState extends State<AllViewBody>
                       // with no room the podium would only be a blank 32% of the screen, which pushed the empty block down: the block takes its place
                       child: showEmpty ? const SizedBox.shrink() : TopThreeRoomBody(rooms: topThreeRooms),
                     ),
-              if (Platform.isIOS) SliverToBoxAdapter(child: AppSpace.md.hBox),
+              if (!kIsWeb && Platform.isIOS) SliverToBoxAdapter(child: AppSpace.md.hBox),
               const SliverToBoxAdapter(child: CountriesBody()),
               SliverToBoxAdapter(
                 child: AppSpace.md.hBox,

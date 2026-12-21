@@ -9,7 +9,7 @@ use Tests\Support\ProbesPanelPage;
 use Tests\TestCase;
 
 /**
- * The cells of a panel table, measured in a real Chrome over the CSS the panel serves
+ * The panel kit audit of 2026-11-23 (_ops/design/panel-kit-audit-1123.md, K12 and K17), measured in a real Chrome over the CSS the panel serves
  * (css-pre + css-base, the theme tokens view, the css-ui bundle of public/build/panel/manifest.json, in the page's order):
  *  - K12: a short column of a grid printed one word over several lines ("count|ry" on Roles, "Administrato|r" and "127.0.0.|1" on the Operation
  *    log): the card's overflow-wrap:anywhere is inherited by the cells, and in an auto-layout table it makes a column's least width one letter.

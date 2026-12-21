@@ -25,6 +25,11 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// Container/platform liveness probe: no database, settings, translations, session or cache access.
+Route::get('/health', fn () => response('OK', 200))
+    ->withoutMiddleware('web')
+    ->name('health');
+
 // A hashed panel bundle that a deploy replaced: a page cached before it still asks for the old address (see PanelAssets::currentFileFor).
 Route::get('/build/panel/{file}', function (string $file) {
     $current = \App\Admin\Support\PanelAssets::currentFileFor($file);
@@ -76,6 +81,7 @@ Route::group(
         Route::post('ios-setting', [AppSettingsController::class, 'ios'])->name('ios-setting');
         Route::post('huawi-setting', [AppSettingsController::class, 'hawawi'])->name('huawi-setting');
 
+        Route::post('postAddSitin', [AppSettingsController::class, 'postAddSitin'])->name('postAddSitin');
         // the configs saver the features' settings screens post to: the keys it takes are the features' ('config.writable_key' slot)
         Route::post('update-configs', [ConfigController::class, 'updateConfigs'])->name('update-configs');
         // the third-party settings saver (the Firebase identity, and each feature's own login / video-library / rollout keys: 'settings.third_party_key' slot)

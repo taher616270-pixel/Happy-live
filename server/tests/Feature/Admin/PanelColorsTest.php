@@ -14,7 +14,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * The panel owns six colours (primary, secondary, background, card, text, header); every other colour of the
+ * Owner decision 2026-11-03: the panel owns six colours (primary, secondary, background, card, text, header); every other colour of the
  * app, and the whole dark look, is computed from them. GET colors serves all 58 roles in both looks, always valid, in the same shape.
  */
 class PanelColorsTest extends TestCase
@@ -297,7 +297,7 @@ class PanelColorsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/#[0-9A-Fa-f]{6}\b/', (string) file_get_contents(app_path('Support/PanelColors.php')));
     }
 
-    // ── a named theme owns the colours: the page says so, saving and back-to-default are refused ──
+    // ── a named theme owns the colours (owner decision 11-24): the page says so, saving and back-to-default are refused ──
 
     private function themeSays(mixed $answer): void
     {

@@ -114,7 +114,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind('RedisService', fn($app) => new RedisService());
         $this->app->bind('UserHandling', fn($app) => new UserHandling());
         $this->app->bind('CustomNotification', fn($app) => new CustomNotification());
-        $this->app->bind(\App\Contracts\HostResolver::class, \App\Support\Network\DnsHostResolver::class);
         $this->app->bind(\App\Contracts\PageCatalog::class, \App\Services\Pages\EloquentPageCatalog::class);
         // PORT AccountLinks: a base without account switching links no accounts
         $this->app->bindIf(\App\Support\Accounts\AccountLinks::class, \App\Support\Accounts\NullAccountLinks::class);
@@ -122,8 +121,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singletonIf(\App\Services\Rewards\RewardGrant::class);
         // the reward engine: one list of kinds, the surfaces the paying features declare, the ledger, and the entry the features call
         $this->app->singleton(\App\Rewards\RewardKinds::class);
-        // the boards the features add to the public boards: a list of data, read by whoever shows boards (the base orders and pays nothing)
-        $this->app->singleton(\App\Support\Leaderboards\Leaderboards::class);
         // the balance settlers of a deleted user, agency or BD: each feature that keeps a balance registers its own (the base names none)
         $this->app->singleton(\App\Support\Account\AccountForfeiters::class);
         $this->app->singleton(\App\Rewards\RewardSurfaces::class);
@@ -138,12 +135,6 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bindIf(\App\Contracts\CoinRate::class, \App\Support\NullPorts\NullCoinRate::class);
         // PORT AnimatedMediaPort: a base without the animated_media feature knows still pictures only (the feature binds the real one over this)
         $this->app->bindIf(\App\Contracts\AnimatedMediaPort::class, \App\Support\NullPorts\NullAnimatedMedia::class);
-        // PORT StreamEngine: whoever talks to the realtime engine binds its client over this (bindIf); a base with none talks to nothing: every call answers null, not delivered
-        $this->app->bindIf(\App\Contracts\StreamEngine::class, \App\Support\NullPorts\NullStreamEngine::class);
-        // PORT GiftRooms: the places a gift goes to (audio rooms, live streams) are answered by the features that own them; a base with none finds no place
-        $this->app->bindIf(\App\Contracts\GiftRooms::class, \App\Support\NullPorts\NullGiftRooms::class);
-        // PORT StreamPkBattles: the PK add-on of the streams binds the real one; without it no place is in a battle and nothing is scored
-        $this->app->bindIf(\App\Contracts\StreamPkBattles::class, \App\Support\NullPorts\NullStreamPkBattles::class);
         // P4: the base answers "which areas may this panel account reach" with its fail-closed default; a feature that has
         // areas binds its own (bindIf: whichever provider registers first, the feature's bind() wins).
         $this->app->bindIf(\App\Contracts\AdminRecordScope::class, \App\Services\Admin\DefaultAdminRecordScope::class);
@@ -158,7 +149,19 @@ class AppServiceProvider extends ServiceProvider
         // `php artisan migrate` on an existing install ends with the sync of the rows and texts that live in code (appgo:sync).
         // Not a listener on the command events: the console kernel holds the dispatcher it was built with, before the
         // Octane one below replaces it, so a listener on the container's dispatcher never hears the command.
-        $this->app->extend(\Illuminate\Database\Console\Migrations\MigrateCommand::class, fn ($migrate, $app) => new \App\Console\Commands\SyncingMigrateCommand($app['migrator'], $app[\Illuminate\Contracts\Events\Dispatcher::class]));
+        //
+        // The Octane container runs migrations as a startup health gate. Allow that one invocation to use Laravel's
+        // untouched MigrateCommand so a failure can be isolated from AppSync; normal artisan migrate invocations keep
+        // the post-migration sync. Set APPGO_SKIP_SYNCING_MIGRATE=true only for the startup migrate process.
+        if (! filter_var(env('APPGO_SKIP_SYNCING_MIGRATE', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->app->extend(
+                \Illuminate\Database\Console\Migrations\MigrateCommand::class,
+                fn ($migrate, $app) => new \App\Console\Commands\SyncingMigrateCommand(
+                    $app['migrator'],
+                    $app[\Illuminate\Contracts\Events\Dispatcher::class]
+                )
+            );
+        }
 
         // the Octane event dispatcher replaces the framework's in bootstrap/app.php, before any provider can hold the first one
 
@@ -167,15 +170,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // the week is Sunday to Saturday everywhere: the one place that says so
+        // the week is Sunday to Saturday everywhere (#1314): the one place that says so
         \App\Support\FixedWeek::install();
-        // a scheduled task that starts a day, a week or a month: ->atUtcDay() says so (00:00 GMT whatever APP_TIMEZONE says); a guard test fails on one that does not
-        if (! \Illuminate\Console\Scheduling\Event::hasMacro('atUtcDay')) {
-            \Illuminate\Console\Scheduling\Event::macro('atUtcDay', function () {
-                /** @var \Illuminate\Console\Scheduling\Event $this */
-                return $this->timezone('UTC');
-            });
-        }
 
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
@@ -185,9 +181,6 @@ class AppServiceProvider extends ServiceProvider
                 $this->app['translator']->addJsonPath($dir);
             }
         }
-
-        // the screen the app opens on: the base owns the answer, the features that have a home page register it (App\Support\HomeScreens)
-        \App\Support\VersionPayload::register('home_screen', 'base', fn (): array => \App\Support\HomeScreens::resolve(), public: true);
 
         // the panel's cached fragments (sidebar) move on a write to the tables they are built from, whoever makes it
         \App\Admin\Support\PanelFragmentCache::listen();
@@ -260,7 +253,6 @@ class AppServiceProvider extends ServiceProvider
         // booted() so the package's 'admin' group is already registered.
         $this->app->booted(function () {
             $this->app['router']->pushMiddlewareToGroup('admin', \App\Http\Middleware\AdminRbacGuard::class);
-            $this->app['router']->pushMiddlewareToGroup('admin', \App\Http\Middleware\MarkMenuPageSeen::class);
         });
 
 
@@ -337,10 +329,13 @@ class AppServiceProvider extends ServiceProvider
 
     protected function defineCarbonMacros(): void
     {
-        Carbon::macro('startAndEndOfMonthUTC', function ($year, $month) {
-            [$start, $end] = \App\Support\Boundaries::window('month', Carbon::create($year, $month, 1, 0, 0, 0, 'UTC'));
+        Carbon::macro('startAndEndOfMonthUTC', function ($year, $month, $timezone = 'UTC') {
+            $firstDay = Carbon::create($year, $month, 1, 0, 0, 0, $timezone);
 
-            return [$start->setTimezone('UTC'), $end->setTimezone('UTC')];
+            return [
+                $firstDay->copy()->setTimezone('UTC'),
+                $firstDay->copy()->endOfMonth()->setTimezone('UTC'),
+            ];
         });
     }
 
@@ -362,7 +357,15 @@ class AppServiceProvider extends ServiceProvider
         // title is unchanged.
         $appName = LocalizedText::fromReader(function (string $code) {
             return Cache::rememberForever("settings.app_title_{$code}", function () use ($code) {
-                return Setting::where('key', "app_title_{$code}")->value('value') ?? '';
+                try {
+                    return Setting::where('key', "app_title_{$code}")->value('value') ?? '';
+                } catch (\Throwable $e) {
+                    if (! \App\Support\Database\MissingTable::matches($e, 'settings')) {
+                        throw $e;
+                    }
+
+                    return '';
+                }
             });
         }) ?? (string) config('app.name', 'App Go');
 
@@ -424,7 +427,17 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function setupLanguages(): void
     {
-        Config::set('admin.extensions.multi-language.languages', Language::getEnabledLanguages());
+        try {
+            $languages = Language::getEnabledLanguages();
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e, 'languages')) {
+                throw $e;
+            }
+
+            $languages = [];
+        }
+
+        Config::set('admin.extensions.multi-language.languages', $languages);
         Config::set('admin.logo', Cache::get('app_title', 'Default Title'));
     }
 

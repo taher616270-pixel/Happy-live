@@ -1,5 +1,6 @@
 import 'dart:core';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class EndPoints {
   const EndPoints._();
@@ -44,7 +45,8 @@ class EndPoints {
   static String iosPath = "";
   static String androidPath = "";
 
-  static String get localPath => Platform.isIOS ? iosPath : androidPath;
+  static String get localPath =>
+      kIsWeb ? '' : (Platform.isIOS ? iosPath : androidPath);
 
   static String getImage(String? image) {
     if (image == null || image.isEmpty) return '';

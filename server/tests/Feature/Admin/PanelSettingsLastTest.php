@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * The rule: in every section of the sidebar the settings page is the last item; several settings pages stay together at the
+ * The owner's rule (2026-11-05): in every section of the sidebar the settings page is the last item; several settings pages stay together at the
  * end in their order; what the owner arranged in Menu Order is never moved. The base names no feature: "setting" in the title or the uri says it.
  */
 final class PanelSettingsLastTest extends TestCase

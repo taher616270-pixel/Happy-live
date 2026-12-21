@@ -6,7 +6,7 @@ class BodyThemeBackground extends StatelessWidget {
   /// Base color for the last-resort gradient when no body theme is cached.
   /// Screens that pin their colors pass the theme-independent colour so
   /// the fallback never follows the app theme; null keeps the
-  /// theme-driven [AppRole.accent] default.
+  /// theme-driven [ColorManager.primary] default.
   ///
   /// Passing one also opts the surface OUT of the brand body region: such a screen is
   /// pinned by that same rule, so a page background chosen in the panel must
@@ -20,8 +20,8 @@ class BodyThemeBackground extends StatelessWidget {
 
   Widget _legacy(BuildContext context) {
     // Go through the gate, not the raw cached type: a flat-color row must not
-    // paint, and [AppRole.pagePainted] is what rejects it.
-    if (!AppRole.pagePainted) return _fallback();
+    // paint, and [ColorManager.hasBodyThemeDesign] is what rejects it.
+    if (!ColorManager.hasBodyThemeDesign) return _fallback();
 
     final themeType = HiveManager().getData<String>(
           KeysManager.USER_BOX,
@@ -86,7 +86,7 @@ class BodyThemeBackground extends StatelessWidget {
         gradient: GradientHelper.buildGradientFromHeaderColor(
           // Unchanged for every client: primary is what this fallback has
           // always been derived from.
-          fallbackColor ?? AppRole.accent,
+          fallbackColor ?? ColorManager.primary,
           endColor: fallbackColor != null ? AppRole.fixedDarkBg : null,
         ),
       ),

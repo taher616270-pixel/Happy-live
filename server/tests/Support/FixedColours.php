@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 /**
- * The one reader of "a colour typed into a file" (every colour of the panel is the palette, nothing is typed). It was three
+ * The one reader of "a colour typed into a file" (owner decision 2026-11-03: every colour of the panel is the palette, nothing is typed). It was three
  * readers with three lists (the panel's guard: the hex and the functions, and only in the base; a module's guard: its own names, its own functions), and a
  * colour written in a shape one list did not know ("color: Highlight", "lab()") passed the other two. This is the one list: a guard that wants to know what a
  * colour typed into a file is calls it. A guard of a feature should call it instead of keeping a list of names and functions of its own; until it does, it reads its own.
@@ -57,7 +57,7 @@ final class FixedColours
     public const VENDOR = ['/Resources/public/vendor/'];
 
     /**
-     * the palette file of an event plugin, of an event module only (Modules/Event*; the same file in any other module is counted): each event is a plugin with its OWN look and its colours are typed in one file, Resources/public/events/<plugin>/tokens.css,
+     * the palette file of an event plugin, of an event module only (Modules/Event*; the same file in any other module is counted) (owner 2026-11-13, confirmed 11-15): each event is a plugin with its OWN look and its colours are typed in one file, Resources/public/events/<plugin>/tokens.css,
      * custom properties only (Events' EventPluginPaletteTest holds that); the page never reads the app or panel theme. That file IS the palette, so it is not counted as a colour typed into a module;
      * the plugin's look.css, its views and every other file of the module are counted as before.
      */

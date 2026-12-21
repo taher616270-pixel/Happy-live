@@ -11,7 +11,7 @@ use Tests\Support\PanelCssReader as Css;
 use Tests\TestCase;
 
 /**
- * The login-method tabs (x-panel.tabs variant="pill"): every pill was underlined like a link, and in the dark look the pill the admin is on was a
+ * Khaled, 2026-11-10 (the login-method tabs, x-panel.tabs variant="pill"): every pill was underlined like a link, and in the dark look the pill the admin is on was a
  * chip 1.12:1 from its strip (the card colour on a strip of the text colour at 9%), told apart by its weight alone. The pill that is chosen is now the brand pill, a 1px line
  * of the brand edge and the active text, for any six, in both looks; the ones that are not read as text on the strip; and no tab is underlined.
  * Measured the way PanelActiveItemIsSeenForAnySixTest measures the item the admin is on: the rules as written, the real tokens of the six.

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:general/src/core/index.dart';
 
 /// The page of a screen: background, top bar and bottom slots in one place, instead of a raw
@@ -21,7 +22,7 @@ class AppScaffold extends StatelessWidget {
     this.resizeToAvoidBottomInset,
     this.extendBodyBehindAppBar = false,
     this.appBar,
-    this.headerMode = HeaderMode.inner,
+    this.headerMode,
   });
 
   final Widget body;
@@ -43,9 +44,7 @@ class AppScaffold extends StatelessWidget {
 
   /// A ready-made bar (a conversation header, a tabs bar) used instead of the plain one; [title], [leading] and [actions] are then ignored.
   final PreferredSizeWidget? appBar;
-
-  /// [HeaderMode.main] only for the pages of the bottom tabs (the big header that melts into the page); every other page wears the small clean one.
-  final HeaderMode headerMode;
+  final HeaderMode? headerMode;
 
   @override
   Widget build(BuildContext context) {
@@ -76,15 +75,8 @@ class AppScaffold extends StatelessWidget {
             color: bg,
             child: Stack(
               children: [
-                // main: the fade starts below the bar AND what hangs under it (tabs). inner: the header is the status bar and the toolbar only, with a clean edge; tabs, search and content sit on the page colour.
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: headerMode == HeaderMode.main
-                      ? ThemeHeader(fadeTo: bg, solidUntil: ThemeHeader.barReach(context, bar))
-                      : ThemeHeader.inner(reach: ThemeHeader.toolbarReach(context, bar)),
-                ),
+                // The fade starts below the bar AND what hangs under it (tabs): ink on them is read on the full colour.
+                Positioned(top: 0, left: 0, right: 0, child: ThemeHeader(fadeTo: bg, solidUntil: ThemeHeader.barReach(context, bar))),
                 ThemeHeaderScope(child: scaffold),
               ],
             ),

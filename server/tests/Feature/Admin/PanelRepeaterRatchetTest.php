@@ -8,7 +8,7 @@ use Tests\Support\PanelRepeaterScanner;
 require_once dirname(__DIR__, 2) . '/Support/PanelRepeaterScanner.php';
 
 /**
- * "Many rows of the same thing" has ONE way in the panel, <x-panel.repeater>. No page builds its own add-row function,
+ * Owner (2026-11-13): "many rows of the same thing" has ONE way in the panel, <x-panel.repeater>. No page builds its own add-row function,
  * clones its own row template by __INDEX__, or appends its own BLANK_* empty rows. The ceiling is tests/baselines/panel-repeater-ratchet.json
  * (the places that exist today, each to be moved onto the component by its owner); it only goes down.
  */

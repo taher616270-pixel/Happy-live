@@ -365,7 +365,7 @@ final class FeatureInstallerTest extends TestCase
         return $this->signedInstaller($dir, $slug);
     }
 
-    private function oldShapedUser(): int
+    private function meowShapedUser(): int
     {
         DB::statement("ALTER TABLE `users` ADD COLUMN `jt_old` bigint unsigned DEFAULT '0' COMMENT 'رصيد كوين'");
         DB::table('users')->where('id', 987654)->delete();
@@ -387,7 +387,7 @@ final class FeatureInstallerTest extends TestCase
     public function test_a_users_column_the_feature_renames_keeps_its_value_and_the_install_goes_through(): void
     {
         try {
-            $id = $this->oldShapedUser();
+            $id = $this->meowShapedUser();
             $installer = $this->renameModule('JtRen', 'jtren', 'rename');
             $plan = $installer->plan('jtren');
             $this->assertSame([], $plan['errors']);
@@ -404,7 +404,7 @@ final class FeatureInstallerTest extends TestCase
     public function test_a_feature_that_declares_a_rename_but_only_drops_the_old_column_is_refused(): void
     {
         try {
-            $this->oldShapedUser();
+            $this->meowShapedUser();
             $installer = $this->renameModule('JtRenDrop', 'jtrendrop', 'drop');
 
             try {
@@ -434,7 +434,7 @@ final class FeatureInstallerTest extends TestCase
     public function test_a_server_that_already_has_the_new_column_and_the_old_one_is_refused_when_the_migration_only_drops_the_old(): void
     {
         try {
-            $this->oldShapedUser();
+            $this->meowShapedUser();
             Schema::table('users', fn ($t) => $t->unsignedBigInteger('jt_new')->nullable()->default(0));
             $installer = $this->renameModule('JtRenBoth', 'jtrenboth', 'drop');
 
@@ -454,7 +454,7 @@ final class FeatureInstallerTest extends TestCase
     public function test_a_new_column_added_while_the_old_one_is_dropped_without_the_values_is_refused_with_both_numbers(): void
     {
         try {
-            $this->oldShapedUser();
+            $this->meowShapedUser();
             $installer = $this->renameModule('JtRenAdd', 'jtrenadd', 'add_drop');
 
             try {
@@ -494,7 +494,7 @@ final class FeatureInstallerTest extends TestCase
     public function test_the_base_table_net_still_reports_the_values_that_were_not_carried_when_the_guard_is_off(): void
     {
         try {
-            $this->oldShapedUser();
+            $this->meowShapedUser();
             $installer = $this->renameModule('JtRenAdd', 'jtrenadd', 'add_drop');
 
             $this->withoutTheDropGuard(function () use ($installer) {

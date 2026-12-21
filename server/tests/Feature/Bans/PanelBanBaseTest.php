@@ -13,7 +13,7 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * base.
+ * base (owner decisions 17 Sep).
  *
  * A panel ban is either a full ban on account / device / network, or a custom
  * ban that forbids chosen actions, each for one of six preset durations

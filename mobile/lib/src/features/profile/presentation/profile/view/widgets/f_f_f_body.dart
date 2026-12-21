@@ -51,7 +51,6 @@ class FFLFBody extends StatelessWidget {
                 count: '${data?.extras.integer('total_views') ?? "0"}',
                 title: StringManager.views.tr(),
                 unreadKey: null,
-                // A count only: no views list opens from it, so it is not a button.
                 onTap: () {},
               ),
             ),

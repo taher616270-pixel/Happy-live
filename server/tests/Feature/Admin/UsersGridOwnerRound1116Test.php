@@ -15,7 +15,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * The users list: the devices are inside the user (the profile's Devices tab), not a column; a user's lines (UID, then the
+ * The users list, owner 11-16: the devices are inside the user (the profile's Devices tab), not a column; a user's lines (UID, then the
  * features' own numbers) sit under the name in ONE cell, each on one line; the row's reports are in the three dots, not a column.
  */
 class UsersGridOwnerRound1116Test extends TestCase

@@ -16,16 +16,9 @@
             <x-panel.form-section :title="$platformLabel" :description="$store" :icon="$icon">
                 @foreach (['min_version' => __('admin.minimum_version'), 'current_version' => __('admin.current_version')] as $key => $versionLabel)
                     <x-panel.field :label="$versionLabel" :for="'av_' . $os . '_' . $key" :hint="$os === 'ios' ? __('Build number (CFBundleVersion)') : __('Build number (versionCode)')">
-                        <input type="number" id="av_{{ $os }}_{{ $key }}" name="{{ $os }}_{{ $key }}" min="0" @if ($key === 'min_version') list="av_{{ $os }}_builds" @endif value="{{ settings()->get($os . '_' . $key) }}" class="pnl-input" dir="ltr" placeholder="0">
+                        <input type="number" id="av_{{ $os }}_{{ $key }}" name="{{ $os }}_{{ $key }}" min="0" value="{{ settings()->get($os . '_' . $key) }}" class="pnl-input" dir="ltr" placeholder="0">
                     </x-panel.field>
                 @endforeach
-                {{-- builds an older server stored (code and name side by side), a suggestion only: the admin picks one or types a code; no phone writes this list any more --}}
-                @php($avBuilds = json_decode((string) (settings()->get($os . '_version_names') ?? '[]'), true))
-                <datalist id="av_{{ $os }}_builds">
-                    @foreach (is_array($avBuilds) ? $avBuilds : [] as $avCode => $avName)
-                        <option value="{{ $avCode }}">{{ $avCode }} - {{ $avName }}</option>
-                    @endforeach
-                </datalist>
                 {{-- hidden 0 + switch 1: the controller stores the raw value; the app is forced only when it is 1 AND its build is below the minimum --}}
                 <x-panel.field :label="__('Store URL')" :for="'av_' . $os . '_link'" :hint="__('Where the app sends a user who must update')">
                     <input type="url" id="av_{{ $os }}_link" name="{{ $os }}_link" value="{{ $settings[$os . '_link'] ?? '' }}" class="pnl-input" dir="ltr" placeholder="https://">

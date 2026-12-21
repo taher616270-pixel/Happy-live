@@ -74,7 +74,7 @@ class ProfileNameController extends Controller
             // a refusal caused by what the user sent (a moving picture without the VIP privilege, a file of the wrong type or size, a missing date of birth): the app shows its translated message, with the status it carries (422)
             return Common::apiResponse(false, $e->getMessage(), null, $e->getStatusCode());
         } catch (Exception $e) {
-            // anything else is a fault of the server (a QueryException, a bare \Exception from a deeper layer): the user gets a generic text, the real one goes to the log only.
+            // #380: anything else is a fault of the server (a QueryException, a bare \Exception from a deeper layer): the user gets a generic text, the real one goes to the log only.
             \Log::error('ProfileNameController::update failed', [
                 'class' => get_class($e),
                 'error' => $e->getMessage(),
@@ -85,7 +85,7 @@ class ProfileNameController extends Controller
     }
 
     /**
-     * The app re-registers its FCM token mid-session (it can rotate).
+     * #661: the app re-registers its FCM token mid-session (it can rotate).
      * Identity is the token's user only; any user_id in the body is ignored.
      */
     public function notificationId(Request $request)

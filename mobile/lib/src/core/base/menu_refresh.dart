@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:general/src/core/base/menu_places.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/user_data/user_data_bloc.dart';

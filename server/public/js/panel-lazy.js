@@ -1,6 +1,6 @@
 /*
  * Small shared helpers loaded in the head: panelReady, and panelLoadScript which loads a heavy third-party
- * script the first time something needs it, so the panel does not ship it on every page. The feature that owns the
+ * script the first time something needs it, so the panel does not ship it on every page (issue 445). The feature that owns the
  * script knows its URL.
  *
  *   window.panelLoadScript('key', url, function () { return typeof window.Lib !== 'undefined'; }, function () { new Lib(...); });
@@ -37,7 +37,7 @@
     }
 
     /*
-     * The panel's page scripts start with panelReady(fn) instead of $(fn).
+     * The panel's page scripts start with panelReady(fn) instead of $(fn) (issue 440 inventory).
      * jQuery 2.1.4 runs its ready list without a try/catch: one handler that throws cancels every
      * $(fn) registered after it, and with them laravel-admin's own pjax and sidebar setup.
      * A DOMContentLoaded listener never had that problem; panelReady keeps it that way. It also

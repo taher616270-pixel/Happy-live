@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** The review of phase 1: every hole it proved is shut here, each with the shape that opened it. */
+/** The review of phase 1 (adam, 11-09): every hole he proved is shut here, each with the shape that opened it. */
 class SecretsReviewFixesTest extends TestCase
 {
     use DatabaseTransactions;

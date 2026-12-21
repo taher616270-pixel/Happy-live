@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Schema;
  * next boot). It never runs a DDL statement and never deletes data: the feature's tables, columns, rows, settings and
  * migration records stay as they are, and the plan prints exactly what stays (the data fate report). What it does delete
  * is the panel the feature planted: its menu rows (and the role links to them), its permissions, and the ownership records
- * of both in feature_panel_rows; a reinstall plants them again. A switch, menu row or permission that a feature which stays still carries (an
- * add-on taken into its parent: legacy_switches, the same uri, the same permission key) is not closed or deleted.
+ * of both in feature_panel_rows; a reinstall plants them again.
  *
  * plan() is read-only and is what the dry-run prints. apply() plans again under the caller's lock and refuses if
  * anything is blocking, so a removal can never run on a stale plan.
@@ -78,7 +77,6 @@ final class FeatureRemover
             $step = [
                 'module' => (string) $m['module'],
                 'app_switch' => is_string($m['app_switch'] ?? null) ? $m['app_switch'] : $s,
-                'switch_kept_for' => null,
                 'dependents' => $registry->dependents($s),
                 'preflight' => [],
                 'accept' => [],
@@ -88,15 +86,6 @@ final class FeatureRemover
                 'notes' => [],
                 'data' => $this->dataFate($m),
             ];
-
-            // a switch a staying feature carries too (its app_switch, or a legacy_switches entry: an add-on it took in) stays open
-            foreach ($registry->all() as $other => $om) {
-                if (! in_array($other, $order, true)
-                    && (($om['app_switch'] ?? $other) === $step['app_switch'] || in_array($step['app_switch'], (array) ($om['legacy_switches'] ?? []), true))) {
-                    $step['switch_kept_for'] = (string) $other;
-                    break;
-                }
-            }
 
             // the manifest on disk must pass the same validator as at install time BEFORE any command of it runs
             $violations = $this->violations($step['module']);
@@ -202,34 +191,16 @@ final class FeatureRemover
         $statuses = new ModuleStatuses($this->statusesFile);
         $done = ['removed' => [], 'closed' => [], 'restart' => []];
         $registry = $this->registry();
-        // a switch that a feature later in this plan carries too closes at that feature's step: a cascade that stops before it leaves it working
-        $closesWith = [];
-        foreach ($plan['order'] as $i => $slug) {
-            $step = $plan['steps'][$slug];
-            if ($step['switch_kept_for'] !== null) {
-                continue;
-            }
-            $carrier = $slug;
-            foreach (array_slice($plan['order'], $i + 1) as $later) {
-                $lm = $registry->get($later) ?? [];
-                if (($lm['app_switch'] ?? $later) === $step['app_switch'] || in_array($step['app_switch'], (array) ($lm['legacy_switches'] ?? []), true)) {
-                    $carrier = $later;
-                }
-            }
-            $closesWith[$carrier][] = $step['app_switch'];
-        }
         foreach ($plan['order'] as $slug) {
             $step = $plan['steps'][$slug];
             $manifest = $registry->get($slug); // read before the module is switched off: a disabled module is no longer on the registry
             // closed first: if switching the module off fails, the feature is closed (404) but nothing is half-removed
-            foreach (array_values(array_unique($closesWith[$slug] ?? [])) as $switch) {
-                if (Schema::hasTable('app_features')
-                    && DB::table('app_features')->where('slug', $switch)->update(['status' => 0, 'updated_at' => now()]) > 0) {
-                    $done['closed'][] = $switch;
-                }
-                // a write straight to the table skips the model's hook: the remembered "open" would keep answering
-                \App\Services\AppFeatureService::forgetStatus((string) $switch);
+            if (Schema::hasTable('app_features')
+                && DB::table('app_features')->where('slug', $step['app_switch'])->update(['status' => 0, 'updated_at' => now()]) > 0) {
+                $done['closed'][] = $step['app_switch'];
             }
+            // a write straight to the table skips the model's hook: the remembered "open" would keep answering
+            \App\Services\AppFeatureService::forgetStatus((string) $step['app_switch']);
             $statuses->disable($step['module']);
             FeatureAssets::unpublish(
                 $this->modulesPath . '/' . $step['module'],
@@ -237,8 +208,7 @@ final class FeatureRemover
             );
             // its notifications go with it (the rows and the keys of their texts, in one transaction)
             NotificationTemplates::removeFeature($slug);
-            // nothing of an uninstalled feature appears in the panel: its menu rows go with it. A feature later in a cascade still counts as staying
-            // until its own step, so a cascade that stops half-way never leaves an installed feature without its page or permission
+            // nothing of an uninstalled feature appears in the panel: its menu rows go with it
             if ($manifest !== null) {
                 $staying = array_values(array_filter($registry->all(), fn ($m, $k) => $k !== $slug && ! in_array($k, $done['removed'], true), ARRAY_FILTER_USE_BOTH));
                 (new PanelSlotsApplier())->remove($manifest, $slug, $staying);

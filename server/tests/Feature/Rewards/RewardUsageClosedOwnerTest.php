@@ -12,7 +12,7 @@ use Tests\Feature\Regression\RegressionTestCase;
 
 /**
  * A feature the admin switched off keeps its provider booted, so its reporter stays registered. Its rewards pay nothing now and pay again when the feature
- * opens, so the item they name is NOT deletable: usedBy() answers every owner and the delete guards ask it. A screen that lists what is
+ * opens, so (owner, 2026-11-04) the item they name is NOT deletable: usedBy() answers every owner and the delete guards ask it. A screen that lists what is
  * paid now asks usedByOpenOwners(), which skips the closed ones.
  */
 final class RewardUsageClosedOwnerTest extends RegressionTestCase

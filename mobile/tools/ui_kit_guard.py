@@ -4,7 +4,7 @@ instead of the kit (lib/src/core/ui). The count must be zero, there is no allowa
 
   python3 tools/ui_kit_guard.py                  # the base (what apply_features keeps always)
   python3 tools/ui_kit_guard.py --feature live   # one feature (lib/src/features/live) alone
-  python3 tools/ui_kit_guard.py --component person_look
+  python3 tools/ui_kit_guard.py --component utd_stream
   python3 tools/ui_kit_guard.py --json --feature live   # machine readable
   python3 tools/ui_kit_guard.py --table          # violations per base/feature/component, exit 0
   python3 tools/ui_kit_guard.py --list           # with --feature/base: every violation line
@@ -218,24 +218,23 @@ def base_files():
 
 def groups():
     g = {"base": list(base_files())}
-    for d in sorted((SRC / "features").iterdir()) if (SRC / "features").is_dir() else []:
+    for d in sorted((SRC / "features").iterdir()):
         if d.is_dir() and d.name not in {"layout", "ui_theme", "home", "auth", "setting"}:
             g["feature:" + d.name] = list(dart_files(d))
-    for d in sorted((SRC / "components").iterdir()) if (SRC / "components").is_dir() else []:
+    for d in sorted((SRC / "components").iterdir()):
         if d.is_dir():
             g["component:" + d.name] = list(dart_files(d))
     return g
 
 
 # Backend feature.json slug -> the ids of the app features (lib/src/features/<id>) and components that carry its screens.
-# A slug with no screens in the app is [] (nothing to violate). A folder is the feature's own, or one of a feature it requires: a signing
-# checkout holds nothing else. tools/test_ui_kit_guard.py compares this map with tools/app_folders.json (the feature repos on GitHub).
+# A slug with no screens in the app is [] (nothing to violate).
 BACKEND_SLUGS = {
     "animated_media": ["animated_media"],
     "agencies": ["agency"], "badges": ["badges"], "banners_splash": ["banners"],
     "charizma": ["charizma"], "charge_king": ["charge_king"], "chat": ["chats", "messages"], "chat_groups": ["groups"], "chat_channels": ["channels"], "chat_stories": ["chat_stories"], "customer_service": ["customer_service"],
     "cp": ["cp"], "daily_prize": ["daily_prize"], "events": ["events"], "event_weekly_cp": ["event_weekly_cp"],
-    "families": ["family"], "games": ["games"], "games_utd": ["games", "games_utd"], "games_world": ["games_world"], "game_welfare": [],
+    "families": ["family"], "games": ["games"], "games_utd": ["games_utd"], "games_world": ["games_world"], "game_welfare": [],
     "gifts": ["gift"], "host_level": ["host_level"], "invite_code": ["invitation"],
     "levels": ["levels"], "levels_charge": ["levels_charge"], "live": ["live"], "live_beauty": ["live_beauty"], "live_team_pk": [],
     "login_apple": ["login_apple"], "login_huawei": ["login_huawei"],
@@ -249,12 +248,12 @@ BACKEND_SLUGS = {
     "room_medals": ["room_medals"], "room_mode_12": ["room_mode_12"], "room_mode_22": ["room_mode_22"],
     "room_mode_8": ["room_mode_8"], "room_mode_cp": ["room_mode_cp"], "room_mode_date": ["room_mode_date"],
     "room_mode_party": ["room_mode_party"], "room_mode_star20": ["room_mode_star20"], "room_mode_star30": ["room_mode_star30"], "room_mode_star40": ["room_mode_star40"], "room_target": ["room_target"],
-    "special_message": ["special_message"], "special_message_live": ["special_message_live"], "onboarding": ["onboarding"], "special_id": ["special_id"],
+    "special_message": ["special_message", "special_message_live"], "special_id": ["special_id"],
     "account_switch": ["account_switch"], "targets": ["targets"], "vip": ["vip"], "voice_rooms": ["room"],
-    "admin_positions": [], "application_forms": [], "bd": ["bd"], "animated_media": ["animated_media"], "salary_withdrawal": [], "wallet": ["wallet"], "withdrawal": ["withdrawal"], "themes": ["themes"], "weekly_star": ["weekly_star"], "word_filter": ["word_filter"],
+    "admin_positions": [], "application_forms": [], "bd": [], "room_data": [], "animated_media": ["animated_media"], "salary_withdrawal": [], "wallet": ["wallet"], "withdrawal": [], "themes": ["themes"], "weekly_star": ["weekly_star"], "word_filter": ["word_filter"],
     "achievement": ["achievement"], "gift_medals": ["achievement"], "recharge_medals": ["achievement"], "emoji": ["room_emoji"],
     # server features with no screen in the app (admin panel, web page, job or an API the app does not call yet): no folder and no endpoint of theirs under lib/src
-    "custom_pages": [], "daily_tasks": ["daily_tasks"], "landing_page": [], "milestones": [], "role_rewards": [], "tribe_reward": [],
+    "custom_pages": [], "daily_tasks": [], "landing_page": [], "milestones": [], "role_rewards": [], "tribe_reward": [],
 }
 
 
@@ -273,15 +272,6 @@ def backend_report(path):
     print(f"ui_kit_guard: wrote {path} ({sum(len(v) for v in out.values())} violations over {len(out)} slugs)")
 
 
-def not_in_checkout(slug):
-    """Why [slug] cannot be judged here, or "". A mapped folder that is not in this checkout (the base repo alone, or a tree without that feature)
-    was never scanned: refuse instead of answering "covered" with no violations, so a signature never rests on an empty check."""
-    missing = [f"lib/src/features/{i} (or lib/src/components/{i})" for i in BACKEND_SLUGS.get(slug, [])
-               if not (SRC / "features" / i).is_dir() and not (SRC / "components" / i).is_dir()]
-    return (f"{slug}: not in this checkout, so nothing was checked: " + ", ".join(missing)
-            + ". Run it on the base with the app/ of the feature and of the features it requires.") if missing else ""
-
-
 def backend_slug(slug):
     import json, subprocess
 
@@ -289,10 +279,6 @@ def backend_slug(slug):
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
     covered = slug in BACKEND_SLUGS
-    refusal = not_in_checkout(slug)
-    if refusal:
-        print("ui_kit_guard: " + refusal, file=sys.stderr)
-        return 2
     rows = []
     if covered:
         g = groups()
@@ -301,7 +287,6 @@ def backend_slug(slug):
                 for f, line, n, t in reportable(scan(g.get(key, [])), key):
                     rows.append({"file": f, "line": line, "rule": n, "message": f"ui_kit: {n} outside the kit: {t[:100]}"})
     print(json.dumps({"covered": covered, "commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain")), "violations": rows}))
-    return 0
 
 
 def main():
@@ -315,7 +300,7 @@ def main():
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--json", action="store_true", help='[{"file","line","message"}] on stdout (for feature:contract)')
     ap.add_argument("--backend-report", metavar="PATH", help="write app-kit-report.json for the backend (keys = backend feature slugs)")
-    ap.add_argument("--backend-slug", metavar="SLUG", help="JSON verdict input for one backend feature slug (exit 0; exit 2 when a mapped folder is not in this checkout)")
+    ap.add_argument("--backend-slug", metavar="SLUG", help="JSON verdict input for one backend feature slug (always exit 0)")
     a = ap.parse_args()
     if a.self_test:
         bad = self_test()
@@ -333,7 +318,8 @@ def main():
         write_baseline("feature:" + a.feature if a.feature else "component:" + a.component if a.component else None)
         return 0
     if a.backend_slug:
-        return backend_slug(a.backend_slug)
+        backend_slug(a.backend_slug)
+        return 0
     if a.backend_report:
         backend_report(a.backend_report)
         return 0

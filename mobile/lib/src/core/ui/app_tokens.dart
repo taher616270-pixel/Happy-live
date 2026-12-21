@@ -51,11 +51,8 @@ abstract final class AppSize {
   static const double avatarLg = 64;
 }
 
-/// The one name a screen reads a colour by. Every colour of the app, a role of the
-/// panel for the look in force or the ink worked out from one, is asked for here. [ColorManager], [PanelColors], [AppPalette] and [LegacyColors]
-/// are the base's own machinery that turns the panel's answer into these values (lib/src/core/ui, core/theme, the boot): a screen of the base
-/// names none of them, and a feature only as many times as test/architecture/colour_one_name_baseline.json still allows it (a ceiling that only
-/// goes down). The kit never holds a colour of its own.
+/// Colour roles of the UI kit, read from the panel's roles for the look in force ([ColorManager.role]). The kit never
+/// holds a colour of its own.
 abstract final class AppRole {
   static PanelPalette get _r => ColorManager.role;
 
@@ -67,104 +64,9 @@ abstract final class AppRole {
   static Color get textSecondary => ColorManager.secondaryText;
   static Color get accent => ColorManager.primary;
 
-  /// The panel's `secondary` and `tertiary` roles.
-  static Color get secondary => _r.secondary;
-  static Color get tertiary => _r.tertiary;
-
-  /// The palette's second accent when the look has one (a gradient's other end), else null.
-  static Color? get accentSecondary => ColorManager.palette.accentSecondary;
-
-  /// The stops of a tab bar's gradient when the look has one, else null.
-  static List<Color>? get tabBarGradient => ColorManager.palette.tabBarGradient;
-
-  /// The page of a screen: the `background` role, or the body theme's own when the panel paints the page.
-  static Color get page => ColorManager.scaffoldBg;
-
-  /// The page of a screen that sits one step apart from [page] (a second level, a list under a header).
-  static Color get pageAlt => ColorManager.scaffoldBgAlt;
-
-  /// The `background` role of the look in force, whatever the body theme paints.
-  static Color get background => ColorManager.background;
-
-  /// The fill of a bottom sheet.
-  static Color get sheet => ColorManager.sheetBg;
-
-  /// A card on [page]: the `card` role, or the body theme's own card when the panel paints the page. [surface] is the `card` role itself.
-  static Color get card => ColorManager.surfaceCardColor;
-
-  /// The fill of a field.
-  static Color get field => ColorManager.fieldFill;
-
-  /// The ink of an icon on [page] and on [card].
-  static Color get icon => ColorManager.iconColor;
-
-  /// [header] is the INK on the top bar of the home pages (the `on_header` role), not a fill: the fill is [bar]. [headerBand] is the band
-  /// behind it (`header_band`).
-  static Color get header => ColorManager.headerColor;
-  static Color get headerBand => ColorManager.headerBg;
-
-  /// The page as a gradient: `background` down to `background_end`.
-  static LinearGradient get pageGradient => ColorManager.bodyBackgroundGradient;
-
-  /// The two stops of the backdrop behind a dark page (`backdrop_top`, `backdrop_bottom`).
-  static Color get backdropTop => _r.backdropTop;
-  static Color get backdropBottom => _r.backdropBottom;
-
-  /// The scrim behind a dialog.
-  static Color get dialogScrim => ColorManager.dialogScrim;
-
-  /// The base and the moving highlight of a loading shimmer.
-  static Color get shimmerBase => _r.shimmerBase;
-  static Color get shimmerHighlight => _r.shimmerHighlight;
-
-  /// The discs of a picture-less avatar (initials), and the plain person mark.
-  static List<Color> get avatarInitials => _r.avatarInitials;
-  static Color get avatarPlaceholder => _r.avatarPlaceholder;
-
-  /// The bottom bar: its fill, the ink of the open tab and of the others, and the region the panel paints it with (null: [navBar] flat).
-  static Color get navBar => ColorManager.bottomNavColor;
-  static Color get navActive => ColorManager.bottomNavActiveColor;
-  static Color get navInactive => ColorManager.bottomNavInactiveColor;
-  static RegionBackgroundData? get navRegion => ColorManager.navRegion;
-
-  /// The panel set the colours of the bars itself (a chosen region): its ink is worked out from them, not from the page.
-  static bool get barColorsAreExplicit => ColorManager.barColorsAreExplicit;
-
-  /// The intro page without a video: its ink, its deep end and its three soft circles (the dark column of the panel).
-  static Color get welcomeInk => ColorManager.welcomeInk;
-  static Color get welcomeDeep => ColorManager.welcomeDeep;
-  static List<Color> get welcomeGlow => ColorManager.welcomeGlow;
-
-  /// True while the look in force is the dark one.
-  static bool get isDark => ColorManager.palette.isDark;
-
-  /// The whole palette of the look in force, and the one fixed dark palette, for a page that hands a palette around (the welcome card).
-  static AppPalette get palette => ColorManager.palette;
-  static AppPalette get darkPalette => AppPalette.defaultDark;
-
-  /// The LIGHT column of the panel whatever the look in force is: only the files test/architecture/fixed_hue_guard_test.dart lists with a reason.
-  static PanelPalette get fixedLight => PanelColors.of(Brightness.light);
-
-  /// The ink worked out from a colour (WCAG contrast, CIELAB distance): the same functions as [ColorManager]'s, by this name.
-  static const inkOn = ColorManager.inkOn;
-  static const readableInk = ColorManager.readableInk;
-  static const contrastRatio = ColorManager.contrastRatio;
-  static const colorDistance = ColorManager.colorDistance;
-  static const tintedInk = ColorManager.tintedInk;
-  static const fadedInk = ColorManager.fadedInk;
-  static const inkOnOwnWash = ColorManager.inkOnOwnWash;
-  static const fillForInk = ColorManager.fillForInk;
-  static const ringOver = ColorManager.ringOver;
-  static const inkOverHeaderBand = ColorManager.inkOverHeaderBand;
-
-  /// A [BoxDecoration] of an elevated [card], and a gradient of a region the panel paints (its stops, direction and order).
-  static const cardDecoration = ColorManager.cardDecoration;
-  static const regionGradient = ColorManager.buildRegionGradient;
-
   /// True while the panel paints the page itself (an image or gradient body theme): the bar then
   /// stays transparent over it, as the app theme makes every bar.
-  static bool get pagePainted => ColorManager.hasBodyThemeDesign;
-  static bool get _pagePainted => pagePainted;
+  static bool get _pagePainted => ColorManager.hasBodyThemeDesign;
 
   /// Fill of a page's top bar: the `header` role, transparent over a painted page.
   static Color get bar => _pagePainted ? ColorManager.transparent : _r.header;

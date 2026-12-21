@@ -11,7 +11,7 @@ use Tests\Concerns\LeavesTheDatabaseAsItFoundIt;
 use Tests\TestCase;
 
 /**
- * The 35 permission rows no screen checks are retired. The migration keeps each row, its types
+ * Owner decision 2026-11-13: the 35 permission rows no screen checks (Meow upgrade rehearsal, Q2) are retired. The migration keeps each row, its types
  * and every grant of it in `<table>_dead_gates_backup_20261113`, then takes them; the exact slugs also stand in PermissionTypeSeeder::RETIRED_SLUGS.
  * A live gate whose name looks like one of them (`custom-pages`, `black-lists`) is never touched.
  */

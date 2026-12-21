@@ -10,7 +10,7 @@ use App\Support\IdSearch;
 
 /**
  * The person a typed number names, for every place that gives something of value away by a typed number: the VIP's recipient lookup and dedicate form,
- * and the store's dedicate form (one way of gifting, one resolver). The number is his public number, the special id he
+ * and the store's dedicate form (owner 2026-11-29, tracker 144: one way of gifting, one resolver). The number is his public number, the special id he
  * wears, or one he changed away from while he still holds it (scope searchByUid). A gift is money, so the scope's own fallback to the internal id
  * (users.id) is dropped, and two matches name nobody (never a guess).
  */

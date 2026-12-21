@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
 import 'package:general/src/core/base/place_actions.dart';
-import 'package:general/src/core/services/auth_service.dart';
 import 'package:general/src/core/services/connectivity_service.dart';
 import 'package:general/src/core/network/swallowed.dart';
 
@@ -23,15 +22,23 @@ abstract final class SettingsFetcher {
   static Stream<bool> Function() connectivity =
       () => ConnectivityService().connectionStream;
 
+  static final ValueNotifier<bool> _exhausted = ValueNotifier<bool>(false);
+
+  /// True when every try has gone unanswered (the server is down while the network is up): a screen
+  /// shows a retry button instead of loading forever. Back to false when [request] runs again or an answer comes.
+  static ValueListenable<bool> get exhausted => _exhausted;
+
   static Timer? _timer;
   static int _attempt = 0;
   static StreamSubscription<bool>? _network;
 
-  /// Signed out: nothing is asked (the route needs the token). Fires the request now (a new start: the attempts count from zero) and
-  /// arms the retries.
+  /// Starts a bounded fetch cycle even when the token cache is not ready yet.
+  /// The settings route is authenticated, so _fire sends only after a token
+  /// appears; the retry timer still runs meanwhile and eventually exposes the
+  /// retry state instead of leaving the chat tab loading forever.
   static void request() {
-    if (!AuthService().isAuthenticated) return;
     _attempt = 0;
+    _exhausted.value = false;
     _bindNetwork();
     _fire();
   }
@@ -39,7 +46,22 @@ abstract final class SettingsFetcher {
   static void _fire() {
     _timer?.cancel();
     _timer = null;
-    PlaceActions.fire('app.settings', {'op': 'fetch'});
+    // Settings are optional for the first paint. Bound the request and
+    // consume every failure so a missing settings table / offline API cannot
+    // leave an unhandled async error or hold the UI on a loader.
+    // RealtimeLinks.start() is called for an authenticated session. Do not
+    // silently suppress this request based on a second, potentially stale
+    // synchronous auth-cache read: the Dio interceptor attaches the current
+    // bearer token and handles a genuinely missing/expired session (401).
+    unawaited(PlaceActions.run('app.settings', {'op': 'fetch'})
+        .timeout(const Duration(seconds: 12))
+        .then((outcome) {
+          if (!outcome.ok) {
+            debugPrint('[SettingsFetcher] settings unavailable: ${outcome.error ?? 'no response'}');
+          }
+        }).catchError((Object error, StackTrace stack) {
+          debugPrint('[SettingsFetcher] settings request failed: $error');
+        }));
     if (RemoteAppConfig.settingsAnswered) return;
     final last = _attempt >= maxAttempts;
     var wait = firstDelay * (1 << _attempt);
@@ -47,16 +69,20 @@ abstract final class SettingsFetcher {
     if (!last) _attempt++;
     _timer = Timer(wait, () {
       _timer = null;
-      if (RemoteAppConfig.settingsAnswered || !AuthService().isAuthenticated) return;
-      if (last) return;
+      if (RemoteAppConfig.settingsAnswered) return;
+      if (last) {
+        _exhausted.value = true;
+        return;
+      }
       _fire();
     });
   }
 
-  /// The settings answer has been applied: the retries stop.
+  /// The settings answer has been applied: the retries stop and [exhausted] clears.
   static void answered() {
     _timer?.cancel();
     _timer = null;
+    _exhausted.value = false;
   }
 
   static void _bindNetwork() {
@@ -75,5 +101,6 @@ abstract final class SettingsFetcher {
     _network?.cancel();
     _network = null;
     _attempt = 0;
+    _exhausted.value = false;
   }
 }

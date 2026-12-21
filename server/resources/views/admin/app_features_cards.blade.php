@@ -19,6 +19,14 @@
 
 <div dir="{{ $dir }}">
 
+    @if (\Encore\Admin\Facades\Admin::user() && (method_exists(\Encore\Admin\Facades\Admin::user(), 'isPlatformAdmin') ? \Encore\Admin\Facades\Admin::user()->isPlatformAdmin() : \Encore\Admin\Facades\Admin::user()->can('*')))
+        <div class="text-right" style="margin-bottom:12px">
+            <a class="btn btn-primary" href="{{ admin_url('artisan-runner') }}">
+                <i class="fa fa-terminal"></i> {{ __('Server Artisan Console') }}
+            </a>
+        </div>
+    @endif
+
     <x-panel.card :title="__('App Features')" :subtitle="__('Turning a switch off hides the feature from the app and from the control panel immediately; its data stays stored.')" icon="fa fa-sliders" class="af-section">
 
         <div class="af-cards-grid">

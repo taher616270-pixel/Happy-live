@@ -2,9 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use Closure;
 use Encore\Admin\Auth\Permission as Checker;
-use Encore\Admin\Facades\Admin;
 use Encore\Admin\Middleware\Permission;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -19,33 +17,6 @@ use Illuminate\Support\Str;
 class PanelPermission extends Permission
 {
     public const DENY_PORTAL_ROLES = 'denyPortalRoles';
-
-    /** the panel's shared executors: the package passes them before it reads any route marker (they have no path permission of their own) */
-    private const SHARED_EXECUTORS = ['_handle_action_', '_handle_form_', '_handle_selectable_', '_handle_renderable_'];
-
-    /**
-     * denyPortalRoles must also stop a portal role at the shared executors: the package lets them through before checkRoutePermission() runs,
-     * so a portal account reached `_handle_action_` while every page of the panel refused it.
-     */
-    public function handle(Request $request, Closure $next, ...$args)
-    {
-        if (config('admin.check_route_permission') !== false && Admin::user() && $args === [] && $this->isSharedExecutor($request)) {
-            $this->checkRoutePermission($request);
-        }
-
-        return parent::handle($request, $next, ...$args);
-    }
-
-    private function isSharedExecutor(Request $request): bool
-    {
-        foreach (self::SHARED_EXECUTORS as $path) {
-            if ($request->is(trim(admin_base_path($path), '/'))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     public function checkRoutePermission(Request $request)
     {

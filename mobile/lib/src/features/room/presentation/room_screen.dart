@@ -271,7 +271,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   }
 
   void _requestBluetoothWhenSafe(UTDRoomController controller) {
-    if (!Platform.isAndroid) return;
+    if (kIsWeb || !Platform.isAndroid) return;
     if (!RoomConnectGuard.mayPrompt(
       isConnected: controller.isConnected,
       lifecycle: AppLifecycleSignal.state.value,

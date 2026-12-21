@@ -1,5 +1,5 @@
 /*
- * Every confirm and every notice of the panel is the kit's (the old white SweetAlert box in dark mode, grey text,
+ * Every confirm and every notice of the panel is the kit's (owner 10-24, item 16: the old white SweetAlert box in dark mode, grey text,
  * purple button): a Swal.fire / swal() that only asks (showCancelButton) is window.adminConfirm - the kit modal, themed, kit buttons - and
  * its preConfirm runs after "yes"; one that only tells (a title, a text, an icon) is window.adminToast. The answer has SweetAlert's shape
  * ({isConfirmed, value, dismiss}), so laravel-admin's generated scripts (grid delete, batch delete, row actions, form delete) and every

@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * A module's composer.json asks for packages; composer.lock is what a build installs. A package the lock does not list is a
- * "Class not found" on the buyer's server. The contract item `packages`, the image build
+ * "Class not found" on the buyer's server (appgo-test: chat video, pbmedia/laravel-ffmpeg). The contract item `packages`, the image build
  * (tools/feature-packages.php) and feature:install all stop it before that.
  */
 final class FeaturePackagesTest extends TestCase

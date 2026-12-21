@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * An old server still holds structure that a feature's own migrations created and a later migration of the same feature drops (the dead tables of the
+ * A Meow server still holds structure that a feature's own migrations created and a later migration of the same feature drops (the dead tables of the
  * medals, the games, the reels; the legacy countries.area_manager_id of the positions). The install guard must read that as the feature's own change,
  * and only that: a table or column it never created, and a build that is not the signed first-party one, stay refused.
  */
@@ -101,7 +101,7 @@ final class FeatureInstallerOwnedStructureTest extends TestCase
 
     public function test_a_table_the_features_own_migration_creates_and_drops_is_the_features_on_a_database_that_already_had_it(): void
     {
-        // an old server: the old table is there, created by this feature's own old migration; the manifest no longer lists it
+        // a Meow-like server: the old table is there, created by this feature's own old migration; the manifest no longer lists it
         Schema::create('jt_owned_old', fn ($t) => $t->id());
         $this->tables[] = 'jt_owned_old';
         $this->module('JtOwnedTbl', 'jtownedtbl', ['slots' => ['data' => ['grandfathered' => ['jt_owned_old']]]], "        if (! Schema::hasTable('jt_owned_old')) {\n            Schema::create('jt_owned_old', function (Blueprint \$t) { \$t->id(); });\n        }\n        Schema::dropIfExists('jt_owned_old');");

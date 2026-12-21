@@ -18,7 +18,10 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    if (Platform.isAndroid) {
+    // Browser builds have no dart:io platform identity.
+    if (kIsWeb) {
+      ConstantsManager.devicePlatform = StringManager.web;
+    } else if (Platform.isAndroid) {
       ConstantsManager.devicePlatform = StringManager.android;
     } else if (Platform.isIOS) {
       ConstantsManager.devicePlatform = StringManager.ios;
@@ -78,7 +81,7 @@ class _SplashPageState extends State<SplashPage> {
           // Per-variant page fill (dark navy on the default identity) — a
           // hardcoded white splash flashed a white page before every launch
           // of the all-dark default theme.
-          backgroundColor: AppRole.page,
+          backgroundColor: ColorManager.scaffoldBg,
           body: SizedBox(
             width: MediaQuery.sizeOf(context).width,
             height: MediaQuery.sizeOf(context).height,
@@ -96,7 +99,7 @@ class _SplashPageState extends State<SplashPage> {
                 TextWidget(
                   StringManager.loadingSomeResources,
                   style: context.bodySmall.w400.colorExt(
-                    AppRole.textSecondary,
+                    ColorManager.secondaryText,
                   ),
                 ),
                 AppSpace.xxxl.hBox,

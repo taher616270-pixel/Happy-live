@@ -1,3 +1,4 @@
+import 'dart:ui' show Brightness;
 
 import 'package:flutter/foundation.dart';
 /// The pictures the active theme brings with it, by slot and look (`{slot: {light: url, dark: url}}`, the `images` of the theme answer): they live and die with the theme, so a theme changed

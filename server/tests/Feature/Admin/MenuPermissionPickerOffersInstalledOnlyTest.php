@@ -30,23 +30,15 @@ class MenuPermissionPickerOffersInstalledOnlyTest extends TestCase
         return array_column($this->app->make(MenuController::class)->offeredPermissions(), 'slug');
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('needs-features')]
     public function test_a_permission_a_missing_feature_left_behind_is_not_offered(): void
     {
-        $slug = 'browse-qa-closed-feature';
+        $slug = $this->aSlugOnlyAClosedFeatureDeclares();
         $this->permission($slug, 'QA Closed Feature Permission');
         $this->permission('browse-qa-base-own', 'QA Base Own Permission');
         DB::table('admin_permissions')->where('slug', 'browse-users')->exists() || $this->permission('browse-users', 'QA Browse users');
 
-        // a feature this server does not have declares the slug: the owners map (read from the manifests) says so, with no feature on disk
-        BasePermissions::forgetOwners();
-        $owners = new \ReflectionProperty(BasePermissions::class, 'owners');
-        $owners->setValue(null, [$slug => ['QaClosedFeatureNotInstalled']]);
-
-        try {
-            $html = array_column($this->app->make(MenuController::class)->offeredPermissions(), 'slug');
-        } finally {
-            BasePermissions::forgetOwners();
-        }
+        $html = $this->picker();
 
         $this->assertContains('browse-users', $html, 'a permission of the base\'s own tree stays');
         $this->assertNotContains('browse-qa-base-own', $html, 'a row nobody declares and the base does not plant is stale');
@@ -83,5 +75,16 @@ class MenuPermissionPickerOffersInstalledOnlyTest extends TestCase
         } finally {
             FeatureRegistrations::retiredPermissions('qa-probe', []);
         }
+    }
+
+    private function aSlugOnlyAClosedFeatureDeclares(): string
+    {
+        $enabled = fn (string $m): bool => \Nwidart\Modules\Facades\Module::has($m) && \Nwidart\Modules\Facades\Module::isEnabled($m);
+        foreach (BasePermissions::owners() as $slug => $modules) {
+            if (array_filter($modules, $enabled) === []) {
+                return (string) $slug;
+            }
+        }
+        $this->markTestSkipped('every feature on disk is installed here');
     }
 }

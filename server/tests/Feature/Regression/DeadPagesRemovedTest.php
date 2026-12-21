@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 
 /**
- * Four dead admin
+ * voice-room/meow-live-backend#399 (owner, 2026-10-01): four dead admin
  * pages/legacy copies, deleted.
  *
  * 1. /admin/commissions - CommissionController + Commission model. No live
@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\View;
  * ResetPasswordController. Confirmed LIVE: routes/api.php:398 registers
  * POST api/account/reset_password -> ResetPasswordController@reset, with
  * rate limiting, and the controller itself is a real, current OTP/Firebase
- * password-reset flow (it holds a security fix). Deleting it would
+ * password-reset flow (references the #324 security fix). Deleting it would
  * have broken a live, security-sensitive endpoint - flagged back instead of
  * silently treated as part of this deletion.
  *
@@ -46,7 +46,7 @@ use Illuminate\Support\Facades\View;
  * special-id-requests removals already do in this same seeder).
  *
  * Silver (silvers.coin/silver, the Coins & Wallets menu entry) is
- * deliberately untouched.
+ * deliberately untouched - the owner's own words: "عملة هنطوّر عليها بعدين."
  */
 class DeadPagesRemovedTest extends RegressionTestCase
 {
@@ -149,7 +149,7 @@ class DeadPagesRemovedTest extends RegressionTestCase
         // calls used to put them.
         // The parent sections exist only after the seeder's first run (migrations alone create none), so the test builds them itself:
         // one real run on a migrated-only database (it TRUNCATEs admin_menu: an implicit commit, which is why it is done before the
-        // rows below are inserted and not skipped when missing). Never a skip: a skipped guard reads as green.
+        // rows below are inserted and not skipped when missing). Never a skip: a skipped guard reads as green (#466).
         if (! DB::table('admin_menu')->where('title', 'Games')->whereNull('uri')->exists()) {
             (new \Database\Seeders\AdminMenuRebuildSeeder())->run();
         }

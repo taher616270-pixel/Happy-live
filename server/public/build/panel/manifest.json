@@ -3,21 +3,21 @@
   "bundles": {
     "css-pre": {
       "type": "css",
-      "file": "css-pre.b588e91e8d.css",
-      "bytes": 9917,
-      "sha256": "b588e91e8df0cc43d108d275c6f3d4f87c24e81dd2181516ad4b6ded72c66d65",
+      "file": "css-pre.9c1f7bad11.css",
+      "bytes": 9872,
+      "sha256": "9c1f7bad116a0d446ae1007254ab460435438f4f50f4f532e039ea7ac8975560",
       "sources": {
-        "public/css/engine-skin.css": "903e286171da87a92bd09fd97900b088ca6250d66175fe17067193c8cfdfd191"
+        "public/css/engine-skin.css": "b211c1e40a8eb2cde34b567675aac8bba1e991290b4972a031c39088c2c8f4bc"
       },
       "imports": {}
     },
     "css-base": {
       "type": "css",
-      "file": "css-base.694901bde7.css",
-      "bytes": 264131,
-      "sha256": "694901bde7df4d7b5ece8bd33190a9b4675636d3eec6124cfb8bec8df74ba97a",
+      "file": "css-base.21e087bb54.css",
+      "bytes": 263416,
+      "sha256": "21e087bb54c231d8b5f2ed2ead82c557c86c346f3b9a396c60005e35c5be8f43",
       "sources": {
-        "public/css/panel-engine.css": "e4303bf1082ee9284e45e5997a54763f35b29564ae4e482d95e057cc788c4769",
+        "public/css/panel-engine.css": "15b39a76b39960f78f7cae0611343b91be987d5e549053ca203cdfae3a7561d7",
         "public/vendor/fontawesome6/css/fa6-panel.css": "517261e7909975c3efcb1ed3f71e92310e60deddf22c14c593f4a1caeb2f5274",
         "public/css/panel-widgets.css": "4cb9411b4dd5bcf23bac973a4acae51450a6a54fe557561cd5f4c6f366b18f1d"
       },
@@ -25,12 +25,12 @@
     },
     "css-ui": {
       "type": "css",
-      "file": "css-ui.790e019236.css",
-      "bytes": 173954,
-      "sha256": "790e0192369823ac0e6a61d5598c7c1f12185846ae1a25c07e93120ba35d2fd4",
+      "file": "css-ui.9d67047fd4.css",
+      "bytes": 173124,
+      "sha256": "9d67047fd487df7bb7332ef201169d959ef3874a9aa32935638edefd6c50a1fa",
       "sources": {
-        "public/css/panel-kit.css": "f83313c2923d552c8e414129808d2dc98c59034bffdc1080a3f7c532458e7ef5",
-        "public/css/panel-shell.css": "53071d0d6cb0830c3d6006ebf46eb42232e00c09dcf4f274e37070cb4c2888f9"
+        "public/css/panel-kit.css": "65d8d838cf67cdf7fd9a7518aab359b815b935e1ac6ecdc3f44a208d9ac5f715",
+        "public/css/panel-shell.css": "3ff3c06f76e4133212f944c5aaefeb22acaa9dd8a925e39941824378799e1e49"
       },
       "imports": {
         "public/vendor/fonts/inter/inter.css": "4dc2691d33a90ed25c8fb6267f77e0333defa4ad9649a39f56af98e662bb2515",
@@ -39,31 +39,31 @@
     },
     "head-js": {
       "type": "js",
-      "file": "head-js.52cd81252b.js",
-      "bytes": 689105,
-      "sha256": "52cd81252b8ff0664c8821143ccc402b4c29793e6452af81768f8682d7e4902f",
+      "file": "head-js.97433da128.js",
+      "bytes": 689149,
+      "sha256": "97433da128d2110234342eb87a5bca5ff8c38c8d2225b434953faef99b203e07",
       "sources": {
         "public/vendor/laravel-admin/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js": "f16ab224bb962910558715c82f58c10c3ed20f153ddfaa199029f141b5b0255c",
         "public/vendor/laravel-admin-ext/grid-sortable/jquery-ui.min.js": "28ce75d953678c4942df47a11707a15e3c756021cf89090e3e6aa7ad6b6971c3",
-        "public/js/panel-lazy.js": "b436a4e317c9c7fa27cdab33ac2c2e517b16769a22d6b1709c43595807ac8c33",
-        "public/js/dashboard-batch.js": "2572d1e41320f7f8128d5e0f0e08765e1976b04ceba0fe3afea2e5ccb88c2b4d",
+        "public/js/panel-lazy.js": "33439fe81d9409d2b787af1e31b7d743dc5628ecab33efc4158323f1ee1927dc",
+        "public/js/dashboard-batch.js": "f0854b2262740d6782f7a9b9e49ebde95a1efc9b162278c7bf73ec9b688259f8",
         "public/vendor/select2-4.0.13/js/select2.min.js": "00501810e93307a8882a74d864e7547fd1458deea539361dc1124ac133799a4b",
         "public/vendor/firebase/firebase-app-compat.js": "c6ad3c008576e76c9f8c625cc7dee1763d7ecd38e1c921ffe0587a38d06d264d",
         "public/vendor/firebase/firebase-messaging-compat.js": "21f1d62f222007068c793f0947d98f4ccb7c1595adb68efeb783390fdd8b5522",
         "public/vendor/pusher/pusher.min.js": "f9db3ff67d32874f9141c893b8e48159219863074df0bacd551f7747be849163",
         "public/vendor/viewerjs/viewer.min.js": "10b7e6dfe6e5846f58ff60d1cb731cffbd0937e5ad550da0795afc8fd39f51a9",
-        "public/vendor/intl-tel-input/js/intlTelInput.min.js": "cf99ba3a790863c3f3d4d6df0f743cc31796db9b1e5a37d44fad28baa85b6572",
+        "public/vendor/intl-tel-input/js/intlTelInput.min.js": "64cb11eb2a5237cbe1e05ccf25acefeed578f32d1a6923d58de35c8a0145e8cd",
         "public/js/helpers/admin-utils.js": "d930be234a7c59d54ca8eea15d5ca45b750b5bee1d0213a8205e2f6645ef85d7",
         "public/vendor/sweetalert2/sweetalert2.all.min.js": "4e86f0e22e4771b5b8aac24c613c661806a678b1afa284d03cf6ad03d3e21a0a",
-        "public/js/panel-swal-compat.js": "f514589b1a3625e46ea7d1ddad56f204613c146895fa1990335f5d9e5b642ef6"
+        "public/js/panel-swal-compat.js": "eea4e62817af8bf0da5c2619176cc6f6f1bb3a23ee951a00da3e0529678102c6"
       },
       "imports": {}
     },
     "body-js": {
       "type": "js",
-      "file": "body-js.f3fc897ca1.js",
-      "bytes": 254561,
-      "sha256": "f3fc897ca164a6bc56ae99fe93812a1da17c1cb2c083bd948a1b9d74ba7d5bad",
+      "file": "body-js.1f6361128c.js",
+      "bytes": 254582,
+      "sha256": "1f6361128c0c1e11e55ada484977b3be310bd4d30107f2cbd98c6966a56af52f",
       "sources": {
         "public/vendor/laravel-admin/AdminLTE/bootstrap/js/bootstrap.min.js": "267a83092a5fd6ec5fb746bce12d440abd37f1d649c072f653e17d0c800eb647",
         "public/vendor/laravel-admin/AdminLTE/plugins/slimScroll/jquery.slimscroll.min.js": "2b0a9e79ecf48879050d39b33fae05e092459c3a23864cbda9103c485cba4da4",
@@ -74,10 +74,10 @@
         "public/vendor/laravel-admin/toastr/build/toastr.min.js": "89db00e2e451412f6c30c723aac7ca387c68d5fe39b61e4bbe4cbe9e6e0f5a85",
         "public/vendor/laravel-admin/bootstrap3-editable/js/bootstrap-editable.min.js": "f9f9da3b1e860a7acf34d90989c760497e15b65e63a7174c1b291ac514230e2e",
         "public/vendor/laravel-admin/laravel-admin/laravel-admin.js": "a05707735dde83b017019dfb168f7cb2e858e37f1c134a89916774fe9d6cf59a",
-        "public/js/laravel_admin.js": "2d1e0e968f675a98b174f9906817288729674c752bfbe3650924b9b522bab7d2",
-        "public/js/panel-anim.js": "ede7cb3e101f74845284eecfffdccbfd2e0d8631bec88108d32da72dbbbbc2f3",
+        "public/js/laravel_admin.js": "5942797f025bdbc17778fb7101666d4d33df24e55b662a55130fbfcf04cdc622",
+        "public/js/panel-anim.js": "9a0a8268b83b39bd80e8e83cccfa3dc6c57efa4107f728d03181c312c6e5479b",
         "public/js/admin-mobile.js": "af269d8183bb96c3385314ce480a42b23b3db79256de23c653c0778765f0f654",
-        "public/js/panel-kit.js": "19cd94ecf9327817e5d1f2d4daee5bf08cd3fe0d34727996d1b97eb865a071a3"
+        "public/js/panel-kit.js": "44f00279ff9147f2f6d7d63c86b8ad345fdf9a3dcb85aab257e19bbdd0e1a7cd"
       },
       "imports": {}
     },

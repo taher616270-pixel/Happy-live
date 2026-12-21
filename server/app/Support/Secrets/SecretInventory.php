@@ -3,7 +3,7 @@
 namespace App\Support\Secrets;
 
 /**
- * The inventory of the secrets of the project and what is still undeclared: the vault encrypts only the keys a feature.json
+ * The inventory of the secrets of the project (adam's review, 11-09) and what is still undeclared: the vault encrypts only the keys a feature.json
  * declares in slots.data.secrets, so a server that turns the encryption on while a secret of this list is undeclared would keep it in the clear.
  * Production refuses that (the boot, secrets:encrypt --apply) until the list of the undeclared is empty.
  */
@@ -35,7 +35,7 @@ final class SecretInventory
 
     /**
      * Keys the code marks as secret in the panel that are identifiers or the base's own, so they are not in the inventory
-     * (account sids, public app ids; the base keeps its own list in SecretKeys).
+     * (decided by the owner/salim 11-09: account sids, public app ids; the base keeps its own list in SecretKeys).
      */
     public const MARKED_BUT_NOT_SECRET = ['twilio_account_sid', 'firebase_web_api_key'];
 

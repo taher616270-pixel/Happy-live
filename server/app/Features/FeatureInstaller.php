@@ -49,29 +49,17 @@ final class FeatureInstaller
             'restore' => ['backup' => 'f_mall__user_settings_entrance_backup_20261107', 'value' => 0],
         ],
         [
-            // the panel's hide-chat switch is gone and nothing reads it: the migration copies every row that is not at the column's default (1) to
-            // f_chat__hide_chat_backup BEFORE the dropColumn (down() adds the column back and puts them back), so nobody gets the column "back" from an owner
             'slug' => 'chat',
             'migration' => '2026_11_19_000100_remove_the_hide_chat_switch',
             'table' => 'user_settings',
             'column' => 'hide_chat',
-            'reason' => 'chat 1.21.53 retires the hide-chat switch of user_settings after saving every row that is not at the default (1) to f_chat__hide_chat_backup; a server whose rows are all 1 (the default) was refused too',
+            'reason' => 'the chat switch is retired; the migration copies every non-default value before dropping the column',
+            'restore' => ['backup' => 'f_chat__hide_chat_backup', 'value' => 1],
         ],
     ];
 
     /** @var list<array{slug:string,migration:string,table:string,column:string,reason:string,restore?:array{backup:string,value:int}}> */
     private array $allowedDrops = self::ALLOWED_OWNER_MOVED_DROPS;
-
-    /** @var array<string,array{slug:string,sha256:string}>|null null = ShippedMigrationAllowlist::ENTRIES */
-    private ?array $shippedMigrations = null;
-
-    /** Replaces the allowlist of shipped migrations (a test hands in its own entries). */
-    public function allowShippedMigrationsWith(array $entries): self
-    {
-        $this->shippedMigrations = $entries;
-
-        return $this;
-    }
 
     /** Replaces the allowlist of owner-moved drops (a test hands in its own entries). */
     public function allowOwnerMovedDropsWith(array $entries): self
@@ -128,9 +116,8 @@ final class FeatureInstaller
         }
 
         $visiting = [];
-        $warnings = [];
         $versions = InstalledVersions::besideStatuses($this->statusesFile);
-        $visit = function (string $s, ?string $because) use (&$visit, &$steps, &$order, &$errors, &$warnings, &$visiting, $versions, $allowDowngrade): void {
+        $visit = function (string $s, ?string $because) use (&$visit, &$steps, &$order, &$errors, &$visiting, $versions, $allowDowngrade): void {
             if (isset($steps[$s])) {
                 return;
             }
@@ -167,12 +154,6 @@ final class FeatureInstaller
                 $errors[] = $sentence;
             }
 
-            // a requirement with a version (gifts@^1.4) that the feature on disk (the modulesPath of this installer) does not meet: a new violation stops the plan,
-            // one of the known list is said and goes on
-            $requires = $this->requiresProblems($m, $s);
-            array_push($errors, ...$requires['errors']);
-            array_push($warnings, ...$requires['warnings']);
-
             // the composer packages of the module (Modules/<Dir>/composer.json): in composer.lock is the contract item `packages` above; installed in
             // vendor is checked here, so a missing package stops the install with the command instead of a "Class not found" when the feature runs
             if (! in_array('contract_packages', array_column($violations, 'code'), true)) {
@@ -198,11 +179,10 @@ final class FeatureInstaller
             foreach ($this->hardDependencies($m) as $dep) {
                 $visit($dep, $s);
             }
-            // `slug` conflicts with any version of it; `slug@<1.5.203` only when the version on disk is inside the constraint (RequiresVersions)
             foreach ((array) ($m['conflicts'] ?? []) as $c) {
-                [$cSlug, $cConstraint] = RequiresVersions::split((string) $c);
-                if ($cConstraint === null && isset($this->disk()[$cSlug]) && $this->isInstalled($cSlug)) {
-                    $errors[] = "{$s} conflicts with '{$cSlug}' which is installed";
+                $c = $this->bareSlug((string) $c);
+                if (isset($this->disk()[$c]) && $this->isInstalled($c)) {
+                    $errors[] = "{$s} conflicts with '{$c}' which is installed";
                 }
             }
 
@@ -234,97 +214,10 @@ final class FeatureInstaller
             }
             unset($visiting[$s]);
             $order[] = $s;
-            // the add-ons of this feature that its package carries (bundles, not in requires) go in after it: the feature first, then its bundled children
-            $required = array_map(fn ($r) => $this->bareSlug((string) $r), array_values(array_filter((array) ($m['requires'] ?? []), 'is_string')));
-            // a feature visited only because one of ITS OWN bundled children needs it (installing that child alone) does not open the others: one add-on is not installed with its sibling
-            $forChild = $because !== null && in_array($because, (array) ($m['bundles'] ?? []), true);
-            foreach ($forChild ? [] : (array) ($m['bundles'] ?? []) as $child) {
-                if (is_string($child) && ! in_array($child, $required, true) && ! isset($visiting[$child])) {
-                    $visit($child, $s);
-                }
-            }
         };
         $visit($slug, null);
 
-        return ['slug' => $slug, 'order' => $order, 'steps' => $steps, 'errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
-    }
-
-    /**
-     * The version constraints of `requires` the feature on disk does not meet (RequiresVersions), split into the new ones (errors) and the known ones (warnings).
-     * Versions are the ones of the modulesPath this installer was given, never a fixed Modules/.
-     *
-     * @return array{errors:list<string>,warnings:list<string>}
-     */
-    public function requiresProblems(array $manifest, string $slug): array
-    {
-        $p = RequiresVersions::problems($slug, $manifest, $this->diskVersions());
-        // a versioned conflict with a feature that is installed (the plan says it too when it is the one being installed)
-        foreach (RequiresVersions::conflicting($slug, $manifest, $this->diskVersions()) as $hit) {
-            if ($this->isInstalled($hit['dep'])) {
-                $p['errors'][] = $hit['sentence'];
-            }
-        }
-
-        return $p;
-    }
-
-    /**
-     * feature:upgrade: the feature itself, and the installed features whose constraint is on it (a newer build of $slug may leave them unmet).
-     *
-     * @return array{errors:list<string>,warnings:list<string>}
-     */
-    public function upgradeRequiresProblems(string $slug, array $manifest, bool $withDependents): array
-    {
-        $out = $this->requiresProblems($manifest, $slug);
-        if ($withDependents) {
-            $p = $this->dependentsRequiresProblems($slug);
-            $out['errors'] = array_merge($out['errors'], $p['errors']);
-            $out['warnings'] = array_merge($out['warnings'], $p['warnings']);
-        }
-
-        return ['errors' => array_values(array_unique($out['errors'])), 'warnings' => array_values(array_unique($out['warnings']))];
-    }
-
-    /**
-     * The installed features whose version constraint on $slug (requires or conflicts) the feature on disk breaks: what a new build of $slug would leave unmet.
-     * Versions are the ones of this installer's modulesPath (the staging tree of a preflight), the installed features are the ones of its switch file.
-     * A violation of the known list is a warning, any other is an error.
-     *
-     * @return array{errors:list<string>,warnings:list<string>}
-     */
-    public function dependentsRequiresProblems(string $slug): array
-    {
-        $versions = $this->diskVersions();
-        $errors = [];
-        $warnings = [];
-        foreach ($this->installed(null) as $other => $m) {
-            if ($other === $slug) {
-                continue;
-            }
-            foreach (RequiresVersions::unmet((string) $other, $m, $versions) as $u) {
-                if ($u['dep'] !== $slug) {
-                    continue;
-                }
-                if (RequiresVersions::isKnown($u['feature'], $u['requires'])) {
-                    $warnings[] = $u['sentence'] . RequiresVersions::KNOWN_NOTE;
-                } else {
-                    $errors[] = $u['sentence'];
-                }
-            }
-            foreach (RequiresVersions::conflicting((string) $other, $m, $versions) as $hit) {
-                if ($hit['dep'] === $slug) {
-                    $errors[] = $hit['sentence'];
-                }
-            }
-        }
-
-        return ['errors' => array_values(array_unique($errors)), 'warnings' => array_values(array_unique($warnings))];
-    }
-
-    /** @return array<string,string|null> */
-    private function diskVersions(): array
-    {
-        return RequiresVersions::versionsOf(array_map(static fn (array $d): array => $d['manifest'], $this->disk()));
+        return ['slug' => $slug, 'order' => $order, 'steps' => $steps, 'errors' => array_values(array_unique($errors))];
     }
 
     /**
@@ -336,23 +229,6 @@ final class FeatureInstaller
         $mod = $this->disk()[$slug] ?? null;
 
         return $mod === null ? "No feature.json found for '{$slug}'." : ($this->catalogue ?? FirstPartyCatalogue::default())->problemInFull($slug, $this->modulesPath . '/' . $mod['dir']);
-    }
-
-    /**
-     * signatureProblem() for the owner of the server: the feature, its folder, why it was refused and what to do about it; null when the build is
-     * the signed one. The name is the slug: the shown name is in the module's own files, and nothing of a refused module is read as code.
-     */
-    public function signatureRefusal(string $slug): ?string
-    {
-        if (($why = $this->signatureProblem($slug)) === null) {
-            return null;
-        }
-        $folder = 'Modules/' . ($this->disk()[$slug]['dir'] ?? $slug);
-
-        return "the signature of {$slug} ({$folder}) was refused, so it was not updated and stays off; its data was not touched.\n"
-            . "  Why: {$why}\n"
-            . "  What to do: download {$slug} again from the market, delete the folder {$folder} and put the one of the download in its place (do not copy over the old one)."
-            . " If the server runs in Docker, build the image again. Then run `php artisan feature:validate {$slug}`, and when it answers OK, `php artisan appgo:sync`.";
     }
 
     /**
@@ -384,6 +260,7 @@ final class FeatureInstaller
         if (! $run) {
             return $pending;
         }
+        $walletArchived = $this->archiveWalletTablesBeforeRetirement($slug, $pending);
         $renamedHad = $this->renamedUsersColumnsBefore($slug);
         $before = $this->snapshot($slug, $manifest);
         $exit = Artisan::call('migrate', [
@@ -401,6 +278,8 @@ final class FeatureInstaller
             $slug,
             array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
             array_merge_recursive($this->retiredColumns($slug, $manifest), $this->ownerMovedDrops($slug, $pending)),
+            $walletArchived,
+            $this->safeWidenedColumns($slug, $pending),
         );
         $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
         if ($changes !== []) {
@@ -445,12 +324,14 @@ final class FeatureInstaller
             }
 
             if ($step['migrations'] !== []) {
+                $walletArchived = $this->archiveWalletTablesBeforeRetirement($slug, $step['migrations']);
                 $renamedHad = $this->renamedUsersColumnsBefore($slug);
                 $before = $this->snapshot($slug, $manifest);
                 self::hookDropGuard();
                 self::$guardOn = true;
                 self::$guardTables = ! ($step['installed'] ?? false);
                 self::$guardAllowedColumns = [];
+                self::$guardAllowedTables = array_fill_keys(array_map('strtolower', $walletArchived), true);
                 foreach ($this->ownerMovedDrops($slug, $step['migrations']) as $table => $columns) {
                     foreach ($columns as $column) {
                         self::$guardAllowedColumns[$table . '.' . $column] = true;
@@ -469,6 +350,7 @@ final class FeatureInstaller
                     self::$guardOn = false;
                     self::$guardTables = false;
                     self::$guardAllowedColumns = [];
+                    self::$guardAllowedTables = [];
                     $seenEmpty = self::$droppedEmpty;
                     self::$tablesBefore = [];
                     self::$droppedEmpty = [];
@@ -484,7 +366,8 @@ final class FeatureInstaller
                     $slug,
                     array_map('strtolower', (array) ($manifest['slots']['data']['tables'] ?? [])),
                     array_merge_recursive($this->retiredColumns($slug, $manifest), (array) ($step['cleared_drops'] ?? []), $this->ownerMovedDrops($slug, $step['migrations'])),
-                    array_merge((array) ($step['dropped_tables'] ?? []), $seenEmpty),
+                    array_merge((array) ($step['dropped_tables'] ?? []), $seenEmpty, $walletArchived),
+                    $this->safeWidenedColumns($slug, $step['migrations']),
                 );
                 $changes = array_merge($changes, $this->lostRenamedUsersColumns($slug, $renamedHad));
                 if ($changes !== []) {
@@ -913,7 +796,7 @@ final class FeatureInstaller
     }
 
     /**
-     * A server that ran as one application has module folders switched on (or not listed at all) in modules_statuses.json. A first-party feature that has no signed build
+     * A server that ran as one application (Meow Live) has module folders switched on (or not listed at all) in modules_statuses.json. A first-party feature that has no signed build
      * yet (still under test) cannot be loaded from a release build: it is switched OFF in the switch file, its tables and rows are not touched, and it can be
      * installed the day its signed build ships. Only the switch file changes; returns the slugs closed.
      *
@@ -1029,8 +912,7 @@ final class FeatureInstaller
         // be listed in slots.data.legacy_migrations: its old dropColumn/change/unguarded create is not scanned again
         // ONLY for a folder that is the signed build of this slug: an unsigned or edited module gets the full scan whatever it lists
         $catalogue = $this->catalogue ?? FirstPartyCatalogue::default();
-        // our release only: a local fork the server owner signed is scanned in full, like any module from outside
-        $signed = $catalogue->isOurRelease($slug, $this->modulesPath . '/' . $dir);
+        $signed = $catalogue->entry($slug) !== null && $catalogue->problemInFull($slug, $this->modulesPath . '/' . $dir) === null;
         $legacy = $signed
             ? array_map(fn ($n) => preg_replace('/\.php$/', '', (string) $n), (array) ($manifest['slots']['data']['legacy_migrations'] ?? []))
             : [];
@@ -1040,9 +922,11 @@ final class FeatureInstaller
             }
             $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
             $up = MigrationScanner::upSource($src);
-            // shipped before the scan existed, read by hand, unchanged byte for byte (name AND hash): its ->change() / guarded creates are not scanned again
-            $shipped = ShippedMigrationAllowlist::allows($slug, $name, $src, $this->shippedMigrations);
-            if (! $shipped && ($hit = MigrationScanner::destructive($up)) !== null) {
+            $walletArchiveMigration = $this->reviewedWalletArchiveMigration($slug, $name, $src);
+            if ($walletArchiveMigration) {
+                $droppedTables = array_values(array_unique(array_merge($droppedTables, ['core_wallet_transactions', 'core_wallets'])));
+            }
+            if (($hit = MigrationScanner::destructive($up)) !== null && ! $this->reviewedSafeWideningMigration($slug, $name, $src) && ! $walletArchiveMigration) {
                 // a CLEAN install (the feature is not installed) only guards data: a column drop whose columns hold nothing loses nothing, and the
                 // columns of other tables it takes along are let through the base-table net of apply(). An upgrade keeps the full refusal.
                 $drops = $clean && $signed && MigrationScanner::onlyDropsOrRenamesColumns(MigrationScanner::resolveConstants($src, $up))
@@ -1072,10 +956,18 @@ final class FeatureInstaller
                     }
                 }
             }
-            foreach ($shipped ? [] : CreateGuard::unguarded($src) as $t) {
+            foreach (CreateGuard::unguarded($src) as $t) {
+                // The exact signed VoiceRooms widening migration guards its backup with hasTable && exists;
+                // CreateGuard intentionally does not parse compound conditions.
+                if ($this->reviewedSafeWideningMigration($slug, $name, $src) && str_starts_with($t, 'f_voice_rooms__')) {
+                    continue;
+                }
                 $out[] = "{$name}: creates {$t} without a Schema::hasTable guard in front of it (a table that already exists must not fail the install)";
             }
             foreach (MigrationScanner::dml($up, $slug, array_map('strval', $allowed)) as $w) {
+                if ($walletArchiveMigration && preg_match('/\\b(?:admin_menu|admin_role_menu|admin_permissions|admin_role_permissions|admin_user_permissions)\\b/i', $w)) {
+                    continue; // exact signed migration removes only the retired admin navigation/permission rows
+                }
                 $out[] = "{$name}: write outside the feature - {$w} (declare it in slots.data.alters kind dml once reviewed)";
             }
         }
@@ -1155,6 +1047,9 @@ final class FeatureInstaller
     /** set with $guardOn on a CLEAN install: then every DROP TABLE of the migrate run is checked too (an upgrade is refused at the plan) */
     private static bool $guardTables = false;
 
+    /** tables whose rows were verified in a durable archive before a reviewed migration drop */
+    private static array $guardAllowedTables = [];
+
     /** @var array<string,true> "table.column" the migrate run of this step may drop although it holds data (an ALLOWED_OWNER_MOVED_DROPS entry of this feature's own migrations) */
     private static array $guardAllowedColumns = [];
 
@@ -1233,8 +1128,8 @@ final class FeatureInstaller
                         continue;
                     }
                     $madeByThisRun = $connection->getDatabaseName() === DB::connection()->getDatabaseName() && ! isset(self::$tablesBefore[strtolower($name)]);
-                    if (! $madeByThisRun && $connection->getSchemaBuilder()->hasTable($name)
-                        && $connection->selectOne('select 1 as x from `' . str_replace('`', '``', $name) . '` limit 1') !== null) {
+                    if (! $madeByThisRun && ! isset(self::$guardAllowedTables[strtolower($name)]) && $connection->getSchemaBuilder()->hasTable($name)
+                        && $connection->table($name)->exists()) {
                         throw new FeatureInstallRefused("destructive migration - table {$name} holds rows and was about to be dropped; nothing was dropped");
                     }
                     self::$droppedEmpty[] = strtolower($name);
@@ -1482,7 +1377,7 @@ final class FeatureInstaller
      * @param array<string,bool> $declared "table|kind" => true
      * @return string[]
      */
-    private function baseChanges(array $before, array $after, array $declared, string $slug, array $own, array $retired = [], array $droppedTables = []): array
+    private function baseChanges(array $before, array $after, array $declared, string $slug, array $own, array $retired = [], array $droppedTables = [], array $safeChangedColumns = []): array
     {
         $out = [];
         foreach ($before as $table => $lines) {
@@ -1494,6 +1389,9 @@ final class FeatureInstaller
                 continue;
             }
             foreach (array_diff($lines, $after[$table] ?? []) as $lost) {
+                if ($table !== '@triggers' && $this->isReviewedWidenedColumnChange($table, $lost, $after[$table] ?? [], $safeChangedColumns)) {
+                    continue;
+                }
                 if ($table !== '@triggers' && self::lineOfRetiredColumn($lost, self::columnsGone($after[$table] ?? [], $retired[$table] ?? []))) {
                     continue;
                 }
@@ -1525,9 +1423,147 @@ final class FeatureInstaller
         return $out;
     }
 
+    /** Exact, signed legacy wallet migration whose tables are archived before it drops them. */
+    private function reviewedWalletArchiveMigration(string $slug, string $name, string $src): bool
+    {
+        if (! $this->isSignedFirstParty($slug) || $slug !== 'wallet' || $name !== '2026_11_14_200000_drop_the_core_wallets_tables') {
+            return false;
+        }
+        $up = MigrationScanner::upSource($src);
+
+        // MENU_URIS and PERMISSIONS are class constants outside up(); inspect the full signed
+        // migration for those reviewed identifiers, while keeping the actual drops tied to up().
+        return str_contains($up, "Schema::dropIfExists('core_wallet_transactions')")
+            && str_contains($up, "Schema::dropIfExists('core_wallets')")
+            && str_contains($src, "core-wallet-transactions")
+            && str_contains($src, "browse-app-wallet")
+            && str_contains($src, "admin_role_permissions");
+    }
+
+    /** Archive the current rows before the signed legacy migration drops the original tables. */
+    private function archiveWalletTablesBeforeRetirement(string $slug, array $migrations): array
+    {
+        $name = '2026_11_14_200000_drop_the_core_wallets_tables';
+        if (! in_array($name, $migrations, true)) {
+            return [];
+        }
+        $dir = $this->disk()[$slug]['dir'] ?? null;
+        if ($slug !== 'wallet' || $dir === null || ! $this->isSignedFirstParty($slug)) {
+            throw new FeatureInstallRefused('Refusing to archive wallet tables from an unsigned module.');
+        }
+        $src = (string) file_get_contents($this->modulesPath . '/' . $dir . '/Database/Migrations/' . $name . '.php');
+        if (! $this->reviewedWalletArchiveMigration($slug, $name, $src)) {
+            throw new FeatureInstallRefused('The legacy wallet migration does not match the reviewed archive-safe source.');
+        }
+
+        $archived = [];
+        foreach ([
+            'core_wallet_transactions' => 'f_wallet__core_wallet_transactions_archive',
+            'core_wallets' => 'f_wallet__core_wallets_archive',
+        ] as $table => $archive) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+            if (! Schema::hasTable($archive)) {
+                DB::statement('CREATE TABLE ' . DB::getQueryGrammar()->wrapTable($archive) . ' LIKE ' . DB::getQueryGrammar()->wrapTable($table));
+            }
+            DB::statement('REPLACE INTO ' . DB::getQueryGrammar()->wrapTable($archive) . ' SELECT * FROM ' . DB::getQueryGrammar()->wrapTable($table));
+            $missing = DB::table($table . ' as source')
+                ->leftJoin($archive . ' as archive', 'archive.id', '=', 'source.id')
+                ->whereNull('archive.id')
+                ->exists();
+            if ($missing || DB::table($archive)->count() < DB::table($table)->count()) {
+                throw new FeatureInstallRefused("Could not verify a complete archive of {$table}; nothing may be dropped.");
+            }
+            $archived[] = $table;
+        }
+
+        return $archived;
+    }
+
+    /**
+     * Only the two reviewed VoiceRooms migrations widen existing numeric columns. This exception is tied
+     * to the signed first-party module and exact migration filenames.
+     */
+    private function reviewedSafeWideningMigration(string $slug, string $name, string $src): bool
+    {
+        if (! $this->isSignedFirstParty($slug)) {
+            return false;
+        }
+        $up = MigrationScanner::upSource($src);
+        if ($slug === 'voice_rooms' && $name === '2026_11_16_130000_widen_room_amounts_to_bigint') {
+            return str_contains($up, "Schema::hasTable('rooms')")
+                && str_contains($up, "Schema::hasColumn('rooms', 'exp')")
+                && str_contains($up, "Schema::hasColumn('rooms', 'total_game_coins')")
+                && str_contains($up, "bigInteger('exp')->nullable()->change()")
+                && str_contains($up, "bigInteger('total_game_coins')->default(0)->change()")
+                && str_contains($up, "Schema::hasTable('room_private_messages')")
+                && str_contains($up, "Schema::hasColumn('room_private_messages', 'price')")
+                && str_contains($up, "bigInteger('price')->nullable()->change()")
+                && str_contains($up, "insertUsing(['id', 'exp', 'total_game_coins']")
+                && str_contains($up, "insertUsing(['id', 'price']");
+        }
+        if ($slug === 'voice_rooms' && $name === '2026_11_16_140000_live_times_hours_hold_five_decimals') {
+            return str_contains($up, "Schema::hasTable('live_times')")
+                && str_contains($up, "Schema::hasColumn('live_times', 'hours')")
+                && str_contains($up, "decimal('hours', 12, 5)->nullable()->change()");
+        }
+
+        return false;
+    }
+
+    /** @return array<string,string[]> only columns changed by an exact, signed, reviewed widening migration */
+    private function safeWidenedColumns(string $slug, array $migrations): array
+    {
+        if (! $this->isSignedFirstParty($slug)) {
+            return [];
+        }
+        $out = [];
+        if ($slug === 'voice_rooms' && in_array('2026_11_16_130000_widen_room_amounts_to_bigint', $migrations, true)) {
+            $out['rooms'] = ['exp', 'total_game_coins'];
+            $out['room_private_messages'] = ['price'];
+        }
+        if ($slug === 'voice_rooms' && in_array('2026_11_16_140000_live_times_hours_hold_five_decimals', $migrations, true)) {
+            $out['live_times'] = ['hours'];
+        }
+
+        return $out;
+    }
+
+    /** Confirm that a changed column is precisely the reviewed larger type, never a drop or narrowing. */
+    private function isReviewedWidenedColumnChange(string $table, string $beforeLine, array $afterLines, array $allowed): bool
+    {
+        if (! preg_match('/^\s*\x60([^\x60]+)\x60\s+(.+)$/', $beforeLine, $old)) {
+            return false;
+        }
+        $column = strtolower($old[1]);
+        if (! in_array($column, array_map('strtolower', $allowed[strtolower($table)] ?? []), true)) {
+            return false;
+        }
+        $newLine = null;
+        foreach ($afterLines as $line) {
+            if (preg_match('/^\s*\x60' . preg_quote($column, '/') . '\x60\s+(.+)$/i', $line, $new)) {
+                $newLine = strtolower($new[1]);
+                break;
+            }
+        }
+        if ($newLine === null) {
+            return false;
+        }
+        $oldDef = strtolower($old[2]);
+        if (strtolower($table) === 'live_times' && $column === 'hours') {
+            return preg_match('/^decimal\(10,2\)(?:\s|$)/', $oldDef) === 1
+                && preg_match('/^decimal\(12,5\)(?:\s|$)/', $newLine) === 1;
+        }
+
+        return in_array(strtolower($table), ['rooms', 'room_private_messages'], true)
+            && preg_match('/^(?:tinyint|smallint|mediumint|int|integer)\b/', $oldDef) === 1
+            && preg_match('/^bigint\b/', $newLine) === 1;
+    }
+
     /**
      * Tables the feature's OWN migrations create by name (Schema::create('x')) and the ones it lists in slots.data.grandfathered: the feature's, even when a later
-     * migration of the same feature drops them again (the database of an old single application still holds the old ones). Only for the signed first-party build of
+     * migration of the same feature drops them again (a Meow database still holds the old ones). Only for the signed first-party build of
      * the slug, and never a table of the baseline schema (database/schema): those are the base's whatever a feature's migration says.
      *
      * @return string[]
@@ -1651,8 +1687,7 @@ final class FeatureInstaller
         $dir = $this->disk()[$slug]['dir'] ?? null;
         $catalogue = $this->catalogue ?? FirstPartyCatalogue::default();
 
-        // our release only (not a local fork): the exemptions it gates rest on our review of exactly this content
-        return $dir !== null && $catalogue->isOurRelease($slug, $this->modulesPath . '/' . $dir);
+        return $dir !== null && $catalogue->entry($slug) !== null && $catalogue->problemInFull($slug, $this->modulesPath . '/' . $dir) === null;
     }
 
     /** @return array<string,string> table => the body of its CREATE TABLE in the baseline schema */

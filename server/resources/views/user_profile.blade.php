@@ -8,8 +8,8 @@
     $canEdit = $admin && ($admin->can('edit-users') || $admin->can('*'));
     $canBans = $admin && ($admin->can('browse-bans') || $admin->can('*'));
     $metaLines = \App\Admin\Support\ProfileFacts::meta($user, 'profile');
-    $chips = collect(\App\Admin\Support\PanelSlots::all('profile.chip'))->sortBy(fn ($c) => $c['order'] ?? 100)->filter(fn ($c) => ! isset($c['visible']) || ($c['visible'])($user))->take(4);
-    $rows = collect(\App\Admin\Support\PanelSlots::all('profile.row'))->sortBy(fn ($r) => $r['order'] ?? 100)->filter(fn ($r) => ! isset($r['visible']) || ($r['visible'])($user));
+    $chips = collect(\App\Admin\Support\PanelSlots::all('profile.chip'))->sortBy(fn ($c) => $c['order'] ?? 100)->filter(fn ($c) => ! isset($c['visible']) || ($c['visible'])())->take(4);
+    $rows = collect(\App\Admin\Support\PanelSlots::all('profile.row'))->sortBy(fn ($r) => $r['order'] ?? 100)->filter(fn ($r) => ! isset($r['visible']) || ($r['visible'])());
     $actions = collect(\App\Admin\Support\PanelSlots::all('profile.action'))->sortBy(fn ($a) => $a['order'] ?? 100)->filter(fn ($a) => ! isset($a['visible']) || ($a['visible'])($user));
 
     // the head is the identity and how he is now: the plain id first, then photo and name, then the public number a feature adds (UserNumber).

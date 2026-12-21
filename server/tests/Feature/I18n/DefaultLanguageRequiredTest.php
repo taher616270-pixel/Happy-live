@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Validator;
 use Tests\TestCase;
 
 /**
- * A form may stop the admin from saving only when the DEFAULT language of the app is the one left empty.
+ * Owner rule (2026-11-06): a form may stop the admin from saving only when the DEFAULT language of the app is the one left empty.
  * DefaultLanguageText::rules() is what a field of one language (name_en, name_ar...) takes instead of a fixed 'required'.
  */
 final class DefaultLanguageRequiredTest extends TestCase

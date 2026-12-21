@@ -113,7 +113,7 @@
                 "Modules/HostLevel/Resources/lang/ar.json",
                 "Modules/RoomBoom/Resources/lang/ar.json"
             ],
-            "reason": "HostLevel is a closed feature (nobody edits a closed feature): it still says «العملات» where CP and RoomBoom say «الكوينز». The row leaves when HostLevel opens and the text is changed."
+            "reason": "HostLevel is a closed feature (owner decision 11-04, nobody edits a closed feature): it still says «العملات» where CP and RoomBoom say «الكوينز». The row leaves when HostLevel opens and the text is changed."
         },
         {
             "lang": "ar",
@@ -123,7 +123,7 @@
                 "Modules/HostLevel/Resources/lang/ar.json",
                 "Modules/RoomBoom/Resources/lang/ar.json"
             ],
-            "reason": "HostLevel is a closed feature (nobody edits a closed feature): it still says «عملة» where CP says «كوينز». The row leaves when HostLevel opens and the text is changed."
+            "reason": "HostLevel is a closed feature (owner decision 11-04, nobody edits a closed feature): it still says «عملة» where CP says «كوينز». The row leaves when HostLevel opens and the text is changed."
         },
         {
             "lang": "ar",
@@ -132,7 +132,7 @@
                 "resources/lang/ar.json",
                 "Modules/EventPk/Resources/lang/ar.json"
             ],
-            "reason": "EventPk is closed (nobody edits a closed feature): it still says «الاجرائات»; the right word is «الإجراءات», which CP now says. The row leaves when EventPk opens and follows."
+            "reason": "EventPk is closed (owner decision 11-04, nobody edits a closed feature): it still says «الاجرائات»; the right word is «الإجراءات», which CP now says. The row leaves when EventPk opens and follows."
         },
         {
             "lang": "ar",
@@ -141,7 +141,7 @@
                 "resources/lang/ar.json",
                 "Modules/AgencyApp/Resources/lang/ar.json"
             ],
-            "reason": "AgencyApp cannot be edited now (closed, or failing feature:contract on its own today so it cannot be signed again): it still carry the old spelling of this shared key, which the base now defines once and right (resources/lang/ar.json). The row leaves when it opens and the key is taken out of its file."
+            "reason": "AgencyApp cannot be edited now (closed by the owner, owner decision 11-04, or failing feature:contract on its own today so it cannot be signed again): it still carry the old spelling of this shared key, which the base now defines once and right (resources/lang/ar.json). The row leaves when it opens and the key is taken out of its file."
         },
         {
             "lang": "ar",
@@ -150,7 +150,7 @@
                 "resources/lang/ar.json",
                 "Modules/SwitchAccount/Resources/lang/ar.json"
             ],
-            "reason": "Achievement, SwitchAccount cannot be edited now (closed, or failing feature:contract on its own today so it cannot be signed again): they still carry the old spelling of this shared key, which the base now defines once and right (resources/lang/ar.json). The row leaves when they open and the key is taken out of their files."
+            "reason": "Achievement, SwitchAccount cannot be edited now (closed by the owner, owner decision 11-04, or failing feature:contract on its own today so it cannot be signed again): they still carry the old spelling of this shared key, which the base now defines once and right (resources/lang/ar.json). The row leaves when they open and the key is taken out of their files."
         },
         {
             "lang": "ar",
@@ -159,7 +159,7 @@
                 "resources/lang/ar.json",
                 "Modules/HostLevel/Resources/lang/ar.json"
             ],
-            "reason": "HostLevel is closed (nobody edits a closed feature): it still says «الاجرائات»; the right word is «الإجراءات», which the other three now say. The row leaves when HostLevel opens and follows."
+            "reason": "HostLevel is closed (owner decision 11-04, nobody edits a closed feature): it still says «الاجرائات»; the right word is «الإجراءات», which the other three now say. The row leaves when HostLevel opens and follows."
         }
     ]
 }

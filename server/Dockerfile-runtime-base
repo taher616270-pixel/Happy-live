@@ -1,0 +1,41 @@
+# Prebuilt TGParty PHP runtime. Application deploys pull this image instead of compiling PHP extensions.
+FROM php:8.3.36-cli AS base
+
+# Swoole is compiled here but deliberately not enabled. The Octane image enables it;
+# the jobs image does not load it. Keep build libraries in this one-time base image:
+# removing packages by scanning executable files misses shared-library dependencies
+# of PHP extension .so files (intl/zip), which caused broken runtime images.
+RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+      coreutils supervisor procps curl ca-certificates ffmpeg libavcodec-extra default-mysql-client \
+      pkg-config libpng-dev libonig-dev libxml2-dev libzip-dev libssl-dev libicu-dev \
+      libjpeg-dev libfreetype6-dev libwebp-dev; \
+    printf '%s\n' '[client]' 'ssl=1' '[client-mariadb]' 'disable-ssl-verify-server-cert' > /etc/mysql/conf.d/zz-tgparty-migration-client.cnf; \
+    pecl channel-update pecl.php.net; \
+    pecl install redis-6.3.0; \
+    docker-php-ext-enable redis; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\\n"); exit(1); } }'
+
+# Separate expensive Swoole compile into its own layer for BuildKit layer caching.
+RUN --mount=type=cache,target=/tmp/pear/cache,sharing=locked set -eux; \
+    printf "no\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\nno\\n" | pecl install swoole-6.2.1; \
+    docker-php-source delete; \
+    rm -rf /tmp/pear/build /tmp/pear/download /tmp/pear/temp; \
+    find /tmp -mindepth 1 -maxdepth 1 ! -name pear -exec rm -rf {} +; \
+    rm -f /root/.pearrc; \
+    PHP_EXT_DIR="$(php -n -r 'echo ini_get("extension_dir");')"; \
+    test -s "$PHP_EXT_DIR/swoole.so"; \
+    php -r 'foreach (["gd", "intl", "redis", "pdo_mysql", "zip", "mbstring", "pcntl", "bcmath", "exif", "Zend OPcache"] as $e) { if (! extension_loaded($e)) { fwrite(STDERR, "missing extension $e\\n"); exit(1); } }'; \
+    ffmpeg -version > /dev/null; \
+    mysql --version > /dev/null; \
+    mysql --print-defaults | grep -q -- '--disable-ssl-verify-server-cert'; \
+    supervisord --version > /dev/null; \
+    command -v timeout; \
+    timeout --version > /dev/null; \
+    timeout 1s sh -c 'exit 0'; \
+    rm -rf /var/lib/apt/lists/*
+
+LABEL org.opencontainers.image.title="TGParty PHP runtime" org.opencontainers.image.description="PHP 8.3.36 with TGParty extensions, Redis 6.3.0 and Swoole 6.2.1 (compiled, not enabled)"

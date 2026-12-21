@@ -27,7 +27,7 @@ final class UserName
     {
         $name = is_string($name) ? trim($name) : '';
 
-        // English in every language, on purpose: the label is an identifier more than a word
+        // English in every language, on purpose (an owner decision): the label is an identifier more than a word
         return $name !== '' ? $name : 'user #' . $number;
     }
 }

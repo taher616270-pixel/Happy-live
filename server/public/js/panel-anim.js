@@ -1,5 +1,5 @@
 /*
- * Plays every animated product picture the panel draws (GridImage::product): video (mp4/webm) and any
+ * Plays every animated product picture the panel draws (GridImage::product, issue 754): video (mp4/webm) and any
  * kind a feature registered with window.panelAnimPlayer start by themselves, loop, and need no click. Images and animated webp/gif are plain <img>.
  *
  * A page can have 69 rows of them, so a player only exists while its box is on screen (IntersectionObserver):

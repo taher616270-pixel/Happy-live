@@ -39,7 +39,7 @@ final class DashboardCache
             . ':' . md5($scope)
             . ':' . md5(json_encode($params))
             . ':' . app()->getLocale()
-            . ':' . \App\Support\Boundaries::today();
+            . ':' . now()->toDateString();
     }
 
     /**

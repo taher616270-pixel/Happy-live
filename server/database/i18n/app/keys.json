@@ -238,21 +238,6 @@
         "{1} an hour ago|{count} hours ago",
         "{1} a minute ago|{count} minutes ago",
         "© {year} {appName}. All rights reserved.",
-        "العربية",
-        "Monthly Level",
-        "Weekly Level",
-        "Daily Level",
-        "Rules",
-        "Maximum level reached",
-        "Diamond amount this week",
-        "Looks like there are no rewards to display right now. Stay tuned for upcoming rewards!",
-        "This week's total host\ndiamond income ≥",
-        "Undone",
-        "Get VIP and enjoy the privileges",
-        "This feature is not available yet.",
-        "Leave {name} first",
-        "You can't be in two places at once. Leave {name} and continue?",
-        "Leave",
-        "your current session"
+        "العربية"
     ]
 }

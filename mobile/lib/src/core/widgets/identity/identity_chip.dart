@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:general/src/core/ui/app_tokens.dart';
+import 'package:general/src/core/ui/color_manager.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
 
 /// What the chips sit on: a card / sheet / page, or the picture behind the big profile's header.
@@ -69,8 +70,8 @@ abstract final class IdentityTokens {
   static IdentityChipStyle style({IdentitySurface surface = IdentitySurface.surface, bool dense = false, bool copyable = true}) {
     final photo = surface == IdentitySurface.photo;
     return IdentityChipStyle(
-      fill: photo ? AppRole.coverScrimStrong : AppRole.field,
-      border: photo ? AppRole.onDark.withValues(alpha: 0.28) : AppRole.border,
+      fill: photo ? AppRole.coverScrimStrong : ColorManager.fieldFill,
+      border: photo ? AppRole.onDark.withValues(alpha: 0.28) : ColorManager.cardBorderColor,
       ink: photo ? AppRole.onDark : AppRole.textPrimary,
       height: dense ? denseHeight : chipHeight,
       iconSize: dense ? denseIcon : icon,
@@ -85,7 +86,7 @@ abstract final class IdentityTokens {
   /// The male / female mark: the panel's `info` / accent colours held at 4.5:1 on the chip fill; white on a photo (the meaning is in the shape).
   static Color genderMark(int gender, IdentityChipStyle style) {
     if (style.onPhoto) return style.ink;
-    return AppRole.tintedInk(style.ink, gender == 1 ? AppRole.info : AppRole.accent, share: 1, over: [style.fill]);
+    return ColorManager.tintedInk(style.ink, gender == 1 ? AppRole.info : AppRole.accent, share: 1, over: [style.fill]);
   }
 }
 

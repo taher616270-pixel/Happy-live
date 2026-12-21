@@ -1,0 +1,9 @@
+# The list layout component: whether the lists of rooms and cards are drawn as a grid or as rows. It is the user's own choice kept on the phone;
+# the panel's `is_show_grid_view` only seeds it for a user who never chose. A feature that imports anything under lib/src/components/list_layout must
+# list `list_layout` in tools/features.yaml. It knows no feature.
+id: list_layout
+requires: []
+paths:
+  - lib/src/components/list_layout
+pubspec_dependencies: |
+pubspec_overrides: |

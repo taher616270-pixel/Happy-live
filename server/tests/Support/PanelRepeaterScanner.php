@@ -3,7 +3,7 @@
 namespace Tests\Support;
 
 /**
- * Counts, per file, the places a panel page builds its OWN "many rows" list instead of using <x-panel.repeater> (one
+ * Counts, per file, the places a panel page builds its OWN "many rows" list instead of using <x-panel.repeater> (owner, 2026-11-13: one
  * way for the whole kit, not one per page):
  *  - an add-row function or variable in script: `function addRow(`, `function addLevel(`, `function addField(`, `function addSection(`, `const addRow =`
  *  - the placeholder a page clones a row template by: `__INDEX__`

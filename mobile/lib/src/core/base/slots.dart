@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:general/src/core/base/app_features.dart';
 import 'package:general/src/core/base/slot_registry.dart';
 import 'package:general/src/core/ui/app_feature_icon.dart';
-import 'package:general/src/core/ui/app_tokens.dart';
+import 'package:general/src/core/ui/color_manager.dart';
 
 /// The places the base offers to features (App Go contract). Each place is a
 /// [SlotRegistry] of one entry type; a feature registers in its module and the
@@ -16,8 +16,7 @@ import 'package:general/src/core/ui/app_tokens.dart';
 
 /// [floating] is the corner button over the page (a shortcut button); [body] is a
 /// block in the scroll of the home's first tab, above its list.
-/// [pageHeader] is the header of a page of its own (a feature's page that wears a theme's tab row); the home headers never draw it.
-enum HomeActionPlacement { header, tabBody, body, floating, pageHeader }
+enum HomeActionPlacement { header, pageHeader, tabBody, body, floating }
 
 /// A button the home screen (and the themed home headers) shows. The base draws
 /// it; the feature owns what it does. A header that wants to give an action its
@@ -191,7 +190,7 @@ class HomeActionStyle extends InheritedWidget {
     if (provided != null) return provided;
     final icon = IconTheme.of(context);
     return HomeActionStyle(
-      color: icon.color ?? AppRole.icon,
+      color: icon.color ?? ColorManager.iconColor,
       size: icon.size ?? 24,
       child: const SizedBox.shrink(),
     );
@@ -713,10 +712,8 @@ class StripItem {
   final Duration duration;
 }
 
-/// One banner place of the app-wide strip, drawn by the host above every
-/// screen for as long as it is registered and visible. [builder] gets the
-/// strip queue's current item when that item is of this renderer's kind
-/// ([id]), null otherwise: a renderer that draws from its own data ignores it.
+/// Draws the strip items of one [id] (their `kind`). The host in the base
+/// shows the current item through the renderer registered under its kind.
 class StripRenderer implements SlotEntry {
   const StripRenderer({
     required this.id,
@@ -733,8 +730,8 @@ class StripRenderer implements SlotEntry {
   @override
   final String? feature;
 
-  /// [dismiss] ends the current queue item before its time.
-  final Widget Function(BuildContext context, StripItem? item, VoidCallback dismiss)
+  /// [dismiss] ends the item before its time.
+  final Widget Function(BuildContext context, StripItem item, VoidCallback dismiss)
       builder;
 
   /// True: hidden where a [StripGate] or the host's own rules keep strips away.

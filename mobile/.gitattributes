@@ -10,7 +10,3 @@ tools/brand/*/splash-color text eol=lf
 
 # The ui kit guard baseline is read and rewritten by tools/ui_kit_guard.py as LF (sorted, one key per line)
 test/architecture/ui_kit_guard_baseline.json text eol=lf
-
-# Our own CI: its workflows name our runners and servers, and the test below reads them
-/.github export-ignore
-/test/architecture/ci_ref_follows_main_test.dart export-ignore

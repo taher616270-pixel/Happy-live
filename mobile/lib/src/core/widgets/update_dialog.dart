@@ -22,7 +22,7 @@ class ForceUpdateDialog extends StatelessWidget {
     return AppDialog.open(
       context: context,
       barrierDismissible: !locked,
-      barrierColor: AppRole.dialogScrim,
+      barrierColor: ColorManager.dialogScrim,
       builder: (_) => PopScope(
         canPop: !locked,
         child: ForceUpdateDialog(

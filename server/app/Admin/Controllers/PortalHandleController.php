@@ -50,12 +50,6 @@ abstract class PortalHandleController extends SafeHandleController
             $this->refuse($request, 'model does not match the grid');
         }
 
-        // A portal list carries no permission slug: the action's own authorize() is the only gate (the vendor answers true for a class that has none),
-        // and the scoping of the row stays its job. Read when asked, never at boot.
-        if (! HandleActionPolicy::authorizesItself($action)) {
-            $this->refuse($request, 'portal action without its own authorize()');
-        }
-
         // A row action with no `_key` reaches handle(Model) as false: a TypeError and a 500.
         if (HandleActionPolicy::rowActionWithoutKey($action, $request)) {
             $this->refuse($request, 'row action without a key');

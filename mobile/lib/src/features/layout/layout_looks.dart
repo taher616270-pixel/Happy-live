@@ -4,13 +4,12 @@ import 'package:general/src/core/base/look.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/base/nav_tab.dart';
 import 'package:general/src/features/layout/view/nav_tab_shell.dart';
-import 'package:general/src/core/ui/app_tokens.dart';
+import 'package:general/src/core/ui/color_manager.dart';
 import 'package:general/src/features/layout/view/bars/classic_nav_bar.dart';
 import 'package:general/src/features/layout/view/bars/compact_nav_bar.dart';
 import 'package:general/src/features/layout/view/bars/floating_nav_bar.dart';
 import 'package:general/src/features/layout/view/bars/mico_nav_bar.dart';
 import 'package:general/src/core/base/nav_tab_art.dart';
-import 'package:general/src/core/base/theme_palette.dart';
 import 'package:general/src/features/layout/view/bars/palette_nav_bar.dart';
 
 /// The bottom bar: one point, the ways the app can draw it. The ids are the ones `layout.bottom_bar` declares on the server.
@@ -19,12 +18,13 @@ const String layoutBarPoint = 'layout.bottom_bar';
 /// How the page over the bar behaves (one page at a time, or every visited tab kept alive).
 const String layoutShellPoint = 'layout.shell';
 
-/// `classic` is the default and registers nothing: no choice, or one nobody brought ([navBarLookOf]), draws it.
-const String barClassic = 'classic';
+/// `classic` is the default and registers nothing: no choice, or one nobody registered, draws it.
 const String barIconsOnly = 'icons_only';
 const String barCompact = 'compact';
 const String barFloating = 'floating';
 const String barMico = 'mico';
+const String barNuo = 'nuo';
+const String barSnapy = 'snapy';
 const String shellKeepAlive = 'keep_alive';
 const String shellAudioSocial = 'audio_social';
 
@@ -99,31 +99,25 @@ void registerLayoutLooks() {
         hidesNewChatButton: true,
       ),
     ))
+    // the gift themes Nuo and Snapy: one bar in the fixed colours of the theme chosen (their palettes differ, the shape is the same: DESIGN.md 1.3)
+    ..register(LookRegistration<NavBarLook>(
+      point: layoutBarPoint,
+      look: barNuo,
+      value: NavBarLook(build: (tabs, currentId, onTap) => PaletteNavBar(tabs: tabs, currentId: currentId, onTap: onTap, art: NavTabArts.of(barNuo))),
+    ))
+    ..register(LookRegistration<NavBarLook>(
+      point: layoutBarPoint,
+      look: barSnapy,
+      value: NavBarLook(build: (tabs, currentId, onTap) => PaletteNavBar(tabs: tabs, currentId: currentId, onTap: onTap, art: NavTabArts.of(barSnapy))),
+    ))
     ..register(LookRegistration<NavBarLook>(
       point: layoutBarPoint,
       look: barFloating,
       value: NavBarLook(
         build: (tabs, currentId, onTap) => FloatingNavBar(tabs: tabs, currentId: currentId, onTap: onTap),
-        scaffoldBackground: () => AppRole.background,
+        scaffoldBackground: () => ColorManager.background,
       ),
     ));
-}
-
-/// The bar chosen now, or null for the classic one: asked where the bar is drawn, so a theme that registers after the layout counts, and a closed gate answers null.
-NavBarLook? chosenNavBar() => navBarLookOf(Look.idOf(layoutBarPoint));
-
-/// The bar a value of `layout.bottom_bar` draws, or null for the classic one. A bar the layout draws itself is in the registry and comes first. Any other value is the bar of a
-/// theme: one bar in the fixed colours of the theme chosen, with the pictures the theme brought under that value. A value no installed feature brought pictures or a palette for is
-/// the classic bar.
-NavBarLook? navBarLookOf(String? id) {
-  if (id == null || id == barClassic) return null;
-  for (final e in lookRegistry.all) {
-    if (e.point == layoutBarPoint && e.look == id && e.value is NavBarLook) return e.value as NavBarLook;
-  }
-  final art = NavTabArts.of(id);
-  final brought = art.isNotEmpty || lookRegistry.all.any((e) => e.point == themesPalettePoint && e.look == id && e.value is ThemePalette);
-  if (!brought) return null;
-  return NavBarLook(build: (tabs, currentId, onTap) => PaletteNavBar(tabs: tabs, currentId: currentId, onTap: onTap, art: art));
 }
 
 /// What the chosen shell and bar looks tell the other features about the chrome around them (read by the chats list: no floating new-chat button).
@@ -136,7 +130,7 @@ void registerLayoutChromePlace() {
     PlaceEntry(
       id: 'layout',
       data: {
-        'hidesNewChatButton': () => (Look.of<LayoutShellLook>(layoutShellPoint)?.hidesNewChatButton ?? false) || (chosenNavBar()?.hidesNewChatButton ?? false),
+        'hidesNewChatButton': () => (Look.of<LayoutShellLook>(layoutShellPoint)?.hidesNewChatButton ?? false) || (Look.of<NavBarLook>(layoutBarPoint)?.hidesNewChatButton ?? false),
       },
     ),
   );

@@ -1,0 +1,2 @@
+-- Intentionally empty schema dump used when the target database already contains tables or migration history.
+-- Prevents Laravel's baseline dump (which contains DROP TABLE statements) from touching existing data.

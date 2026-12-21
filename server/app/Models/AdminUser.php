@@ -15,7 +15,7 @@ class AdminUser extends Administrator
     // Administrator (a separate hierarchy from App\Models\Administrator), so
     // it needs its own SoftDeletes rather than inheriting it — same reasoning
     // as App\Models\Administrator's docblock (replaces the read-side-only
-    // NotDeletedAdminScope).
+    // NotDeletedAdminScope, commit 5e90dc08).
     use SoftDeletes;
 
     protected $table = 'admin_users';

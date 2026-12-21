@@ -2,6 +2,7 @@
 
 What a request owes **after it answered** (levels, diamonds, the room's boom, the frame...) is one row written in the request's own transaction, then run by a
 queue worker step by step. Code: `App\Support\Outbox\Outbox`, `OutboxSteps`, `App\Jobs\RunOutboxJob`, `outbox:sweep`. Tables: `effect_outbox`, `effect_outbox_steps`.
+Design and numbers: `_ops/certificate/gift-send-fast-1120.md`.
 
 ## Why
 

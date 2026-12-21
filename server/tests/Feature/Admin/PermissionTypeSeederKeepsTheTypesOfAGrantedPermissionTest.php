@@ -11,7 +11,7 @@ use Tests\Concerns\LeavesTheDatabaseAsItFoundIt;
 use Tests\TestCase;
 
 /**
- * The upgrade of an old install: after PermissionTypeSeeder 245 permissions that a role holds had no permission_types row (2 before), 15
+ * Meow upgrade rehearsal 2026-11-13: after PermissionTypeSeeder 245 permissions that a role holds had no permission_types row (2 before), 15
  * (category, type) tabs of the role screen were gone, and the role categories Milestone and reward had types but no tab. The seeder truncates
  * permission_types and role_categories and names again only what the base and the REGISTERED features declare; a server that ran as one application
  * holds grants of features this process has not registered. A permission somebody holds keeps its types and its tab; a retired one is not brought back.
@@ -47,7 +47,7 @@ final class PermissionTypeSeederKeepsTheTypesOfAGrantedPermissionTest extends Te
         return $id;
     }
 
-    /** granted permissions with no type at all */
+    /** granted permissions with no type at all (the rehearsal's Q2) */
     private function untypedGranted(): int
     {
         return DB::table('admin_permissions as p')
@@ -88,7 +88,7 @@ final class PermissionTypeSeederKeepsTheTypesOfAGrantedPermissionTest extends Te
 
     public function test_a_granted_permission_that_held_admin_and_country_has_both_after_the_seeder(): void
     {
-        // the live country/region rows went back first, so browse-Bds-like gates looked "typed" and lost their admin type
+        // meow7: the live country/region rows went back first, so browse-Bds-like gates looked "typed" and lost their admin type
         $id = $this->permission('browse-zz-two', 'ZZ Two', 'admin');
         DB::table('permission_types')->insert(['permission_id' => $id, 'type' => 'country', 'created_at' => now(), 'updated_at' => now()]);
         DB::table('role_categories')->updateOrInsert(['slug' => 'ZZ Two', 'type' => 'country'], ['name_en' => 'ZZ Two', 'sort' => 900, 'created_at' => now(), 'updated_at' => now()]);

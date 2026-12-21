@@ -254,15 +254,27 @@ class SettingsService
         // console schedule) would throw. Fall back to null until it exists,
         // without caching anything — a table cannot appear and vanish inside
         // one process, so nothing here needs to survive past it.
-        if (self::$settingsTableExists !== true) {
-            self::$settingsTableExists = \App\Support\SchemaProbe::hasTable('settings');
-        }
-        if (!self::$settingsTableExists) {
+        try {
+            if (self::$settingsTableExists !== true) {
+                self::$settingsTableExists = \App\Support\SchemaProbe::hasTable('settings');
+            }
+            if (! self::$settingsTableExists) {
+                return null;
+            }
+
+            // the stored text (toBase: no accessor), so what is cached below is the envelope
+            $dbValue = Setting::where('key', $key)->toBase()->value('value');
+        } catch (\Throwable $e) {
+            if (! \App\Support\Database\MissingTable::matches($e, 'settings')) {
+                throw $e;
+            }
+
+            // The table may be repaired by a later migration; do not cache this miss.
+            self::$settingsTableExists = false;
+            Cache::forget($cacheKey . self::ABSENT_SUFFIX);
+
             return null;
         }
-
-        // the stored text (toBase: no accessor), so what is cached below is the envelope
-        $dbValue = Setting::where('key', $key)->toBase()->value('value');
 
         if ($dbValue === null) {
             Cache::put($cacheKey . self::ABSENT_SUFFIX, true, self::ABSENT_TTL_SECONDS);

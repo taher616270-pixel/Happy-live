@@ -9,7 +9,7 @@ use App\Features\FirstPartyCatalogue;
 use Tests\TestCase;
 
 /**
- * An old install ran as one application: its switch file has every module folder on. The first-party features that have no signed build yet (still under test)
+ * Meow Live ran as one application: its switch file has every module folder on. The first-party features that have no signed build yet (still under test)
  * must not stay on: the release registry refuses them and `feature:cache --strict` fails. The upgrade switches them OFF in the switch file and touches nothing else.
  */
 final class FeatureInstallerClosesUnreleasedTest extends TestCase

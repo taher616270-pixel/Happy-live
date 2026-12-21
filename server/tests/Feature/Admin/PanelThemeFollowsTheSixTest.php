@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
 
 /**
- * The panel takes the app's colours; one place (Settings > App colors) changes both. The panel's token file and its
+ * Owner decision 2026-11-03: the panel takes the app's colours; one place (Settings > App colors) changes both. The panel's token file and its
  * e-mail theme are written from the six colours; the Dashboard Appearance page and its twelve settings are gone.
  */
 class PanelThemeFollowsTheSixTest extends TestCase

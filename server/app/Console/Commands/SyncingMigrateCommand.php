@@ -7,8 +7,6 @@ namespace App\Console\Commands;
 use App\Support\Sync\AppSync;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
 use Illuminate\Support\Facades\Log;
-use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * `php artisan migrate`, and on a server that already ran migrations (an update) it ends with the sync of AppSync, so the sidebar, the
@@ -21,26 +19,19 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class SyncingMigrateCommand extends MigrateCommand
 {
-    /**
-     * The sync runs the new migrations of a feature with `migrate --path` (feature:upgrade), and artisan has ONE object per command: that inner
-     * run is this same object, and the framework points its output at the inner run's buffer and leaves it there. Everything the outer migrate
-     * said afterwards, the refusal of a feature included, went into that buffer: the server owner saw exit 1 and no word of why.
-     */
-    public function run(InputInterface $input, OutputInterface $output): int
-    {
-        $outer = [$this->input, $this->output, $this->components];
-        try {
-            return parent::run($input, $output);
-        } finally {
-            [$this->input, $this->output, $this->components] = $outer;
-        }
-    }
-
     public function handle()
     {
         $existing = $this->shouldSync();
 
-        $exit = $this->migrate();
+        try {
+            $exit = $this->migrate();
+        } catch (\Throwable $e) {
+            Log::critical('database.migrate.failed', ['exception' => $e]);
+            $this->components->error('Migration failed; Octane will not start. Full exception follows:');
+            $this->line($e->__toString());
+
+            return self::FAILURE;
+        }
 
         if ($existing && $exit === self::SUCCESS && ! $this->syncRows()) {
             return self::FAILURE;
@@ -59,7 +50,7 @@ class SyncingMigrateCommand extends MigrateCommand
         return (int) parent::handle();
     }
 
-    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>,reasons?:array<int,string>} */
+    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>} */
     protected function runSync(callable $say): array
     {
         return (new AppSync())->run($say);
@@ -83,7 +74,9 @@ class SyncingMigrateCommand extends MigrateCommand
             $result = $this->runSync(fn (string $line) => $this->line($line));
         } catch (\Throwable $e) {
             Log::critical('appgo.sync.after_migrate_failed', ['exception' => $e]);
-            $this->components->error('The sync after migrate failed (' . get_class($e) . ', the message is in the log). The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
+            $this->components->error('The sync after migrate failed; Octane will not start. Full exception follows:');
+            $this->line($e->__toString());
+            $this->components->error('The migrations ARE applied; inspect the sync failure before retrying.');
 
             return false;
         }
@@ -92,9 +85,6 @@ class SyncingMigrateCommand extends MigrateCommand
         }
         if (! $result['ok']) {
             $this->components->error('The sync after migrate failed at: ' . implode(', ', $result['failed']) . '. The migrations ARE applied; run `php artisan appgo:sync` and read its output.');
-            foreach ($result['reasons'] ?? [] as $reason) {
-                $this->error($reason);
-            }
 
             return false;
         }

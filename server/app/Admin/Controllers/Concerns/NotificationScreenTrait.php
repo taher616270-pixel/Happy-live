@@ -131,8 +131,8 @@ trait NotificationScreenTrait
 
         $grid->model()->when(request('from_date') && request('to_date'), function ($query,) {
 
-            $start = \App\Support\Boundaries::startOfDate(convertArabicToEnglishNumbers(request('from_date')));
-            $end   = \App\Support\Boundaries::window('day', \App\Support\Boundaries::startOfDate(convertArabicToEnglishNumbers(request('to_date'))))[1];
+            $start = Carbon::parse(convertArabicToEnglishNumbers(request('from_date')))->startOfDay();
+            $end   = Carbon::parse(convertArabicToEnglishNumbers(request('to_date')))->endOfDay();
             $query->whereBetween('created_at', [$start, $end]);
         });
         $grid->column('id', __('ID'))->sortable();

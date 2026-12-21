@@ -40,7 +40,7 @@ final class DefaultLanguageText
     }
 
     /**
-     * The rules of a form field that holds ONE language's copy of a text (name_en, name_ar, a "ru" tab): the rule is that a form
+     * The rules of a form field that holds ONE language's copy of a text (name_en, name_ar, a "ru" tab): the owner's rule is that a form
      * may refuse to save only when the DEFAULT language is the one left empty, so this field is "required" when its language is the
      * default one and "nullable" in every other case. $more are the rules that apply when something is typed (string, max:191...).
      * Never write a fixed language field as ->rules('required'): tests/Unit/I18n/NoFixedLanguageRequiredTest holds that line.

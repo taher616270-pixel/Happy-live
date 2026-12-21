@@ -3,7 +3,7 @@ import 'package:flutter/painting.dart';
 
 import 'package:general/src/core/base/look.dart';
 
-/// The fixed colours of a theme that brings its own (a gift theme keeps its colours, they are part of its
+/// The fixed colours of a theme that brings its own (owner decision 2026-11-23: a gift theme made for one client keeps its colours, they are part of its
 /// design). The point and these holders are the base's, the values are the themes feature's: it registers one [ThemePalette] per theme under [themesPalettePoint]
 /// (look id = the theme's id), and the pages that wear a theme read it with [themeColors], so no feature imports another and each palette is one file.
 ///

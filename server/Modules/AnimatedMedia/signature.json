@@ -1,0 +1,25 @@
+{
+    "version": 1,
+    "slug": "animated_media",
+    "module": "AnimatedMedia",
+    "feature_version": "1.1.3",
+    "sha256": "3983565d1f83fb5d1b8657cd2cd12e6578cd6db03d4d3420b3b2cac05c2f2d72",
+    "releases": {
+        "1.0.1": "eee7d4651eed9e53279d43b4cffd13cfb60d00bf6519f74a3526f30c014d13c9",
+        "1.0.2": "a895382e30faddacab566bb8ee30d543e8cc3f557365171fbda932dd038f594e",
+        "1.1.0": "1d7482b7397ac9d80a35216f08e177cc080f35d93dc2580c2da75e15978ac30b",
+        "1.1.1": "3e92d2ecc9f586118a58ba5a4df1fc8eb72544480b54a96449e1e56b5af132bc",
+        "1.1.2": "4b67a8cec07eb3b91529a142d6eb36802b71ce08337bd4024965463fd77877d2",
+        "1.1.3": "3983565d1f83fb5d1b8657cd2cd12e6578cd6db03d4d3420b3b2cac05c2f2d72"
+    },
+    "changelog": {
+        "1.0.1": "b5f6d0f7d8b1b1e3da510838035befbdfd91b05b4cc189ee17dbdb8d27336f21",
+        "1.0.2": "3d396f73fc7041e4b3c5345d550890df4c54b0a2f238915a15ed33507f9db9c4",
+        "1.1.0": "77d3d9f8a49f499aebac85aaa00ac06e31798f11cd3d6beed9c00e6626c97159",
+        "1.1.1": "99fa79d1f7d828361e7918c18dbbd9210a9c1f9bd724517de8a877a4fe0bb70d",
+        "1.1.2": "bfe641426522f0aad8e4bdccdd8668deb06e733f4aa4575699efe7d961f12d78",
+        "1.1.3": "c7a188ad2dbecf48987fcfc526bbf386a38e222c738b2002bbcfb241fa323bde"
+    },
+    "key_id": "ce76393fa901c372",
+    "signature": "gcolqAf/w0NszZnC6d6TLLooPt+XTTRqpyfc43hVmoMDOZ4lOSYop3P+j86LwpvdazeEN8ZNJu2q8D7hfI9sBA=="
+}

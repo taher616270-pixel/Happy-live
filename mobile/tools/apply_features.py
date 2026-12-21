@@ -97,7 +97,6 @@ def parse_features(text):
 
 
 FEATURE_FILES = {}
-SKIPPED_PARTS = {}
 MODULE_LINE = re.compile(r'^\s*-\s*\{class:\s*(\w+),\s*path:\s*([\w/\.]+),\s*order:\s*(\d+)\}\s*$')
 
 
@@ -130,43 +129,6 @@ def parse_feature_file(path):
     return spec
 
 
-def without_parent(features):
-    """{slug: the feature missing from the project} for every feature that is on and whose `of:`
-    parent, or the parent of its parent, has no folder here."""
-    out = {}
-    for slug, spec in features.items():
-        parent, seen = spec.get('of'), {slug}
-        while parent in features and parent not in seen:
-            seen.add(parent)
-            parent = features[parent].get('of')
-        if spec['enabled'] and parent and parent not in features:
-            out[slug] = parent
-    return out
-
-
-def skip_parts_without_parent(found):
-    """A feature that ships inside the folder of another one (features/a/part) came with it, not by
-    the buyer's choice: when the feature it hangs under is not here it is left off, and said so."""
-    folders = {slug: os.path.dirname(path) + os.sep for slug, path in FEATURE_FILES.items()}
-    for slug, missing in sorted(without_parent(found).items()):
-        hosts = [s for s, folder in folders.items() if s != slug and folders[slug].startswith(folder)]
-        if not hosts:
-            continue
-        found[slug]['enabled'] = False
-        if SKIPPED_PARTS.get(slug) != missing:
-            SKIPPED_PARTS[slug] = missing
-            print('skipped %s (a part of %s): it needs the feature %s, which is not in this project' % (
-                slug, max(hosts, key=lambda s: len(folders[s])), missing), file=sys.stderr)
-
-
-def refuse_without_parent(features):
-    """Registering a feature without the one it hangs under gives an app that does not compile."""
-    lines = ['%s needs the feature %s, which is not in this project: install %s, or remove %s' % (s, m, m, s)
-             for s, m in sorted(without_parent(features).items())]
-    if lines:
-        sys.exit('\n'.join(lines))
-
-
 def catalog_text():
     """The catalog the rest of this tool reads, in one text: the base from tools/features.yaml,
     every feature found by scanning lib/src/features for a feature.yaml, and the modules of the
@@ -182,7 +144,6 @@ def catalog_text():
                 sys.exit('two feature.yaml files declare "%s"' % spec['id'])
             found[spec['id']] = spec
             FEATURE_FILES[spec['id']] = full
-    skip_parts_without_parent(found)
     base_text = read(FEATURES).replace('\r\n', '\n')
     head = [l for l in base_text.split('\n') if re.match(r'^(base_components|base):', l)]
     modules = [(o, c, p, None, None) for o, c, p in declared_modules(base_text)]
@@ -713,14 +674,6 @@ def app_modules_text(modules, enabled, comps):
         if mod['kind'] == 'component' and mod['target'] not in in_use:
             continue
         chosen.append(mod)
-    owner = {}
-    for mod in chosen:
-        first = owner.setdefault(mod['class'], mod)
-        if first is not mod:
-            # two packages carry the same module (12-13: an old copy inside live next to word-filter): the app would not compile
-            sys.exit('%s is declared twice: lib/src/%s and lib/src/%s. Two packages carry the same module: update the one that '
-                     'still has the old copy (or delete that folder), then run tools/apply-features.sh again' % (
-                         mod['class'], first['path'], mod['path']))
     imports = sorted(
         "import 'package:general/src/%s';" % m['path'] for m in chosen)
     lines = [
@@ -1226,62 +1179,6 @@ def analyzer_errors(returncode, stdout, stderr=''):
         r'^\s*error - (\S+?):\d+:\d+', stdout, flags=re.M)})
 
 
-def import_graph(lib):
-    """{file: the files of lib it imports, exports or has as parts}, '/'-separated and relative to `lib`."""
-    statement = re.compile(r"""^\s*(?:import|export|part)\s[^;]*;""", re.M)
-    uri = re.compile(r"""['"]([^'"]+\.dart)['"]""")
-    out = {}
-    for d, _, fs in os.walk(lib):
-        for f in fs:
-            if not f.endswith('.dart'):
-                continue
-            full = os.path.join(d, f)
-            targets = set()
-            for m in statement.finditer(read(full)):
-                for u in uri.findall(m.group(0)):
-                    if u.startswith('package:general/'):
-                        targets.add(u[len('package:general/'):])
-                    elif ':' not in u:
-                        targets.add(os.path.relpath(os.path.normpath(os.path.join(d, u)), lib).replace(os.sep, '/'))
-            out[os.path.relpath(full, lib).replace(os.sep, '/')] = targets
-    return out
-
-
-def errors_that_count(analyzed, features, needed, base_paths):
-    """The error lines of an analyzer run that can break the app. A feature that is off (and a component nothing needs any more) keeps its
-    files in lib while its packages leave pubspec.yaml, so those files do not analyze, and no app that leaves them out cares. Such
-    an error counts only when a file of the app reaches the broken one through its imports; an error anywhere else always counts."""
-    lib = os.path.dirname(SRC)
-    graph = import_graph(lib)
-    owners = [('src/' + p, spec['enabled']) for spec in features.values() for p in spec['paths']]
-    owners += [('src/' + p, True) for p in base_paths]
-    if os.path.isdir(COMPONENTS):
-        owners += [('src/components/' + c, c in needed) for c in os.listdir(COMPONENTS)]
-
-    def in_the_app(rel):
-        best, on = -1, True
-        for path, is_on in owners:
-            if (rel == path or rel.startswith(path + '/')) and len(path) > best:
-                best, on = len(path), is_on
-        return on
-
-    todo = [f for f in graph if in_the_app(f)]
-    reached = set(todo)
-    while todo:
-        for target in graph.get(todo.pop(), ()):
-            if target in graph and target not in reached:
-                reached.add(target)
-                todo.append(target)
-    out = []
-    for line in analyzed.splitlines():
-        if not re.match(r'\s*error\b', line):
-            continue
-        at = re.findall(r'(?:^|\s)lib/(\S+\.dart):\d+:\d+(?=\s|$)', line.replace(chr(92), '/'))
-        if not at or at[-1] not in graph or at[-1] in reached:
-            out.append(line)
-    return out
-
-
 def remove_path(target):
     """Delete a feature path: a folder, or a single file. A path may start with
     `../` for the few pieces of a feature that live outside lib/src."""
@@ -1568,10 +1465,7 @@ def features_to_keep(features, chosen):
             sys.exit('--with: unknown feature "%s"' % slug)
         while slug and slug not in keep:
             keep.add(slug)
-            parent = features[slug].get('of')
-            if parent and parent not in features:
-                sys.exit('--with: %s needs the feature %s, which is not in this project' % (slug, parent))
-            slug = parent
+            slug = features[slug].get('of')
     return keep
 
 
@@ -2021,11 +1915,6 @@ def main():
         _, comps, _ = build_jobs(features_text)
         print('\n'.join(c['id'] for c in comps))
         return 0
-    if '--errors-that-count' in argv:
-        with open(argv[argv.index('--errors-that-count') + 1], encoding='utf-8', errors='replace') as f:
-            analyzed = f.read()
-        print('\n'.join(errors_that_count(analyzed, features, {c['id'] for c in needed_components()}, parse_base_paths(features_text))))
-        return 0
     if '--preview-base' in argv:
         perms, feats, plist, _ = merge_native(native_sources({}, closure(set(base_components))))
         print('\n'.join(manifest_body(perms, feats) + plist_body(plist)))
@@ -2076,8 +1965,6 @@ def main():
             sys.exit('--set <feature> on|off')
         addons = addons_of(slug, features)
         parent = features[slug].get('of') if slug in features else None
-        if state == 'on' and parent and parent not in features:
-            sys.exit('%s needs the feature %s, which is not in this project: install %s first' % (slug, parent, parent))
         if state == 'on' and parent and not features[parent]['enabled']:
             sys.exit('%s is an addon of %s, which is off: switch %s on first' % (slug, parent, parent))
         new_text = with_enabled(features_text, slug, state == 'on')
@@ -2116,7 +2003,6 @@ def main():
         if 'pubspec.yaml' in changed and '--no-pub-get' not in argv:
             pub_get()
         return 0
-    refuse_without_parent(features)
     jobs, _, _ = build_jobs(features_text)
     changed = run_jobs(jobs, '--check' not in argv)
     if 'pubspec.yaml' in changed and '--check' not in argv and '--no-pub-get' not in argv:

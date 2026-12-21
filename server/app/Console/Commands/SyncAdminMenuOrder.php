@@ -82,7 +82,7 @@ class SyncAdminMenuOrder extends Command
         // (by id AND uri/title: seeders rebuild admin_menu and hand ids out again)
         $extra = array_filter($live, fn ($row) => !in_array($row['id'], $matched, true) && !$this->isPlanted($row) && empty($row['arranged']));
 
-        // the rule: the settings page is the last item of its section (also for the pages a feature planted)
+        // the owner's rule: the settings page is the last item of its section (also for the pages a feature planted)
         $settingsPlan = \App\Features\PanelSettingsLast::plan();
 
         if (empty($drift) && empty($moved) && empty($missing) && empty($extra) && empty($settingsPlan)) {
@@ -196,7 +196,7 @@ class SyncAdminMenuOrder extends Command
      */
     private function readLive(): array
     {
-        $rows = DB::table('admin_menu')->get(['id', 'parent_id', 'order', 'title', 'uri'] + (\App\Support\SchemaProbe::hasColumn('admin_menu', 'arranged') ? [5 => 'arranged'] : []) + (\App\Support\MenuNewDot::enabled() ? [6 => 'is_new'] : []));
+        $rows = DB::table('admin_menu')->get(['id', 'parent_id', 'order', 'title', 'uri'] + (\App\Support\SchemaProbe::hasColumn('admin_menu', 'arranged') ? [5 => 'arranged'] : []));
         $titleById = $rows->pluck('title', 'id');
         $plantedOrders = $this->plantedOrdersByParent();
 
@@ -209,8 +209,7 @@ class SyncAdminMenuOrder extends Command
                 'parent' => $parent,
                 'title' => (string) $row->title,
                 'uri' => (string) $row->uri,
-                // a row planted after the menu existed stays at the end of its level until the owner has seen it
-                'arranged' => ! empty($row->arranged ?? 0) || ! empty($row->is_new ?? 0),
+                'arranged' => ! empty($row->arranged ?? 0),
             ];
             if (! $this->isPlanted($item)) {
                 $item['order'] = $this->basePosition($item['order'], $plantedOrders[(int) $row->parent_id] ?? []);

@@ -232,7 +232,7 @@ final class PanelSlotsApplier
 
     /**
      * feature:upgrade: a menu row this feature planted and its feature.json no longer names goes (with the role links to it), and so does a section of
-     * it left empty. The rule: what the code dropped is deleted, what it added goes below, the admin arranges the rest. A row stays when it
+     * it left empty. The owner's rule: what the code dropped is deleted, what it added goes below, the admin arranges the rest. A row stays when it
      * is not the row that was recorded (an id reused after a menu rebuild), when another installed feature names or recorded the same uri, and a
      * section stays while any child is left in it (the admin may have moved other pages there). Permissions and settings are never touched here.
      *
@@ -327,9 +327,6 @@ final class PanelSlotsApplier
      * rows it recorded when they still are the rows it planted), the role links to them, and a section of it left without children. A menu
      * row is not anyone's data: reinstalling plants it again. Tables, permissions and settings stay.
      *
-     * A uri that a feature in $stillInstalled names or recorded stays, with its role links (an add-on taken into its parent: the parent's page
-     * now), the same rule prune() and the permissions below follow.
-     *
      * Its permission rows go the same way (with the role and user grants, the types, and the role-form tab that held only them) unless an
      * installed feature still declares the permission; a reinstall plants them again.
      *
@@ -339,27 +336,13 @@ final class PanelSlotsApplier
     public function remove(array $manifest, string $slug, array $stillInstalled = []): int
     {
         [$uris, $sections] = $this->menuKeysOf($manifest);
-        $theirs = [];
-        $others = [];
-        foreach ($stillInstalled as $other) {
-            $theirs = array_merge($theirs, $this->menuKeysOf((array) $other)[0]);
-            if (is_string($other['slug'] ?? null) && $other['slug'] !== $slug) {
-                $others[] = $other['slug'];
-            }
-        }
-        // a record counts only for a feature that is still installed (an old record of a removed feature protects nothing)
-        if ($others !== []) {
-            $theirs = array_merge($theirs, DB::table('feature_panel_rows')->where('kind', 'menu')->whereIn('feature_slug', $others)->pluck('ref_key')->map(fn ($v) => (string) $v)->all());
-        }
-        $theirs = array_flip($theirs);
-        $uris = array_values(array_filter(array_unique($uris), fn ($u) => ! isset($theirs[$u])));
 
         $deleted = 0;
-        DB::transaction(function () use ($slug, $uris, $sections, $theirs, &$deleted): void {
-            $ids = $uris === [] ? [] : DB::table('admin_menu')->whereIn('uri', $uris)->pluck('id')->map(fn ($v) => (int) $v)->all();
+        DB::transaction(function () use ($slug, $uris, $sections, &$deleted): void {
+            $ids = $uris === [] ? [] : DB::table('admin_menu')->whereIn('uri', array_values(array_unique($uris)))->pluck('id')->map(fn ($v) => (int) $v)->all();
             // ids are reused after a menu rebuild: a record counts only while the row still has the uri it was recorded with
             foreach (DB::table('feature_panel_rows')->where(['feature_slug' => $slug, 'kind' => 'menu'])->get(['ref_key', 'ref_id']) as $rec) {
-                if ($rec->ref_id !== null && ! str_starts_with((string) $rec->ref_key, 'section:') && ! isset($theirs[(string) $rec->ref_key])
+                if ($rec->ref_id !== null && ! str_starts_with((string) $rec->ref_key, 'section:')
                     && DB::table('admin_menu')->where(['id' => $rec->ref_id, 'uri' => $rec->ref_key])->exists()) {
                     $ids[] = (int) $rec->ref_id;
                 }
@@ -765,11 +748,6 @@ final class PanelSlotsApplier
 
             return;
         }
-        if (! $catalogue->isOurRelease($slug, base_path('Modules/' . $module))) {
-            $this->notSignedBecause = "'{$slug}' is a local fork (signed by this server's owner, not released by us): it keeps no legacy name";
-
-            return;
-        }
         // the names any signed first-party module keeps (a menu row of one feature may point at the permission another keeps); one read
         // of every module per process, the hash of each is the costly part
         self::$signedLegacy ??= $this->signedLegacyKeys($catalogue);
@@ -818,7 +796,7 @@ final class PanelSlotsApplier
         foreach (glob(base_path('Modules/*/feature.json')) ?: [] as $file) {
             $other = json_decode((string) file_get_contents($file), true);
             $otherSlug = is_array($other) ? ($other['slug'] ?? null) : null;
-            if (! is_string($otherSlug) || ! $catalogue->has($otherSlug) || ! $catalogue->isOurRelease($otherSlug, dirname($file))) {
+            if (! is_string($otherSlug) || ! $catalogue->has($otherSlug) || $catalogue->problemInFull($otherSlug, dirname($file)) !== null) {
                 continue;
             }
             foreach (['permissions' => 'panel_permissions', 'settings' => 'panel_settings'] as $kind => $slot) {
@@ -890,7 +868,7 @@ final class PanelSlotsApplier
         }
 
         if ($new > 0) {
-            PanelSettingsLast::apply(); // the rule: a section ends with its settings page, whichever feature planted it
+            PanelSettingsLast::apply(); // the owner's rule: a section ends with its settings page, whichever feature planted it
         }
 
         return $new;
@@ -929,7 +907,7 @@ final class PanelSlotsApplier
     private function insertMenu(int $parentId, string $title, string $icon, ?string $uri, ?string $permission, ?string $after): int
     {
         $order = (int) DB::table('admin_menu')->where('parent_id', $parentId)->max('order') + 1;
-        // once the admin arranged the menu, a new section goes to the end of the level (no anchor, no shifting of his rows)
+        // owner rule 11-27: once the admin arranged the menu, a new section goes to the end of the level (no anchor, no shifting of his rows)
         $arranged = SchemaProbe::hasColumn('admin_menu', 'arranged') && DB::table('admin_menu')->where('arranged', 1)->exists();
         if ($parentId === 0 && $after !== null && ! $arranged) {
             $anchor = DB::table('admin_menu')->where('parent_id', 0)->where('title', $after)->first();
@@ -948,7 +926,7 @@ final class PanelSlotsApplier
             'permission' => $permission,
             'created_at' => now(),
             'updated_at' => now(),
-        ] + \App\Support\MenuNewDot::planted());
+        ]);
     }
 
     /**

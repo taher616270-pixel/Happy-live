@@ -7,7 +7,7 @@ use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\Facades\Event;
 
 /**
- * The week is Sunday to Saturday for every server and every language; the two week settings are gone.
+ * The week is Sunday to Saturday for every server and every language (#1314); the owner dropped the two week settings.
  * Carbon 3 takes the first day of the week from the language it speaks (first_day_of_week: Monday for English, Saturday for Arabic), so the one place that
  * fixes it sets that key to Sunday for the languages the app speaks, and again for any language the app switches to later.
  * The month is the 1st to the last day of the calendar month and needs nothing here.

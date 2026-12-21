@@ -121,8 +121,8 @@ class NavBarIcon extends StatelessWidget {
     }
 
     final tint = isSelected
-        ? (activeColor ?? AppRole.navActive)
-        : (inactiveColor ?? AppRole.navInactive);
+        ? (activeColor ?? ColorManager.bottomNavActiveColor)
+        : (inactiveColor ?? ColorManager.bottomNavInactiveColor);
     if (fallbackIcon != null) return Icon(fallbackIcon, size: size, color: tint);
     return ImageWidget(
       image: fallbackAsset!,

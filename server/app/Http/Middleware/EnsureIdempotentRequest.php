@@ -222,7 +222,6 @@ class EnsureIdempotentRequest
                 // and the person gets that answer as JSON (never a raw 500: the app reads this body)
                 $body = [
                     'success' => false,
-                    'code' => 0,
                     'errorCode' => 0,
                     'message' => __('the original request failed with an unknown outcome; check the result before sending it again'),
                     'data' => null,
@@ -402,7 +401,6 @@ class EnsureIdempotentRequest
                 'response_status' => 500,
                 'response_body' => json_encode([
                     'success' => false,
-                    'code' => 0,
                     'errorCode' => 0,
                     'message' => __('the original request failed with an unknown outcome; check the result before sending it again'),
                     'data' => null,
@@ -468,7 +466,6 @@ class EnsureIdempotentRequest
     {
         return new JsonResponse([
             'success' => false,
-            'code' => 0,
             'errorCode' => 0,
             'message' => $message,
             'data' => null,

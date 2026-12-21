@@ -17,7 +17,7 @@ def flutterVersionName = localProperties.getProperty("flutter.versionName", "1.0
 
 // Single source for the app's identity: `namespace` and `applicationId` both
 // come from this one value, so changing the app id is a one-line edit.
-def appId = "com.happylive.app"
+def appId = "com.utdsoftware.appgo"
 
 // The launcher label and the HTTPS deep-link host are set here and fed into
 // the manifest via manifestPlaceholders — same one-line shape as appId.

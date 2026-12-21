@@ -62,8 +62,11 @@ trait AuthenticatesPanelStaff
             return null;
         }
 
+        // Legacy rows may contain mixed-case or padded addresses. Compare
+        // normalized values so the login lookup agrees with postLogin() and
+        // the diagnostic query, without rewriting any stored account data.
         return DB::table('admin_users')
-            ->where('email', $email)
+            ->whereRaw('LOWER(TRIM(email)) = ?', [$email])
             ->whereIn('type', $types)
             ->whereNull('deleted_at')
             ->first();

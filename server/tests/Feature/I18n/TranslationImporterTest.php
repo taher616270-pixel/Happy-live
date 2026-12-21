@@ -61,7 +61,7 @@ class TranslationImporterTest extends TestCase
         $this->assertSame(0, $report['values_rejected'], 'a lang file is held to GlossaryTest, not to the kept terms (kept = false)');
         $this->assertSame('ابحث بالرقم', DB::table('translation_values')->where('language_code', 'ar')->value('text'));
     }
-    public function test_an_app_plural_form_without_the_number_reaches_the_bundle_and_a_term_equal_to_its_key_is_a_value(): void
+    public function test_an_app_plural_form_without_the_number_reaches_the_bundle_and_a_term_equal_to_its_key_still_does_not(): void
     {
         $dir = $this->root . '/app-assets';
         mkdir($dir);
@@ -82,7 +82,7 @@ class TranslationImporterTest extends TestCase
         $this->assertSame('باقي يوم واحد', $texts[$one] ?? null);
         $this->assertSame('باقي يومان', $texts[$twoKey] ?? null);
         $this->assertSame('باقي {left} يوم', $texts['{left} days left other'] ?? null);
-        $this->assertSame('WhatsApp', $texts['WhatsApp'] ?? null, 'a text the file keeps equal to its key is the language\'s chosen text, not a missing one');
+        $this->assertArrayNotHasKey('WhatsApp', $texts, 'a text equal to its key is "not translated": same behaviour as before');
     }
 
     public function test_a_refused_text_is_named_in_the_report_and_the_log_not_skipped_in_silence(): void

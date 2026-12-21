@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * The menu order the admin sets survives every update. What the code dropped is deleted, what it added goes below, the admin
+ * Owner rule 11-27: the menu order the admin sets survives every update. What the code dropped is deleted, what it added goes below, the admin
  * arranges the rest. feature:upgrade: a page the feature.json no longer names is deleted (with its role links, and its section when empty);
  * a new page of a section the admin renamed goes into that section, not into a second one under the old name.
  */

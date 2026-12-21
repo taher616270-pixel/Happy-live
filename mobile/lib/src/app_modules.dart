@@ -6,7 +6,6 @@ import 'package:general/src/components/web_view/web_view_module.dart';
 import 'package:general/src/components/word_filter/word_filter_module.dart';
 import 'package:general/src/features/account_switch/account_switch_module.dart';
 import 'package:general/src/features/advanced_login/advanced_login_module.dart';
-import 'package:general/src/features/agency/agency_module.dart';
 import 'package:general/src/features/animated_media/animation_player_module.dart';
 import 'package:general/src/features/animated_media/pag/pag_module.dart';
 import 'package:general/src/features/auth/auth_module.dart';
@@ -58,7 +57,6 @@ final List<FeatureModule> appModules = [
   UserSearchModule(),
   EventsModule(),
   MallModule(),
-  AgencyModule(),
   RoomModule(),
   MusicModule(),
   LiveModule(),

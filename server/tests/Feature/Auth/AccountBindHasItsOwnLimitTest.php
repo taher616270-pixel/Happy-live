@@ -12,7 +12,7 @@ use Tests\TestCase;
 
 /**
  * Linking a way of signing in (POST account/bind) checks a platform token, a code or a Firebase proof, some of it against an outside service, and
- * had only the general API budget (90 a minute) while changing the number is held to 3 in 5 minutes.
+ * had only the general API budget (90 a minute) while changing the number is held to 3 in 5 minutes (Mariam's review 2026-11-04, follow-up 4).
  * It has a counter of its own now, the named limiter `account-bind`: ten a minute per account, which the rest of the API does not share.
  * The base owns the route, so the tests run on the base alone: a bind of an empty body is answered 200 here, and `account/delete-reasons`, which
  * sits in the same route group, stands in for "the rest of the API".

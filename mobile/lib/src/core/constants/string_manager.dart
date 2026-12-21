@@ -5,6 +5,7 @@ class StringManager {
 
   static const String android = 'Android';
   static const String ios = 'IOS';
+  static const String web = 'Web';
 
   static const String connectionProblemHint =
       "Couldn't connect. Check your internet connection and try again.";

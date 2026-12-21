@@ -80,11 +80,6 @@ class Language extends Model
             // language from the panel busts BOTH keys. Forgetting only the new
             // one left the old code cached as "enabled" forever.
             static::flushRegistry($language->getOriginal('code'), $language->code);
-
-            // a new default changes what every other language's app texts are completed from
-            if ($language->is_default && $language->wasChanged('is_default')) {
-                \App\Support\I18n\TranslationBundle::publishAppOfOthers((string) $language->code);
-            }
         });
 
         static::deleted(function (self $language) {

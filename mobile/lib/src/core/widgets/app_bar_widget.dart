@@ -6,7 +6,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     this.title = '',
     this.isShowBack = true,
     this.backgroundColor,
-    this.shadow = Colors.transparent,
+    this.shadow = ColorManager.transparent,
     this.titleStyle,
     this.iconColor,
     this.iconLasted,
@@ -32,7 +32,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
 
   /// A bar left to the page's own colour (none given, or the page's own tone named by a screen that used to spell it out) is the shared top bar: the panel's header role, or
   /// the header of the named theme chosen: one source for every page. A bar with a colour of its own (a transparent one over a band, an accent one) stays as it was drawn.
-  bool get _wearsPageTone => backgroundColor == null || backgroundColor == AppRole.page || backgroundColor == AppRole.pageAlt;
+  bool get _wearsPageTone => backgroundColor == null || backgroundColor == ColorManager.scaffoldBg || backgroundColor == ColorManager.scaffoldBgAlt;
 
   Widget? _back(BuildContext context, Color color) => isShowBack == false
       ? null
@@ -44,14 +44,13 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               Navigator.pop(context);
             }
           },
-          style: IconButton.styleFrom(padding: context.paddingZero(), backgroundColor: Colors.transparent),
+          style: IconButton.styleFrom(padding: context.paddingZero(), backgroundColor: ColorManager.transparent),
           icon: BackChevron(size: 20.5.h, color: color),
         );
 
   @override
   Widget build(BuildContext context) {
-    // Over the app's one header (an AppScaffold with a theme chosen) the bar never has a colour of its own: it is the shared see-through bar whatever a screen asked for.
-    if (_wearsPageTone || ThemeHeaderScope.of(context)) {
+    if (_wearsPageTone) {
       // the ink is the header's, whatever a screen wrote for its own page tone (iconColor and the colour of titleStyle are ignored here)
       final ink = PageHeaderPaint.barInk;
       return AppTopBar(
@@ -72,8 +71,8 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
       elevation: 1,
       scrolledUnderElevation: 1,
       shadowColor: shadow,
-      backgroundColor: backgroundColor ?? AppRole.page,
-      leading: _back(context, iconColor ?? AppRole.textPrimary),
+      backgroundColor: backgroundColor ?? ColorManager.scaffoldBg,
+      leading: _back(context, iconColor ?? ColorManager.textPrimary),
       centerTitle: centerTitle,
       titleSpacing: titleSpacing,
       title: (title is String)
@@ -82,7 +81,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
               style: titleStyle ??
                   context.titleLarge.w600
                       .size(16)
-                      .colorExt(AppRole.textPrimary),
+                      .colorExt(ColorManager.textPrimary),
             )
           : title,
       actions: actions ??

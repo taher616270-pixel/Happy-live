@@ -103,6 +103,19 @@ class ForceUpdateNeedsAStoreUrlTest extends TestCase
         $this->assertSame(0, (int) settings()->get($os . '_update_required'), 'off is off, with or without a URL');
     }
 
+    public function test_the_older_all_platforms_route_obeys_the_same_rule(): void
+    {
+        foreach (['android', 'ios', 'huawei'] as $os) {
+            $this->noLink($os);
+        }
+
+        $this->save('admin/postAddSitin', ['android_update_required' => 1, 'ios_update_required' => 1, 'huawei_update_required' => 1]);
+
+        foreach (['android', 'ios', 'huawei'] as $os) {
+            $this->assertSame(0, (int) settings()->get($os . '_update_required'), $os);
+        }
+    }
+
     public function test_the_refusal_is_said_in_arabic_too(): void
     {
         app()->setLocale('ar');

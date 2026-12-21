@@ -616,14 +616,14 @@ class _CacheImageWidgetState extends State<CacheImageWidget> {
 
   Widget _buildShimmer() {
     final shimmer = Shimmer.fromColors(
-      baseColor: AppRole.shimmerBase,
-      highlightColor: AppRole.shimmerHighlight,
+      baseColor: ColorManager.role.shimmerBase,
+      highlightColor: ColorManager.role.shimmerHighlight,
       child: Container(
         height: widget.heightLoading ?? widget.height,
         width: widget.widthLoading ?? widget.width,
         decoration: BoxDecoration(
           shape: widget.shape ?? BoxShape.rectangle,
-          color: AppRole.shimmerBase,
+          color: ColorManager.role.shimmerBase,
           borderRadius: widget.shape == BoxShape.circle
               ? null
               : BorderRadius.circular(widget.radius ?? 0),

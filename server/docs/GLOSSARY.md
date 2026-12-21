@@ -41,9 +41,9 @@ One name per concept, in every text a developer or an administrator reads (serve
 | Secret to sign in | Password | كلمة المرور | كلمة السر, الرقم السري |
 | The app on a phone | App | التطبيق | تطبيق الموبايل |
 
-Words that stay English in EVERY language, never translated or transliterated: ID, UID, URL, URI, API, OTP, PIN, QR, PDF, CSV, IP, MAC, SMS, VIP, PK, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Google, Facebook, TikTok, Snapchat, Cloudflare, WhatsApp, FCM, Crashlytics, Android, iOS, App Keys, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, App Go, App Go Market, UTD, UTD Stream, UTD Games, Quantum Nexus (the games provider), BD (the business-development role, with its plural BDs), Lv (the level chip: Lv.6) (`Glossary::KEEP`: `GlossaryTest` and `TranslationGuard` read this one list, so the importer of a sheet, the AI and the panel's translation editor refuse a text that lost one).
+Words that stay English in EVERY language, never translated or transliterated: ID, UID, URL, URI, API, OTP, PIN, QR, PDF, CSV, IP, MAC, SMS, VIP, PK, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Google, Facebook, TikTok, Snapchat, Cloudflare, WhatsApp, FCM, Crashlytics, Android, iOS, App Keys, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, App Go, App Go Market, UTD, UTD Stream, UTD Games, BD (the business-development role, with its plural BDs), Lv (the level chip: Lv.6) (`Glossary::KEEP`: `GlossaryTest` and `TranslationGuard` read this one list, so the importer of a sheet, the AI and the panel's translation editor refuse a text that lost one).
 
-كلمات تفضل بالإنجليزي في كل اللغات: ID, UID, URL, URI, API, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, Android, iOS, App Go, UTD, Quantum Nexus وأسماء المنتجات (القايمة كاملة في `Glossary::KEEP`).
+كلمات تفضل بالإنجليزي في كل اللغات: ID, UID, URL, URI, API, Token, Webhook, SDK, JSON, SMTP, Firebase, Pusher, Apple, Huawei, PayPal, Stripe, OPay, NowPayments, Twilio, Android, iOS, App Go, UTD وأسماء المنتجات (القايمة كاملة في `Glossary::KEEP`).
 
 ### Provider field names / أسماء حقول المزوّد الخارجي
 
@@ -53,20 +53,20 @@ What a person copies from another company's dashboard into a panel field (Settin
 
 Only a feature may own a ban other than the account and device ban (reels, chat writing...); the base names none. A feature's texts are held to the 10-30 words (`Glossary::RETIRED_IN_BASE`) once that feature is brought to them.
 
-## Still open / لسه مفتوح
+## Needs the owner's decision / يحتاج قرار المالك
 
 1. «تم تقييد حسابك» / «Your account is restricted» (notification `restriction_applied`): a feature ban shown by the base engine; waits for the decision on the restriction engine.
 
 
 ## Decisions of 11-08 / قرارات 11-08
 
-- **Special ID** («اي دي كلمة انجليزية»): in Arabic it is «المعرّف المميز», not «الآيدي المميز». This is the ONE place «المعرّف» is allowed: `ID` alone stays in `KEEP` and «المعرّف / المعرف / معرّف» alone stays retired. In code: the lookahead `(?! المميز)` in `Glossary::RETIRED` / `RETIRED_IN_BASE`, and `Glossary::termsLost` drops the phrase `Special ID(s)` from the source when the text holds «المعرّف المميز» (so `TranslationGuard` accepts it); an `ID` elsewhere in the same source is still required.
-- **Coins** (coins are not «نقاط»): Arabic is «الكوينز». «العملات المعدنية / عملات معدنية / عملة معدنية» are retired everywhere (`Glossary::RETIRED`, so `feature:contract` item `terminology` holds every feature). A text whose key holds `coin` and whose Arabic says «نقاط / نقطة» is retired too. Not caught: keys that are Points / XP / experience, «نقطة/نقاط خبرة» (experience points are points), and the counted form «:amount عملة».
+- **Special ID** (owner, 11-08: «اي دي كلمة انجليزية»): in Arabic it is «المعرّف المميز», not «الآيدي المميز». This is the ONE place «المعرّف» is allowed: `ID` alone stays in `KEEP` and «المعرّف / المعرف / معرّف» alone stays retired. In code: the lookahead `(?! المميز)` in `Glossary::RETIRED` / `RETIRED_IN_BASE`, and `Glossary::termsLost` drops the phrase `Special ID(s)` from the source when the text holds «المعرّف المميز» (so `TranslationGuard` accepts it); an `ID` elsewhere in the same source is still required.
+- **Coins** (owner, 11-08: coins are not «نقاط»): Arabic is «الكوينز». «العملات المعدنية / عملات معدنية / عملة معدنية» are retired everywhere (`Glossary::RETIRED`, so `feature:contract` item `terminology` holds every feature). A text whose key holds `coin` and whose Arabic says «نقاط / نقطة» is retired too. Not caught: keys that are Points / XP / experience, «نقطة/نقاط خبرة» (experience points are points), and the counted form «:amount عملة».
 
 - المعرّف المميز (Special ID): الاستثناء الوحيد اللي «المعرّف» يتكتب فيه؛ ID لوحدها بتفضل بالإنجليزي. الكوينز: مش «عملات معدنية» ولا «نقاط» (نقاط الخبرة نقاط فعلًا).
 
 ## Terms that are not translated / مصطلحات لا تُترجم
 
-Written in English in every language: `ID`, `UID`, `URL`, `API`, `OTP`, `PIN`, `QR`, `PDF`, `CSV`, `IP`, `MAC`, `SMS`, `VIP`, `PK`, `Token`, `Webhook`, `SDK`, `JSON`, `SMTP` (and `URI`). The base knows `ID` only; an add-on that brings its own number term (its own text, in its own lang files) passes it to `Glossary::translatedTerms($texts, $extra)`. The list is `Glossary::KEEP_TECHNICAL`; `GlossaryTest` fails when a lang file translates one of them (`Glossary::translatedTerms`).
+Written in English in every language, as the owner decided (10-30, 11-01): `ID`, `UID`, `URL`, `API`, `OTP`, `PIN`, `QR`, `PDF`, `CSV`, `IP`, `MAC`, `SMS`, `VIP`, `PK`, `Token`, `Webhook`, `SDK`, `JSON`, `SMTP` (and `URI`). The base knows `ID` only; an add-on that brings its own number term (its own text, in its own lang files) passes it to `Glossary::translatedTerms($texts, $extra)`. The list is `Glossary::KEEP_TECHNICAL`; `GlossaryTest` fails when a lang file translates one of them (`Glossary::translatedTerms`).
 
-تتكتب بالإنجليزي في كل اللغات : ID وURL وAPI وOTP وPIN وQR وPDF وCSV وIP وMAC وSMS وVIP وPK. الأساس يعرف ID بس؛ الإضافة اللي ليها مصطلح رقم خاص بتمرّره لـ translatedTerms في نصوصها هي.
+تتكتب بالإنجليزي في كل اللغات (قرار المالك): ID وURL وAPI وOTP وPIN وQR وPDF وCSV وIP وMAC وSMS وVIP وPK. الأساس يعرف ID بس؛ الإضافة اللي ليها مصطلح رقم خاص بتمرّره لـ translatedTerms في نصوصها هي.

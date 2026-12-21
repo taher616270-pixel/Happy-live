@@ -14,14 +14,11 @@ use Illuminate\Support\Facades\DB;
  */
 trait LeavesTheDatabaseAsItFoundIt
 {
-    /** @var ?array{class: string, conn: array<string, mixed>, rows: array<string, list<array<string, mixed>>>, checksums: array<string, ?string>} */
+    /** @var ?array{conn: array<string, mixed>, rows: array<string, list<array<string, mixed>>>, checksums: array<string, ?string>} */
     private static ?array $found = null;
 
     /** @var list<string> the tables that differed when the class ended, before the restore */
     private static array $leaked = [];
-
-    /** what leaksAreErrors() classes fail with: the class, the tables and the rows themselves (no text that could be a secret) */
-    private static string $leakReport = '';
 
     protected function rememberTheDatabase(): void
     {
@@ -44,22 +41,21 @@ trait LeavesTheDatabaseAsItFoundIt
             }
         }
 
-        self::$found = ['class' => static::class, 'conn' => $conn, 'rows' => $rows, 'checksums' => self::checksumsOf($pdo, array_keys($rows))];
+        self::$found = ['conn' => $conn, 'rows' => $rows, 'checksums' => self::checksumsOf($pdo, array_keys($rows))];
     }
 
     public static function tearDownAfterClass(): void
     {
         $differing = self::putTheDatabaseBack();
         $leaked = self::$leaked;
-        $report = self::$leakReport;
         parent::tearDownAfterClass();
 
         // a class that runs inside a transaction commits nothing: whatever it left is a leak of its own, and putting it back must not hide it
         if (static::leaksAreErrors() && $leaked !== []) {
-            throw new \RuntimeException($report);
+            throw new \RuntimeException('The class leaked rows into: ' . implode(', ', $leaked));
         }
         if ($differing !== []) {
-            throw new \RuntimeException('The class ' . static::class . ' left these tables different from how it found them: ' . implode(', ', $differing));
+            throw new \RuntimeException('The class left these tables different from how it found them: ' . implode(', ', $differing));
         }
     }
 
@@ -72,9 +68,6 @@ trait LeavesTheDatabaseAsItFoundIt
     /** @return list<string> the tables that still differ after the restore (none, unless the restore itself failed) */
     protected static function putTheDatabaseBack(): array
     {
-        // the statics live as long as the process: a class that remembered nothing must not answer for the class before it
-        self::$leaked = [];
-        self::$leakReport = '';
         if (self::$found === null) {
             return [];
         }
@@ -86,9 +79,6 @@ trait LeavesTheDatabaseAsItFoundIt
         $pdo->exec('SET FOREIGN_KEY_CHECKS=0');
         $now = self::checksumsOf($pdo, array_keys($found['rows']));
         self::$leaked = array_keys(array_diff_assoc($found['checksums'], $now));
-        if (self::$leaked !== [] && static::leaksAreErrors()) {
-            self::$leakReport = self::reportOfTheLeak($pdo, $found, self::$leaked);
-        }
 
         foreach ($found['rows'] as $table => $rows) {
             if ($now[$table] === $found['checksums'][$table]) {
@@ -101,89 +91,6 @@ trait LeavesTheDatabaseAsItFoundIt
         $pdo->exec('SET FOREIGN_KEY_CHECKS=1');
 
         return array_keys(array_diff_assoc($found['checksums'], self::checksumsOf($pdo, array_keys($found['rows']))));
-    }
-
-    /**
-     * The class that leaked, the tables, and the rows that came or went, read before they are taken back. At most 20 rows a side for each table.
-     *
-     * @param array{class: string, rows: array<string, list<array<string, mixed>>>} $found
-     * @param list<string> $tables
-     */
-    private static function reportOfTheLeak(\PDO $pdo, array $found, array $tables): string
-    {
-        $out = 'The class ' . static::class . ' leaked rows into: ' . implode(', ', $tables);
-        if ($found['class'] !== static::class) {
-            $out .= "\n(the database was remembered by {$found['class']}, which never put it back: the rows can be of that class or of any class since)";
-        }
-        foreach ($tables as $table) {
-            try {
-                $now = $pdo->query('SELECT * FROM `' . $table . '`')->fetchAll(\PDO::FETCH_ASSOC);
-            } catch (\PDOException $e) {
-                $out .= "\n{$table}: cannot be read any more (SQLSTATE {$e->getCode()})";
-
-                continue;
-            }
-            $added = self::rowsOnlyIn($now, $found['rows'][$table]);
-            $gone = self::rowsOnlyIn($found['rows'][$table], $now);
-            $out .= "\n{$table}: " . count($added) . ' added, ' . count($gone) . ' gone (a changed row is one of each)';
-            foreach (['+' => $added, '-' => $gone] as $sign => $rows) {
-                foreach (array_slice($rows, 0, 20) as $row) {
-                    $out .= "\n  {$sign} " . self::rowWithoutSecrets($row);
-                }
-                if (count($rows) > 20) {
-                    $out .= "\n  {$sign} ... and " . (count($rows) - 20) . ' more';
-                }
-            }
-        }
-
-        return $out;
-    }
-
-    /**
-     * @param list<array<string, mixed>> $rows
-     * @param list<array<string, mixed>> $others
-     * @return list<array<string, mixed>>
-     */
-    private static function rowsOnlyIn(array $rows, array $others): array
-    {
-        $seen = array_count_values(array_map('serialize', $others));
-
-        return array_values(array_filter($rows, function (array $row) use (&$seen): bool {
-            $key = serialize($row);
-            if (($seen[$key] ?? 0) === 0) {
-                return true;
-            }
-            $seen[$key]--;
-
-            return false;
-        }));
-    }
-
-    /**
-     * The message ends in a CI log, so a value is shown only when it cannot be a secret: a number, a date, a lower-case word (a status, a type) or a class
-     * name, and never in a column whose name says password, token, phone and the like. Any other text is its length only. A null column is left out.
-     *
-     * @param array<string, mixed> $row
-     */
-    private static function rowWithoutSecrets(array $row): string
-    {
-        $private = '/pass|pwd|secret|token|credential|private|api_?key|app_?key|hash|salt'
-            . '|(?:^|_)(?:sign|signature|otp|pin|code|auth|session|cookie|value|payload|config|data|meta|json|body|headers?|email|phone|mobile|whatsapp|ip|address|iban|card|device)(?:_|$)/i';
-        $shown = '/^(?:-?\d{1,20}(?:\.\d+)?|\d{4}-\d\d-\d\d(?: \d\d:\d\d:\d\d(?:\.\d+)?)?|[a-z][a-z_.]{0,47}|[A-Z][A-Za-z]*(?:\\\\[A-Z][A-Za-z]*)+)$/D';
-        $out = [];
-        foreach ($row as $column => $value) {
-            if ($value === null) {
-                continue;
-            }
-            $value = (string) $value;
-            $out[] = $column . '=' . match (true) {
-                preg_match($private, $column) === 1 => '(hidden)',
-                preg_match($shown, $value) === 1 => $value,
-                default => '(text, ' . strlen($value) . ' bytes)',
-            };
-        }
-
-        return implode(', ', $out);
     }
 
     /**

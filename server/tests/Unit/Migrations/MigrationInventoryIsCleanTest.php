@@ -6,7 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * tools/migrations/inventory.php is the guard that no migration is edited after it ran and none is added unrecorded. It was only ever run by
- * hand, so a batch could merge with it red. This runs it with the suite, so the merge gate sees it.
+ * hand, so a batch could merge with it red (11-08: 10 problems). This runs it with the suite, so the merge gate sees it.
  */
 final class MigrationInventoryIsCleanTest extends TestCase
 {

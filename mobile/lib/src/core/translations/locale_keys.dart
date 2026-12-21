@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
 import 'package:general/src/core/index.dart';
 import 'package:package_info_plus/package_info_plus.dart';

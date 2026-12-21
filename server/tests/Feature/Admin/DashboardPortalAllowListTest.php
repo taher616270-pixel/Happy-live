@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * `portals` of a dashboard.card / dashboard.tab is an ALLOW list: an entry that names none is the platform admin's only, so a figure a feature adds
- * (an agency's wallet, a BD's earnings) reaches a country, a region or a tenant dashboard only when its feature says so (a country
+ * (an agency's wallet, a BD's earnings) reaches a country, a region or a tenant dashboard only when its feature says so (owner 2026-11-12: a country
  * manager and a BD see statistics and targets, no money).
  */
 final class DashboardPortalAllowListTest extends TestCase

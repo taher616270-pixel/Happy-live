@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:general/src/core/ui/app_tokens.dart';
+import 'package:general/src/core/ui/color_manager.dart';
 
 /// Renders the first letter of a person/group name
 /// on a deterministic background color. Used instead of the app logo whenever
@@ -24,11 +24,11 @@ class InitialsAvatar extends StatelessWidget {
   final BorderRadius? borderRadius;
   final double? fontSize;
 
-  static List<Color> get _palette => AppRole.avatarInitials;
+  static List<Color> get _palette => ColorManager.role.avatarInitials;
 
   static final RegExp _letter = RegExp(r'\p{L}', unicode: true);
 
-  /// The first letter of the first word that has a letter (one letter, so Arabic never
+  /// The first letter of the first word that has a letter (the owner's rule: one letter, so Arabic never
   /// joins into a word). Symbols, digits and emoji are
   /// not letters ("user #2397455" is "U", not "U#"); a name with no letter at all gives ''.
   @visibleForTesting
@@ -56,20 +56,20 @@ class InitialsAvatar extends StatelessWidget {
   /// The letter's ink: the accent's own ink (onAccent) when it reads on the disc at 4.5:1, otherwise black or white, whichever reads better.
   /// White on the dark look's green (#06A779) is 3.08:1, so the dark ink is what shows there.
   static Color _inkOn(Color disc) {
-    final Color onAccent = AppRole.onAccent;
-    return AppRole.contrastRatio(onAccent, disc) >= 4.5 ? onAccent : AppRole.inkOn(disc);
+    final Color onAccent = ColorManager.role.onPrimary;
+    return ColorManager.contrastRatio(onAccent, disc) >= 4.5 ? onAccent : ColorManager.inkOn(disc);
   }
 
   Widget _personGlyph() => Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppRole.surfaceSunken,
+          color: ColorManager.surfaceSunken,
           borderRadius: borderRadius ?? BorderRadius.circular(size / 2),
         ),
         alignment: Alignment.center,
         child: Icon(Icons.person,
-            size: size * 0.55, color: AppRole.textSecondary),
+            size: size * 0.55, color: ColorManager.secondaryText),
       );
 
   @override

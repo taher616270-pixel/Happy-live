@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The part of 2026_10_21_110000_drop_dead_gifts_and_lucky_schema that a server which ran the old history never got.
+ * The part of 2026_10_21_110000_drop_dead_gifts_and_lucky_schema that a server which ran the old history never got (Nuo 2026-11-19, upgrade to e4babbefd7; the demo too).
  *
  * The feature wrappers (gifts_/lucky_/voice_rooms_replays_drop_dead_gifts_and_lucky_schema) call BaseMigrationReplay::onlyAfter, which read "no row of the base migration and no
  * baseline row" as "not mine" and returned without running - and the migrator recorded the wrapper as done. So the rows say it ran and the schema says it did not: gifts.hot,
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Schema;
  * The wrappers themselves now run on such a server (BaseMigrationReplay), so a feature installed later is no longer skipped.
  *
  * Not here: gift_logs (the hottest write table: its five dead columns go in 2026_11_19_000100, which can be run on its own, online, in a quiet hour) and
- * gift_logs.roomowner_obtain, which stays: the column and its historical data are kept.
+ * gift_logs.roomowner_obtain, which the owner keeps (2026-09-04, "keep the column and its historical data untouched").
  * Nothing is lost: the values and the rows are copied to the backup tables before anything goes; down() leaves them (a migration never drops a backup).
  */
 return new class extends Migration

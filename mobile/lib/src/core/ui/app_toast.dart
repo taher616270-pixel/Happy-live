@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/scheduler.dart';
 
 import 'package:general/src/core/index.dart';
@@ -396,7 +397,7 @@ class _ToastCardState extends State<_ToastCard> with TickerProviderStateMixin {
                       AppSpace.md.wBox,
                       Expanded(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: AppSpace.sm),
+                          padding: EdgeInsets.symmetric(vertical: AppSpace.sm),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,

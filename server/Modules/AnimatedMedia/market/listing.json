@@ -1,0 +1,34 @@
+{
+  "_help": "market listing: see market-listing-howto.md. price and images are not here.",
+  "slug": "animated-media",
+  "feature_slug": "animated_media",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 50,
+  "t": {
+    "en": {
+      "name": "Animated media",
+      "summary": "svga, VAP, alpha and pag: detect, store, show and play the animated art of your app.",
+      "what": [
+        "Recognises an animation file by its bytes, never by its name, and stores it under its real extension.",
+        "Shows it in the panel grids and forms, plays svga by itself while it is on screen and opens a large preview on click."
+      ],
+      "addons": null,
+      "deps": "Only the App Go base. The gifts, the store, the VIP, the badges and the other features that carry animated art need it.",
+      "remove": "Remove it with one command (shown on this page). It holds no data; the features that need it keep it installed."
+    },
+    "ar": {
+      "name": "الوسائط المتحركة",
+      "summary": "svga وVAP وalpha وpag: كشف وتخزين وعرض وتشغيل الصور المتحركة في تطبيقك.",
+      "what": [
+        "بتعرف ملف الأنيميشن من محتواه مش من اسمه، وبتخزّنه بامتداده الحقيقي.",
+        "بتعرضه في جداول وفورمات اللوحة، وبتشغّل svga لوحده وهو ظاهر، وكليك عليه بيفتح معاينة كبيرة."
+      ],
+      "addons": null,
+      "deps": "الأساس بس. الهدايا والمتجر والـVIP والأوسمة وأي ميزة بتحمل صور متحركة محتاجاها.",
+      "remove": "بتشيلها بأمر واحد (موضّح في الصفحة). مفيهاش بيانات؛ والميزات المحتاجاها بتفضّلها مركّبة."
+    }
+  }
+}

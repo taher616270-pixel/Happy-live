@@ -33,8 +33,3 @@ realtime/reverse-proxy/Caddyfile            merge=ours
 
 # a feature's CHANGELOG.md: every branch adds its lines under "## [Unreleased]", so two branches merge by keeping both sides' lines
 Modules/*/CHANGELOG.md merge=union
-
-# CI scripts of our own runners: not part of a build shipped to a buyer
-/ci/ export-ignore
-# their tests run the scripts of ci/, so they mean nothing without them
-/tests/Unit/Ci/ export-ignore

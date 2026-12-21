@@ -59,6 +59,14 @@ Route::group(
         // cannot be: closure actions (route:cache needs class actions) and the login view behind a config switch.
         Route::portalScreens('admin');
 
+        // Platform-owner-only in-app Artisan runner. The controller repeats the
+        // platform-admin check on both verbs; POST also has CSRF and throttling.
+        Route::get('artisan-runner', [\App\Admin\Controllers\ArtisanRunnerController::class, 'index'])
+            ->name('artisan-runner.index');
+        Route::post('artisan-runner/execute', [\App\Admin\Controllers\ArtisanRunnerController::class, 'execute'])
+            ->middleware('throttle:3,1')
+            ->name('artisan-runner.execute');
+
         if (MultiLanguage::config("show-login-page", true)) {
             Route::get('login', MultiLanguageController::class . '@getLogin');
         }

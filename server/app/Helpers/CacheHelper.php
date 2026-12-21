@@ -31,12 +31,44 @@ class CacheHelper{
 
     public static function cacheSettings()
     {
-        return Cache::rememberForever('all_settings', function () {
+        // Do not permanently cache the pre-migration empty result: a later
+        // migration may create settings while this worker/process is alive.
+        // Clear the empty result cached by older builds before the settings table was repaired.
+        $cachedSettings = Cache::get('all_settings');
+        if (($cachedSettings instanceof \Illuminate\Support\Collection && $cachedSettings->isEmpty())
+            || (is_array($cachedSettings) && $cachedSettings === [])) {
+            Cache::forget('all_settings');
+        }
+
+        try {
             if (!\App\Support\SchemaProbe::hasTable('settings')) {
+                Cache::forget('all_settings');
+
                 return collect();
             }
-            return Setting::select(['value', 'key'])->get();
-        });
+
+            return Cache::rememberForever('all_settings', function () {
+                try {
+                    return Setting::select(['value', 'key'])->get();
+                } catch (\Throwable $e) {
+                    if (!\App\Support\Database\MissingTable::matches($e, 'settings')) {
+                        throw $e;
+                    }
+
+                    Cache::forget('all_settings');
+
+                    return collect();
+                }
+            });
+        } catch (\Throwable $e) {
+            if (!\App\Support\Database\MissingTable::matches($e, 'settings')) {
+                throw $e;
+            }
+
+            Cache::forget('all_settings');
+
+            return collect();
+        }
     }
 
     public static function cacheConfig()

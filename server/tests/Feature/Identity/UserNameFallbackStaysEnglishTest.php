@@ -10,7 +10,7 @@ use App\Support\Identity\UserNumber;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
-/** A person without a name is "user #<number>", English in every language; a real name is never replaced. */
+/** A person without a name is "user #<number>", English in every language (an owner decision); a real name is never replaced. */
 final class UserNameFallbackStaysEnglishTest extends TestCase
 {
     use DatabaseTransactions;

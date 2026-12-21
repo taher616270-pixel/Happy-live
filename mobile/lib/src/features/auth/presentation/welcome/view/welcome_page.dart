@@ -19,12 +19,12 @@ import 'package:general/src/features/auth/presentation/welcome/view/login_video_
 /// content is not ours, and a white card over it is not guaranteed to read.
 class WelcomeStyle {
   WelcomeStyle({required this.hasVideo})
-    : look = AppRole.palette,
-      dark = hasVideo || AppRole.isDark,
+    : look = ColorManager.palette,
+      dark = hasVideo || ColorManager.palette.isDark,
       palette =
-          (hasVideo || AppRole.isDark)
-              ? AppRole.darkPalette
-              : AppRole.palette;
+          (hasVideo || ColorManager.palette.isDark)
+              ? AppPalette.defaultDark
+              : ColorManager.palette;
 
   final bool hasVideo;
 
@@ -131,9 +131,9 @@ class _WelcomePageState extends State<WelcomePage> {
       },
       child: Scaffold(
         backgroundColor:
-            AppRole.isDark
-                ? AppRole.darkPalette.background
-                : AppRole.palette.background,
+            ColorManager.palette.isDark
+                ? AppPalette.defaultDark.background
+                : ColorManager.palette.background,
         // The video widget is a fixed child of this stack, so it keeps its player
         // while everything that depends on whether it plays rebuilds around it.
         body: Stack(
@@ -183,7 +183,7 @@ class _WelcomePageState extends State<WelcomePage> {
                 child: _withStyle(
                   (style) => AnnotatedRegion<SystemUiOverlayStyle>(
                     value: SystemUiOverlayStyle(
-                      statusBarColor: Colors.transparent,
+                      statusBarColor: ColorManager.transparent,
                       statusBarIconBrightness: style.statusBarIcons,
                       statusBarBrightness:
                           style.statusBarIcons == Brightness.light
@@ -255,7 +255,7 @@ class _WelcomePageState extends State<WelcomePage> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Colors.transparent,
+                    ColorManager.transparent,
                     style.ink.withValues(alpha: 0.55),
                   ],
                 ),
@@ -376,7 +376,7 @@ class _WelcomePageState extends State<WelcomePage> {
               icon,
               height: (size ?? 24).h,
               width: (size ?? 24).h,
-              color: tintIcon ? AppRole.textPrimary : null,
+              color: tintIcon ? ColorManager.textPrimary : null,
             ),
     );
   }

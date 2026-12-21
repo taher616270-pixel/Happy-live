@@ -281,7 +281,7 @@ class SettingsController extends Controller
             }
         }
 
-        // The retired ways of choosing a look (the stored look and the old new-theme flag) are not stored by any post: a theme is
+        // The retired ways of choosing a look (the stored look and the old new-theme flag, owner 2026-11-19) are not stored by any post: a theme is
         // chosen in Themes. Written in pieces on purpose: the themes feature keeps the old names out of the code.
         foreach (['app_ui_' . 'variant', 'is_new_' . 'theme_enabled'] as $retired) {
             unset($data[$retired]);
