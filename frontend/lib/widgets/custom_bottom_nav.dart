@@ -57,11 +57,15 @@ class CustomBottomNav extends StatelessWidget {
             (3, Icons.chat_bubble_rounded, 'دردشة', const Color(0xFF22C55E)),
             (4, Icons.person_rounded, 'أنا', const Color(0xFF3B82F6)),
           ];
+          // شريط الصورة أبيض في الفاتح؛ لون شريط ثيم البروفايل
+          // البنفسجي لا يلوّنه.
+          final classicLight =
+              HSLColor.fromColor(HL.background).lightness > 0.5;
           return Container(
             width: double.infinity,
             padding: EdgeInsets.fromLTRB(4, 6, 4, 6 + bottomInset),
             decoration: BoxDecoration(
-              color: HL.navBackground,
+              color: classicLight ? Colors.white : HL.navBackground,
               border: Border(top: BorderSide(color: HL.border)),
               image: HL.navbarImage == null
                   ? null
@@ -143,7 +147,11 @@ class CustomBottomNav extends StatelessWidget {
           child: Text(label,
               maxLines: 1,
               style: TextStyle(
-                  color: active ? HL.navActive : HL.navInactive,
+                  // نص الشريط الأبيض داكن كما في الصورة، لا أصفر/أبيض
+                  // باليتة البروفايل.
+                  color: HSLColor.fromColor(HL.background).lightness > 0.5
+                      ? (active ? color : const Color(0xFF374151))
+                      : (active ? HL.navActive : HL.navInactive),
                   fontSize: 11,
                   fontWeight: active ? FontWeight.w800 : FontWeight.w600)),
         ),

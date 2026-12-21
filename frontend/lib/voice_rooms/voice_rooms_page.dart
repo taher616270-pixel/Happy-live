@@ -167,14 +167,27 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
       } catch (_) {
         _topRanking = const {};
       }
+      // غرفة الحساب: إن لم تأتِ مع القائمة تُطلب من عقدها الخاص،
+      // فلا يُقال لمن عنده غرفة «أنشئ من جديد».
+      var myRoom = data['myRoom'] is Map
+          ? Map<String, dynamic>.from(data['myRoom'] as Map)
+          : null;
+      if (myRoom == null) {
+        try {
+          final mine = await _get('/rooms/mine');
+          if (mine['room'] is Map) {
+            myRoom = Map<String, dynamic>.from(mine['room'] as Map);
+          }
+        } catch (_) {
+          // تبقى null فقط إن فشل العقدان معًا.
+        }
+      }
       if (!mounted) return;
       setState(() {
         _categories = _list(settings['categories']);
         _modes = _list(settings['modes'] ?? data['modes']);
         _rooms = _list(data['rooms']);
-        _myRoom = data['myRoom'] is Map
-            ? Map<String, dynamic>.from(data['myRoom'] as Map)
-            : null;
+        _myRoom = myRoom;
         _loading = false;
       });
       _armBannerAutoPlay();
@@ -252,6 +265,18 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
       await _enter(_myRoom!);
       return;
     }
+    // إعادة فحص قبل عرض الإنشاء: غرفة موجودة تُفتح ولا تُنشأ ثانية.
+    try {
+      final mine = await _get('/rooms/mine');
+      if (mine['room'] is Map && mounted) {
+        _myRoom = Map<String, dynamic>.from(mine['room'] as Map);
+        await _enter(_myRoom!);
+        return;
+      }
+    } catch (_) {
+      // لا غرفة أو تعذر الفحص: يكمل الإنشاء كما هو.
+    }
+    if (!mounted) return;
     final name = TextEditingController();
     final description = TextEditingController();
     final password = TextEditingController();
@@ -2257,8 +2282,23 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        backgroundColor: HL.background,
-        body: RefreshIndicator(
+        // الشكل الكلاسيكي في صورة طاهر على أبيض؛ باليتة البروفايل
+        // البنفسجية لا تتسرب لصفحة الغرف.
+        backgroundColor: _look == 'classic' &&
+                HSLColor.fromColor(HL.background).lightness > 0.5
+            ? Colors.white
+            : HL.background,
+        body: GestureDetector(
+          // سحب الشاشة بين تبويبات الغرف كما في TGParty
+          // (TabBarView: أنا/الأكثر شعبية/الفعاليات).
+          onHorizontalDragEnd: (details) {
+            final v = details.primaryVelocity ?? 0;
+            if (v.abs() < 250) return;
+            setState(() {
+              _tab = (v < 0 ? _tab + 1 : _tab - 1).clamp(0, 2);
+            });
+          },
+          child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -2268,6 +2308,7 @@ class _VoiceRoomsPageState extends State<VoiceRoomsPage> {
               const SizedBox(height: 8),
               _body(),
             ],
+          ),
           ),
         ),
       ),

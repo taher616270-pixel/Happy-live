@@ -1605,6 +1605,7 @@ class _SessionHomePageState extends State<SessionHomePage> {
 
   @override
   void dispose() {
+    _pageController.dispose();
     GlobalGiftEvents.instance.disconnect();
     FeedConfig.authToken = () => '';
     FeedConfig.userId = () => '';
@@ -1794,7 +1795,27 @@ class _SessionHomePageState extends State<SessionHomePage> {
 
   late int _currentIndex = widget.initialIndex.clamp(0, 4).toInt();
 
+  // نظام تنقل TGParty: صفحات الشريط بترتيبه (حفلة/اللحظات/فيديوهات/
+  // دردشة/أنا، ومباشر صفحة مستقلة) تُسحب الشاشة بينها كما في
+  // TabBarView تبويبات الغرف، والنقر على الشريط يحرّكها بنفس الترتيب.
+  static const _pageOrder = [1, 2, 0, 3, 4];
+  late final PageController _pageController = PageController(
+      initialPage: _pageOrder.indexOf(_currentIndex).clamp(0, 4));
+
   void _selectTab(int index) {
+    if (index == _currentIndex) return;
+    setState(() => _currentIndex = index);
+    SessionTokenStore.writeTab(index);
+    final page = _pageOrder.indexOf(index);
+    if (page >= 0 && _pageController.hasClients) {
+      _pageController.animateToPage(page,
+          duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+    }
+  }
+
+  void _onPageChanged(int page) {
+    final index = _pageOrder[page];
+    if (index == _currentIndex) return;
     setState(() => _currentIndex = index);
     SessionTokenStore.writeTab(index);
   }
@@ -1851,9 +1872,10 @@ class _SessionHomePageState extends State<SessionHomePage> {
         child: Scaffold(
           backgroundColor: Colors.transparent,
           body: SafeArea(
-            child: IndexedStack(
-              index: _currentIndex,
-              children: pages,
+            child: PageView(
+              controller: _pageController,
+              onPageChanged: _onPageChanged,
+              children: [for (final i in _pageOrder) pages[i]],
             ),
           ),
           bottomNavigationBar: CustomBottomNav(

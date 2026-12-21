@@ -5104,8 +5104,19 @@ export default {
     if (url.pathname === "/api/v1/rooms" && request.method === "GET") {
       if (!env.DB) return json({ error: "database_unavailable" }, 503, origin, env);
       try {
+        // The design page reads myRoom/country/visitorsCount from this
+        // answer. It used to return none of them, so an account that
+        // already owned a room was told to create a new one and every
+        // row showed flame 0 with no flag. The list stays public; the
+        // owner's own room is added only for a signed-in caller.
         const result = await env.DB!.prepare(
-          "SELECT id, room_code, owner_user_id, name, description, image_url, visibility, created_at FROM rooms WHERE status = 'active' AND visibility = 'public' ORDER BY created_at DESC LIMIT 100"
+          "SELECT r.id, r.room_code, r.owner_user_id, r.name, r.description, r.image_url, " +
+          "r.visibility, r.status, r.mode, r.country, r.password, r.created_at, " +
+          "p.display_name AS owner_name, p.avatar_key AS owner_image, " +
+          "(SELECT COUNT(*) FROM voice_room_visitors v WHERE v.room_id = r.id AND v.exited_at IS NULL) AS visitors_count " +
+          "FROM rooms r LEFT JOIN profiles p ON p.user_id = r.owner_user_id " +
+          "WHERE r.status = 'active' AND r.visibility = 'public' " +
+          "ORDER BY r.is_pinned DESC, r.is_recommended DESC, r.is_hot DESC, visitors_count DESC, r.created_at DESC LIMIT 100"
         ).all<{
           id: string;
           room_code: string;
@@ -5114,19 +5125,47 @@ export default {
           description: string;
           image_url: string | null;
           visibility: string;
+          status: string;
+          mode: string | null;
+          country: string | null;
+          password: string | null;
           created_at: string;
+          owner_name: string | null;
+          owner_image: string | null;
+          visitors_count: number;
         }>();
-        const rooms = (result.results ?? []).map((room) => ({
+        const roomJson = (room: NonNullable<typeof result.results>[number]) => ({
           id: room.id,
           roomCode: room.room_code,
           ownerId: room.owner_user_id,
+          ownerName: room.owner_name,
+          ownerImage: room.owner_image,
           name: room.name,
           description: room.description,
           imageUrl: room.image_url,
           isPrivate: room.visibility === "private",
+          passwordStatus: Boolean(room.password),
+          status: room.status,
+          mode: room.mode,
+          country: room.country ?? "",
+          visitorsCount: Number(room.visitors_count ?? 0),
           createdAt: room.created_at
-        }));
-        return json({ ok: true, rooms }, 200, origin, env);
+        });
+        const rooms = (result.results ?? []).map(roomJson);
+        let myRoom: ReturnType<typeof roomJson> | null = null;
+        const caller = await authenticatedUser(request, env.DB).catch(() => null);
+        if (caller) {
+          const mine = await env.DB!.prepare(
+            "SELECT r.id, r.room_code, r.owner_user_id, r.name, r.description, r.image_url, " +
+            "r.visibility, r.status, r.mode, r.country, r.password, r.created_at, " +
+            "p.display_name AS owner_name, p.avatar_key AS owner_image, " +
+            "(SELECT COUNT(*) FROM voice_room_visitors v WHERE v.room_id = r.id AND v.exited_at IS NULL) AS visitors_count " +
+            "FROM rooms r LEFT JOIN profiles p ON p.user_id = r.owner_user_id " +
+            "WHERE r.owner_user_id = ? ORDER BY r.created_at ASC LIMIT 1"
+          ).bind(caller.id).first<NonNullable<typeof result.results>[number]>();
+          if (mine) myRoom = roomJson(mine);
+        }
+        return json({ ok: true, rooms, myRoom }, 200, origin, env);
       } catch (error) {
         const diagnostic = error instanceof Error
           ? { name: error.name, message: error.message }

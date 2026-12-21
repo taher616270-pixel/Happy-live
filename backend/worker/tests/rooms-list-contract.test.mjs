@@ -22,7 +22,15 @@ test("rooms design page list request reaches the old public handler", () => {
   assert.ok(
     index.includes('if (url.pathname === "/api/v1/rooms" && request.method === "GET")')
   );
-  assert.ok(index.includes("return json({ ok: true, rooms }, 200, origin, env);"));
+  // The list answer carries the caller's own room and the row fields
+  // the design draws (flag, flame count); without myRoom an account
+  // that already owns a room was told to create a new one.
+  assert.ok(index.includes("return json({ ok: true, rooms, myRoom }, 200, origin, env);"));
+  assert.ok(index.includes("WHERE r.owner_user_id = ? ORDER BY r.created_at ASC LIMIT 1"));
+  assert.ok(index.includes("visitorsCount: Number(room.visitors_count ?? 0)"));
+  assert.ok(index.includes('country: room.country ?? ""'));
+  // The page also asks the dedicated contract before offering creation.
+  assert.ok(page.includes("await _get('/rooms/mine')"));
 });
 
 test("creating a room stays authenticated in voice_rooms_api", () => {
