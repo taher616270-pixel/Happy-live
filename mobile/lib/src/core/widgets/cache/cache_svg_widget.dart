@@ -76,7 +76,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   final _isError = ValueNotifier<bool>(false);
 
   String _cachedFilePath = '';
-  File? _cachedFile;
+  Uint8List? _cachedBytes;
 
   @override
   void initState() {
@@ -101,6 +101,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
   /// Resolves the on-disk cache path for [widget.url] WITHOUT any await and,
   /// if the file already exists with content, records it. Returns true on a hit.
   bool _trySyncCacheHit() {
+    if (kIsWeb) return false; // no on-disk cache in the browser
     final raw = widget.url.trim();
     if (raw.isEmpty || !raw.toLowerCase().endsWith('.svg')) return false;
     try {
@@ -110,7 +111,7 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
       final f = File(path);
       if (f.existsSync() && f.lengthSync() > 0) {
         _cachedFilePath = path;
-        _cachedFile = f;
+        _cachedBytes = f.readAsBytesSync();
         return true;
       }
     } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, '_CacheSvgWidgetState._trySyncCacheHit'); }
@@ -146,11 +147,18 @@ class _CacheSvgWidgetState extends State<CacheSvgWidget> {
       return;
     }
 
+    if (kIsWeb) {
+      // The browser cache is the HTTP cache: draw straight from the network.
+      _cachedFilePath = url;
+      _isError.value = false;
+      _isLoading.value = false;
+      return;
+    }
     try {
       final file = await _svgCacheManager.getCachedSvg(url);
       if (file != null && await file.exists()) {
         _cachedFilePath = file.path;
-        _cachedFile = file;
+        _cachedBytes = await file.readAsBytes();
         _isError.value = false;
       } else {
         widget.detectError?.call();

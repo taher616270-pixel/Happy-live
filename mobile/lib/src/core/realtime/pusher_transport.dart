@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:general/src/core/network/crash_report_rule.dart';
 import 'package:general/src/core/app_settings/remote_app_config.dart';
@@ -15,6 +16,7 @@ import 'package:general/src/core/services/ban_service.dart';
 import 'package:general/src/core/utils/methods.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:general/src/core/network/swallowed.dart';
+import 'package:general/src/core/realtime/pusher_web_port.dart';
 
 /// What the server answers for a private channel: `{"auth": "<key>:<signature>"}`.
 typedef RealtimeAuthorizer = Future<Map<String, dynamic>> Function(
@@ -136,7 +138,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
     PusherPort? port,
     RealtimeAuthorizer? authorizer,
     RealtimeUserAuthorizer? userAuthorizer,
-  })  : _port = port ?? _PluginPort(),
+  })  : _port = port ?? (kIsWeb ? WebPusherPort() : _PluginPort()),
         _authorizer = authorizer ?? _authorizeOverHttp,
         _userAuthorizer = userAuthorizer ?? _authenticateOverHttp;
 
@@ -906,6 +908,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
         return;
       }
       Methods.logBreadcrumb('[Realtime] $stage failed: $error');
+      if (kIsWeb) return; // no Crashlytics on web
       FirebaseCrashlytics.instance.recordError(
         error,
         stack,

@@ -1,0 +1,7 @@
+pubspec_dependencies: |
+  # Play SVGA animations
+  flutter_svga: ^0.0.13
+  # WebView integration
+  webview_flutter: ^4.13.0
+  # Keep screen awake
+  wakelock_plus: ^1.2.8

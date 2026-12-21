@@ -41,7 +41,7 @@ class DioFactory {
   /// instead of re-hitting the network. Caching is still strictly opt-in (the
   /// interceptor default below is [CachePolicy.noCache]), so writes and untagged
   /// GETs are never persisted.
-  static CacheStore _cacheStore = FileCacheStore();
+  static CacheStore _cacheStore = kIsWeb ? MemCacheStore() : FileCacheStore();
 
   /// Swaps the persisted response cache (tests install a fake).
   @visibleForTesting
@@ -249,11 +249,11 @@ class DioFactory {
     if (_deviceModel != null && _osVersion != null) return;
     try {
       final plugin = DeviceInfoPlugin();
-      if (Platform.isAndroid) {
+      if (!kIsWeb && Platform.isAndroid) {
         final info = await plugin.androidInfo;
         _deviceModel = _headerSafe('${info.brand} ${info.model}');
         _osVersion = _headerSafe('Android ${info.version.release}');
-      } else if (Platform.isIOS) {
+      } else if (!kIsWeb && Platform.isIOS) {
         final info = await plugin.iosInfo;
         final machine = info.utsname.machine;
         _deviceModel = _headerSafe(machine.isNotEmpty ? machine : info.localizedModel);
@@ -392,9 +392,11 @@ class DioFactory {
           if (os != null) options.headers['X-OS-Version'] = os;
           final requestId = _generateRequestId();
           options.headers['X-Request-Id'] = requestId;
-          try {
-            FirebaseCrashlytics.instance.setCustomKey('request_id', requestId);
-          } catch (_) {}
+          if (!kIsWeb) {
+            try {
+              FirebaseCrashlytics.instance.setCustomKey('request_id', requestId);
+            } catch (_) {}
+          }
           _addAuthorizationHeader(options);
           return handler.next(options);
         },
@@ -493,6 +495,7 @@ class DioFactory {
   /// line, so it still shows next to any real crash. Only the endpoint path, HTTP method and status code are attached — never
   /// tokens or request/response bodies.
   static void _recordApiError(DioException dioError) {
+    if (kIsWeb) return; // no Crashlytics on web
     try {
       final requestOptions = dioError.requestOptions;
       // a retried GET comes back through this interceptor with the same options: it was recorded once already

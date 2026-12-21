@@ -2,6 +2,8 @@ import 'dart:core';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kIsWeb;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 class EndPoints {
   const EndPoints._();
 

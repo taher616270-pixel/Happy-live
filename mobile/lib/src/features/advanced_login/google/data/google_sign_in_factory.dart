@@ -48,7 +48,9 @@ class GoogleSignInFactory {
   }
 
   /// Build the [GoogleSignIn] instance every sign-in and sign-out call site uses. On web `serverClientId` is unsupported by the
-  /// plugin (asserts), so the panel id is only applied on mobile.
+  /// plugin (asserts); the panel's web client id is the browser OAuth client
+  /// there, so it is passed as `clientId` instead (the web origin must also
+  /// be an authorized JavaScript origin on that OAuth client).
   static GoogleSignIn create() {
     final id = effectiveServerClientId;
     if (kIsWeb) {

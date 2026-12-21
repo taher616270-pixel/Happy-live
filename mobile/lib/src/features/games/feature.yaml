@@ -1,0 +1,9 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: games
+enabled: true
+paths: [features/games]
+components: [payload_flag]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: games ~ \bgames?\b|[a-z]Games?[A-Z_]|Games?(?=[A-Z_])|game_
+modules:
+  - {class: GamesModule, path: features/games/games_module.dart, order: 260}

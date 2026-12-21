@@ -130,6 +130,7 @@ class Methods {
   /// must be observable without polluting the crash-free rate. Never throws.
   static void recordNonFatal(Object error, StackTrace stack, {String? reason}) {
     printLog('⚠️ Non-fatal: ${reason ?? ''} $error');
+    if (kIsWeb) return; // no Crashlytics on web
     try {
       FirebaseCrashlytics.instance
           .recordError(error, stack, reason: reason, fatal: false);
@@ -413,6 +414,7 @@ class Methods {
   /// specific account. Uses the DB id as the identifier and stores the in-app
   /// ID the screens show (the number users actually know) as a searchable custom key.
   static void identifyUserForCrashlytics() {
+    if (kIsWeb) return; // no Crashlytics on web
     try {
       final user = MyDataModel.getInstance();
       final id = user.id;
@@ -426,6 +428,7 @@ class Methods {
   /// Records a breadcrumb in Crashlytics so the lead-up to a crash can be
   /// reconstructed. Wrapped in try/catch so logging never throws.
   static void logBreadcrumb(String message) {
+    if (kIsWeb) return; // no Crashlytics on web
     try {
       FirebaseCrashlytics.instance.log(message);
     } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'Methods.logBreadcrumb'); }
@@ -465,6 +468,7 @@ class Methods {
   }
 
   static Future<String> getLocalPath() async {
+    if (kIsWeb) return ''; // no documents directory in the browser
     final directory = await getApplicationDocumentsDirectory();
     return directory.path;
   }

@@ -11,6 +11,7 @@ void logSwallowed(Object error, StackTrace? stack, String where) {
   if (count != 1 && count % _every != 0) return;
   final line = 'swallowed at $where (#$count): ${error.runtimeType}';
   if (kDebugMode) debugPrint('⚠️ $line: $error');
+  if (kIsWeb) return; // no Crashlytics on web
   try {
     FirebaseCrashlytics.instance.log(line);
   } catch (_) {

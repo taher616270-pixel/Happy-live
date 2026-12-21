@@ -1,0 +1,4 @@
+# Nothing is kept on the device: the game url, user, token and language are built per launch.
+shared_preferences: []
+hive: []
+purge_on_feature_removal: false

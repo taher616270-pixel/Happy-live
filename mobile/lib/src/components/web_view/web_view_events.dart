@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:general/src/components/web_view/open_event_page.dart';
 import 'package:general/src/components/web_view/web_view_bridge.dart';
+import 'package:general/src/components/web_view/web_iframe.dart';
 import 'package:general/src/components/web_view/web_view_load.dart';
 import 'package:general/src/core/index.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -36,6 +37,14 @@ class WebViewEventsState extends State<WebViewEvents>
   @override
   void initState() {
     super.initState();
+    if (kIsWeb) {
+      // No WebView on web: the page is an iframe (see WebIframe). The nonce
+      // is minted here and the iframe only forwards messages whose browser-
+      // reported origin is the page's own, so the bridge guards below run
+      // exactly as on native.
+      _nonce = WebViewBridge.newNonce();
+      return;
+    }
     if (widget.preloadedController != null) {
       _controller = widget.preloadedController;
       _controller
@@ -83,6 +92,11 @@ class WebViewEventsState extends State<WebViewEvents>
 
   /// The phone's back: inside the page when it has history, else the page closes.
   Future<void> _onBack() async {
+    if (kIsWeb) {
+      // A cross-origin iframe's history is not ours to walk; back closes.
+      _close();
+      return;
+    }
     final controller = _controller;
     if (controller != null && await controller.canGoBack()) {
       await controller.goBack();
@@ -143,9 +157,29 @@ class WebViewEventsState extends State<WebViewEvents>
     _controller!.loadRequest(Uri.parse(withAppLook(widget.url)));
   }
 
+  int _iframeReloads = 0;
+
   void _retry() {
     _load.started();
+    if (kIsWeb) {
+      setState(() => _iframeReloads++);
+      return;
+    }
     _controller?.loadRequest(Uri.parse(withAppLook(widget.url)));
+  }
+
+  /// A message the iframe page posted, already origin-checked by WebIframe.
+  void _onIframeMessage(String data) {
+    final nonce = _nonce;
+    if (nonce == null) return;
+    final ran = WebViewBridge.handleAppMessage(
+      '$nonce|$data',
+      nonce: nonce,
+      pageUrl: widget.url,
+      openProfile: _openUserProfile,
+      closePage: _close,
+    );
+    Methods.printLog(ran ? 'Received a web message' : 'Ignored a web message');
   }
 
   void _setupAndroid() {
@@ -195,16 +229,24 @@ class WebViewEventsState extends State<WebViewEvents>
       body: SafeArea(
         child: Stack(
           children: [
-            WebViewWidget(
-              controller: _controller!,
+            if (kIsWeb)
+              WebIframe(
+                url: withAppLook(widget.url),
+                reloadToken: _iframeReloads,
+                onMessage: _onIframeMessage,
+                onLoaded: _load.finished,
+              )
+            else
+              WebViewWidget(
+                controller: _controller!,
               // Claim gestures eagerly so the page scrolls even when this
               // webview sits inside scrollables (bottom sheet / TabBarView) —
               // without this the ancestors win the arena and vertical
               // scrolling inside the page dies.
-              gestureRecognizers: const {
-                Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
-              },
-            ),
+                gestureRecognizers: const {
+                  Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+                },
+              ),
             if (widget.needLoading) WebViewLoadOverlay(state: _load, onRetry: _retry),
           ],
         ),

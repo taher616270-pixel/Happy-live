@@ -55,6 +55,14 @@ enum DispatchReadiness { dispatch, retry, drop }
 /// What the in-app notice of a push shows, and the push a tap on it opens.
 typedef PushNotice = ({String title, String body, String imageUrl, RemoteNotificationModel push});
 
+/// Web push needs the project's VAPID key at build time:
+///   flutter build web --dart-define=FIREBASE_VAPID_KEY=<key>
+/// plus web/firebase-messaging-sw.js filled with the same web config the
+/// panel serves. Without the key, web push stays off (foreground in-app
+/// notices still work) instead of failing token registration.
+const String _firebaseVapidKey =
+    String.fromEnvironment('FIREBASE_VAPID_KEY', defaultValue: '');
+
 class NotificationService {
   NotificationService._internal() {
     NotificationClearing.provide(cancelByTag);
@@ -237,6 +245,7 @@ class NotificationService {
   }
 
   Future<void> initLocalNotification() async {
+    if (kIsWeb) return; // system notifications on web come from the FCM service worker
     const android = AndroidInitializationSettings("@drawable/ic_stat_notification");
     const ios = DarwinInitializationSettings(
       requestAlertPermission: true,
@@ -296,7 +305,9 @@ class NotificationService {
 
     FirebaseMessaging.onMessage.listen(onForegroundPush);
 
-    FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
+    if (!kIsWeb) {
+      FirebaseMessaging.onBackgroundMessage(handleBackgroundMessage);
+    }
     Methods.printLog("✅ Background message handler registered.");
   }
 
@@ -404,6 +415,12 @@ class NotificationService {
       await initLocalNotification();
       return;
     }
+    if (kIsWeb && _firebaseVapidKey.isEmpty) {
+      Methods.printLog(
+          'Web push is off: no FIREBASE_VAPID_KEY at build time');
+      await initPushNotification();
+      return;
+    }
     NotificationSettings settings = await firebaseMessaging.requestPermission(
       alert: true,
       announcement: true,
@@ -466,11 +483,14 @@ class NotificationService {
   static StreamSubscription<String>? _tokenRefreshSub;
 
   /// Registers the current token (skipped when unauthenticated or unchanged).
-  static Future<void> getToken({String source = 'init'}) =>
-      tokenSync.syncCurrent(
-        () => FirebaseMessaging.instance.getToken(),
-        source: source,
-      );
+  static Future<void> getToken({String source = 'init'}) {
+    if (kIsWeb && _firebaseVapidKey.isEmpty) return Future<void>.value();
+    return tokenSync.syncCurrent(
+      () => FirebaseMessaging.instance
+          .getToken(vapidKey: kIsWeb ? _firebaseVapidKey : null),
+      source: source,
+    );
+  }
 
   /// Called when a new session starts (login / register / switch account):
   /// the memo is dropped so the token is re-registered for the new user.

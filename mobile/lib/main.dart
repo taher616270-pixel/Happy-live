@@ -27,10 +27,14 @@ final NavObserver navigatorObserver = NavObserver();
 /// guard itself throws and the splash never comes down.
 bool firebaseReady = false;
 
+/// Crashlytics has no web implementation: on web every Crashlytics call is
+/// skipped (Firebase core/messaging still run). Native is unchanged.
+bool get crashlyticsReady => firebaseReady && !kIsWeb;
+
 Future<void> main() async {
   runZonedGuarded<Future<void>>(() async {
     WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
-    FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+    if (!kIsWeb) FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
 
     // Cap the in-memory decoded-image cache (default is 100MB/1000 imgs).
     // Pairs with display-size decoding in CacheImageWidget to bound RAM.
@@ -66,7 +70,7 @@ Future<void> main() async {
 
       // Disable Crashlytics collection in debug, enable it in production.
       // Just a flag, it does not block the first frame: run it without await off the critical path.
-      if (firebaseReady) {
+      if (crashlyticsReady) {
         unawaited(FirebaseCrashlytics.instance
             .setCrashlyticsCollectionEnabled(!kDebugMode));
       }
@@ -93,7 +97,7 @@ Future<void> main() async {
           Methods.printLog('⚠️ Snoozing package error: ${details.summary}');
           return; // Skip Crashlytics
         }
-        if (!firebaseReady) {
+        if (!crashlyticsReady) {
           FlutterError.presentError(details);
           return;
         }
@@ -101,7 +105,7 @@ Future<void> main() async {
       };
 
       PlatformDispatcher.instance.onError =
-          (error, stack) => UncaughtErrors.platform(error, stack, firebaseReady: firebaseReady);
+          (error, stack) => UncaughtErrors.platform(error, stack, firebaseReady: crashlyticsReady);
       Methods.printLog("✅ Crashlytics ready");
 
       // Phase 2: DI, Hive boxes, and local path in parallel
@@ -181,14 +185,14 @@ Future<void> main() async {
       // Never await Crashlytics here, and never call it when Firebase itself
       // failed to boot: a throw inside this catch would skip
       // FlutterNativeSplash.remove() below and freeze the splash.
-      if (firebaseReady) {
+      if (crashlyticsReady) {
         unawaited(FirebaseCrashlytics.instance
             .recordError(error, stack, fatal: true)
             .catchError((swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'main.recordFatal'); }));
       }
     }
 
-    FlutterNativeSplash.remove();
+    if (!kIsWeb) FlutterNativeSplash.remove();
 
     FlutterError.onError = (FlutterErrorDetails details) {
       if (KnownErrors.isQuietStack(details.stack)) {
@@ -200,7 +204,7 @@ Future<void> main() async {
         Methods.printLog('Suppressed lifecycle error: ${details.summary}');
         return;
       }
-      if (!firebaseReady) {
+      if (!crashlyticsReady) {
         FlutterError.presentError(details);
         return;
       }
@@ -300,7 +304,7 @@ Future<void> main() async {
       unawaited(CacheClearers.evictExpired());
       unawaited(CacheSpace.sweepOrphans());
     });
-  }, (error, stack) => UncaughtErrors.zone(error, stack, firebaseReady: firebaseReady));
+  }, (error, stack) => UncaughtErrors.zone(error, stack, firebaseReady: crashlyticsReady));
 }
 
 /// Runs an optional browser boot request without taking down the visible UI.

@@ -1,0 +1,4 @@
+# The games keep nothing on the device.
+reads_only: []
+shared_preferences: []
+purge_on_feature_removal: false

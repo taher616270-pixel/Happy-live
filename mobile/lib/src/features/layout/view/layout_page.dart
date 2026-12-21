@@ -58,7 +58,7 @@ class _LayoutPageState extends State<LayoutPage>
       ConstantsManager.devicePlatform = StringManager.web;
     } else if (Platform.isAndroid) {
       ConstantsManager.devicePlatform = StringManager.android;
-    } else if (Platform.isIOS) {
+    } else if (!kIsWeb && Platform.isIOS) {
       ConstantsManager.devicePlatform = StringManager.ios;
     }
 

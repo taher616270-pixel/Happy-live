@@ -1,0 +1,8 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: games_utd
+enabled: true
+paths: [features/games_utd]
+components: []
+requires: [animated_media, games]
+modules:
+  - {class: GamesUtdModule, path: features/games_utd/games_utd_module.dart, order: 270}

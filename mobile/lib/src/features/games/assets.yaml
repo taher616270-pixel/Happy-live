@@ -1,0 +1,6 @@
+# Assets this feature owns.
+assets:
+  - lib/src/features/games/assets/icons/coin_payment.png
+  - lib/src/features/games/assets/icons/family_detail_reward_cup_ic.png
+  - lib/src/features/games/assets/icons/games.webp
+  - lib/src/features/games/assets/videos/games_background.mp4
