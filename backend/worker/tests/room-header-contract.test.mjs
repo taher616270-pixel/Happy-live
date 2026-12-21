@@ -28,7 +28,7 @@ test("header second row: rank capsule, visitors strip, intro bubble", () => {
   assert.ok(preview.includes("RoomPictureIcon('family_detail_reward_cup_ic', size: 16)"));
   assert.ok(pictureIcons.includes("'family_detail_reward_cup_ic':"));
   // 0.0 while the room has no figure, as the file draws it.
-  assert.ok(preview.includes("? '0.0'"));
+  assert.ok(preview.includes("return '0.0'"));
   assert.ok(preview.includes("_visitorsStrip(context)"));
   assert.ok(preview.includes("class _RoomIntroBubble extends StatefulWidget"));
   assert.ok(preview.includes("Timer(const Duration(seconds: 10)"));

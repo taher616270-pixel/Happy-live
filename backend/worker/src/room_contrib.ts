@@ -1,3 +1,5 @@
+import { loadRoomUserIdentities, roomUserIdentity } from './room_identity';
+
 const OFFSET_H = 3;
 const PERIODS = ['daily', 'weekly', 'monthly'] as const;
 
@@ -58,7 +60,7 @@ export async function handleRoomContrib(
     const key = periodKey(period);
     const top = await db.prepare(
       'SELECT c.user_id, c.amount, COALESCE(p.display_name, \'\') AS name, ' +
-      'COALESCE(p.avatar_key, \'\') AS avatar ' +
+      'COALESCE(p.avatar_key, \'\') AS avatar, COALESCE(p.happy_id, \'\') AS user_code ' +
       'FROM room_contrib c LEFT JOIN profiles p ON p.user_id = c.user_id ' +
       'WHERE c.room_id=? AND c.period=? AND c.pkey=? ' +
       'ORDER BY c.amount DESC, c.user_id ASC LIMIT 30'
@@ -66,11 +68,11 @@ export async function handleRoomContrib(
 
     const mine = await db.prepare(
       'SELECT COALESCE(p.display_name, \'\') AS name, COALESCE(p.avatar_key, \'\') AS avatar, ' +
-      'COALESCE(c.amount, 0) AS amount ' +
+      'COALESCE(p.happy_id, \'\') AS user_code, COALESCE(c.amount, 0) AS amount ' +
       'FROM profiles p LEFT JOIN room_contrib c ON c.user_id=p.user_id ' +
       'AND c.room_id=? AND c.period=? AND c.pkey=? WHERE p.user_id=? LIMIT 1'
     ).bind(roomId, period, key, authenticatedUserId)
-      .first<{ name: string; avatar: string; amount: number }>();
+      .first<{ name: string; avatar: string; user_code: string; amount: number }>();
 
     let rank: number | null = null;
     const amount = Number(mine?.amount ?? 0);
@@ -82,21 +84,40 @@ export async function handleRoomContrib(
       rank = Number(ranked?.n ?? 0) + 1;
     }
 
+    const identities = await loadRoomUserIdentities(db, [
+      ...(top.results ?? []).map((row) => String(row.user_id ?? '')),
+      authenticatedUserId,
+    ]);
+    const identityFields = (userId: string) => {
+      const identity = roomUserIdentity(identities, userId);
+      return {
+        wealthLevel: identity.wealthLevel,
+        wealthBadgeUrl: identity.wealthBadgeUrl,
+        charmLevel: identity.charmLevel,
+        charmBadgeUrl: identity.charmBadgeUrl,
+        frameUrl: identity.frameUrl,
+      };
+    };
+
     return respond({
       ok: true,
       period,
       entries: (top.results ?? []).map((row) => ({
         user_id: row.user_id,
+        user_code: row.user_code ?? '',
         name: row.name ?? '',
         avatar: row.avatar ?? '',
         amount: Number(row.amount ?? 0),
+        ...identityFields(String(row.user_id ?? '')),
       })),
       me: {
         user_id: authenticatedUserId,
+        user_code: mine?.user_code ?? '',
         name: mine?.name ?? '',
         avatar: mine?.avatar ?? '',
         amount,
         rank,
+        ...identityFields(authenticatedUserId),
       },
     });
   } catch (error) {

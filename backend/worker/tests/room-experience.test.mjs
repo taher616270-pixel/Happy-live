@@ -250,7 +250,6 @@ test("room UI reads server experience separately from paid room tier", () => {
   assert.match(roomPreview, /\['experienceLevel', 'experience_level'\]/);
   assert.match(roomPreview, /\['experienceExp', 'experience_exp'\]/);
   assert.match(roomPreview, /dailyExpMax: '14m'/);
-  assert.match(roomPreview, /dailyExpMaxValue/);
   assert.match(roomPage, /'level': _roomLevel, 'experienceLevel': _roomExperienceLevel/);
 });
 

@@ -1,17 +1,36 @@
+// صفحة تعديل الملف الشخصي — منقولة كما هي من TGParty
+// (mobile/lib/src/features/profile/presentation/profile/view/page/
+// edit_info_screen/ + personal_data/): صورة دائرية بزر كاميرا، بلاطة
+// «تغيير الغلاف»، ثم بطاقة صفوف: الاسم، تاريخ الميلاد، البلد (علم)،
+// النبذة. كل حقل يُحفظ فور تعديله كما في TGParty (لا زر تأكيد عام)،
+// والحفظ يمر بعقد الويب الحالي: onSave في main يرسل PATCH /profile
+// (name/bio/avatarUrl/birthday/gender/countryName) ورفع الصورة عبر
+// ImageKit كما كان. لا صف جنس في صفحة تعديل TGParty (الجنس في
+// first_info فقط)؛ قيمته تمر كما هي حتى يقبل Worker الحفظ.
+// الغلاف/الصور المتعددة (multi_images) لا مصدر لها في Worker الحالي:
+// profiles.cover_key موجود ويُقرأ في البروفايل العام، لكن PATCH
+// /profile وGET /auth/me لا يحملانه، فبلاطة الغلاف وصفحة الصور
+// مرسومتان بشكل TGParty وتُعلمان المستخدم أن التفعيل من الخادم.
+
 import 'dart:convert';
-import '../widgets/centered_notification.dart';
+
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:happy_live/widgets/happy_network_image.dart';
 import 'package:happy_live/widgets/square_country_flag.dart';
 import 'package:http/http.dart' as http;
-import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
-import 'package:file_picker/file_picker.dart';
-import '../theme/app_themes.dart';
+import 'package:image_picker/image_picker.dart';
 
-Color get _ink => HL.text;
-Color get _grey => HL.faint;
-Color get _fieldBg => HL.surfaceAlt;
+import '../theme/app_themes.dart';
+import '../widgets/centered_notification.dart';
+
+// مقاييس TGParty (AppSpace/AppRadius/AppSize في mobile/lib/src/core/ui).
+const double _spaceSm = 8;
+const double _spaceMd = 12;
+const double _spaceLg = 16;
+const double _radiusLg = 16;
+const double _radiusSheet = 24;
 
 const List<String> _countryEntries = [
   'SOUTH_ARABIA|South Arabia|الجنوب العربي',
@@ -37,8 +56,11 @@ const List<String> _countryEntries = [
 
 String _countryFlag(String name) {
   final value = name.trim();
-  if (value == 'دولة الجنوب العربي' || value == 'الجنوب العربي' ||
-      value == 'South Arabia') return 'SOUTH_ARABIA';
+  if (value == 'دولة الجنوب العربي' ||
+      value == 'الجنوب العربي' ||
+      value == 'South Arabia') {
+    return 'SOUTH_ARABIA';
+  }
   for (final entry in _countryEntries) {
     final parts = entry.split('|');
     if (parts.length == 3 && (parts[1] == value || parts[2] == value)) {
@@ -49,20 +71,6 @@ String _countryFlag(String name) {
 }
 
 String countryFlagForProfileName(String name) => _countryFlag(name);
-
-String _countryArabicName(String name) {
-  final value = name.trim();
-  if (value == 'دولة الجنوب العربي' || value == 'الجنوب العربي') {
-    return 'الجنوب العربي';
-  }
-  for (final entry in _countryEntries) {
-    final parts = entry.split('|');
-    if (parts.length == 3 && (parts[1] == value || parts[2] == value)) {
-      return parts[2];
-    }
-  }
-  return value;
-}
 
 class EditProfileData {
   final String name, bio, birthDate, gender, country;
@@ -109,95 +117,146 @@ class EditProfilePage extends StatefulWidget {
 }
 
 class _EditProfilePageState extends State<EditProfilePage> {
-  late final TextEditingController _name = TextEditingController(text: widget.name);
-  late final TextEditingController _bio = TextEditingController(text: widget.bio);
+  late String _name = widget.name;
+  late String _bio = widget.bio;
   late String _birth = widget.birthDate;
-  late String _gender = widget.gender;
   late String _country = widget.country;
-  String? _avatarUrl;
-  bool _uploading = false, _saving = false;
+  late String _avatarUrl = widget.avatarUrl;
+  bool _uploading = false;
   final _picker = ImagePicker();
 
-  bool get _dirty => _name.text.trim() != widget.name ||
-      _bio.text.trim() != widget.bio || _birth != widget.birthDate ||
-      _gender != widget.gender || _country != widget.country ||
-      (_avatarUrl ?? '') != widget.avatarUrl;
-  bool get _canSave => _dirty && _name.text.trim().isNotEmpty && !_saving && !_uploading;
-
-  @override
-  void initState() {
-    super.initState();
-    _avatarUrl = widget.avatarUrl;
-    _name.addListener(_refresh);
-    _bio.addListener(_refresh);
-  }
-
-  void _refresh() { if (mounted) setState(() {}); }
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _bio.dispose();
-    super.dispose();
-  }
-
   void _message(String value) {
-    if (mounted) showCenteredNotification(context, 
-      SnackBar(content: Text(value), behavior: SnackBarBehavior.floating),
-    );
+    if (mounted) {
+      showCenteredNotification(
+        context,
+        SnackBar(content: Text(value), behavior: SnackBarBehavior.floating),
+      );
+    }
   }
+
+  /// حفظ فوري لكل حقل كما في TGParty: تُرسل البيانات كاملة بعقد
+  /// PATCH /profile الحالي (onSave في main). المستدعي الحالي يغلق
+  /// الصفحة بعد نجاح الحفظ (بقايا زر التأكيد القديم)؛ صفحة TGParty
+  /// تبقى مفتوحة، فتُدفع طبقة شفافة أثناء الحفظ يستهلكها إغلاق
+  /// المستدعي إن حدث، وتُزال هنا إن لم يحدث (رفض/خطأ).
+  Future<void> _save() async {
+    final callback = widget.onSave;
+    if (callback == null || !mounted) return;
+    final navigator = Navigator.of(context);
+    final guard = PageRouteBuilder<void>(
+      opaque: false,
+      barrierDismissible: false,
+      barrierColor: Colors.transparent,
+      pageBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
+    navigator.push(guard);
+    try {
+      await callback(EditProfileData(
+        name: _name.trim(),
+        bio: _bio.trim(),
+        birthDate: _birth,
+        gender: widget.gender,
+        country: _country,
+        // Worker يقبل null ولا يقبل سلسلة فارغة لرابط الصورة.
+        avatarUrl: _avatarUrl.trim().isEmpty ? null : _avatarUrl.trim(),
+      ));
+    } finally {
+      if (guard.isActive) navigator.removeRoute(guard);
+    }
+  }
+
+  // ---------- الصورة (AppPhotoEditor + ورقة خيارات TGParty) ----------
 
   Future<void> _chooseAvatar() async {
-    final choice = await showModalBottomSheet<String>(
+    if (widget.onAvatarTap != null) {
+      widget.onAvatarTap!();
+      return;
+    }
+    final choice = await _optionsSheet(
+      // ProfileSizeHint.avatar(): الحجم المفضل 512×512، مربع (يظهر دائريًا)
+      subtitle: 'الحجم المفضل 512×512، مربع (يظهر دائريًا)',
+      options: const [
+        (Icons.photo_camera_outlined, 'التقاط صورة', 'camera'),
+        (Icons.photo_library_outlined, 'الاختيار من الألبوم', 'album'),
+      ],
+    );
+    if (choice == null || !mounted) return;
+    await _pickAvatarImage(
+        choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
+  }
+
+  /// ورقة خيارات TGParty (showAppOptionsSheet): مقبض، سطر توضيحي،
+  /// ثم صفوف أيقونة + عنوان.
+  Future<String?> _optionsSheet({
+    String? subtitle,
+    required List<(IconData, String, String)> options,
+  }) {
+    return showModalBottomSheet<String>(
       context: context,
-      backgroundColor: HL.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+        child: Container(
+          decoration: BoxDecoration(
+            color: HL.card,
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(_radiusSheet)),
+          ),
+          child: SafeArea(
+            top: false,
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Container(width: 42, height: 4,
-                  decoration: BoxDecoration(color: HL.border,
-                    borderRadius: BorderRadius.circular(8))),
-                const SizedBox(height: 16),
-                _avatarPickerOption(sheetContext, 'gif', 'GIF', Icons.gif_box_outlined),
-                _avatarPickerOption(sheetContext, 'album', 'البوم الهاتف', Icons.photo_library_outlined),
-                _avatarPickerOption(sheetContext, 'camera', 'التقاط الصور', Icons.camera_alt_outlined),
-                const SizedBox(height: 4),
-                SizedBox(width: double.infinity, child: TextButton(
-                  onPressed: () => Navigator.pop(sheetContext, 'cancel'),
-                  child: Text('الغاء', style: TextStyle(
-                    color: HL.textSecondary, fontSize: 16, fontWeight: FontWeight.w700)),
-                )),
+                const SizedBox(height: _spaceSm),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: HL.borderStrong,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _spaceMd),
+                if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                        _spaceLg, 0, _spaceLg, _spaceSm),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(subtitle,
+                          style:
+                              TextStyle(color: HL.textSecondary, fontSize: 13)),
+                    ),
+                  ),
+                for (final (icon, label, value) in options)
+                  InkWell(
+                    onTap: () => Navigator.pop(sheetContext, value),
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.symmetric(
+                          horizontal: _spaceLg, vertical: _spaceMd),
+                      child: Row(children: [
+                        Icon(icon, size: 24, color: HL.icon),
+                        const SizedBox(width: _spaceMd),
+                        Text(label,
+                            style: TextStyle(
+                                color: HL.text,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500)),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(height: _spaceMd),
               ],
             ),
           ),
         ),
       ),
     );
-
-    if (choice == null || choice == 'cancel') return;
-    if (choice == 'gif') {
-      await _pickAvatarGif();
-    } else {
-      await _pickAvatarImage(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
-    }
   }
-
-  Widget _avatarPickerOption(BuildContext sheetContext, String value, String title, IconData icon) =>
-      ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-        leading: Icon(icon, color: HL.primary, size: 25),
-        title: Text(title, style: TextStyle(
-          color: _ink, fontSize: 16, fontWeight: FontWeight.w700)),
-        onTap: () => Navigator.pop(sheetContext, value),
-      );
 
   // Force uploaded GIF avatars to repeat forever, even when the source GIF
   // was authored with a finite loop count or without a loop extension.
@@ -217,8 +276,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
           break;
         }
       }
-      if (matches && i + 14 < bytes.length &&
-          bytes[i + 11] == 0x03 && bytes[i + 12] == 0x01) {
+      if (matches &&
+          i + 14 < bytes.length &&
+          bytes[i + 11] == 0x03 &&
+          bytes[i + 12] == 0x01) {
         // A loop count of zero means infinite repetition.
         bytes[i + 13] = 0;
         bytes[i + 14] = 0;
@@ -235,44 +296,35 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
     if (insertAt > bytes.length) return bytes;
     final loopExtension = <int>[
-      0x21, 0xFF, 0x0B,
+      0x21,
+      0xFF,
+      0x0B,
       ...markerBytes,
-      0x03, 0x01, 0x00, 0x00, 0x00,
+      0x03,
+      0x01,
+      0x00,
+      0x00,
+      0x00,
     ];
     bytes.insertAll(insertAt, loopExtension);
     return bytes;
   }
 
-  Future<void> _pickAvatarGif() async {
-    try {
-      final selected = await FilePicker.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['gif'],
-        withData: true,
-      );
-      if (selected == null || selected.files.isEmpty) return;
-      final file = selected.files.single;
-      final bytes = file.bytes;
-      if (bytes == null || bytes.isEmpty) {
-        _message('تعذر قراءة ملف GIF من الجهاز');
-        return;
-      }
-      final loopingGif = _forceGifInfiniteLoop(bytes);
-      await _uploadAvatar(loopingGif, 'happy-avatar-${DateTime.now().millisecondsSinceEpoch}.gif');
-    } catch (error) {
-      _message(error.toString().replaceFirst('Exception: ', ''));
-    }
-  }
-
   Future<void> _pickAvatarImage(ImageSource source) async {
     try {
-      final file = await _picker.pickImage(
-        source: source,
-        imageQuality: 95,
-        maxWidth: 2400,
-      );
+      // بلا ضغط عند الالتقاط حتى لا تُعاد كتابة GIF المتحركة؛
+      // القص والضغط بعدها كما في TGParty.
+      final file = await _picker.pickImage(source: source);
       if (file == null) return;
-
+      final bytes = await file.readAsBytes();
+      final signature =
+          bytes.length >= 6 ? String.fromCharCodes(bytes.take(6)) : '';
+      if (signature == 'GIF87a' || signature == 'GIF89a') {
+        await _uploadAvatar(_forceGifInfiniteLoop(bytes),
+            'happy-avatar-${DateTime.now().millisecondsSinceEpoch}.gif');
+        return;
+      }
+      if (!mounted) return;
       final cropped = await ImageCropper().cropImage(
         sourcePath: file.path,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
@@ -282,16 +334,16 @@ class _EditProfilePageState extends State<EditProfilePage> {
         maxHeight: 1200,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'قص الصورة',
+            toolbarTitle: 'الصورة',
             toolbarColor: HL.header,
-            toolbarWidgetColor: HL.text,
+            toolbarWidgetColor: HL.onHeader,
             activeControlsWidgetColor: HL.primary,
             initAspectRatio: CropAspectRatioPreset.square,
             lockAspectRatio: true,
             aspectRatioPresets: [CropAspectRatioPreset.square],
           ),
           IOSUiSettings(
-            title: 'قص الصورة',
+            title: 'الصورة',
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
             aspectRatioPresets: [CropAspectRatioPreset.square],
@@ -315,7 +367,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       );
       if (cropped == null) return;
       await _uploadAvatar(await cropped.readAsBytes(),
-        'happy-avatar-${DateTime.now().millisecondsSinceEpoch}.jpg');
+          'happy-avatar-${DateTime.now().millisecondsSinceEpoch}.jpg');
     } catch (error) {
       _message(error.toString().replaceFirst('Exception: ', ''));
     }
@@ -336,7 +388,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
       }
       final credentials = jsonDecode(auth.body) as Map<String, dynamic>;
       final request = http.MultipartRequest(
-        'POST', Uri.parse('https://upload.imagekit.io/api/v1/files/upload'),
+        'POST',
+        Uri.parse('https://upload.imagekit.io/api/v1/files/upload'),
       );
       request.fields.addAll({
         'fileName': fileName,
@@ -348,9 +401,12 @@ class _EditProfilePageState extends State<EditProfilePage> {
         'useUniqueFileName': 'true',
       });
       request.files.add(http.MultipartFile.fromBytes(
-        'file', bytes, filename: fileName,
+        'file',
+        bytes,
+        filename: fileName,
       ));
-      final streamed = await request.send().timeout(const Duration(seconds: 60));
+      final streamed =
+          await request.send().timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception('تعذر رفع الصورة، حاول مرة أخرى');
@@ -359,9 +415,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
       final url = (result['url'] ?? '').toString();
       if (url.isEmpty) throw Exception('لم يرجع خادم الصور رابط الصورة');
       if (mounted) setState(() => _avatarUrl = url);
-      _message(fileName.toLowerCase().endsWith('.gif')
-          ? 'تم رفع صورة GIF المتحركة بنجاح'
-          : 'تم رفع الصورة بنجاح');
+      await _save();
     } catch (error) {
       _message(error.toString().replaceFirst('Exception: ', ''));
     } finally {
@@ -369,141 +423,285 @@ class _EditProfilePageState extends State<EditProfilePage> {
     }
   }
 
-  Future<void> _pickDate() async {
-    final initial = DateTime.tryParse(_birth) ?? DateTime(2000, 1, 1);
-    final d = await showDatePicker(
-      context: context, initialDate: initial,
-      firstDate: DateTime(1940), lastDate: DateTime.now(),
-    );
-    if (d != null) {
-      final m = d.month.toString().padLeft(2, '0');
-      final day = d.day.toString().padLeft(2, '0');
-      setState(() => _birth = '${d.year}-$m-$day');
-    }
-  }
+  // ---------- الاسم / النبذة (EditInfoScreen في TGParty) ----------
 
-  Future<String?> _pick(List<String> items) => showModalBottomSheet<String>(
-    context: context, backgroundColor: HL.card, isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    builder: (_) => Directionality(
-      textDirection: TextDirection.rtl,
-      child: SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * .6),
-          child: ListView(shrinkWrap: true, children: [
-            for (final item in items)
-              ListTile(title: Text(item), onTap: () => Navigator.pop(context, item)),
-          ]),
-        ),
-      ),
-    ),
-  );
-
-  Future<String?> _pickCountry() async {
-    return showModalBottomSheet<String>(
-      context: context, backgroundColor: HL.card, isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (sheetContext) {
-        String query = '';
-        return StatefulBuilder(builder: (context, setSheetState) {
-          final filtered = _countryEntries.where((entry) {
-            final parts = entry.split('|');
-            return parts.length == 3 && (parts[1].toLowerCase().contains(query.trim().toLowerCase()) || parts[2].contains(query.trim()));
-          }).toList()
-            ..sort((a, b) {
-              if (a.startsWith('SOUTH_ARABIA|')) return -1;
-              if (b.startsWith('SOUTH_ARABIA|')) return 1;
-              return a.split('|')[1].compareTo(b.split('|')[1]);
-            });
-          return Directionality(
-            textDirection: TextDirection.rtl,
+  Future<void> _editNameOrBio({required bool isUsername}) async {
+    final controller = TextEditingController(text: isUsername ? _name : _bio);
+    // TGParty: النبذة حتى 200 حرف، وWorker الحالي يقبل 100 فقط.
+    final maxLength = isUsername ? 30 : 100;
+    final saved = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Padding(
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(_spaceLg, _spaceLg, _spaceLg, 0),
+            decoration: BoxDecoration(
+              color: HL.card,
+              borderRadius:
+                  const BorderRadius.vertical(top: Radius.circular(_radiusLg)),
+            ),
             child: SafeArea(
-              child: SizedBox(
-                height: MediaQuery.of(sheetContext).size.height * .78,
-                child: Column(children: [
-                  const SizedBox(height: 14),
-                  Container(width: 42, height: 4, decoration: BoxDecoration(
-                    color: HL.border, borderRadius: BorderRadius.circular(8))),
-                  Padding(padding: EdgeInsets.fromLTRB(18, 16, 18, 12),
-                    child: Align(alignment: Alignment.centerRight, child: Text(
-                      'اختر البلد', style: TextStyle(color: _ink, fontSize: 18, fontWeight: FontWeight.w800)))),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: TextField(
-                      style: TextStyle(color: HL.text),
-                      cursorColor: HL.primary,
-                      onChanged: (value) => setSheetState(() => query = value),
-                      decoration: InputDecoration(
-                        hintText: 'ابحث عن دولة',
-                        hintStyle: TextStyle(color: HL.faint),
-                        prefixIcon: const Icon(Icons.search),
-                        filled: true, fillColor: _fieldBg,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    )),
-                  const SizedBox(height: 8),
-                  Expanded(child: ListView.builder(
-                    itemCount: filtered.length,
-                    itemBuilder: (_, index) {
-                      final parts = filtered[index].split('|');
-                      final flag = parts[0], name = parts[2];
-                      return ListTile(
-                        leading: SizedBox(
-                          width: 32,
-                          height: 32,
-                          child: Center(
-                            child: SizedBox(
-                              width: 24,
-                              height: 24,
-                              child: Center(
-                                child: flag == 'SOUTH_ARABIA'
-                                    ? SquareCountryFlag('SOUTH_ARABIA', size: 24)
-                                    : SquareCountryFlag(flag, size: 24),
-                              ),
+              top: false,
+              child: StatefulBuilder(
+                builder: (context, setSheetState) {
+                  final active = controller.text.isNotEmpty;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              isUsername ? 'تغيير الاسم' : 'تعديل النبذة',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  color: HL.text,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold),
                             ),
                           ),
+                          GestureDetector(
+                            onTap: () => Navigator.pop(sheetContext),
+                            child: Container(
+                              width: 25,
+                              height: 25,
+                              decoration: BoxDecoration(
+                                color: HL.surfaceAlt,
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: Icon(Icons.close,
+                                  color: HL.textSecondary, size: 18),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        isUsername ? 'الاسم' : 'النبذة',
+                        style: TextStyle(
+                            color: HL.textSecondary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      TextField(
+                        controller: controller,
+                        autofocus: true,
+                        maxLines: isUsername ? 1 : 2,
+                        minLines: 1,
+                        maxLength: maxLength,
+                        onChanged: (_) => setSheetState(() {}),
+                        style: TextStyle(color: HL.text, fontSize: 15),
+                        cursorColor: HL.primary,
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.zero,
+                          filled: true,
+                          fillColor: HL.card,
+                          border: UnderlineInputBorder(
+                              borderSide: BorderSide(color: HL.primary)),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: HL.primary)),
+                          focusedBorder: UnderlineInputBorder(
+                              borderSide: BorderSide(color: HL.primary)),
                         ),
-                        title: Text(name, style: TextStyle(fontSize: 15, color: _ink)),
-                        onTap: () => Navigator.pop(sheetContext, parts[1]),
-                      );
-                    },
-                  )),
-                ]),
+                      ),
+                      const SizedBox(height: 20),
+                      Align(
+                        alignment: Alignment.bottomRight,
+                        child: GestureDetector(
+                          onTap: active
+                              ? () =>
+                                  Navigator.pop(sheetContext, controller.text)
+                              : null,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: active ? HL.primary : HL.surfaceAlt,
+                            ),
+                            child: Icon(Icons.check,
+                                color: HL.onPrimary, size: 28),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                  );
+                },
               ),
             ),
-          );
-        });
-      },
+          ),
+        ),
+      ),
     );
-  }
-
-  Future<void> _confirm() async {
-    if (!_canSave) return;
-    final name = _name.text.trim();
-    if (name.length < 2 || name.length > 30) {
+    controller.dispose();
+    if (saved == null || !mounted) return;
+    final value = saved.trim();
+    if (isUsername && (value.length < 2 || value.length > 30)) {
       _message('الاسم يجب أن يكون بين حرفين و30 حرفًا');
       return;
     }
-    if (_bio.text.trim().length > 100) {
-      _message('النبذة يجب ألا تتجاوز 100 حرف');
+    setState(() {
+      if (isUsername) {
+        _name = value;
+      } else {
+        _bio = value;
+      }
+    });
+    await _save();
+  }
+
+  // ---------- تاريخ الميلاد (birthdayEditRow + AppDatePicker) ----------
+
+  bool _isUnderAge(DateTime birthDate) {
+    final today = DateTime.now();
+    final age = today.year - birthDate.year;
+    if (birthDate.month > today.month ||
+        (birthDate.month == today.month && birthDate.day > today.day)) {
+      return age - 1 < 18;
+    }
+    return age < 18;
+  }
+
+  Future<void> _pickBirthday() async {
+    var value = DateTime.tryParse(_birth) ?? DateTime.now();
+    final picked = await showModalBottomSheet<DateTime>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: Container(
+          decoration: BoxDecoration(
+            color: HL.card,
+            borderRadius:
+                const BorderRadius.vertical(top: Radius.circular(_radiusSheet)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const SizedBox(height: _spaceSm),
+                Center(
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: HL.borderStrong,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _spaceMd),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: _spaceSm),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: Text('إلغاء',
+                            style: TextStyle(color: HL.textSecondary)),
+                      ),
+                      Flexible(
+                        child: Text(
+                          'تعديل تاريخ الميلاد',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              color: HL.text,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheetContext, value),
+                        child:
+                            Text('تأكيد', style: TextStyle(color: HL.primary)),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  height: 220,
+                  child: CupertinoTheme(
+                    data: CupertinoThemeData(
+                      brightness: HL.background.computeLuminance() < 0.5
+                          ? Brightness.dark
+                          : Brightness.light,
+                      textTheme: CupertinoTextThemeData(
+                        dateTimePickerTextStyle: TextStyle(
+                            color: HL.text,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500),
+                      ),
+                    ),
+                    child: CupertinoDatePicker(
+                      mode: CupertinoDatePickerMode.date,
+                      initialDateTime: value,
+                      onDateTimeChanged: (date) => value = date,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: _spaceLg),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    if (_isUnderAge(picked)) {
+      _message('عذرًا، لا يمكنك استخدام هذا التطبيق لأنك دون 18 عامًا');
       return;
     }
-    final callback = widget.onSave;
-    if (callback == null) return;
-    setState(() => _saving = true);
-    try {
-      await callback(EditProfileData(
-        name: name, bio: _bio.text.trim(), birthDate: _birth,
-        gender: _gender, country: _country, avatarUrl: _avatarUrl,
-      ));
-    } finally {
-      if (mounted) setState(() => _saving = false);
-    }
+    final month = picked.month.toString().padLeft(2, '0');
+    final day = picked.day.toString().padLeft(2, '0');
+    setState(() => _birth = '${picked.year}-$month-$day');
+    await _save();
   }
+
+  // ---------- البلد (countryEditRow + CountryPickerPage) ----------
+
+  Future<void> _pickCountry() async {
+    if (!widget.canChangeCountry) {
+      _message('غير قابلة للتعديل');
+      return;
+    }
+    final picked = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => _CountryPickerPage(current: _country),
+      ),
+    );
+    if (picked == null || !mounted || picked == _country) return;
+    setState(() => _country = picked);
+    await _save();
+  }
+
+  // ---------- الغلاف (AppCoverEditor + AddMultiPicture) ----------
+
+  void _openCover() {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => _CoverPicturesPage(
+          name: _name,
+          bio: _bio,
+          avatarUrl: _avatarUrl,
+          onBasicInfoTap: () => Navigator.of(context).pop(),
+          onTileTap: () => _message('تغيير صور الغلاف غير مفعّل في الخادم بعد'),
+        ),
+      ),
+    );
+  }
+
+  // ---------- الشكل ----------
 
   @override
   Widget build(BuildContext context) {
@@ -511,169 +709,650 @@ class _EditProfilePageState extends State<EditProfilePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         backgroundColor: HL.background,
-        body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-              colors: [HL.backgroundAlt, HL.background], stops: [0, .35],
-            ),
+        appBar: AppBar(
+          backgroundColor: HL.header,
+          foregroundColor: HL.onHeader,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            onPressed: widget.onBack ?? () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_forward_ios, size: 20.5),
           ),
-          child: SafeArea(
-            child: Column(children: [
-              _appBar(),
-              Expanded(child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Center(child: _avatar()),
-                  const SizedBox(height: 34),
-                  _label('الاسم المستعار'),
-                  _box(child: TextField(
-                    controller: _name, maxLength: 30,
-                    style: TextStyle(color: _ink, fontSize: 15),
-                    decoration: _inputDeco(''),
-                  )),
-                  const SizedBox(height: 26),
-                  _label('النبذة الشخصية'),
-                  _box(child: TextField(
-                    controller: _bio, maxLength: 100, maxLines: 2,
-                    style: TextStyle(color: _ink, fontSize: 15),
-                    decoration: _inputDeco('أدخل توقيعك للتعرف على المزيد من الأصدقاء'),
-                  )),
-                  const SizedBox(height: 26),
-                  _label('العمر'),
-                  _box(onTap: _pickDate, chevron: true, child: Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Align(alignment: Alignment.centerRight,
-                      child: Text(_birth, style: _valueStyle)),
-                  )),
-                  const SizedBox(height: 26),
-                  _label('الجنس', note: '(يمكنك تغيير الجنس مرة واحدة فقط)'),
-                  _box(chevron: widget.canChangeGender, onTap: widget.canChangeGender ? () async {
-                    final value = await _pick(widget.genders);
-                    if (value != null) setState(() => _gender = value);
-                  } : null, child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(_gender, style: _valueStyle),
-                  )),
-                  const SizedBox(height: 26),
-                  _label('البلد', note: '(يمكنك تغيير الدولة مرة واحدة فقط)'),
-                  _box(chevron: widget.canChangeCountry, onTap: widget.canChangeCountry ? () async {
-                    final value = await _pickCountry();
-                    if (value != null) setState(() => _country = value);
-                  } : null, child: Directionality(
-                    textDirection: TextDirection.rtl,
-                    child: Align(alignment: Alignment.centerRight,
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: Center(
-                            child: _countryFlag(_country) == 'SOUTH_ARABIA'
-                                ? SquareCountryFlag('SOUTH_ARABIA', size: 24)
-                                : SquareCountryFlag(_countryFlag(_country), size: 24),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(_countryArabicName(_country), style: _valueStyle),
-                      ])),
-                  )),
-                ]),
-              )),
-              _confirmButton(),
-            ]),
+          title: Text(
+            'تعديل الملف الشخصي',
+            style: TextStyle(
+                color: HL.onHeader, fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(_spaceLg),
+          child: Column(
+            children: [
+              _photoEditor(),
+              const SizedBox(height: _spaceLg),
+              _coverEditor(),
+              const SizedBox(height: _spaceLg),
+              _section([
+                _row(
+                  title: 'الاسم',
+                  value: _name,
+                  onTap: () => _editNameOrBio(isUsername: true),
+                ),
+                _row(
+                  title: 'تاريخ الميلاد',
+                  value: _birth,
+                  onTap: _pickBirthday,
+                ),
+                _row(
+                  title: 'البلد',
+                  trailing: SquareCountryFlag(_countryFlag(_country), size: 24),
+                  onTap: _pickCountry,
+                ),
+                _row(
+                  title: 'النبذة',
+                  value: _bio,
+                  onTap: () => _editNameOrBio(isUsername: false),
+                ),
+              ]),
+            ],
           ),
         ),
       ),
     );
   }
 
-  static TextStyle get _valueStyle => TextStyle(
-    color: HL.textSecondary, fontSize: 15, fontWeight: FontWeight.w600,
-  );
-
-  Widget _appBar() => SizedBox(height: 52, child: Stack(
-    alignment: Alignment.center,
-    children: [
-      Text('تعديل الملف الشخصي', style: TextStyle(
-        color: _ink, fontSize: 18, fontWeight: FontWeight.w800,
-      )),
-      PositionedDirectional(start: 16, child: GestureDetector(
-        onTap: widget.onBack ?? () => Navigator.maybePop(context),
-        child: Icon(Icons.arrow_forward, size: 26, color: HL.textSecondary),
-      )),
-    ],
-  ));
-
-  Widget _avatar() => GestureDetector(
-    onTap: _uploading ? null : _chooseAvatar,
-    child: ClipOval(child: SizedBox(width: 80, height: 80,
-      child: Stack(fit: StackFit.expand, children: [
-        if ((_avatarUrl ?? '').isNotEmpty)
-          HappyNetworkImage(_avatarUrl!, fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => _avatarFallback())
-        else _avatarFallback(),
-        if (_uploading) ColoredBox(
-          color: const Color(0x66000000),
-          child: Center(child: CircularProgressIndicator(color: HL.primary)),
+  /// AppPhotoEditor: صورة دائرية 96 وزر كاميرا صغير في زاويتها.
+  Widget _photoEditor() {
+    const size = 96.0;
+    const cornerSize = 18.0 + _spaceMd;
+    return Semantics(
+      button: true,
+      label: 'تغيير صورة الملف الشخصي',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _uploading ? null : _chooseAvatar,
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Positioned.fill(
+                child: ClipOval(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_avatarUrl.trim().isNotEmpty)
+                        HappyNetworkImage(_avatarUrl,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _avatarFallback())
+                      else
+                        _avatarFallback(),
+                      if (_uploading)
+                        ColoredBox(
+                          color: const Color(0x66000000),
+                          child: Center(
+                              child:
+                                  CircularProgressIndicator(color: HL.primary)),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                end: 0,
+                bottom: 0,
+                child: Container(
+                  width: cornerSize,
+                  height: cornerSize,
+                  decoration: BoxDecoration(
+                    color: HL.primary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: HL.card, width: 2),
+                  ),
+                  child: Icon(Icons.photo_camera_outlined,
+                      size: 18, color: HL.onPrimary),
+                ),
+              ),
+            ],
+          ),
         ),
-        const Align(alignment: Alignment.bottomCenter,
-          child: Icon(Icons.camera_alt, size: 19, color: Colors.white)),
-      ]),
-    )),
-  );
-
-  Widget _avatarFallback() => Container(
-    color: HL.surfaceAlt,
-    child: Icon(Icons.person, color: HL.faint, size: 36),
-  );
-
-  Widget _label(String title, {String? note}) => Padding(
-    padding: const EdgeInsets.only(bottom: 10, right: 2),
-    child: RichText(text: TextSpan(children: [
-      TextSpan(text: title, style: TextStyle(
-        color: _ink, fontSize: 16, fontWeight: FontWeight.w800,
-      )),
-      if (note != null) TextSpan(text: ' $note', style: TextStyle(
-        color: _grey, fontSize: 14, fontWeight: FontWeight.w400,
-      )),
-    ])),
-  );
-
-  Widget _box({required Widget child, VoidCallback? onTap, bool chevron = false}) =>
-    GestureDetector(
-      onTap: onTap, behavior: HitTestBehavior.opaque,
-      child: Container(height: 42, padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(color: _fieldBg, borderRadius: BorderRadius.circular(16)),
-        child: Row(children: [
-          Expanded(child: Center(child: child)),
-          if (chevron) Icon(Icons.chevron_left, size: 22, color: _grey),
-        ]),
       ),
     );
+  }
 
-  InputDecoration _inputDeco(String hint) => InputDecoration(
-    isCollapsed: true, border: InputBorder.none, counterText: '',
-    hintText: hint, hintStyle: TextStyle(color: HL.faint, fontSize: 14),
-  );
+  Widget _avatarFallback() => Container(
+        color: HL.surfaceAlt,
+        child: Icon(Icons.person, color: HL.faint, size: 40),
+      );
 
-  Widget _confirmButton() {
-    final enabled = _canSave;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 20),
+  /// AppCoverEditor: بلاطة عريضة 120 بأيقونة كاميرا وعنوانها.
+  Widget _coverEditor() {
+    return Semantics(
+      button: true,
+      label: 'تغيير الغلاف',
       child: GestureDetector(
-        onTap: enabled ? () => _confirm() : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200), height: 46,
-          alignment: Alignment.center,
+        behavior: HitTestBehavior.opaque,
+        onTap: _openCover,
+        child: Container(
+          height: 120,
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: enabled ? HL.primary : HL.surfaceAlt,
-            borderRadius: BorderRadius.circular(30),
+            color: HL.card,
+            borderRadius: BorderRadius.circular(_radiusLg),
+            border: Border.all(color: HL.border),
           ),
-          child: Text(_saving ? 'جارٍ الحفظ...' : 'تأكيد', style: TextStyle(
-            color: enabled ? HL.onPrimary : HL.faint,
-            fontSize: 17, fontWeight: FontWeight.w800,
-          )),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.photo_camera_outlined,
+                    size: 24, color: HL.textSecondary),
+                const SizedBox(width: _spaceSm),
+                Text(
+                  'تغيير الغلاف',
+                  style: TextStyle(
+                      color: HL.textSecondary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
         ),
+      ),
+    );
+  }
+
+  /// AppSection: بطاقة صفوف بفواصل شعرية بينها.
+  Widget _section(List<Widget> children) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: HL.card,
+        borderRadius: BorderRadius.circular(_radiusLg),
+        border: Border.all(color: HL.border),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Divider(height: 1, thickness: 1, color: HL.border),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
+
+  /// AppListRow بصيغة _RowEditInfo: عنوان، قيمة أو علم في النهاية، شيفرون.
+  Widget _row({
+    required String title,
+    String? value,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.symmetric(
+            horizontal: _spaceLg, vertical: _spaceMd),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                      color: HL.text,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500),
+                ),
+              ),
+              if (value != null && value.isNotEmpty) ...[
+                const SizedBox(width: _spaceSm),
+                Flexible(
+                  child: Text(
+                    value,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(color: HL.textSecondary, fontSize: 14),
+                  ),
+                ),
+              ],
+              if (trailing != null) ...[
+                const SizedBox(width: _spaceSm),
+                trailing,
+              ],
+              if (onTap != null) ...[
+                const SizedBox(width: _spaceSm),
+                Icon(Icons.chevron_left, size: 12, color: HL.textSecondary),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// صفحة اختيار البلد كما في TGParty (CountryPickerPage): تنبيه، بحث،
+/// صفوف علم 35 + اسم، والمختار بعلامة، وزر حفظ أسفل الصفحة.
+/// ترجع اسم البلد الإنجليزي (عقد countryName الحالي) أو null.
+class _CountryPickerPage extends StatefulWidget {
+  final String current;
+  const _CountryPickerPage({required this.current});
+
+  @override
+  State<_CountryPickerPage> createState() => _CountryPickerPageState();
+}
+
+class _CountryPickerPageState extends State<_CountryPickerPage> {
+  final _search = TextEditingController();
+  late String _selected = widget.current;
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  List<List<String>> get _visible {
+    final entries = [
+      for (final entry in _countryEntries) entry.split('|'),
+    ]..sort((a, b) {
+        if (a[0] == 'SOUTH_ARABIA') return -1;
+        if (b[0] == 'SOUTH_ARABIA') return 1;
+        return a[1].compareTo(b[1]);
+      });
+    final q = _search.text.trim().toLowerCase();
+    if (q.isEmpty) {
+      // البلد المختار أول القائمة حتى يظهر على الشاشة.
+      final picked = entries.where((e) => e[1] == _selected).toList();
+      return [...picked, ...entries.where((e) => e[1] != _selected)];
+    }
+    return entries
+        .where((e) =>
+            e[1].toLowerCase().contains(q) ||
+            e[2].contains(_search.text.trim()))
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = _visible;
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: HL.background,
+        appBar: AppBar(
+          backgroundColor: HL.header,
+          foregroundColor: HL.onHeader,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_forward_ios, size: 20.5),
+          ),
+          title: Text(
+            'اختر البلد',
+            style: TextStyle(
+                color: HL.onHeader, fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        body: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  'يمكن اختيار الدولة مرة واحدة فقط ولا يمكن تعديلها بعد '
+                  'الاختيار. يرجى اختيار دولتك بعناية.',
+                  style: TextStyle(color: HL.text, fontSize: 14),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              child: TextField(
+                controller: _search,
+                onChanged: (_) => setState(() {}),
+                style: TextStyle(color: HL.text),
+                cursorColor: HL.primary,
+                decoration: InputDecoration(
+                  hintText: 'ابحث عن دولة',
+                  hintStyle: TextStyle(color: HL.faint),
+                  prefixIcon: Icon(Icons.search, color: HL.textSecondary),
+                  filled: true,
+                  fillColor: HL.surfaceAlt,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
+            ),
+            Expanded(
+              child: ListView.builder(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                itemCount: shown.length,
+                itemBuilder: (_, index) {
+                  final parts = shown[index];
+                  final selected = parts[1] == _selected;
+                  return InkWell(
+                    onTap: () => setState(() => _selected = parts[1]),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 15, vertical: 10),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 35,
+                            height: 35,
+                            child: Center(
+                              child: SquareCountryFlag(parts[0], size: 35),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              parts[2],
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: selected ? HL.primary : HL.textSecondary,
+                              ),
+                            ),
+                          ),
+                          if (selected)
+                            Icon(Icons.check_circle,
+                                color: HL.primary, size: 22),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        bottomNavigationBar: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 70, vertical: 30),
+          child: Builder(builder: (context) {
+            // TGParty: زر الحفظ معطّل حتى يُختار بلد من القائمة.
+            final enabled =
+                _countryEntries.any((e) => e.split('|')[1] == _selected);
+            return GestureDetector(
+              onTap: enabled ? () => Navigator.pop(context, _selected) : null,
+              child: Container(
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: enabled ? HL.primary : HL.surfaceAlt,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  'حفظ',
+                  style: TextStyle(
+                      color: enabled ? HL.onPrimary : HL.faint,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700),
+                ),
+              ),
+            );
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+/// صفحة صور الغلاف كما في TGParty (AddMultiPicture): شبكة 6 بلاطات
+/// (صورة الغلاف/الحياة/السفر) ثم «المعلومات الأساسية». لا مصدر
+/// لصور الغلاف في Worker الحالي، فالبلاطات فارغة والنقر عليها
+/// يُعلم المستخدم أن التفعيل من الخادم.
+class _CoverPicturesPage extends StatelessWidget {
+  final String name, bio, avatarUrl;
+  final VoidCallback onBasicInfoTap, onTileTap;
+  const _CoverPicturesPage({
+    required this.name,
+    required this.bio,
+    required this.avatarUrl,
+    required this.onBasicInfoTap,
+    required this.onTileTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        backgroundColor: HL.background,
+        appBar: AppBar(
+          backgroundColor: HL.header,
+          foregroundColor: HL.onHeader,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          centerTitle: true,
+          leading: IconButton(
+            onPressed: () => Navigator.maybePop(context),
+            icon: const Icon(Icons.arrow_forward_ios, size: 20.5),
+          ),
+          title: Text(
+            'المعلومات الشخصية',
+            style: TextStyle(
+                color: HL.onHeader, fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(
+              horizontal: _spaceMd, vertical: _spaceMd),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AspectRatio(
+                aspectRatio: 1,
+                child: Column(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: _tile(
+                                label: 'صورة الغلاف',
+                                topThree: true,
+                                isLarge: true),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                Expanded(
+                                    child:
+                                        _tile(label: 'الحياة', topThree: true)),
+                                const SizedBox(height: 8),
+                                Expanded(
+                                    child:
+                                        _tile(label: 'السفر', topThree: true)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(child: _tile()),
+                          const SizedBox(width: 8),
+                          Expanded(child: _tile()),
+                          const SizedBox(width: 8),
+                          Expanded(child: _tile()),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 15),
+              Text(
+                'المعلومات الأساسية',
+                style: TextStyle(color: HL.textSecondary, fontSize: 14),
+              ),
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: onBasicInfoTap,
+                child: Container(
+                  width: double.infinity,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    color: HL.card,
+                    borderRadius: BorderRadius.circular(_radiusLg),
+                    border: Border.all(color: HL.border),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const SizedBox(height: 5),
+                              Row(
+                                children: [
+                                  ClipOval(
+                                    child: SizedBox(
+                                      width: 50,
+                                      height: 50,
+                                      child: avatarUrl.trim().isNotEmpty
+                                          ? HappyNetworkImage(avatarUrl,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  _miniFallback())
+                                          : _miniFallback(),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      name,
+                                      style: TextStyle(
+                                          color: HL.text,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 15),
+                              Text(
+                                bio.isNotEmpty
+                                    ? bio
+                                    : 'هذا الشخص كسول جدًا. لم يُكتب شيء',
+                                style: TextStyle(
+                                    color: bio.isNotEmpty
+                                        ? HL.text
+                                        : HL.textSecondary,
+                                    fontSize: 15),
+                              ),
+                              const SizedBox(height: 5),
+                            ],
+                          ),
+                        ),
+                        Icon(Icons.arrow_forward_ios,
+                            size: 16, color: HL.textSecondary),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _miniFallback() => Container(
+        color: HL.surfaceAlt,
+        child: Icon(Icons.person, color: HL.faint, size: 24),
+      );
+
+  Widget _tile(
+      {String label = '', bool topThree = false, bool isLarge = false}) {
+    return GestureDetector(
+      onTap: onTileTap,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              color: HL.card,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: HL.border),
+            ),
+            child: Center(
+              child: Icon(
+                Icons.add,
+                size: 25,
+                color: topThree
+                    ? HL.primary
+                    : HL.textSecondary.withValues(alpha: 0.45),
+              ),
+            ),
+          ),
+          if (topThree)
+            PositionedDirectional(
+              bottom: 0,
+              start: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: HL.primary,
+                  borderRadius: const BorderRadiusDirectional.only(
+                    topEnd: Radius.circular(8),
+                    bottomStart: Radius.circular(8),
+                  ),
+                ),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                  child: Text(
+                    label,
+                    style: TextStyle(color: HL.onPrimary, fontSize: 10),
+                  ),
+                ),
+              ),
+            ),
+          if (isLarge && topThree)
+            PositionedDirectional(
+              top: 0,
+              end: 0,
+              child: Container(
+                height: 30,
+                width: 10,
+                decoration: BoxDecoration(
+                  color: HL.primary,
+                  borderRadius: const BorderRadiusDirectional.only(
+                    topEnd: Radius.circular(8),
+                    bottomStart: Radius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

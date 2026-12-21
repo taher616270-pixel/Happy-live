@@ -1,13 +1,16 @@
-// صور إطارات المراكز الثلاثة.
-// ضع صور PNG شفافة داخل frontend/assets/images/contrib/ بنفس الأسماء أدناه.
-// ترتيب القائمة ثابت: المركز الأول، ثم الثاني، ثم الثالث.
+/// The TGParty room-rank art, as bundled for the web.
+///
+/// The top-three crowns/frames are the animated SVGA frames of
+/// `top_three_widget.dart` (`hel_room_rank_1/2/3` in the mobile
+/// pack, bundled here under `assets/tgparty/rooms/`), and the coin
+/// is the pack's `tiger_coin_icon.png` (`RoomAssets.coinIcon`).
 class ContribAssets {
-  static const List<String> frames = [
-    'assets/images/contrib/rank_1.png',
-    'assets/images/contrib/rank_2.png',
-    'assets/images/contrib/rank_3.png',
+  /// Crown frame per place: first, second, third.
+  static const List<String> rankFrames = [
+    'assets/tgparty/rooms/top1room.svga',
+    'assets/tgparty/rooms/top2room.svga',
+    'assets/tgparty/rooms/top3room.svga',
   ];
 
-  static const String avatarPlaceholder = '';
-  static const String coin = '';
+  static const String coin = 'assets/gifts/tiger_coin_icon.png';
 }

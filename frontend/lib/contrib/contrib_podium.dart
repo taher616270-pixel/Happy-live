@@ -1,168 +1,128 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svga/flutter_svga.dart';
+
 import 'contrib_assets.dart';
 import 'contrib_models.dart';
 import 'contrib_widgets.dart';
 
+/// The top three of the room rank board — `top_three_widget.dart`
+/// and `item_rank_top_three.dart` of TGParty: the first place raised
+/// in the middle under the big crown frame, second and third lower
+/// at the sides, each with face, name and amount. A place nobody
+/// holds yet keeps its frame and an empty face; no name or figure
+/// is invented for it.
 class ContribPodium extends StatelessWidget {
   const ContribPodium({super.key, required this.top});
+
+  /// Best first; may hold fewer than three entries.
   final List<ContribEntry> top;
 
   @override
   Widget build(BuildContext context) {
     ContribEntry? at(int rank) => top.length >= rank ? top[rank - 1] : null;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(5, 12, 5, 8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+    return SizedBox(
+      height: 275,
+      child: Stack(
+        alignment: AlignmentDirectional.bottomCenter,
+        clipBehavior: Clip.none,
         children: [
-          Expanded(child: _TopContributor(entry: at(3), rank: 3)),
-          const SizedBox(width: 2),
-          Expanded(child: _TopContributor(entry: at(1), rank: 1)),
-          const SizedBox(width: 2),
-          Expanded(child: _TopContributor(entry: at(2), rank: 2)),
+          Positioned(
+            top: 4,
+            child: _TopPlace(entry: at(1), rank: 1, isUpper: true),
+          ),
+          Positioned(
+            left: -15,
+            bottom: 10,
+            child: _TopPlace(entry: at(2), rank: 2, isUpper: false),
+          ),
+          Positioned(
+            right: -15,
+            bottom: 10,
+            child: _TopPlace(entry: at(3), rank: 3, isUpper: false),
+          ),
         ],
       ),
     );
   }
 }
 
-class _TopContributor extends StatelessWidget {
-  const _TopContributor({required this.entry, required this.rank});
+class _TopPlace extends StatelessWidget {
+  const _TopPlace({
+    required this.entry,
+    required this.rank,
+    required this.isUpper,
+  });
 
   final ContribEntry? entry;
   final int rank;
+  final bool isUpper;
 
   @override
   Widget build(BuildContext context) {
-    final frame = ContribAssets.frames[rank - 1];
-    final isFirst = rank == 1;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final frameHeight = width * (isFirst ? 1.43 : 1.34);
-        final avatarSize = width * (isFirst ? .39 : .37);
-
-        return Transform.translate(
-          offset: Offset(0, isFirst ? 0 : 15),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: width,
-                height: frameHeight,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    if (frame.isNotEmpty)
-                      Positioned.fill(
-                        child: ContribImage(
-                          source: frame,
-                          width: width,
-                          height: frameHeight,
-                          fit: BoxFit.fill,
-                          fallback: const SizedBox.shrink(),
-                        ),
-                      ),
-                    if (frame.isEmpty)
-                      Positioned.fill(
-                        child: _FramePathPlaceholder(rank: rank),
-                      ),
-                    Positioned(
-                      top: frameHeight * .135,
-                      left: (width - avatarSize) / 2,
-                      child: ContribAvatar(
-                        url: entry?.avatarUrl ?? '',
-                        size: avatarSize,
-                      ),
-                    ),
-                    Positioned(
-                      top: frameHeight * .635,
-                      left: 7,
-                      right: 7,
-                      child: Text(
-                        entry?.name.isNotEmpty == true ? entry!.name : 'سيتم تحديده',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: rank == 1
-                              ? const Color(0xFFFFE59A)
-                              : Colors.white.withOpacity(.88),
-                          fontSize: isFirst ? 14 : 12,
-                          fontWeight: FontWeight.w900,
-                          shadows: const [
-                            Shadow(color: Colors.black26, blurRadius: 3),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 2),
-              Container(
-                height: 3,
-                margin: EdgeInsets.symmetric(horizontal: width * .08),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      rank == 1
-                          ? const Color(0xFF69D75D)
-                          : const Color(0xFF287C45).withOpacity(.75),
-                      Colors.transparent,
-                    ],
+    final faceSize = isUpper ? 65.0 : 60.0;
+    final frameWidth = isUpper ? 320.0 : 130.0;
+    final frameHeight = isUpper ? 160.0 : 100.0;
+    return SizedBox(
+      width: isUpper ? 270 : 170,
+      child: Stack(
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
+        children: [
+          // Face under the crown frame, centred on each other.
+          SizedBox(
+            width: frameWidth,
+            height: frameHeight,
+            child: Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                ContribAvatar(entry: entry, size: faceSize),
+                IgnorePointer(
+                  child: SVGAEasyPlayer(
+                    key: ValueKey('contrib-rank-frame-$rank'),
+                    assetsName: ContribAssets.rankFrames[rank - 1],
+                    fit: BoxFit.fill,
+                    loops: true,
+                    volume: 0,
+                    muted: true,
                   ),
                 ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                '$rank',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(.24),
-                  fontSize: isFirst ? 25 : 21,
-                  fontWeight: FontWeight.w900,
-                  height: 1,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        );
-      },
-    );
-  }
-}
-
-class _FramePathPlaceholder extends StatelessWidget {
-  const _FramePathPlaceholder({required this.rank});
-  final int rank;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = switch (rank) {
-      1 => const [Color(0xFFFFE6A1), Color(0xFFB96A22), Color(0xFF6E3518)],
-      2 => const [Color(0xFFE7F5FF), Color(0xFF6D9DBB), Color(0xFF31536D)],
-      _ => const [Color(0xFFFFD7B8), Color(0xFFB66B4B), Color(0xFF633A2C)],
-    };
-
-    return Container(
-      margin: const EdgeInsets.fromLTRB(4, 8, 4, 5),
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(48),
-          bottom: Radius.circular(24),
-        ),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
-        border: Border.all(color: const Color(0xFFFFE7B5), width: 2),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 3)),
+          Padding(
+            padding: EdgeInsets.only(top: isUpper ? 130 : 105),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 130,
+                  child: Text(
+                    entry?.name.trim() ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (entry != null && entry!.hasIdentity) ...[
+                  const SizedBox(height: 2),
+                  ContribIdentityRow(entry: entry!, centered: true),
+                ],
+                if (entry != null)
+                  ContribAmount(
+                    amount: entry!.amount,
+                    color: Colors.white,
+                    fontSize: 14,
+                    coinSize: 20,
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

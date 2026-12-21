@@ -47,7 +47,7 @@ test("PK UI uses live team totals and shows each seated recipient's earned point
   assert.match(roomPreview, /blue: calculatedBlueScore/);
   assert.match(roomPreview, /red: calculatedRedScore/);
   assert.match(roomPreview, /final pkPoints = pkUserScores\[userId\] \?\? 0/);
-  assert.match(roomPreview, /if \(occupied && pkPoints > 0\)/);
+  assert.match(roomPreview, /if \(seatState\.occupied && pkPoints > 0\)/);
   assert.match(pkSheet, /selectedDurationMinutes/);
   assert.match(pkSheet, /onDurationChanged/);
 });

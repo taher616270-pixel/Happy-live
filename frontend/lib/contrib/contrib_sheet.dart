@@ -1,9 +1,17 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'contrib_models.dart';
 import 'contrib_podium.dart';
 import 'contrib_widgets.dart';
 
+/// The TGParty room rank centre (`rank_room_page.dart`): a sheet
+/// `height / 1.25` in the pack's plum, the daily/weekly/monthly
+/// pill tabs (`tab_bar_body.dart`), the top-three podium, the rest
+/// of the board (`users_body.dart` + `user_info_rank_widget.dart`)
+/// and the reader's own bar pinned at the bottom
+/// (`user_profile_body.dart`).
 Future<void> showContribSheet(
   BuildContext context, {
   required Future<ContribData> Function(ContribPeriod period) loader,
@@ -12,13 +20,14 @@ Future<void> showContribSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(.58),
+    barrierColor: Colors.black.withValues(alpha: 0.58),
     builder: (_) => ContribSheet(loader: loader),
   );
 }
 
 class ContribSheet extends StatefulWidget {
   const ContribSheet({super.key, required this.loader});
+
   final Future<ContribData> Function(ContribPeriod period) loader;
 
   @override
@@ -31,12 +40,14 @@ class _ContribSheetState extends State<ContribSheet> {
     ContribPeriod.weekly,
     ContribPeriod.monthly,
   ];
-  static const _labels = <String>['اليومي', 'الأسبوعي', 'الشهري'];
+  static const _labels = <String>['يومي', 'أسبوعي', 'شهري'];
 
   ContribPeriod _period = ContribPeriod.daily;
-  ContribData? _data;
+  final Map<ContribPeriod, ContribData> _cache = {};
   Object? _error;
   bool _loading = true;
+
+  ContribData? get _data => _cache[_period];
 
   @override
   void initState() {
@@ -44,23 +55,33 @@ class _ContribSheetState extends State<ContribSheet> {
     unawaited(_load());
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool refresh = false}) async {
+    final period = _period;
+    if (!refresh && _cache.containsKey(period)) {
+      setState(() {
+        _loading = false;
+        _error = null;
+      });
+      return;
+    }
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final result = await widget.loader(_period);
+      final result = await widget.loader(period);
       if (!mounted) return;
       setState(() {
-        _data = result;
-        _loading = false;
+        _cache[period] = result;
+        if (_period == period) _loading = false;
       });
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _error = error;
-        _loading = false;
+        if (_period == period) {
+          _error = error;
+          _loading = false;
+        }
       });
     }
   }
@@ -73,268 +94,321 @@ class _ContribSheetState extends State<ContribSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
     final data = _data;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Container(
-        height: MediaQuery.sizeOf(context).height * .78,
+        height: MediaQuery.sizeOf(context).height / 1.25,
+        width: MediaQuery.sizeOf(context).width,
         decoration: const BoxDecoration(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.32, 0.68, 1.0],
-            colors: [
-              Color(0xFF0F7A44),
-              Color(0xFF0B5E35),
-              Color(0xFF063E2A),
-              Color(0xFF011A16),
-            ],
+          color: ContribColors.sheet,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(13),
+            topRight: Radius.circular(13),
           ),
         ),
-        child: SafeArea(
-          top: false,
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(.42),
-                  borderRadius: BorderRadius.circular(10),
-                ),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            _PeriodTabs(
+              labels: _labels,
+              selected: _periods.indexOf(_period),
+              onSelect: (index) => _select(_periods[index]),
+            ),
+            Expanded(
+              child: Stack(
+                children: [
+                  Positioned.fill(child: _body(data)),
+                  if (data?.me != null)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: _MeBar(entry: data!.me!, rank: data.myRank),
+                    ),
+                ],
               ),
-              const SizedBox(height: 12),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  'تصنيف المساهمين في الغرفة',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 13),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  children: List.generate(_periods.length, (index) {
-                    final selected = _period == _periods[index];
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          end: index == 0 ? 0 : 6,
-                        ),
-                        child: InkWell(
-                          onTap: () => _select(_periods[index]),
-                          borderRadius: BorderRadius.circular(30),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            alignment: Alignment.center,
-                            padding: const EdgeInsets.symmetric(vertical: 9),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? Colors.white
-                                  : Colors.white.withOpacity(.10),
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(
-                                color: Colors.white.withOpacity(
-                                  selected ? .9 : .18,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              _labels[index],
-                              style: TextStyle(
-                                color: selected
-                                    ? const Color(0xFF07512F)
-                                    : Colors.white.withOpacity(.9),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(height: 5),
-              Expanded(
-                child: _loading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: Color(0xFFFFE4A1),
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : _error != null
-                        ? _ErrorState(onRetry: _load)
-                        : data == null
-                            ? _ErrorState(onRetry: _load)
-                            : _ContribContent(data: data),
-              ),
-              if (data?.me != null)
-                _MeBar(
-                  entry: data!.me!,
-                  rank: data.myRank,
-                ),
-              SizedBox(height: bottom > 0 ? 4 : 10),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class _ContribContent extends StatelessWidget {
-  const _ContribContent({required this.data});
-  final ContribData data;
-
-  @override
-  Widget build(BuildContext context) {
-    final entries = data.entries.take(30).toList();
-    final top = entries.take(3).toList();
-
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-      children: [
-        ContribPodium(top: top),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          child: Divider(color: Colors.white.withOpacity(.16), height: 15),
+  Widget _body(ContribData? data) {
+    if (_loading && data == null) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: ContribColors.gold,
+          strokeWidth: 2.5,
         ),
-        // 3 podium places + 27 list places = 30 ranked contributors.
-        ...List.generate(27, (index) {
-          final rank = index + 4;
-          final entryIndex = rank - 1;
-          final entry = entryIndex < entries.length ? entries[entryIndex] : null;
-          return _ContributorRow(rank: rank, entry: entry);
-        }),
-      ],
-    );
-  }
-}
-
-class _ContributorRow extends StatelessWidget {
-  const _ContributorRow({required this.rank, required this.entry});
-  final int rank;
-  final ContribEntry? entry;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasContributor = entry != null;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 7),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 27,
-            child: Text(
-              '$rank',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
+      );
+    }
+    if (_error != null && data == null) {
+      return _SheetMessage(
+        title: 'تعذر تحميل الترتيب',
+        subtitle: 'تحقق من الاتصال ثم حاول مرة أخرى',
+        onRetry: () => unawaited(_load(refresh: true)),
+      );
+    }
+    if (data == null || data.entries.isEmpty) {
+      final (title, subtitle) = switch (_period) {
+        ContribPeriod.daily => (
+            'لا يوجد مستخدمون متصدرون اليوم بعد!',
+            'سيتحدث الترتيب كلما انضم مستخدمون أكثر!'
+          ),
+        ContribPeriod.weekly => (
+            'لا يوجد مستخدمون متصدرون هذا الأسبوع بعد!',
+            'سيتحدث الترتيب الأسبوعي قريبًا!'
+          ),
+        ContribPeriod.monthly => (
+            'لا يوجد مستخدمون متصدرون هذا الشهر بعد!',
+            'الترتيب الشهري قيد التحديث، عد قريبًا!'
+          ),
+      };
+      return _SheetMessage(
+        title: title,
+        subtitle: subtitle,
+        onRetry: () => unawaited(_load(refresh: true)),
+      );
+    }
+    final entries = data.entries;
+    return RefreshIndicator(
+      color: ContribColors.gold,
+      backgroundColor: ContribColors.sheet,
+      onRefresh: () => _load(refresh: true),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: ContribPodium(top: entries.take(3).toList()),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            sliver: SliverList.builder(
+              itemCount: entries.length > 3 ? entries.length - 3 : 0,
+              itemBuilder: (context, index) => _RankRow(
+                rank: index + 4,
+                entry: entries[index + 3],
               ),
             ),
           ),
-          const SizedBox(width: 9),
-          ContribAvatar(
-            url: entry?.avatarUrl ?? '',
-            size: 39,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              hasContributor && entry!.name.trim().isNotEmpty
-                  ? entry!.name
-                  : 'سيتم تحديده',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: hasContributor ? Colors.white : Colors.white54,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          const ContribCoin(size: 16),
-          const SizedBox(width: 5),
-          Text(
-            hasContributor ? contribFmt(entry!.amount) : '—',
-            style: const TextStyle(
-              color: Color(0xFFFFE3A0),
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+          // Room for the reader's pinned bar, as in the pack.
+          const SliverToBoxAdapter(child: SizedBox(height: 55)),
         ],
       ),
     );
   }
 }
 
+/// `tab_bar_body.dart`: the period pill — a black 15% track, the
+/// chosen period on a white pill in black bold, the rest white 70%.
+class _PeriodTabs extends StatelessWidget {
+  const _PeriodTabs({
+    required this.labels,
+    required this.selected,
+    required this.onSelect,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 3),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(30),
+      ),
+      child: Row(
+        children: [
+          for (var i = 0; i < labels.length; i++)
+            Expanded(
+              child: GestureDetector(
+                onTap: () => onSelect(i),
+                behavior: HitTestBehavior.opaque,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected == i ? Colors.white : Colors.transparent,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Text(
+                    labels[i],
+                    style: TextStyle(
+                      color: selected == i
+                          ? Colors.black
+                          : Colors.white.withValues(alpha: 0.7),
+                      fontSize: 15,
+                      fontWeight:
+                          selected == i ? FontWeight.bold : FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// `user_info_rank_widget.dart`: place, face, name over the mini
+/// identity row, and the amount at the end.
+class _RankRow extends StatelessWidget {
+  const _RankRow({required this.rank, required this.entry});
+
+  final int rank;
+  final ContribEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+      margin: const EdgeInsets.only(bottom: 6),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(5)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            '$rank',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(width: 8),
+          ContribAvatar(entry: entry, size: 44),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  entry.name.trim(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (entry.hasIdentity || entry.userCode.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ContribIdentityRow(entry: entry),
+                      if (entry.userCode.isNotEmpty) ...[
+                        if (entry.hasIdentity) const SizedBox(width: 6),
+                        Text(
+                          'ID: ${entry.userCode}',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.6),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 4),
+          ContribAmount(amount: entry.amount),
+        ],
+      ),
+    );
+  }
+}
+
+/// `user_profile_body.dart`: the reader's own bar pinned to the
+/// bottom of the board — «مساهمتك», the place when ranked, face,
+/// name, and the amount at the end.
 class _MeBar extends StatelessWidget {
   const _MeBar({required this.entry, required this.rank});
+
   final ContribEntry entry;
   final int? rank;
 
   @override
   Widget build(BuildContext context) {
+    final name = entry.name.trim().isNotEmpty
+        ? entry.name.trim()
+        : entry.userCode;
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-      decoration: BoxDecoration(
-        border: Border(
-          top: BorderSide(color: Colors.white.withOpacity(.18)),
+      height: 80,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: const BoxDecoration(
+        color: ContribColors.sheet,
+        borderRadius: BorderRadius.only(
+          topRight: Radius.circular(20),
+          topLeft: Radius.circular(20),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 12,
+            offset: Offset(0, -2),
+          ),
+        ],
       ),
       child: Row(
         children: [
           const Text(
             'مساهمتك',
-            style: TextStyle(color: Colors.white70, fontSize: 12),
-          ),
-          const SizedBox(width: 9),
-          Text(
-            rank == null ? '—' : '#$rank',
-            style: const TextStyle(
-              color: Color(0xFFFFE4A1),
+            style: TextStyle(
+              color: Colors.white,
               fontSize: 14,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(width: 10),
-          ContribAvatar(url: entry.avatarUrl, size: 34),
+          if (rank != null) ...[
+            const SizedBox(width: 4),
+            Text(
+              '$rank',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
           const SizedBox(width: 8),
-          Expanded(
+          ContribAvatar(entry: entry, size: 40),
+          const SizedBox(width: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 140, minWidth: 5),
             child: Text(
-              entry.name.isEmpty ? 'أنا' : entry.name,
+              name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          const ContribCoin(size: 16),
-          const SizedBox(width: 4),
-          Text(
-            contribFmt(entry.amount),
-            style: const TextStyle(
-              color: Color(0xFFFFE4A1),
-              fontSize: 12,
-              fontWeight: FontWeight.w900,
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: ContribAmount(
+                amount: entry.amount,
+                color: Colors.white,
+                coinSize: 18,
+              ),
             ),
           ),
         ],
@@ -343,30 +417,57 @@ class _MeBar extends StatelessWidget {
   }
 }
 
-class _ErrorState extends StatelessWidget {
-  const _ErrorState({required this.onRetry});
+/// The empty / failed board (`AppAsyncView` in the pack): a title,
+/// a line under it, and a retry.
+class _SheetMessage extends StatelessWidget {
+  const _SheetMessage({
+    required this.title,
+    required this.subtitle,
+    required this.onRetry,
+  });
+
+  final String title;
+  final String subtitle;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.wifi_off_rounded, color: Colors.white70, size: 28),
-          const SizedBox(height: 9),
-          const Text(
-            'تعذر تحميل التصنيف',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: onRetry,
-            icon: const Icon(Icons.refresh_rounded, color: Color(0xFFFFE4A1)),
-            label: const Text('إعادة المحاولة',
-                style: TextStyle(color: Color(0xFFFFE4A1))),
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded,
+                  color: ContribColors.gold, size: 18),
+              label: const Text(
+                'إعادة المحاولة',
+                style: TextStyle(color: ContribColors.gold),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

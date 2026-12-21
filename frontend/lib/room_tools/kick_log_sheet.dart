@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'room_tools_api.dart';
 import 'room_tools_models.dart';
-import '../theme/app_themes.dart';
 
 Future<void> showKickLogSheet(BuildContext context, String roomId) {
   return showModalBottomSheet<void>(
@@ -37,8 +36,8 @@ class _KickLogSheetState extends State<_KickLogSheet> {
         height: MediaQuery.sizeOf(context).height * .68,
         padding: EdgeInsets.fromLTRB(16, 14, 16, MediaQuery.paddingOf(context).bottom + 12),
         decoration: BoxDecoration(
-          color: HL.c(0xFF21152F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: Color(0xD90A0A0F),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
         ),
         child: Column(
           children: [
@@ -47,7 +46,7 @@ class _KickLogSheetState extends State<_KickLogSheet> {
             Row(
               children: [
                 const Expanded(child: Text('سجل الطرد', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800))),
-                IconButton(onPressed: () => setState(() => _entries = RoomToolsApi.fetchKicks(widget.roomId)), icon: Icon(Icons.refresh, color: HL.c(0xFFE8C477))),
+                IconButton(onPressed: () => setState(() => _entries = RoomToolsApi.fetchKicks(widget.roomId)), icon: Icon(Icons.refresh, color: Colors.white)),
                 IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close, color: Colors.white70)),
               ],
             ),
@@ -56,7 +55,7 @@ class _KickLogSheetState extends State<_KickLogSheet> {
                 future: _entries,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return Center(child: CircularProgressIndicator(color: HL.c(0xFFE8C477)));
+                    return Center(child: CircularProgressIndicator(color: Colors.white));
                   }
                   if (snapshot.hasError) {
                     return Center(

@@ -16,6 +16,14 @@ class SeatState {
     this.isRoomModerator = false,
     this.isMe = false,
     this.isPending = false,
+    this.wealthLevel,
+    this.wealthBadgeUrl = '',
+    this.charmLevel,
+    this.charmBadgeUrl = '',
+    this.frameUrl = '',
+    this.bubbleUrl = '',
+    this.countryCode = '',
+    this.gender = '',
   });
 
   final int seatNumber;
@@ -32,86 +40,141 @@ class SeatState {
   final bool isMe;
   final bool isPending;
 
+  /// TGParty identity carried by the Worker contract when present:
+  /// wealth/charm levels with their badge pictures, the worn avatar
+  /// frame and chat bubble, country code and gender. All optional —
+  /// an older snapshot simply leaves them empty.
+  final int? wealthLevel;
+  final String wealthBadgeUrl;
+  final int? charmLevel;
+  final String charmBadgeUrl;
+  final String frameUrl;
+  final String bubbleUrl;
+  final String countryCode;
+  final String gender;
+
   bool get occupied => userId.isNotEmpty || isMe;
 
   factory SeatState.empty(int number) => SeatState(seatNumber: number);
 
   factory SeatState.fromMap(Map<String, dynamic> map, {required bool isMe}) {
     final code = (map['userCode'] ?? '').toString();
+    int? levelOf(String key) {
+      final value = map[key];
+      if (value is num) return value.toInt();
+      return int.tryParse((value ?? '').toString());
+    }
+
+    String textOf(List<String> keys) {
+      for (final key in keys) {
+        final value = (map[key] ?? '').toString().trim();
+        if (value.isNotEmpty && value != 'null') return value;
+      }
+      return '';
+    }
+
     return SeatState(
       seatNumber: (map['seatNumber'] as num).toInt(),
       userId: (map['userId'] ?? '').toString(),
       name: (map['name'] ?? 'مستخدم').toString(),
       userCode: code,
       avatarUrl: (map['avatarUrl'] ?? map['avatar'] ?? '').toString(),
-      countryName: (map['countryName'] ?? map['country_name'] ?? map['country'] ?? '').toString(),
+      countryName:
+          (map['countryName'] ?? map['country_name'] ?? map['country'] ?? '')
+              .toString(),
       uid: map['uid'] is num ? (map['uid'] as num).toInt() : int.tryParse(code),
       isMuted: map['isMuted'] == true,
       isLocked: map['isLocked'] == true || map['locked'] == true,
       isRoomOwner: map['isRoomOwner'] == true,
       isRoomModerator: map['isRoomModerator'] == true,
       isMe: isMe,
+      wealthLevel: levelOf('wealthLevel'),
+      wealthBadgeUrl: textOf(['wealthBadgeUrl', 'wealth_badge_url']),
+      charmLevel: levelOf('charmLevel'),
+      charmBadgeUrl: textOf(['charmBadgeUrl', 'charm_badge_url']),
+      frameUrl: textOf(['frameUrl', 'frame_url']),
+      bubbleUrl: textOf(['bubbleUrl', 'bubble_url']),
+      countryCode: textOf(['countryCode', 'country_code']),
+      gender: textOf(['gender']),
     );
   }
 
   Map<String, dynamic> toMap() => <String, dynamic>{
-    'seatNumber': seatNumber,
-    'userId': userId,
-    'name': name,
-    'userCode': userCode,
-    'avatarUrl': avatarUrl,
-    'countryName': countryName,
-    'uid': uid,
-    'isMuted': isMuted,
-    'isLocked': isLocked,
-    'isRoomOwner': isRoomOwner,
-    'isRoomModerator': isRoomModerator,
-    'isMe': isMe,
-    'isPending': isPending,
-  };
+        'seatNumber': seatNumber,
+        'userId': userId,
+        'name': name,
+        'userCode': userCode,
+        'avatarUrl': avatarUrl,
+        'countryName': countryName,
+        'uid': uid,
+        'isMuted': isMuted,
+        'isLocked': isLocked,
+        'isRoomOwner': isRoomOwner,
+        'isRoomModerator': isRoomModerator,
+        'isMe': isMe,
+        'isPending': isPending,
+        'wealthLevel': wealthLevel,
+        'wealthBadgeUrl': wealthBadgeUrl,
+        'charmLevel': charmLevel,
+        'charmBadgeUrl': charmBadgeUrl,
+        'frameUrl': frameUrl,
+        'bubbleUrl': bubbleUrl,
+        'countryCode': countryCode,
+        'gender': gender,
+      };
 
   SeatState copyWith({bool? isPending}) => SeatState(
-    seatNumber: seatNumber,
-    userId: userId,
-    name: name,
-    userCode: userCode,
-    avatarUrl: avatarUrl,
-    countryName: countryName,
-    uid: uid,
-    isMuted: isMuted,
-    isLocked: isLocked,
-    isRoomOwner: isRoomOwner,
-    isRoomModerator: isRoomModerator,
-    isMe: isMe,
-    isPending: isPending ?? this.isPending,
-  );
+        seatNumber: seatNumber,
+        userId: userId,
+        name: name,
+        userCode: userCode,
+        avatarUrl: avatarUrl,
+        countryName: countryName,
+        uid: uid,
+        isMuted: isMuted,
+        isLocked: isLocked,
+        isRoomOwner: isRoomOwner,
+        isRoomModerator: isRoomModerator,
+        isMe: isMe,
+        isPending: isPending ?? this.isPending,
+        wealthLevel: wealthLevel,
+        wealthBadgeUrl: wealthBadgeUrl,
+        charmLevel: charmLevel,
+        charmBadgeUrl: charmBadgeUrl,
+        frameUrl: frameUrl,
+        bubbleUrl: bubbleUrl,
+        countryCode: countryCode,
+        gender: gender,
+      );
 }
 
 @immutable
 class SeatMoveCommand {
-  const SeatMoveCommand({required this.from, required this.to, required this.version});
+  const SeatMoveCommand(
+      {required this.from, required this.to, required this.version});
   final int? from;
   final int to;
   final int version;
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-    'type': 'move_seat',
-    'from': from,
-    'to': to,
-    'version': version,
-  };
+        'type': 'move_seat',
+        'from': from,
+        'to': to,
+        'version': version,
+      };
 }
 
 class SeatStateStore extends ChangeNotifier {
   SeatStateStore() {
     _version = DateTime.now().microsecondsSinceEpoch;
-    for (var number = 1; number <= 24; number++) {
+    for (var number = 1; number <= 40; number++) {
       _seats[number] = SeatState.empty(number);
     }
   }
 
   final Map<int, SeatState> _seats = <int, SeatState>{};
-  final Map<int, Map<int, SeatState>> _rollbackSnapshots = <int, Map<int, SeatState>>{};
+  final Map<int, Map<int, SeatState>> _rollbackSnapshots =
+      <int, Map<int, SeatState>>{};
   final Map<int, int> _pendingTargetByVersion = <int, int>{};
   final Set<int> _pendingTargets = <int>{};
   int _version = 0;
@@ -145,24 +208,28 @@ class SeatStateStore extends ChangeNotifier {
 
   void applySnapshot(List<dynamic> rawSeats, {int? mySeat}) {
     final next = <int, SeatState>{
-      for (var number = 1; number <= 24; number++) number: SeatState.empty(number),
+      for (var number = 1; number <= 40; number++)
+        number: SeatState.empty(number),
     };
     final orderedSeats = rawSeats.whereType<Map>().toList()
       ..sort((a, b) {
         bool preferred(Map value) {
           final number = value['seatNumber'];
           final userId = (value['userId'] ?? '').toString();
-          return (mySeat != null && number is num && number.toInt() == mySeat) ||
+          return (mySeat != null &&
+                  number is num &&
+                  number.toInt() == mySeat) ||
               (currentUserId.isNotEmpty && userId == currentUserId) ||
               value['isMe'] == true;
         }
+
         return (preferred(b) ? 1 : 0).compareTo(preferred(a) ? 1 : 0);
       });
     final seenUsers = <String>{};
     for (final raw in orderedSeats) {
       final map = Map<String, dynamic>.from(raw);
       final number = map['seatNumber'];
-      if (number is! num || number < 1 || number > 24) continue;
+      if (number is! num || number < 1 || number > 40) continue;
       final seatNumber = number.toInt();
       final ownerId = (map['userId'] ?? '').toString();
       // A user may occupy only one microphone, even if a stale snapshot
@@ -177,14 +244,19 @@ class SeatStateStore extends ChangeNotifier {
       ..clear()
       ..addAll(next);
     _mySeat = mySeat ??
-        _seats.values.where((seat) => seat.isMe).map((seat) => seat.seatNumber).firstOrNull;
+        _seats.values
+            .where((seat) => seat.isMe)
+            .map((seat) => seat.seatNumber)
+            .firstOrNull;
     notifyListeners();
   }
 
   SeatMoveCommand? beginOptimisticMove(int target) {
-    if (target < 1 || target > 24 || _pendingTargets.contains(target)) return null;
+    if (target < 1 || target > 40 || _pendingTargets.contains(target))
+      return null;
     final destination = _seats[target]!;
-    if (destination.isLocked || (destination.occupied && !destination.isMe)) return null;
+    if (destination.isLocked || (destination.occupied && !destination.isMe))
+      return null;
     if (_mySeat == target) return null;
 
     final previous = Map<int, SeatState>.from(_seats);
@@ -216,6 +288,14 @@ class SeatStateStore extends ChangeNotifier {
       isRoomModerator: mine.isRoomModerator,
       isMe: true,
       isPending: true,
+      wealthLevel: mine.wealthLevel,
+      wealthBadgeUrl: mine.wealthBadgeUrl,
+      charmLevel: mine.charmLevel,
+      charmBadgeUrl: mine.charmBadgeUrl,
+      frameUrl: mine.frameUrl,
+      bubbleUrl: mine.bubbleUrl,
+      countryCode: mine.countryCode,
+      gender: mine.gender,
     );
     _mySeat = target;
     final version = ++_version;
@@ -256,7 +336,10 @@ class SeatStateStore extends ChangeNotifier {
       _seats
         ..clear()
         ..addAll(previous);
-      _mySeat = _seats.values.where((seat) => seat.isMe).map((seat) => seat.seatNumber).firstOrNull;
+      _mySeat = _seats.values
+          .where((seat) => seat.isMe)
+          .map((seat) => seat.seatNumber)
+          .firstOrNull;
     }
     notifyListeners();
   }
@@ -267,15 +350,17 @@ class SeatStateStore extends ChangeNotifier {
       return;
     }
     final optimisticSeat = _mySeat;
-    final optimisticMine = optimisticSeat == null ? null : _seats[optimisticSeat];
+    final optimisticMine =
+        optimisticSeat == null ? null : _seats[optimisticSeat];
     final next = <int, SeatState>{
-      for (var number = 1; number <= 24; number++) number: SeatState.empty(number),
+      for (var number = 1; number <= 40; number++)
+        number: SeatState.empty(number),
     };
     for (final raw in rawSeats) {
       if (raw is! Map) continue;
       final map = Map<String, dynamic>.from(raw);
       final number = map['seatNumber'];
-      if (number is! num || number < 1 || number > 24) continue;
+      if (number is! num || number < 1 || number > 40) continue;
       final seatNumber = number.toInt();
       final ownerId = (map['userId'] ?? '').toString();
       if (currentUserId.isNotEmpty && ownerId == currentUserId) continue;

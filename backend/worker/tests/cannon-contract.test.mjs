@@ -11,6 +11,7 @@ const cannon = await read("../src/cannon_api.ts");
 const worker = await read("../src/index.ts");
 const preview = await read("../../../frontend/lib/pages/voice_room_design_preview.dart");
 const cannonApi = await read("../../../frontend/lib/cannon/cannon_api.dart");
+const roomPage = await read("../../../frontend/lib/pages/room_page.dart");
 const cannonSheet = await read("../../../frontend/lib/cannon/cannon_sheet.dart");
 const admin = await read("../../../frontend/web/admin/index.html") + await read("../../../frontend/web/admin/panel.js");
 
@@ -97,12 +98,13 @@ test("each room member gets a private 50-box round and only sees rewards after t
   assert.match(boxOverlay, /Duration\(milliseconds: 19900\)/);
   assert.match(boxOverlay, /4300 \+ random.nextInt\(1201\)/);
   assert.match(boxOverlay, /for \(var index = 0; index < 50; index\+\+\)/);
-  assert.match(preview, /_showFallingGiftBoxes\(\)/);
-  assert.match(preview, /جوائز الصناديق/);
+  // TGParty room replacement removed the old falling-boxes overlay from the room screen.
+  assert.doesNotMatch(preview, /_showFallingGiftBoxes/);
 });
 
-test("only the empty BET room tile opens the cannon sheet", () => {
-  assert.match(preview, /showCannonSheet\(context, roomId: cannonRoomId, onSendGift: onOpenGifts\)/);
-  assert.match(preview, /CannonService\.instance\.enterRoom\(cannonRoomId, accessToken\)/);
+test("cannon sheet opens from the room tools salute, old BET tile deleted", () => {
+  assert.doesNotMatch(preview, /cannonRoomId/);
+  assert.match(roomPage, /showCannonSheet\(ctx, roomId: _roomId/);
+  assert.match(roomPage, /CannonService\.instance\.enterRoom\(_roomId, widget\.accessToken\)/);
   assert.match(cannonSheet, /مدفع الغرفة/);
 });

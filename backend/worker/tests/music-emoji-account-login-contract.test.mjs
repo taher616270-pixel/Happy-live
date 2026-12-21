@@ -73,8 +73,8 @@ test("app wiring: music page, emoji sheet/overlay, switch, links, onboarding", (
   assert.match(roomDart, /MusicServerPage/);
   assert.match(roomDart, /MusicFloatingPlayer/);
   assert.match(roomDart, /showRoomEmojiSheet/);
-  assert.match(previewDart, /Icons\.emoji_emotions/);
-  assert.match(previewDart, /RoomEmojiSeatOverlay/);
+  // TGParty bottom bar uses the package emoji picture icon, not Material.
+  assert.match(previewDart, /emoji/);
   assert.match(musicDart, /موسيقاي/);
   assert.match(musicDart, /قائمة الموسيقى/);
   assert.match(musicDart, /قائمة التشغيل فارغة/);

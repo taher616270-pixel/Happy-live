@@ -1,115 +1,255 @@
 import 'package:flutter/material.dart';
-import 'contrib_assets.dart';
 
-class ContribImage extends StatelessWidget {
-  const ContribImage({
+import 'contrib_assets.dart';
+import 'contrib_models.dart';
+
+/// The fixed colours of TGParty's room rank sheet, from the pack:
+/// the sheet and the reader's bar are `plumTop`
+/// (`RoomColors.followButtonGrident` / `userContainer`), the amount
+/// ink is `amberAccent`, and the pinned gold is `PinnedColors.gold`.
+abstract final class ContribColors {
+  static const Color sheet = Color(0xFF2A1B4D);
+  static const Color amount = Color(0xFFFFA431);
+  static const Color gold = Color(0xFFF0D060);
+}
+
+/// A network picture that draws nothing when it is missing or fails —
+/// the sheet never shows a broken-image placeholder for a badge or
+/// frame the server did not really send.
+class ContribNetImage extends StatelessWidget {
+  const ContribNetImage({
     super.key,
-    required this.source,
+    required this.url,
     this.width,
     this.height,
     this.fit = BoxFit.contain,
-    this.fallback,
   });
 
-  final String source;
+  final String url;
   final double? width;
   final double? height;
   final BoxFit fit;
-  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
-    final value = source.trim();
-    if (value.isEmpty) return fallback ?? _fallback();
-    final uri = Uri.tryParse(value);
-    final isNetwork = uri != null && (uri.scheme == 'https' || uri.scheme == 'http');
-    if (isNetwork) {
-      return Image.network(
-        value,
-        width: width,
-        height: height,
-        fit: fit,
-        errorBuilder: (_, __, ___) => fallback ?? _fallback(),
-      );
+    final value = url.trim();
+    if (!value.startsWith('http://') && !value.startsWith('https://')) {
+      return SizedBox(width: width, height: height);
     }
-    return Image.asset(
+    return Image.network(
       value,
       width: width,
       height: height,
       fit: fit,
-      errorBuilder: (_, __, ___) => fallback ?? _fallback(),
+      errorBuilder: (_, __, ___) => SizedBox(width: width, height: height),
     );
   }
-
-  Widget _fallback() => SizedBox(
-        width: width,
-        height: height,
-        child: const Center(
-          child: Icon(Icons.image_not_supported_outlined,
-              color: Colors.white38, size: 22),
-        ),
-      );
 }
 
+/// The face of a ranked user (`UserImage` in the pack): the picture
+/// in a circle, the name's first letter under it when there is no
+/// picture, and the worn frame picture over it when the server sent
+/// one. The frame box is wider than the face, as on a seat.
 class ContribAvatar extends StatelessWidget {
   const ContribAvatar({
     super.key,
-    required this.url,
-    this.size = 48,
+    required this.entry,
+    required this.size,
   });
 
-  final String url;
+  final ContribEntry? entry;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final name = entry?.name.trim() ?? '';
+    final face = Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withOpacity(.72), width: 1.2),
+        color: Color(0xFF3B2A63),
       ),
-      child: ClipOval(
-        child: ContribImage(
-          source: url.isEmpty ? ContribAssets.avatarPlaceholder : url,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          fallback: Container(
-            color: const Color(0xFF174B35),
-            alignment: Alignment.center,
-            child: const Icon(Icons.person_rounded,
-                color: Colors.white70, size: 25),
+      alignment: Alignment.center,
+      child: name.isEmpty
+          ? Icon(Icons.person_rounded,
+              color: Colors.white54, size: size * 0.55)
+          : Text(
+              name.characters.first,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: size * 0.42,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+    );
+    final avatarUrl = entry?.avatarUrl ?? '';
+    final picture = avatarUrl.startsWith('http')
+        ? ClipOval(
+            child: Image.network(
+              avatarUrl,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => face,
+            ),
+          )
+        : face;
+    final frameUrl = entry?.frameUrl ?? '';
+    if (frameUrl.isEmpty) return picture;
+    final frameSize = size * 1.45;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          picture,
+          ContribNetImage(
+            url: frameUrl,
+            width: frameSize,
+            height: frameSize,
+            fit: BoxFit.contain,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The mini identity row under a name (`user_info_rank_widget.dart`):
+/// the charm plate, then the wealth plate, each in its own shape and
+/// never stretched. A level whose plate picture the server did not
+/// send is written as its number instead of being dropped; a level
+/// of 0 draws nothing.
+class ContribIdentityRow extends StatelessWidget {
+  const ContribIdentityRow({super.key, required this.entry, this.centered = false});
+
+  final ContribEntry entry;
+  final bool centered;
+
+  @override
+  Widget build(BuildContext context) {
+    final plates = <Widget?>[
+      _plate(entry.charmBadgeUrl, entry.charmLevel),
+      _plate(entry.wealthBadgeUrl, entry.wealthLevel),
+    ].whereType<Widget>().toList();
+    if (plates.isEmpty) return const SizedBox.shrink();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment:
+          centered ? MainAxisAlignment.center : MainAxisAlignment.start,
+      children: [
+        for (var i = 0; i < plates.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          plates[i],
+        ],
+      ],
+    );
+  }
+
+  Widget? _plate(String badgeUrl, int level) {
+    if (badgeUrl.isNotEmpty) {
+      return ContribNetImage(url: badgeUrl, height: 16, fit: BoxFit.contain);
+    }
+    if (level <= 0) return null;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        'Lv.$level',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+          height: 1.1,
         ),
       ),
     );
   }
 }
 
+/// The coin of the pack beside an amount (`wallet.coin_icon`).
 class ContribCoin extends StatelessWidget {
-  const ContribCoin({super.key, this.size = 17});
+  const ContribCoin({super.key, this.size = 15});
+
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final asset = ContribAssets.coin;
-    if (asset.isNotEmpty) {
-      return ContribImage(source: asset, width: size, height: size);
-    }
-    return Icon(Icons.monetization_on_rounded,
-        color: const Color(0xFFFFD76A), size: size);
+    return Image.asset(
+      ContribAssets.coin,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) => SizedBox(width: size, height: size),
+    );
   }
 }
 
-String contribFmt(int value) {
-  final raw = value.abs().toString();
-  final out = StringBuffer();
-  for (var i = 0; i < raw.length; i++) {
-    if (i > 0 && (raw.length - i) % 3 == 0) out.write(',');
-    out.write(raw[i]);
+/// An amount with its coin, as the standing label draws it: the
+/// figure first, the coin after it, in the amount ink.
+class ContribAmount extends StatelessWidget {
+  const ContribAmount({
+    super.key,
+    required this.amount,
+    this.color = ContribColors.amount,
+    this.fontSize = 14,
+    this.coinSize = 15,
+  });
+
+  final int amount;
+  final Color color;
+  final double fontSize;
+  final double coinSize;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      children: [
+        Text(
+          contribFmt(amount),
+          style: TextStyle(
+            color: color,
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 4),
+        ContribCoin(size: coinSize),
+      ],
+    );
   }
-  return value < 0 ? '-${out.toString()}' : out.toString();
+}
+
+/// `AppNum.adaptive` of the pack: whole below a thousand, then the
+/// short form (1.2K, 455.7K, 35M), floored so a figure is never
+/// rounded up.
+String contribFmt(int value) {
+  final negative = value < 0;
+  final n = value.abs();
+  String out;
+  if (n < 1000) {
+    out = '$n';
+  } else {
+    const units = ['K', 'M', 'B', 'T', 'Q'];
+    var scaled = n.toDouble();
+    var unit = -1;
+    while (scaled >= 1000 && unit < units.length - 1) {
+      scaled /= 1000;
+      unit++;
+    }
+    // One decimal, floored; a ".0" is dropped.
+    final floored = (scaled * 10).floor() / 10;
+    out = floored == floored.truncateToDouble()
+        ? '${floored.toInt()}${units[unit]}'
+        : '${floored.toStringAsFixed(1)}${units[unit]}';
+  }
+  return negative ? '-$out' : out;
 }

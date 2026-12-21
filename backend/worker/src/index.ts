@@ -11,7 +11,8 @@ import { handleProfileApi } from "./profile_api";
 import { handleAdminAccountsApi } from "./admin_accounts_api";
 import { handleLevelsApi } from "./levels_api";
 import { handleMallApi } from "./mall_api";
-import { handleVoiceRoomsApi } from "./voice_rooms_api";
+import { handleVoiceRoomsApi, ROOM_MODES } from "./voice_rooms_api";
+import { EMPTY_ROOM_USER_IDENTITY, loadRoomLevelBadgeUrl, loadRoomUserIdentities, roomUserIdentity } from "./room_identity";
 import { handleAppGoApi } from "./appgo_api";
 import { handleAdminSectionsApi } from "./admin_sections_api";
 import { handleAdminPanelApi } from "./admin_panel_api";
@@ -2601,9 +2602,13 @@ export default {
             "INSERT INTO room_chat_rate_limits (room_id, user_id, last_sent_at) VALUES (?, ?, ?) ON CONFLICT(room_id, user_id) DO UPDATE SET last_sent_at = excluded.last_sent_at WHERE room_chat_rate_limits.last_sent_at <= ? RETURNING last_sent_at"
           ).bind(roomId, user.id, now, cutoff).first<{ last_sent_at: string }>();
           if (!rate) return json({ error: "chat_rate_limited", message: "انتظر ثانية قبل إرسال رسالة أخرى" }, 429, origin, env);
-          const senderProfile = await env.DB!.prepare(
-            "SELECT avatar_key FROM profiles WHERE user_id = ? LIMIT 1"
-          ).bind(user.id).first<{ avatar_key: string | null }>();
+          const [senderProfile, senderIdentities] = await Promise.all([
+            env.DB!.prepare(
+              "SELECT avatar_key FROM profiles WHERE user_id = ? LIMIT 1"
+            ).bind(user.id).first<{ avatar_key: string | null }>(),
+            loadRoomUserIdentities(env.DB!, [user.id])
+          ]);
+          const senderIdentity = roomUserIdentity(senderIdentities, user.id);
           const id = crypto.randomUUID();
           // Quick room games: the result is generated server-side so it
           // cannot be forged by the client (docs/voice-rooms-web-adaptation.md).
@@ -2625,7 +2630,15 @@ export default {
             id, userId: user.id, name: user.display_name?.trim() || "مستخدم",
             avatarUrl: senderProfile?.avatar_key ?? "",
             message: message || quickGameLabel, imageUrl: imageUrl || null,
-            kind: quickGameKind, value: quickGameValue, createdAt: now, isMe: false
+            kind: quickGameKind, value: quickGameValue, createdAt: now, isMe: false,
+            userCode: user.happy_id ?? "",
+            isRoomOwner: room.owner_user_id === user.id,
+            isRoomModerator: !!roomModerator,
+            wealthLevel: senderIdentity.wealthLevel,
+            wealthBadgeUrl: senderIdentity.wealthBadgeUrl,
+            charmLevel: senderIdentity.charmLevel,
+            charmBadgeUrl: senderIdentity.charmBadgeUrl,
+            bubbleUrl: senderIdentity.bubbleUrl
           };
           // Never write chat content to D1. Deliver it only to live room sockets.
           await broadcastRoomChat(env, roomId, { type: "message", message: createdMessage });
@@ -3541,7 +3554,7 @@ export default {
               "INSERT INTO room_announcements (room_id, announcement, updated_at) VALUES (?, ?, ?) ON CONFLICT(room_id) DO UPDATE SET announcement = excluded.announcement, updated_at = excluded.updated_at"
             ).bind(roomId, announcement, now).run();
           } else if (key === "micLayoutId") {
-            const layoutCounts: Record<string, number> = { m2: 2, m8: 8, m10: 10, m12: 12, m14: 14, m15: 15, m16: 16, m20: 20, m24: 24, m10b: 10, m10c: 10 };
+            const layoutCounts: Record<string, number> = { m2: 2, m8: 8, m9: 9, m10: 10, m12: 12, m14: 14, m15: 15, m16: 16, m20: 20, m22: 22, m24: 24, m10b: 10, m10c: 10 };
             const layoutId = String(value ?? "");
             if (!Object.prototype.hasOwnProperty.call(layoutCounts, layoutId)) return json({ error: "invalid_mic_layout" }, 400, origin, env);
             settings.micLayoutId = layoutId;
@@ -3551,7 +3564,7 @@ export default {
             if (!allowedKeys.has(key)) return json({ error: "unsupported_room_setting" }, 400, origin, env);
             if (key === "seats") {
               const count = Number(value);
-              if (![2, 8, 10, 12, 14, 15, 16, 20, 24].includes(count)) return json({ error: "invalid_seat_count", message: "عدد المايكات غير مدعوم" }, 400, origin, env);
+              if (![2, 8, 9, 10, 12, 14, 15, 16, 20, 22, 24].includes(count)) return json({ error: "invalid_seat_count", message: "عدد المايكات غير مدعوم" }, 400, origin, env);
               settings.micLayoutId = "m" + count;
             }
             if (key === "micRequestMode" && !["إغلاق", "تفعيل"].includes(String(value))) return json({ error: "invalid_mic_request_mode" }, 400, origin, env);
@@ -3940,9 +3953,15 @@ export default {
         const now = new Date().toISOString();
         const dayKey = saudiDayKey(now);
         const room = await env.DB!.prepare(
-          "SELECT r.id, r.owner_user_id, r.name, r.description, COALESCE(ra.announcement, r.description, '') AS announcement, r.image_url, r.room_code, COALESCE(r.locked, 0) AS locked, COALESCE(rl.level, 1) AS level, COALESCE(rx.total_exp, 0) AS total_exp, p.display_name AS owner_name, p.avatar_key AS owner_avatar_url, p.country_name AS owner_country_name FROM rooms r LEFT JOIN room_announcements ra ON ra.room_id = r.id LEFT JOIN room_levels rl ON rl.room_id = r.id LEFT JOIN room_experience rx ON rx.room_id = r.id LEFT JOIN profiles p ON p.user_id = r.owner_user_id WHERE r.id = ? AND r.status = 'active' LIMIT 1"
-        ).bind(roomId).first<{ id: string; owner_user_id: string; name: string; description: string; announcement: string; image_url: string | null; room_code: string; locked: number; level: number; total_exp: number; owner_name: string | null; owner_avatar_url: string | null; owner_country_name: string | null }>();
+          "SELECT r.id, r.owner_user_id, r.name, r.description, COALESCE(ra.announcement, r.description, '') AS announcement, r.image_url, r.room_code, COALESCE(r.locked, 0) AS locked, COALESCE(rl.level, 1) AS level, COALESCE(rx.total_exp, 0) AS total_exp, p.display_name AS owner_name, p.avatar_key AS owner_avatar_url, p.country_name AS owner_country_name, p.happy_id AS owner_user_code FROM rooms r LEFT JOIN room_announcements ra ON ra.room_id = r.id LEFT JOIN room_levels rl ON rl.room_id = r.id LEFT JOIN room_experience rx ON rx.room_id = r.id LEFT JOIN profiles p ON p.user_id = r.owner_user_id WHERE r.id = ? AND r.status = 'active' LIMIT 1"
+        ).bind(roomId).first<{ id: string; owner_user_id: string; name: string; description: string; announcement: string; image_url: string | null; room_code: string; locked: number; level: number; total_exp: number; owner_name: string | null; owner_avatar_url: string | null; owner_country_name: string | null; owner_user_code: string | null }>();
         if (!room) return json({ error: "room_not_found" }, 404, origin, env);
+        const roomModeRow = await env.DB!.prepare(
+          "SELECT background, mode FROM rooms WHERE id = ? LIMIT 1"
+        ).bind(roomId).first<{ background: string | null; mode: string | null }>().catch(() => null);
+        const roomBackground = roomModeRow?.background ?? "";
+        const roomMode = roomModeRow?.mode ?? "";
+        const roomModeName = ROOM_MODES.find((mode) => mode.id === String(roomMode))?.name ?? "";
 
         const [voiceEnabled, activeBan, activeKick, controlKick, profile, myControl, roomModerator] = await Promise.all([
           isAgoraVoiceEnabled(env.DB, env),
@@ -4036,6 +4055,10 @@ export default {
                 seats?: Array<Record<string, unknown>>;
                 seatControls?: Record<string, { isLocked?: boolean; isMuted?: boolean }>;
               };
+              const failedIdentities = await loadRoomUserIdentities(
+                env.DB!,
+                (failedSnapshot.seats ?? []).map((seat) => String(seat.userId ?? ""))
+              );
               const failedSeatByNumber = new Map((failedSnapshot.seats ?? []).map((seat) => [Number(seat.seatNumber), seat] as const));
               const failedSeatControls = failedSnapshot.seatControls ?? {};
               const failedSeatCount = Math.min(24, Math.max(1, Number(roomSettings.seats ?? 8)));
@@ -4055,6 +4078,7 @@ export default {
                   name: seat?.name || "",
                   avatarUrl: seat?.avatarUrl ?? "",
                   countryName: seat?.countryName ?? "",
+                  ...(seat ? roomUserIdentity(failedIdentities, String(seat.userId ?? "")) : EMPTY_ROOM_USER_IDENTITY),
                   isMe: seat?.userId === user.id
                 };
               });
@@ -4103,6 +4127,7 @@ export default {
             profileByUserId.set(row.user_id, row);
           }
         }
+        const seatIdentities = await loadRoomUserIdentities(env.DB!, [...activeSeatIds, user.id]);
         const activeSeatByNumber = new Map(activeSeats.map((seat) => [Number(seat.seatNumber), seat] as const));
         const configuredSeatCount = Math.min(24, Math.max(1, Number(roomSettings.seats ?? 8)));
         const seats = Array.from({ length: configuredSeatCount }, (_, index) => {
@@ -4122,6 +4147,7 @@ export default {
               name: "",
               avatarUrl: "",
               countryName: "",
+              ...EMPTY_ROOM_USER_IDENTITY,
               joinedAt: null,
               isMe: false
             };
@@ -4139,6 +4165,7 @@ export default {
             name: profile?.display_name?.trim() || seat.name || "مستخدم",
             avatarUrl: profile?.avatar_key ?? seat.avatarUrl ?? "",
             countryName: profile?.country_name ?? "",
+            ...roomUserIdentity(seatIdentities, String(seat.userId ?? "")),
             joinedAt: null,
             isMe: seat.userId === user.id
           };
@@ -4154,6 +4181,9 @@ export default {
         ).bind(room.owner_user_id, roomId, audienceCutoff).all<{ user_id: string; display_name: string | null; happy_id: string | null; avatar_key: string | null; country_code: string | null; country_name: string | null; last_seen_at: string; is_room_owner: number; is_room_moderator: number }>();
         const seatedIds = new Set(seats.map((seat) => String(seat.userId)));
         const audienceRows = audienceUsersResult.results ?? [];
+        const audienceIdentities = await loadRoomUserIdentities(
+          env.DB!, audienceRows.map((visitor) => visitor.user_id)
+        );
         const seatedVisitorCount = audienceRows.filter((visitor) => seatedIds.has(visitor.user_id)).length;
         const audienceUsers = audienceRows
           .filter((visitor) => !seatedIds.has(visitor.user_id))
@@ -4163,11 +4193,13 @@ export default {
             userCode: visitor.happy_id ?? "",
             avatarUrl: visitor.avatar_key ?? "",
             countryName: visitor.country_name ?? "",
-            countryCode: visitor.country_code ?? "",
+            ...roomUserIdentity(audienceIdentities, visitor.user_id),
+            countryCode: visitor.country_code ?? roomUserIdentity(audienceIdentities, visitor.user_id).countryCode,
             isRoomOwner: visitor.is_room_owner === 1,
             isRoomModerator: visitor.is_room_moderator === 1
           }));
         const experience = roomExperienceProgress(Number(room.total_exp ?? 0));
+        const levelBadgeUrl = await loadRoomLevelBadgeUrl(env.DB!, experience.level);
         const [dailyExperience, dailyMicExperience, dailyGiftExperience, giftTotal] = await Promise.all([
           env.DB!.prepare(
             "SELECT COALESCE((SELECT SUM(points) FROM room_exp_awards WHERE room_id = ? AND day_key = ?), 0) + COALESCE((SELECT SUM(points) FROM room_exp_gift_awards WHERE room_id = ? AND day_key = ?), 0) AS points"
@@ -4190,9 +4222,9 @@ export default {
           audienceUsers,
           voiceEnabled,
           seatRevision: snapshot.revision ?? 0,
-          room: { id: room.id, name: room.name, description: room.description, announcement: room.announcement, imageUrl: room.image_url, roomCode: room.room_code, locked: room.locked === 1, giftPrice: String(Number(giftTotal?.total ?? 0)), level: room.level, palaceStatus: room.level >= 5 ? 'مفعّل' : 'غير مفعّل', experienceLevel: experience.level, experienceExp: experience.exp, experienceNextLevelExp: experience.nextLevelExp, experienceTotalExp: Number(room.total_exp ?? 0), micCount: Number(roomSettings.seats ?? 8), micLayoutId: String(roomSettings.micLayoutId ?? ("m" + Number(roomSettings.seats ?? 8))), dailyExperienceExp: Number(dailyExperience?.points ?? 0), dailyMicExperienceExp: Number(dailyMicExperience?.points ?? 0), dailyGiftExperienceExp: Number(dailyGiftExperience?.points ?? 0), dailyExperienceMax: ROOM_EXP_DAILY_ROOM_CAP, dailyResetInSeconds: secondsUntilSaudiMidnight(now), dailyExperienceUpdatedAt: now, dailyExperienceBreakdown: { total: Number(dailyExperience?.points ?? 0), microphone: Number(dailyMicExperience?.points ?? 0), gifts: Number(dailyGiftExperience?.points ?? 0) } },
-          owner: { id: room.owner_user_id, name: room.owner_name?.trim() || "صاحب الغرفة", avatarUrl: room.owner_avatar_url ?? "", countryName: room.owner_country_name ?? "" },
-          me: { id: user.id, name: user.display_name?.trim() || "مستخدم", userCode: user.happy_id ?? "", avatarUrl: profile?.avatar_key ?? "", countryName: profile?.country_name ?? "", isMuted: myControl?.is_muted === 1, isBanned: !!activeBan },
+          room: { id: room.id, name: room.name, description: room.description, announcement: room.announcement, imageUrl: room.image_url, roomCode: room.room_code, locked: room.locked === 1, giftPrice: String(Number(giftTotal?.total ?? 0)), level: room.level, palaceStatus: room.level >= 5 ? 'مفعّل' : 'غير مفعّل', experienceLevel: experience.level, experienceExp: experience.exp, experienceNextLevelExp: experience.nextLevelExp, experienceTotalExp: Number(room.total_exp ?? 0), micCount: Number(roomSettings.seats ?? 8), micLayoutId: String(roomSettings.micLayoutId ?? ("m" + Number(roomSettings.seats ?? 8))), background: roomBackground, mode: roomMode, modeName: roomModeName, levelBadgeUrl, dailyExperienceExp: Number(dailyExperience?.points ?? 0), dailyMicExperienceExp: Number(dailyMicExperience?.points ?? 0), dailyGiftExperienceExp: Number(dailyGiftExperience?.points ?? 0), dailyExperienceMax: ROOM_EXP_DAILY_ROOM_CAP, dailyResetInSeconds: secondsUntilSaudiMidnight(now), dailyExperienceUpdatedAt: now, dailyExperienceBreakdown: { total: Number(dailyExperience?.points ?? 0), microphone: Number(dailyMicExperience?.points ?? 0), gifts: Number(dailyGiftExperience?.points ?? 0) } },
+          owner: { id: room.owner_user_id, userCode: room.owner_user_code ?? "", name: room.owner_name?.trim() || "صاحب الغرفة", avatarUrl: room.owner_avatar_url ?? "", countryName: room.owner_country_name ?? "" },
+          me: { id: user.id, name: user.display_name?.trim() || "مستخدم", userCode: user.happy_id ?? "", avatarUrl: profile?.avatar_key ?? "", countryName: profile?.country_name ?? "", ...roomUserIdentity(seatIdentities, user.id), isMuted: myControl?.is_muted === 1, isBanned: !!activeBan },
           isOwner: room.owner_user_id === user.id,
           isModerator: !!roomModerator,
           mySeat,

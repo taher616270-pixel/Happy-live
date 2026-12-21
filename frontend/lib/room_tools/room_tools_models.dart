@@ -4,21 +4,19 @@ enum RoomRole { owner, admin, member }
 
 extension RoomRoleX on RoomRole {
   bool get canManage => this != RoomRole.member;
+  bool get isOwner => this == RoomRole.owner;
 }
 
-enum ToolSection { interactive, admin, other, more }
-
+/// One tile of the basic-tools sheet, in TGParty order.
 class RoomTool {
   final String id;
   final String label;
-  final ToolSection section;
   final Widget icon;
   final VoidCallback onTap;
 
   const RoomTool({
     required this.id,
     required this.label,
-    required this.section,
     required this.icon,
     required this.onTap,
   });

@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import '../widgets/centered_notification.dart';
 import 'package:flutter/services.dart';
 import '../cannon/cannon_art.dart';
 import '../cannon/cannon_sheet.dart';
+import '../widgets/centered_notification.dart';
 import 'kick_log_sheet.dart';
 import 'room_tools_api.dart';
 import 'room_tools_controller.dart';
+import 'room_tools_icons.dart';
 import 'room_tools_models.dart';
-import '../theme/app_themes.dart';
 
-class RoomToolsAssets {
-  static const Map<String, String> icons = {};
-}
+// TGParty pinned colors (mobile legacy_colors.dart PinnedColors).
+const _sheet = Color(0xD90A0A0F); // sheet: translucent black
+const _iconBg = Color(0x14FFFFFF); // sheetIconBg
+const _gold = Color(0xFFF0D060);
+const _surface = Color(0xFF05060A);
 
-Future<void> showRoomToolsSheet(BuildContext context, RoomToolsController controller) {
+Future<void> showRoomToolsSheet(
+    BuildContext context, RoomToolsController controller) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -38,298 +41,264 @@ class _RoomToolsSheet extends StatelessWidget {
     });
   }
 
-  Widget _w(IconData icon) => Icon(icon, color: Colors.white, size: 26);
+  void _notify(String text) {
+    if (!host.mounted) return;
+    showCenteredNotification(host, SnackBar(content: Text(text)));
+  }
 
+  Widget _material(IconData icon) => Icon(icon, color: Colors.white, size: 33);
+
+  /// TGParty order (basic_tool_dialog.dart): speaker, then the room
+  /// tools each under its own condition, then this app's other real
+  /// tools. A tool with no wired callback is not shown at all.
   List<RoomTool> _tools(BuildContext sheetCtx) {
-    final actions = controller.actions;
+    final a = controller.actions;
     final c = controller;
-    RoomTool tool(String id, String label, ToolSection section, Widget icon, VoidCallback onTap) =>
-        RoomTool(id: id, label: label, section: section, icon: icon, onTap: onTap);
-    // Tools without a wired callback are not shown at all instead of
-    // appearing as tappable entries that only report "not connected".
-    RoomTool? simple(String id, String label, ToolSection section, Widget icon, ToolCb? callback) =>
-        callback == null
-            ? null
-            : tool(id, label, section, icon, () => _run(sheetCtx, callback));
-
-    const interactive = ToolSection.interactive;
-    const admin = ToolSection.admin;
-    const other = ToolSection.other;
-    const more = ToolSection.more;
+    RoomTool tool(String id, String label, Widget icon, VoidCallback onTap) =>
+        RoomTool(id: id, label: label, icon: icon, onTap: onTap);
+    RoomTool? simple(String id, String label, Widget icon, ToolCb? cb) =>
+        cb == null ? null : tool(id, label, icon, () => _run(sheetCtx, cb));
 
     return <RoomTool?>[
-      simple('counter', 'عداد', interactive, Icon(Icons.shield_rounded, color: HL.c(0xFFFFA726), size: 30), actions.counter),
-      if (c.role.canManage) simple('pk', 'PK', interactive, const _PkIcon(), actions.pk),
-      tool('salute', 'تحية', interactive, const CannonArt(level: 1, size: 36), () {
+      // Speaker: first tile in the classic bar (in picture-icons it
+      // lives in the bar itself). Label follows the live state.
+      if (a.onSpeakerToggle != null)
+        tool(
+          'speaker',
+          c.speakerOn ? 'إيقاف الصوت' : 'تشغيل الصوت',
+          RoomToolIcon(c.speakerOn ? 'volume' : 'volume_off', size: 30),
+          () async {
+            if (!await c.toggleSpeaker()) _notify('تعذر تغيير حالة الصوت');
+          },
+        ),
+      // Lock/unlock the room: owner only, 6-digit PIN.
+      if (c.role.isOwner)
+        tool(
+          'lock',
+          c.loadingLock
+              ? 'جارٍ التحميل'
+              : !c.lockReady
+                  ? 'إعادة تحميل القفل'
+                  : (c.locked ? 'فتح الغرفة' : 'قفل الغرفة'),
+          const RoomToolIcon('lock_room'),
+          () => _openRoomLock(sheetCtx),
+        ),
+      // Background and seat shape: owner, or an admin (TGParty also
+      // checks the admin's background permission; roles here carry no
+      // per-permission split yet).
+      if (c.role.canManage)
+        simple('background', 'خلفية الغرفة',
+            const RoomToolIcon('theme', size: 35), a.background),
+      if (c.role.canManage)
+        simple(
+          'seatShape',
+          'شكل المقعد',
+          Image.asset('assets/tgparty/rooms/seat.png',
+              width: 33,
+              height: 33,
+              color: Colors.white,
+              colorBlendMode: BlendMode.srcIn),
+          a.seatShape,
+        ),
+      // Mic mode: owner only.
+      if (c.role.isOwner)
+        simple(
+            'micMode', 'وضع المايك', const RoomToolIcon('mic_mode'), a.micMode),
+      // Effects: everyone.
+      if (a.effects != null)
+        tool('effects', 'التأثيرات', const RoomToolIcon('effects'), () {
+          Navigator.of(sheetCtx).pop();
+          Future.microtask(() {
+            if (host.mounted) _showEffectsSheet(host, a.effects!);
+          });
+        }),
+      // Clean comments: owner or admin, with confirmation.
+      if (c.role.canManage && a.clearChat != null)
+        tool(
+            'clearChat',
+            'تنظيف التعليقات',
+            const RoomToolIcon('clear_chat', size: 35),
+            () => _confirmClear(sheetCtx)),
+      // Moderators: owner only. Banned: owner or admin.
+      if (c.role.isOwner)
+        simple('moderators', 'المشرفون', const RoomToolIcon('admins'),
+            a.moderators),
+      if (c.role.canManage)
+        simple('bannedUsers', 'المحظورون', const RoomToolIcon('user_block'),
+            a.bannedUsers),
+      // Lock/unlock comments: owner or any admin; the label flips live
+      // and the sheet stays open, as in TGParty.
+      if (c.role.canManage && a.onCommentsLockToggle != null)
+        tool(
+          'lockComments',
+          c.commentsLocked ? 'فتح التعليقات' : 'قفل التعليقات',
+          const RoomToolIcon('close_comments', size: 25),
+          () async {
+            if (!await c.toggleCommentsLock()) {
+              _notify('تعذر تغيير حالة التعليقات');
+            }
+          },
+        ),
+
+      // This app's other real tools, named for where they go.
+      simple('counter', 'عدّاد', _material(Icons.shield_rounded), a.counter),
+      if (c.role.canManage)
+        simple(
+          'pk',
+          'PK',
+          const Text('PK',
+              style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w900,
+                  fontStyle: FontStyle.italic)),
+          a.pk,
+        ),
+      tool('salute', 'تحية', const CannonArt(level: 1, size: 36), () {
         Navigator.of(sheetCtx).pop();
         Future.microtask(() {
-          if (actions.salute != null) {
-            actions.salute!(host);
+          if (!host.mounted) return;
+          if (a.salute != null) {
+            a.salute!(host);
           } else {
-            showCannonSheet(host, roomId: c.roomId, onSendGift: actions.onOpenGifts);
+            showCannonSheet(host, roomId: c.roomId, onSendGift: a.onOpenGifts);
           }
         });
       }),
-      simple('redEnvelope', 'ظرف أحمر', interactive, const _RedEnvelopeIcon(), actions.redEnvelope),
-      simple('games', 'مركز الألعاب', interactive, const Icon(Icons.sports_esports_rounded, color: Color(0xFF9B7BFF), size: 30), actions.games),
-      simple('lucky', 'يانصيب الحظ', interactive, const _LuckyIcon(), actions.lucky),
-
-      if (c.role.canManage) ...[
-        tool('clearChat', 'مسح الكتابة', admin, _w(Icons.cleaning_services_rounded), () => _confirmClear(sheetCtx)),
-        simple('settings', 'إعدادات', admin, _w(Icons.tune_rounded), actions.settings),
-        simple('music', 'الموسيقى', admin, Image.asset('assets/music/music.png', width: 26, height: 26), actions.music),
-        simple('soundEffect', 'مؤثر صوتي', admin, _w(Icons.graphic_eq_rounded), actions.soundEffect),
-        if (c.role == RoomRole.owner)
-          tool(
-            'lock',
-            c.loadingLock
-                ? 'جارٍ التحميل'
-                : c.lockBusy
-                    ? 'جارٍ التنفيذ'
-                    : !c.lockReady
-                        ? 'إعادة تحميل القفل'
-                        : (c.locked ? 'فتح الغرفة' : 'قفل الغرفة'),
-            admin,
-            _w(c.loadingLock || c.lockBusy
-                ? Icons.hourglass_top_rounded
-                : !c.lockReady
-                    ? Icons.refresh_rounded
-                    : (c.locked ? Icons.lock_open_rounded : Icons.lock_outline_rounded)),
-            () => _openRoomLockDialog(sheetCtx),
-          ),
-        simple('micMode', 'وضع الميكروفون', admin, _w(Icons.event_seat_rounded), actions.micMode),
-        if (actions.onChatTabsToggle != null)
-          tool(
-            'chatTabs',
-            c.chatTabsBusy
-                ? 'جارٍ التنفيذ'
-                : (c.chatTabsEnabled
-                    ? 'إظهار تبويبات الدردشة: مفعّلة'
-                    : 'إظهار تبويبات الدردشة'),
-            admin,
-            _w(Icons.tab_rounded),
-            () async {
-              if (c.chatTabsBusy) return;
-              final ok = await c.toggleChatTabs();
-              if (!ok && host.mounted) {
-                showCenteredNotification(host,
-                  const SnackBar(content: Text('تعذر تغيير تبويبات الدردشة')),
-                );
-              }
-            },
-          ),
-        simple('background', 'خلفية', admin, _w(Icons.image_outlined), actions.background),
-        tool('kickLog', 'سجل الطرد', admin, _w(Icons.person_remove_alt_1_rounded), () {
-          Navigator.of(sheetCtx).pop();
-          Future.microtask(() => showKickLogSheet(host, c.roomId));
-        }),
-      ],
-
-      simple('visualEffect', 'مؤثر بصري', other, _w(Icons.auto_awesome_outlined), actions.visualEffect),
-      tool('share', 'مشاركة', other,
-          Transform(alignment: Alignment.center, transform: Matrix4.diagonal3Values(-1, 1, 1), child: _w(Icons.reply_rounded)),
-          () async {
-        final link = '${RoomToolsConfig.shareBase}/room/${c.roomId}';
-        await Clipboard.setData(ClipboardData(text: link));
+      simple('games', 'مركز الألعاب', const RoomToolIcon('games', tint: null),
+          a.games),
+      simple(
+          'music',
+          'الموسيقى',
+          Image.asset('assets/music/music.png', width: 33, height: 33),
+          a.music),
+      simple('soundEffect', 'مؤثر صوتي', _material(Icons.graphic_eq_rounded),
+          a.soundEffect),
+      tool('share', 'مشاركة', const RoomToolIcon('share'), () async {
+        await Clipboard.setData(ClipboardData(
+            text: '${RoomToolsConfig.shareBase}/room/${c.roomId}'));
         if (sheetCtx.mounted) Navigator.of(sheetCtx).pop();
-        showCenteredNotification(host, 
-          const SnackBar(content: Text('تم نسخ رابط الغرفة'), duration: Duration(seconds: 1)),
-        );
+        _notify('تم نسخ رابط الغرفة');
       }),
-      tool(
-        'mic',
-        c.micBusy ? 'جارٍ تحديث المايك' : (c.micOpen ? 'المايك مفتوح' : 'المايك مغلق'),
-        other,
-        _w(c.micBusy
-            ? Icons.hourglass_top_rounded
-            : (c.micOpen ? Icons.volume_up_rounded : Icons.volume_off_rounded)),
-        () async {
-          if (c.micBusy) return;
-          final ok = await c.toggleMic();
-          if (!ok && host.mounted) {
-            showCenteredNotification(host, 
-              const SnackBar(content: Text('تعذر تغيير حالة المايك')),
-            );
-          }
-        },
-      ),
-
-      simple('store', 'متجر', more, _w(Icons.storefront_outlined), actions.store),
-      simple('activity', 'نشاط', more, _w(Icons.flag_outlined), actions.activity),
+      if (c.role.canManage)
+        simple('settings', 'إعدادات الغرفة', _material(Icons.tune_rounded),
+            a.settings),
+      if (c.role.canManage && a.onChatTabsToggle != null)
+        tool(
+          'chatTabs',
+          c.chatTabsEnabled ? 'تبويبات الدردشة: مفعّلة' : 'تبويبات الدردشة',
+          _material(Icons.tab_rounded),
+          () async {
+            if (!await c.toggleChatTabs())
+              _notify('تعذر تغيير تبويبات الدردشة');
+          },
+        ),
+      simple('activity', 'نشاط الغرفة', _material(Icons.flag_outlined),
+          a.activity),
+      if (c.role.canManage)
+        tool('kickLog', 'سجل الطرد',
+            _material(Icons.person_remove_alt_1_rounded), () {
+          Navigator.of(sheetCtx).pop();
+          Future.microtask(() {
+            if (host.mounted) showKickLogSheet(host, c.roomId);
+          });
+        }),
+      if (a.onMicToggle != null)
+        tool(
+          'mic',
+          c.micOpen ? 'المايك مفتوح' : 'المايك مغلق',
+          Image.asset(
+            c.micOpen
+                ? 'assets/tgparty/rooms/mic_on.webp'
+                : 'assets/tgparty/rooms/mic_off.webp',
+            width: 33,
+            height: 33,
+          ),
+          () async {
+            if (!await c.toggleMic()) _notify('تعذر تغيير حالة المايك');
+          },
+        ),
     ].whereType<RoomTool>().toList();
   }
 
-  Future<void> _openRoomLockDialog(BuildContext sheetCtx) async {
+  Future<void> _openRoomLock(BuildContext sheetCtx) async {
     final c = controller;
     if (c.loadingLock || c.lockBusy) return;
     if (!c.lockReady) {
       await c.refreshLock();
-      if (host.mounted) {
-        showCenteredNotification(host, SnackBar(
-          content: Text(c.lockReady ? 'تم تحديث حالة القفل' : 'تعذر تحميل حالة القفل'),
-        ));
-      }
+      _notify(c.lockReady ? 'تم تحديث حالة القفل' : 'تعذر تحميل حالة القفل');
       return;
     }
-
     Navigator.of(sheetCtx).pop();
+    if (!host.mounted) return;
     if (c.locked) {
+      final confirmed = await _confirm(
+        host,
+        title: 'فتح الغرفة',
+        description: 'هل تريد فتح الغرفة وإلغاء الرقم السري؟',
+        confirmLabel: 'فتح الغرفة',
+      );
+      if (confirmed != true) return;
       final ok = await c.toggleLock();
-      if (host.mounted) {
-        showCenteredNotification(host, SnackBar(
-          content: Text(ok ? 'تم فتح الغرفة' : 'تعذر فتح الغرفة'),
-        ));
-      }
+      _notify(ok ? 'تم فتح الغرفة' : 'تعذر فتح الغرفة');
       return;
     }
-
-    final fields = List.generate(6, (_) => TextEditingController());
-    final focus = List.generate(6, (_) => FocusNode());
-    var saving = false;
-    String password = '';
-    try {
-      final confirmed = await showDialog<bool>(
-        context: host,
-        barrierDismissible: false,
-        builder: (dialogContext) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: StatefulBuilder(
-            builder: (context, setDialogState) {
-              password = fields.map((field) => field.text).join();
-              final ready = password.length == 6 && RegExp(r'^[0-9]{6}$').hasMatch(password);
-              return Dialog(
-                backgroundColor: Colors.white,
-                insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 22),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text('تعيين كلمة مرور الغرفة',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: HL.c(0xFF242424), fontSize: 18, fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 26),
-                      Row(
-                        textDirection: TextDirection.ltr,
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: List.generate(6, (index) => SizedBox(
-                          width: 38,
-                          height: 48,
-                          child: TextField(
-                            controller: fields[index],
-                            focusNode: focus[index],
-                            keyboardType: TextInputType.number,
-                            textAlign: TextAlign.center,
-                            maxLength: 1,
-                            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                            style: TextStyle(color: HL.c(0xFF222222), fontSize: 20, fontWeight: FontWeight.w700),
-                            decoration: InputDecoration(
-                              counterText: '',
-                              contentPadding: EdgeInsets.zero,
-                              filled: true,
-                              fillColor: const Color(0xFFF7F7F7),
-                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFE3E3E3))),
-                              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: HL.c(0xFFD5B66B), width: 1.6)),
-                            ),
-                            onChanged: (value) {
-                              if (value.isNotEmpty && index < 5) focus[index + 1].requestFocus();
-                              if (value.isEmpty && index > 0) focus[index - 1].requestFocus();
-                              setDialogState(() {});
-                            },
-                          ),
-                        )),
-                      ),
-                      const SizedBox(height: 28),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: const Color(0xFFB8B8B8),
-                                side: const BorderSide(color: Color(0xFFE9E9E9)),
-                                backgroundColor: const Color(0xFFF7F7F7),
-                                minimumSize: const Size(0, 46),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              ),
-                              child: const Text('إلغاء'),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                gradient: LinearGradient(
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                  colors: ready
-                                      ? [HL.c(0xFFC49A3A), HL.c(0xFFF2E4B8)]
-                                      : const [Color(0xFFE6E2D8), Color(0xFFF1EEE7)],
-                                ),
-                              ),
-                              child: SizedBox(
-                                height: 46,
-                                child: TextButton(
-                                  onPressed: ready && !saving ? () async {
-                                    setDialogState(() => saving = true);
-                                    final ok = await c.toggleLock(password: password);
-                                    if (!dialogContext.mounted) return;
-                                    if (ok) {
-                                      Navigator.of(dialogContext).pop(true);
-                                    } else {
-                                      setDialogState(() => saving = false);
-                                      showCenteredNotification(dialogContext, 
-                                        SnackBar(content: Text(RoomToolsApi.lastLockError.isNotEmpty ? 'فشل القفل: ${RoomToolsApi.lastLockError}' : 'تعذر قفل الغرفة، حاول مرة أخرى')),
-                                      );
-                                    }
-                                  } : null,
-                                  style: TextButton.styleFrom(foregroundColor: HL.c(0xFF4A3A19)),
-                                  child: Text(saving ? 'جارٍ الحفظ...' : 'نعم'),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      );
-      if (confirmed == true && host.mounted) {
-        showCenteredNotification(host, 
-          const SnackBar(content: Text('تم قفل الغرفة بنجاح')),
-        );
-      }
-    } finally {
-      for (final field in fields) { field.dispose(); }
-      for (final node in focus) { node.dispose(); }
-    }
+    final ok = await showModalBottomSheet<bool>(
+      context: host,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Directionality(
+        textDirection: TextDirection.rtl,
+        child: _LockRoomPinSheet(controller: c),
+      ),
+    );
+    if (ok == true) _notify('تم قفل الغرفة بنجاح');
   }
 
-  void _confirmClear(BuildContext sheetCtx) {
-    showDialog<void>(
-      context: sheetCtx,
+  void _confirmClear(BuildContext sheetCtx) async {
+    final confirmed = await _confirm(
+      sheetCtx,
+      title: 'تنظيف التعليقات',
+      description: 'هل أنت متأكد من حذف التعليقات؟',
+      confirmLabel: 'تأكيد',
+    );
+    if (confirmed != true || !sheetCtx.mounted) return;
+    final clearChat = controller.actions.clearChat;
+    if (clearChat != null) _run(sheetCtx, clearChat);
+  }
+
+  Future<bool?> _confirm(
+    BuildContext context, {
+    required String title,
+    required String description,
+    required String confirmLabel,
+  }) {
+    return showDialog<bool>(
+      context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: const Color(0xFF2B1160),
-          title: const Text('مسح الكتابة', style: TextStyle(color: Colors.white, fontSize: 17)),
-          content: const Text('هل تريد مسح رسائل الدردشة؟', style: TextStyle(color: Color(0xFFB9A9DC))),
+          backgroundColor: Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: Text(title,
+              style: const TextStyle(
+                  color: Color(0xFF14110A),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700)),
+          content: Text(description,
+              style: const TextStyle(color: Color(0xFF707070), fontSize: 14)),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
             TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                final clearChat = controller.actions.clearChat;
-                if (clearChat != null) _run(sheetCtx, clearChat);
-              },
-              child: const Text('مسح', style: TextStyle(color: Color(0xFFFF6B6B))),
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('إلغاء',
+                  style: TextStyle(color: Color(0xFF14110A))),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              style: TextButton.styleFrom(
+                  backgroundColor: _gold, foregroundColor: Colors.white),
+              child: Text(confirmLabel),
             ),
           ],
         ),
@@ -339,92 +308,89 @@ class _RoomToolsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height;
     return Container(
-      height: height * .72,
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.62),
+      padding: EdgeInsets.fromLTRB(
+          10, 0, 10, MediaQuery.paddingOf(context).bottom + 12),
       decoration: const BoxDecoration(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF2B0A5E), Color(0xFF1E0E5A), Color(0xFF1B2272)],
-        ),
+        color: _sheet,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
       ),
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
           final tools = _tools(context);
-          const titles = {
-            ToolSection.interactive: 'الميزات التفاعلية',
-            ToolSection.admin: 'أداة إدارة',
-            ToolSection.other: 'أداة أخرى',
-            ToolSection.more: 'آخرون',
-          };
-          return LayoutBuilder(builder: (context, box) {
-            final columnWidth = (box.maxWidth - 16) / 4;
-            return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(8, 0, 8, MediaQuery.paddingOf(context).bottom + 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final section in ToolSection.values)
-                    if (tools.any((item) => item.section == section)) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 26, 12, 14),
-                        child: Text(titles[section]!,
-                          style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                      ),
-                      Wrap(
-                        runSpacing: 14,
-                        children: [
-                          for (final item in tools.where((item) => item.section == section))
-                            _Tile(tool: item, width: columnWidth),
-                        ],
-                      ),
-                    ],
-                ],
-              ),
-            );
-          });
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(start: 10, top: 8),
+                  child: Text('الأدوات الأساسية',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold)),
+                ),
+                const SizedBox(height: 8),
+                GridView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 4,
+                    crossAxisSpacing: 5,
+                    mainAxisSpacing: 5,
+                    childAspectRatio: 1,
+                  ),
+                  itemCount: tools.length,
+                  itemBuilder: (_, index) =>
+                      Center(child: _Tile(tool: tools[index])),
+                ),
+              ],
+            ),
+          );
         },
       ),
     );
   }
 }
 
+/// BasicToolItem: icon 33 in a rounded disc (white 8%, radius 30,
+/// padding 9), name 12 under it, tile width 90.
 class _Tile extends StatelessWidget {
   final RoomTool tool;
-  final double width;
-  const _Tile({required this.tool, required this.width});
+  const _Tile({required this.tool});
 
   @override
   Widget build(BuildContext context) {
-    final pillWidth = width * .62;
-    final url = RoomToolsAssets.icons[tool.id];
-    final icon = url != null && url.isNotEmpty
-        ? Image.network(url, width: 34, height: 34, fit: BoxFit.contain, errorBuilder: (_, __, ___) => tool.icon)
-        : tool.icon;
-    return SizedBox(
-      width: width,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: tool.onTap,
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: tool.onTap,
+      child: Container(
+        width: 90,
+        padding: const EdgeInsets.all(2),
+        margin: const EdgeInsets.only(top: 3),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: pillWidth,
-              height: pillWidth * .69,
-              alignment: Alignment.center,
+              padding: const EdgeInsets.all(9),
               decoration: BoxDecoration(
-                color: const Color(0x1AFFFFFF),
-                borderRadius: BorderRadius.circular(pillWidth),
-              ),
-              child: icon,
+                  color: _iconBg, borderRadius: BorderRadius.circular(30)),
+              child: tool.icon,
             ),
-            const SizedBox(height: 8),
-            Text(tool.label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFFB9A9DC), fontSize: 12.5)),
+            const SizedBox(height: 4),
+            Text(
+              tool.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
           ],
         ),
       ),
@@ -432,37 +398,298 @@ class _Tile extends StatelessWidget {
   }
 }
 
-class _PkIcon extends StatelessWidget {
-  const _PkIcon();
+/// TGParty lock sheet (lock_room_dialog.dart): white, top radius 20,
+/// gold lock, «أدخل الرقم السري», 6 PIN boxes, cancel / gold confirm.
+class _LockRoomPinSheet extends StatefulWidget {
+  final RoomToolsController controller;
+  const _LockRoomPinSheet({required this.controller});
+
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    shaderCallback: (rect) => const LinearGradient(colors: [Color(0xFFFF4FD8), Color(0xFF4FA3FF)]).createShader(rect),
-    child: const Text('PK', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic)),
+  State<_LockRoomPinSheet> createState() => _LockRoomPinSheetState();
+}
+
+class _LockRoomPinSheetState extends State<_LockRoomPinSheet> {
+  final _fields = List.generate(6, (_) => TextEditingController());
+  final _focus = List.generate(6, (_) => FocusNode());
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    for (final f in _fields) {
+      f.dispose();
+    }
+    for (final f in _focus) {
+      f.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _confirm() async {
+    final password = _fields.map((f) => f.text).join();
+    if (password.length != 6) {
+      showCenteredNotification(context,
+          const SnackBar(content: Text('كلمة المرور يجب أن تكون 6 أرقام')));
+      return;
+    }
+    setState(() => _saving = true);
+    final ok = await widget.controller.toggleLock(password: password);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => _saving = false);
+      showCenteredNotification(
+        context,
+        SnackBar(
+          content: Text(RoomToolsApi.lastLockError.isNotEmpty
+              ? 'فشل القفل: ${RoomToolsApi.lastLockError}'
+              : 'تعذر قفل الغرفة، حاول مرة أخرى'),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text('هل تريد قفل الغرفة؟',
+                  style: TextStyle(
+                      color: Color(0xFF14110A),
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold)),
+            ),
+            const SizedBox(height: 12),
+            Divider(color: Colors.grey.withValues(alpha: 0.1)),
+            const SizedBox(height: 24),
+            const RoomToolIcon('lock', size: 64, tint: _gold),
+            const SizedBox(height: 24),
+            Text('أدخل الرقم السري',
+                style: TextStyle(
+                    color: const Color(0xFF14110A).withValues(alpha: 0.5),
+                    fontSize: 14)),
+            const SizedBox(height: 24),
+            Row(
+              textDirection: TextDirection.ltr,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(
+                6,
+                (index) => SizedBox(
+                  width: 42,
+                  height: 52,
+                  child: TextField(
+                    controller: _fields[index],
+                    focusNode: _focus[index],
+                    autofocus: index == 0,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    maxLength: 1,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: const TextStyle(
+                        color: Color(0xFF14110A),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w700),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      contentPadding: EdgeInsets.zero,
+                      filled: true,
+                      fillColor: const Color(0xFFF7F7F7),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(9),
+                        borderSide: const BorderSide(color: Color(0xFFE3E3E3)),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(9),
+                        borderSide: const BorderSide(color: _gold, width: 1.6),
+                      ),
+                    ),
+                    onChanged: (value) {
+                      if (value.isNotEmpty && index < 5)
+                        _focus[index + 1].requestFocus();
+                      if (value.isEmpty && index > 0)
+                        _focus[index - 1].requestFocus();
+                    },
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed:
+                        _saving ? null : () => Navigator.pop(context, false),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFF14110A),
+                      side: const BorderSide(color: Colors.grey),
+                      minimumSize: const Size(0, 50),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('إلغاء'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _saving ? null : _confirm,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _gold,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      minimumSize: const Size(0, 50),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(_saving ? 'جارٍ الحفظ...' : 'تأكيد'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// TGParty effects sheet (room_effect_dailog.dart): 45% of the screen,
+/// surface black, three switches with a small explanation under each.
+Future<void> _showEffectsSheet(
+    BuildContext context, RoomEffectsActions effects) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => Directionality(
+      textDirection: TextDirection.rtl,
+      child: _EffectsSheet(effects: effects),
+    ),
   );
 }
 
-class _RedEnvelopeIcon extends StatelessWidget {
-  const _RedEnvelopeIcon();
+class _EffectsSheet extends StatefulWidget {
+  final RoomEffectsActions effects;
+  const _EffectsSheet({required this.effects});
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: 22, height: 30, alignment: Alignment.center,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(5),
-      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFF5252), Color(0xFFD32F2F)]),
-    ),
-    child: Container(
-      width: 10, height: 10,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: HL.c(0xFFFFD54F), border: Border.all(color: HL.c(0xFFFFB300))),
-    ),
-  );
+  State<_EffectsSheet> createState() => _EffectsSheetState();
 }
 
-class _LuckyIcon extends StatelessWidget {
-  const _LuckyIcon();
+class _EffectsSheetState extends State<_EffectsSheet> {
+  late final Map<String, bool> _values = {
+    'gifts': widget.effects.showGifts,
+    'entries': widget.effects.showEntries,
+    'banners': widget.effects.showBanners,
+  };
+  final Set<String> _busy = {};
+
+  Future<void> _toggle(String key, bool value) async {
+    if (_busy.contains(key)) return;
+    setState(() {
+      _busy.add(key);
+      _values[key] = value;
+    });
+    var ok = false;
+    try {
+      ok = await widget.effects.onToggle(key, value);
+    } catch (_) {
+      ok = false;
+    }
+    if (!mounted) return;
+    setState(() {
+      _busy.remove(key);
+      if (!ok) _values[key] = !value;
+    });
+    if (!ok) {
+      showCenteredNotification(
+          context, const SnackBar(content: Text('تعذر تغيير التأثيرات')));
+    }
+  }
+
+  Widget _row(String key, String title, String description, {String? alert}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            children: [
+              Text(title,
+                  style: const TextStyle(color: Colors.white, fontSize: 14)),
+              const Spacer(),
+              Transform.scale(
+                scaleY: 0.9,
+                child: Switch(
+                  value: _values[key] ?? false,
+                  onChanged: (value) => _toggle(key, value),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(15, 10, 15, 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(description,
+                  style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      fontSize: 10)),
+              if (alert != null) ...[
+                const SizedBox(height: 4),
+                Text(alert,
+                    style: const TextStyle(
+                        color: Color(0xFFFF3B30), fontSize: 10)),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Container(
-    width: 32, height: 32,
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0xFFB57CFF), width: 2), color: const Color(0x33B57CFF)),
-    child: const Icon(Icons.apps_rounded, color: Colors.white, size: 22),
-  );
+  Widget build(BuildContext context) {
+    return Container(
+      height: MediaQuery.sizeOf(context).height * 0.45,
+      width: double.infinity,
+      decoration: const BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 12),
+            _row('gifts', 'حجب تأثيرات الهدايا',
+                'عند الإيقاف لن تظهر تأثيرات الهدايا المتحركة في الغرفة.'),
+            _row('entries', 'الدخولات',
+                'عند الإيقاف لن تظهر بانرات دخول الأعضاء إلى الغرفة.'),
+            _row(
+              'banners',
+              'البانرات',
+              'عند الإيقاف لن تظهر بانرات الإعلانات أعلى الغرفة.',
+              alert: 'قد تفوتك إعلانات مهمة عند إيقاف البانرات.',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

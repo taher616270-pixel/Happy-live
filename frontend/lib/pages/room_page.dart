@@ -1,9 +1,7 @@
 import 'dart:async';
 import '../widgets/centered_notification.dart';
 import 'dart:convert';
-import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +12,6 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:happy_live/models/message.dart';
 import 'package:happy_live/models/seat_state.dart';
 import 'package:happy_live/pages/voice_room_design_preview.dart';
-import 'package:happy_live/widgets/room_level_sheet.dart';
 import 'package:happy_live/services/agora_room_bridge.dart';
 import 'package:happy_live/services/room_seat_socket.dart';
 import 'package:happy_live/pages/wallet_page.dart';
@@ -60,11 +57,13 @@ class RoomPage extends StatefulWidget {
 }
 
 class _RoomPageState extends State<RoomPage> {
-  static Color get _background => HL.c(0xFF09080D);
-  static Color get _surface => HL.c(0xFF17131F);
-  static Color get _purple => HL.c(0xFFD9A93C);
-  static Color get _gold => HL.c(0xFFE8C477);
-  static const _muted = Color(0xFFAAA2B5);
+  // PinnedColors.gold of the TGParty pack — the gold its room
+  // system lines and mentions are written in. No invented gold,
+  // purple or surface colours remain in this file; sheets use the
+  // pack's sheet colour (black 85%) and lines its grey 25%.
+  static const _gold = Color(0xFFF0D060);
+  static const _sheet = Color(0xD90A0A0F);
+  static const _lineGrey = Color(0x40D9D9D9);
   static const String _apiBase = 'https://happy-live-api.taher616270.workers.dev/api/v1';
   // Short-lived in-memory room snapshots make recently visited rooms appear immediately.
   // The authenticated seat response is scoped to this session and is always refreshed from the API.
@@ -98,6 +97,9 @@ class _RoomPageState extends State<RoomPage> {
   final TextEditingController _messageController = TextEditingController();
   final FocusNode _roomChatFocusNode = FocusNode();
   final List<Message> _messages = [];
+  /// Level badges / bubble picture the server attached to a chat
+  /// message, by message id (the Message model carries none).
+  final Map<String, _RoomMessageIdentity> _messageIdentities = {};
   final GlobalKey<AnimatedListState> _roomAnimatedListKey = GlobalKey<AnimatedListState>();
   final ScrollController _roomMessagesController = ScrollController();
   DateTime _lastLocalMessageAt = DateTime.fromMillisecondsSinceEpoch(0);
@@ -260,7 +262,7 @@ class _RoomPageState extends State<RoomPage> {
   @override
   void initState() {
     super.initState();
-    _roomAnnouncement = (widget.room['announcement'] ?? widget.room['description'] ?? '').toString();
+    _roomAnnouncement = (widget.room['announcement'] ?? '').toString();
     _roomDescription = (widget.room['description'] ?? '').toString();
     _roomGiftPrice = (widget.room['giftPrice'] ?? '').toString();
     _chatTabsEnabled = widget.room['chatTabsEnabled'] == true || widget.room['chat_tabs_enabled'] == 1;
@@ -716,7 +718,7 @@ class _RoomPageState extends State<RoomPage> {
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: HL.c(0xFF211936),
+          backgroundColor: _sheet,
           title: const Text('دعوة للصعود إلى المايك', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
           content: Text('$inviterName دعاك للصعود إلى المايك رقم $seatNumber. هل تريد الانضمام؟',
             style: const TextStyle(color: Colors.white70, height: 1.5)),
@@ -726,7 +728,7 @@ class _RoomPageState extends State<RoomPage> {
               child: const Text('رفض', style: TextStyle(color: Colors.white70)),
             ),
             FilledButton(
-              style: FilledButton.styleFrom(backgroundColor: HL.c(0xFFE8C477), foregroundColor: HL.c(0xFF211936)),
+              style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black),
               onPressed: () => Navigator.of(dialogContext).pop(true),
               child: const Text('قبول الدعوة', style: TextStyle(fontWeight: FontWeight.w900)),
             ),
@@ -1401,6 +1403,10 @@ class _RoomPageState extends State<RoomPage> {
 
   Message _messageFromApi(Map<String, dynamic> item, {String type = 'text'}) {
     final messageText = (item['message'] ?? item['text'] ?? '').toString();
+    final messageId = (item['id'] ?? '').toString();
+    if (messageId.isNotEmpty) {
+      _messageIdentities[messageId] = _RoomMessageIdentity.fromJson(item);
+    }
     final resolvedType = type == 'text' && messageText == 'انضم للغرفة'
         ? 'system'
         : type;
@@ -1501,7 +1507,7 @@ class _RoomPageState extends State<RoomPage> {
                             Navigator.of(dialogContext).pop(controller.text);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: HL.c(0xFFD6B65F),
+                            backgroundColor: _gold,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                           ),
@@ -1887,7 +1893,7 @@ class _RoomPageState extends State<RoomPage> {
     final avatarWidget = HappyNetworkAvatar(
       url: avatar,
       size: size,
-      backgroundColor: const Color(0xFF46304F),
+      backgroundColor: const Color(0x40000000),
       fallback: Text(
         name.isEmpty ? '؟' : name.characters.first,
         style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
@@ -2014,210 +2020,317 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
+  /// One comment line of the room, as TGParty draws it
+  /// (`messages_view.dart`): face 30, name 13, the mini identity
+  /// row under the name when the message carries level badges, and
+  /// the grey 25% bubble (radius 3, padding 5, text 12, mentions
+  /// in the pinned gold). System and entrance lines are the grey
+  /// 25% box of radius 4. Theme looks recolour the same line
+  /// through [HL.roomStage]; the classic look is the pack's own.
   Widget _roomMessageItem(Message message) {
-    final isSystem = message.type == 'system' || message.type == 'join' || message.type == 'announcement';
-    final isWelcome = message.text.contains('دخل الغرفة') || message.text.contains('انضم') || message.text == 'انضم للغرفة';
-    final isOwnerEntry = isWelcome && message.senderId.isNotEmpty && message.senderId == _ownerId;
-    final displayText = isSystem && isWelcome
-        ? isOwnerEntry
-            ? 'مالك الغرفة @ ${message.senderName} دخل الغرفة'
-            : '${message.senderName} دخل الغرفة'
-        : isSystem && message.type != 'announcement'
-            ? '${message.senderName} @ ${message.text}'
-            : message.type == 'announcement'
-                ? message.text
-                : '${message.senderName}: ${message.text}';
-
-    final hasSender = message.senderId.isNotEmpty;
-    final senderLabel = isOwnerEntry
-        ? 'مالك الغرفة @ ${message.senderName}'
-        : message.senderName;
+    final isSystem = message.type == 'system' ||
+        message.type == 'join' ||
+        message.type == 'announcement' ||
+        message.text == 'انضم للغرفة' ||
+        message.text == 'غادر الغرفة';
+    if (isSystem) return _roomSystemLine(message);
 
     final stage = HL.roomStage;
-    final bubbleBody = ConstrainedBox(
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.sizeOf(context).width * stage.commentMaxFactor,
-      ),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 9,
-        ),
-        decoration: BoxDecoration(
-          color: stage.commentsLook == 'zujaji'
-              ? Colors.transparent
-              : stage.commentFill ?? HL.c(0xAA20182A),
-          borderRadius: BorderRadius.circular(stage.commentRadius),
-          border: stage.commentsLook == 'zujaji'
-              ? null
-              : Border.all(
-                  color: stage.commentBorder ?? Colors.white.withOpacity(.20),
-                  width: .8),
-          boxShadow: [BoxShadow(color: HL.c(0x66000000), blurRadius: 8, offset: Offset(0, 2))],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (message.text.trim().isNotEmpty && RoomInteractionKindWire.fromWire(message.kind) == null)
-              Text(
-                isSystem && isWelcome
-                    ? 'دخل الغرفة'
-                    : isSystem && message.type != 'announcement'
-                        ? message.text
-                        : message.type == 'announcement'
-                            ? displayText
-                            : message.text,
-                textAlign: TextAlign.right,
-                softWrap: true,
-                style: TextStyle(
-                  color: isSystem
-                      ? (stage.systemInk ?? Colors.white)
-                      : Colors.white,
-                  fontSize: 12,
-                  height: 1.35,
-                  fontWeight: FontWeight.w600,
+    final identity = _messageIdentities[message.id];
+    final hasIdentity = identity != null &&
+        (identity.charmBadgeUrl.isNotEmpty ||
+            identity.wealthBadgeUrl.isNotEmpty ||
+            identity.charmLevel > 0 ||
+            identity.wealthLevel > 0);
+    final interaction = RoomInteractionKindWire.fromWire(message.kind);
+    final hasImage =
+        message.imageUrl != null && message.imageUrl!.startsWith('https://');
+
+    final bubbleContent = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (message.text.trim().isNotEmpty && interaction == null)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text.rich(
+              _mentionSpans(message.text),
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
+        if (interaction != null)
+          RoomInteractionResult(
+            key: ValueKey('room-interaction-${message.id}'),
+            kind: interaction,
+            value: message.value ?? message.text,
+          ),
+        if (hasImage) ...[
+          if (message.text.trim().isNotEmpty) const SizedBox(height: 5),
+          GestureDetector(
+            onTap: () => _showRoomChatImage(message.imageUrl!),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: Image.network(
+                message.imageUrl!,
+                width: 220,
+                height: 170,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox(
+                  width: 220,
+                  height: 90,
+                  child: Center(
+                      child: Icon(Icons.broken_image_outlined,
+                          color: Colors.white70)),
                 ),
               ),
-            if (RoomInteractionKindWire.fromWire(message.kind) != null) ...[
-              RoomInteractionResult(
-                key: ValueKey('room-interaction-${message.id}'),
-                kind: RoomInteractionKindWire.fromWire(message.kind)!,
-                value: message.value ?? message.text,
-              ),
-              const SizedBox(height: 4),
-            ],
-            if (message.imageUrl != null && message.imageUrl!.startsWith('https://')) ...[
-              if (message.text.trim().isNotEmpty) const SizedBox(height: 7),
-              GestureDetector(
-                onTap: () => _showRoomChatImage(message.imageUrl!),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.network(
-                    message.imageUrl!,
-                    width: 220,
-                    height: 170,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => const SizedBox(
-                      width: 220, height: 90,
-                      child: Center(child: Icon(Icons.broken_image_outlined, color: Colors.white70)),
+            ),
+          ),
+        ],
+      ],
+    );
+
+    // A worn bubble picture is drawn behind the text instead of
+    // the grey box (`bu` in the pack); the grey stays under it so
+    // a failed picture still leaves a readable line.
+    final bubbleUrl = identity?.bubbleUrl ?? '';
+    final bubble = Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: stage.commentsLook == 'zujaji'
+            ? Colors.transparent
+            : stage.commentFill ?? _lineGrey,
+        borderRadius: BorderRadius.circular(
+            stage.commentsLook == 'classic' ? 3 : stage.commentRadius),
+        border: stage.commentBorder == null
+            ? null
+            : Border.all(color: stage.commentBorder!, width: 1),
+        image: bubbleUrl.startsWith('http')
+            ? DecorationImage(
+                image: NetworkImage(bubbleUrl),
+                fit: BoxFit.fill,
+              )
+            : null,
+      ),
+      child: bubbleContent,
+    );
+
+    final line = Padding(
+      padding: const EdgeInsets.all(5),
+      child: Row(
+        textDirection: TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onLongPress: () => _mentionSender(message),
+            child: _chatAvatar(
+              message.senderAvatar,
+              message.senderName,
+              size: 30,
+              onTap: () => _showChatUserProfile(message),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _showChatUserProfile(message),
+                  child: SizedBox(
+                    width: 110,
+                    child: Text(
+                      message.senderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: stage.nameInk ?? Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          ],
-        ),
+                if (hasIdentity) ...[
+                  const SizedBox(height: 4),
+                  _messageIdentityRow(identity),
+                ],
+                const SizedBox(height: 4),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: stage.commentsLook == 'zujaji'
+                      ? RoomGlassSurface(
+                          fill: stage.commentFill!,
+                          border: stage.commentBorder!,
+                          radius: stage.commentRadius,
+                          blur: stage.glassBlur,
+                          child: bubble,
+                        )
+                      : bubble,
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
+    return _roomInkHalo(line);
+  }
 
-    final messageBubble = stage.commentsLook == 'zujaji'
-        ? RoomGlassSurface(
-            fill: stage.commentFill!,
-            border: stage.commentBorder!,
-            radius: stage.commentRadius,
-            blur: stage.glassBlur,
-            child: bubbleBody,
-          )
-        : bubbleBody;
-    return Align(
-      alignment: AlignmentDirectional.centerEnd,
-      child: GestureDetector(
-        onTap: message.type == 'announcement' && _isRoomOwner ? _editRoomAnnouncement : null,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(end: 50, bottom: 14),
-          child: hasSender && message.type != 'announcement'
-              ? Row(
-                  mainAxisSize: MainAxisSize.max,
-                  textDirection: TextDirection.rtl,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _chatAvatar(
-                      message.senderAvatar,
-                      message.senderName,
-                      size: 30,
-                      onTap: () => _showChatUserProfile(message),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Transform.translate(
-                            offset: const Offset(0, -2),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () => _showChatUserProfile(message),
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 2,
-                                  top: 1,
-                                  bottom: 4,
-                                ),
-                                child: Text(
-                                  senderLabel,
-                                  textAlign: TextAlign.right,
-                                  style: TextStyle(
-                                    color: stage.nameInk ??
-                                        (isSystem ? stage.systemInk : null) ??
-                                        Colors.white,
-                                    fontSize: 11,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w800,
-                                    decoration: TextDecoration.none,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(top: 2),
-                            child: Align(
-                              alignment: AlignmentDirectional.centerStart,
-                              child: messageBubble,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      textDirection: TextDirection.rtl,
-                      children: [
-                        Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: HL.c(0x5520182A),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withOpacity(.12)),
-                          ),
-                          child: Icon(
-                            Icons.notifications_active_rounded,
-                            size: 14,
-                            color: Colors.white.withOpacity(0.82),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(top: 2),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: messageBubble,
-                      ),
-                    ),
-                  ],
-                ),
+  /// The mini identity row of a comment: the charm plate, then the
+  /// wealth plate, each in its own shape; a level without a plate
+  /// picture is written as its number, a level of 0 draws nothing.
+  Widget _messageIdentityRow(_RoomMessageIdentity identity) {
+    Widget? plate(String badgeUrl, int level) {
+      if (badgeUrl.isNotEmpty) {
+        return Image.network(
+          badgeUrl,
+          height: 16,
+          fit: BoxFit.contain,
+          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+        );
+      }
+      if (level <= 0) return null;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(8),
         ),
+        child: Text(
+          'Lv.$level',
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+          ),
+        ),
+      );
+    }
+
+    final plates = <Widget?>[
+      plate(identity.charmBadgeUrl, identity.charmLevel),
+      plate(identity.wealthBadgeUrl, identity.wealthLevel),
+    ].whereType<Widget>().toList();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < plates.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          plates[i],
+        ],
+      ],
+    );
+  }
+
+  /// Long-pressing a face writes a mention of its owner into the
+  /// composer, as the pack opens its input board with `@name`.
+  void _mentionSender(Message message) {
+    final name = message.senderName.trim().replaceAll(' ', '_');
+    if (name.isEmpty) return;
+    final current = _messageController.text;
+    _messageController.text =
+        current.isEmpty ? '@$name ' : '$current @$name ';
+    _messageController.selection = TextSelection.collapsed(
+        offset: _messageController.text.length);
+    _roomChatFocusNode.requestFocus();
+  }
+
+  static final RegExp _mentionRegex = RegExp(r'@\w+');
+
+  /// Message text with `@mentions` in the pinned gold.
+  TextSpan _mentionSpans(String text) {
+    final spans = <TextSpan>[];
+    text.splitMapJoin(
+      _mentionRegex,
+      onMatch: (match) {
+        spans.add(TextSpan(
+          text: match[0],
+          style: const TextStyle(color: _gold, fontSize: 12),
+        ));
+        return '';
+      },
+      onNonMatch: (nonMatch) {
+        spans.add(TextSpan(text: nonMatch));
+        return '';
+      },
+    );
+    return TextSpan(children: spans);
+  }
+
+  /// A system / entrance line: the grey 25% box, radius 4, padding
+  /// 5. An entrance reads «<الاسم> دخل الغرفة» with the name in
+  /// the pinned gold and the rest white; other system text is
+  /// written in the gold itself.
+  Widget _roomSystemLine(Message message) {
+    final stage = HL.roomStage;
+    final systemInk = stage.systemInk ?? _gold;
+    final entered = message.text == 'انضم للغرفة' ||
+        message.text.contains('دخل الغرفة');
+    final left = message.text == 'غادر الغرفة' ||
+        message.text.contains('غادر الغرفة');
+    final Widget text;
+    if ((entered || left) && message.senderName.trim().isNotEmpty) {
+      text = Text.rich(
+        TextSpan(children: [
+          TextSpan(
+            text: message.senderName.trim(),
+            style: TextStyle(color: systemInk, fontSize: 12),
+          ),
+          TextSpan(
+            text: entered ? ' دخل الغرفة' : ' غادر الغرفة',
+            style: const TextStyle(color: Colors.white, fontSize: 12),
+          ),
+        ]),
+      );
+    } else {
+      text = Text(
+        message.text,
+        style: TextStyle(color: systemInk, fontSize: 12),
+      );
+    }
+    final box = Container(
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: stage.commentsLook == 'zujaji'
+            ? Colors.transparent
+            : stage.commentFill ?? _lineGrey,
+        borderRadius: BorderRadius.circular(
+            stage.commentsLook == 'classic' ? 4 : stage.commentRadius),
+        border: stage.commentBorder == null
+            ? null
+            : Border.all(color: stage.commentBorder!, width: 1),
       ),
+      child: text,
+    );
+    return _roomInkHalo(Padding(
+      padding: const EdgeInsets.all(5),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: stage.commentsLook == 'zujaji'
+            ? RoomGlassSurface(
+                fill: stage.commentFill!,
+                border: stage.commentBorder!,
+                radius: stage.commentRadius,
+                blur: stage.glassBlur,
+                child: box,
+              )
+            : box,
+      ),
+    ));
+  }
+
+  /// The dark halo the mico look puts on comment ink.
+  Widget _roomInkHalo(Widget child) {
+    if (!HL.roomStage.inkHalo) return child;
+    return DefaultTextStyle.merge(
+      style: const TextStyle(shadows: [
+        Shadow(blurRadius: 2, color: Color(0xE6000000)),
+        Shadow(blurRadius: 6, color: Color(0x99000000)),
+      ]),
+      child: child,
     );
   }
 
@@ -2263,202 +2376,218 @@ class _RoomPageState extends State<RoomPage> {
   Widget _commentTabsBar() {
     final stage = HL.roomStage;
     const titles = ['الكل', 'الدردشة', 'الألعاب', 'الهدية'];
-    final bar = Container(
+    final row = Row(
+      key: const ValueKey('room_comment_tabs'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < titles.length; i++)
+          GestureDetector(
+            onTap: () => setState(() => _commentTab = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              decoration: BoxDecoration(
+                border: _commentTab == i
+                    ? Border(
+                        bottom: BorderSide(
+                          color: stage.tabUnderline ?? Colors.white,
+                          width: 2,
+                        ),
+                      )
+                    : null,
+              ),
+              child: Text(
+                titles[i],
+                style: TextStyle(
+                  color: _commentTab == i ? Colors.white : Colors.white70,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  shadows: stage.inkHalo
+                      ? const [
+                          Shadow(blurRadius: 2, color: Color(0xE6000000)),
+                          Shadow(blurRadius: 6, color: Color(0x99000000)),
+                        ]
+                      : null,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+    if (stage.commentsLook == 'zujaji') {
+      return Container(
+        height: 32,
+        margin: const EdgeInsets.symmetric(horizontal: 12),
+        child: RoomGlassSurface(
+          fill: stage.tabsFill!,
+          border: stage.commentBorder!,
+          radius: 0,
+          blur: stage.glassBlur,
+          child: row,
+        ),
+      );
+    }
+    return Container(
       height: 32,
       margin: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
         color: stage.tabsFill ?? Colors.black.withValues(alpha: 0.3),
       ),
-      child: Row(
-        key: const ValueKey('room_comment_tabs'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < titles.length; i++)
-            GestureDetector(
-              onTap: () => setState(() => _commentTab = i),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                decoration: BoxDecoration(
-                  border: _commentTab == i
-                      ? Border(
-                          bottom: BorderSide(
-                            color: stage.tabUnderline ?? Colors.white,
-                            width: 2,
-                          ),
-                        )
-                      : null,
-                ),
-                child: Text(
-                  titles[i],
-                  style: TextStyle(
-                    color: _commentTab == i ? Colors.white : Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    shadows: stage.inkHalo
-                        ? [
-                            Shadow(
-                                blurRadius: 2,
-                                color: Colors.black.withValues(alpha: 0.9)),
-                            Shadow(
-                                blurRadius: 6,
-                                color: Colors.black.withValues(alpha: 0.6)),
-                          ]
-                        : null,
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-    if (stage.commentsLook != 'zujaji') return bar;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: RoomGlassSurface(
-        fill: stage.tabsFill!,
-        border: stage.commentBorder!,
-        radius: 0,
-        blur: stage.glassBlur,
-        child: Container(
-          height: 32,
-          child: Row(
-            key: const ValueKey('room_comment_tabs'),
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < titles.length; i++)
-                GestureDetector(
-                  onTap: () => setState(() => _commentTab = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 4),
-                    decoration: BoxDecoration(
-                      border: _commentTab == i
-                          ? Border(
-                              bottom: BorderSide(
-                                color: stage.tabUnderline ?? Colors.white,
-                                width: 2,
-                              ),
-                            )
-                          : null,
-                    ),
-                    child: Text(titles[i],
-                        style: TextStyle(
-                            color: _commentTab == i
-                                ? Colors.white
-                                : Colors.white70,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500)),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      child: row,
     );
   }
 
+  /// The comments list of the pack: 70% of the screen wide at the
+  /// start side (the right in Arabic), its top fading out, the
+  /// room rules as its first line when the owner wrote any.
   Widget _roomMessagesPanel() {
     final visible = _chatTabsEnabled
         ? _messages.where(_messageInTab).toList()
         : _messages;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (_chatTabsEnabled) ...[
-          _commentTabsBar(),
-          const SizedBox(height: 8),
-        ],
-        Expanded(
-          child: SizedBox.expand(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: SizedBox(
-                width: double.infinity,
-                height: double.infinity,
-                child: Scrollbar(
-                  controller: _roomMessagesController,
-                  thumbVisibility: true,
-                  interactive: true,
-                  child: _chatTabsEnabled
-                      ? ListView.builder(
-                    controller: _roomMessagesController,
-                    reverse: false,
-                    primary: false,
-                    shrinkWrap: false,
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 0),
-                    itemCount: visible.length + 1,
-                    itemBuilder: (context, index) {
-                      if (index == 0) return _roomAnnouncementCard();
-                      return _roomMessageItem(visible[index - 1]);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final screenWidth = MediaQuery.sizeOf(context).width;
+        final width = constraints.maxWidth.isFinite
+            ? constraints.maxWidth.clamp(0.0, screenWidth * 0.7).toDouble()
+            : screenWidth * 0.7;
+        return Align(
+          alignment: Alignment.centerRight,
+          child: SizedBox(
+            width: width,
+            height: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (_chatTabsEnabled) ...[
+                  _commentTabsBar(),
+                  const SizedBox(height: 8),
+                ],
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: _roomMessagesController,
+                    builder: (context, child) {
+                      // The list top fades out once it is scrolled;
+                      // at rest the rules line stays fully readable.
+                      final scrolled = _roomMessagesController.hasClients &&
+                          _roomMessagesController.offset > 10;
+                      return ShaderMask(
+                        shaderCallback: (rect) => LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: const [Colors.transparent, Colors.white],
+                          stops: [0.0, scrolled ? 0.08 : 0.0],
+                        ).createShader(rect),
+                        blendMode: BlendMode.dstIn,
+                        child: child,
+                      );
                     },
-                        )
-                      : AnimatedList(
-                          key: _roomAnimatedListKey,
-                          controller: _roomMessagesController,
-                          reverse: false,
-                          primary: false,
-                          shrinkWrap: false,
-                          physics: const BouncingScrollPhysics(
-                            parent: AlwaysScrollableScrollPhysics(),
+                    child: _chatTabsEnabled
+                        ? ListView.builder(
+                            controller: _roomMessagesController,
+                            primary: false,
+                            physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics(),
+                            ),
+                            padding: EdgeInsets.zero,
+                            itemCount: visible.length + 1,
+                            itemBuilder: (context, index) {
+                              if (index == 0) return _roomRulesLine();
+                              return _roomMessageItem(visible[index - 1]);
+                            },
+                          )
+                        : AnimatedList(
+                            key: _roomAnimatedListKey,
+                            controller: _roomMessagesController,
+                            primary: false,
+                            physics: const BouncingScrollPhysics(
+                              parent: AlwaysScrollableScrollPhysics(),
+                            ),
+                            padding: EdgeInsets.zero,
+                            initialItemCount: _messages.length + 1,
+                            itemBuilder: (context, index, animation) {
+                              if (index == 0) {
+                                return SizeTransition(
+                                  sizeFactor: CurvedAnimation(
+                                      parent: animation,
+                                      curve: Curves.easeOutQuart),
+                                  axisAlignment: -1,
+                                  child: _roomRulesLine(),
+                                );
+                              }
+                              return _roomMessageAnimatedItem(
+                                  _messages[index - 1], animation);
+                            },
                           ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 0),
-                          initialItemCount: _messages.length + 1,
-                          itemBuilder: (context, index, animation) {
-                            if (index == 0) {
-                              return SizeTransition(
-                                sizeFactor: CurvedAnimation(
-                                    parent: animation,
-                                    curve: Curves.easeOutQuart),
-                                axisAlignment: -1,
-                                child: _roomAnnouncementCard(),
-                              );
-                            }
-                            return _roomMessageAnimatedItem(
-                                _messages[index - 1], animation);
-                          },
-                        ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
-        ),
-      ],
+        );
+      },
     );
   }
 
-  Widget _roomAnnouncementCard() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+  /// The first line of the list: the owner's announcement / room
+  /// rules in the grey 25% box with the app logo, as the pack
+  /// draws it. No rules written, no line — nothing is invented.
+  /// The owner may still tap it to edit the announcement.
+  Widget _roomRulesLine() {
+    final rules = _roomAnnouncement.trim();
+    if (rules.isEmpty) return const SizedBox.shrink();
+    final stage = HL.roomStage;
+    final box = Container(
+      padding: const EdgeInsets.all(4),
+      margin: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: HL.roomStage.tabsFill ?? HL.c(0x8820182A),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withOpacity(.20), width: .8),
-        boxShadow: [BoxShadow(color: HL.c(0x55000000), blurRadius: 7, offset: Offset(0, 2))],
+        color: stage.commentsLook == 'zujaji'
+            ? Colors.transparent
+            : stage.commentFill ?? _lineGrey,
+        borderRadius: BorderRadius.circular(
+            stage.commentsLook == 'classic' ? 3 : stage.commentRadius),
+        border: stage.commentBorder == null
+            ? null
+            : Border.all(color: stage.commentBorder!, width: 1),
       ),
       child: Row(
         textDirection: TextDirection.rtl,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Icon(Icons.campaign_rounded, color: _gold, size: 18),
+          ClipOval(
+            child: Image.asset(
+              'assets/images/app_icon2.png.PNG',
+              width: 37,
+              height: 37,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) =>
+                  const SizedBox(width: 37, height: 37),
+            ),
+          ),
           const SizedBox(width: 8),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('إعلان:', style: TextStyle(color: _gold, fontSize: 11, fontWeight: FontWeight.w900)),
-              const SizedBox(height: 3),
-              Text(_roomAnnouncement, style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.4)),
-            ],
-          )),
+          Expanded(
+            child: Text(
+              rules,
+              style: const TextStyle(color: Colors.white, fontSize: 12),
+            ),
+          ),
         ],
       ),
+    );
+    return GestureDetector(
+      onTap: _isRoomOwner ? _editRoomAnnouncement : null,
+      child: stage.commentsLook == 'zujaji'
+          ? Padding(
+              padding: const EdgeInsets.all(4),
+              child: RoomGlassSurface(
+                fill: stage.commentFill!,
+                border: stage.commentBorder!,
+                radius: stage.commentRadius,
+                blur: stage.glassBlur,
+                child: box,
+              ),
+            )
+          : box,
     );
   }
 
@@ -2501,7 +2630,7 @@ class _RoomPageState extends State<RoomPage> {
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: HL.c(0xFF21182B),
+        backgroundColor: _sheet,
         title: const Text('تعديل إعلان الغرفة', style: TextStyle(color: Colors.white, fontSize: 16)),
         content: TextField(
           controller: controller,
@@ -2509,7 +2638,7 @@ class _RoomPageState extends State<RoomPage> {
           maxLength: 200,
           maxLines: 4,
           style: const TextStyle(color: Colors.white, fontSize: 13),
-          decoration: const InputDecoration(hintText: 'اكتب الإعلان...', hintStyle: TextStyle(color: _muted)),
+          decoration: const InputDecoration(hintText: 'اكتب الإعلان...', hintStyle: TextStyle(color: Colors.white54)),
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
@@ -2544,7 +2673,6 @@ class _RoomPageState extends State<RoomPage> {
       if (mounted) _showMessage('تعذر الاتصال بالخادم، لم يتم حفظ الإعلان');
     }
   }
-
 
 
   Future<void> _openRoomTools() async {
@@ -2667,9 +2795,8 @@ class _RoomPageState extends State<RoomPage> {
               height: MediaQuery.sizeOf(context).height * .58,
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 16),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                  colors: [Color(0xFF6428F5), Color(0xFF7334C5), Color(0xFF49245F)]),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                color: _sheet,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
               ),
               child: Column(children: [
                 Row(children: [
@@ -2731,7 +2858,7 @@ class _RoomPageState extends State<RoomPage> {
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: HL.c(0xFF2B1B38),
+                      foregroundColor: Colors.black,
                       elevation: 0,
                       shape: const StadiumBorder(),
                     ),
@@ -2754,8 +2881,8 @@ class _RoomPageState extends State<RoomPage> {
         builder: (dialogContext) => Directionality(
           textDirection: TextDirection.rtl,
           child: AlertDialog(
-            backgroundColor: HL.c(0xFF21152F),
-            title: Text('التحكم اليدوي', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
+            backgroundColor: _sheet,
+            title: Text('التحكم اليدوي', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
             content: TextField(
               controller: controller,
               autofocus: true,
@@ -2794,8 +2921,8 @@ class _RoomPageState extends State<RoomPage> {
       builder: (context) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          backgroundColor: HL.c(0xFF21152F),
-          title: Text('طريقة احتساب النتيجة', style: TextStyle(color: _gold, fontWeight: FontWeight.w900)),
+          backgroundColor: _sheet,
+          title: Text('طريقة احتساب النتيجة', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
           content: const Text(
             'بعد بدء العداد، تُضاف قيمة كل هدية إلى نتيجة مستلمها فوق المايك. يظهر الوقت المتبقي في الشريط البرتقالي، ويمكن إيقاف الجولة بزر X. عند انتهاء الوقت تُحفظ النتيجة في السجل وتبدأ الجولة التالية من الصفر.',
             style: TextStyle(color: Colors.white, height: 1.6),
@@ -2810,7 +2937,7 @@ class _RoomPageState extends State<RoomPage> {
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: HL.c(0xFF21152F),
+      backgroundColor: _sheet,
       isScrollControlled: true,
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -2820,7 +2947,7 @@ class _RoomPageState extends State<RoomPage> {
             child: Column(children: [
               Padding(
                 padding: EdgeInsets.all(18),
-                child: Text('سجل لوحة النتيجة', style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
+                child: Text('سجل لوحة النتيجة', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
               ),
               Expanded(
                 child: records.isEmpty
@@ -2842,7 +2969,7 @@ class _RoomPageState extends State<RoomPage> {
                             title: Text(date, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
                             subtitle: Text('المدة: ${(seconds / 60).round()} دقيقة • المشاركون: $members',
                               style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                            trailing: Text(coins.toString(), style: const TextStyle(color: Color(0xFF55E0C2), fontWeight: FontWeight.w900)),
+                            trailing: Text(coins.toString(), style: const TextStyle(color: Color(0xFFFFA431), fontWeight: FontWeight.w900)),
                           );
                         },
                       ),
@@ -2868,10 +2995,7 @@ class _RoomPageState extends State<RoomPage> {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
-            colors: [Color(0xFFFFA21A), Color(0xFFFFC85A), Color(0xFFE84A55)]),
-          border: Border.all(color: HL.c(0xFFFFE6A6), width: 1.2),
-          boxShadow: [BoxShadow(color: HL.c(0x77000000), blurRadius: 9, offset: Offset(0, 3))],
+          color: Colors.black.withValues(alpha: 0.25),
         ),
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -2884,7 +3008,7 @@ class _RoomPageState extends State<RoomPage> {
             borderRadius: BorderRadius.circular(20),
             child: Container(
               width: 23, height: 23,
-              decoration: const BoxDecoration(color: Color(0xFF6A3A18), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.25), shape: BoxShape.circle),
               child: const Icon(Icons.close_rounded, color: Colors.white, size: 17),
             ),
           ),
@@ -3287,7 +3411,7 @@ class _RoomPageState extends State<RoomPage> {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(12),
           onTap: () {
             Navigator.of(sheetContext).pop();
             unawaited(_launchRoomGame(host, game));
@@ -3296,13 +3420,12 @@ class _RoomPageState extends State<RoomPage> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
             decoration: BoxDecoration(
-              color: HL.c(0xFF3B2C1B),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: HL.c(0xFFD8B56D)),
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
-                Icon(Icons.chevron_left_rounded, color: HL.c(0xFFFFD36A)),
+                const Icon(Icons.chevron_left_rounded, color: Colors.white54),
                 const Spacer(),
                 Expanded(
                   flex: 7,
@@ -3313,7 +3436,7 @@ class _RoomPageState extends State<RoomPage> {
                           style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
                       Text(subtitle, textAlign: TextAlign.right,
-                          style: TextStyle(color: HL.c(0xFFE4D5B8), fontSize: 11)),
+                          style: const TextStyle(color: Colors.white60, fontSize: 11)),
                     ],
                   ),
                 ),
@@ -3322,9 +3445,9 @@ class _RoomPageState extends State<RoomPage> {
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(8),
                         child: Image.network(iconUrl, width: 30, height: 30, fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => Icon(icon, color: HL.c(0xFFFFD36A), size: 30)),
+                            errorBuilder: (_, __, ___) => Icon(icon, color: Colors.white, size: 30)),
                       )
-                    : Icon(icon, color: HL.c(0xFFFFD36A), size: 30),
+                    : Icon(icon, color: Colors.white, size: 30),
               ],
             ),
           ),
@@ -3344,24 +3467,24 @@ class _RoomPageState extends State<RoomPage> {
         child: Container(
           height: MediaQuery.sizeOf(sheetContext).height * .78,
           padding: EdgeInsets.fromLTRB(16, 18, 16, MediaQuery.paddingOf(sheetContext).bottom + 12),
-          decoration: BoxDecoration(
-            color: HL.c(0xFFF5EEDC),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: const BoxDecoration(
+            color: _sheet,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
           ),
           child: Column(
             children: [
-              Text('مركز الألعاب', style: TextStyle(color: HL.c(0xFF211B16), fontSize: 19, fontWeight: FontWeight.w900)),
+              const Text('مركز الألعاب', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
               Expanded(
                 child: FutureBuilder<List<Map<String, dynamic>>>(
                   future: gamesFuture,
                   builder: (context, snapshot) {
                     if (snapshot.connectionState != ConnectionState.done) {
-                      return Center(child: CircularProgressIndicator(color: HL.c(0xFFD8B56D)));
+                      return const Center(child: CircularProgressIndicator(color: _gold));
                     }
                     if (snapshot.hasError) {
                       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text('تعذر تحميل قائمة الألعاب من الخادم', style: TextStyle(color: HL.c(0xFF3B2C1B))),
+                        const Text('تعذر تحميل قائمة الألعاب من الخادم', style: TextStyle(color: Colors.white70)),
                         const SizedBox(height: 10),
                         TextButton(onPressed: () { Navigator.of(sheetContext).pop(); _openRoomGames(host); },
                             child: const Text('إعادة المحاولة')),
@@ -3369,7 +3492,7 @@ class _RoomPageState extends State<RoomPage> {
                     }
                     final games = snapshot.data ?? const <Map<String, dynamic>>[];
                     if (games.isEmpty) {
-                      return Center(child: Text('لا توجد ألعاب مفعّلة حالياً', style: TextStyle(color: HL.c(0xFF3B2C1B))));
+                      return const Center(child: Text('لا توجد ألعاب مفعّلة حالياً', style: TextStyle(color: Colors.white70)));
                     }
                     return ListView.builder(
                       itemCount: games.length,
@@ -3427,14 +3550,14 @@ class _RoomPageState extends State<RoomPage> {
   void _openRoomActivity(BuildContext host) {
     showModalBottomSheet<void>(
       context: host,
-      backgroundColor: HL.c(0xFF21152F),
+      backgroundColor: _sheet,
       builder: (sheetContext) => Directionality(
         textDirection: TextDirection.rtl,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('نشاط الغرفة', style: TextStyle(color: _gold, fontSize: 18, fontWeight: FontWeight.w900)),
+              Text('نشاط الغرفة', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
               const SizedBox(height: 14),
               _roomActivityLine('مستوى الغرفة', '$_roomExperienceLevel'),
               _roomActivityLine('نقاط الخبرة', _roomExperienceExp.toString()),
@@ -3463,10 +3586,12 @@ class _RoomPageState extends State<RoomPage> {
         setState(() {
           _messages.clear();
           _messageIds.clear();
+          _messageIdentities.clear();
         });
       } else {
         _messages.clear();
         _messageIds.clear();
+        _messageIdentities.clear();
       }
       return;
     }
@@ -3479,6 +3604,7 @@ class _RoomPageState extends State<RoomPage> {
       );
     }
     _messageIds.clear();
+    _messageIdentities.clear();
   }
 
   Future<void> _clearRoomChatForEveryone(BuildContext host) async {
@@ -3500,111 +3626,6 @@ class _RoomPageState extends State<RoomPage> {
     } catch (_) {
       if (host.mounted) _showMessage('تعذر الاتصال بالخادم، لم يتم مسح الدردشة');
     }
-  }
-
-  void _showRoomMembers() {
-    final membersById = <String, Map<String, dynamic>>{};
-    for (final seat in _seats) {
-      final id = (seat['userId'] ?? '').toString().trim();
-      if (id.isNotEmpty) membersById[id] = <String, dynamic>{...seat, 'seatNumber': seat['seatNumber']};
-    }
-    for (final visitor in _audienceUsers) {
-      final id = (visitor['userId'] ?? '').toString().trim();
-      if (id.isNotEmpty) membersById.putIfAbsent(id, () => Map<String, dynamic>.from(visitor));
-    }
-    final members = membersById.values.toList()
-      ..sort((a, b) {
-        final aSeat = a['seatNumber'] is num ? (a['seatNumber'] as num).toInt() : 999;
-        final bSeat = b['seatNumber'] is num ? (b['seatNumber'] as num).toInt() : 999;
-        return aSeat.compareTo(bSeat);
-      });
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: HL.c(0xFF21182B),
-      isScrollControlled: true,
-      builder: (sheetContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: SafeArea(
-          child: SizedBox(
-            height: MediaQuery.of(sheetContext).size.height * .65,
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                Text('أعضاء الغرفة (' + members.length.toString() + ')',
-                  style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: members.isEmpty
-                      ? const Center(child: Text('لا يوجد أعضاء ظاهرون حاليًا', style: TextStyle(color: Colors.white70)))
-                      : ListView.separated(
-                          itemCount: members.length,
-                          separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(.08), height: 1),
-                          itemBuilder: (_, index) {
-                            final member = members[index];
-                            final id = (member['userId'] ?? '').toString();
-                            final name = (member['name'] ?? 'مستخدم').toString();
-                            final avatar = (member['avatarUrl'] ?? member['avatar'] ?? '').toString();
-                            final seat = member['seatNumber'] is num ? (member['seatNumber'] as num).toInt() : null;
-                            final subtitle = seat != null
-                                ? 'على المايك رقم $seat'
-                                : member['isRoomModerator'] == true ? 'مشرف الغرفة' : 'مستمع';
-                            return ListTile(
-                              leading: _chatAvatar(avatar, name, size: 42),
-                              title: Text(name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                              subtitle: Text(subtitle, style: const TextStyle(color: Colors.white60, fontSize: 11)),
-                              onTap: () {
-                                Navigator.of(sheetContext).pop();
-                                _showChatUserProfile(Message(
-                                  id: 'member-$id',
-                                  type: 'text',
-                                  senderId: id,
-                                  senderName: name,
-                                  senderAvatar: avatar,
-                                  text: '',
-                                  createdAt: DateTime.now(),
-                                ));
-                              },
-                            );
-                          },
-                        ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _showRoomChatMenu() {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: HL.c(0xFF21182B),
-      builder: (sheetContext) => SafeArea(child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ListTile(
-          leading: Icon(Icons.people_outline, color: _gold),
-          title: const Text('أعضاء الغرفة', style: TextStyle(color: Colors.white)),
-          onTap: () { Navigator.pop(sheetContext); _showRoomMembers(); },
-        ),
-        ListTile(
-          leading: Icon(Icons.flag_outlined, color: _gold),
-          title: const Text('إبلاغ', style: TextStyle(color: Colors.white)),
-          onTap: () {
-            Navigator.pop(sheetContext);
-            _showMessage('خدمة الإبلاغ عن الغرفة غير مفعّلة في خادم Happy Live الحالي');
-          },
-        ),
-      ])),
-    );
-  }
-
-  Future<void> _copyRoomCode() async {
-    if (_roomCode.length != 8) return;
-    await Clipboard.setData(ClipboardData(text: _roomCode));
-    if (!mounted) return;
-    showCenteredNotification(context, 
-      const SnackBar(content: Text('تم نسخ رقم الغرفة'), behavior: SnackBarBehavior.floating),
-    );
   }
 
   // PK overflow microphones form a fixed first-come queue (13, 14, 15...).
@@ -3714,7 +3735,7 @@ class _RoomPageState extends State<RoomPage> {
         );
       }
       if (!accepted) {
-        _showMessage(data is Map && data['error'] == 'mic_restricted'
+        _showMessage(data['error'] == 'mic_restricted'
             ? 'استخدام المايك متاح للمالك والمشرفين فقط'
             : response.statusCode == 409
                 ? 'هذا المايك مشغول، اختر مايكًا آخر'
@@ -3752,7 +3773,6 @@ class _RoomPageState extends State<RoomPage> {
 
   void _showRoomGiftOverlay(Map<String, dynamic> event) {
     final gift = Map<String, dynamic>.from(event);
-    final mediaType = (gift['mediaType'] ?? '').toString().trim().toLowerCase();
     _roomGiftOverlayTimer?.cancel();
     unawaited(_playGiftSound(gift));
     setState(() {
@@ -3804,7 +3824,6 @@ class _RoomPageState extends State<RoomPage> {
 
   Widget _roomGiftFullscreenOverlay() {
     final gift = _activeRoomGift!;
-    final overlayNonce = _roomGiftOverlayNonce;
     final mediaUrl = (gift['mediaUrl'] ?? '').toString().trim();
     final mediaType = (gift['mediaType'] ?? '').toString().toLowerCase();
     final sender = (gift['senderName'] ?? 'مستخدم').toString();
@@ -3836,7 +3855,7 @@ class _RoomPageState extends State<RoomPage> {
         autoPlay: true,
         loop: true,
         progressBuilder: (context) => Center(
-          child: CircularProgressIndicator(color: HL.c(0xFFE8C477)),
+          child: const CircularProgressIndicator(color: _gold),
         ),
         errorBuilder: (context, error, tryAgain) => Center(
           child: Text((gift['iconEmoji'] ?? '🎁').toString(), style: const TextStyle(fontSize: 110)),
@@ -3865,7 +3884,6 @@ class _RoomPageState extends State<RoomPage> {
                     decoration: BoxDecoration(
                       color: HL.c(0xD9000000),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: HL.c(0x99E8C477)),
                     ),
                     child: Text(
                       '$sender أهدى $giftName إلى $recipient',
@@ -4194,13 +4212,6 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Map<String, dynamic>? _seatAt(int number) {
-    for (final seat in _seats) {
-      if (seat['seatNumber'] == number) return seat;
-    }
-    return null;
-  }
-
   Future<void> _openCannonBannerRoom(String targetRoomId) async {
     final id = targetRoomId.trim();
     if (id.isEmpty || id == _roomId || widget.accessToken.trim().isEmpty) return;
@@ -4235,7 +4246,7 @@ class _RoomPageState extends State<RoomPage> {
   Widget build(BuildContext context) {
     if (_isMinimized) {
       return Scaffold(
-        backgroundColor: HL.c(0xFF08141C),
+        backgroundColor: Colors.black,
         body: SizedBox.expand(),
       );
     }
@@ -4405,73 +4416,70 @@ class _RoomPageState extends State<RoomPage> {
     );
   }
 
-  Widget _topBar() {
-    final stage = HL.roomStage;
-    final bar = Row(
-      textDirection: TextDirection.rtl,
-      children: [
-        _roundAction(
-          icon: Icons.arrow_forward_ios_rounded,
-          onTap: () { if (mounted) setState(() => _showRoomActions = !_showRoomActions); },
-          tooltip: 'خيارات الغرفة',
-        ),
-        const SizedBox(width: 8),
-        Expanded(child: Align(alignment: Alignment.centerRight, child: _profileHeader())),
-        const SizedBox(width: 8),
-        RoomLevelChip(
-          data: RoomLevelData(
-            level: _roomExperienceLevel,
-            roomName: (widget.room['name'] ?? widget.room['roomName'] ?? '').toString(),
-            roomId: (widget.room['room_code'] ?? widget.room['roomId'] ?? widget.room['id'] ?? '').toString(),
-            exp: _roomExperienceExp,
-            nextLevelExp: _roomExperienceNextLevelExp,
-          ),
-        ),
-      ],
-    );
-    if (stage.capsuleFill == null && stage.capsuleBorder == null) return bar;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: stage.capsuleFill,
-        borderRadius: BorderRadius.circular(999),
-        border: stage.capsuleBorder == null
-            ? null
-            : Border.all(color: stage.capsuleBorder!, width: 1),
-      ),
-      child: bar,
-    );
-  }
+  /// Minimizing the room, as TGParty does it: the room folds into
+  /// a floating mini-window over the app and stays connected —
+  /// seats, chat and voice keep running. The window drags, snaps
+  /// to the nearest side, a tap restores the room and the × leaves
+  /// it. (The pack's kit draws the window; this is its web shape:
+  /// the room cover, its name and ID, no frame of ours.)
+  static const double _miniWidth = 96;
+  static const double _miniHeight = 128;
+  bool _miniSnapping = false;
 
   void _minimizeRoom() {
     if (_isMinimized) return;
+    final size = MediaQuery.sizeOf(context);
+    final padding = MediaQuery.paddingOf(context);
     setState(() {
       _showRoomActions = false;
       _isMinimized = true;
-      _miniOffset = Offset(18, MediaQuery.of(context).padding.top + 90);
+      _miniSnapping = false;
+      _miniOffset = Offset(
+        size.width - _miniWidth - 12,
+        size.height - _miniHeight - padding.bottom - 96,
+      );
     });
-    final overlay = Overlay.of(context, rootOverlay: true);
     _miniOverlayEntry = OverlayEntry(
       builder: (overlayContext) => Positioned.fill(
         child: LayoutBuilder(
           builder: (context, constraints) {
             final padding = MediaQuery.of(overlayContext).padding;
-            const miniWidth = 156.0;
-            const miniHeight = 158.0;
-            final maxLeft = (constraints.maxWidth - miniWidth).clamp(0.0, constraints.maxWidth).toDouble();
+            final maxLeft =
+                (constraints.maxWidth - _miniWidth).clamp(0.0, constraints.maxWidth).toDouble();
             final minTop = padding.top;
-            final maxTop = (constraints.maxHeight - miniHeight - padding.bottom).clamp(minTop, constraints.maxHeight).toDouble();
+            final maxTop = (constraints.maxHeight - _miniHeight - padding.bottom)
+                .clamp(minTop, constraints.maxHeight)
+                .toDouble();
             final left = _miniOffset.dx.clamp(0.0, maxLeft).toDouble();
             final top = _miniOffset.dy.clamp(minTop, maxTop).toDouble();
             return Stack(children: [
-              Positioned(
+              AnimatedPositioned(
+                duration: _miniSnapping
+                    ? const Duration(milliseconds: 200)
+                    : Duration.zero,
+                curve: Curves.easeOut,
                 left: left,
                 top: top,
                 child: GestureDetector(
+                  onPanStart: (_) => _miniSnapping = false,
                   onPanUpdate: (details) {
                     _miniOffset = Offset(
-                      (_miniOffset.dx + details.delta.dx).clamp(0.0, maxLeft).toDouble(),
-                      (_miniOffset.dy + details.delta.dy).clamp(minTop, maxTop).toDouble(),
+                      (_miniOffset.dx + details.delta.dx)
+                          .clamp(0.0, maxLeft)
+                          .toDouble(),
+                      (_miniOffset.dy + details.delta.dy)
+                          .clamp(minTop, maxTop)
+                          .toDouble(),
+                    );
+                    _miniOverlayEntry?.markNeedsBuild();
+                  },
+                  onPanEnd: (_) {
+                    _miniSnapping = true;
+                    _miniOffset = Offset(
+                      _miniOffset.dx < maxLeft / 2
+                          ? 12.0.clamp(0.0, maxLeft).toDouble()
+                          : (maxLeft - 12).clamp(0.0, maxLeft).toDouble(),
+                      _miniOffset.dy.clamp(minTop, maxTop).toDouble(),
                     );
                     _miniOverlayEntry?.markNeedsBuild();
                   },
@@ -4483,7 +4491,7 @@ class _RoomPageState extends State<RoomPage> {
         ),
       ),
     );
-    overlay.insert(_miniOverlayEntry!);
+    Overlay.of(context, rootOverlay: true).insert(_miniOverlayEntry!);
   }
 
   void _restoreRoom() {
@@ -4499,101 +4507,95 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
-  Widget _roomActionSheet() {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 13),
-      decoration: BoxDecoration(
-        color: HL.c(0xF21A1422),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(22)),
-        border: Border.all(color: HL.c(0x88E8C477)),
-        boxShadow: [BoxShadow(color: HL.c(0x88000000), blurRadius: 22, offset: Offset(0, 9))],
-      ),
-      child: Row(children: [
-        Expanded(child: _roomActionButton(
-          icon: Icons.picture_in_picture_alt_rounded,
-          label: 'تصغير الغرفة',
-          color: _purple,
-          onTap: _minimizeRoom,
-        )),
-        const SizedBox(width: 10),
-        Expanded(child: _roomActionButton(
-          icon: Icons.logout_rounded,
-          label: 'إغلاق الغرفة',
-          color: const Color(0xFFBD5361),
-          onTap: _closeRoom,
-        )),
-      ]),
-    );
-  }
-
-  Widget _roomActionButton({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+  Widget _miniRoomWindow() {
+    final cover = _roomCoverUrl.startsWith('https://')
+        ? _roomCoverUrl
+        : _imageUrl;
     return Material(
-      color: color.withOpacity(0.15),
-      borderRadius: BorderRadius.circular(15),
-      child: InkWell(
-        onTap: _isClosingRoom ? null : onTap,
-        borderRadius: BorderRadius.circular(15),
+      color: Colors.transparent,
+      child: GestureDetector(
+        onTap: _restoreRoom,
         child: Container(
-          height: 72,
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), border: Border.all(color: color.withOpacity(0.55))),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, color: color, size: 25),
-            const SizedBox(height: 6),
-            Text(label, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
-          ]),
-        ),
-      ),
-    );
-  }
-
-  Widget _miniRoomWindow() {    return Material(
-      color: Colors.transparent,      child: InkWell(
-        onTap: _restoreRoom,        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          width: 156,
-          height: 158,
-          padding: const EdgeInsets.all(10),
+          width: _miniWidth,
+          height: _miniHeight,
           decoration: BoxDecoration(
-            color: HL.c(0xF2171220),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: _gold, width: 1.4),
-            boxShadow: [BoxShadow(color: HL.c(0x99000000), blurRadius: 20, offset: Offset(0, 8))],
-            image: _imageUrl == null ? null : DecorationImage(
-              image: NetworkImage(_imageUrl!), fit: BoxFit.cover,
-              colorFilter: ColorFilter.mode(HL.c(0xAA09070D), BlendMode.darken),
-            ),
-            gradient: _imageUrl == null ? LinearGradient(
-              begin: Alignment.topRight, end: Alignment.bottomLeft,
-              colors: [Color(0xFF49305D), HL.c(0xFF17121F)],
-            ) : null,
-          ),
-          child: Column(children: [
-            Row(children: [
-              Icon(Icons.graphic_eq_rounded, color: _gold, size: 17),
-              const SizedBox(width: 5),
-              const Expanded(child: Text('الغرفة المصغرة', maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800))),
-              GestureDetector(
-                onTap: _closeRoom,
-                child: const Padding(padding: EdgeInsets.all(2), child: Icon(Icons.close_rounded, color: Colors.white, size: 19)),
+            color: _sheet,
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x73000000),
+                blurRadius: 16,
+                offset: Offset(0, 6),
               ),
-            ]),
-            const Spacer(),
-            Text(_roomName, maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: _gold, fontSize: 13, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 4),
-            Text('ID: $_roomCode', style: const TextStyle(color: Colors.white70, fontSize: 9)),
-            const Spacer(),
-            Container(
-              height: 29, width: double.infinity,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: _purple, borderRadius: BorderRadius.circular(9)),
-              child: const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Icon(Icons.open_in_full_rounded, size: 13, color: Colors.white),
-                SizedBox(width: 5),
-                Text('تكبير الغرفة', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
-              ]),
+            ],
+            image: cover == null
+                ? null
+                : DecorationImage(
+                    image: NetworkImage(cover),
+                    fit: BoxFit.cover,
+                  ),
+          ),
+          child: Stack(children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(8, 14, 8, 7),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, Color(0xA6000000)],
+                  ),
+                  borderRadius:
+                      BorderRadius.vertical(bottom: Radius.circular(14)),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _roomName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (_roomCode.isNotEmpty)
+                      Text(
+                        'ID: $_roomCode',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 9,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              top: 6,
+              left: 6,
+              child: GestureDetector(
+                onTap: _closeRoom,
+                behavior: HitTestBehavior.opaque,
+                child: Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.35),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.close_rounded,
+                      color: Colors.white, size: 14),
+                ),
+              ),
             ),
           ]),
         ),
@@ -4603,6 +4605,8 @@ class _RoomPageState extends State<RoomPage> {
 
   Future<void> _closeRoom() async {
     if (_isClosingRoom) return;
+    _miniOverlayEntry?.remove();
+    _miniOverlayEntry = null;
     setState(() { _isClosingRoom = true; _showRoomActions = false; });
     try {
       if (_mySeat != null) await _leaveSeat();
@@ -4620,665 +4624,46 @@ class _RoomPageState extends State<RoomPage> {
     }
   }
 
-  Widget _roundAction({
-    required IconData icon,
-    required VoidCallback onTap,
-    required String tooltip,
-    Color iconColor = Colors.white,
-  }) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          customBorder: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
-          onTap: onTap,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(icon, color: iconColor, size: 23, textDirection: TextDirection.ltr),
-          ),
-        ),      ),
-    );
-  }
-
-  Widget _profileHeader() {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 110, maxWidth: 170),
-      child: IntrinsicWidth(
-        child: Container(
-          height: 36,
-          padding: EdgeInsets.zero,
-          decoration: BoxDecoration(
-            color: HL.c(0xCC17121F),
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(18),
-              bottomLeft: Radius.circular(18),
-            ),
-            border: Border.all(color: HL.c(0x66E8C477), width: 1),
-            boxShadow: [
-              BoxShadow(color: HL.c(0x22100A18), blurRadius: 12, offset: Offset(0, 4)),
-            ],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Transform.translate(
-                offset: const Offset(0, 0),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: HL.c(0xFF30213D),
-                    image: _imageUrl != null
-                        ? DecorationImage(
-                            image: NetworkImage(_imageUrl!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
-                  ),
-                  child: _imageUrl == null
-                      ? Icon(Icons.image_outlined, color: _gold, size: 18)
-                      : null,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Transform.translate(
-                      offset: const Offset(0, -2),
-                      child: Text(
-                        _roomName,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: _gold,
-                          fontSize: 10.5,
-                          height: 1.1,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'ID: $_roomCode',
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withOpacity(0.62),
-                        fontSize: 8.5,
-                        height: 1.1,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _countBadge(int count) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: HL.c(0xFF21172B),
-        borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: HL.c(0x88E8C477)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.people_alt_rounded, color: _gold, size: 14),
-          const SizedBox(width: 6),
-          Text(
-            '$count / 8',
-            style: TextStyle(color: _gold, fontSize: 12, fontWeight: FontWeight.w900),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _microphoneStage() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 12, 4, 10),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final tileWidth = (constraints.maxWidth - 24) / 4;
-          final micSize = tileWidth.clamp(52.0, 74.0);
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: 8,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 8,
-              childAspectRatio: 0.72,
-            ),
-            itemBuilder: (context, index) => _micCard(index + 1, micSize),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _roomNotice() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-      decoration: BoxDecoration(
-        color: HL.c(0xFF17121E),
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0x334E3B60)),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.info_outline_rounded, color: _gold, size: 17),
-          SizedBox(width: 9),
-          Expanded(
-            child: Text(
-              'المقاعد تتحدث تلقائيًا. الصوت المباشر لم يتم تفعيله بعد.',
-              style: TextStyle(color: _muted, fontSize: 11, height: 1.5),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bottomControl() {
-    if (_mySeat != null) {
-      return Container(
-        padding: const EdgeInsets.fromLTRB(16, 11, 16, 13),
-        decoration: BoxDecoration(
-          color: HL.c(0xFF15101C),
-          border: Border(top: BorderSide(color: Color(0x665F4775))),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [HL.c(0xFFD9A93C), Color(0xFF56347A)]),
-              ),
-              child: const Icon(Icons.mic_rounded, color: Colors.white, size: 19),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'أنت على المايك $_mySeat',
-                style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800),
-              ),
-            ),
-            FilledButton(
-              onPressed: _isChangingSeat ? null : _leaveSeat,
-              style: FilledButton.styleFrom(
-                backgroundColor: HL.c(0xFF38213F),
-                foregroundColor: HL.c(0xFFFFD98B),
-                padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 11),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(13),
-                  side: BorderSide(color: HL.c(0x77E8C477)),
-                ),
-              ),
-              child: const Text('مغادرة المايك', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
-            ),
-          ],
-        ),
-      );
-    }
-    return const SizedBox.shrink();
-  }
-
-  Widget _micCard(int number, double micSize) {
-    final seat = _seatAt(number);
-    final occupied = seat != null;
-    final mine = _mySeat == number;
-    final name = (seat?['name'] ?? '').toString();
-    final isLocked = occupied && !mine;
-    final isMuted = seat?['isMuted'] == true;
-    final speakerUid = int.tryParse((seat?['userCode'] ?? '').toString());
-    final voiceLevel = speakerUid == null ? 0.0 : (_speakerLevels[speakerUid] ?? 0.0);
-    final isWaveVisible = occupied && !isMuted && speakerUid != null && speaking.contains(speakerUid);
-    return InkWell(
-      onTap: (!occupied || mine) && !_isChangingSeat ? () => _selectSeat(number) : null,
-      borderRadius: BorderRadius.circular(18),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              SizedBox(
-                width: micSize,
-                height: micSize,
-                child: OverflowBox(
-                  alignment: Alignment.center,
-                  minWidth: micSize * 1.7,
-                  maxWidth: micSize * 1.7,
-                  minHeight: micSize * 1.7,
-                  maxHeight: micSize * 1.7,
-                  child: SpeakingWave(
-                    active: isWaveVisible,
-                    size: micSize,
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      width: micSize,
-                      height: micSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: mine
-                              ? const [Color(0xFFB98AF0), Color(0xFF65408E)]
-                              : occupied
-                                  ? [Color(0xFF67477C), HL.c(0xFF30213D)]
-                                  : const [Color(0x665D7D82), Color(0x553C626A)],
-                        ),
-                        border: Border.all(
-                          color: mine ? Colors.transparent : occupied ? HL.c(0xFFD9A93C) : const Color(0x665F4775),
-                          width: mine ? 0 : 1.5,
-                        ),
-                        boxShadow: mine
-                            ? const [BoxShadow(color: Color(0x559B63D9), blurRadius: 15, spreadRadius: 1)]
-                            : const [],
-                      ),
-                      child: Center(
-                        child: occupied
-                            ? Text(
-                                name.isEmpty ? '؟' : name.characters.first,
-                                style: TextStyle(color: Colors.white, fontSize: micSize * 0.34, fontWeight: FontWeight.w900),
-                              )
-                            : Icon(Icons.add_rounded, color: _gold.withOpacity(0.9), size: micSize * 0.46),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -2,
-                right: -3,
-                child: Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: mine ? _gold : occupied ? HL.c(0xFFD9A93C) : HL.c(0xFF29212F),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: HL.c(0xFF100C15), width: 2),
-                  ),
-                  child: Icon(
-                    occupied ? (isLocked ? Icons.mic_off_rounded : Icons.mic_rounded) : Icons.add_rounded,
-                    color: mine ? HL.c(0xFF21152B) : Colors.white,
-                    size: 11,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$number',
-            style: TextStyle(color: mine ? _gold : Colors.white.withOpacity(0.78), fontSize: 12, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 3),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2),
-            child: Text(
-              occupied ? (mine ? 'أنت هنا' : name) : 'متاح',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: mine ? HL.c(0xFFFFD98B) : occupied ? _muted : const Color(0xFFB9A8C8),
-                fontSize: 10,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _roomHeader() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(23),
-      child: SizedBox(
-        height: 174,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_imageUrl != null)
-              HappyNetworkImage(
-                _imageUrl!,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => ColoredBox(color: HL.c(0xFF30213C)),
-              )
-            else
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                    colors: [Color(0xFF59366E), HL.c(0xFF21152F), HL.c(0xFF120F19)],
-                  ),
-                ),
-                child: Center(child: Icon(Icons.graphic_eq_rounded, color: HL.c(0x66E8C477), size: 76)),
-              ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [HL.c(0x11000000), HL.c(0xEE09070D)],
-                  stops: [0.15, 1],
-                ),
-              ),
-            ),
-            Positioned(
-              right: 15,
-              left: 15,
-              bottom: 15,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Container(
-                    width: 45,
-                    height: 45,
-                    decoration: BoxDecoration(
-                      color: HL.c(0xCC21172B),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: HL.c(0x88E8C477)),
-                    ),
-                    child: Icon(Icons.headphones_rounded, color: _gold, size: 25),
-                  ),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_roomName, maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, shadows: [Shadow(color: Colors.black, blurRadius: 8)])),
-                        if ((widget.room['description'] ?? '').toString().trim().isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Text(widget.room['description'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFD8CEDF), fontSize: 11, height: 1.4)),
-                        ],
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _roomCodeCard() {
-    return InkWell(
-      onTap: _copyRoomCode,
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: HL.c(0xFF17121E),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0x554F3B60)),
-        ),
-        child: Row(
-          children: [
-            Icon(Icons.tag_rounded, color: _gold, size: 18),
-            const SizedBox(width: 8),
-            const Text('رقم الغرفة', style: TextStyle(color: _muted, fontSize: 12)),
-            const Spacer(),
-            Text(_roomCode.length == 8 ? _roomCode : '--------',
-              style: TextStyle(color: _gold, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 2)),
-            const SizedBox(width: 8),
-            Icon(Icons.copy_rounded, color: _purple, size: 16),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _errorPanel() {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: HL.c(0xFF241820), borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          const Expanded(child: Text('تعذر تحديث المقاعد. حاول إعادة الاتصال.', style: TextStyle(color: Colors.white, fontSize: 12))),
-          TextButton(onPressed: _refreshSeats, child: Text('إعادة المحاولة', style: TextStyle(color: _gold))),
-        ],
-      ),
-    );
-  }
 }
 
-
-class SpeakingWave extends StatefulWidget {
-  final bool active;
-  final double size; // قطر الصورة
-  final Widget child;
-
-  const SpeakingWave({
-    super.key,
-    required this.active,
-    required this.child,
-    this.size = 60,
+/// The identity a chat message carries from the server: sender
+/// (wealth) and receiver (charm) levels with their plate pictures,
+/// and the worn bubble picture. Absent fields stay empty/0 and are
+/// not drawn — nothing is invented for a sender without them.
+class _RoomMessageIdentity {
+  const _RoomMessageIdentity({
+    this.wealthLevel = 0,
+    this.wealthBadgeUrl = '',
+    this.charmLevel = 0,
+    this.charmBadgeUrl = '',
+    this.bubbleUrl = '',
   });
 
-  @override
-  State<SpeakingWave> createState() => _SpeakingWaveState();
-}
+  final int wealthLevel;
+  final String wealthBadgeUrl;
+  final int charmLevel;
+  final String charmBadgeUrl;
+  final String bubbleUrl;
 
-class _SpeakingWaveState extends State<SpeakingWave>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  static const wavePurple = Color(0xFFD65BEA);
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.active) _c.repeat();
-  }
-
-  @override
-  void didUpdateWidget(covariant SpeakingWave old) {
-    super.didUpdateWidget(old);
-    if (widget.active && !_c.isAnimating) {
-      _c.repeat();
-    } else if (!widget.active && _c.isAnimating) {
-      _c.stop();
+  factory _RoomMessageIdentity.fromJson(Map<String, dynamic> item) {
+    int level(dynamic value) =>
+        value is num ? value.toInt() : (int.tryParse('$value') ?? 0);
+    String text(List<String> keys) {
+      for (final key in keys) {
+        final value = item[key]?.toString().trim() ?? '';
+        if (value.isNotEmpty && value != 'null') return value;
+      }
+      return '';
     }
-  }
 
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  // حلقة رفيعة: تبدأ قريبة من حافة الصورة وتكبر وتتلاشى
-  Widget _ring(double delay) {
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (_, __) {
-        final t = (_c.value + delay) % 1.0;
-        final s = widget.size * (1.18 + t * 0.46);
-        return Opacity(
-          opacity: widget.active ? (1 - t) * 0.88 : 0,
-          child: Container(
-            width: s,
-            height: s,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: wavePurple, width: 1.25),
-              boxShadow: const [
-                BoxShadow(color: Color(0x665D1C86), blurRadius: 5, spreadRadius: 0.4),
-              ],
-            ),
-          ),
-        );
-      },
+    return _RoomMessageIdentity(
+      wealthLevel: level(item['wealthLevel'] ?? item['wealth_level']),
+      wealthBadgeUrl:
+          text(['wealthBadgeUrl', 'wealth_badge_url', 'senderImage']),
+      charmLevel: level(item['charmLevel'] ?? item['charm_level']),
+      charmBadgeUrl:
+          text(['charmBadgeUrl', 'charm_badge_url', 'receiverImage']),
+      bubbleUrl: text(['bubbleUrl', 'bubble_url', 'bu']),
     );
   }
-
-  @override
-  Widget build(BuildContext context) {
-    final box = widget.size * 1.8;
-    return SizedBox(
-      width: box,
-      height: box,
-      child: Stack(
-        alignment: Alignment.center,
-        clipBehavior: Clip.none,
-        children: [
-          _ring(0.0),
-          _ring(0.5),
-          widget.child,
-        ],
-      ),
-    );
-  }
-}
-
-class _VoiceGlowPainter extends CustomPainter {
-  const _VoiceGlowPainter({required this.level});
-  final double level;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final strength = level.clamp(0.0, 1.0);
-    final radius = size.shortestSide * 0.49 + 2 + strength * 5;
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.8 + strength * 1.5
-      ..color = HL.c(0xFFE8C477).withOpacity(0.28 + strength * 0.55)
-      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 2 + strength * 4);
-    canvas.drawCircle(center, radius, paint);
-    final second = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.1
-      ..color = const Color(0xFFB98AF0).withOpacity(0.22 + strength * 0.38);
-    canvas.drawCircle(center, radius + 4 + strength * 3, second);
-  }
-
-  @override
-  bool shouldRepaint(covariant _VoiceGlowPainter oldDelegate) => (oldDelegate.level - level).abs() > 0.035;
-}
-
-class _RoomMedal extends StatelessWidget {
-  const _RoomMedal();
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 34, height: 34,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFFE7E8E8),
-      border: Border.all(color: const Color(0xFFB8C6C8), width: 2)),
-    child: const Icon(Icons.workspace_premium_rounded, color: Color(0xFFB9A078), size: 22),
-  );
-}
-
-class _TopTopRoomBackdrop extends StatelessWidget {
-  const _TopTopRoomBackdrop();
-  @override
-  Widget build(BuildContext context) => CustomPaint(
-    painter: _TopTopMountainPainter(),
-    child: const SizedBox.expand(),
-  );
-}
-
-class _TopTopMountainPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final sky = Paint()..shader = const LinearGradient(
-      begin: Alignment.topCenter, end: Alignment.bottomCenter,
-      colors: [Color(0xFF042B36), Color(0xFF075B68), Color(0xFF078B98), Color(0xFF06212C)],
-      stops: [0, 0.47, 0.68, 1],
-    ).createShader(rect);
-    canvas.drawRect(rect, sky);
-    final stars = Paint()..color = const Color(0x99D5F3F1);
-    for (var i = 0; i < 240; i++) {
-      final x = (i * 73.13) % size.width;
-      final y = (i * 47.71) % (size.height * 0.72);
-      canvas.drawCircle(Offset(x, y), i % 11 == 0 ? 1.4 : 0.65, stars);
-    }
-    final glow = Paint()..shader = RadialGradient(
-      colors: [const Color(0x6600D4D1), const Color(0x0000D4D1)],
-    ).createShader(Rect.fromCircle(center: Offset(size.width * .83, size.height * .63), radius: size.width * .7));
-    canvas.drawRect(rect, glow);
-    final ridge1 = Path()
-      ..moveTo(0, size.height * .78)..lineTo(size.width * .23, size.height * .72)
-      ..lineTo(size.width * .42, size.height * .76)..lineTo(size.width * .58, size.height * .69)
-      ..lineTo(size.width * .78, size.height * .74)..lineTo(size.width, size.height * .68)
-      ..lineTo(size.width, size.height)..lineTo(0, size.height)..close();
-    canvas.drawPath(ridge1, Paint()..color = const Color(0xFF092B38));
-    final mountain = Path()
-      ..moveTo(size.width * .30, size.height)..lineTo(size.width * .49, size.height * .72)
-      ..lineTo(size.width * .56, size.height * .70)..lineTo(size.width * .64, size.height * .75)
-      ..lineTo(size.width * .78, size.height)..close();
-    canvas.drawPath(mountain, Paint()..color = const Color(0xFF061D2A));
-  }
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _RoomAuroraBackground extends StatelessWidget {
-  const _RoomAuroraBackground();
-
-  @override
-  Widget build(BuildContext context) => Stack(fit: StackFit.expand, children: [
-    const DecoratedBox(decoration: BoxDecoration(
-      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0xFF052D3A), Color(0xFF08798A), Color(0xFF052B39), Color(0xFF06131F)],
-        stops: [0, 0.42, 0.68, 1]),
-    )),
-    CustomPaint(painter: _StarsPainter()),
-    Align(alignment: const Alignment(0.1, 0.92), child: Container(
-      height: 190, decoration: BoxDecoration(
-        gradient: RadialGradient(radius: 1.2, colors: [Color(0x6600B6C4), Colors.transparent]),
-      ),
-    )),
-  ]);
-}
-
-class _StarsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    for (int i = 0; i < 130; i++) {
-      final isGold = i % 4 == 0;
-      final paint = Paint()
-        ..color = isGold
-            ? HL.c(0xFFE6C87A).withOpacity(0.22)
-            : Colors.white.withOpacity(0.18);
-      final x = (i * 53.7) % size.width;
-      final y = (i * 91.3) % size.height;
-      canvas.drawCircle(Offset(x, y), isGold ? 1.2 : 0.8, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

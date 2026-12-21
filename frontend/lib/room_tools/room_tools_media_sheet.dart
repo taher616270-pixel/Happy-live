@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import '../theme/app_themes.dart';
 
 /// Sound-effect sheet only. Room music is Music 1.0.21
 /// (lib/music/music_room.dart); the old local-only music mode is gone.
@@ -113,8 +112,8 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
       child: Container(
         padding: EdgeInsets.fromLTRB(18, 14, 18, MediaQuery.paddingOf(context).bottom + 18),
         decoration: BoxDecoration(
-          color: HL.c(0xFF21152F),
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: Color(0xD90A0A0F),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(14)),
         ),
         child: SafeArea(
           top: false,
@@ -136,7 +135,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
                 decoration: BoxDecoration(color: const Color(0x1AFFFFFF), borderRadius: BorderRadius.circular(14)),
                 child: Row(
                   children: [
-                    Icon(Icons.graphic_eq_rounded, color: HL.c(0xFFE8C477), size: 26),
+                    Icon(Icons.graphic_eq_rounded, color: Colors.white, size: 26),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -165,7 +164,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
                       onPressed: _busy ? null : _togglePlayback,
                       icon: const Icon(Icons.play_arrow_rounded),
                       label: Text(_busy ? 'جارٍ التشغيل…' : 'تشغيل'),
-                      style: FilledButton.styleFrom(backgroundColor: HL.c(0xFFE8C477), foregroundColor: HL.c(0xFF21152F)),
+                      style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black),
                     ),
                   ),
                 ],
@@ -178,7 +177,7 @@ class _RoomToolsMediaSheetState extends State<_RoomToolsMediaSheet> {
               const Text(
                 'تنبيه: التشغيل الحالي محلي على جهازك فقط، ولا يتم بث الملف إلى بقية مستمعي الغرفة.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFFB9A9DC), fontSize: 11, height: 1.5),
+                style: TextStyle(color: Colors.white60, fontSize: 11, height: 1.5),
               ),
             ],
           ),
