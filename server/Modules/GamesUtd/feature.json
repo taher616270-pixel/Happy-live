@@ -1,0 +1,855 @@
+{
+    "contract": "2.1",
+    "slug": "games_utd",
+    "kind": "feature",
+    "version": "2.3.5",
+    "name": {
+        "key": "games_utd::feature.name"
+    },
+    "description": {
+        "key": "games_utd::feature.description"
+    },
+    "app_switch": "games_utd",
+    "legacy_switches": [
+        "games"
+    ],
+    "requires": [
+        "base:users@1",
+        "base:features@1",
+        "wallet@^1",
+        "profile@^2"
+    ],
+    "requires_services": [
+        "pusher"
+    ],
+    "optional": [
+        "ranking",
+        "ranking_rewards",
+        "payment_gateways"
+    ],
+    "slots": {
+        "notification_types": [
+            {
+                "key": "games_utd.opened",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [],
+                "type": "games_utd",
+                "texts": {
+                    "en": {
+                        "title": "The games are open for you",
+                        "body": "You can play the games now. Open the Games tab and pick one."
+                    },
+                    "ar": {
+                        "title": "الألعاب مفتوحة لك الآن",
+                        "body": "يمكنك اللعب الآن. افتح تبويب الألعاب واختر لعبة."
+                    }
+                }
+            },
+            {
+                "key": "games_utd.held_win_paid",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "coins"
+                ],
+                "type": "games_utd",
+                "texts": {
+                    "en": {
+                        "title": "Your win was added",
+                        "body": "Your win was reviewed and {coins} coins were added to your balance."
+                    },
+                    "ar": {
+                        "title": "تمت إضافة مكسبك",
+                        "body": "تمت مراجعة مكسبك وإضافة {coins} كوينز إلى رصيدك."
+                    }
+                }
+            },
+            {
+                "key": "games_utd.held_win_declined",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "coins"
+                ],
+                "type": "games_utd",
+                "texts": {
+                    "en": {
+                        "title": "Your win was not added",
+                        "body": "A win of {coins} coins was reviewed and was not added to your balance."
+                    },
+                    "ar": {
+                        "title": "لم تتم إضافة مكسبك",
+                        "body": "تمت مراجعة مكسب قيمته {coins} كوينز ولم تتم إضافته إلى رصيدك."
+                    }
+                }
+            },
+            {
+                "key": "games_utd.admin_studio_alert",
+                "audience": "admin",
+                "channels": [
+                    "panel",
+                    "push"
+                ],
+                "variables": [
+                    "studio",
+                    "reason"
+                ],
+                "type": "games_utd_studio",
+                "texts": {
+                    "en": {
+                        "title": "Games studio {studio}: a wallet call needs a look",
+                        "body": "{reason}"
+                    },
+                    "ar": {
+                        "title": "استوديو الألعاب {studio}: نداء محفظة يحتاج إلى مراجعة",
+                        "body": "{reason}"
+                    }
+                }
+            }
+        ],
+        "routes": {
+            "provider_callbacks": {
+                "file": "Routes/leader-cc-game.php"
+            },
+            "api": {
+                "file": "Routes/games-api.php"
+            },
+            "web": {
+                "file": "Routes/web.php"
+            }
+        },
+        "data": {
+            "secrets": {
+                "columns": [
+                    {
+                        "table": "game_provider_settings",
+                        "column": "app_key"
+                    }
+                ]
+            },
+            "tables": [
+                "game_provider_settings",
+                "game_processed_orders",
+                "percentage_games",
+                "percentage_game_users",
+                "f_games_utd__game_win_marks",
+                "f_games_utd__world_launch_tokens",
+                "f_games_utd__world_purchases",
+                "f_games_utd__studios",
+                "f_games_utd__wave_sessions",
+                "f_games_utd__wave_flows",
+                "all_games",
+                "coin_game_users",
+                "coin_game_users_archive",
+                "coin_game_users_daily_aggregated",
+                "questions",
+                "f_games__screen_flag_backup_20261106",
+                "f_games__unlocks",
+                "f_games__names_backup_20261108"
+            ],
+            "grandfathered": [
+                "game_seats",
+                "game_sessions",
+                "reward_winner_games",
+                "game_provider_settings",
+                "game_processed_orders",
+                "percentage_games",
+                "percentage_game_users",
+                "games",
+                "user_game_challanges",
+                "room_games",
+                "record_room_games",
+                "record_room_game_users",
+                "record_room_game_rounds",
+                "record_room_game_answer_rounds",
+                "game_charge_histories",
+                "game_wallets",
+                "all_games",
+                "coin_game_users",
+                "coin_game_users_archive",
+                "coin_game_users_daily_aggregated",
+                "questions",
+                "f_games__unlocks",
+                "f_games__names_backup_20261108",
+                "f_games__screen_flag_backup_20261106"
+            ],
+            "reads": [
+                "users.di",
+                "users.game_id"
+            ],
+            "legacy_migrations": [
+                "2026_02_03_094340_create_percentage_game_users_table",
+                "2026_02_03_094831_create_percentage_games_table",
+                "2026_02_08_083533_drop_percentage_games_table",
+                "2026_02_18_060353_create_game_provider_settings_table",
+                "2026_03_01_104502_add_column_to_game_provider_settings",
+                "2026_03_02_074639_add_column_to_game_provider_settings_",
+                "2026_04_29_054831_create_percentage_games_table",
+                "2026_04_30_084603_create_game_seats_table",
+                "2026_04_30_095442_create_game_sessions_table",
+                "2026_04_30_105143_create_reward_winner_games_table",
+                "2026_05_03_074921_add_coin_reward_to_game_seats",
+                "2026_06_18_140000_delete_deprecated_game_providers",
+                "2026_06_20_000001_add_indexes_and_seat_guard_to_game_seats",
+                "2026_06_20_130000_add_webhook_sign_key_source_to_game_provider_settings",
+                "2026_06_20_140000_add_ip_allowlist_to_game_provider_settings",
+                "2026_06_20_141000_create_game_processed_orders_table",
+                "2026_09_30_100000_restore_percentage_games_table",
+                "2026_10_21_100000_drop_the_mic_seat_games_and_dead_provider_columns",
+                "2023_05_22_110638_create_games_table",
+                "2023_05_25_105736_change_games",
+                "2023_12_06_094727_create_user_game_challanges_table",
+                "2023_12_10_150515_create_room_games_table",
+                "2023_12_10_150846_create_record_room_games_table",
+                "2023_12_10_152415_create_record_room_game_users_table",
+                "2023_12_10_153157_create_record_room_game_rounds_table",
+                "2023_12_10_153530_create_record_room_game_answer_rounds_table",
+                "2023_12_24_121341_create_coin_game_users_table",
+                "2024_03_05_080809_create_all_games_table",
+                "2024_04_16_082909_add_column_to_all_games",
+                "2024_07_14_081239_add_type_to_all_games",
+                "2024_09_01_064539_create_questions_table",
+                "2024_10_15_080528_create_game_charge_histories_table",
+                "2024_10_15_080550_create_game_wallets_table",
+                "2024_10_24_120947_add_colume_to_all_games",
+                "2024_11_05_204339_add_colume_to_game_charge_histories",
+                "2025_04_03_120121_add_index_to_column_in_table",
+                "2025_07_02_115619_index_columns_in_coin_game_users_table",
+                "2025_07_03_114807_change_column_in_game_wallets_table",
+                "2025_07_28_105944_add_index_to_coin_game_user",
+                "2025_07_28_120006_add_round_id_order_id_coin_game_users",
+                "2025_08_03_093336_change_coins_column_in_coin_game_users_table",
+                "2025_09_01_115728_create_coin_game_users_archive_table",
+                "2025_09_01_115812_create_coin_game_users_aggregated",
+                "2025_09_01_115812_create_coin_game_users_view",
+                "2025_09_13_172155_alter_order_id_column_in_coin_game_users_archive",
+                "2025_09_13_173741_coin_game_users_merged_monthly",
+                "2025_09_13_173741_fix_coin_game_users_archive_columns",
+                "2025_09_13_173741_marged2_coin_game_users_archive_columns",
+                "2025_09_13_173741_marged3_coin_game_users_archive_columns",
+                "2025_09_13_173741_marged_coin_game_users_archive_columns",
+                "2025_09_15_141821_update_coin_game_users_aggregated_view",
+                "2025_09_15_141821_update_profts_coin_game_users_aggregated_view",
+                "2025_09_15_141821_update_v2_profts_coin_game_users_aggregated_view",
+                "2025_09_21_073615_create_coin_game_users_daily_aggregated_table",
+                "2025_09_21_115812_add_game_name_to_create_coin_game_users_view",
+                "2025_11_24_092727_add_hd_url_to_all_games",
+                "2026_04_26_120000_add_covering_index_to_coin_game_users_archive",
+                "2026_06_12_120000_add_month_to_game_wallets_table",
+                "2026_06_15_100001_add_games_access_settings_admin_menu_item",
+                "2026_06_15_100002_fix_games_access_settings_menu_parent",
+                "2026_06_20_140000_normalize_all_games_columns",
+                "2026_06_20_140200_add_report_indexes_to_coin_game_tables",
+                "2026_09_01_020000_move_games_to_the_launchable_type",
+                "2026_09_14_100000_add_provider_code_to_all_games",
+                "2026_09_16_210000_drop_the_game_room_mode_settings",
+                "2026_10_02_120000_seed_games_app_feature_row",
+                "2026_10_21_100000_drop_the_dead_games_tables",
+                "2026_10_22_100000_drop_the_dead_pay_switch_dashboard_permission",
+                "2026_10_22_100100_recreate_the_games_views_with_invoker_security",
+                "2026_11_06_220000_all_games_drops_the_old_screen_flag_column"
+            ],
+            "alters": [
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "the open_the_games_utd_switch_row migration puts the games_utd switch row there (insert-if-missing, open when the server's games switch is open, closed otherwise; an existing row is never touched)"
+                },
+                {
+                    "table": "coin_game_users_archive",
+                    "kind": "other",
+                    "reason": "2026_11_15_110000 adds the index (user_id, game_id, round_id) to the games archive (a table of the games feature) so the win mark finds a bet of the same round without scanning the player's archived rounds; an index only, nothing in the table changes"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2025_09_01_115728 builds the monthly PARTITION statement of the feature's own coin_game_users_archive table at run time (the month is a variable); it writes nothing else"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "the record_the_games_panel_rows migration records the games menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_02_120000 puts the games switch row there (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_06_15_100001 and 2026_06_15_100002 plant the Game Conditions menu leaf on a server that does not have it (the feature's own menu; removing the feature hides it); 2026_11_08_100000 moves that leaf into the Games section when it was planted outside it"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_06_15_100001 shows the Game Conditions leaf to the roles that see the games section (insert-if-missing)"
+                },
+                {
+                    "table": "admin_permissions",
+                    "kind": "dml",
+                    "reason": "2026_06_15_100001 plants the games-access-settings permissions on a server that does not have them (insert-if-missing)"
+                },
+                {
+                    "table": "admin_role_permissions",
+                    "kind": "dml",
+                    "reason": "2026_06_15_100001 grants the games-access-settings permissions to the roles that hold the games permissions (updateOrInsert)"
+                },
+                {
+                    "table": "permission_types",
+                    "kind": "dml",
+                    "reason": "2026_10_22_100000 removes the type rows (by permission id) of the dead pay-switch-dashboard permission; nothing else"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_09_16_210000 removes the two game-room-mode settings keys that no screen reads any more (delete by key)"
+                },
+                {
+                    "table": "all_games",
+                    "kind": "dml",
+                    "reason": "2026_09_01_020000 and 2026_06_20_140000 normalise the catalogue rows of the feature's own table (the launchable type, the column spelling)"
+                },
+                {
+                    "table": "app_icons",
+                    "kind": "dml",
+                    "reason": "2026_12_12_100000 gives the admin's games icon (stored under games.menu.icon before 2.3.0) the key games_utd.menu.icon, once; a server that has a row of the new key keeps it, nothing is deleted"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_12_12_110000 gives the games' menu and permission records (feature_slug games, before 2.3.0) to games_utd, whose pages they are now; a record games_utd already holds under the same key stays and the games copy of it goes; no menu row, permission or role link is touched"
+                }
+            ],
+            "legacy_fk_migrations": [
+                "2023_12_06_094727_create_user_game_challanges_table.php",
+                "2023_12_10_150846_create_record_room_games_table.php",
+                "2023_12_10_152415_create_record_room_game_users_table.php",
+                "2023_12_10_153530_create_record_room_game_answer_rounds_table.php",
+                "2023_12_24_121341_create_coin_game_users_table.php"
+            ],
+            "upgrade_tasks": [
+                "Modules\\GamesUtd\\Database\\UpgradeTasks\\SwitchOffTheRetiredGamesModule",
+                "Modules\\GamesUtd\\Database\\UpgradeTasks\\TellTheAdminAStudioHasNoSourceCheck"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-game-provider-setting",
+                "path": "game-provider-setting",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\GameProviderSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "game-provider-setting",
+                            "save",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\GamesUtd\\Entities\\GameProviderSetting"
+                ]
+            },
+            {
+                "id": "admin-unmatched-game-wins",
+                "path": "unmatched-game-wins",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\UnmatchedWinController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "unmatched-game-wins",
+                            "index",
+                            "unmatched-game-wins.index",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-game-studio-setting",
+                "path": "game-studio-setting",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\StudioSettingController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "game-studio-setting",
+                            "save",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-game-studio-held",
+                "path": "game-studio-held",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\StudioHeldController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "game-studio-held",
+                            "index",
+                            "game-studio-held.index",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ],
+                        [
+                            "post",
+                            "game-studio-held/release",
+                            "release",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ],
+                        [
+                            "post",
+                            "game-studio-held/decline",
+                            "decline",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ],
+                        [
+                            "post",
+                            "game-studio-held/lift",
+                            "lift",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-all-game",
+                "path": "all-games",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\AllGameController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "all-games",
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "post",
+                            "all-games/import-json",
+                            "importJson",
+                            "all-games.import-json",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\GamesUtd\\Entities\\AllGame"
+                ]
+            },
+            {
+                "id": "admin-games-access-settings",
+                "path": "games-access-settings",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\GamesAccessSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "games-access-settings",
+                            "index",
+                            "games-access-settings.index",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ],
+                        [
+                            "post",
+                            "games-access-settings",
+                            "store",
+                            "games-access-settings.store",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-game-settings",
+                "path": "game-settings",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\GamesSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "game-settings",
+                            "index",
+                            "game-settings.index",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ],
+                        [
+                            "post",
+                            "game-settings",
+                            "store",
+                            "game-settings.store",
+                            null,
+                            {
+                                "middleware": [
+                                    "appFeatureEnable:games"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-coin-game-user-all",
+                "path": "coin-game-users-reports",
+                "scope": "global",
+                "controller": "Modules\\GamesUtd\\Http\\Controllers\\Web\\CoinGameUserAllController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "coin-game-users-reports",
+                            {
+                                "only": [
+                                    "index"
+                                ],
+                                "reason": "Narrowing kept as the original route file had it (only: index); no reason was recorded there - the owners of this screen should document it."
+                            }
+                        ],
+                        [
+                            "get",
+                            "coin-game-users/details",
+                            "index_details"
+                        ],
+                        [
+                            "get",
+                            "coin-game-users/show",
+                            "showAll"
+                        ],
+                        [
+                            "get",
+                            "coin-game-users/round-orders",
+                            "roundOrders"
+                        ],
+                        [
+                            "get",
+                            "coin-game-users/ajax",
+                            "ajaxTotals",
+                            "coin-game-users.ajax"
+                        ],
+                        [
+                            "get",
+                            "coin-game-users/details-ajax",
+                            "ajaxDetailsTotals"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "coin-game-users"
+                ],
+                "models": [
+                    "Modules\\GamesUtd\\Entities\\CoinGameUser"
+                ]
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Games",
+                "icon": "fa-gamepad",
+                "children": [
+                    {
+                        "title": "Wins with no matching bet",
+                        "uri": "unmatched-game-wins",
+                        "permission": "games_utd.browse-unmatched-wins"
+                    },
+                    {
+                        "title": "Held studio wins",
+                        "uri": "game-studio-held",
+                        "permission": "edit-games"
+                    }
+                ]
+            },
+            {
+                "title": "Games",
+                "icon": "fa-gamepad",
+                "after": "Families",
+                "children": [
+                    {
+                        "title": "All Games",
+                        "uri": "all-games",
+                        "permission": "browse-games"
+                    },
+                    {
+                        "title": "Player Reports",
+                        "uri": "coin-game-users-reports",
+                        "permission": "browse-coin-game-users-report"
+                    },
+                    {
+                        "title": "Visibility Rules",
+                        "uri": "games-access-settings",
+                        "permission": "browse-games-access-settings"
+                    },
+                    {
+                        "title": "Games Settings",
+                        "uri": "game-settings",
+                        "permission": "browse-game-settings"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "games_utd.browse-unmatched-wins",
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-games",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-games",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-games",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-games",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-games",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-games-access-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-games-access-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-coin-game-users-report",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "details-switch-coin-game-users-report",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-game-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-game-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-game-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-game-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-game-settings",
+                "legacy": true,
+                "category": "Games",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "can-Play-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "handle_actions": [
+            {
+                "id": "all_game_delete",
+                "model": "Modules\\GamesUtd\\Entities\\AllGame",
+                "permission": "games"
+            },
+            {
+                "id": "coin_game_user_delete",
+                "model": "Modules\\GamesUtd\\Entities\\CoinGameUser",
+                "permission": "user-coin-report"
+            }
+        ],
+        "schedules": [
+            {
+                "command": "coin_game:archive",
+                "cron": "0 7 * * *",
+                "legacy": true
+            },
+            {
+                "command": "coin-game:aggregate",
+                "cron": "0 7 * * *",
+                "legacy": true
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "games_utd.menu.icon",
+                "label_key": "games_utd::app_icons.icon",
+                "surface": "menu",
+                "default": "app-icons/games_utd/menu_icon.webp",
+                "asset": "lib/src/features/games/assets/icons/games.webp",
+                "tint": "none",
+                "formats": [
+                    "webp",
+                    "png"
+                ],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "translatable": [
+            {
+                "table": "all_games",
+                "column": "name",
+                "label": "Game names",
+                "max_length": 191,
+                "written_by": "admin"
+            }
+        ]
+    },
+    "namespace": "Modules\\GamesUtd"
+}

@@ -1,0 +1,14 @@
+{
+    "name": "GamesUtd",
+    "alias": "games_utd",
+    "description": "UTD Games: the games catalogue, who may play, the play log with its reports, the provider's wallet callbacks and the provider settings. One feature (the games module was folded in at 2.3.0).",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\GamesUtd\\Providers\\GamesServiceProvider",
+        "Modules\\GamesUtd\\Providers\\GamesUtdServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
