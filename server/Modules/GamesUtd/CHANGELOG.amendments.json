@@ -1,0 +1,418 @@
+{
+    "amendments": [
+        {
+            "version": "1.0.1",
+            "before": "b6e4f1b0f163493c804938287a3ef6d6a6cf32b6bf6a3cd6ff04acb572eb3738",
+            "after": "49ebc5eef088b6e72cba8673abe90f8f0df0c69ab5279c8b13be9951bcdb01e3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.0",
+            "before": "31fc681cbbe4948ccbdb4bfce102053db25b564bf948740bcb9836e249a6c863",
+            "after": "38cb11ea1e4d9da317d6a82ede930c57b8b10affddc58b5f9301f6312ff38ecb",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.1",
+            "before": "7546656b1577cada96752b37a125a31e843bbd7baf0a4defa068d1134c58d1a9",
+            "after": "a3da0ed61cd89a289b86428609c17e80cf266d8b2817f5568c4a50ede85198c0",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.2",
+            "before": "bc8bb4e1bb9c6a6ab280a04a37d3069dbd3f9eaeb53181cc16bc93ba5f319bfc",
+            "after": "78181addc2c4147c088167b22821ef894000bd0ca937784412633333d4434bb8",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.3",
+            "before": "9a303e78d3452aa018f4b2a5a724356f4a100c05a44e5c0a3a62f50900661eec",
+            "after": "792f1f56d2ebaea49a3b045080514beab08f6351c7cf8a6f20ce02948eaa06a4",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.4",
+            "before": "700f86912b16df8ceb1fa1d8d69583a79f49526d952f0337c592848ccb6ec6b1",
+            "after": "9b88e98853b8f3bac81df4ea7346d528ceb0a3970d218c83be651f1ce47ab87f",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.5",
+            "before": "c63fecdaf0e93235baedab50619c457728c4a316a6574b88d41c40d223935a74",
+            "after": "febc0bef840c578b8a64b1734376bc42c5865c108235ecd653488f8027207654",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.6",
+            "before": "b4565581ba17e41eb766df17fc3f60dd4856f695de561aa18737502b42e85080",
+            "after": "749352e75e19151e6f6b6b6debd781416cf8d1df263504167fee9f88c0fdd45d",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.7",
+            "before": "4aeab436b428759630bc1e6db29d0c07235a0f4a9a269637d8532e8089e1503c",
+            "after": "d35af9a98ce11daf30d2def2dd40bc0a2026030b0e46ff4d8566d4eeb1b63854",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.8",
+            "before": "d47af17236e7b50c30b4c59f7de2d972515bd44086b676f3fe5ef298ed943122",
+            "after": "a8739d92a459cb7a20d10f680df794c95b8dbfef62e1f9bd20d15b7107a6a771",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.9",
+            "before": "bce886282561df067ea443ff55e2d19c31bb4ebf2491b36cfcd1097d9e6d24b5",
+            "after": "650e5e847aafd0850813c43f4a5a68b362b2c4aae813e80aa86a5314a200fb08",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.10",
+            "before": "9220d47d64dfaf4b10528158c44dd47857c5b92146adaecdf584dee6fd4ad2ba",
+            "after": "843d2cb3e09ec05418d0b5b136e815fe369ed15512f408affa562226c6791951",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.11",
+            "before": "8efc75487f541fb9df17af4fdd02f3b1bd8c43733e7e73b1362912baa5a884b1",
+            "after": "a4e564d8e1cd7080925d63434970aafc24f4d74d0730a7661f0993d358ab1c0e",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.12",
+            "before": "1ecb40a2257b4488cfbbb636e295b9032232178585b9da31cd536e96ed672573",
+            "after": "a9cdd5b09c37992572f6408124a2e1e55088c37ad114bd40c34d0f350e43f0e3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.13",
+            "before": "428de57a91445d625b3f43058ee432006df5008ef5f344df77516f4d272d2401",
+            "after": "c829843854c87601baa3416867c74e37b313eeb54ee2901e6d5b440060e97a89",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.14",
+            "before": "7660910581ddca0a3f00fd891bf3786a2cc1d472d89d1bd6c24c69ae18c771d4",
+            "after": "86087f0b40b58d6b3a64bc12e4a04204042f73de3dc2e996501e401a10eb60d6",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.15",
+            "before": "fbd48e677ec3b5d90df285c71d43d47e30333f046b813219ed5a5dc7e997041d",
+            "after": "923f590e6a8e47d4e1404004c763e761d14806c5b4829d3ac6ad91e19734c6dc",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.16",
+            "before": "c027b1dbd5c8fb70b3dc652f5ff4c510fcec37f1664d94080128f7165dc8e4db",
+            "after": "832c59b1fb0c0133cb9882bd8440807df705c32599d9513e19422101f2d553c4",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.17",
+            "before": "e97e5b50aab00e9513b654575d3ca59ac92d174fece983bc16d109b4334baacd",
+            "after": "c232a636026824cb01d64ace8d37d20d903a8cc5f6eae6d8f240591d72b8f72f",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.18",
+            "before": "f7a27680f8a2024ca68f7d70e942481b0505d9fe96d6118fc08b4fc3a47bf262",
+            "after": "bb89c2a889f6cc0edb116365516a901d960d7d777123ffd39e9d8d4e637fe5d9",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.19",
+            "before": "4be4ef2ca3b67ec9246cb3830e7d82a633e494296a1052ce7d40a1c14a9540f4",
+            "after": "d310d35e79dfb22fa4b5a5e50e1a853b33fd71e4fd69b32be5c8007662f4226f",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.20",
+            "before": "4d26c2f9fa1d4ca90183b817c6ab15eef1d479a7f31ce85ce44c280b42bcfc63",
+            "after": "3c6bf23fa1e0d5be0ad0c92ffe948fb3e4d7ebda990363ff462749531b2ab958",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.22",
+            "before": "f3c94f348e755ff585c2411f0f2286f755bc4ba60f6dea414cda4f16412aca12",
+            "after": "b6916ab363b5a5e763593644b649b70561487755ce974c80b98e057fc0f24639",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.23",
+            "before": "d30a88c3c37f8fec73f106288ac5cd00d75369c65b7a8678305016ee2c1317b9",
+            "after": "e3c58bd13e87ecc274951970ead9d68f53d325c4ef66ba79e5b09e5bcea2eb17",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.24",
+            "before": "691de1de262f633cc5d8176871e2590ee433599e1dbc281b475f21e42800fe4e",
+            "after": "90d8875125aa22f63ceed7971409a3fa19a787e096854da56415ae2fcd3d459c",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.25",
+            "before": "0154d4c76046a98ec8f1b2769d0e663b66e284951a03bdf8550d691019aabdb3",
+            "after": "640ef1638d8d513dd98a31f6019f49a763fa9b15027e1df072072be970d27225",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.26",
+            "before": "189c4bcfddd57229ed2b0417b99c110f129fbe762c6c8f0257ab45354465dbf6",
+            "after": "f378bf7d560e91085891ad1388ea067d166a0b5ee7edcd617706a6ef2abc42fe",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.27",
+            "before": "647eba282ff63d9f0a74e03e740f8a4e0d18c8d09c6818ab9159d3aa96ed7c0d",
+            "after": "5032cb498bdcc426437a708c1ab6bc409647234268049b6a209a6221fecfb3a6",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.28",
+            "before": "ebdc734eab26e778719e329826fc59b8811bfe649ad4960372a253a04af2ddbc",
+            "after": "2510f09ad99a42b1eade2223ed0e3cf69152af3174cca5fb2d6fdfe41c62575b",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.29",
+            "before": "0f55bfc0034733ff08551af14d48b6b2bc1b9fff44670d9cf4ade68e0fce23d4",
+            "after": "2365148f2dfdf6191f8781391f9e252e863af7923bd28d3318a2f0fc7c9cac72",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.30",
+            "before": "ae0a5be3fed7876e0f9f3f0b1b9f8c7d5dc451cc241c94df8c187842d6594f97",
+            "after": "3091c201bed8140f62d2d55ac58fa1ed5cccb73a52166f17b659186568c581ac",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.31",
+            "before": "e10663478d32864ae18e679aebda6316a21c8753db9ac96649ffdae7a304c8b7",
+            "after": "b49735cc71f7d3f0bdcdb742de36a8d3edc69a9664f9cb7bb5b37d099d75e370",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.32",
+            "before": "be189105aaf302482f9bdf9a4b95f311476165276cdb8dd67d63590b7b9b0fe1",
+            "after": "1119cd2ec0f222bcc1eddb2f71817d062c29916fdd3a557834996a2eb77e6957",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.33",
+            "before": "8108e217815c9c5acf9020223498cdb064c3e459b7b321b4f4b4fd5aca3344cb",
+            "after": "e89bc3f64a7c6e2ea4aebd29eed83b14860b5397666971f885caa9de1e13549c",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.34",
+            "before": "ab6f871c9da9a5c81880ffa671fae350c7d45cf4b4a643831fdb807e2ea4cc42",
+            "after": "6852358c3116eeeed042ed60265036708f8ebbbb505939864fdcb4d4a588f491",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.35",
+            "before": "59e4ca3c43d38e67cf91161757db8da964d7e557b60623cd56c24c0eadc96c9b",
+            "after": "528236d7f34c512d7cd605904b07d8916ddb7305fc889e1ef16e5c621bba40e2",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.36",
+            "before": "6bafa9caa14b49055793019ed5d6daca69f025222c29f31fcfb466b961d84f28",
+            "after": "a505d20a6fae2edd8a948357b10783371600ec5205f1b99adcc20d2769e733e3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.37",
+            "before": "b1354e90e7d50da004bd567ebc31b6ba4a9da31c9537731c7f8a1a7a4406d645",
+            "after": "f98b5e54788dd3e477031286671fa955634d2c0f2581e1f9379542dfb959fef3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.38",
+            "before": "ca094b22a3e4e6b00383b0602304f4cc547e0aaf468b028f2e31f4ad647c9f26",
+            "after": "4ed1b8b86f68f89865bac4da199407f04f76ba9ca98e99fcd2f4b952a45acd7c",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.0.39",
+            "before": "0e74a7cebde870c87aaf04f5bcb8eb96707824681ff76b3eed115f64f1c8a47e",
+            "after": "cd6c98764812397c28aa527260b94d6a6816e7b9eda26f232ececc2e4ccce3d6",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.0",
+            "before": "ecd53e17ad1d977cb0d4d6e1606354f9307d1d037da4d53d1672c4be46c4b991",
+            "after": "174f92ba7d9cf368192db93ae2a71705290b0047ab97a1e92c548eccbdbb120f",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.1",
+            "before": "688aa759e26156cce74dfe1975c0148ea59ac44b39964b649f02deba576f957d",
+            "after": "7d70278c026b3b06ddb155e4f1c8174fa8a83c6ca22c7b1dfb62615916ac3aca",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.2",
+            "before": "0438f4be619a5e8773e93b0e45db345dea99dbc9cba54090a46c04b33bde93d9",
+            "after": "2737ca5c144e499a894fe939988556f3f9c8f3e1a65906ae9a4bd2d51772cf23",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.3",
+            "before": "0555f2710752cc77722fc883e61f2c3d18e11ae115f0cd77177bf74bd0d29af7",
+            "after": "d9a9413389137ac20eab2be664a4e729c1821c25e434023d0a7ad6fef2ed8d72",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.4",
+            "before": "e0b641365bcc21eba6434020da46dd929d60c4013d117428f9a048755c2c6ff3",
+            "after": "d70f30143389b0af656d95c975a2d1afeaec86e30d64efb703ccd6b398807ee3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.5",
+            "before": "8d50e1e7d54b190fa590d6c5ba87b0d98427300525df4fd2a6cde81d5433c695",
+            "after": "2224e948ceae2e04d673ba81c1baf519998cfe4712162b340676a9d0005541a7",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.6",
+            "before": "e10ecdfa5c6232ad05d6f3dda8b3605e978eff2f10441866d132f895a9c28637",
+            "after": "8f908223b1092ee3332aa3ed36ea6e9186290b0c8a0a248caf4df7dfa3b519f7",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.7",
+            "before": "273a44b90cd10e4a612ce0ad865267578569d902dd2afb819a2bb274789bb95c",
+            "after": "bcc0612f6dec2a50de5a6896c692e7fdfc630f1d3efcce3530adc2fd15cf523f",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.8",
+            "before": "d0b8a721b08650cf4d2caac2fe2c743fcb7ce407fc175ba63a840d6cbe67dcd8",
+            "after": "ca49936b71b5986ef45a70a2ef72d1a9720ef571d491f4ea744fb311f7eb1860",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.9",
+            "before": "3f5db2dde2575ef386ea274203de4359d56128cdb2c4991abdeabf1377273c4d",
+            "after": "09994850d0df71f1723c1fe2263f1109ebc412bb82b81cf185368492f20ae2f1",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.10",
+            "before": "ef57cfc397c78777037760d693065f02d3ce4df4da35569aeea4c71288f384e5",
+            "after": "6926faa539d9435bddeb6360f6fc7f33abf2e78edcdba9b1f853b868ae1d683e",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.11",
+            "before": "54099d1611e563551fd7f32236b44fe7486f218a9f0357cfb004a22281bc236e",
+            "after": "f0a1e81993ad2a1f970c7bed26b79485a0b4bbdc497403bf8ae9cc8727ab855e",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.12",
+            "before": "51359c442f2529e2576f4e23391c366ccc61b6d53b2865c88cdd1262574a20a4",
+            "after": "dd330860fdbe526df95e14c8f5d8816f2ebe89edf6307b71e12b715f50f8bed7",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.13",
+            "before": "b30d7b97c2ff950179c0727eb8cd7605189cd763067a767082f2d470c6455274",
+            "after": "3f13f3c6c3768e1dbe9ae793d61fe9faaa405cf088b9d4091638fdc98f453f53",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.14",
+            "before": "51ea22c403787505bb90592d10877546aed5ef7e2da4d59c9a682bfaa4ffef50",
+            "after": "08e695700d576ce45048ec2b94706303a87a582894ecfbf0bb09b78afbcef8d3",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.15",
+            "before": "e06d9c06876d6b42e7dec2b8bdae3797ddcf7e088c7fd844bafe5848860daf27",
+            "after": "81d3fc39aecdf6882fa32f57c0ac60cf730300c09a9ea0d2444eee01d6b613eb",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.16",
+            "before": "06c07e1b978eae2b6668b744076122e87688e0148871499d8e09f05ff98f2c01",
+            "after": "ce0801dfc22236e81109e19ab46136f20c9c6bcd06bc3dc0091f6862e4772793",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.17",
+            "before": "66f3a17b663fbae043ae2b3a6bcd036fe7351514a741b82be5bc637675a04f24",
+            "after": "33333d07a3ef396e81d28dde055cbfe655a01e47b632103cae3ff12fdc3a5899",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.18",
+            "before": "6a6c2cc13701fb38e9ae5444f20a112465d5a6cb416ba41215959f3c28e8c856",
+            "after": "bd07a7c033952906fb3ad0e40843ec2ebb4d6999f3680d85a8e89d7e2c7e2e97",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.19",
+            "before": "3eb54c7b2b11584d1114af717e3cfb7211d972994b18660c259b5f22af33538d",
+            "after": "8d4226f4ff67921965026ad78c6dc2fa1471d4c97f697cecdfa2e93d392c1a1d",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.20",
+            "before": "78a9072cb2ca9235ac1a71e5c6456a5460f1c605d1b86699d50c37b7769e6573",
+            "after": "89a490846cc7f2ce21a9f4c2b88e4d0a55554dc7a2711d0b7c3aea8ae8188684",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.21",
+            "before": "9955e4bec2c11f6e3b52fa538c50feebc8db5e7fb67a73db88a002002c1aab2b",
+            "after": "2741f4279c6a2d4a99d8e670fb661c75456e0bca1a50a55b456337b3e11bf2ae",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.22",
+            "before": "1f756c7968cbdb3cf683e85eee5a41ca761b928ae64c6e6d6ce294c5b1412e93",
+            "after": "d30d4808924d2152d2d6f2a304751940e66ab677c0c186ab11bc509c4eef3d70",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.23",
+            "before": "ad9a227db1e653bfca4c9d985cd4652f57227a1a2a1f6d342527bdd9a7eb5e9a",
+            "after": "85f8fb8972897670111e258553f389ac9cfeee5af7d21e32c1802146f72ed84a",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.24",
+            "before": "e1954377bbed2e171f1a00a3033e135d2b6e6eb766f6f928ef5cd189711b4a50",
+            "after": "fa80f59da60a00d4393cc0914400d648dc2d75400a79f2d4a9d23f074b80f33a",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.25",
+            "before": "794caff24e4d4143996d2c8ffffcf28b3ae3651180dc452adc444f08423c8f3b",
+            "after": "f7c4c79df41d987c516b25bb066a96f0c102a5fc1db7a3cbbd65a58539d5d7a5",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.1.26",
+            "before": "702774e5239be05f5ef63f9b09c03caff854539986fcda5ce00a8ffe505aa050",
+            "after": "a2c408c50564f742d84803c61f91933c5954ae5579cf34732871c1e760e85fae",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.2.1",
+            "before": "3240c113775f13852f541fac42d608cfc1d4e80dc41ad6e74f88f5149f9ab5f4",
+            "after": "4ed476662a1842bb31013d52ef98e2c9f0fb2a502e67cad5637acfd32e9bd27b",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        },
+        {
+            "version": "2.3.0",
+            "before": "832809b44c6b5724a177b4d43241de56b31dc9169b56c3882ba632d58ccb19ca",
+            "after": "fdfe5f89686a69e02f070046807926d7a2a5db069ad1ff09e6bd304569967b70",
+            "reason": "Reworded in short plain English with the same version and date; technical detail was left out."
+        }
+    ]
+}

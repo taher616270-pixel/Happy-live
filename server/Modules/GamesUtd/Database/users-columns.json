@@ -1,0 +1,39 @@
+{
+    "_about": "The columns of users that this feature owns (merged by UsersColumns::registry()).",
+    "columns": {
+        "can_play": {
+            "owner": "games",
+            "type": "int",
+            "unsigned": false,
+            "length": null,
+            "precision": null,
+            "nullable": false,
+            "default": "0",
+            "auto": false,
+            "charset": null,
+            "collation": null
+        },
+        "game_id": {
+            "owner": "games",
+            "type": "int",
+            "unsigned": true,
+            "length": null,
+            "precision": null,
+            "nullable": true,
+            "default": null,
+            "auto": false,
+            "charset": null,
+            "collation": null
+        }
+    },
+    "indexes": {
+        "idx_users_game_id": {
+            "owner": "games",
+            "unique": false,
+            "columns": [
+                "game_id"
+            ]
+        }
+    },
+    "foreign_keys": {}
+}

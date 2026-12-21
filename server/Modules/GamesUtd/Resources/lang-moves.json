@@ -1,0 +1,6 @@
+{
+    "dashboard": [
+        "confirm_enable_can_play",
+        "confirm_disable_can_play"
+    ]
+}
