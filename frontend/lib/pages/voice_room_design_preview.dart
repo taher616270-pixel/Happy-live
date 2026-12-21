@@ -3780,24 +3780,51 @@ Widget _roomActionButton({
               ),
             ),
             const SizedBox(width: 12),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                const Icon(Icons.mail_outline, color: Colors.white, size: 30),
-                Positioned(
-                  top: -9,
-                  left: -8,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFF4D8D),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Text('90', style: TextStyle(color: Colors.white, fontSize: 10)),
-                  ),
+            // زر الرسائل في TGParty يفتح المحادثات؛ لا شارة عدد مخترعة.
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ChatsPage(accessToken: accessToken),
                 ),
-              ],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              child: const Padding(
+                padding: EdgeInsets.all(3),
+                child: Icon(Icons.mail_outline, color: Colors.white, size: 30),
+              ),
             ),
+            const SizedBox(width: 10),
+            InkWell(
+              onTap: onToggleSpeaker,
+              borderRadius: BorderRadius.circular(24),
+              child: Padding(
+                padding: const EdgeInsets.all(3),
+                child: Icon(
+                    speakerMuted
+                        ? Icons.volume_off_rounded
+                        : Icons.volume_up_rounded,
+                    color: Colors.white,
+                    size: 28),
+              ),
+            ),
+            if (isOnSeat) ...[
+              const SizedBox(width: 10),
+              InkWell(
+                onTap: onToggleSelfMic == null
+                    ? null
+                    : () => unawaited(onToggleSelfMic!()),
+                borderRadius: BorderRadius.circular(24),
+                child: Padding(
+                  padding: const EdgeInsets.all(3),
+                  child: Icon(
+                      selfMicMuted
+                          ? Icons.mic_off_rounded
+                          : Icons.mic_rounded,
+                      color: Colors.white,
+                      size: 28),
+                ),
+              ),
+            ],
             const Spacer(),
             InkWell(
               onTap: onOpenGames,
