@@ -129,9 +129,23 @@ class MediaFileService
         // cloud disk unchanged, or 'public' on a white-label local
         // deploy — never the private 'local' root, where uploads would 404.
         $config = $disk ?: self::webDisk();
+        self::ensureFolder($config, $folder);
         $file->storeAs(self::joinPath($folder), $fileName, $config);
 
         return self::joinPath($folder, $fileName);
+    }
+
+    /** The upload folder is created before the file is stored: on a fresh deploy the disk root (storage/app/public) and the folder under it may not exist yet, and storing into a missing folder faults instead of creating it. */
+    private static function ensureFolder(string $disk, string $folder): void
+    {
+        $folder = trim(str_replace('\\', '/', $folder), '/');
+        if ($folder === '') {
+            return;
+        }
+        $target = Storage::disk($disk);
+        if (! $target->exists($folder)) {
+            $target->makeDirectory($folder);
+        }
     }
 
     /** The stored upload path: always '/', whatever the OS separator is (a '\' in a stored value is refused by the Mall path guards). The disk writes the same path on both. */
@@ -196,6 +210,7 @@ class MediaFileService
         // Store on the web-served disk (see Common::webDisk()) — not the default,
         // which on a local white-label deploy is the private storage/app root
         // where uploads would 404. See Common::upload() for the full rationale.
+        self::ensureFolder(self::webDisk(), $folder);
         $file->storeAs(self::joinPath($folder), $fileName, self::webDisk());
         return self::joinPath($folder, $fileName);
     }
@@ -204,6 +219,10 @@ class MediaFileService
     public static function putBytes(string $path, string $bytes, ?string $disk = null, ?string $visibility = null): void
     {
         $target = Storage::disk($disk ?? self::webDisk());
+        $dir = trim(str_replace('\\', '/', dirname($path)), '/');
+        if ($dir !== '' && $dir !== '.') {
+            self::ensureFolder($disk ?? self::webDisk(), $dir);
+        }
         $visibility === null ? $target->put($path, $bytes) : $target->put($path, $bytes, $visibility);
     }
 

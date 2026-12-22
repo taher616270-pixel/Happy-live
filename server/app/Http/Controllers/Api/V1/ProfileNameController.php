@@ -80,11 +80,6 @@ class ProfileNameController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            // TEMP-DIAG hl-avatar-500: name the fault for the test account only, removed with the fix.
-            if ($request->header('X-Hl-Diag') === 'avatar500') {
-                return Common::apiResponse(false, get_class($e) . ': ' . $e->getMessage(), null, 500);
-            }
-
             return Common::apiResponse(false, __('api_responses.something_went_wrong'), null, 500);
         }
     }
