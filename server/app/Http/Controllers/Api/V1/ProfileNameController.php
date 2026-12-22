@@ -64,6 +64,26 @@ class ProfileNameController extends Controller
 
             ProfileUpdateParts::saved($me, $request, $validated);
 
+            // No photo sent and none on file: the server gives the approved
+            // default picture for the chosen gender and lets the person in,
+            // instead of stopping the first-info form. This lives in the
+            // base, not the profile module, so the module stays the signed
+            // build its feature:install verifies.
+            if (! $request->hasFile('image') && \Illuminate\Support\Facades\Schema::hasTable('profiles')) {
+                $profile = \Illuminate\Support\Facades\DB::table('profiles')->where('user_id', $me->id)->first();
+                if ($profile === null || (empty($profile->avatar) && empty($profile->img ?? null))) {
+                    $defaultPath = 'avatars/default-' . (int) $me->id . '.jpg';
+                    \App\Services\Media\MediaFileService::putBytes(
+                        $defaultPath,
+                        \App\Services\Media\DefaultAvatars::bytes((int) ($request->input('gender', $me->gender ?? 1)))
+                    );
+                    \Illuminate\Support\Facades\DB::table('profiles')->updateOrInsert(
+                        ['user_id' => $me->id],
+                        ['avatar' => $defaultPath, 'updated_at' => now()]
+                    );
+                }
+            }
+
             // the first-entry flag comes down only when nothing is missing any more (what the features ask; a feature that cannot say keeps it up)
             if ((bool) $me->is_first_login && ! \App\Support\Identity\FirstInfo::stillMissing($me->refresh())) {
                 $me->update(['is_first_login' => 0]);

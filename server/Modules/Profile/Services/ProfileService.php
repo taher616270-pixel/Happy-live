@@ -38,14 +38,6 @@ class ProfileService
         // the profile row (the picture and the bio live on it; the date of birth and the country are written through profile.rules, below)
         $profile = Profile::query()->firstOrCreate(['user_id' => $request->user()->id])->fresh();
 
-        // No photo sent and none on file: the server gives a default picture
-        // and lets the person in, instead of stopping the first-info form.
-        if (!$request->hasFile('image') && empty($profile->avatar) && empty($profile->img ?? null)) {
-            $defaultPath = 'avatars/default-' . (int) $user->id . '.jpg';
-            \App\Services\Media\MediaFileService::putBytes($defaultPath, DefaultAvatars::bytes((int) ($request->input('gender', $user->gender ?? 1))));
-            $this->profileRepo->updateAvatar($profile, $defaultPath);
-        }
-
         if ($request->hasFile('image')) {
 
             $img = $request->file('image');

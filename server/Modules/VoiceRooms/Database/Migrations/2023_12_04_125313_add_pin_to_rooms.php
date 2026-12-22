@@ -11,11 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (!Schema::hasColumn('rooms', 'pin')) {
-            Schema::table('rooms', function (Blueprint $table) {
-                $table->boolean('pin')->default(false);
-            });
-        }
+        Schema::table('rooms', function (Blueprint $table) {
+        $table->boolean('pin')->default(false);
+        });
     }
 
     /**

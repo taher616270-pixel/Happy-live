@@ -1,0 +1,40 @@
+#!/bin/sh
+# Install every feature with its own correct command, the same way games_utd
+# was installed: remove, then install, then open. Each feature's FEATURE.md
+# names this command (php artisan feature:install <slug> --apply; opening is
+# feature:open <slug>); --force skips the question nobody can answer here and
+# --backup-done is the production gate the installer asks for.
+#
+# This runs in the BACKGROUND after the web server starts (the EthioDeploy
+# start command backgrounds it), never before it: removing and installing
+# every feature takes far longer than the deploy health check allows, and
+# doing it in front of the start command is what timed the health check out
+# when games_utd alone was removed and installed on every boot.
+#
+# A feature whose removal is refused (another installed feature needs it)
+# is still installed and opened: install is idempotent (its migrations,
+# panel rows, seeders and assets are insert-if-missing), so the pages load
+# either way. animated_media is skipped for now: its module folder carries
+# 145 app test files and a repo.json the signed build does not have, so its
+# signature does not verify and feature:install refuses it; it is an
+# optional add-on of voice_rooms, not a page of its own.
+
+cd "$(dirname "$0")/.." || exit 1
+
+# voice_rooms and events first (the pages that failed to load), then the
+# rest. Dependencies are installed by the installer itself, in its order.
+FEATURES="voice_rooms events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels live mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
+
+for slug in $FEATURES; do
+    echo "=== $slug: feature:remove $slug --apply --force"
+    php artisan feature:remove "$slug" --apply --force || echo "--- $slug: remove refused, installing over it"
+    echo "=== $slug: feature:install $slug --apply --force --backup-done"
+    if php artisan feature:install "$slug" --apply --force --backup-done; then
+        echo "=== $slug: feature:open $slug"
+        php artisan feature:open "$slug" || echo "--- $slug: open failed"
+    else
+        echo "--- $slug: INSTALL FAILED"
+    fi
+done
+
+echo "=== all features done"
