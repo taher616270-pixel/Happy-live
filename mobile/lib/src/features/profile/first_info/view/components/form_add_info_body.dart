@@ -83,8 +83,6 @@ class _FormAddInfoBody extends StatelessWidget {
                   final extraError = _extraFieldsError();
                   if (state.name.text.trim().isEmpty) {
                     AppToast.error(context, ProfileStrings.firstInfoEnterFullName.tr());
-                  } else if (_asks('photo') && state.image == null) {
-                    AppToast.error(context, ProfileStrings.addPhotoRequired.tr());
                   } else if (_asks('gender') && state.gender.text.isEmpty) {
                     AppToast.error(context, ProfileStrings.firstInfoSelectGender.tr());
                   } else if (extraError != null) {
