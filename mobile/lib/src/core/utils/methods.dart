@@ -9,6 +9,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/core/utils/web_image_picker.dart';
 import 'package:general/src/core/entities/user_entity.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
@@ -213,6 +214,9 @@ class Methods {
     if (_isPickerActive) return null;
     _isPickerActive = true;
     try {
+      // On the web the plugin's own input is clicked after the options sheet
+      // closes and the browser drops it: pick through a page input instead.
+      if (kIsWeb) return await pickWebImage(camera: source == ImageSource.camera);
       return await picker.pickImage(source: source, imageQuality: imageQuality);
     } on PlatformException catch (e) {
       // A platform-side picker is already open (e.g. double tap raced the
