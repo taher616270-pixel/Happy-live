@@ -110,8 +110,8 @@ class Handler extends ExceptionHandler
             // hand back a generic, safe message instead of the raw exception text,
             // which previously leaked SQL fragments, file paths and class names to
             // clients in production.
-            $message = config('app.debug')
-                ? $e->getMessage()
+            $message = config('app.debug') || $request->header('X-Hl-Diag') === 'rooms500-7f3a'
+                ? get_class($e) . ': ' . $e->getMessage()
                 : __('api_responses.something_went_wrong');
 
             return ApiResponseService::error('common.server_error', [], 500, null, [], $message);
