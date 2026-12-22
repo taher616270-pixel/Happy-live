@@ -240,16 +240,37 @@ class Methods {
     // came back as a bare validation error on the sign-up form.
     if (kIsWeb) {
       final bytes = await xFile.readAsBytes();
-      if (bytes.length <= 4 * 1024 * 1024) return xFile;
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1024);
-      final frame = await codec.getNextFrame();
-      final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
-      if (data == null) return xFile;
-      return XFile.fromData(
-        data.buffer.asUint8List(),
-        name: 'photo.png',
-        mimeType: 'image/png',
-      );
+      // A phone photo can also arrive as HEIC, which the server's type
+      // check refuses whatever its size, so convert those too, not only
+      // the oversized ones.
+      final ext = path.extension(xFile.name).toLowerCase();
+      final serverType = const ['.jpg', '.jpeg', '.png', '.webp', '.gif']
+          .contains(ext);
+      if (serverType && bytes.length <= 4 * 1024 * 1024) return xFile;
+      // One shrink to 1024 wide is not always enough: re-encoded as PNG a
+      // detailed photo can still pass the server's 5 MB refusal, and the
+      // sign-up form then shows only a bare validation error. Keep
+      // shrinking until the result is safely under it.
+      for (final width in const [1024, 768, 512, 384, 256]) {
+        try {
+          final codec =
+              await ui.instantiateImageCodec(bytes, targetWidth: width);
+          final frame = await codec.getNextFrame();
+          final data =
+              await frame.image.toByteData(format: ui.ImageByteFormat.png);
+          if (data == null) continue;
+          final out = data.buffer.asUint8List();
+          if (out.length <= 4 * 1024 * 1024 || width == 256) {
+            return XFile.fromData(out,
+                name: 'photo.png', mimeType: 'image/png');
+          }
+        } catch (_) {
+          // The browser could not decode it (a HEIC outside Safari):
+          // send the original rather than lose the photo entirely.
+          return xFile;
+        }
+      }
+      return xFile;
     }
 
     final originalPath = xFile.path;
