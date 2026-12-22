@@ -51,7 +51,7 @@ class MediaFileService
             $field => __('File size exceeds maximum allowed size of :max', ['max' => $maxSizeMB . 'MB']),
         ]);
     }
-    public static function upload($folder, $file, $disk = null, array $allowedMimes = [], int $maxSizeMB = 10)
+    public static function upload($folder, $file, $disk = null, array $allowedMimes = [], int $maxSizeMB = 25)
     {
         // Validate file is uploaded file instance
         if (!($file instanceof \Illuminate\Http\UploadedFile)) {
@@ -130,9 +130,75 @@ class MediaFileService
         // deploy — never the private 'local' root, where uploads would 404.
         $config = $disk ?: self::webDisk();
         self::ensureFolder($config, $folder);
-        $file->storeAs(self::joinPath($folder), $fileName, $config);
+        $shrunk = self::shrinkImageBytes($file, $mimeType);
+        if ($shrunk !== null) {
+            [$bytes, $ext] = $shrunk;
+            $fileName = substr($hash, 0, 32) . '.' . $ext;
+            Storage::disk($config)->put(self::joinPath($folder, $fileName), $bytes);
+        } else {
+            $file->storeAs(self::joinPath($folder), $fileName, $config);
+        }
 
         return self::joinPath($folder, $fileName);
+    }
+
+
+    /**
+     * A phone photo can arrive well over the old 5MB validation limit; the
+     * server accepts it (25MB) and shrinks it here before storing, so the
+     * stored avatar stays small whatever the client sent. Returns
+     * [bytes, extension], or null to store the original untouched (small
+     * files, GIFs, and anything GD cannot decode).
+     */
+    private static function shrinkImageBytes(\Illuminate\Http\UploadedFile $file, string $mimeType): ?array
+    {
+        if (!in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true) || !extension_loaded('gd')) {
+            return null;
+        }
+        $info = @getimagesize($file->getPathname());
+        if ($info === false) {
+            return null;
+        }
+        if ($file->getSize() <= 5 * 1024 * 1024 && $info[0] <= 2048 && $info[1] <= 2048) {
+            return null;
+        }
+        $src = match ($mimeType) {
+            'image/jpeg' => @imagecreatefromjpeg($file->getPathname()),
+            'image/png' => @imagecreatefrompng($file->getPathname()),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($file->getPathname()) : false,
+            default => false,
+        };
+        if ($src === false) {
+            return null;
+        }
+        // honour EXIF orientation so a portrait phone photo is not stored sideways
+        if ($mimeType === 'image/jpeg' && function_exists('exif_read_data')) {
+            $exif = @exif_read_data($file->getPathname());
+            $angle = match ((int) ($exif['Orientation'] ?? 1)) { 3 => 180, 6 => -90, 8 => 90, default => 0 };
+            if ($angle !== 0) {
+                $rotated = imagerotate($src, $angle, 0);
+                if ($rotated !== false) {
+                    imagedestroy($src);
+                    $src = $rotated;
+                }
+            }
+        }
+        $w = imagesx($src);
+        $h = imagesy($src);
+        $scale = min(1.0, 1600 / max($w, $h));
+        $nw = max(1, (int) round($w * $scale));
+        $nh = max(1, (int) round($h * $scale));
+        $dst = imagecreatetruecolor($nw, $nh);
+        $white = imagecolorallocate($dst, 255, 255, 255);
+        imagefill($dst, 0, 0, $white);
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+        imagedestroy($src);
+        ob_start();
+        imagejpeg($dst, null, 82);
+        $bytes = (string) ob_get_clean();
+        imagedestroy($dst);
+
+        return $bytes === '' ? null : [$bytes, 'jpg'];
     }
 
     /** The upload folder is created before the file is stored: on a fresh deploy the disk root (storage/app/public) and the folder under it may not exist yet, and storing into a missing folder faults instead of creating it. */
@@ -176,9 +242,9 @@ class MediaFileService
         }
 
         // Security: Validate file size (10MB max)
-        $maxSize = 10485760; // 10MB
+        $maxSize = 26214400; // 25MB, shrunk before storing
         if ($file->getSize() > $maxSize) {
-            throw self::tooLarge($file, 10);
+            throw self::tooLarge($file, 25);
         }
 
         // Security: Validate MIME type (images only)
@@ -218,7 +284,14 @@ class MediaFileService
         // which on a local white-label deploy is the private storage/app root
         // where uploads would 404. See Common::upload() for the full rationale.
         self::ensureFolder(self::webDisk(), $folder);
-        $file->storeAs(self::joinPath($folder), $fileName, self::webDisk());
+        $shrunk = self::shrinkImageBytes($file, $mimeType);
+        if ($shrunk !== null) {
+            [$bytes, $ext] = $shrunk;
+            $fileName = $id . '_' . $count . '.' . $ext;
+            Storage::disk(self::webDisk())->put(self::joinPath($folder, $fileName), $bytes);
+        } else {
+            $file->storeAs(self::joinPath($folder), $fileName, self::webDisk());
+        }
         return self::joinPath($folder, $fileName);
     }
 
@@ -361,7 +434,7 @@ class MediaFileService
         }
 
         // Size limits, keyed on the real format rather than the claimed one.
-        $maxSize = ($safeExtension === 'gif') ? 8 * 1024 * 1024 : 5 * 1024 * 1024;
+        $maxSize = ($safeExtension === 'gif') ? 8 * 1024 * 1024 : 25 * 1024 * 1024;
         if ($size > $maxSize) {
             $maxMB = $maxSize / 1024 / 1024;
             return $fail(__('File too large. Max: :max', ['max' => $maxMB . 'MB']), $mime);
@@ -382,8 +455,8 @@ class MediaFileService
         }
 
         // Max dimensions
-        if ($info[0] > 6000 || $info[1] > 6000) {
-            return $fail(__('Image dimensions too large. Max: 6000px.'), $mime);
+        if ($info[0] > 12000 || $info[1] > 12000) {
+            return $fail(__('Image dimensions too large. Max: 12000px.'), $mime);
         }
 
         return ['valid' => true, 'error' => null, 'mime' => $mime, 'extension' => $safeExtension];

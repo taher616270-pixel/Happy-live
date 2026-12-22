@@ -17,7 +17,7 @@ class ImageSizeRule implements ValidationRule
             return;
         }
 
-        if ($extension !== 'gif' && $sizeKB > 5120) {
+        if ($extension !== 'gif' && $sizeKB > 25600) {
             $fail(__('api_responses.image_too_large'));
         }
     }
