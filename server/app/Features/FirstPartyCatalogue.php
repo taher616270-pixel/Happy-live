@@ -318,7 +318,7 @@ final class FirstPartyCatalogue
      * hash of what a server really receives, so these files never count. deploy/ is not shipped, hence the copy here;
      * tests/Feature/Features/CatalogueHashIgnoresWhatTheDeployDropsTest keeps the two in step.
      */
-    public const NOT_SHIPPED = '~^[Tt]ests?/|\.md$|\.log$|(^|/)compose[^/]*\.ya?ml$|(^|/)Caddyfile$~i';
+    public const NOT_SHIPPED = '~^[Tt]ests?/|\.md$|\.log$|(^|/)compose[^/]*\.ya?ml$|(^|/)Caddyfile$|^app/|^repo\.json$~i';
 
     /**
      * sha256 over every file of the folder the deploy ships (see NOT_SHIPPED; relative path, length and content, sorted by path). Line endings are

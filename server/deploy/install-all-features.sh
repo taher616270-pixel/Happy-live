@@ -14,10 +14,9 @@
 # A feature whose removal is refused (another installed feature needs it)
 # is still installed and opened: install is idempotent (its migrations,
 # panel rows, seeders and assets are insert-if-missing), so the pages load
-# either way. animated_media is skipped for now: its module folder carries
-# 145 app test files and a repo.json the signed build does not have, so its
-# signature does not verify and feature:install refuses it; it is an
-# optional add-on of voice_rooms, not a page of its own.
+# either way. live is not in the list: it requires room_data and pk_room,
+# whose modules are not in this checkout, so its install is refused until
+# those packages are supplied.
 
 cd "$(dirname "$0")/.." || exit 1
 
@@ -33,7 +32,7 @@ touch "$MARKER"
 
 # voice_rooms and events first (the pages that failed to load), then the
 # rest. Dependencies are installed by the installer itself, in its order.
-FEATURES="voice_rooms events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels live mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
+FEATURES="voice_rooms events animated_media advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are
