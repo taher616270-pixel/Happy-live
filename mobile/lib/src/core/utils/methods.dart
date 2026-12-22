@@ -229,6 +229,9 @@ class Methods {
     int quality = 70,
   }) async {
     if (xFile == null) throw Exception("File is null");
+    // The browser has no file system paths to compress between: the picked
+    // photo goes up as it is (the picker already capped its quality).
+    if (kIsWeb) return xFile;
 
     final originalPath = xFile.path;
     final file = File(originalPath);

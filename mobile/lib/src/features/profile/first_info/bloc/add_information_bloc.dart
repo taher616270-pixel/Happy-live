@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/profile/first_info/sign_in_prefill.dart';
 import 'package:general/src/core/user_data/user_data_bloc.dart';

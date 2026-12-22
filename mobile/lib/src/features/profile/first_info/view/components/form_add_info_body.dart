@@ -141,14 +141,14 @@ class _FormAddInfoBody extends StatelessWidget {
 class _PhotoField extends StatelessWidget {
   const _PhotoField({required this.image});
 
-  final File? image;
+  final XFile? image;
 
   Future<void> _pick(BuildContext context, ImageSource source) async {
     final picked = await Methods.pickImageSafely(ImagePicker(), source: source, imageQuality: 85);
     if (picked == null || !context.mounted) return;
     final compressed = await Methods().compressFile(xFile: picked);
     if (!context.mounted) return;
-    context.read<AddInformationBloc>().add(UserImageEvent(image: File(compressed.path)));
+    context.read<AddInformationBloc>().add(UserImageEvent(image: compressed));
   }
 
   @override
@@ -180,7 +180,11 @@ class _PhotoField extends StatelessWidget {
             shape: BoxShape.circle,
             color: ColorManager.surfaceCardColor,
             border: Border.all(color: ColorManager.cardBorderColor),
-            image: image == null ? null : DecorationImage(image: FileImage(image!), fit: BoxFit.cover),
+            image: image == null
+                ? null
+                : DecorationImage(
+                    image: kIsWeb ? NetworkImage(image!.path) : FileImage(File(image!.path)),
+                    fit: BoxFit.cover),
           ),
           child: image == null ? Icon(Icons.add_a_photo_outlined, color: AppRole.actionInk, size: 32.sp) : null,
         ),

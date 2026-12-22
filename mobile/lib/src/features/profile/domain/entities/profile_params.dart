@@ -1,11 +1,10 @@
-import 'dart:io';
 import 'package:general/src/core/index.dart';
 
 /// Route arguments owned by the profile feature.
 
 class ReplaceCoverImageParametersUC extends Equatable {
   final int? previousImageId;
-  final File? newImage;
+  final XFile? newImage;
 
   const ReplaceCoverImageParametersUC({
     this.previousImageId,
@@ -20,13 +19,13 @@ class ReplaceCoverImageParametersUC extends Equatable {
 class ProfileInfoParams extends Equatable {
   final String? bio;
   final String? name;
-  final File? image;
+  final XFile? image;
   final int? gender;
   final String? email;
 
   /// Extra form fields and files a feature adds to the profile update.
   final Map<String, String> extraFields;
-  final List<MapEntry<String, File>> extraFiles;
+  final List<MapEntry<String, XFile>> extraFiles;
 
   const ProfileInfoParams({
     this.bio,

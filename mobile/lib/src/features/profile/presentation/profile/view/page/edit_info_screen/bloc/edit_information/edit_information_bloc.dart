@@ -134,7 +134,8 @@ class EditInformationBloc
     add(AssignInformationEvent());
 
     try {
-      if (event.isGif != true) {
+      // The cropper has no web sheet here: the picked photo is saved as it is.
+      if (event.isGif != true && !kIsWeb) {
         final CroppedFile? croppedFile = await ImageCropper().cropImage(
           sourcePath: event.image.path,
           maxWidth: 2048,
@@ -169,7 +170,7 @@ class EditInformationBloc
           ],
         );
         if (croppedFile != null) {
-          File finalFile = File(croppedFile.path);
+          XFile finalFile = XFile(croppedFile.path);
           if (event.isReplace) {
             final result = await replaceCoverImageUseCase(
               ReplaceCoverImageParametersUC(
@@ -206,7 +207,7 @@ class EditInformationBloc
           }
         }
       } else {
-        File finalFile = File(event.image.path);
+        XFile finalFile = event.image;
         if (event.isReplace) {
           final result = await replaceCoverImageUseCase(
             ReplaceCoverImageParametersUC(
@@ -279,14 +280,14 @@ class EditInformationBloc
           !event.isReplace &&
           free >= 2) {
         final picked = await picker.pickMultiImage(limit: free);
-        final files = <File>[];
+        final files = <XFile>[];
         var sawGif = false;
         for (final x in picked) {
           if (x.path.toLowerCase().endsWith('.gif')) {
             sawGif = true;
             continue;
           }
-          files.add(File((await Methods().compressFile(xFile: x)).path));
+          files.add(await Methods().compressFile(xFile: x));
         }
         if (sawGif) Methods().showWarningGifDialog();
         if (files.isEmpty) {

@@ -6,7 +6,7 @@ class AddInformationState extends Equatable {
   static const String female = '0';
 
   final TextEditingController name, gender, email;
-  final File? image;
+  final XFile? image;
   final RequestState requestState;
   final String message;
   final GlobalKey<FormState> formKey;
@@ -36,7 +36,7 @@ class AddInformationState extends Equatable {
     String? gender,
     String? email,
     RequestState? requestState,
-    File? image,
+    XFile? image,
     String? message,
     GlobalKey<FormState>? formKey,
     SignInPrefill? kThirdPartyEntity,

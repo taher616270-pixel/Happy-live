@@ -20,7 +20,9 @@ class PickImageBody extends StatelessWidget {
       builder: (context, state) {
         final picked = state.image;
         if (picked != null) {
-          return Image.file(picked, fit: BoxFit.cover);
+          return kIsWeb
+              ? Image.network(picked.path, fit: BoxFit.cover)
+              : Image.file(File(picked.path), fit: BoxFit.cover);
         }
         return UserImage(
           imageSize: 96.w,

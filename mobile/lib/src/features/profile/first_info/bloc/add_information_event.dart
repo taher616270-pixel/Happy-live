@@ -3,7 +3,7 @@ part of 'add_information_bloc.dart';
 sealed class BaseAddInformationEvent extends Equatable {
   final DateTime? dateTime;
   final String? gender;
-  final File? image;
+  final XFile? image;
   final String? name;
   final SignInPrefill? kThirdPartyEntity;
 

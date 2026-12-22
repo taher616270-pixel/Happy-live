@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:general/src/features/profile/domain/entities/profile_params.dart';
 import 'package:general/src/features/profile/profile_end_points.dart';
@@ -65,17 +64,20 @@ class ProfileRemotelyDataSource extends BaseProfileRemotelyDataSource {
     final List<MapEntry<String, MultipartFile>> extraFiles = [];
     for (final entry in params.extraFiles) {
       try {
-        extraFiles.add(
-            MapEntry(entry.key, await MultipartFile.fromFile(entry.value.path)));
+        extraFiles.add(MapEntry(
+            entry.key,
+            MultipartFile.fromBytes(await entry.value.readAsBytes(),
+                filename: entry.value.name)));
       } catch (e) {
         Methods.printLog("Failed to add file: ${entry.value.path} -> $e");
       }
     }
 
-    final File? file = params.image;
+    final XFile? file = params.image;
     data = FormData.fromMap({
       'bio': params.bio,
-      if (file != null) "image": await MultipartFile.fromFile(file.path, filename: file.path.split('/').last),
+      if (file != null)
+        "image": MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name),
       'name': params.name,
       if (params.gender != null) "gender": params.gender,
       // A push token that could not be read is not sent at all: an empty one would wipe the token the server holds.
@@ -114,7 +116,9 @@ class ProfileRemotelyDataSource extends BaseProfileRemotelyDataSource {
   @override
   Future<BaseResponse<String>> replaceCoverImage({required ReplaceCoverImageParametersUC params}) async {
     final data = FormData.fromMap({
-      "new_multi_image": await MultipartFile.fromFile(params.newImage!.path),
+      "new_multi_image": MultipartFile.fromBytes(
+          await params.newImage!.readAsBytes(),
+          filename: params.newImage!.name),
     });
     final response = await dioFactory.post(
       ProfileEndPoints.replaceCoverImage(params.previousImageId!.toString()),

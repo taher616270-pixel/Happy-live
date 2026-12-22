@@ -35,7 +35,7 @@ class _AddInformationPageState extends State<AddInformationPage> {
       if (name != null) di<AddInformationBloc>().add(UsernameEvent(name: name));
       final photo = prefill.photoUrl;
       if (photo != null) {
-        final File image = await Methods().getImageFileFromNetwork(photo);
+        final image = XFile((await Methods().getImageFileFromNetwork(photo)).path);
         di<AddInformationBloc>().add(UserImageEvent(image: image));
       }
       return;

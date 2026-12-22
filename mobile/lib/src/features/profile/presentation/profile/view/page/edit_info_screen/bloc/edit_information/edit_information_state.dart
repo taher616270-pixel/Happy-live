@@ -2,10 +2,10 @@ part of 'edit_information_bloc.dart';
 
 class EditInformationState extends Equatable {
   final TextEditingController name, bio;
-  final File? image;
+  final XFile? image;
 
   /// Cover photos picked and not yet answered by the server.
-  final List<File> newCovers;
+  final List<XFile> newCovers;
   final RequestState requestState;
   final String message;
   final bool isSaveButtonActive;
@@ -27,8 +27,8 @@ class EditInformationState extends Equatable {
     String? name,
     String? bio,
     RequestState? requestState,
-    File? image,
-    List<File>? newCovers,
+    XFile? image,
+    List<XFile>? newCovers,
     String? message,
     bool isImageNull = false,
     bool isCoverImageNull = false,
