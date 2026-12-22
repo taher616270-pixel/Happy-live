@@ -21,6 +21,17 @@ class SyncingMigrateCommand extends MigrateCommand
 {
     public function handle()
     {
+        // The rooms repair must run before migrate, not only in the background
+        // script after it: a migrate that fails on the stuck rooms migration
+        // never reaches the background install, so the repair would never run.
+        if (empty($this->options()['pretend'])) {
+            try {
+                $this->call('rooms:repair-type');
+            } catch (\Throwable $e) {
+                $this->components->warn('rooms:repair-type failed: ' . $e->getMessage());
+            }
+        }
+
         $existing = $this->shouldSync();
 
         try {
