@@ -4,6 +4,7 @@ import 'package:general/src/core/services/notification/notification_service.dart
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io';
+import 'dart:ui' as ui;
 
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -233,9 +234,23 @@ class Methods {
     int quality = 70,
   }) async {
     if (xFile == null) throw Exception("File is null");
-    // The browser has no file system paths to compress between: the picked
-    // photo goes up as it is (the picker already capped its quality).
-    if (kIsWeb) return xFile;
+    // The browser has no file system paths to compress between, and the
+    // server refuses a photo over 5 MB: shrink it in memory instead, the
+    // way the native path compresses to JPEG. A phone photo sent as-is
+    // came back as a bare validation error on the sign-up form.
+    if (kIsWeb) {
+      final bytes = await xFile.readAsBytes();
+      if (bytes.length <= 4 * 1024 * 1024) return xFile;
+      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1024);
+      final frame = await codec.getNextFrame();
+      final data = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+      if (data == null) return xFile;
+      return XFile.fromData(
+        data.buffer.asUint8List(),
+        name: 'photo.png',
+        mimeType: 'image/png',
+      );
+    }
 
     final originalPath = xFile.path;
     final file = File(originalPath);
