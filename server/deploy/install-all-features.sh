@@ -25,7 +25,7 @@ cd "$(dirname "$0")/.." || exit 1
 # The rooms table on this server is missing its type column although the
 # migration that adds it is recorded as run; the room list and the profile
 # both fail on it. Repair it directly, idempotently, before installing.
-php artisan tinker --execute="if (\Illuminate\Support\Facades\Schema::hasTable('rooms') && ! \Illuminate\Support\Facades\Schema::hasColumn('rooms', 'type')) { \Illuminate\Support\Facades\Schema::table('rooms', function (\Illuminate\Database\Schema\Blueprint \$t) { \$t->string('type', 20)->default('audio'); }); echo 'rooms.type repaired'; }" || echo "--- rooms.type repair failed"
+php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 php artisan migrate --force || echo "--- migrate failed"
 
 MARKER="storage/app/features-installed.marker"
