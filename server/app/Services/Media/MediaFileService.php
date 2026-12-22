@@ -144,6 +144,13 @@ class MediaFileService
         }
         $target = Storage::disk($disk);
         if (! $target->exists($folder)) {
+            // a fresh container may ship the disk root read-only for the web user: loosen it and its parents where we own them, then create
+            $root = (string) config('filesystems.disks.' . $disk . '.root', '');
+            foreach ([$root, dirname($root)] as $dir) {
+                if ($dir !== '' && is_dir($dir) && ! is_writable($dir)) {
+                    @chmod($dir, 0777);
+                }
+            }
             $target->makeDirectory($folder);
         }
     }
