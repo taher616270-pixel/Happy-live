@@ -53,7 +53,7 @@ final class PusherSetup
 
     /**
      * Ask Pusher, with the saved App ID, Key, Secret and Cluster, whether they work (a read of the app's channels: it publishes nothing and costs no message).
-     * Only the class and the code of a failure are logged and only a translated sentence comes back, never what Pusher said.
+     * The class, code and a truncated copy of Pusher's answer are logged; only a translated sentence comes back to the panel.
      *
      * @return array{ok:bool,message:string}
      */
@@ -67,7 +67,7 @@ final class PusherSetup
         try {
             $client->getChannels();
         } catch (ApiErrorException $e) {
-            Log::warning('pusher connection test failed', ['error' => $e::class, 'code' => $e->getCode()]);
+            Log::warning('pusher connection test failed', ['error' => $e::class, 'code' => $e->getCode(), 'response' => mb_substr($e->getMessage(), 0, 500)]);
             $code = (int) $e->getCode();
 
             return ['ok' => false, 'message' => match (true) {
