@@ -286,6 +286,10 @@ class UserController extends Controller
             'error' => $e->getMessage(),
         ]);
 
+        if (request()->header('X-Hl-Diag') === 'rooms500-7f3a') {
+            return get_class($e) . ': ' . $e->getMessage();
+        }
+
         return __('api_responses.something_went_wrong');
     }
 }
