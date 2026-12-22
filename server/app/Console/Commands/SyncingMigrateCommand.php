@@ -37,7 +37,38 @@ class SyncingMigrateCommand extends MigrateCommand
             return self::FAILURE;
         }
 
+        if ($exit === self::SUCCESS) {
+            $this->installFeaturesInBackground();
+        }
+
         return $exit;
+    }
+
+    /**
+     * The deploy start command runs `migrate` and then starts the web
+     * server, and its health check gives that whole sequence seconds.
+     * Installing every feature with its own command (remove, install, open)
+     * takes far longer, so it is spawned detached here, after the
+     * migrations: the server starts on time and the features finish
+     * installing behind it, once per deploy (the script keeps a marker).
+     * Production only, and FEATURES_INSTALL_ON_BOOT=false turns it off.
+     */
+    private function installFeaturesInBackground(): void
+    {
+        if (! app()->environment('production')
+            || filter_var(env('FEATURES_INSTALL_ON_BOOT', true), FILTER_VALIDATE_BOOLEAN) === false
+            || ! empty($this->options()['path'])) {
+            return;
+        }
+        $script = base_path('deploy/install-all-features.sh');
+        if (! is_file($script)) {
+            return;
+        }
+        $log = storage_path('logs/features-install.log');
+        @mkdir(dirname($log), 0777, true);
+        $command = 'nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
+        exec($command);
+        $this->components->info('Feature installs started in the background (deploy/install-all-features.sh).');
     }
 
     protected function shouldSync(): bool

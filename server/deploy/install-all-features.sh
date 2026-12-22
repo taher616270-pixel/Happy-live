@@ -21,13 +21,28 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
+# Once per deploy: the marker lives on the container disk, which a new
+# deploy replaces, so a restart does not reinstall and a deploy does.
+MARKER="storage/app/features-installed.marker"
+mkdir -p storage/app storage/logs
+if [ -f "$MARKER" ]; then
+    echo "=== features already installed on this deploy, skipping"
+    exit 0
+fi
+touch "$MARKER"
+
 # voice_rooms and events first (the pages that failed to load), then the
 # rest. Dependencies are installed by the installer itself, in its order.
 FEATURES="voice_rooms events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels live mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
 
 for slug in $FEATURES; do
-    echo "=== $slug: feature:remove $slug --apply --force"
-    php artisan feature:remove "$slug" --apply --force || echo "--- $slug: remove refused, installing over it"
+    # The two pages that failed get the full remove + install; the rest are
+    # installed over themselves (idempotent) so a boot never closes a page
+    # that was working.
+    if [ "$slug" = "voice_rooms" ] || [ "$slug" = "events" ]; then
+        echo "=== $slug: feature:remove $slug --apply --force"
+        php artisan feature:remove "$slug" --apply --force || echo "--- $slug: remove refused, installing over it"
+    fi
     echo "=== $slug: feature:install $slug --apply --force --backup-done"
     if php artisan feature:install "$slug" --apply --force --backup-done; then
         echo "=== $slug: feature:open $slug"
