@@ -109,7 +109,7 @@ class EmailAuthController extends Controller
         if (self::verificationRequired() && $this->sendingIsDown()) {
             return AppError::of('auth.email_send_failed')->response();
         }
-        if ($this->tooManySends('register', $email, (string) $request->ip())) {
+        if ($this->tooManySends('register', $email, $this->senderKey($request))) {
             return AppError::of('common.throttled')->response();
         }
 
@@ -209,7 +209,7 @@ class EmailAuthController extends Controller
         }
 
         $email = EmailCodes::normalize((string) $request->input('email'));
-        if ($this->tooManySends('reset', $email, (string) $request->ip())) {
+        if ($this->tooManySends('reset', $email, $this->senderKey($request))) {
             return AppError::of('common.throttled')->response();
         }
 
@@ -307,6 +307,27 @@ class EmailAuthController extends Controller
     }
 
     /** a send is counted per email and per source address (all emails together); true when either is used up */
+    /**
+     * Who the send cap counts: the device the app names, when it names one.
+     * Behind the deploy proxy every visitor arrives from the proxy's own
+     * address, so counting the request IP alone made twenty sign-ups an
+     * hour the cap for everybody together and new accounts were refused
+     * with no message the app could show. The per-email cap is unchanged.
+     */
+    private function senderKey(Request $request): string
+    {
+        $device = $request->header('X-Device-Token');
+        if (is_string($device) && trim($device) !== '') {
+            return 'device:' . trim($device);
+        }
+        $device = $request->input('device_token');
+        if (is_string($device) && trim($device) !== '') {
+            return 'device:' . trim($device);
+        }
+
+        return (string) $request->ip();
+    }
+
     private function tooManySends(string $purpose, string $email, string $ip): bool
     {
         $emailKey = 'email-auth:' . $purpose . ':' . sha1($email);
