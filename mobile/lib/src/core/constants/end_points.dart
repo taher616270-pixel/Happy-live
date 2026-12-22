@@ -9,9 +9,11 @@ class EndPoints {
 
   // BOOTSTRAP API URL: the app needs this BEFORE it can reach the backend, so it
   // cannot itself come from the backend. It is injected at build time
-  // with an EMPTY neutral default — never a hardcoded host. The build passes the value:
-  //   flutter build ... --dart-define=API_BASE_URL=https://<host>
-  static const domainURL = String.fromEnvironment('API_BASE_URL', defaultValue: '');
+  // (flutter build ... --dart-define=API_BASE_URL=https://<host>); the default
+  // is the Happy Live production server so a build without the define still
+  // reaches the live API instead of calling the web origin.
+  static const domainURL = String.fromEnvironment('API_BASE_URL',
+      defaultValue: 'https://happy-live.ethiodeploy.app');
   static const baseURL = "$domainURL/api";
 
   // Per-app object-storage base. The AUTHORITATIVE value is the
