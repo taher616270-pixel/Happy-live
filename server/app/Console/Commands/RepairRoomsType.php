@@ -23,7 +23,13 @@ class RepairRoomsType extends Command
 
     protected $description = 'Repair the rooms columns and the stuck add_columns_to_rooms migration';
 
-    private const STUCK_MIGRATION = '2024_05_19_105140_add_columns_to_rooms';
+    /** Migrations whose columns this repair guarantees, recorded as run so
+     * migrate proceeds past them instead of failing on a duplicate column
+     * and never reaching everything after them. */
+    private const STUCK_MIGRATIONS = [
+        '2024_05_19_105140_add_columns_to_rooms',
+        '2025_03_10_092302_add_type_and_is_live_to_rooms',
+    ];
 
     public function handle(): int
     {
@@ -51,14 +57,24 @@ class RepairRoomsType extends Command
             $this->info('rooms.type already there');
         }
 
-        if (Schema::hasTable('migrations')
-            && ! DB::table('migrations')->where('migration', self::STUCK_MIGRATION)->exists()) {
-            $batch = (int) DB::table('migrations')->max('batch') + 1;
-            DB::table('migrations')->insert([
-                'migration' => self::STUCK_MIGRATION,
-                'batch' => $batch,
-            ]);
-            $this->info(self::STUCK_MIGRATION . ' recorded as run (its columns are already there)');
+        if (! Schema::hasColumn('rooms', 'is_live')) {
+            Schema::table('rooms', function (Blueprint $table) {
+                $table->boolean('is_live')->default(false);
+            });
+            $this->info('rooms.is_live repaired');
+        }
+
+        if (Schema::hasTable('migrations')) {
+            foreach (self::STUCK_MIGRATIONS as $migration) {
+                if (! DB::table('migrations')->where('migration', $migration)->exists()) {
+                    $batch = (int) DB::table('migrations')->max('batch') + 1;
+                    DB::table('migrations')->insert([
+                        'migration' => $migration,
+                        'batch' => $batch,
+                    ]);
+                    $this->info($migration . ' recorded as run (its columns are already there)');
+                }
+            }
         }
 
         return self::SUCCESS;
