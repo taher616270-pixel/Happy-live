@@ -44,6 +44,7 @@ class PersonalDataAgeAndCountryModeTest extends TestCase
 
         $rules = ProfileUpdateParts::checks(User::factory()->create(), Request::create('/'));
         $this->assertFalse(Validator::make(['birthday' => now()->subYears(10)->toDateString()], ['birthday' => $rules['birthday']])->passes(), 'the edit-profile request refuses it too');
+        $this->assertTrue(Validator::make(['birthday' => '١٩٩٠-٠٥-٠٦'], ['birthday' => $rules['birthday']])->passes(), 'the edit-profile request accepts the Arabic digits the app displays and sends');
     }
 
     public function test_user_mode_is_the_default_and_nothing_is_required_or_locked(): void
