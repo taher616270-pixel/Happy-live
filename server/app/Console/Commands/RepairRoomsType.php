@@ -64,6 +64,28 @@ class RepairRoomsType extends Command
             $this->info('rooms.is_live repaired');
         }
 
+        // room_description: the rename migration (room_intro ->
+        // room_description) never landed on this server, so rooms/mine
+        // 500s and creating a room fails on the missing column. Add it
+        // idempotently and carry the old intro text over.
+        if (! Schema::hasColumn('rooms', 'room_description')) {
+            Schema::table('rooms', function (Blueprint $table) {
+                $table->string('room_description')->nullable()->default('مرحبا بكم في غرفتي');
+            });
+            if (Schema::hasColumn('rooms', 'room_intro')) {
+                DB::statement('UPDATE rooms SET room_description = room_intro WHERE room_description IS NULL');
+            }
+            $this->info('rooms.room_description repaired');
+        }
+
+        // mode: room creation writes it; guarantee it the same way.
+        if (! Schema::hasColumn('rooms', 'mode')) {
+            Schema::table('rooms', function (Blueprint $table) {
+                $table->string('mode')->nullable();
+            });
+            $this->info('rooms.mode repaired');
+        }
+
         if (Schema::hasTable('migrations')) {
             foreach (self::STUCK_MIGRATIONS as $migration) {
                 if (! DB::table('migrations')->where('migration', $migration)->exists()) {

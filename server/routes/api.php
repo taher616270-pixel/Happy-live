@@ -119,6 +119,11 @@ Route::prefix(config('app.api_prefix'))->group(function () {
 
             Route::prefix('config')->group(function () {
                 Route::post('keys-values', [\App\Http\Controllers\Api\V1\ConfigController::class, 'getConfigValues']);
+                // The app's server-driven settings (storage base, realtime
+                // keys, brand texts): VersionController::settings existed
+                // with no route, so every signed-in fetch 404'd and the
+                // realtime/settings state never answered.
+                Route::get('settings', [VersionController::class, 'settings']);
             });
             Route::get('user-app-setting', [UserController::class, 'appSetting'])->middleware('http.cache');
 

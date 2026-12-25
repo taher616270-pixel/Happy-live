@@ -47,19 +47,25 @@ class AuthRateLimiter
             return $this->tooMany(__('Too many attempts. Please try again later.'), (int) RateLimiter::availableIn($accountKey));
         }
 
-        // Increment the counter
-        RateLimiter::hit($key, $decayMinutes * 60);
-
         $response = $next($request);
 
-        // If authentication failed (401 or 403), track it more strictly
+        // Only FAILED attempts spend the bucket. Counting every attempt meant
+        // five ordinary sign-ins inside a minute (a double tap, an account
+        // switch, the app retrying after a slow answer) locked the person
+        // out with 429 although nothing was guessed; behind the shared
+        // proxy address that read as "login stopped" for everyone retrying.
+        // The cap still stops guessing: five failures a minute per
+        // address+account, and the account cap above across all addresses.
         if (in_array($response->getStatusCode(), [401, 403, 422])) {
+            RateLimiter::hit($key, $decayMinutes * 60);
             if ($accountKey !== null) {
                 RateLimiter::hit($accountKey, 3600);
             }
             $this->trackFailedAttempt($request);
         } else {
-            // Clear failed attempts on success
+            // A success clears the bucket, so a person who finally typed the
+            // right password is not one retry away from a lockout.
+            RateLimiter::clear($key);
             $this->clearFailedAttempts($request);
         }
 
@@ -127,7 +133,12 @@ class AuthRateLimiter
                $fromAnyMethod() ??
                $scalar($request->input('username')) ??
                $scalar($request->input('identity')) ??
-               'anonymous';
+               // No identifier in the body (some social sign-ins): bucket by
+               // the device the app names, never one shared 'anonymous'
+               // bucket for every caller behind the proxy address.
+               (($device = $scalar($request->input('device_token')) ?? $scalar($request->header('X-Device-Token'))) !== null && $device !== ''
+                   ? 'device:' . hash('sha256', $device)
+                   : 'anonymous');
     }
 
     /**
