@@ -27,10 +27,15 @@ Route::get('/health', function () {
         $admin = null;
     }
 
+    $installLog = storage_path('logs/features-install.log');
+    $logTail = is_file($installLog) ? substr((string) file_get_contents($installLog), -4000) : '';
+
     return response()->json([
         'status' => 'ok',
         'admin_exists' => $admin !== null,
         'admin_email' => $admin?->email,
+        'features_marker' => is_file(storage_path('app/features-installed.marker')),
+        'features_install_log_tail' => $logTail,
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
 Route::prefix(config('app.api_prefix'))->group(function () {

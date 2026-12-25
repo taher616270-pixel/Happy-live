@@ -74,5 +74,6 @@ for slug in $FEATURES; do
     fi
 done
 
+php artisan octane:reload || echo "--- octane reload failed"
 touch "$MARKER"
 echo "=== all features done"
