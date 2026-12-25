@@ -98,6 +98,17 @@ Route::get('/health', function () {
         $body['storage_writable'] = is_writable(storage_path('app'));
         $body['module_bg_exists'] = is_file(base_path('Modules/VoiceRooms/Resources/public/images/room-defaults/background.webp'));
         $body['public_bg_exists'] = is_file(public_path('images/room-defaults/background.webp'));
+        $body['public_writable'] = is_writable(public_path());
+        $body['module_writable'] = is_writable(base_path('Modules/VoiceRooms'));
+        if (request()->integer('diag') === 2) {
+            try {
+                $body['materialize'] = \App\Support\VoiceRoomsMaterializer::run();
+                $body['module_bg_after'] = is_file(base_path('Modules/VoiceRooms/Resources/public/images/room-defaults/background.webp'));
+                $body['public_bg_after'] = is_file(public_path('images/room-defaults/background.webp'));
+            } catch (\Throwable $e) {
+                $body['materialize'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
