@@ -358,7 +358,7 @@ final class FirstPartyCatalogue
         // or missing payload still breaks the hash exactly as a changed
         // file would.
         $virtual = [];
-        $overlayDir = dirname($root, 2) . '/deploy/voice-rooms-binaries';
+        $overlayDir = dirname($root, 2) . '/app/Support/VoiceRoomsBinaries';
         if (basename($root) === 'VoiceRooms' && is_file($overlayDir . '/files.json') && is_file($overlayDir . '/manifest.json')) {
             $expected = json_decode((string) @file_get_contents($overlayDir . '/files.json'), true);
             $manifest = json_decode((string) @file_get_contents($overlayDir . '/manifest.json'), true);

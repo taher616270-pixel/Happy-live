@@ -44,7 +44,7 @@ Route::get('/images/{dir}/{file}', function (string $dir, string $file) {
         'mic-defaults/lock_seat.png' => 'Modules/VoiceRooms/Resources/public/images/mic-defaults/lock_seat.png',
     ]["{$dir}/{$file}"] ?? null;
     abort_if($wanted === null, 404);
-    $manifest = json_decode((string) @file_get_contents(base_path('deploy/voice-rooms-binaries/manifest.json')), true);
+    $manifest = json_decode((string) @file_get_contents(base_path('app/Support/VoiceRoomsBinaries/manifest.json')), true);
     foreach (is_array($manifest) ? $manifest : [] as $entry) {
         if (($entry['path'] ?? null) === $wanted) {
             $data = base64_decode((string) @file_get_contents(base_path((string) $entry['data'])));
@@ -64,7 +64,7 @@ Route::get('/images/{dir}/{file}', function (string $dir, string $file) {
 })->where(['dir' => 'room-defaults|mic-defaults', 'file' => '[A-Za-z0-9._-]+'])->withoutMiddleware('web')->name('voice-rooms.shipped-picture');
 
 Route::get('/images/special_message.svga', function () {
-    $manifest = json_decode((string) @file_get_contents(base_path('deploy/voice-rooms-binaries/manifest.json')), true);
+    $manifest = json_decode((string) @file_get_contents(base_path('app/Support/VoiceRoomsBinaries/manifest.json')), true);
     foreach (is_array($manifest) ? $manifest : [] as $entry) {
         if (($entry['path'] ?? null) === 'public/images/special_message.svga') {
             $data = base64_decode((string) @file_get_contents(base_path((string) $entry['data'])));

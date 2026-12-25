@@ -42,7 +42,7 @@ php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 php artisan migrate --force || echo "--- migrate failed"
 
-KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/voice-rooms-binaries/manifest.json deploy/voice-rooms-binaries/files.json 2>/dev/null | sha256sum | cut -c1-16)
+KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json 2>/dev/null | sha256sum | cut -c1-16)
 MARKER="storage/app/features-installed-$KEY.marker"
 mkdir -p storage/app storage/logs
 if [ -f "$MARKER" ]; then

@@ -1,0 +1,27 @@
+[
+ {
+  "path": "Modules/VoiceRooms/Resources/public/app-icons/voice_rooms/open_room.webp",
+  "data": "app/Support/VoiceRoomsBinaries/00.b64",
+  "sha256": "52a15a77d82466bff59c7a75bacbdc564201144b3deb5c67a07fe02b62b2d949"
+ },
+ {
+  "path": "public/images/special_message.svga",
+  "data": "app/Support/VoiceRoomsBinaries/01.b64",
+  "sha256": "0995c6ab48326ac41dbc70d7bc5be59b8d6ff3ffc126fefbfee41c09f6ebd3a8"
+ },
+ {
+  "path": "Modules/VoiceRooms/Resources/public/images/room-defaults/background.webp",
+  "data": "app/Support/VoiceRoomsBinaries/02.b64",
+  "sha256": "b9acbbde818dd2df906d0b562e5b13339cb70c553402e7d01ec2574ce0c0d7c2"
+ },
+ {
+  "path": "Modules/VoiceRooms/Resources/public/images/room-level-reward.jpg",
+  "data": "app/Support/VoiceRoomsBinaries/03.b64",
+  "sha256": "6c54a5a76bb701d4aa42024f5bfa58397e7e9a7a4787819b51d9ba1fb80bdbc7"
+ },
+ {
+  "path": "Modules/VoiceRooms/Resources/public/images/room-ready/background_indigo.webp",
+  "data": "app/Support/VoiceRoomsBinaries/04.b64",
+  "sha256": "a24df9ce6ba6378c53a6d6f80ca61c680b61ec6d170c0d0951e9a090548cbb76"
+ }
+]

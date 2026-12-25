@@ -34,7 +34,7 @@ declare(strict_types=1);
  */
 
 $serverRoot = dirname(__DIR__);
-$binariesDir = __DIR__ . '/voice-rooms-binaries';
+$binariesDir = $serverRoot . '/app/Support/VoiceRoomsBinaries';
 $moduleDir = $serverRoot . '/Modules/VoiceRooms';
 $failed = false;
 

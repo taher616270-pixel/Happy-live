@@ -38,7 +38,7 @@ final class VoiceRoomsMaterializer
     public static function run(?string $serverRoot = null): array
     {
         $serverRoot ??= base_path();
-        $binariesDir = $serverRoot . '/deploy/voice-rooms-binaries';
+        $binariesDir = $serverRoot . '/app/Support/VoiceRoomsBinaries';
         $moduleDir = $serverRoot . '/Modules/VoiceRooms';
         $failed = false;
         $lines = [];
