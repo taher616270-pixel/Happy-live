@@ -52,9 +52,18 @@ class _EmailLoginPageState extends State<EmailLoginPage> {
             return;
           }
           AppToast.error(context, state.message.tr());
-        } else if (state.succeeded(EmailAuthStep.login) &&
-            state.session != null) {
-          emailSessionOpener(context, state.session!);
+        } else if (state.succeeded(EmailAuthStep.login)) {
+          final session = state.session;
+          if (session == null) {
+            AppToast.error(context, StringManager.wrongEmailOrPassword.tr());
+          } else {
+            emailSessionOpener(context, session).catchError((Object _) {
+              if (context.mounted) {
+                AppToast.error(
+                    context, StringManager.wrongEmailOrPassword.tr());
+              }
+            });
+          }
         }
       },
       builder: (context, state) => EmailAuthScaffold(

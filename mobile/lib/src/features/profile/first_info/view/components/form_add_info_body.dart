@@ -8,7 +8,12 @@ class _FormAddInfoBody extends StatelessWidget {
   /// What the server lists as still missing: only these fields are asked (the name is always shown, filled with what is known).
   final List<String> missing;
 
-  bool _asks(String field) => missing.contains(field);
+  /// An empty list here means the server's list never reached this screen
+  /// (a direct route entry before my-data answered), not that nothing is
+  /// missing: the gate opens this screen only while something is. Ask for
+  /// every field then, as the full form does, instead of the name alone.
+  bool _asks(String field) =>
+      missing.isEmpty || missing.contains(field);
 
   @override
   Widget build(BuildContext context) {

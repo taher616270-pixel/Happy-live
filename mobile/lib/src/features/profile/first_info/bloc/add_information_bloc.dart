@@ -99,7 +99,20 @@ class AddInformationBloc
             fieldErrors: left.fields,
           ),
         );
-        AppToast.error(event.context, state.message);
+        // The refusal the server named for a field is the readable reason;
+        // the generic message can be empty, which showed a red toast with
+        // nothing to read.
+        final fieldMessage = left.fields.values
+            .expand((messages) => messages)
+            .where((message) => message.trim().isNotEmpty)
+            .firstOrNull;
+        AppToast.error(
+          event.context,
+          fieldMessage ??
+              (state.message.trim().isNotEmpty
+                  ? state.message
+                  : NetworkExceptions.getErrorMessage(left)),
+        );
       },
       (right) {
         Methods.identifyUserForCrashlytics();

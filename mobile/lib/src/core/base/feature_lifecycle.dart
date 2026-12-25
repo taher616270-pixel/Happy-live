@@ -70,16 +70,27 @@ class FeatureLifecycleRunner {
 
   static Future<void> _each(Iterable<FeatureModule> modules,
       Future<void> Function(FeatureLifecycle) call) async {
-    for (final Object module in modules) {
-      if (module is! FeatureLifecycle) continue;
-      try {
-        await call(module).timeout(hookTimeout);
-      } catch (error, stack) {
-        // A feature's hook failing must not block the rest, but it must not be
-        // silent either: say which module and why.
-        debugPrint('FeatureLifecycle: ${module.runtimeType} failed: $error');
-        debugPrintStack(stackTrace: stack, maxFrames: 5);
-      }
-    }
+    // In parallel, not one after another: a hook that hangs on the web
+    // (a plugin with no web side) used to add its whole timeout to every
+    // sign-in, session end and container rebuild, stacked per module, and
+    // the person sat on the login screen long after the server had let
+    // them in. The phases themselves stay ordered (end, rebuild, start);
+    // only the modules within one phase run together, each still isolated
+    // by its own timeout and failure.
+    await Future.wait([
+      for (final Object module in modules)
+        if (module is FeatureLifecycle)
+          () async {
+            try {
+              await call(module).timeout(hookTimeout);
+            } catch (error, stack) {
+              // A feature's hook failing must not block the rest, but it
+              // must not be silent either: say which module and why.
+              debugPrint(
+                  'FeatureLifecycle: ${module.runtimeType} failed: $error');
+              debugPrintStack(stackTrace: stack, maxFrames: 5);
+            }
+          }(),
+    ]);
   }
 }

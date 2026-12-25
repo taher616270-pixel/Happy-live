@@ -68,17 +68,25 @@ class _EmailRegisterPageState extends State<EmailRegisterPage> {
             context.read<EmailAuthBloc>().add(EmailLoginSubmitted(
                 email: _email.text, password: _password.text));
           }
-        } else if ((state.succeeded(EmailAuthStep.login) ||
-                state.succeeded(EmailAuthStep.probe)) &&
-            state.session != null) {
+        } else if (state.succeeded(EmailAuthStep.login) ||
+            state.succeeded(EmailAuthStep.probe)) {
+          final session = state.session;
+          if (session == null) {
+            AppToast.error(context, StringManager.wrongEmailOrPassword.tr());
+            return;
+          }
           // A sign-up: the account was created a moment ago, so it always fills its profile in first
           // (the server's sign-in after the sign-up reports it as no longer first).
-          final session = state.session!;
           emailSessionOpener(
             context,
             LoginResultModel(
                 id: session.id, isFirst: true, authToken: session.authToken),
-          );
+          ).catchError((Object _) {
+            if (context.mounted) {
+              AppToast.error(
+                  context, StringManager.wrongEmailOrPassword.tr());
+            }
+          });
         }
       },
       builder: (context, state) => EmailAuthScaffold(
