@@ -28,16 +28,15 @@ class SyncingMigrateCommand extends MigrateCommand
         // binaries (and prune files the package no longer ships) here,
         // before anything reads the module folder.
         if (empty($this->options()['pretend'])) {
-            $materialize = base_path('deploy/materialize-voice-rooms.php');
-            if (is_file($materialize)) {
-                try {
-                    exec('php ' . escapeshellarg($materialize) . ' 2>&1', $out, $code);
-                    if ($code !== 0) {
-                        $this->components->warn('voice rooms materialize failed: ' . implode("\n", $out));
-                    }
-                } catch (\Throwable $e) {
-                    $this->components->warn('voice rooms materialize failed: ' . $e->getMessage());
+            try {
+                // In-process, not exec(): on the live host the exec never
+                // landed and the folder stayed refused deploy after deploy.
+                $result = \App\Support\VoiceRoomsMaterializer::run();
+                if ($result['failed']) {
+                    $this->components->warn('voice rooms materialize failed: ' . implode("\n", $result['lines']));
                 }
+            } catch (\Throwable $e) {
+                $this->components->warn('voice rooms materialize failed: ' . $e->getMessage());
             }
         }
 

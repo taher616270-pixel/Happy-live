@@ -45,6 +45,26 @@ Route::get('/health', function () {
     $marker = storage_path('app/features-installed-' . substr(hash_final($keyHash), 0, 16) . '.marker');
     $lock = storage_path('app/features-install.lock');
     $lockStale = is_file($lock) && filemtime($lock) < time() - 1800;
+    // The signed voice-rooms folder must match its package or the registry
+    // refuses the module and the rooms tab vanishes. Materializing it used
+    // to depend on exec() from migrate / the background script, which never
+    // landed on this host. Do it in-process here, once, when the shipped
+    // default background is missing, then reload the workers so they boot
+    // with the module registered. Guarded by its own lock so the constant
+    // health calls do not repeat it.
+    $materializeLock = storage_path('app/voice-rooms-materialize.lock');
+    if (! is_file(public_path('images/room-defaults/background.webp'))
+        && (! is_file($materializeLock) || filemtime($materializeLock) < time() - 1800)
+        && app()->environment('production')) {
+        @mkdir(dirname($materializeLock), 0777, true);
+        @touch($materializeLock);
+        try {
+            \App\Support\VoiceRoomsMaterializer::run();
+            \Illuminate\Support\Facades\Artisan::call('octane:reload');
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::critical('voice_rooms.materialize_failed', ['error' => $e->getMessage()]);
+        }
+    }
     if (! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
         @mkdir(dirname($lock), 0777, true);
         @touch($lock);
@@ -72,6 +92,12 @@ Route::get('/health', function () {
         }
         $body['install_marker'] = is_file($marker);
         $body['install_lock_age'] = is_file($lock) ? time() - (int) filemtime($lock) : null;
+        $body['host'] = gethostname();
+        $body['environment'] = app()->environment();
+        $body['exec_available'] = function_exists('exec');
+        $body['storage_writable'] = is_writable(storage_path('app'));
+        $body['module_bg_exists'] = is_file(base_path('Modules/VoiceRooms/Resources/public/images/room-defaults/background.webp'));
+        $body['public_bg_exists'] = is_file(public_path('images/room-defaults/background.webp'));
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
