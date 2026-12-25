@@ -1,5 +1,6 @@
 import 'package:general/src/core/base/app_shell.dart';
 import 'dart:io';
+import 'dart:ui' show PointerDeviceKind;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/cache_clearers.dart';
 import 'package:general/src/core/utils/app_lifecycle_signal.dart';
@@ -92,8 +93,16 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
                         ? (_) => [RouteGenerator.onGenerateRoute(const RouteSettings(name: _devRoute)) ?? RouteGenerator.onGenerateRoute(const RouteSettings(name: Routes.splash))!]
                         : null,
                     onGenerateRoute: RouteGenerator.onGenerateRoute,
+                    // Mouse/trackpad drag too: on web the date wheel and lists
+                    // otherwise ignore a mouse drag entirely.
                     scrollBehavior: const MaterialScrollBehavior().copyWith(
                       overscroll: false,
+                      dragDevices: {
+                        PointerDeviceKind.touch,
+                        PointerDeviceKind.mouse,
+                        PointerDeviceKind.trackpad,
+                        PointerDeviceKind.stylus,
+                      },
                     ),
                     builder:
                         (_, child) => wrapAppRoot(

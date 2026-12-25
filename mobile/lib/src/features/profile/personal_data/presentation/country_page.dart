@@ -123,7 +123,14 @@ class _CountryPickerPageState extends State<CountryPickerPage> {
                       itemBuilder: (context, index) => _CountryRow(
                         country: shown[index],
                         selected: shown[index].id == state.selectedId,
-                        onTap: state.editable && state.mineLoaded ? () => _cubit.select(shown[index].id ?? 0) : null,
+                        onTap: state.editable && state.mineLoaded
+                            ? () {
+                                _cubit.select(shown[index].id ?? 0);
+                                // Pick-only (sign-up form): the tap itself
+                                // applies and returns, no confirm needed.
+                                if (widget.pickOnly) _save();
+                              }
+                            : null,
                       ),
                     ),
                   ),

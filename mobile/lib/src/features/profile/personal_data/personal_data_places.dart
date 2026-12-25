@@ -110,9 +110,13 @@ class _BirthdayFieldState extends State<_BirthdayField> {
       focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppRole.actionInk)),
       errorBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppRole.danger)),
       onTap: () async {
+        final now = DateTime.now();
         final picked = await AppDatePicker.show(
           context,
-          initial: _parse(_controller.text),
+          // Empty starts 25 years back (an adult date the wheel can move
+          // from), never today, and the wheel cannot pass today.
+          initial: _parse(_controller.text) ?? DateTime(now.year - 25, now.month, now.day),
+          max: now,
           title: PersonalDataStrings.modifyBirthday.tr(),
         );
         if (picked != null) widget.onChanged(birthdayFieldKey, DateFormat("yyyy-MM-dd").format(picked));
