@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:general/src/core/base/app_features.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/payload_keys.dart';
@@ -65,6 +67,12 @@ class ConfigModel extends Equatable {
     // Which features the server has switched on (absent = open). Same shape of
     // side effect as the line above: the table is global state.
     AppFeatures.applyFromJson(json['features']);
+    // Keep the table on the phone: the next cold start restores it before
+    // the server answers, so a waking server never hides installed tabs.
+    if (json['features'] is Map) {
+      HiveManager().saveData(KeysManager.USER_BOX,
+          KeysManager.FEATURES_TABLE_KEY, jsonEncode(json['features']));
+    }
 
     return ConfigModel(
       isAuth: parseValue<bool>(json['is_auth'], false),

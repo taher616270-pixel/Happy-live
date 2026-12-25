@@ -29,6 +29,9 @@ class KeysManager {
 
   //* [Config Keys]
   static const String APP_URL_KEY = "app_url";
+  /// Last `features` table from app-check, JSON-encoded. Restored on cold
+  /// start so a slow/waking server cannot hide installed feature tabs.
+  static const String FEATURES_TABLE_KEY = "features_table";
 
   /// Keys an older app wrote and no code reads any more; [applyCachedConfig] clears them once from the phone. Written in pieces on purpose: the
   /// architecture ratchet keeps the old theme names out of the code, and this is the one place that has to name the retired key.

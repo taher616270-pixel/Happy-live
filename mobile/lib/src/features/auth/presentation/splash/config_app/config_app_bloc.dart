@@ -1,4 +1,6 @@
+import 'package:general/src/core/base/app_features.dart';
 import 'package:general/src/core/base/payload_keys.dart';
+import 'dart:convert';
 import 'dart:async';
 import 'package:general/src/core/utils/login_video_store.dart';
 import 'package:general/src/features/auth/data/model/config_model.dart';
@@ -67,7 +69,6 @@ class ConfigAppBloc extends Bloc<BaseConfigAppEvent, ConfigAppState> {
     // again only holds the user on the splash.
     for (var attempt = 0;
         attempt < 2 &&
-            !kIsWeb &&
             isTransientConfigFailure(result.fold((l) => l, (_) => null)) &&
             clock.elapsed + retryDelay < retryBudget;
         attempt++) {
@@ -170,6 +171,17 @@ void applyCachedConfig() {
   }
   // Whatever a feature keeps from the last answer is put back by its owner.
   PayloadKeys.replayKept();
+  // The last features table the server sent: restored before it answers
+  // again, so installed tabs (voice rooms) never vanish while it wakes.
+  final keptFeatures = HiveManager()
+      .getData<String>(KeysManager.USER_BOX, KeysManager.FEATURES_TABLE_KEY);
+  if (keptFeatures != null && keptFeatures.isNotEmpty) {
+    try {
+      AppFeatures.applyFromJson(jsonDecode(keptFeatures));
+    } catch (_) {
+      // A damaged cache reopens everything, exactly as no table does.
+    }
+  }
 }
 
 // Cache config values
