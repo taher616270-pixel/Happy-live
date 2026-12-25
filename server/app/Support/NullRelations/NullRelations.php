@@ -43,6 +43,12 @@ final class NullRelations
             }
         }
 
+        // The rooms list eager-loads owner.medals.achievementLevel.achievement;
+        // the medals/achievements feature is not in this checkout, so no module
+        // lists the twin and the whole rooms page 500s on the missing relation.
+        // Answer "no medals" from the base until that feature is supplied.
+        $all['App\\Models\\User'] = ($all['App\\Models\\User'] ?? []) + ['medals' => 'many'];
+
         return $all;
     }
 }
