@@ -14,6 +14,18 @@ class ProfileNameRequest extends FormRequest
 {
     use RequestTrait;
 
+    protected function prepareForValidation(): void
+    {
+        // The web first-info form shows the picked day first (25-12-2001) and
+        // some builds send it exactly as shown; read that order in the base
+        // and hand the profile feature Y-m-d. (Editing the profile module
+        // itself breaks its signed hash and refuses profile + voice_rooms.)
+        $birthday = $this->input('birthday');
+        if (is_string($birthday) && preg_match('/\A(\d{2})[-\/](\d{2})[-\/](\d{4})\z/D', trim($birthday), $m) === 1) {
+            $this->merge(['birthday' => $m[3].'-'.$m[2].'-'.$m[1]]);
+        }
+    }
+
     public function authorize()
     {
         return true;
