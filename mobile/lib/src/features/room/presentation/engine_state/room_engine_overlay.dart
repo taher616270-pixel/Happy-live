@@ -1,7 +1,9 @@
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/room/presentation/component/room_header/room_header.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart';
 import 'package:general/src/features/room/presentation/component/widgets/room_background.dart';
 import 'package:general/src/features/room/presentation/engine_state/room_engine_state.dart';
+import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart';
 
@@ -45,7 +47,32 @@ class RoomEngineOverlay extends StatelessWidget {
         final top = topOffset();
         // A Material of its own: this layer is laid over the kit's body outside any page, and a Text with no Material above it falls back to the
         // framework's debug style (a huge yellow-underlined line), which is what the bottom bar's message box showed.
-        return Positioned.fill(
+        // The kit draws the header only with its body, after the token: until then its grey skeleton strip sits where the
+        // header belongs (measured on web with no UTD keys set: seats and bar from this layer, a grey strip and no header
+        // above them). So this layer draws the room's own background and header over that strip too, in the same place
+        // the kit will draw them once connected.
+        return Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: top,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const RoomBackground(),
+                  Material(
+                    type: MaterialType.transparency,
+                    child: RoomHeader(
+                      imageColorEntity: RoomData.instance.room.ownerImageColor,
+                      specialIdImage: RoomData.instance.room.ownerSpecialId ?? '',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Positioned.fill(
           top: top,
           child: Material(
             type: MaterialType.transparency,
@@ -76,6 +103,8 @@ class RoomEngineOverlay extends StatelessWidget {
               ],
             ),
           ),
+            ),
+          ],
         );
       },
     );
