@@ -62,10 +62,38 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeMetrics() {
+    // The design size below follows the window's aspect, so a resize re-derives it.
+    if (mounted) setState(() {});
+  }
+
+  /// The portrait design (400x900) the packages are drawn at. On a window much wider than that aspect (a desktop
+  /// browser, 1920x959 in the live view) a fixed 400 width makes the width scale 4.8 while the height scale stays
+  /// 1.07: every .w width, icon and avatar balloons 4.8x inside .h heights that barely grow, so fixed-height
+  /// pieces clip their own contents (the room owner capsule is 50.h tall around a 40.w picture and the name/UID
+  /// lines, clipBehavior hardEdge; the message box is 44.h around an iconSm.w icon and 14.sp text). Widening the
+  /// design width on such windows keeps the two scales equal, so the design keeps its proportions at any window
+  /// size. Phone-shaped windows keep the design exactly as drawn.
+  Size get _designSize {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return const Size(400, 900);
+    final view = views.first;
+    if (view.devicePixelRatio <= 0) return const Size(400, 900);
+    final size = view.physicalSize / view.devicePixelRatio;
+    if (size.height <= 0 || size.width / size.height <= 400 / 900 * 1.15) {
+      return const Size(400, 900);
+    }
+    return Size(size.width * 900 / size.height, 900);
+  }
+
+  @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(400, 900),
+      designSize: _designSize,
       minTextAdapt: true,
+      // minTextAdapt alone does not govern .sp: the default fontSizeResolver is FontSizeResolvers.width, so text
+      // followed the width scale (12.sp name at 4.8x) whatever minTextAdapt said. Radius is the smaller scale.
+      fontSizeResolver: FontSizeResolvers.radius,
       splitScreenMode: true,
       ensureScreenSize: true,
       useInheritedMediaQuery: true,
