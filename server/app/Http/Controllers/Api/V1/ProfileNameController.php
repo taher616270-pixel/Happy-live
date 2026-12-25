@@ -22,6 +22,16 @@ class ProfileNameController extends Controller
     {
         $me = $request->user();
 
+        // The web first-info form shows the picked day first (25-12-2001) and
+        // some builds send it exactly as shown; read that order here in the
+        // base and hand the profile feature Y-m-d, instead of refusing the
+        // submit. (Editing the profile module itself breaks its signed hash
+        // and the registry then refuses profile and voice_rooms with it.)
+        $birthday = $request->input('birthday');
+        if (is_string($birthday) && preg_match('/\A(\d{2})[-\/](\d{2})[-\/](\d{4})\z/D', trim($birthday), $m) === 1) {
+            $request->merge(['birthday' => $m[3].'-'.$m[2].'-'.$m[1]]);
+        }
+
         $validator = Validator::make($request->all(), ProfileUpdateParts::checks($me, $request));
         if ($validator->fails()) {
             return Common::apiResponse(0, __('api_responses.validation_error'), $validator->errors());
