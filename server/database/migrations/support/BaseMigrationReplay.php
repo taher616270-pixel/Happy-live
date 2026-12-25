@@ -332,6 +332,22 @@ final class BaseMigrationReplay
             $path = $moved[0] ?? $path;
         }
 
+        if (! is_file($path)) {
+            // The replay copy is gone with the base history it stood for (the
+            // Mall wrapper for 2026_10_09_110100: no copy in the module, no
+            // file in database/migrations). Requiring a missing file failed
+            // every migrate at boot and blocked every later migration behind
+            // it. The columns it added are read by no code here; warn loudly
+            // and let the wrapper record as done instead of wedging boot.
+            \Illuminate\Support\Facades\Log::warning("BaseMigrationReplay: {$name} has no replay copy on this server; skipping its replay.");
+
+            return new class {
+                public function up(): void
+                {
+                }
+            };
+        }
+
         $migration = require $path;
 
         return is_object($migration) ? $migration : new $class();

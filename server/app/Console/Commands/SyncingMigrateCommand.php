@@ -21,6 +21,26 @@ class SyncingMigrateCommand extends MigrateCommand
 {
     public function handle()
     {
+        // The signed voice rooms folder must match its package before Octane
+        // boots, or the registry refuses the module and every rooms route
+        // answers 404 in workers that booted too early. The start command
+        // runs migrate before the web server, so materialize the shipped
+        // binaries (and prune files the package no longer ships) here,
+        // before anything reads the module folder.
+        if (empty($this->options()['pretend'])) {
+            $materialize = base_path('deploy/materialize-voice-rooms.php');
+            if (is_file($materialize)) {
+                try {
+                    exec('php ' . escapeshellarg($materialize) . ' 2>&1', $out, $code);
+                    if ($code !== 0) {
+                        $this->components->warn('voice rooms materialize failed: ' . implode("\n", $out));
+                    }
+                } catch (\Throwable $e) {
+                    $this->components->warn('voice rooms materialize failed: ' . $e->getMessage());
+                }
+            }
+        }
+
         // The rooms repair must run before migrate, not only in the background
         // script after it: a migrate that fails on the stuck rooms migration
         // never reaches the background install, so the repair would never run.

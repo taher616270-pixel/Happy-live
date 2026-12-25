@@ -23,40 +23,12 @@ cd "$(dirname "$0")/.." || exit 1
 # The voice rooms 1.5.251 binary assets (default room background, mic/level
 # pictures, special-message SVGA) travel base64 in deploy/voice-rooms-binaries
 # because the push route is text-only. Materialize them byte for byte (SHA-256
-# verified) before any artisan command reads the signed module folder: without
-# them the module fingerprint fails and the rooms stay closed.
-php -r '
-foreach (json_decode(file_get_contents("deploy/voice-rooms-binaries/manifest.json"), true) as $e) {
-    $data = base64_decode(file_get_contents($e["data"]));
-    if (hash("sha256", $data) !== $e["sha256"]) { fwrite(STDERR, "voice-rooms binary sha mismatch: {$e["path"]}\n"); continue; }
-    if (!is_dir(dirname($e["path"]))) mkdir(dirname($e["path"]), 0775, true);
-    file_put_contents($e["path"], $data);
-}
-// Files the 1.5.251 package no longer ships (sim commands, retired tests):
-// the signed folder must match the package exactly, and the push route
-// cannot delete, so they are removed here at boot instead.
-foreach ([
-    "Modules/VoiceRooms/Console/Commands/SimEngine.php",
-    "Modules/VoiceRooms/Console/Commands/SimulateActivity.php",
-    "Modules/VoiceRooms/Tests/Feature/Admin/RoomBoomWinnersPageTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Gifts/Regression/YoussefRankingFeedCallersTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomBoomAfterCommitGuardTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomBoomVoiceRoomOnlyTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomLuckyPlaceRoomBoomGuardTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Pk/PKWorkEndedBattleTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Pk/PkMicsSnapshotReadsRawMicrophoneColumnTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomCoverImagePathXssTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomsPortalScopeGuardTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Regression/Issue380ModulesExceptionLeakTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Room/CinemaSavedLayoutGapTest.php",
-    "Modules/VoiceRooms/Tests/Feature/RoomBoomRewardMissingTargetTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Youtube/YoutubeApiTest.php",
-    "Modules/VoiceRooms/Tests/Feature/Youtube/YoutubeStatusModeGuardTest.php",
-] as $gone) {
-    if (is_file($gone)) unlink($gone);
-}
-echo "=== voice rooms binaries materialized\n";
-' || echo "--- voice rooms binaries failed"
+# verified) and prune the module folder to the shipped package before any
+# artisan command reads the signed folder: without them the module fingerprint
+# fails, the registry refuses voice_rooms and the rooms routes answer 404.
+# SyncingMigrateCommand already ran this before Octane booted; running it
+# again here is idempotent and covers the health-triggered path.
+php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 
 # Once per deploy: the marker lives on the container disk, which a new
 # deploy replaces, so a restart does not reinstall and a deploy does.
@@ -70,6 +42,10 @@ MARKER="storage/app/features-installed.marker"
 mkdir -p storage/app storage/logs
 if [ -f "$MARKER" ]; then
     echo "=== features already installed on this deploy, skipping"
+    # The web workers may have booted before the materialize above (a restart
+    # on the same disk): they hold the registry refusal of the un-materialized
+    # signed folder and the rooms stay 404. Reload so they re-read it.
+    php artisan octane:reload || echo "--- octane reload failed"
     exit 0
 fi
 
