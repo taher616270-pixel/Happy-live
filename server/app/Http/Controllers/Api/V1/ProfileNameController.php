@@ -22,19 +22,32 @@ class ProfileNameController extends Controller
     {
         $me = $request->user();
 
-        // The web first-info form shows the picked day first (25-12-2001) and
-        // some builds send it exactly as shown; read that order here in the
-        // base and hand the profile feature Y-m-d, instead of refusing the
+        // The web first-info form shows the picked day first (25-12-2001),
+        // in Arabic-Indic digits on an Arabic build (٢٥-١٢-٢٠٠١), and some
+        // builds send it exactly as shown; read that order here in the base
+        // and hand the profile feature Y-m-d, instead of refusing the
         // submit. (Editing the profile module itself breaks its signed hash
         // and the registry then refuses profile and voice_rooms with it.)
         $birthday = $request->input('birthday');
-        if (is_string($birthday) && preg_match('/\A(\d{2})[-\/](\d{2})[-\/](\d{4})\z/D', trim($birthday), $m) === 1) {
-            $request->merge(['birthday' => $m[3].'-'.$m[2].'-'.$m[1]]);
+        if (is_string($birthday)) {
+            $ascii = strtr(trim($birthday), [
+                '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
+                '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9',
+                '۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4',
+                '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            ]);
+            if (preg_match('/\A(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})\z/D', $ascii, $m) === 1) {
+                $request->merge(['birthday' => sprintf('%04d-%02d-%02d', $m[3], $m[2], $m[1])]);
+            } elseif ($ascii !== trim($birthday)) {
+                $request->merge(['birthday' => $ascii]);
+            }
         }
 
         $validator = Validator::make($request->all(), ProfileUpdateParts::checks($me, $request));
         if ($validator->fails()) {
-            return Common::apiResponse(0, __('api_responses.validation_error'), $validator->errors());
+            // The one error body, with every field named in `fields`: the app
+            // shows the field's own message instead of a bare generic toast.
+            return \App\Errors\AppError::validation($validator->errors());
         }
 
         try {
