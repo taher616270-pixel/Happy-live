@@ -44,25 +44,10 @@ Route::get('/health', function () {
         }
     }
 
-    $installLog = storage_path('logs/features-install.log');
-    $logTail = is_file($installLog) ? substr((string) file_get_contents($installLog), -4000) : '';
-
     return response()->json([
         'status' => 'ok',
         'admin_exists' => $admin !== null,
         'admin_email' => $admin?->email,
-        'features_marker' => is_file(storage_path('app/features-installed.marker')),
-        'features_lock' => is_file(storage_path('app/features-install.lock')),
-        'environment' => app()->environment(),
-        'exec_available' => function_exists('exec'),
-        'features_install_log_tail' => $logTail,
-        'laravel_log_tail' => (function () { $out = []; foreach (glob(storage_path('logs/*.log')) ?: [] as $f) { $lines = preg_grep('/SQLSTATE|production\\.ERROR|production\\.CRITICAL|exception|doesn.t exist|Unknown column|Base table/', explode(chr(10), (string) file_get_contents($f))) ?: []; $out[basename($f)] = array_slice(array_values($lines), -25); } return $out; })(),
-        'rooms_columns' => (function () { try { return \Illuminate\Support\Facades\Schema::getColumnListing('rooms'); } catch (\Throwable $e) { return $e->getMessage(); } })(),
-        'tables_probe' => (function () { $out = []; foreach (['room_visitors','room_level_tiers','room_levels','room_categories','medals','user_medals','achievements','achievement_levels','box_uses','room_backgrounds','agencies','profiles','countries','entered_rooms','room_microphones','level_tiers','f_voice_rooms__reports','room_private_messages'] as $t) { try { $out[$t] = \Illuminate\Support\Facades\Schema::hasTable($t); } catch (\Throwable $e) { $out[$t] = $e->getMessage(); } } return $out; })(),
-        'replay_migrations' => (function () { try { return \Illuminate\Support\Facades\DB::table('migrations')->where('migration', 'like', '%replay%')->pluck('migration')->all(); } catch (\Throwable $e) { return $e->getMessage(); } })(),
-        'rooms_probe' => (function () { try { $req = request(); $user = \App\Models\User::find(23); $req->setUserResolver(fn () => $user); $rooms = app(\Modules\VoiceRooms\Domain\Repositories\RoomRepository::class)->all($req); return ['ok' => true, 'total' => $rooms->total()]; } catch (\Throwable $e) { return ['ok' => false, 'error' => get_class($e).': '.$e->getMessage(), 'at' => $e->getFile().':'.$e->getLine()]; } })(),
-        'enter_probe' => (function () { try { $user = \App\Models\User::find(23); $room = \Modules\VoiceRooms\Entities\Room::find(1); $req = request(); $req->setUserResolver(fn () => $user); $resp = app(\Modules\VoiceRooms\Domain\Services\EnteranceRoomServices::class)->enterRoom($user, $req, null, $room); return ['status' => $resp->getStatusCode(), 'body' => substr($resp->getContent(), 0, 500)]; } catch (\Throwable $e) { return ['error' => get_class($e).': '.$e->getMessage(), 'at' => $e->getFile().':'.$e->getLine()]; } })(),
-        'registry_failed' => (function () { try { return \App\Features\FeatureRegistry::make()->failed(); } catch (\Throwable $e) { return ['error' => $e->getMessage()]; } })(),
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
 Route::prefix(config('app.api_prefix'))->group(function () {
