@@ -398,6 +398,14 @@ class _CacheImageWidgetState extends State<CacheImageWidget> {
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         if (widget.skipLoadingPlaceholder ?? false) return child;
+        // A full-screen picture (the room background) must never sit on a
+        // grey shimmer while it loads: the shimmer fills the screen behind
+        // the room header, and the header's light ink vanishes on it (the
+        // grey strip over the room). The <img> paints progressively, so a
+        // transparent placeholder is enough.
+        final fullScreen =
+            (widget.width ?? 0) >= 300 || (widget.height ?? 0) >= 300;
+        if (fullScreen) return child;
         return widget.isStopLoadingAndError && !widget.hideStates
             ? _buildShimmer()
             : const SizedBox();
