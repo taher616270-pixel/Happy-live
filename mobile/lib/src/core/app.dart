@@ -63,33 +63,36 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
 
   @override
   void didChangeMetrics() {
-    // The design size below follows the window's aspect, so a resize re-derives it.
+    // The portrait constraint below follows the window's aspect, so a resize re-derives it.
     if (mounted) setState(() {});
   }
 
-  /// The portrait design (400x900) the packages are drawn at. On a window much wider than that aspect (a desktop
-  /// browser, 1920x959 in the live view) a fixed 400 width makes the width scale 4.8 while the height scale stays
-  /// 1.07: every .w width, icon and avatar balloons 4.8x inside .h heights that barely grow, so fixed-height
-  /// pieces clip their own contents (the room owner capsule is 50.h tall around a 40.w picture and the name/UID
-  /// lines, clipBehavior hardEdge; the message box is 44.h around an iconSm.w icon and 14.sp text). Widening the
-  /// design width on such windows keeps the two scales equal, so the design keeps its proportions at any window
-  /// size. Phone-shaped windows keep the design exactly as drawn.
-  Size get _designSize {
-    final views = WidgetsBinding.instance.platformDispatcher.views;
-    if (views.isEmpty) return const Size(400, 900);
-    final view = views.first;
-    if (view.devicePixelRatio <= 0) return const Size(400, 900);
-    final size = view.physicalSize / view.devicePixelRatio;
-    if (size.height <= 0 || size.width / size.height <= 400 / 900 * 1.15) {
-      return const Size(400, 900);
-    }
-    return Size(size.width * 900 / size.height, 900);
-  }
-
+  /// The packages are drawn for a portrait phone (400x900): the rooms grid is a fixed 2 columns at aspect 0.9,
+  /// so its cards take half the window width each, and the seat rows size seats from the window width. On a wide
+  /// desktop browser that stretches the design across the whole window (giant room cards, seats spread in pairs).
+  /// Widening the design size to match (the previous fix) kept the scales equal but still laid the portrait
+  /// design out at desktop width. Instead the app itself is constrained to the portrait aspect, centred, and
+  /// MediaQuery reports that constrained size, so ScreenUtil and every width-based layout see a phone-shaped
+  /// window at any browser size. Phone-shaped windows are untouched.
   @override
   Widget build(BuildContext context) {
-    return ScreenUtilInit(
-      designSize: _designSize,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxWidth = constraints.maxWidth;
+        final maxHeight = constraints.maxHeight;
+        final isWide = maxHeight > 0 && maxWidth / maxHeight > 400 / 900 * 1.15;
+        final appWidth = isWide ? maxHeight * 400 / 900 : maxWidth;
+        final mediaQuery = MediaQuery.of(context).copyWith(size: Size(appWidth, maxHeight));
+        return ColoredBox(
+          color: const Color(0xFF000000),
+          child: Center(
+            child: SizedBox(
+              width: appWidth,
+              height: maxHeight,
+              child: MediaQuery(
+                data: mediaQuery,
+                child: ScreenUtilInit(
+                  designSize: const Size(400, 900),
       minTextAdapt: true,
       // minTextAdapt alone does not govern .sp: the default fontSizeResolver is FontSizeResolvers.width, so text
       // followed the width scale (12.sp name at 4.8x) whatever minTextAdapt said. Radius is the smaller scale.
@@ -144,7 +147,13 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
                         ),
                   ),
                 ),
+                ),
+              ),
+            ),
           ),
+          ),
+        );
+      },
     );
   }
 }
