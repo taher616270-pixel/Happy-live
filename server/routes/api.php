@@ -57,6 +57,8 @@ Route::get('/health', function () {
         'exec_available' => function_exists('exec'),
         'features_install_log_tail' => $logTail,
         'laravel_log_tail' => (function () { $out = []; foreach (glob(storage_path('logs/*.log')) ?: [] as $f) { $lines = preg_grep('/SQLSTATE|production\\.ERROR|production\\.CRITICAL|exception|doesn.t exist|Unknown column|Base table/', explode(chr(10), (string) file_get_contents($f))) ?: []; $out[basename($f)] = array_slice(array_values($lines), -25); } return $out; })(),
+        'rooms_columns' => (function () { try { return \Illuminate\Support\Facades\Schema::getColumnListing('rooms'); } catch (\Throwable $e) { return $e->getMessage(); } })(),
+        'tables_probe' => (function () { $out = []; foreach (['room_visitors','room_level_tiers','room_levels','room_categories','medals','user_medals','achievements','achievement_levels','box_uses','room_backgrounds','agencies','profiles','countries','entered_rooms','room_microphones'] as $t) { try { $out[$t] = \Illuminate\Support\Facades\Schema::hasTable($t); } catch (\Throwable $e) { $out[$t] = $e->getMessage(); } } return $out; })(),
         'registry_failed' => (function () { try { return \App\Features\FeatureRegistry::make()->failed(); } catch (\Throwable $e) { return ['error' => $e->getMessage()]; } })(),
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
