@@ -30,15 +30,20 @@ cd "$(dirname "$0")/.." || exit 1
 # again here is idempotent and covers the health-triggered path.
 php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 
-# Once per deploy: the marker lives on the container disk, which a new
-# deploy replaces, so a restart does not reinstall and a deploy does.
+# Once per install-script/package state: the container disk survives a
+# redeploy on this host, so a plain marker from an older deploy skipped
+# install/open entirely and the rooms tab stayed gone after 1.5.251.
+# Key the marker by the hash of this script, the materializer and the
+# voice-rooms package manifest: any of them changing reinstalls, a plain
+# restart of the same deploy still skips.
 # The rooms table on this server is missing its type column although the
 # migration that adds it is recorded as run; the room list and the profile
 # both fail on it. Repair it directly, idempotently, before installing.
 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 php artisan migrate --force || echo "--- migrate failed"
 
-MARKER="storage/app/features-installed.marker"
+KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/voice-rooms-binaries/manifest.json deploy/voice-rooms-binaries/files.json 2>/dev/null | sha256sum | cut -c1-16)
+MARKER="storage/app/features-installed-$KEY.marker"
 mkdir -p storage/app storage/logs
 if [ -f "$MARKER" ]; then
     echo "=== features already installed on this deploy, skipping"
@@ -81,6 +86,9 @@ fi
 php artisan feature:assets || echo "--- feature assets failed"
 echo "=== voice_rooms: php artisan feature:open voice_rooms"
 php artisan feature:open voice_rooms || echo "--- voice_rooms: open failed"
+# Freeze the registry from the repaired folder (materialize dropped the
+# old frozen refusal) so workers boot with voice_rooms registered.
+php artisan feature:cache || echo "--- feature cache failed"
 echo "=== voice_rooms: php artisan octane:reload"
 php artisan octane:reload || echo "--- voice_rooms: octane reload failed"
 
