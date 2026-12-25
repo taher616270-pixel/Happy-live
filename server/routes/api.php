@@ -56,6 +56,7 @@ Route::get('/health', function () {
         'environment' => app()->environment(),
         'exec_available' => function_exists('exec'),
         'features_install_log_tail' => $logTail,
+        'registry_failed' => (function () { try { return \App\Features\FeatureRegistry::make()->failed(); } catch (\Throwable $e) { return ['error' => $e->getMessage()]; } })(),
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
 Route::prefix(config('app.api_prefix'))->group(function () {
