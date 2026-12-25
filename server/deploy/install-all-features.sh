@@ -38,6 +38,12 @@ fi
 
 # voice_rooms and events first (the pages that failed to load), then the
 # rest. Dependencies are installed by the installer itself, in its order.
+# A previous deploy removed voice_rooms/events and its install then failed,
+# leaving the rooms pages 404. Reopen them first so the pages come back at
+# once; the install below then runs over the open feature.
+php artisan feature:open voice_rooms || echo "--- voice_rooms: reopen failed"
+php artisan feature:open events || echo "--- events: reopen failed"
+
 FEATURES="voice_rooms events animated_media advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
 
 for slug in $FEATURES; do
@@ -53,7 +59,8 @@ for slug in $FEATURES; do
         echo "=== $slug: feature:open $slug"
         php artisan feature:open "$slug" || echo "--- $slug: open failed"
     else
-        echo "--- $slug: INSTALL FAILED"
+        echo "--- $slug: INSTALL FAILED, opening anyway so its pages stay up"
+        php artisan feature:open "$slug" || echo "--- $slug: open failed"
     fi
 done
 
