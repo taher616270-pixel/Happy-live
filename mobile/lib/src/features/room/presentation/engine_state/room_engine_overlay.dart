@@ -25,7 +25,8 @@ class RoomEngineOverlay extends StatelessWidget {
   /// The mode the room entered with; null draws no seats.
   final UTDRoomMode? mode;
 
-  /// Where the header ends: the overlay covers only what is under it.
+  /// Where the kit's header ends. Kept for the caller; the overlay no longer sizes itself by it (see build: the
+  /// fallback value is shorter than the header and clipped it), it lays the header out at its natural height instead.
   final double Function() topOffset;
   final VoidCallback onRetry;
 
@@ -44,65 +45,47 @@ class RoomEngineOverlay extends StatelessWidget {
         // the mode's layout, the bar), instead of the kit's grey skeleton, until the token brings the people.
         final instant = state.status == RoomEngineStatus.connecting && !state.bodyShown && state.attempt == 0;
         if (state.status != RoomEngineStatus.failed && !retrying && !instant) return const SizedBox.shrink();
-        final top = topOffset();
         // A Material of its own: this layer is laid over the kit's body outside any page, and a Text with no Material above it falls back to the
         // framework's debug style (a huge yellow-underlined line), which is what the bottom bar's message box showed.
         // The kit draws the header only with its body, after the token: until then its grey skeleton strip sits where the
         // header belongs (measured on web with no UTD keys set: seats and bar from this layer, a grey strip and no header
         // above them). So this layer draws the room's own background and header over that strip too, in the same place
-        // the kit will draw them once connected.
+        // the kit will draw them once connected: the kit puts headerWidget first in its Column at the very top with no
+        // SafeArea of its own (utd_audio_room.dart:737-741), and RoomHeader carries its own top padding (35.h,
+        // room_header.dart:65). This layer therefore lays out the same Column and lets the header take its natural
+        // height. It must not squeeze the header into a strip of height topOffset(): before the kit's header has laid
+        // out, topOffset falls back to padding.top + 96 (room_screen.dart:131), which on web is 96 — shorter than the
+        // header itself (35.h padding + the 50.h owner capsule + the rank/visitors row), so the strip clipped the
+        // share/exit circles, the rank, the visitors and the capsule's UID line.
         return Stack(
           children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: top,
-              child: Stack(
-                fit: StackFit.expand,
+            const Positioned.fill(child: RoomBackground()),
+            Material(
+              type: MaterialType.transparency,
+              child: Column(
+                key: ValueKey(instant ? 'room_engine_instant' : 'room_engine_failed'),
                 children: [
-                  const RoomBackground(),
-                  Material(
-                    type: MaterialType.transparency,
-                    child: RoomHeader(
-                      imageColorEntity: RoomData.instance.room.ownerImageColor,
-                      specialIdImage: RoomData.instance.room.ownerSpecialId ?? '',
+                  RoomHeader(
+                    imageColorEntity: RoomData.instance.room.ownerImageColor,
+                    specialIdImage: RoomData.instance.room.ownerSpecialId ?? '',
+                  ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const ClampingScrollPhysics(),
+                      child: Column(
+                        children: [
+                          if (mode != null) _seats(context, mode!),
+                          if (!instant) ...[
+                            AppSpace.lg.hBox,
+                            _Notice(onRetry: onRetry, retrying: retrying),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
+                  bottomBar,
                 ],
               ),
-            ),
-            Positioned.fill(
-          top: top,
-          child: Material(
-            type: MaterialType.transparency,
-            child: Column(
-              key: ValueKey(instant ? 'room_engine_instant' : 'room_engine_failed'),
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      const RoomBackground(),
-                      SingleChildScrollView(
-                        physics: const ClampingScrollPhysics(),
-                        child: Column(
-                          children: [
-                            if (mode != null) _seats(context, mode!),
-                            if (!instant) ...[
-                              AppSpace.lg.hBox,
-                              _Notice(onRetry: onRetry, retrying: retrying),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                bottomBar,
-              ],
-            ),
-          ),
             ),
           ],
         );
