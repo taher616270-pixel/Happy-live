@@ -44,7 +44,17 @@ fi
 php artisan feature:open voice_rooms || echo "--- voice_rooms: reopen failed"
 php artisan feature:open events || echo "--- events: reopen failed"
 
-FEATURES="voice_rooms events animated_media advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways profile ranking rewards account_switch themes wallet word_filter"
+# voice_rooms asks for Animated Media, Profile and Wallet to be open first;
+# installing it before them is refused and the rooms pages stay 404. Open and
+# install those three first, then voice_rooms with its own command
+# (php artisan feature:install voice_rooms --apply).
+for dep in animated_media profile wallet; do
+    echo "=== $dep (voice_rooms dependency): feature:install $dep --apply --force --backup-done"
+    php artisan feature:install "$dep" --apply --force --backup-done || echo "--- $dep: install failed"
+    php artisan feature:open "$dep" || echo "--- $dep: open failed"
+done
+
+FEATURES="voice_rooms events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are
