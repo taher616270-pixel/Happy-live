@@ -66,16 +66,18 @@ foreach (is_array($manifest) ? $manifest : [] as $entry) {
     }
 }
 
-// The mic pictures ship as plain files in the module; publish them next
-// to the background the same way.
+// The mic pictures ship as plain files in the module (mic-defaults, not
+// room-defaults); publish them next to the background the same way.
 foreach (['seat.png', 'lock_seat.png'] as $mic) {
-    $src = $moduleDir . '/Resources/public/images/room-defaults/' . $mic;
-    $dst = $serverRoot . '/public/images/room-defaults/' . $mic;
-    if (is_file($src) && (! is_file($dst) || file_get_contents($dst) !== file_get_contents($src))) {
-        if (! is_dir(dirname($dst))) {
-            mkdir(dirname($dst), 0775, true);
+    $src = $moduleDir . '/Resources/public/images/mic-defaults/' . $mic;
+    foreach (['/public/images/room-defaults/', '/public/images/mic-defaults/'] as $publicDir) {
+        $dst = $serverRoot . $publicDir . $mic;
+        if (is_file($src) && (! is_file($dst) || file_get_contents($dst) !== file_get_contents($src))) {
+            if (! is_dir(dirname($dst))) {
+                mkdir(dirname($dst), 0775, true);
+            }
+            @copy($src, $dst);
         }
-        @copy($src, $dst);
     }
 }
 

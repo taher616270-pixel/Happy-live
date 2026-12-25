@@ -51,6 +51,7 @@ if [ -f "$MARKER" ]; then
     # on the same disk): they hold the registry refusal of the un-materialized
     # signed folder and the rooms stay 404. Reload so they re-read it.
     php artisan octane:reload || echo "--- octane reload failed"
+    rm -f storage/app/features-install.lock
     exit 0
 fi
 
@@ -114,4 +115,7 @@ done
 
 php artisan octane:reload || echo "--- octane reload failed"
 touch "$MARKER"
+# The health check spawns this script behind a lock file; the lock must not
+# outlive the run, or a later deploy on the surviving disk never spawns it.
+rm -f storage/app/features-install.lock
 echo "=== all features done"

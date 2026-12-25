@@ -68,12 +68,19 @@ class SyncingMigrateCommand extends MigrateCommand
             return self::FAILURE;
         }
 
-        if ($existing && $exit === self::SUCCESS && ! $this->syncRows()) {
-            return self::FAILURE;
-        }
-
         if ($exit === self::SUCCESS) {
+            // Spawn the feature installs even when the sync failed: the sync's
+            // panel-rows step is feature:upgrade --all, and when voice_rooms
+            // cannot upgrade there (its folder was refused at boot) returning
+            // FAILURE here first meant install/open/reload never ran at all
+            // and the rooms tab stayed gone deploy after deploy. The script
+            // is what repairs that state (dependencies first, then
+            // install/upgrade, open, reload), so it must start either way.
+            $synced = ! $existing || $this->syncRows();
             $this->installFeaturesInBackground();
+            if (! $synced) {
+                return self::FAILURE;
+            }
         }
 
         return $exit;

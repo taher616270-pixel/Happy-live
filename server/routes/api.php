@@ -30,10 +30,22 @@ Route::get('/health', function () {
     // The background feature install is spawned from migrate; when a stuck
     // migration or the start command never reaches it, the rooms pages stay
     // 404. The health check is called constantly, so let it start the install
-    // once per deploy (lock file on the container disk) if it never ran.
-    $marker = storage_path('app/features-installed.marker');
+    // once per deploy if it never ran. The script keys its marker by the hash
+    // of itself and the voice-rooms package (the container disk survives a
+    // redeploy, so a plain marker from an older deploy skipped install/open
+    // entirely); compute the same key here, or this check reads a marker the
+    // script no longer writes and the old plain marker blocks every spawn.
+    // The lock is only a spawn guard, not a tombstone: a lock older than the
+    // longest install run means that run died, so spawn again.
+    $keyFiles = ['deploy/install-all-features.sh', 'deploy/materialize-voice-rooms.php', 'deploy/voice-rooms-binaries/manifest.json', 'deploy/voice-rooms-binaries/files.json'];
+    $keyHash = hash_init('sha256');
+    foreach ($keyFiles as $keyFile) {
+        hash_update($keyHash, (string) @file_get_contents(base_path($keyFile)));
+    }
+    $marker = storage_path('app/features-installed-' . substr(hash_final($keyHash), 0, 16) . '.marker');
     $lock = storage_path('app/features-install.lock');
-    if (! is_file($marker) && ! is_file($lock) && app()->environment('production')) {
+    $lockStale = is_file($lock) && filemtime($lock) < time() - 1800;
+    if (! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
         @mkdir(dirname($lock), 0777, true);
         @touch($lock);
         $script = base_path('deploy/install-all-features.sh');
@@ -44,11 +56,29 @@ Route::get('/health', function () {
         }
     }
 
-    return response()->json([
+    $body = [
         'status' => 'ok',
         'admin_exists' => $admin !== null,
         'admin_email' => $admin?->email,
-    ], 200);
+    ];
+    // ?diag=1: why the rooms tab is gone, without shell access to the host:
+    // the registry refusal for VoiceRooms (null when it registered), whether
+    // this deploy's install marker/lock exist, and the install log tail.
+    if (request()->boolean('diag')) {
+        try {
+            $body['voice_rooms_refusal'] = \App\Features\FeatureRegistry::make()->failed()['VoiceRooms'] ?? null;
+        } catch (\Throwable $e) {
+            $body['voice_rooms_refusal'] = get_class($e) . ': ' . $e->getMessage();
+        }
+        $body['install_marker'] = is_file($marker);
+        $body['install_lock_age'] = is_file($lock) ? time() - (int) filemtime($lock) : null;
+        $logFile = storage_path('logs/features-install.log');
+        $body['install_log_tail'] = is_file($logFile)
+            ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
+            : [];
+    }
+
+    return response()->json($body, 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
 Route::prefix(config('app.api_prefix'))->group(function () {
     Route::prefix('config')->group(function () {
