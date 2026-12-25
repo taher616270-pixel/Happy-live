@@ -86,6 +86,27 @@ class RepairRoomsType extends Command
             $this->info('rooms.mode repaired');
         }
 
+        // Every column the room list / rooms/mine select lists read: this
+        // server's rooms table was built without several of them (their
+        // migrations are recorded as run), so both pages 500 as soon as a
+        // room exists. Guarantee each one idempotently, with the type its
+        // own migration declares.
+        $columns = [
+            'level_id' => fn (Blueprint $t) => $t->unsignedBigInteger('level_id')->nullable(),
+            'max_admin' => fn (Blueprint $t) => $t->integer('max_admin')->nullable()->default(100),
+            'pin' => fn (Blueprint $t) => $t->boolean('pin')->default(false),
+            'top_room' => fn (Blueprint $t) => $t->unsignedTinyInteger('top_room')->nullable()->default(0),
+            'hour_hot' => fn (Blueprint $t) => $t->unsignedBigInteger('hour_hot')->nullable()->default(0),
+            'target_lifetime_diamonds' => fn (Blueprint $t) => $t->unsignedBigInteger('target_lifetime_diamonds')->default(0),
+            'count_room_socket' => fn (Blueprint $t) => $t->integer('count_room_socket')->nullable()->default(0),
+        ];
+        foreach ($columns as $column => $declare) {
+            if (! Schema::hasColumn('rooms', $column)) {
+                Schema::table('rooms', $declare);
+                $this->info("rooms.$column repaired");
+            }
+        }
+
         if (Schema::hasTable('migrations')) {
             foreach (self::STUCK_MIGRATIONS as $migration) {
                 if (! DB::table('migrations')->where('migration', $migration)->exists()) {
