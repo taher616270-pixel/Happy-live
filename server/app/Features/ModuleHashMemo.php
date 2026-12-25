@@ -24,7 +24,9 @@ namespace App\Features;
  */
 final class ModuleHashMemo
 {
-    private const VERSION = 1;
+    // 2: the voice-rooms overlay hash (binaries read from deploy payloads);
+    // a memo frozen from the un-materialized folder must not be trusted.
+    private const VERSION = 2;
 
     /** @var array<string,array{fp:string,hash:string}>|null */
     private static ?array $entries = null;

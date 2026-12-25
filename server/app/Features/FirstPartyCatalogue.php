@@ -347,9 +347,45 @@ final class FirstPartyCatalogue
             $files[$rel] = $f->getPathname();
         }
         ksort($files, SORT_STRING);
+        // Voice rooms 1.5.251 overlay: the push route is text-only, so five
+        // binaries travel base64 in deploy/voice-rooms-binaries, and the live
+        // host's filesystem is not writable by the web user, so they can
+        // never be materialized into the folder there. Hash the folder as
+        // the shipped package instead: only the files files.json names
+        // (a deploy overlay leaves stale files the package dropped), with
+        // the missing binaries read from their base64 payloads, each
+        // SHA-256 verified against the manifest before it counts. A changed
+        // or missing payload still breaks the hash exactly as a changed
+        // file would.
+        $virtual = [];
+        $overlayDir = dirname($root, 2) . '/deploy/voice-rooms-binaries';
+        if (basename($root) === 'VoiceRooms' && is_file($overlayDir . '/files.json') && is_file($overlayDir . '/manifest.json')) {
+            $expected = json_decode((string) @file_get_contents($overlayDir . '/files.json'), true);
+            $manifest = json_decode((string) @file_get_contents($overlayDir . '/manifest.json'), true);
+            if (is_array($expected) && is_array($manifest)) {
+                $keep = array_flip($expected);
+                $files = array_filter($files, fn ($rel) => isset($keep[$rel]), ARRAY_FILTER_USE_KEY);
+                foreach ($manifest as $entry) {
+                    $path = is_array($entry) ? (string) ($entry['path'] ?? '') : '';
+                    if (! str_starts_with($path, 'Modules/VoiceRooms/')) {
+                        continue;
+                    }
+                    $rel = substr($path, strlen('Modules/VoiceRooms/'));
+                    if (isset($files[$rel])) {
+                        continue;
+                    }
+                    $data = base64_decode((string) @file_get_contents(dirname($root, 2) . '/' . (string) ($entry['data'] ?? '')));
+                    if (hash('sha256', $data) === ($entry['sha256'] ?? null)) {
+                        $virtual[$rel] = $data;
+                    }
+                }
+            }
+        }
         $ctx = hash_init('sha256');
-        foreach ($files as $rel => $path) {
-            $body = file_get_contents($path);
+        $all = array_merge(array_fill_keys(array_keys($files), null), $virtual);
+        ksort($all, SORT_STRING);
+        foreach ($all as $rel => $virtualBody) {
+            $body = $virtualBody ?? file_get_contents($files[$rel]);
             if ($body === false) {
                 throw new \RuntimeException("cannot read {$rel}");
             }

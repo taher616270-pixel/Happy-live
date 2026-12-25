@@ -23,7 +23,9 @@ final class FeatureRegistry
 {
     public const SLUG_PATTERN = '/^[a-z][a-z0-9_]{1,30}$/D';
 
-    private const CACHE_VERSION = 1;
+    // 2: a registry frozen while voice_rooms was refused for its
+    // un-materialized binaries must be rescanned, not trusted.
+    private const CACHE_VERSION = 2;
 
     /** contract 4.4 item 1: names a feature may never take (the base owns them, or they are structural prefixes) */
     public const RESERVED_SLUGS = [

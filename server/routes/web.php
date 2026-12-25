@@ -30,6 +30,52 @@ Route::get('/health', fn () => response('OK', 200))
     ->withoutMiddleware('web')
     ->name('health');
 
+// Voice rooms 1.5.251 shipped pictures: the binaries travel base64 in
+// deploy/voice-rooms-binaries (text-only push route) and the live host's
+// filesystem is not writable by the web user, so they can never be
+// published into public/ there. Serve the verified bytes at the addresses
+// the app asks for; a real published file still wins before Laravel.
+Route::get('/images/{dir}/{file}', function (string $dir, string $file) {
+    $wanted = [
+        'room-defaults/background.webp' => 'Modules/VoiceRooms/Resources/public/images/room-defaults/background.webp',
+        'room-defaults/seat.png' => 'Modules/VoiceRooms/Resources/public/images/mic-defaults/seat.png',
+        'room-defaults/lock_seat.png' => 'Modules/VoiceRooms/Resources/public/images/mic-defaults/lock_seat.png',
+        'mic-defaults/seat.png' => 'Modules/VoiceRooms/Resources/public/images/mic-defaults/seat.png',
+        'mic-defaults/lock_seat.png' => 'Modules/VoiceRooms/Resources/public/images/mic-defaults/lock_seat.png',
+    ]["{$dir}/{$file}"] ?? null;
+    abort_if($wanted === null, 404);
+    $manifest = json_decode((string) @file_get_contents(base_path('deploy/voice-rooms-binaries/manifest.json')), true);
+    foreach (is_array($manifest) ? $manifest : [] as $entry) {
+        if (($entry['path'] ?? null) === $wanted) {
+            $data = base64_decode((string) @file_get_contents(base_path((string) $entry['data'])));
+            abort_unless(hash('sha256', $data) === ($entry['sha256'] ?? null), 404);
+
+            return response($data, 200, [
+                'Content-Type' => str_ends_with($file, '.webp') ? 'image/webp' : 'image/png',
+                'Cache-Control' => 'public, max-age=86400',
+            ]);
+        }
+    }
+    // mic pictures ship as plain files in the module
+    $plain = base_path($wanted);
+    abort_unless(is_file($plain), 404);
+
+    return response()->file($plain, ['Cache-Control' => 'public, max-age=86400']);
+})->where(['dir' => 'room-defaults|mic-defaults', 'file' => '[A-Za-z0-9._-]+'])->withoutMiddleware('web')->name('voice-rooms.shipped-picture');
+
+Route::get('/images/special_message.svga', function () {
+    $manifest = json_decode((string) @file_get_contents(base_path('deploy/voice-rooms-binaries/manifest.json')), true);
+    foreach (is_array($manifest) ? $manifest : [] as $entry) {
+        if (($entry['path'] ?? null) === 'public/images/special_message.svga') {
+            $data = base64_decode((string) @file_get_contents(base_path((string) $entry['data'])));
+            abort_unless(hash('sha256', $data) === ($entry['sha256'] ?? null), 404);
+
+            return response($data, 200, ['Content-Type' => 'application/octet-stream', 'Cache-Control' => 'public, max-age=86400']);
+        }
+    }
+    abort(404);
+})->withoutMiddleware('web')->name('voice-rooms.special-message');
+
 // A hashed panel bundle that a deploy replaced: a page cached before it still asks for the old address (see PanelAssets::currentFileFor).
 Route::get('/build/panel/{file}', function (string $file) {
     $current = \App\Admin\Support\PanelAssets::currentFileFor($file);
