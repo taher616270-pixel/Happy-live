@@ -107,6 +107,34 @@ class RepairRoomsType extends Command
             }
         }
 
+        // Tables the voice_rooms install migrations create but this server
+        // never got (its install was refused while profile was refused):
+        // entering a room reads the room rules row and 500s without the table.
+        if (! Schema::hasTable('f_voice_rooms__room_rules')) {
+            Schema::create('f_voice_rooms__room_rules', function (Blueprint $table) {
+                $table->unsignedBigInteger('id')->primary();
+                $table->text('rule')->nullable();
+                $table->timestamps();
+            });
+            $this->info('f_voice_rooms__room_rules repaired');
+        }
+        if (! Schema::hasTable('f_voice_rooms__reports')) {
+            Schema::create('f_voice_rooms__reports', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('reporter_id');
+                $table->unsignedBigInteger('reported_user_id');
+                $table->unsignedBigInteger('room_id');
+                $table->string('type', 32);
+                $table->text('details');
+                $table->string('image', 255)->nullable();
+                $table->timestamps();
+                $table->index(['reporter_id', 'created_at']);
+                $table->index('reported_user_id');
+                $table->index('room_id');
+            });
+            $this->info('f_voice_rooms__reports repaired');
+        }
+
         if (Schema::hasTable('migrations')) {
             foreach (self::STUCK_MIGRATIONS as $migration) {
                 if (! DB::table('migrations')->where('migration', $migration)->exists()) {
