@@ -1,6 +1,5 @@
 import 'package:general/src/features/room/room_mode_meta.dart';
 import 'package:general/src/features/room/room_panel.dart';
-import 'package:general/src/core/index.dart';
 
 /// Constants owned by the room feature (moved out of the base constants).
 abstract final class RoomConstants {

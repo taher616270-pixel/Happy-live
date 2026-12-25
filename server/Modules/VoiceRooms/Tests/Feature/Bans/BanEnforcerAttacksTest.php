@@ -20,12 +20,15 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Adam's attack list for BanEnforcer (ban-attacks.md). Each test builds the broken shape
- * (a user really seated, really in a room, really holding tokens, a phone really banned)
- * and asserts what the engine and the realtime channel were actually told.
+ * BanEnforcer on a person who is really seated, really in a room and really holding tokens, with a phone that is really banned: what the engine
+ * and the realtime channel are told.
  */
+#[Group('needs:Chat')]
+#[Group('needs:Events')]
+#[Group('needs:Gifts')]
 class BanEnforcerAttacksTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -39,7 +42,7 @@ class BanEnforcerAttacksTest extends TestCase
         parent::setUp();
         $this->requireFeatures('Chat', 'Events', 'Gifts');
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         Queue::fake();
@@ -92,10 +95,13 @@ class BanEnforcerAttacksTest extends TestCase
         $this->callMyData($bystander, $cleanPhone)->assertOk();
     }
 
-    // ---- A1: no path may mint a session for a banned account ----
+    // ---- A1: a banned account gets no session, on any path ----
 
+    /** The switch itself and its links (`Modules\SwitchAccount\Entities\UserAccount`) are the account-switch feature's: the test runs where it is installed. */
+    #[Group('needs:SwitchAccount')]
     public function test_a1_a_banned_account_cannot_be_switched_into_even_if_its_old_token_survived(): void
     {
+        $this->requireFeatures('SwitchAccount');
         $me = $this->appUser(['device_token' => 'qa-dev-' . uniqid()]);
         $other = $this->appUser(['device_token' => $me->device_token]);
         $link = UserAccount::create([
@@ -191,7 +197,8 @@ class BanEnforcerAttacksTest extends TestCase
 
         $this->assertSame(0, $user->tokens()->count(), 'a dead engine does not stop the token revoke');
         $this->assertSame(0, DB::table('room_visitors')->where('user_id', $user->id)->count(), 'nor the visitor removal');
-        \Illuminate\Support\Facades\Log::shouldHaveReceived('warning')->withArgs(fn ($m, $ctx = []) => $m === 'ban enforcement step failed' && ($ctx['user_id'] ?? null) === $user->id && $ctx['step'] === 'engine kick')->atLeast()->once();
+        // BanEnforcer::step() reports a failed step as an error (it was a warning)
+        \Illuminate\Support\Facades\Log::shouldHaveReceived('error')->withArgs(fn ($m, $ctx = []) => $m === 'ban enforcement step failed' && ($ctx['user_id'] ?? null) === $user->id && $ctx['step'] === 'engine kick')->atLeast()->once();
         Queue::assertPushed(SweepBanEnforcementJob::class, fn ($job) => $job->userId === $user->id);
 
         // The user slips back in; the engine is still down: the job must ask to be retried, not pass quietly.
@@ -641,7 +648,8 @@ class BanEnforcerAttacksTest extends TestCase
         $payload = BanGuard::payload(BanGuard::snapshotOf(Ban::where('user_id', $user->id)->first()));
 
         $this->assertSame(['banned_at', 'expires_at', 'permanent', 'reason', 'restriction', 'scope', 'support', 'type'], $this->sorted($payload));
-        $this->assertSame(['email', 'link', 'whatsapp'], $this->sorted($payload['support']));
+        // the three contact channels of the panel (ContactInfo::all: email, phone, whatsapp); no installed feature adds a `ban_support` extra here
+        $this->assertSame(['email', 'phone', 'whatsapp'], $this->sorted($payload['support']));
     }
 
     public function test_c1_neither_the_event_nor_the_refusal_carries_the_staff_identity_or_internal_ids(): void

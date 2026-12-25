@@ -1,6 +1,7 @@
 import 'package:general/src/components/id_look/id_view.dart';
 import 'package:general/src/components/id_look/id_look_of_user.dart';
 import 'package:general/src/features/room/room_params.dart';
+import 'package:general/src/features/room/room_prefix_link_handler.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room.dart';
@@ -14,6 +15,11 @@ class RoomHandlerScreen extends StatefulWidget {
 }
 
 class _RoomHandlerScreenState extends State<RoomHandlerScreen> {
+  /// This screen takes the answer of its own enter-room once. The room it opens asks the same bloc for a success again while this screen is still on
+  /// its way out (a link entry is `isLocked`: the room screen re-emits the room it was given), and a second answer popped the room that had just
+  /// opened and pushed it again: the first room screen was closed (it leaves the room on the server) after the second one had joined.
+  bool _answered = false;
+
   @override
   void initState() {
     super.initState();
@@ -84,11 +90,19 @@ class _RoomHandlerScreenState extends State<RoomHandlerScreen> {
   }
 
   @override
+  void dispose() {
+    RoomPrefixLinkHandler.entryScreenGone(widget.roomId);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocListener<RoomHandlerBloc, RoomHandlerStates>(
       bloc: di<RoomHandlerBloc>(),
       listener: (context, state) {
+        if (_answered) return;
         if (state is EnterRoomSuccesMessageState) {
+          _answered = true;
           Navigator.pop(context);
           RoomData.instance.room = state.room;
 
@@ -119,7 +133,13 @@ class _RoomHandlerScreenState extends State<RoomHandlerScreen> {
             ),
           );
         } else if (state is EnterRoomErrorMessageState) {
+          _answered = true;
           Navigator.pop(context);
+          final navContext = SafeNavigator.context;
+          if (state.needsPassword && navContext != null) {
+            di<RoomStateManager>().askRoomPassword(navContext, roomId: widget.roomId, isLive: false);
+            return;
+          }
           AppToast.error(context, state.errorMessage);
         }
       },

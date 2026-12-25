@@ -89,7 +89,7 @@ class MicService
 
     public function upMic2($data)
     {
-        // #929: the seat actor is the authenticated caller, never a user_id from the body.
+        // The seat actor is the authenticated caller, never a user_id from the body.
         $user = request()->user();
 
         if (!$user) throw new Exception(__('voicerooms::api_responses.this_user_not_found'));
@@ -127,7 +127,7 @@ class MicService
             throw new Exception(__('This microphone is closed and cannot be accessed'));
         }
 
-        // #929: an occupied seat is never taken over; only its holder may re-take it.
+        // An occupied seat is never taken over; only its holder may re-take it.
         if ($old_user > 0 && (int) $old_user !== (int) $user->id) {
             throw new Exception(__('voicerooms::api_responses.position_error'));
         }
@@ -293,7 +293,7 @@ class MicService
             : $this->roomRepository->findRoomUserEnableAudio($data['owner_id']);
         if (!$room) throw new Exception(__('voicerooms::api_responses.room_not_found'));
 
-        // #929: leaving is self-service; pulling someone else off the mic is a
+        // Leaving is self-service; pulling someone else off the mic is a
         // moderation act gated by the granular power (owner always allowed).
         $targetId = (int) ($data->input('user_id') ?: $actor->id);
         if ($targetId !== (int) $actor->id) {

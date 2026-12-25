@@ -4,12 +4,14 @@ namespace Modules\VoiceRooms\Tests\Feature\VoiceRooms;
 
 use Modules\Themes\Services\DeclaredLooks;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The rooms declare the pages they show in more than one look (slot theme_looks): the manifest is valid for the Themes validator,
  * every point starts with the slug, one default each (the look the rooms already draw), and every label is a key the rooms own in
  * Arabic and English.
  */
+#[Group('needs:Themes')]
 class ThemeLooksDeclaredTest extends TestCase
 {
     private const POINTS = [

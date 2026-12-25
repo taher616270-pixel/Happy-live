@@ -1,6 +1,5 @@
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/ui/theme_header.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_band.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_palette.dart';
 

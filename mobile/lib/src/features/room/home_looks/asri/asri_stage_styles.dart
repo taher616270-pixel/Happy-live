@@ -2,7 +2,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/shared/palette_home_colors.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
 
-/// The Asri room (ROOMS.md item 2: the shape of the reference SoulChill, the colours of the Asri palette): icons with no backgrounds and big bubbles for the comments.
+/// The Asri room (the colours of the Asri palette): icons with no backgrounds and big bubbles for the comments.
 ///
 /// The top bar: the picture, name and ID of the room in a capsule of the stronger see-through fill with a 1 dp line in the palette's accent, and the share and exit buttons as white line icons with NO circle behind them.
 const RoomTopBarStyle asriTopBarStyle = RoomTopBarStyle(capsuleFill: _sceneFillStrong, capsuleBorder: _accent, circleFill: null, circleSize: 44);

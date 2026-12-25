@@ -42,10 +42,13 @@ class RoomSettingsController extends Controller
         'special_message_coin', 'max_room_admin', 'show_room', 'new_room_days',
     ];
 
-    public const FILE_KEYS = ['open_mic_image', 'close_mic_image'];
+    public const FILE_KEYS = ['open_mic_image', 'close_mic_image', 'default_room_background'];
+
+    /** the biggest picture each file key takes, in KB (the default background is a full-screen picture: 8 MB, as it always was) */
+    private const FILE_MAX_KB = ['default_room_background' => 8192];
 
     /**
-     * What each owned key may hold, checked before anything is uploaded or written (#594). The values
+     * What each owned key may hold, checked before anything is uploaded or written. The values
      * are prices and limits read straight into money and room logic: a negative or non-numeric price
      * used to be saved as is, and RoomRepoService::chargeCoins() does nothing below 1 coin, so a bad
      * price meant the paid feature was silently free; a huge max_room_admin lifted the cap for good.
@@ -81,7 +84,7 @@ class RoomSettingsController extends Controller
         $settings['room_rule'] = RoomRule::text();
         $roomModes = [];
         // Every audio-room mode gets a name, an image AND one switch. Live
-        // streams have no modes (owner, 2026-09-17), so nothing here reaches
+        // streams have no modes, so nothing here reaches
         // them. The default layout used to be pinned open; the owner could then
         // never close it, so the guarantee moved to a count (closesTheLastMode).
         foreach (RoomModeService::modes() as $id => $mode) {
@@ -123,7 +126,7 @@ class RoomSettingsController extends Controller
     }
 
     /** the tabs of this page, by id: a section id an add-on cannot take (it would open or hide a tab of the page itself) */
-    public const OWN_TAB_IDS = ['PaidRoom', 'additional_settings', 'admin_settings', 'show_room', 'microphone_settings', 'room_modes', 'utd_stream', 'room_addons'];
+    public const OWN_TAB_IDS = ['PaidRoom', 'additional_settings', 'admin_settings', 'show_room', 'microphone_settings', 'room_background', 'room_modes', 'utd_stream', 'room_addons'];
 
     /**
      * The sections add-ons put on this page (`room_settings.section`, PanelSlots): each is a tab after the page's own, drawn from the view the add-on
@@ -191,34 +194,25 @@ class RoomSettingsController extends Controller
     }
 
     /**
-     * The add-ons of the rooms that are one switch in this panel (owner 12-01: Charisma and the special message are part of the rooms): slug of the
-     * add-on, by the label of its switch. A switch is drawn only while its add-on is installed on this server.
+     * The rooms' own switches of this tab, the app_features row by the label of its switch. The charisma and the special message are parts of the
+     * rooms, their rows `charizma` and `special_message` legacy switches of the rooms.
      */
-    public const SWITCHABLE_ADDONS = ['charizma' => 'Charisma', 'special_message' => 'Special message'];
+    public const OWN_SWITCHES = ['charizma' => 'Charisma', 'special_message' => 'Special message'];
 
     /**
-     * The switches the Add-ons tab shows: each installed add-on of SWITCHABLE_ADDONS with the state of its app switch (the app_features row named
-     * by the add-on's own `app_switch`). An add-on that is not installed has no entry, so the tab has nothing to say about it.
+     * The switches the tab shows, each while its row exists, with the state of that row.
      *
      * @return array<string,array{slug:string,switch:string,label:string,on:bool}>
      */
     public static function addonSwitches(): array
     {
-        $registry = \App\Features\FeatureRegistry::make();
         $out = [];
-        foreach (self::SWITCHABLE_ADDONS as $slug => $label) {
-            $manifest = $registry->get($slug);
-            $switch = is_array($manifest) ? ($manifest['app_switch'] ?? null) : null;
-            if (! is_string($switch) || $switch === '') {
-                continue;
-            }
+        foreach (self::OWN_SWITCHES as $switch => $label) {
             $row = AppFeature::where('slug', $switch)->first();
-            if ($row === null) {
-                continue;
+            if ($row !== null) {
+                $out[$switch] = ['slug' => $switch, 'switch' => $switch, 'label' => $label, 'on' => (bool) $row->status];
             }
-            $out[$slug] = ['slug' => $slug, 'switch' => $switch, 'label' => $label, 'on' => (bool) $row->status];
         }
-
         return $out;
     }
 
@@ -290,7 +284,7 @@ class RoomSettingsController extends Controller
             $desired[$id] = $request->boolean('mode_' . $id);
         }
 
-        // Owner rule, enforced HERE and not only in the blade: the page locks
+        // Enforced HERE and not only in the blade: the page locks
         // the last switch, but a hidden field is a client-side claim. Nothing
         // is written when the save would close the last open mode - refusing
         // the switches and still saving the names would report success for a
@@ -342,7 +336,7 @@ class RoomSettingsController extends Controller
                 $this->putSetting(RoomModeService::imageKey($id), Common::upload('images', $request->file($field)));
             }
 
-            // The mode's own open / closed mic picture (#759); empty keeps what is stored.
+            // The mode's own open / closed mic picture; empty keeps what is stored.
             foreach (['open', 'close'] as $which) {
                 $micField = 'mode_mic_' . $which . '_' . $id;
                 if ($request->hasFile($micField)) {
@@ -361,9 +355,8 @@ class RoomSettingsController extends Controller
     /**
      * The mode rows live in `settings`. SettingObserver::saved() (fired by
      * SettingsService::set() -> updateOrCreate() below) already forgets this
-     * key's cache slot AND all_settings on every Setting save (#186, owner
-     * decision) — a second, manual forget here duplicated exactly that and
-     * risked drifting from it. #365: still runs inside the enclosing
+     * key's cache slot AND all_settings on every Setting save — a second, manual forget here duplicated exactly that and
+     * risked drifting from it. It still runs inside the enclosing
      * DB::transaction() above like any other Eloquent write would.
      */
     private function putSetting(string $key, string $value): void
@@ -410,7 +403,7 @@ class RoomSettingsController extends Controller
     ];
 
     /**
-     * "Back to default" for one mic picture (#757): forgets the custom picture so the config payload
+     * "Back to default" for one mic picture: forgets the custom picture so the config payload
      * (VersionController `mic_images`) goes back to '' and the app falls back to its bundled picture, and deletes the
      * uploaded file - but only when it is a file this screen's upload put under images/ and nothing else
      * (another config row, a setting such as a room-mode picture) still points at it.
@@ -430,13 +423,18 @@ class RoomSettingsController extends Controller
             Config::where('name', $field)->delete();
             $this->deleteUploadIfUnshared($path);
         });
+        if ($field === \Modules\VoiceRooms\Support\DefaultRoomBackground::CONFIG_NAME) {
+            // a builder delete fires no model event: the configs cache and the rooms' cache of the default are dropped here
+            \Illuminate\Support\Facades\Cache::forget('all_configs');
+            \Modules\VoiceRooms\Support\DefaultRoomBackground::forget();
+        }
         admin_toastr(__('The picture is back to the default.'), 'success');
 
         return back();
     }
 
     /**
-     * "Back to default" for one mode's own mic picture (#759): forgets only that mode's setting row, so the mode
+     * "Back to default" for one mode's own mic picture: forgets only that mode's setting row, so the mode
      * falls back to the global picture (RoomModeService::micImageWithFallback). The global picture is never touched.
      */
     public function resetModeMicImage(Request $request): RedirectResponse
@@ -509,10 +507,9 @@ class RoomSettingsController extends Controller
         $this->validateValues($request);
 
         $request->validate(
-            array_fill_keys(
-                $fileFields,
-                ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120']
-            )
+            collect($fileFields)->mapWithKeys(fn (string $field) => [
+                $field => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:' . (self::FILE_MAX_KB[$field] ?? 5120)],
+            ])->all()
         );
 
         foreach ($fileFields as $field) {

@@ -4,7 +4,6 @@ import 'package:general/src/features/room/room_visitors_looks.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_flame.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_rules.dart';
 import 'package:general/src/features/room/room_assets.dart';
-import 'package:general/src/features/room/room_assets.dart';
 
 /// The key the panel lists the visitors icon of a room card under.
 const String visitorsIconKey = 'voice_rooms.card.visitors';

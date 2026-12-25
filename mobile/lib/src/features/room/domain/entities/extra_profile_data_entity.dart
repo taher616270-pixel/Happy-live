@@ -1,4 +1,3 @@
-import 'package:general/src/features/room/room_slots.dart';
 import 'package:equatable/equatable.dart';
 import 'package:general/src/components/utd_stream/received_item_model.dart';
 

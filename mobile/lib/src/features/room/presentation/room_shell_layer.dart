@@ -32,21 +32,9 @@ class RoomShellLayer extends StatelessWidget {
                   di<RoomStateManager>().stateNotifier,
                   UTDMiniOverlayMachine.instance.stateNotifier,
                 ]),
-                builder: (context, _) {
-                  final isMinimized =
-                      UTDMiniOverlayMachine.instance.isMinimizing;
-                  final isAudioRoomVisible =
-                      di<RoomStateManager>().isInAudioRoom && !isMinimized;
-                  final stack = OverlayStripHost(child: child);
-                  return isAudioRoomVisible
-                      ? MediaQuery.removePadding(
-                          context: context,
-                          removeTop: true,
-                          removeBottom: true,
-                          child: stack,
-                        )
-                      : stack;
-                },
+                // The system bars are left as they are: the room takes their space away for itself (RoomScreen), and a page opened over it
+                // (a chat, a profile) keeps its header under the status bar.
+                builder: (context, _) => OverlayStripHost(child: child),
               ),
             ),
           ],

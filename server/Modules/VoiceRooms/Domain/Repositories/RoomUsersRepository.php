@@ -17,6 +17,8 @@ class RoomUsersRepository
         $users = \App\Support\UserExtensions::applyScope($users, 'roomMembers');
         // the store's part, asked by name (nothing registered = the plain list): the packs the room cards draw (types 4, 18, 5, 17) with the worn frame
         $users = \App\Support\UserExtensions::applyScope($users, 'roomListPacks');
+        // the store dropped roomListPacks: the packs with their wares in one read each for the whole list
+        $users = \App\Support\UserPayload::preload($users, 'user_items');
 
         // who entered anonymously (VIP privilege 17) is left out of the list; `holders` preloads EVERY id of the list in one read, so the cost does not grow with the people
         $anonymous = \Modules\VoiceRooms\Support\VipRoomPrivileges::holders($roomAdminActive, \Modules\VoiceRooms\Support\VipRoomPrivileges::ANONYMOUS_ENTRY);

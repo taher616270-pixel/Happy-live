@@ -2,11 +2,9 @@ import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/mic_image_store.dart';
 import 'dart:io';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/room/presentation/component/seat_config/seat_metrics.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_role_mark.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_room_spec.dart';
 import 'package:general/src/features/room/api.dart';
-import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/app_room_spec.dart';
 
 /// The words of the empty seat (translation keys; the caller does `.tr()`).
@@ -14,6 +12,14 @@ abstract final class EmptySeatStrings {
   const EmptySeatStrings._();
 
   static const String host = "Host";
+}
+
+/// The width of the two rings around an empty seat (dp).
+abstract final class EmptySeatRing {
+  const EmptySeatRing._();
+
+  static const double inner = 1.0;
+  static const double outer = 1.5;
 }
 
 class EmptySeat extends StatelessWidget {
@@ -43,7 +49,7 @@ class EmptySeat extends StatelessWidget {
     if (look != null) return look.empty(context, index: index);
     final spec = roomSpec ?? seatRoomSpec();
     final m = SeatMetrics.forRoomSeat(size, scale: spec.seatScale);
-    // The party seat: the owner's chair (the first seat) says «Host» but wears the same seat as the others (no seat picture of its own, owner 11-27); every other empty seat says its number in the name's type.
+    // The party seat: the owner's chair (the first seat) says «Host» but wears the same seat as the others (no seat picture of its own); every other empty seat says its number in the name's type.
     final isHost = spec.seatRoles && index == 0;
     final faces = roomEmptySeatFaceSlot.visible();
     return ListenableBuilder(
@@ -54,23 +60,29 @@ class EmptySeat extends StatelessWidget {
           face = f.builder.face(context, index);
           if (face != null) break;
         }
-        face ??= Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ColorManager.onDark.withValues(alpha: 0.4),
-          ),
-          child: ValueListenableBuilder<int>(
-            valueListenable: MicImageStore.roomSeatRevision,
-            builder: (context, _, __) {
-              final path = MicImageStore.seatPathFor(MicSide.open);
-              return path != null
+        face ??= ValueListenableBuilder<int>(
+          valueListenable: MicImageStore.roomSeatRevision,
+          builder: (context, _, __) {
+            final path = MicImageStore.seatPathFor(MicSide.open);
+            // The seat picture that ships with the app is a see-through white: on a light room colour it vanished, so it wears a light ring inside a dark one
+            // (it reads on a light and on a dark background). An uploaded picture has its own design and its own frame: no ring on it.
+            final ring = path == null;
+            return Container(
+              key: const ValueKey('emptySeatFace'),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: ColorManager.onDark.withValues(alpha: 0.4),
+                border: ring ? Border.all(color: ColorManager.onDark.withValues(alpha: 0.9), width: EmptySeatRing.inner) : null,
+                boxShadow: ring ? [BoxShadow(color: ColorManager.black.withValues(alpha: 0.5), spreadRadius: EmptySeatRing.outer)] : null,
+              ),
+              child: path != null
                   ? Image.file(File(path), fit: BoxFit.cover)
                   : Image.asset(
                       RoomAssets.seat,
                       color: ColorManager.onDark.withValues(alpha: 0.5),
-                    );
-            },
-          ),
+                    ),
+            );
+          },
         );
         return SeatFaceWithIndex(
           metrics: m,

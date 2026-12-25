@@ -6,22 +6,12 @@ import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_widgets.dart';
 import 'package:general/src/core/base/animated_asset_renderers.dart';
 import 'package:general/src/core/base/place_view.dart';
-import 'package:general/src/features/auth/auth.dart';
-import 'dart:async';
-import 'dart:io';
 
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/widgets/home_actions_row.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 import 'package:general/src/core/widgets/multi_tap_card.dart';
 import 'package:general/src/features/room/presentation/room_card/visitors_count.dart';
-import 'package:general/src/core/user_data/user_data_bloc.dart';
-import 'package:general/src/features/user_search/user_search.dart';
-import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
-import 'package:general/src/features/room/presentation/home_rooms/view/new_room_card_widget.dart';
-import 'package:general/src/features/room/presentation/home_rooms/view/room_card_body.dart';
-import 'package:general/src/features/room/presentation/home_rooms/view/top_three_room_body.dart';
 
 // NEW THEME
 /// Default-theme room card. Public so the cross-theme parity test can mount

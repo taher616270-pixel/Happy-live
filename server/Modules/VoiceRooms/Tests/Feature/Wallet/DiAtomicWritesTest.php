@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Modules\DailyPrize\Http\Controllers\Api\DailyGiftController;
-use Modules\SpecialMessage\Http\Services\SpecialMessageService;
+use Modules\VoiceRooms\SpecialMessage\SpecialMessageService;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * `users.coin_balance` is written by around twenty code paths. Most of them read the
@@ -44,6 +45,8 @@ use Tests\TestCase;
  * middleware resolved at the top of the request - deliberately stale by then,
  * which is the whole point.
  */
+#[Group('needs:DailyPrize')]
+#[Group('needs:Family')]
 class DiAtomicWritesTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -75,7 +78,6 @@ class DiAtomicWritesTest extends TestCase
     {
         return User::factory()->create([
             'type_user' => 0,
-            'agency_id' => 0,
             'is_host'   => 0,
             'coin_balance'        => $balance,
         ]);
@@ -135,7 +137,7 @@ class DiAtomicWritesTest extends TestCase
     {
         app(SpecialMessageService::class)->send($user, [
             'room_id' => $roomId,
-            'message' => 'adam-coin_balance-audit',
+            'message' => 'probe-coin_balance-audit',
         ]);
     }
 
@@ -144,7 +146,7 @@ class DiAtomicWritesTest extends TestCase
         $id = DB::table('rooms')->insertGetId([
             'numid'       => (string) random_int(100000, 999999),
             'uid'         => $owner->id,
-            'room_name'   => 'adam-coin_balance-audit',
+            'room_name'   => 'probe-coin_balance-audit',
             'type'        => 'audio',
             'room_status' => 1,
             'created_at'  => now(),
@@ -238,7 +240,7 @@ class DiAtomicWritesTest extends TestCase
 
     private function privateComment(User $from, User $to, User $owner): void
     {
-        app(RoomPrivateComments::class)->privateComment($to->id, 'adam-coin_balance-audit', $owner->id, $from);
+        app(RoomPrivateComments::class)->privateComment($to->id, 'probe-coin_balance-audit', $owner->id, $from);
     }
 
     public function test_a_private_comment_does_not_erase_a_gift_that_landed_mid_request(): void
@@ -273,7 +275,7 @@ class DiAtomicWritesTest extends TestCase
         $this->roomFor($owner);
 
         [$toUser, $price] = app(RoomPrivateComments::class)
-            ->privateComment($target->id, 'adam-coin_balance-audit', $owner->id, $sender);
+            ->privateComment($target->id, 'probe-coin_balance-audit', $owner->id, $sender);
 
         $this->assertSame(900, $this->balance($sender->id));
         $this->assertEquals(900, $sender->coin_balance);
@@ -282,17 +284,7 @@ class DiAtomicWritesTest extends TestCase
         $this->assertSame(1, DB::table('room_private_messages')->where('from_user_id', $sender->id)->count());
     }
 
-    /**
-     * voice-room/meow-live-backend#42: chargeCoins() used to be called with
-     * `null` as the ledger type here, so the 100-coin charge moved the
-     * balance but left no user_coin_logs row behind - a debit the user could
-     * never explain from their own wallet history.
-     *
-     * RED before the fix: no row at all (this assertion never had anything
-     * to find). Not built against the fixed reader/writer pair - it inserts
-     * nothing itself; it only calls the real production path and looks for
-     * what it left behind, the same as every other test in this file.
-     */
+    /** The 100-coin charge leaves its user_coin_logs row. This inserts nothing itself: it calls the real production path and looks for what it left. */
     public function test_a_private_comment_writes_a_ledger_row(): void
     {
         $this->setConfig('private_comment_price', 100);
@@ -313,24 +305,10 @@ class DiAtomicWritesTest extends TestCase
     }
 
     /**
-     * voice-room/meow-live-backend#376: chargeCoins()'s debit (a raw,
-     * already-committed UPDATE) and its ledger write
-     * (UserCoinLogHelper::logByType()) used to be two independent
-     * statements with no transaction around either of them. If the ledger
-     * write threw AFTER the debit had already committed, the coins were
-     * gone with no user_coin_logs row and no way back.
+     * The debit and its ledger write are one transaction: when the ledger write fails, the coins and the private message are rolled back with it.
      *
-     * A dedicated exception (not \RuntimeException, which
-     * PHPUnit\Framework\AssertionFailedError itself extends - a catch on it
-     * here would silently swallow $this->fail(), see #364's review) forces
-     * the ledger write to fail via a `creating` hook on UserCoinLog, exactly
-     * the write chargeCoins() makes for a PRIVATE_COMMENT charge.
-     *
-     * RED before the fix: the debit commits immediately (raw UPDATE, no
-     * transaction), so the balance stays at 900 (and the private message is
-     * still created) even though the whole call throws - a charge with no
-     * ledger row and no way to undo it. Green after: the debit and the
-     * message must both roll back together with the failed ledger write.
+     * A `creating` hook on UserCoinLog makes the write fail, with a dedicated exception: PHPUnit\Framework\AssertionFailedError extends
+     * \RuntimeException, so a catch on that one would swallow $this->fail().
      */
     public function test_a_failed_ledger_write_rolls_the_debit_back_too(): void
     {
@@ -383,8 +361,8 @@ class DiAtomicWritesTest extends TestCase
     }
 
     // ------------------------------------------------------------------
-    // 3. The daily gift - an absolute CREDIT, which fails the other way:
-    //    it erases a concurrent debit and therefore MINTS coins.
+    // 3. The daily gift - the credit adds to the balance in the row, so
+    //    a debit at the same moment is kept.
     // ------------------------------------------------------------------
 
     private function claimDailyCoins(User $user, int $amount): void

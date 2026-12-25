@@ -2,7 +2,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/shared/palette_home_colors.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
 
-/// The Zujaji room (ROOMS.md item 3b: glass surfaces of our own, no reference app, the colours of the Zujaji palette): everything is a floating capsule of glass.
+/// The Zujaji room (glass surfaces, the colours of the Zujaji palette): everything is a floating capsule of glass.
 ///
 /// The glass (smoked, so the white writing on it reads on any room background, 4.5:1 or more, with or without the blur): the scrim at 70%, a 1 dp line of white at 28% and a blur of 14 of what is behind it (the blur goes off on a phone that cannot keep up, see RoomGlassBlur; the fill and the line stay).
 const RoomGlass zujajiGlass = RoomGlass(fill: _glassFill, border: _glassLine);

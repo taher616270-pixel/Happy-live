@@ -3,7 +3,7 @@
 namespace Modules\VoiceRooms\Http\Controllers\Api\V1;
 
 /**
- * The engine role a user may join a room with, from the room row and never from the request (#137).
+ * The engine role a user may join a room with, from the room row and never from the request.
  */
 final class StreamRoleResolver
 {

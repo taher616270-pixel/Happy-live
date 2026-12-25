@@ -3,16 +3,9 @@ import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
 import 'dart:developer';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:general/src/core/constants/string_manager.dart';
-import 'package:general/src/core/routes/routes.dart';
-import 'package:general/src/core/services/dependency_injection_service.dart';
-import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/components/utd_stream/live_session.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
-import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart' as audio;
 
 /// Shrinking a room into the floating mini-window, and making sure the way back
@@ -24,8 +17,8 @@ import 'package:utd_audio_room_kit/utd_audio_room_kit.dart' as audio;
 /// room screen's: handed the exit panel's (a `showGeneralDialog` route, which
 /// carries no `settings.name`) the captured name is `null`, `restore()` fails —
 /// after it has already torn the mini-window down — and the user is left with a
-/// live, audible, invisible session they cannot return to or replace. That is
-/// the 2026-09-21 report, and everything here exists to make that state
+/// live, audible, invisible session they cannot return to or replace. Everything
+/// here exists to make that state
 /// unreachable:
 ///
 ///  * [minimize] refuses to shrink a room whose route cannot be restored,

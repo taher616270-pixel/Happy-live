@@ -33,7 +33,7 @@ class MicrophoneController extends Controller
     public function upMicrophone2(Request $request)
     {
         $data = $request;
-        // #929: the seated user is the caller; a `user_id` in the body is ignored.
+        // The seated user is the caller; a `user_id` in the body is ignored.
         if (!$data['owner_id'] && !$request->room_id) return Common::apiResponse(0, __('voicerooms::api_responses.Missing_data'), null, 422);
         try {
             [$user, $room] = $this->microphoneService->upMic2($data);
@@ -56,7 +56,7 @@ class MicrophoneController extends Controller
         }
 
         if ($room) {
-            // #929: self-leave unless a moderator named someone else (goMic2 authorized that).
+            // self-leave unless a moderator named someone else (goMic2 authorized that).
             MicDayTimer::calcTime((int) ($request->input('user_id') ?: $request->user()->id));
             // Charisma is client-side seat state now; it resets on the client when
             // the holder leaves the seat — no backend cleanup needed here.
@@ -190,7 +190,7 @@ class MicrophoneController extends Controller
     }
 
     /**
-     * #380: MicService's own refusals are all a bare \Exception with a fixed,
+     * MicService's own refusals are all a bare \Exception with a fixed,
      * safe, translated message. Anything else (a QueryException, ...) is
      * internal.
      */

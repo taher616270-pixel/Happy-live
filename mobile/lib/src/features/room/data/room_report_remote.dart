@@ -4,9 +4,9 @@ import 'package:general/src/features/room/room_end_points.dart';
 /// `POST rooms/report-user`: the reported person, the room, the kind (a key), the words, and a picture when one is attached.
 /// Answers the server's own sentence; a refusal throws. The network is handed in, so a test can see the path and the fields.
 class RoomReportApi {
-  RoomReportApi([DioFactory? dio]) : _dio = dio ?? DioFactory();
+  RoomReportApi([ApiClient? api]) : _api = api ?? ApiClient();
 
-  final DioFactory _dio;
+  final ApiClient _api;
 
   Future<String> send({
     required String userId,
@@ -24,8 +24,8 @@ class RoomReportApi {
     if (imagePath != null && imagePath.isNotEmpty) {
       fields['image'] = await MultipartFile.fromFile(imagePath, filename: imagePath.split('/').last);
     }
-    final response = await _dio.post(RoomEndPoints.reportUser, data: FormData.fromMap(fields));
-    return '${response.data['message']}';
+    final result = await _api.post(RoomEndPoints.reportUser, data: FormData.fromMap(fields));
+    return result.fold((failure) => throw failure, (response) => '${response.data['message']}');
   }
 }
 

@@ -4,8 +4,8 @@ import 'package:general/src/features/room/presentation/room_card/room_card_rules
 
 /// One-line room description. Direction is left to the framework: a room
 /// called "Chill Lounge" must not be laid out right-to-left because the app
-/// happens to be in Arabic (owner report: Asri pinned rtl on the name and
-/// the intro, so every latin room name rendered mirrored).
+/// happens to be in Arabic (a direction pinned to rtl on the name and
+/// the intro made every latin room name render mirrored).
 class RoomDescriptionText extends StatelessWidget {
   final RoomEntity room;
   final TextStyle? style;

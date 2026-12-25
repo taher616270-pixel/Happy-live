@@ -22,7 +22,7 @@ Future<bool> saveChatTabs(int roomId, bool enabled) async {
 }
 
 /// Owner-only switch of the room information screen: show the All / Chat /
-/// Games / Gift filter row above the room chat (app#186). Off by default. On
+/// Games / Gift filter row above the room chat. Off by default. On
 /// success the people already inside hear it as the `chatTabsEnabled` message,
 /// the same way they hear the comments lock.
 class RoomChatTabsRow extends StatefulWidget {

@@ -3,15 +3,11 @@ import 'package:general/src/components/id_look/id_view.dart';
 import 'package:general/src/components/id_look/id_look_of_user.dart';
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/core/base/places.dart';
-import 'package:general/src/core/base/place_value.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
-import 'package:general/src/features/room/room_colors.dart';
 import 'dart:io';
 
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/base/places.dart';
-import 'package:general/src/components/spend_price/price_parse.dart';
 import 'package:general/src/features/room/presentation/my_rooms/bloc/fetch_my_room_data_bloc.dart';
 import 'package:general/src/features/room/presentation/my_rooms/bloc/fetch_my_room_data_event.dart';
 import 'package:general/src/features/room/room.dart';

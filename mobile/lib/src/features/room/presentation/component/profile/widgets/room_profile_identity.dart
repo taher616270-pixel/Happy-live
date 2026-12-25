@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:general/src/core/ui/app_tokens.dart';
 import 'package:general/src/components/utd_stream/user_in_room_model.dart';
 import 'package:general/src/core/base/user_fields.dart';
 import 'package:general/src/core/entities/user_entity.dart';
 import 'package:general/src/core/utils/methods.dart';
 import 'package:general/src/core/widgets/identity/identity_block.dart';
 import 'package:general/src/core/widgets/identity/identity_blocks.dart';
-import 'package:general/src/core/widgets/identity/identity_row.dart';
 import 'package:general/src/core/widgets/identity/identity_slots.dart';
 import 'package:general/src/features/room/presentation/component/profile/bloc/extra_data_profile_bloc.dart';
 
@@ -54,7 +51,7 @@ class RoomProfileIdentity extends StatelessWidget {
         user: user,
         medals: state.extraProfileData?.achievementImages ?? const <String>[],
         cp: state.extraProfileData?.cp,
-        family: _asMap(state.extraProfileData?.raw?['family_data']),
+        family: _asMap(state.extraProfileData?.raw['family_data']),
         onOpenProfile: onOpenProfile,
       ),
     );

@@ -16,7 +16,7 @@ class NowRoomResource extends JsonResource
     {
         // now_room_uid is written on room enter and survives app kills, so on
         // its own it lies for tens of thousands of offline users (37K stale
-        // rows measured 2026-06-11) — the تتبع badge showed users "in a room"
+        // rows measured) — the تتبع badge showed users "in a room"
         // who actually left yesterday. Trust only the reconciled presence
         // table (room_visitors: webhooks + rooms:sync-occupancy keep it
         // truthful). now_room_uid is the room OWNER's uid, hence the join.

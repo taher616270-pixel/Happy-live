@@ -1,7 +1,7 @@
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/core/index.dart';
 
-/// Zujaji (NEXO) horizontally-scrollable filter chip row driving the parent
+/// Zujaji horizontally-scrollable filter chip row driving the parent
 /// [TabController] — active chip is a pink filled pill, inactive chips are
 /// translucent white. Purely presentational; the controller/index mapping and
 /// the tabs it drives are identical to [BarGamesHeaderBar]'s TabBar.
@@ -26,7 +26,7 @@ class ChipFiltersStrip extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             padding: EdgeInsetsDirectional.only(start: AppSpace.lg.w, end: AppSpace.lg.w),
             itemCount: labels.length,
-            separatorBuilder: (_, __) => 8.wBox,
+            separatorBuilder: (_, __) => AppSpace.sm.wBox,
             itemBuilder: (context, index) {
               final isActive = controller.index == index;
               return GestureDetector(

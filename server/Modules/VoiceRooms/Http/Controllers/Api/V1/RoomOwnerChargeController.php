@@ -37,7 +37,7 @@ class RoomOwnerChargeController extends Controller
         try {
             $this->chargeService->chargeCoinsFromOwner($count, $user->id, $userUid);
         } catch (Exception $e) {
-            // #380: the service refuses with a bare Exception ON PURPOSE (its text is for the owner); any other class is an internal failure: logged, generic line
+            // The service refuses with a bare Exception ON PURPOSE (its text is for the owner); any other class is an internal failure: logged, generic line
             if (get_class($e) !== Exception::class) {
                 \Illuminate\Support\Facades\Log::error('RoomOwnerChargeController: an internal failure was not shown to the user', ['user_id' => $user->id, 'exception' => $e]);
 

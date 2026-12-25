@@ -59,7 +59,7 @@ class RoomLifecycleController extends Controller
     {
 
         $validator = Validator::make($request->all(), [
-            // Owner decision (#322, 2026-09-29): the paid custom-background-
+            // The paid custom-background-
             // upload feature is removed, so the room image is no longer
             // optional at creation. The app already enforces this
             // client-side (form_add_info_body.dart), this is the backend
@@ -84,7 +84,7 @@ class RoomLifecycleController extends Controller
             $roomType = $request->type ?? 'audio';
 
             // Strict: in PHP 8 `true == 'audio'`, and create(string $type) then
-            // stored a dead room of type "1" - uncharged, and unlimited (#91).
+            // stored a dead room of type "1" - uncharged, and unlimited.
             if ($roomType !== 'audio') {
                 return Common::apiResponse(false, 'Room type not matched', null, 400);
             }

@@ -73,7 +73,7 @@ class SyncRoomOccupancy extends Command
 
     /**
      * users.now_room_uid is written on room enter and survives app kills, so
-     * it accumulates stale "in a room" markers (37K measured 2026-06-11) that
+     * it accumulates stale "in a room" markers (37K measured) that
      * fed a lying تتبع badge. room_visitors is the reconciled truth this
      * command just refreshed — clear the marker for everyone without a
      * presence row. Bounded single UPDATE; runs after reconciliation so a

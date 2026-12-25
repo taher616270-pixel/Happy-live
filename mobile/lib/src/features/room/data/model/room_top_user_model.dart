@@ -4,7 +4,6 @@ import 'package:general/src/features/room/room_top_standing.dart';
 import 'package:general/src/features/room/domain/entities/room_top_user.dart';
 
 import 'package:general/src/core/utils/methods.dart';
-import 'package:general/src/core/model/my_data_model.dart';
 
 class RoomTopUserModel extends RoomTopUser {
   const RoomTopUserModel(

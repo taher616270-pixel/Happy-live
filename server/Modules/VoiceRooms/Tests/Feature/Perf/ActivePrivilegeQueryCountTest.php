@@ -10,9 +10,10 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * voice-room/meow-live-backend#607: how many queries it costs to render the frame / bubble / intro / special id
+ * How many queries it costs to render the frame / bubble / intro / special id
  * of the people in a room today. Each user holds one worn pack of every type 4, 5, 6 and 25, and users.dress_1..3
  * point at them, so every user has something to show.
  *
@@ -20,6 +21,8 @@ use Tests\TestCase;
  * reader (ActivePrivilegeReader::for(users, types), one query per table for the whole room) is meant to bring it to
  * zero; lowering the number is how that is proved.
  */
+#[Group('needs:Badge')]
+#[Group('needs:Levels')]
 class ActivePrivilegeQueryCountTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -32,7 +35,7 @@ class ActivePrivilegeQueryCountTest extends TestCase
 
     use DatabaseTransactions;
 
-    /** queries added by every extra user, measured with the code as it is on 2026-10-07 */
+    /** queries added by every extra user, measured */
     private const PER_USER_CEILING = ['usersRoom' => 0.5, 'roomUsersList' => 2];
 
     /** @return list<int> ids of $n users, each wearing a pack of types 4/5/6/25 */

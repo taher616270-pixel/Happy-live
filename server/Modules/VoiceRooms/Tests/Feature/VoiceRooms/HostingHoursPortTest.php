@@ -10,7 +10,7 @@ use Modules\VoiceRooms\Services\EloquentHostingHours;
 use Tests\TestCase;
 
 /**
- * Clean separation (2026-10-21): the mic hours (`live_times`) are the voice rooms'. The agencies (salaries, reports), the dashboards and the
+ * Clean separation: the mic hours (`live_times`) are the voice rooms'. The agencies (salaries, reports), the dashboards and the
  * base's end-of-day timer read and clear them through the HostingHours port; a base without the rooms binds the Null (no hours, no timer).
  */
 class HostingHoursPortTest extends TestCase

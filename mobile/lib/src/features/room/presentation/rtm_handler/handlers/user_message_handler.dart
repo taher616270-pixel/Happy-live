@@ -64,8 +64,6 @@ class UserMessageHandler {
           kickContext,
         );
         break;
-
-        break;
     }
   }
 }

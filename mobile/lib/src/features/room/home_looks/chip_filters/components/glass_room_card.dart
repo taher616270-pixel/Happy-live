@@ -7,7 +7,7 @@ import 'package:general/src/features/room/domain/entities/room_entity.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 import 'package:general/src/features/room/presentation/home_rooms/enter_audio_room.dart';
 
-/// Zujaji (NEXO) room card — full-bleed cover photo, rounded-xl, room-level
+/// Zujaji room card — full-bleed cover photo, rounded-xl, room-level
 /// badge top-start, viewers chip top-end, live/party badge bottom-start, host
 /// avatar + agency chip bottom-end, name + country flag underneath. Navigation
 /// and tap-guard logic are byte-equivalent to [FlatRoomCard] — visuals only.
@@ -72,10 +72,10 @@ class GlassRoomCard extends StatelessWidget {
                       displayName: roomEntity.name ?? '',
                     ),
 
-                    // Top-start: ROOM LEVEL badge (owner decision 2026-08-08).
+                    // Top-start: ROOM LEVEL badge.
                     // This corner used to hold the country-flag chip, which
                     // rendered as a grey person placeholder whenever the flag
-                    // image failed — the owner wants the room's level here
+                    // image failed — the room's level is here
                     // instead, matching FlatRoomCard's top-start level badge.
                     // Level 0 / missing / failed badge → default first-level
                     // pill, NEVER a grey placeholder.
@@ -188,7 +188,7 @@ class GlassRoomCard extends StatelessWidget {
                               maxWidth: 36.w,
                               iconSize: 12.w,
                             ),
-                            4.wBox,
+                            AppSpace.xs.wBox,
                           ],
                           RoomOwnerAvatar(room: roomEntity, size: 22.w),
                         ],

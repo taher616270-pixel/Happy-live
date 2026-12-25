@@ -1,4 +1,5 @@
 import 'package:general/src/features/room/room_assets.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/app_room_spec.dart';
@@ -56,7 +57,7 @@ class CardVisitorsSheet extends StatelessWidget {
             spacing: AppSpace.sm.w,
             runSpacing: AppSpace.sm.w,
             children: [
-              for (final f in faces) VisitorAvatar(image: f.attributes['avatar'] ?? '', userId: f.id, name: '', size: 44.w),
+              for (final f in faces) VisitorAvatar(image: participantAvatar(f.attributes, f.id), userId: f.id, name: '', size: 44.w),
             ],
           ),
         ],
@@ -91,22 +92,14 @@ class NumberOfVisitor extends StatelessWidget {
     super.key,
   });
 
-  String _resolveAvatar(UTDParticipant visitor) {
-    final attr = visitor.attributes['avatar'];
-    if (attr != null && attr.isNotEmpty) return attr;
-    // visitor.id is a realtime participant identity and may be empty or
-    // non-numeric; int.parse would throw FormatException and crash the header.
-    final id = int.tryParse(visitor.id);
-    if (id == null) return '';
-    return UsersCache().getUser(id)?.image ?? '';
-  }
+  String _resolveAvatar(UTDParticipant visitor) => participantAvatar(visitor.attributes, visitor.id);
 
   @override
   Widget build(BuildContext context) {
     final visitorsCount = cardCount ?? vistors.length;
 
-    final maxVisitors = 6;
-    final maxBeforeBadge = 5;
+    const maxVisitors = 6;
+    const maxBeforeBadge = 5;
 
     final displayCount = visitorsCount == maxVisitors
         ? maxVisitors

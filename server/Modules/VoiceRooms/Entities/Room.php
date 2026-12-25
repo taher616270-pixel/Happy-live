@@ -61,6 +61,11 @@ class Room extends Model
 
     public function getSalaryAttribute()
     {
+        // no room-target add-on installed: the room has no earnings
+        if (! \Modules\VoiceRooms\Domain\Repositories\RoomEarningsRepository::present()) {
+            return 0;
+        }
+
         $salary = RoomTargetEarning::query()->where('room_id', $this->id)->where('is_paid', 0)->sum(DB::raw('earning_usd - cut_amount'));
 
         return $salary;

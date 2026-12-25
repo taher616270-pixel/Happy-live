@@ -1,9 +1,7 @@
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/domain/use_case/fetch_rooms_uc.dart';
-import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/user_search/user_search.dart';
 part 'home_event.dart';
 part 'home_state.dart';
 

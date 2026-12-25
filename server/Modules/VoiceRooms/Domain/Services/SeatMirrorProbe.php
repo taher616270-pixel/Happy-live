@@ -337,7 +337,7 @@ class SeatMirrorProbe
     /**
      * Parse the LIVE seat store: the `rooms.microphone` column.
      *
-     * Measured 2026-09-23 on all five deployments: `room_microphones` holds
+     * Measured on every install: `room_microphones` holds
      * zero rows and MAX(id)=0 — never written to once — while this column is
      * populated on 100% of rooms. It is the only side worth comparing the
      * engine against.

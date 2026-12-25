@@ -32,7 +32,7 @@ class StreamTokenIdentityAttributesTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
 
         Cache::flush();

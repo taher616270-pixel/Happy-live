@@ -1,8 +1,8 @@
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
-import 'package:general/src/core/base/handle_return.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_room_row.dart';
+import 'package:general/src/features/room/home_looks/shared/home_rooms_empty.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 
 /// The "New" tab of the mico Audio page: the rooms opened in the last days, newest first (the server's `last_create` list, the home bloc's `lastCreate` slice) as
@@ -56,16 +56,10 @@ class _MicoNewRoomsBodyState extends State<MicoNewRoomsBody> with AutomaticKeepA
         final rooms = state.lastCreate;
         if (state.reqStateLastCreate.isLoading) return const Center(child: AppLoading());
         if (rooms.isEmpty) {
-          return Center(
+          return HomeRoomsEmpty(
             key: const ValueKey('mico_new_rooms_empty'),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.nights_stay_outlined, color: AppRole.textSecondary, size: 60.h),
-                SizedBox(height: AppSpace.lg.h),
-                Text(HomeLooksStrings.roomsEmptyLabel.tr(), style: TextStyle(color: AppRole.textSecondary, fontSize: HomeLooksFont.sixteen.sp)),
-              ],
-            ),
+            reqState: state.reqStateLastCreate,
+            onRetry: () => widget.bloc.add(const FetchLastCreateRoomsEvent(isLastCreateLoading: true)),
           );
         }
         return RefreshIndicatorWidget(

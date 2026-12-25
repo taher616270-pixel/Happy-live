@@ -5,6 +5,7 @@ import 'package:general/src/components/web_view/web_view_bridge.dart';
 import 'package:general/src/core/base/app_window.dart';
 import 'package:general/src/features/room/engine/room_identity_attributes.dart';
 import 'package:general/src/features/room/room_rank.dart';
+import 'package:general/src/features/room/room_open_push_route.dart';
 import 'package:general/src/core/base/nav_tab.dart';
 import 'package:general/src/features/room/home_looks/header_looks.dart';
 import 'package:general/src/features/room/home_looks/home_looks.dart';
@@ -105,6 +106,7 @@ import 'package:general/src/features/room/presentation/component/room_header/exi
 import 'package:general/src/features/room/room_user_row.dart';
 import 'package:general/src/features/room/presentation/room_composer_ports_impl.dart';
 import 'package:general/src/features/room/room.dart';
+import 'package:general/src/features/room/room_boxes_tool.dart';
 
 /// Audio rooms and the live (video) room built on top of them: gifts, lucky
 /// box, PK, charisma, super bomb, music, YouTube, themes and room admin.
@@ -133,6 +135,7 @@ class RoomModule
   void registerDependencies(GetIt di) {
     registerRoomInteractions();
     registerRoomGamesButton();
+    registerRoomBoxesTool();
     WebViewBridge.command(openGamesWebPrefix, openGamesFromWeb, closesPage: true);
     registerStreamEngineErrors();
     gamesStamp.announce('games_image_time', 'room');
@@ -154,13 +157,7 @@ class RoomModule
     roomSessionListeners.register(roomRankSession);
     // the identity rows in a room are drawn from the attributes its session already holds
     RoomIdentityAttributes.register(RoomData.instance.utdControllerNotifier);
-    // Pushed while the user is already in a room: not shown, and a tap on it has nowhere to go.
-    notificationRoutes.register(NotificationRoute(
-      id: 'enter-room',
-      feature: roomFeatureSlug,
-      open: (nav, data) {},
-      alreadyOnScreen: (data) => ActiveSessions.any,
-    ));
+    notificationRoutes.register(roomOpenPushRoute);
     registerRoomsHome(di);
     RoomSeatMaps.provide(const RoomSeatMapImpl());
     // The lucky gift aims its animation at a seat of whichever place is open.
@@ -336,7 +333,7 @@ class RoomModule
         );
 
       // Routes.startLive removed: go-live now opens GoLiveFlow's chooser dialog
-      // (TikTok-style) — no standalone "start a show" page.
+      // — no standalone "start a show" page.
       case RoomRoutes.settingScreenRoom:
         final roomData = settings.arguments as EnterRoomModel;
         return MaterialPageRoute(

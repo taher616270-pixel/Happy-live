@@ -1,0 +1,382 @@
+{
+    "amendments": [
+        {
+            "version": "1.1.2",
+            "before": "cf50942b92ab1663524a8dea64d1bd6c3820a59a0fec948746bd4a3ee2a072ce",
+            "after": "eb8b064e7549534f641aa15f6c8c45a9a1eab4e496742b56b8a916542bcd4e4d",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.4",
+            "before": "0d03c52c05f9eba2bfd91ef25fdc9b02803bec4a90d3081cda3e6be3339a6206",
+            "after": "e86939d96f827556fa368872161c9397b47213def6a298338c73f4a0abbb3020",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.8",
+            "before": "be3812eb9c82ed000df3fc1d1f99a4d3d38fb46e0bc5e070feb8396303447ef8",
+            "after": null,
+            "reason": "The entry of this version was already out of the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.21",
+            "before": "a486b843dbced986813c88f3cabe4390f51c559a0eaf2a33ac966fad411355da",
+            "after": "5cd4e2c9d05aafa8a1b70f4d9fbfde86de874cffb312678744f4ac1ea4d47972",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.29",
+            "before": "c9a91014cb3faa8258e9612c3a32500c4a945b5315a80bd4dcff4105bd67b620",
+            "after": "323629c01d5921a00f96a74e0b4d52ceb439f22a3592afa9a3cff22c0f9c2c84",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.42",
+            "before": "85e7d23d32df7c673da0155b828f73662984113093be116ed51b4e9e988fd430",
+            "after": "668f3e33958124c97c2a38be2dade545cc49c18739321237715ff54391ff2eec",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.46",
+            "before": "8334def3c7d45759e1a609a42851ab8b16c492b793c7a1d60a06d189b74774b0",
+            "after": "0e819f8a83767f956550c83bacab986491a18eaf4b7cdbc4345e615190f4b9b1",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.47",
+            "before": "b4d9285b31e10e4d57f14a9a8d475c80e28a1a7f1991b1faaa71ee15f424b414",
+            "after": "fb4ab87b7275a9aad0426fdd15ea99d2c878d682bd21d8e23683906fb9345a5c",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.50",
+            "before": "4eca24b0e7095879c5ff92ecd47a5ed5ba33a47d203c470569eeb578d5061a37",
+            "after": "31f4bb464f6fff4a9533f0d2e9680888f9594748c953d445e62230f9108442c6",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.55",
+            "before": "174bd9a1e8197c41245d41dfddecf73e5e55e10c450ff5db01c74bd93b354ad5",
+            "after": "98c02a2b16e672826da297684bff6cf1254116b4858c8bd323e93e994cdad7be",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.56",
+            "before": "ac82dbf620054e2b6e7e31d924aed0bb7be23f1c59a5669ee44578392f4bf379",
+            "after": "1813862010eb97c0f6b1da01a13b707942ec069171eb164a561df9c1fcff890e",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.59",
+            "before": "c58976e0d5a79b0972eb8f2f1257d72f0e15322e6e66b2a8869de958df1e0632",
+            "after": "f177d4a13257b40ec2433c3f931a6812c634c5d5c8ae92e2a46fa5e61b8bda3a",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.104",
+            "before": "dfc9311c0fc35e55053653ebe56161f7de9aab3a4b7afa2d6ddee0c19b24a702",
+            "after": "945e17fde99e21382f20d4e49da0543c103912feccfecdbde198e0366bdb89ae",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.105",
+            "before": "51bd0658d68de13c4b479781ce464b3fb714be41000ab84544137ebc09ccdba2",
+            "after": "a5c5638238416e01f17de33bc56aca944b5cc35ef80b75f2c338f50db2f23e14",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.106",
+            "before": "a2b72c4a437f3fd9b1c6abb8f779f5930aae22a886ea52a4d16a39b4b9adb17d",
+            "after": "25db42cccaab7c27ee90fbc4ba7869205c5005871510aa1e196b1c803d1c044c",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.107",
+            "before": "d768bceb27809798f4313bec0af31974c794a50505b03d67374b7f3bbbd6a5f1",
+            "after": "0a553518c07aa10e6df78ed387ffb415fe7a6bed1bef1fc4bab7d644821639bf",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.113",
+            "before": "9af4acfafe400fd96a4ad14f6638d360bf501013bdffd7eda3ffe571651b018a",
+            "after": "baf86b40d60dcad8e3964d2027214bbfdf73ecddb1a19dbea439baa6be5bcf17",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.117",
+            "before": "9739e365aa605aac7326d9873a3e26b4104c4fcd6ee392b99eacd130fe86727a",
+            "after": "81a608122b0ca7841d8eab95fa4de05f518de3e121e26acf0b31a3f6b41f44b9",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.118",
+            "before": "78a280892a60eaf4dfc42abdfdebca1e6cb6041125ec2ebaea72699fdb0b5ab2",
+            "after": "105c258f3a4410b579cbb60c451b51591be3cb99ff750aafa954bf648e8dd968",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.119",
+            "before": "1d9c21458383d8bf997b44d22fac8d80df70d96fe598470f9ed991502f54393f",
+            "after": "b90be3fb9d1f177d0fe3c1ccd72e0d49c5fe14deeda79faa383962c8749bfc0b",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.3.123",
+            "before": "a60845b6b4c701b313bdbf7ecb614c38b391fac15ecc7611ea72dc0689386955",
+            "after": "41718e40e07c6132503af6752de61c566ca071c6f90cbfd5d942da63f8e8a044",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.3.124",
+            "before": "b24f0203eed84a201f16ab98972b4859ed37627d4ffbce362765229e73c1a8d4",
+            "after": "96626b0dc25abee20b68b8013acd6d756c299c5d981edaca05eb5dba80756130",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.4.3",
+            "before": "c7126781b70ce3f57bc0d4d5404df8d9e282d57ac395c110818b31425a4db948",
+            "after": "cfb42487448d42f5548cda8f1c37074a2dcda2f073435ffeb2c1c4972b38f61e",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.4.4",
+            "before": "99d90a981c87aa2beac4763087d309fa5c8d60f33169a167fe132ab371253eb2",
+            "after": "e59e36edf74db57f117d095e61caf4cc9e9f528ebfd6a0d9a64a2704cd013452",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.11",
+            "before": "339c15ed5a967c84379b9a0d8ea1cb06d5cd790557ace92bc49f5c0d8c234045",
+            "after": "f20259a015b67ba8362fa634facf88f07f780cd1991067f3c36850e415fdf84b",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.16",
+            "before": "ab2769efd94ff75968aa29c6cb8d75649e3b43025d6bf96add4ec281f56d8986",
+            "after": "426e41871185eb9a3e99eba6848b3b6b54aa868c0022c954e6285a35210634a4",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.26",
+            "before": "2d7464aa76d65ef6baffb32dba03547ed20e758a65725c2a7364dcb0e95f8075",
+            "after": "422f8dfb024045a89614b778d2d5f9397bac364d94ab8d90f476665f139f9452",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.27",
+            "before": "bf807da1523e90910d9ca2f09d3ec7fa75475fffb62c90c23c2b9799e9b9c4d4",
+            "after": "13ce05bea4cc85dcb734fbb2430dcf15a38726ccfcf373aeaa63b7328391d980",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.35",
+            "before": "7c59e3d692e8c93fbc80a24062c98d3a87a3489b0de88091f9be6de11aa23863",
+            "after": "b74c44f6bec77937f8ee4d15db8f8e59c5a208b57b9862cc662a9eab656c785e",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.55",
+            "before": "66f7c37b42edb12c0a60df70e0bf3f6e7af54368d58b32ce9aea2753f520ccf7",
+            "after": "97448b75943cba928559254a6a9fa07f0eb055740afda1c51e514bafbf67989c",
+            "reason": "The entry was already worded this way in the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.59",
+            "before": "28128b53dc49a1bba6cd4ba825efeaf49aa32b43f2e7745390415eea9c20006b",
+            "after": "d8da1e0a5e98a38c62dd32ab30707fc3ded60ba0cf3e83ca4cb962a42e5c1627",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.85",
+            "before": "a3dff61f2b60e19c3f685fb7eecfb6c1cdef23a8161bcad55d33473b04906ac2",
+            "after": "5c8d15300f934af73024c2397a85939c5c863a1e18d905c16a84ebc59b920c04",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.91",
+            "before": "6466c52761d79369d15e6397fb2134b5457b74ef9deaf230768cb34cc783c780",
+            "after": "5fa53d613ad05f23ca896c8ffeddf11caf2983132ada85465e5b5f765484cd1e",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.96",
+            "before": "0648128067e247de37e1063c5a20d56d7e16e930013f7d0884aae5a274681ec8",
+            "after": "43f00ba03126a829f57277acb1ea6b54108275c2bfe15ce46b39fd37e3ad40f6",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.99",
+            "before": "f875390734d48e5e58d2a71beb1890b5ad50395dd027082c5f4bfeaf22c30c61",
+            "after": "1456aae59054153694015eac540b411149a4a3c8250ddd21ea49011467bb947f",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.101",
+            "before": "0ff418742d841382fbb63e02e8ad6d87ef67b2bee3b5cfffe0179aad691ac7d6",
+            "after": "f1f3c59c83e73ea301d8906b4805bf9782e2b024d23d5aefc4e86d9b22708531",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.106",
+            "before": "e31a6a37f6a2046b6462a935bc333cf3c42556958c02d4600c082121f7a2ecea",
+            "after": "ae7091ed2d8a250ba8564b7b2f0041758030413176b8871f44c59cf268da0884",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.114",
+            "before": "0924470f1f74eeb7ba2b8a95521f05127551882ee01b6bf525a28a3d524f1f34",
+            "after": "e742e2e63507154f07c14f2b816a984a9ae5bb440dfb9a2d90523636e8784352",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.122",
+            "before": "3bd6b7b37f7d60bd5d9238a7a5090404db1fe1f3906714521ae67fe4977c3725",
+            "after": "9f8f955bcdf9723b423bb867f6dc7dc8b85bce144e8723fbce0d23a704451bf5",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.130",
+            "before": "3b351d46862c654cd2d1139aa4cce419071046aad1c87532b77cabf9608c82b2",
+            "after": null,
+            "reason": "The entry of this version was already out of the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.131",
+            "before": "97544742a2d5d54e116468c7bb7d199baa9798ba2fb609694f871e05844577d7",
+            "after": null,
+            "reason": "The entry of this version was already out of the changelog that shipped with 1.5.233."
+        },
+        {
+            "version": "1.5.133",
+            "before": "239d643a350d8ab94a6512ab77b39127453daf783d0eb4410cdd320e08dda597",
+            "after": "3258508bfb1687c4ed156cf65bcf88c3866ed27ae8e1ea1b81d3cb27118aa73b",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.139",
+            "before": "59159a21b6e4a71817845ffa339e4b250d06bf71c36e99a824d9aa7ab68fb231",
+            "after": "92291de4039bec86562d9a50da15f04f3f2a800eba3c177ddd0cbdb800ef6597",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.141",
+            "before": "52940edcdd4a702a8fc3e940d001c98ab9f948cb1e019d4270276132006a9c33",
+            "after": "c52ed1d922c73580189cb0af0fbbf63d3dedf2c48bbfc650e1b8f1f7a82927eb",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.146",
+            "before": "7ed010cb72dce93f215cc589b79d6491ae5ba41bf9da3d82791d3ee4023b0718",
+            "after": "8551c8b754d7222a0e276307430a526adb77eb2917e1bf8d9d3584a2922071be",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.151",
+            "before": "3af560db35b21eed33378880de1c825bb56db73b2c3e352fb7d207ea3413768a",
+            "after": "c4f78ae00b6b5e26aafb125c79d9fd76635b85c3605c985ca3ea465b256153cb",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.152",
+            "before": "6913e2ae1a46ef002d325b22f9c625913cabb52af55980aac2be1fd54af66317",
+            "after": "319cb2336e67b4f46d27f393b98ad6353faf982053eb3f48f5c2c9ac86c10878",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.182",
+            "before": "41485ae031cb89981dfb2836ffb2f3a13c3b6548381de2f18987d344ea2e7b97",
+            "after": "6b273449796c91f37fdf910587a7f8a212f51f52baf2197edaf68a05789bc0f7",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.193",
+            "before": "0558b904a93e0d26ef1cf363d0a93bfe1007e82be9369c85edb03e3f885ae13a",
+            "after": "798938403224de6590cdc18152f679bb42376aa9e94341de86353200c4d0fb57",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.195",
+            "before": "03133a64e730f11de0c7b43ac33981ef20209c59f9723ead7ac19280d022bab1",
+            "after": "3a2f98281391a3cc2ac963b429169d6be93e1f6d4cd9544b2883c4cac064d674",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.200",
+            "before": "7eb15197dd4c353d07a3834c6e977cdafedb3649472531263d101b4ea6c04ef4",
+            "after": "080d61da0f6e1f806a72260792c576a45fe44d993e83b0a47a1f6031d29e6591",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.202",
+            "before": "4db9a986f17cc3e5726a1173e1db77c5d30c9cb7467db7bc252a3e30679dd268",
+            "after": "b2ae3d7df89fa3666d38f5ffb16fcc5d0031510b2158a0f21b81b0a6e902dc32",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.204",
+            "before": "8f42f9859cc62daf01f493d29ae53059fd6f81dc6d341780e80d8c1d0b66eb51",
+            "after": "3dee1acd255ba30ad08f3d5ae9d3725a3317935caf937e56fa8331f6253b7397",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.205",
+            "before": "d9b48188a6690ca56ce1cce6b98295d3a4697c3efc8b9356fc5fc229a3437611",
+            "after": "c498728739a2104cf1d0226bd569c431c209c2b742bed1c1bfb6681a5fd4c77d",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.210",
+            "before": "b9df12938e7e9759d88b5327347df32afd101b402e39c60b533351786c1567ae",
+            "after": "6e35930dab470dc50f45f71fd10ce62c9f13db18470ab2c641bf6185eb1a7aee",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.211",
+            "before": "5a5ff67c22da8a274f4e5fa47d61ed56160041b3ce3f14f53aeed4762de6902b",
+            "after": "ac4e0dabcadc355c7cae1760711023829b053826adf8ffce6051709a486088d0",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.212",
+            "before": "bcfb8c0e6e17e39936bedbb7f5fc183f69b3496e31d4bdd8fff42ce3f1a8674d",
+            "after": "91224df78824f230a7e902faf45d70bed34a501f47c429312ba09bb6cb76031b",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.213",
+            "before": "14d60184dfacf878f65630e9b0d7665965723321b69bd4c9e0dc7fd481ac9449",
+            "after": "2db103b9ffa01e85ac0ecb3d3e926323e3086c748f99391c0d4354393f4c3c71",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.229",
+            "before": "021a0fc451a12f4042bd1a134babdf4831c4c9ff98058d27fc2c59e441bafdf8",
+            "after": "bc7df573f720c186b261c2b6da52abdf3ffea128b31d1d6086a9434b2091e1ca",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.230",
+            "before": "f373942c75134010b26453947fe18b320aac2ae17dc5c7983e0645b639de6b0d",
+            "after": "3ec4e0eccdc3f6eb0c850e0c5203e2e7dade8eed459f4f2f3ebcf06fa91ce8f6",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.231",
+            "before": "5c2c134f2a958320f7d5c0e06e92a18092cbd4f6c740c8cf744a389a66b1a531",
+            "after": "6bbbe26a3dabbc5406b2fcc613f645917823d36d68bb4da9cb269f0039a02d11",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.232",
+            "before": "ad0dbca337a7bd05e6781cac32bcc8e979be72b80047013842716346d64c43a6",
+            "after": "36d266a2cab9962f8fb7b8e7f70d27e996abe7273d0f31d8dabb5865d5f90519",
+            "reason": "Wording only. What the version does is unchanged."
+        },
+        {
+            "version": "1.5.233",
+            "before": "22d8ee203d688fda75c7f896021190328fcd6080a1f502e79075c417bc73cc8b",
+            "after": "443acd2f37e2bd5fc0e8715574f8969f42120cc4471bab424f94bb6da79bc5e1",
+            "reason": "Wording only. What the version does is unchanged."
+        }
+    ]
+}

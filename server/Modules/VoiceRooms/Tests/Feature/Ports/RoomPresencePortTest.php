@@ -18,12 +18,15 @@ use Illuminate\Support\Facades\Queue;
 use Modules\VoiceRooms\Services\EloquentRoomPresence;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * PORT RoomPresence (B3): the ban enforcer and the panel's ban action ask the port where a banned user is and hand it the
  * room-side work, and name no room model. A base without the voice rooms feature is bound to the Null (nobody is anywhere).
  * The consumer tests run the enforcer against a fake port: what it asks and in which order is what the rooms feature has to answer.
  */
+#[Group('needs:Chat')]
+#[Group('needs:Events')]
 class RoomPresencePortTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -36,7 +39,7 @@ class RoomPresencePortTest extends TestCase
         parent::setUp();
         $this->requireFeatures('Chat', 'Events');
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         Queue::fake();

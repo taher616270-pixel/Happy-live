@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:general/src/core/index.dart';
 
 /// How tall the fade at the top edge of the chat list is: about two messages.

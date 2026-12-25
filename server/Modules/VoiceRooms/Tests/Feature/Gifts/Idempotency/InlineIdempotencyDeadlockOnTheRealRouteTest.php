@@ -96,13 +96,14 @@ class InlineIdempotencyDeadlockOnTheRealRouteTest extends RegressionTestCase
         };
         Redis::partialMock()->shouldReceive('connection')->with('fairluck')->andReturn($this->charismaRedis);
 
-        $this->sender = $this->makeUser(['coin_balance' => self::START, 'type_user' => 0, 'agency_id' => 0, 'is_host' => 0]);
+        $this->sender = $this->makeUser(['coin_balance' => self::START, 'type_user' => 0]);
         $owner = $this->makeUser();
         $this->receiver = $this->makeUser();
         $this->roomId = (int) DB::table('rooms')->insertGetId([
             'numid' => (string) random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'QA-DEADLOCK',
-            'type' => 'audio', 'room_status' => 1, 'charizma_status' => 1, 'created_at' => now(), 'updated_at' => now(),
-        ]);
+            'type' => 'audio', 'room_status' => 1, 'created_at' => now(), 'updated_at' => now(),
+            // the charisma add-on adds this column: a server without it has none to plant (only the charisma test reads it)
+        ] + (\App\Support\SchemaProbe::hasColumn('rooms', 'charizma_status') ? ['charizma_status' => 1] : []));
         Sanctum::actingAs($this->sender);
     }
 

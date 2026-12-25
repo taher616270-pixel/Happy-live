@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Tests\Concerns\DetectsAdminExceptionPanel;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * admin|region|country /rooms: the three copies of RoomController still build
@@ -31,9 +32,7 @@ use Tests\Concerns\DetectsAdminExceptionPanel;
  * Modules/VoiceRooms/Resources/views/room_profile.blade.php is a single shared file behind all six
  * room controllers and hardcodes admin_url(...) / route('admin.rooms.basic_update'),
  * so every button on the room profile posts to the ADMIN RoomController no
- * matter which portal rendered the page. The region and country copies of those
- * methods were never the target of a request - which is also the only reason
- * their missing `actions-switch` permission check was not a live hole.
+ * matter which portal rendered the page.
  *
  * grid2() went with them: its only call site is commented out in both portals
  * (Region:47, Country:48). detail() went too: MainController::show() returns
@@ -47,9 +46,10 @@ use Tests\Concerns\DetectsAdminExceptionPanel;
  * APP_DEBUG off it renders blank, which is what a customer sees. On top of
  * that, every per-column display() callback runs once per row: against an empty
  * `rooms` table not one of them executes and a green test proves nothing.
- * `rooms` is empty in meow_qa_test, so the fixture inserts a full row and each
+ * `rooms` is empty in the test database, so the fixture inserts a full row and each
  * case asserts the row reached the page.
  */
+#[Group('needs:AdminPositions')]
 class RoomPortalGridRendersWithRowsTest extends RegressionTestCase
 {
     use DetectsAdminExceptionPanel;
@@ -86,7 +86,7 @@ class RoomPortalGridRendersWithRowsTest extends RegressionTestCase
             'admin_permissions', 'admin_role_permissions',
         ] as $t) {
             if (! Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing in the test DB.");
+                $this->fail("required table `{$t}` missing in the test DB.");
             }
         }
 
@@ -215,8 +215,8 @@ class RoomPortalGridRendersWithRowsTest extends RegressionTestCase
             sort($actions);
 
             // A country does not create rooms from its panel (the grid has no create button; the
-            // app's owners do), and POST /country/rooms used to answer 500: #456 step 4 took
-            // create and store off its routes.
+            // app's owners do), and POST /country/rooms used to answer 500: create
+            // and store are off its routes.
             $this->assertSame(
                 str_starts_with($prefix, 'country/') ? ['destroy', 'edit', 'index', 'show', 'update'] : $expected,
                 $actions,

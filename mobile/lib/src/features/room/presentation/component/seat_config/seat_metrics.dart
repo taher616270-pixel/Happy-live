@@ -94,7 +94,7 @@ class SeatMetrics {
   /// of an empty/locked seat) under it.
   double get labelGap => avatar * 0.06;
 
-  /// The party seat's gap under the circle (owner decision 11-24, Khaled's spec): 6 dp, and no less than 2 dp in a seat too small for it (a tenth of the seat).
+  /// The party seat's gap under the circle: 6 dp, and no less than 2 dp in a seat too small for it (a tenth of the seat).
   double get partyLabelGap => math.max(2.0, math.min(6.0, seat * 0.1));
 
   /// The line under the face of the party seat (the name or the number, and the role mark): a fixed 16 dp for every seat, so a seat with a mark does not sit lower than its neighbours.
@@ -103,7 +103,7 @@ class SeatMetrics {
   /// The gap under the face for the look being drawn: the party seat's, or the base one.
   double labelGapFor({required bool party}) => party ? partyLabelGap : labelGap;
 
-  /// Clear space between the lower edge of a worn frame and the name under it (owner order 11-29: the name was stuck to the frame).
+  /// Clear space between the lower edge of a worn frame and the name under it (the name was stuck to the frame).
   static const double frameNameGap = 3;
 
   /// Clear space between the name line and the charisma badge under it, in every look that stacks them.

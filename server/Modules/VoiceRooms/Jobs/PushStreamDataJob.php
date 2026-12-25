@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Log;
  * send-data frames are fire-and-forget room signals (no caller reads the
  * engine's response), yet they ran synchronously inside the HTTP request:
  * whenever the engine degraded, every frame held an Octane worker for up to
- * the full send-data timeout (139 cURL timeouts in 24h on 2026-06-12, 6-10s
+ * the full send-data timeout (139 cURL timeouts in 24h, 6-10s
  * each). Queuing caps the request-path cost at a Redis enqueue; transport
  * failures stay logged + circuit-broken inside the engine client.
  */

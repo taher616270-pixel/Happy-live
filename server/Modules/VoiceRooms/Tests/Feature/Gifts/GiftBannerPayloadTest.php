@@ -13,7 +13,7 @@ use ReflectionProperty;
 use Tests\TestCase;
 
 /**
- * Owner 2026-11-11/12: the strip a costly gift draws is chosen by the gifts feature (`gifts.banner_look`: VIP strip, coin range, default) and the
+ * The strip a costly gift draws is chosen by the gifts feature (`gifts.banner_look`: VIP strip, coin range, default) and the
  * room that announces the gift adds it to the payload, on the public ticker AND on the frame inside the room. The frame must stay under the
  * 1024 bytes the stream accepts, and with no look the payload is exactly the old one.
  */
@@ -128,7 +128,7 @@ class GiftBannerPayloadTest extends TestCase
     {
         // a long Arabic room name (2 bytes a letter) and a 70-character cdn link on every picture, the strip's too (links of 100 characters
         // everywhere do not fit with the strip: that is the next test, where the frame goes without it)
-        $url = 'https://cdn.meowlive.app/uploads/images/gifts/2026/11/' . str_repeat('a', 12) . '.webp';
+        $url = 'https://cdn.app-name.app/uploads/images/gifts/2026/11/' . str_repeat('a', 12) . '.webp';
         $this->look(['img' => $url, 'type' => 'svga']);
         $data = $this->giftData(str_repeat('غرفة', 8), $url);
         $data['s_image'] = $data['r_image'] = $url;
@@ -144,7 +144,7 @@ class GiftBannerPayloadTest extends TestCase
 
     public function test_a_frame_that_the_strip_would_push_past_the_limit_goes_without_it_instead_of_being_refused(): void
     {
-        $url = 'https://storage.googleapis.com/meow-live-prod/uploads/images/gifts/2026/11/' . str_repeat('a', 20) . '.webp';
+        $url = 'https://storage.googleapis.com/voice-app-prod/uploads/images/gifts/2026/11/' . str_repeat('a', 20) . '.webp';
         $this->look(['img' => 'https://cdn.test/' . str_repeat('y', 700) . '.svga', 'type' => 'svga']);
         $data = $this->giftData(str_repeat('غرفة', 8), $url);
         $data['s_image'] = $data['r_image'] = $url;

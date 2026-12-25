@@ -1,6 +1,4 @@
-import 'package:flutter/widgets.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/ui/app_quiet_disc.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
 /// The empty state of a rooms list: the microphone-in-a-house of the design on the kit's quiet disc (108), a title that names what is empty,

@@ -56,8 +56,8 @@ class _HeaderTabsFilterRowState extends State<HeaderTabsFilterRow> {
                   final countryName = selectedCountry == null
                       ? null
                       : AppLanguage.pickLocalized(
-                          (selectedCountry?['name'] as String?),
-                          (selectedCountry?['nameEn'] as String?),
+                          (selectedCountry['name'] as String?),
+                          (selectedCountry['nameEn'] as String?),
                         );
 
                   return Row(
@@ -68,7 +68,7 @@ class _HeaderTabsFilterRowState extends State<HeaderTabsFilterRow> {
                         color: ColorManager.textPrimary,
                         size: 18.h,
                       ),
-                      4.wBox,
+                      AppSpace.xs.wBox,
                       if (countryName != null && countryName.isNotEmpty) ...[
                         Text(
                           countryName,
@@ -78,7 +78,7 @@ class _HeaderTabsFilterRowState extends State<HeaderTabsFilterRow> {
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                        4.wBox,
+                        AppSpace.xs.wBox,
                       ],
                       Icon(
                         Icons.public,

@@ -16,7 +16,7 @@ use App\Admin\Controllers\MainController;
  * "Room Levels" admin page (uri room-levels, formerly room-vips).
  *
  * The shared `level_tiers` ladder store is keyed by `type` — this page only
- * manages type=4, through the rooms' own RoomLevelTier entity. Full map (verified against the live demo DB 2026-08-19):
+ * manages type=4, through the rooms' own RoomLevelTier entity. Full map:
  *   type=1  user RECEIVER levels "Charisma/broadcaster" (VipController Level
  *           List tab Appreceived + vips-receiver)
  *   type=2  user SENDER levels "Wealth/honor" (VipController default tab
@@ -29,8 +29,8 @@ use App\Admin\Controllers\MainController;
  * ovip) and `wares` get_type=1 (WareVipController, uri wares-vips).
  *
  * permission_name stays 'room-vip' on purpose: the admin_permissions slugs
- * (browse-room-vip etc.) are internal tokens, same no-rename policy as the
- * 2026-08-18 entity-naming pass.
+ * (browse-room-vip etc.) are internal tokens, and they keep
+ * their names.
  */
 class RoomVipController extends MainController
 {

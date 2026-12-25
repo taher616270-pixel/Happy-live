@@ -8,7 +8,7 @@ import 'package:general/src/features/room/home_looks/mico/mico_grid.dart';
 import 'package:general/src/features/room/presentation/home_rooms/enter_audio_room.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 
-/// The mico voice row (owner decision 2026-11-23, measured on the real MICO Live voice list): a wide rounded card with the square cover on the
+/// The mico voice row: a wide rounded card with the square cover on the
 /// leading side, the room name (with the country flag) and its description beside it, and the viewers count at the bottom, on the trailing side.
 ///
 /// The card is a soft wash from pink to sky with dark inks, all of them the fixed mico palette ([MicoPalette]); the same in both looks. The cover is [coverFraction] of the screen width, a square. Which badges show is
@@ -48,7 +48,7 @@ class MicoRoomRow extends StatelessWidget {
           key: const ValueKey('mico_row_card'),
           padding: EdgeInsets.all(pad.w),
           decoration: BoxDecoration(
-            gradient: LinearGradient(begin: AlignmentDirectional.centerStart, end: AlignmentDirectional.centerEnd, colors: fills),
+            gradient: const LinearGradient(begin: AlignmentDirectional.centerStart, end: AlignmentDirectional.centerEnd, colors: fills),
             borderRadius: BorderRadius.circular(radius.r),
             border: Border.all(color: MicoPalette.rowEdge, width: 0.8),
           ),

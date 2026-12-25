@@ -9,7 +9,7 @@ import 'package:general/src/features/room/home_looks/snapy/snapy_global_sheet.da
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The Snapy home header (DESIGN.md 2.2, the owner's reference 2026-11-27): on the wash of the page, in one row the tab words at the start (the active one big and bold with a short bar under it,
+/// The V-One theme's home header: on the wash of the page, in one row the tab words at the start (the active one big and bold with a short bar under it,
 /// the others quieter), the actions the features registered (the ranking trophy in the picture of the design, start a live) and, last, the region (a globe, "Global" or the country picked, an
 /// arrow: it opens the sheet of countries from the top and a pick filters this page); under them a search capsule as wide as the page. The ink is the palette's own for a tab on the wash,
 /// held at 4.5:1 by the palette's test.
@@ -60,7 +60,7 @@ class SnapyHeaderBar extends StatelessWidget {
   }
 }
 
-/// The tab row of the Snapy header for another page of the same look (the broadcast page): the strip (the same sizes), then the page's actions and its trailing widget ("Global"), in the ink that reads on the header.
+/// The tab row of the V-One header for another page of the same look (the broadcast page): the strip (the same sizes), then the page's actions and its trailing widget ("Global"), in the ink that reads on the header.
 Widget snapyPageTabs(TabController controller, List<String> labels, {Widget Function(Color ink)? actions, Widget Function(Color ink)? trailing}) {
   final c = snapyColors();
   final paint = PageHeaderPaint.current();
@@ -78,7 +78,7 @@ Widget snapyPageTabs(TabController controller, List<String> labels, {Widget Func
   );
 }
 
-/// The region ("Global"): opens the sheet of countries from the top; the country picked filters the page that is open ([showSnapyGlobalSheet]).
+/// The region ("Global"): opens the sheet of countries from the top; the country picked filters the page that is open.
 class _Region extends StatelessWidget {
   const _Region({required this.ink, this.bloc});
 
@@ -126,7 +126,7 @@ class _Region extends StatelessWidget {
 class _SearchCapsule extends StatelessWidget {
   const _SearchCapsule({required this.ink});
 
-  /// The ink that reads on the header picture: the capsule is that ink at a fraction (a little transparent, taking the colour of the picture), see [SnapySearchOnHeader].
+  /// The ink that reads on the header picture: the capsule is that ink at a fraction (a little transparent, taking the colour of the picture).
   final Color ink;
 
   static const double height = 36;

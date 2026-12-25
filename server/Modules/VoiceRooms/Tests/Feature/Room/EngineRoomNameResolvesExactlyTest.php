@@ -10,7 +10,7 @@ use Tests\TestCase;
 /**
  * The engine names a room by rooms.id. RoomOccupancyReconciler::resolveRoom cast
  * the name with (int), so "12abc" or "012" -- different engine rooms -- were
- * read as room 12 and their participants written into its visitors (#123).
+ * read as room 12 and their participants written into its visitors.
  */
 class EngineRoomNameResolvesExactlyTest extends TestCase
 {
@@ -20,7 +20,7 @@ class EngineRoomNameResolvesExactlyTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         $this->withoutMiddleware(\Modules\VoiceRooms\Http\Middleware\VerifyUtdStreamWebhook::class);
     }

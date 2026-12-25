@@ -1,4 +1,3 @@
-import 'package:get_it/get_it.dart';
 import 'package:general/src/core/base/place_actions.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/index.dart';
@@ -6,7 +5,7 @@ import 'package:general/src/core/base/top_couples_port.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The three ranking squares of the Nuo home (Naddy Star's own pictures, drawn by the design team on the same plan): wealth (the senders, emerald), CP (the couples, purple)
+/// The three ranking squares of the Naddy Star home (the theme's own pictures, drawn by the design team on the same plan): wealth (the senders, emerald), CP (the couples, purple)
 /// and games (fuchsia), side by side in one row, each with its title written over the picture (the pictures carry none) and the first three of its ranking standing on the
 /// steps (the first one raised, in the middle; each a round picture with the gold, blue or bronze ring).
 ///

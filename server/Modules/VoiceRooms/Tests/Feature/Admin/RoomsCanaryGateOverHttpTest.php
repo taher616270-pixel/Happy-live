@@ -38,7 +38,7 @@ class RoomsCanaryGateOverHttpTest extends TestCase
 
         // the permission rows of a feature's panel screens are planted by feature:install / feature:upgrade, not by enabling the module
         if (! \Illuminate\Support\Facades\DB::table('admin_permissions')->where('slug', 'browse-rooms')->exists()) {
-            $this->markTestSkipped('the panel rows of voice_rooms are not planted in this database (it has the module enabled, not installed with feature:install)');
+            $this->fail('the panel rows of voice_rooms are not planted in this database (it has the module enabled, not installed with feature:install)');
         }
     }
 }

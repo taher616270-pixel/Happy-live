@@ -51,7 +51,7 @@ class ProbeQueue extends BaseQueue implements QueueContract
 }
 
 /**
- * The outbox on a queue that behaves like the real one (Adam's probe queue: it defers a push to after the commit the way `after_commit` connections do, and
+ * The outbox on a queue that behaves like the real one (a probe queue: it defers a push to after the commit the way `after_commit` connections do, and
  * can fail a push like a Redis blip): the frame is not lost when its publish push fails after the step committed, a newer gift tells the older pending
  * one to a worker and looks again in seconds, a failed attempt schedules its own look, waiting costs no attempt, a deadlock retry leaves one row.
  */

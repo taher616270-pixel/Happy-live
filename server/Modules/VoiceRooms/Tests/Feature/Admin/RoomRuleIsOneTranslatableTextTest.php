@@ -13,7 +13,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * Owner, 2026-11-13: the room rules are written once, in the default language, and the other languages come from the translation system
+ * The room rules are written once, in the default language, and the other languages come from the translation system
  * (two boxes, "Room Rule" and "Room Rule en", were the pattern the translation system removes). The old English text must not be lost.
  */
 class RoomRuleIsOneTranslatableTextTest extends TestCase
@@ -174,7 +174,7 @@ class RoomRuleIsOneTranslatableTextTest extends TestCase
         $this->assertNull($this->translationOf('ar'));
     }
 
-    /** Owner, 2026-11-29: the first line of every room is the admin's public message; it was an empty bubble when nothing had been written. */
+    /** The first line of every room is the admin's public message; it was an empty bubble when nothing had been written. */
     public function test_a_room_with_no_written_rule_still_opens_with_the_etiquette_line_in_the_readers_language(): void
     {
         $this->assertSame('', RoomRule::text(), 'nothing written');

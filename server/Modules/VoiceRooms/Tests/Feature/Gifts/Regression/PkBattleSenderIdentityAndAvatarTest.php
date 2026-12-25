@@ -14,6 +14,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The UTD-Stream engine's top-3-donors rendering keys off user_id/user_name/
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\DB;
  * never passed through getImagePath() — the engine (and every other real
  * consumer) needs the full URL.
  */
+#[Group('needs:LivePk')]
 class PkBattleSenderIdentityAndAvatarTest extends RegressionTestCase
 {
     private function gift(int $price = 500): Gift

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\Modules\VoiceRooms\Entities\Room>
  *
- * REACHABILITY, measured 2026-09-15: Modules\VoiceRooms\Entities\Room does NOT use HasFactory,
+ * REACHABILITY: Modules\VoiceRooms\Entities\Room does NOT use HasFactory,
  * so `Room::factory()` raises BadMethodCallException and nothing in the suite
  * can reach this file through the normal route. The five call sites
  * (LuckyGiftV4ConcurrencyTest:275, LuckyGiftV4ConcurrencyTest2:513,

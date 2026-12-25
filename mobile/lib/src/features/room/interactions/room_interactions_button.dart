@@ -21,7 +21,7 @@ class RoomInteractionsButton extends StatelessWidget {
   Map<String, dynamic> _baseUserData(String gameType) => {
         RoomStrings.gameType: gameType,
         "img": MyDataModel.getInstance().profile?.image ?? "",
-        "bu": MyDataModel.getInstance().extras.text('bubble') ?? "",
+        "bu": MyDataModel.getInstance().extras.text('bubble'),
         "buId": MyDataModel.getInstance().extras.integer('bubble_id').toString(),
         "sender_level_img": UserTiers.of(MyDataModel.getInstance().extras).senderPlate ?? "",
         "receiver_level_img": UserTiers.of(MyDataModel.getInstance().extras).receiverPlate ?? "",
@@ -64,7 +64,7 @@ class RoomInteractionsButton extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Image.asset(asset, height: 34.h, width: 34.h),
-                  12.wBox,
+                  AppSpace.md.wBox,
                   TextWidget(
                     label,
                     style:

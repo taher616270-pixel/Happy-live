@@ -16,7 +16,7 @@ use Modules\VoiceRooms\Tests\Support\FakesRoomCoverUpload;
 use Tests\TestCase;
 
 /**
- * Room category/type is optional (owner decision, 2026-09-20): a host who
+ * Room category/type is optional: a host who
  * skips the picker must still be able to create a room, and that room must
  * still surface in the home listing. RoomRepository::all() only excludes a
  * room by category in the 'party' filter branch (whereHas('roomCategory',
@@ -34,11 +34,11 @@ class RoomCategoryOptionalListingTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'configs', 'room_categories', 'user_coin_logs'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 

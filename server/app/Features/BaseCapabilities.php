@@ -34,6 +34,10 @@ final class BaseCapabilities
         'settings' => 1,
         'users' => 1,
         'features' => 1,
+        // stream_engine 1: the shared room/live stream parts the voice rooms
+        // 1.5.245+ ask for (UTD stream token/webhook wiring in the module,
+        // EnsureIdempotentRequest, VersionPayload::takeOver in this base).
+        'stream_engine' => 1,
     ];
 
     /** @param array<string,int> $levels component => level; a test passes an older base here */

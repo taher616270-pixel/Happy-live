@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:general/src/components/utd_stream/room_user_fields.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_avatar_widget.dart';
@@ -34,7 +32,7 @@ class OwnerJoinLocal {
   static Map<String, dynamic> ownEntroData() => {
         "message": "userEntro",
         "userId": MyDataModel.getInstance().id.toString(),
-        "wabbleId": MyDataModel.getInstance().extras.integer('wabble_id', -1) ?? -1,
+        "wabbleId": MyDataModel.getInstance().extras.integer('wabble_id', -1),
         "entroImg": MyDataModel.getInstance().intro,
         "entroImgId": MyDataModel.getInstance().introId,
         "entroType": MyDataModel.getInstance().introType,

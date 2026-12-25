@@ -7,6 +7,7 @@ namespace Modules\VoiceRooms\Tests\Feature;
 use App\Admin\Support\AppAppearanceOptions;
 use App\Admin\Support\PanelSlots;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Rooms, Live and Reels all sit on slot 1 of the bottom bar. The App Appearance page names that slot by the lowest `order` (the rooms' 10),
@@ -19,22 +20,43 @@ final class PartyTabWinsTheFirstSlotOfTheAppearancePageTest extends TestCase
     /** @var array<string,array<string,mixed>> */
     private array $saved = [];
 
+    /** @var array<string,true> the keys this test stood in for (nothing to put back) */
+    private array $stoodIn = [];
+
     protected function setUp(): void
     {
         parent::setUp();
         foreach (self::OWNERS as $key => $owner) {
+            // live and reels are other features': when they are not installed (the rooms' own CI) the test stands in for the screen they
+            // register, shaped like theirs (a bottom-bar slot 1, a later `order` than the rooms' 10)
             $data = PanelSlots::get('default_screen.option', $key);
+            if ($data === null) {
+                $data = $this->stand_in($key);
+                $this->stoodIn[$key] = true;
+            }
             $this->assertNotNull($data, "the {$key} first-screen option is registered");
             $this->saved[$key] = $data;
             PanelSlots::forget('default_screen.option', $key);
         }
     }
 
+    /** @return array<string,mixed>|null */
+    private function stand_in(string $key): ?array
+    {
+        return match ($key) {
+            'live' => ['label' => 'Live', 'nav_tab' => 1, 'nav_label' => 'الرئيسية / Home', 'order' => 20, 'enabled' => fn () => true],
+            'reels' => ['label' => 'Reels', 'nav_tab' => 1, 'nav_label' => 'الرئيسية / Home', 'order' => 30, 'enabled' => fn () => true],
+            default => null,
+        };
+    }
+
     protected function tearDown(): void
     {
         foreach (self::OWNERS as $key => $owner) {
             PanelSlots::forget('default_screen.option', $key);
-            PanelSlots::register('default_screen.option', $key, $owner, $this->saved[$key]);
+            if (! isset($this->stoodIn[$key])) {
+                PanelSlots::register('default_screen.option', $key, $owner, $this->saved[$key]);
+            }
         }
         app()->setLocale('en');
         parent::tearDown();
@@ -57,6 +79,7 @@ final class PartyTabWinsTheFirstSlotOfTheAppearancePageTest extends TestCase
         $this->assertSame('Party', AppAppearanceOptions::navTabs()[1]);
     }
 
+    #[Group('needs:Live')]
     public function test_live_and_reels_alone_keep_naming_slot_one_home(): void
     {
         $this->register('reels', 'live');

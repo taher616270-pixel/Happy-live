@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * A9 (#1236): WalletStatisticService reads the gifts a user received, per room type, through the ledger instead of
+ * A9: WalletStatisticService reads the gifts a user received, per room type, through the ledger instead of
  * GiftLogRepository::listGiftReceiveLive/Audio (the oracle is kept in tests/Support/LegacyGiftReceiveLists). The ledger's page must be the repository's page: same rows, same `total`,
  * same order, same paging, same window rule, same eager relations.
  */

@@ -9,6 +9,7 @@ use Modules\VoiceRooms\Gifts\Lucky\RoomLuckyRegistration;
 use Modules\VoiceRooms\Gifts\Support\GiftRooms;
 use Modules\VoiceRooms\Gifts\Support\RoomGiftContext;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The two pure rules of the room as a place a lucky gift is sent at: each receiver is attributed EXACTLY their own cut (never the aggregate of
@@ -16,6 +17,7 @@ use PHPUnit\Framework\TestCase;
  */
 final class RoomLuckyPlaceTest extends TestCase
 {
+    #[Group('needs:LuckyGifts')]
     public function test_groups_receivers_by_their_own_cut(): void
     {
         $map = [11 => 300, 12 => 300, 13 => 120, 14 => 0];
@@ -30,6 +32,7 @@ final class RoomLuckyPlaceTest extends TestCase
         $this->assertSame(720, $sum, 'the sum over the groups is the sum of the own cuts: no aggregate x N inflation');
     }
 
+    #[Group('needs:LuckyGifts')]
     public function test_without_a_map_the_aggregate_is_split_equally_never_minted_per_receiver(): void
     {
         $this->assertSame([300 => [21, 22, 23]], RoomLuckyPlace::groupReceiverCuts([], [21, 22, 23], 900));

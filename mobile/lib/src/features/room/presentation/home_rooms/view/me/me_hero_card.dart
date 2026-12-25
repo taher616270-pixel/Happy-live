@@ -66,7 +66,7 @@ class MeHeroCard extends StatelessWidget {
                             ),
                           ),
                         const Spacer(),
-                        AppChip(label: RoomStrings.myRoomBadge, translate: true, tone: AppChipTone.onCover),
+                        const AppChip(label: RoomStrings.myRoomBadge, translate: true, tone: AppChipTone.onCover),
                       ],
                     ),
                     const Spacer(),

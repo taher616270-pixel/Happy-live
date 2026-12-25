@@ -4,7 +4,6 @@ import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'package:general/src/features/room/engine/models/pk_model.dart';
 
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:general/src/core/base/payload_keys.dart';
 import 'package:general/src/features/room/engine/enter_room_hooks.dart';
 import 'package:general/src/features/profile/profile_reads.dart';
@@ -35,7 +34,7 @@ class EnterRoomModel extends Equatable {
   bool? isCommentsClosed;
 
   /// Owner setting: show the All / Chat / Games / Gift filter row above
-  /// the in-room chat. Off unless the room says otherwise (app#186).
+  /// the in-room chat. Off unless the room says otherwise.
   bool chatTabsEnabled;
   String? ownerSpecialId;
   ImageColorEntity? ownerImageColor;
@@ -263,8 +262,8 @@ class EnterRoomModel extends Equatable {
     } else if (json['id'] != null && json['id'] != _instance!.id) {
       // A DIFFERENT room: never merge — merging lets the previous room's
       // values leak through this room's null fields (e.g. a coverless
-      // broadcast showing the PREVIOUS broadcast's cover/intro — owner
-      // report 2026-06-12). Merge semantics are for partial updates of the
+      // broadcast showing the PREVIOUS broadcast's cover/intro).
+      // Merge semantics are for partial updates of the
       // SAME room only.
       _instance = createInstance();
     } else {

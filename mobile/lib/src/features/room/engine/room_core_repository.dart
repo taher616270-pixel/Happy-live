@@ -1,4 +1,3 @@
-import 'package:general/src/features/room/engine/models/background_model.dart';
 import 'package:general/src/features/room/engine/models/enter_room_model.dart';
 import 'package:general/src/core/entities/user_entity.dart';
 import 'package:general/src/core/index.dart';

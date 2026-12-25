@@ -9,8 +9,8 @@ import 'package:general/src/features/room/presentation/room_card/room_card_badge
 import 'package:general/src/features/room/presentation/room_card/room_card_widgets.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The room row of the Nuo home (Naddy Star): a card of the palette's tile colour, a square picture of 80 dp at the start, the name with the country flag, the owner's line, the room's own
-/// badges, and the viewers in a capsule at the corner. Whether a badge shows is the other cards' rule ([RoomCardRules] through the shared widgets); only placement and shape are Nuo's. The tap is the
+/// The room row of the Naddy Star home: a card of the palette's tile colour, a square picture of 80 dp at the start, the name with the country flag, the owner's line, the room's own
+/// badges, and the viewers in a capsule at the corner. Whether a badge shows is the other cards' rule ([RoomCardRules] through the shared widgets); only placement and shape are the Naddy Star theme's. The tap is the
 /// other cards': the audio room.
 class NuoRoomRow extends StatelessWidget {
   const NuoRoomRow({super.key, required this.roomEntity, this.onTap, this.rank});
@@ -18,11 +18,14 @@ class NuoRoomRow extends StatelessWidget {
   final RoomEntity roomEntity;
   final VoidCallback? onTap;
 
-  /// 1, 2 or 3: the room wears the gold, blue or bronze frame of Naddy Star's files around its picture; null for the others.
+  /// 1, 2 or 3: the room wears the gold, blue or bronze frame of the Naddy Star theme's files around its picture; null for the others.
   final int? rank;
 
   static const double picture = 80;
   static const double radius = 12;
+
+  /// The air between the row and the screen's edges.
+  static const double side = HomeLooksSpace.ten;
 
   static String _frame(int rank) => switch (rank) { 1 => RoomAssets.naddyFrame1, 2 => RoomAssets.naddyFrame2, _ => RoomAssets.naddyFrame3 };
 
@@ -30,7 +33,7 @@ class NuoRoomRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = paletteHomeColors();
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: HomeLooksSpace.ten.w, vertical: HomeLooksSpace.four.h),
+      padding: EdgeInsets.symmetric(horizontal: side.w, vertical: HomeLooksSpace.four.h),
       child: MultiTapCard(
         onTap: onTap ?? () => enterAudioRoom(context, roomEntity),
         child: Container(

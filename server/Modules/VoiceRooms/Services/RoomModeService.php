@@ -30,8 +30,8 @@ class RoomModeService
 
     /**
      * What rooms.mode holds on a live stream. It is NOT a mode: live streams
-     * have no room or seat modes, only their normal view plus PK (owner,
-     * 2026-09-17), so no switch on the Room Modes page reaches them. It used to
+     * have no room or seat modes, only their normal view plus PK,
+     * so no switch on the Room Modes page reaches them. It used to
      * be catalogue mode 0 with its own switch, which the app never registered
      * and which had no effect on anything a viewer sees.
      */
@@ -47,13 +47,13 @@ class RoomModeService
      *             room), false for a feature that runs inside a room.
      *  - `switch` every mode may be switched off. The invariant is a COUNT, not
      *             a named mode: at least one `layout` mode stays on, because a
-     *             room has to have a seat arrangement to fall back to. Owner
-     *             decision 2026-09-16 -- pinning modes 0 and 3 open meant the
+     *             room has to have a seat arrangement to fall back to.
+     *             Pinning modes 0 and 3 open meant the
      *             owner could not close the one layout he did not want.
      *
      * These are audio-room modes only. The ids are not contiguous: 0 was the
      * live-stream copy of mode 3 (see LIVE_ROOM), and 4 was Game, a mode that
-     * was never built (owner, 2026-09-16). Do not reuse either - isBlocked()
+     * was never built. Do not reuse either - isBlocked()
      * refuses them, and any id outside this list, on every writer of rooms.mode.
      */
     public const MODES = [
@@ -140,7 +140,7 @@ class RoomModeService
         return 'room_mode_image_' . $mode;
     }
 
-    /** settings-table key of a mode's own mic picture; $which is 'open' or 'close' (#759). */
+    /** settings-table key of a mode's own mic picture; $which is 'open' or 'close'. */
     public static function micKey(int|string $mode, string $which): string
     {
         return 'room_mode_mic_' . $which . '_' . $mode;
@@ -209,7 +209,7 @@ class RoomModeService
     }
 
     /**
-     * The mic picture a seat of this mode draws, by the fallback the owner asked for (#759):
+     * The mic picture a seat of this mode draws, by this fallback:
      * the mode's own picture, else the global one (configs open_mic_image / close_mic_image, the Microphone
      * settings tab), else '' - and '' means the app keeps its bundled seat picture (AssetsManager.seat / lockSeat).
      * Same format as the top-level `mic_images` of app-check: a stored path the app resolves itself.
@@ -228,7 +228,7 @@ class RoomModeService
      * the owner did not name or give a picture: the empty string is the app's
      * signal to keep its own translated name and card. The catalogue `label`
      * is English panel text; published as `name` it read as the owner's name
-     * and replaced the translation (voice-room/meow-live-app#27).
+     * and replaced the translation.
      */
     public static function catalogue(): array
     {
@@ -276,24 +276,13 @@ class RoomModeService
     /**
      * Highest guest mic `position` MicService::upMic2()/downMic() actually let
      * a user occupy on this mode — position 0 stays the room owner's, never a
-     * guest's. This is NOT self::modes()['seats']: that table drives the mode
-     * picker card and already disagrees with what upMic2() enforces (mode 3:
-     * card says 9 seats, upMic2() has only ever accepted positions 1-8) — a
-     * drift that predates this method and is out of scope to reconcile here.
-     * This map is copied verbatim from MicService::upMic2()/downMic() (the
-     * actual write-path gate) so a caller that needs "what positions can a
-     * guest really be sitting at" — e.g. splitting a PK's two sides — reads
-     * the same boundary the seat writer enforces, not the picker's label.
+     * guest's. It is the last of the mode's seats (positions start at 0), so it
+     * cannot say another number than the mode's card and the app. 0 and 4 are
+     * the two old modes a room may still hold.
      */
-    public const MAX_GUEST_MIC_POSITION = [
-        '0' => 8, '1' => 15, '2' => 11, '3' => 8, '4' => 3,
-        '5' => 7, '6' => 1, '7' => 21, '8' => 7, '9' => 7,
-        '10' => 19, '11' => 29, '12' => 39,
-    ];
-
     public static function maxGuestMicPosition(int|string|null $mode): int
     {
-        return self::MAX_GUEST_MIC_POSITION[(string) $mode] ?? 8;
+        return (self::MODES[(string) $mode]['seats'] ?? ['4' => 4][(string) $mode] ?? 9) - 1;
     }
 
     /**
@@ -348,7 +337,7 @@ class RoomModeService
     }
 
     /**
-     * Owner rule (2026-09-16): every mode has a switch, and the LAST OPEN
+     * Every mode has a switch, and the LAST OPEN
      * LAYOUT is the one that cannot be closed.
      *
      * It is a layout, not just any mode, because a room must have a seat

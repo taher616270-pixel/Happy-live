@@ -13,6 +13,7 @@ use Modules\Gifts\Services\UpdateUserWhenSendGift;
 use Modules\VoiceRooms\Services\EloquentGiftRooms;
 use Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The gifts feature reaches the room it sends in through the GiftRooms port (answered by the voice rooms feature), and only through it.
@@ -159,11 +160,13 @@ class GiftRoomsPortTest extends TestCase
         $owner = $this->user();
         $other = $this->user();
         $id = $this->room($owner);
-        DB::table('room_microphones')->insert([
-            ['room_id' => $id, 'user_id' => $owner->id, 'position' => 1, 'created_at' => now(), 'updated_at' => now()],
-            ['room_id' => $id, 'user_id' => $other->id, 'position' => 3, 'created_at' => now(), 'updated_at' => now()],
-            ['room_id' => $id, 'user_id' => $other->id, 'position' => 5, 'created_at' => now(), 'updated_at' => now()],
-        ]);
+        $engine = \Mockery::mock(\Modules\VoiceRooms\Contracts\StreamEngine::class);
+        $engine->shouldReceive('getRoomSeats')->andReturn(['seats' => [
+            ['seat_index' => 1, 'occupant_identity' => (string) $owner->id],
+            ['seat_index' => 5, 'occupant_identity' => (string) $other->id],
+            ['seat_index' => 3, 'occupant_identity' => (string) $other->id],
+        ]]);
+        $this->app->instance(\Modules\VoiceRooms\Contracts\StreamEngine::class, $engine);
 
         $room = app(EloquentGiftRooms::class)->findWithMics(null, $id);
 
@@ -182,6 +185,7 @@ class GiftRoomsPortTest extends TestCase
         $this->assertSame([$id => 'QA-PORT-audio'], $port->names([$id, 98765432]));
     }
 
+    #[Group('needs:RoomPk')]
     public function test_the_pk_state_is_lazy_and_the_dto_does_not_ask_for_it_until_the_send_needs_it(): void
     {
         $owner = $this->user();

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:general/src/features/room/engine/stream_config.dart';
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart';
 
 /// Warms the connection to the stream hosts while the rooms list is on screen, so the tap on a room finds DNS, TCP and TLS already done.

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 /**
- * The four room-mode migrations as a client that has run none of them gets
+ * The four room-mode migrations as an install that has run none of them gets
  * them: in order, on one deploy. 220000 moves the 9-seat name/picture ONTO
  * mode 0 and 100000 moves it back to mode 3, so the final state is what
  * matters: the value on mode 3, nothing left on mode 0 or mode 4.
@@ -19,6 +19,7 @@ use Tests\TestCase;
 class RoomModeMigrationChainTest extends TestCase
 {
     use DatabaseTransactions;
+    use \Modules\VoiceRooms\Tests\Support\RegistersRoomModes;
 
     private const CHAIN = [
         '2026_09_16_200000_drop_room_mode_names_written_by_the_panel_bug.php',
@@ -32,10 +33,10 @@ class RoomModeMigrationChainTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         if (!Schema::hasTable('settings')) {
-            $this->markTestSkipped('required table `settings` missing');
+            $this->fail('required table `settings` missing');
         }
 
         DB::table('settings')->where('key', 'like', 'room\_mode\_%')->delete();
@@ -70,7 +71,9 @@ class RoomModeMigrationChainTest extends TestCase
         }
     }
 
-    /** Demo before 200000, as measured 2026-09-16, with the live switch closed. */
+    /** An install before 200000, with the live switch closed. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_a_demo_shaped_install_ends_with_the_owners_name_and_picture_on_mode_3(): void
     {
         $this->seedRows([
@@ -99,7 +102,9 @@ class RoomModeMigrationChainTest extends TestCase
         $this->assertNull(getSettingCash('room_mode_4'));
     }
 
-    /** A client whose 9-seat name/picture only ever lived on mode 3: out to 0 and back again. */
+    /** An install whose 9-seat name/picture only ever lived on mode 3: out to 0 and back again. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_an_audio_only_value_survives_the_round_trip(): void
     {
         $this->seedRows(['room_mode_name_3' => 'Nine', 'room_mode_image_3' => 'images/nine.png']);
@@ -110,6 +115,8 @@ class RoomModeMigrationChainTest extends TestCase
     }
 
     /** Both twins set: 220000 keeps the one the panel showed (0's), and 100000 lands it on 3. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_when_both_twins_had_a_value_the_panels_one_wins(): void
     {
         $this->seedRows([
@@ -123,6 +130,8 @@ class RoomModeMigrationChainTest extends TestCase
         $this->assertNoMode0Or4Rows();
     }
 
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_an_install_with_no_rows_gains_none(): void
     {
         $this->runChain();
@@ -130,7 +139,9 @@ class RoomModeMigrationChainTest extends TestCase
         $this->assertSame([], $this->roomModeRows());
     }
 
-    /** Where the chain already ran (demo), running it again changes nothing. */
+    /** Where the chain already ran, running it again changes nothing. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_a_second_run_changes_nothing(): void
     {
         $this->seedRows([
@@ -150,6 +161,7 @@ class RoomModeMigrationChainTest extends TestCase
     }
 
     /** The frozen cache key is the one the service really uses. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
     public function test_the_frozen_meta_cache_key_is_still_the_services(): void
     {
         $this->seedRows(['room_mode_name_4' => 'game']);
@@ -162,6 +174,8 @@ class RoomModeMigrationChainTest extends TestCase
     }
 
     /** Setting rows written through the model are what the chain sees too. */
+    #[\PHPUnit\Framework\Attributes\Group('needs:GamesUtd')]
+    #[\PHPUnit\Framework\Attributes\Group('needs:RoomMode8')]
     public function test_rows_written_by_the_panel_model_are_moved(): void
     {
         Setting::updateOrCreate(['key' => 'room_mode_name_0'], ['value' => 'Mod 9']);

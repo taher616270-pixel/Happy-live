@@ -21,7 +21,7 @@ final class StreamTokenMinter
         // users.name is nullable, and users.uid is not a uid string - the
         // observer draws it as a random 7-digit number. Falling back to it
         // painted that number as the display name in every room a nameless
-        // user entered. The engine's own policy (#193) is a missing name goes
+        // user entered. The engine's own policy is a missing name goes
         // as null on both fields, never the identity, and the kit draws an
         // icon in its place; generateStreamToken drops a falsy name from the
         // payload, so leaving it empty is exactly that.
@@ -56,7 +56,7 @@ final class StreamTokenMinter
         // answers "open" for anything it does not know, so "05", "5.0", "+5",
         // "42" or "cinema" walked past a closed mode 5 to the engine.
         //
-        // Audio rooms only: live streams have no room modes (owner, 2026-09-17),
+        // Audio rooms only: live streams have no room modes,
         // so no Room Modes switch may touch a streaming token.
         $modeId = $request->input('mode_id');
         if ($request->service === 'rooms' && $request->filled('mode_id') && (
@@ -71,12 +71,12 @@ final class StreamTokenMinter
             $extra['seat_count'] = \Modules\VoiceRooms\Services\RoomModeService::seats($fallback);
         }
 
-        // Role and owner come from the room row, never from the request (#137):
+        // Role and owner come from the room row, never from the request:
         // the client's values used to reach the engine as sent, so any user
         // could join any room as its host.
         $room = app(\Modules\VoiceRooms\Domain\Services\RoomOccupancyReconciler::class)->resolveRoom($request->room_name);
         // The kit joins with this token, so a panel ban on entering or opening
-        // rooms has to hold here (#123).
+        // rooms has to hold here.
         $banGuard = app(\App\Services\BanGuard::class);
         if ($ban = \Modules\VoiceRooms\Support\RoomBans::entryRestriction($banGuard, $user, $room)) {
             return $banGuard->restrictionRefusal($ban);
@@ -93,6 +93,10 @@ final class StreamTokenMinter
                 ['code' => UtdStreamController::REFUSAL_USER_BANNED],
                 403
             );
+        }
+
+        if ($room && ! \Modules\VoiceRooms\Support\RoomDoor::isOpenTo($room, $user)) {
+            return Common::apiResponse(false, __('The room is locked, please enter the password'), ['code' => 'room_locked'], 409);
         }
 
         $role = $this->roles->grantedRole($room, (int) $user->id, $request->role);

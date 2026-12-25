@@ -14,9 +14,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Owner decisions 2026-09-14 on the Room Modes page:
+ * The Room Modes page:
  *
  *  (1) At least one mode stays open. The last open switch may not be closed,
  *      and the refusal is the SERVER's - the disabled checkbox in the blade is
@@ -41,16 +42,25 @@ class RoomModeCatalogueTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the meow_qa_test MySQL database');
+            $this->fail('requires a MySQL test database');
         }
         foreach (['settings', 'admin_users', 'admin_roles', 'admin_role_users'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
         Cache::flush();
         $this->clearModeRows();
+
+        // the page and the published list are tested here as the catalogue of the installed modes: every mode the rooms know is registered
+        // the way its add-on registers it at boot, and the previous registry is given back after the test
+        $registry = new \ReflectionProperty(RoomModeService::class, 'installed');
+        $before = $registry->getValue();
+        $this->beforeApplicationDestroyed(fn () => $registry->setValue(null, $before));
+        foreach (array_keys(RoomModeService::MODES) as $id) {
+            RoomModeService::register($id);
+        }
     }
 
     /** The catalogue's own rows only - the rest of `settings` is left alone. */
@@ -192,7 +202,7 @@ class RoomModeCatalogueTest extends TestCase
     /**
      * The name box must redraw the OWNER'S name, not the stream name.
      *
-     * Regression, reported on demo 2026-09-16: the owner renamed the 9-seat mode to
+     * Regression: the owner renamed the 9-seat mode to
      * "Mode 9", the row saved, and the box still showed "topCenter". The page
      * built its rows with `$mode + [...]`, and PHP's union operator keeps the
      * LEFT value for a key present on both - MODES already carries a `name`
@@ -261,7 +271,7 @@ class RoomModeCatalogueTest extends TestCase
     public function test_an_install_with_no_rows_publishes_every_mode_as_open(): void
     {
         $this->assertSame(
-            array_map('intval', array_keys(RoomModeService::MODES)),
+            array_map('intval', array_keys(RoomModeService::modes())),
             RoomModeService::enabledIds()
         );
 
@@ -272,14 +282,13 @@ class RoomModeCatalogueTest extends TestCase
 
     /**
      * The app reads an EMPTY active_mode as "no restriction" - closing
-     * everything would therefore publish the OPPOSITE of what the owner asked
-     * for. The default layouts used to be pinned open to make that unreachable;
-     * since 2026-09-16 every mode has a switch, so what keeps the list
+     * everything would therefore publish the OPPOSITE of what was set. The default layouts used to be pinned open to make that unreachable;
+     * every mode has a switch now, so what keeps the list
      * non-empty is the guard, and this proves the guard is what does it.
      */
     public function test_the_panel_refuses_the_save_that_would_empty_the_published_list(): void
     {
-        $closeEverything = array_fill_keys(array_keys(RoomModeService::MODES), false);
+        $closeEverything = array_fill_keys(array_keys(RoomModeService::modes()), false);
 
         $this->assertTrue(
             RoomModeService::closesTheLastMode($closeEverything),
@@ -289,7 +298,7 @@ class RoomModeCatalogueTest extends TestCase
         // ... and closing every LAYOUT is refused even while Cinema stays on:
         // it runs inside a room, so it is not somewhere to sit.
         $layoutsOnly = [];
-        foreach (RoomModeService::MODES as $id => $mode) {
+        foreach (RoomModeService::modes() as $id => $mode) {
             $layoutsOnly[$id] = !$mode['layout'];
         }
 
@@ -300,13 +309,13 @@ class RoomModeCatalogueTest extends TestCase
     }
 
     /**
-     * The other half of the owner's rule: a default layout is now an ordinary
+     * The other half of the rule: a default layout is now an ordinary
      * mode. Closing mode 3 is accepted as long as another layout is open -
      * this is the exact case the old pinning made impossible.
      */
     public function test_a_default_layout_closes_when_another_layout_stays_open(): void
     {
-        $desired = array_fill_keys(array_keys(RoomModeService::MODES), false);
+        $desired = array_fill_keys(array_keys(RoomModeService::modes()), false);
         $desired['1'] = true;
 
         $this->assertFalse(RoomModeService::closesTheLastMode($desired));
@@ -349,14 +358,13 @@ class RoomModeCatalogueTest extends TestCase
      * An unnamed mode is published with name '' and image ''. The app reads a
      * non-empty name as the OWNER'S name and draws it as-is, so publishing the
      * English catalogue label ("Party - 16 seats", "Cinema") showed Arabic
-     * users English text in place of the app's own translated name
-     * (voice-room/meow-live-app#27).
+     * users English text in place of the app's own translated name.
      */
     public function test_a_mode_nobody_named_is_published_with_an_empty_name_and_image(): void
     {
         $published = $this->publishedRoomModes();
 
-        $this->assertSame(array_map('intval', array_keys(RoomModeService::MODES)), $published->keys()->all());
+        $this->assertSame(array_map('intval', array_keys(RoomModeService::modes())), $published->keys()->all());
         foreach ($published as $id => $mode) {
             $this->assertSame('', $mode['name'], "mode {$id} was published with a name nobody set");
             $this->assertSame('', $mode['image'], "mode {$id} gained an image nobody uploaded");
@@ -417,7 +425,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->assertSame('حفلة', RoomModeService::customName(1));
     }
 
-    // ── (4) the 9-seat mode is an audio mode like any other (owner, 2026-09-17) ─
+    // ── (4) the 9-seat mode is an audio mode like any other ─
 
     /**
      * Live streams have no room modes, so the page draws audio modes only: the
@@ -431,8 +439,8 @@ class RoomModeCatalogueTest extends TestCase
 
         $html = $this->get(route('admin.room-settings.index'))->assertOk()->getContent();
 
-        $this->assertSame(count(RoomModeService::MODES), preg_match_all('~<details\s+class="pnl-fold"~', $html));
-        foreach (array_keys(RoomModeService::MODES) as $id) {
+        $this->assertSame(count(RoomModeService::modes()), preg_match_all('~<details\s+class="pnl-fold"~', $html));
+        foreach (array_keys(RoomModeService::modes()) as $id) {
             $this->assertSame(1, preg_match_all('~<input type="checkbox" id="mode_switch_' . $id . '"\s+name="mode_' . $id . '"~', $html), "mode {$id} does not have exactly one switch");
             $this->assertStringContainsString('name="mode_name_' . $id . '"', $html);
             $this->assertStringContainsString('name="mode_image_' . $id . '"', $html);
@@ -459,7 +467,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->setRow('room_mode_0', '0');
 
         $this->assertTrue(RoomModeService::enabled(3));
-        $this->assertSame(array_map('intval', array_keys(RoomModeService::MODES)), RoomModeService::enabledIds());
+        $this->assertSame(array_map('intval', array_keys(RoomModeService::modes())), RoomModeService::enabledIds());
         $this->assertFalse(RoomModeService::isBlocked(3));
     }
 
@@ -482,7 +490,7 @@ class RoomModeCatalogueTest extends TestCase
     {
         preg_match_all('/name="(mode_name_\d+)"[^>]*value="([^"]*)"/s', $html, $boxes, PREG_SET_ORDER);
 
-        $posted = $this->formPayload(array_map('intval', array_keys(RoomModeService::MODES)));
+        $posted = $this->formPayload(array_map('intval', array_keys(RoomModeService::modes())));
         foreach ($boxes as [, $field, $value]) {
             $posted[$field] = html_entity_decode($value);
         }
@@ -533,7 +541,8 @@ class RoomModeCatalogueTest extends TestCase
         (require self::migration('2026_09_17_100000_move_the_nine_seat_mode_name_and_picture_off_the_live_stream.php'))->up();
     }
 
-    /** Demo as the twin saves left it: the owner's "Mod 9" and picture on mode 0, '' on mode 3. */
+    /** An install as the twin saves left it: the owner's "Mod 9" and picture on mode 0, '' on mode 3. */
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_moves_the_name_and_picture_onto_mode_3(): void
     {
         $this->setRow('room_mode_name_0', 'Mod 9');
@@ -556,6 +565,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->assertNull(getSettingCash('room_mode_0'));
     }
 
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_moves_into_missing_mode_3_rows(): void
     {
         $this->setRow('room_mode_name_0', 'Mod 9');
@@ -569,6 +579,7 @@ class RoomModeCatalogueTest extends TestCase
     }
 
     /** What mode 3 already showed wins: its own value is never overwritten. */
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_keeps_a_value_mode_3_already_has(): void
     {
         $this->setRow('room_mode_name_0', 'Live name');
@@ -580,6 +591,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->assertFalse(Setting::where('key', 'room_mode_name_0')->exists());
     }
 
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_is_idempotent_and_touches_nothing_else(): void
     {
         $this->setRow('room_mode_name_0', 'Mod 9');
@@ -600,6 +612,7 @@ class RoomModeCatalogueTest extends TestCase
      * Mode 0 counted as the "one open layout" the panel guaranteed. An install
      * where it was the last one would be left with no audio layout at all.
      */
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_reopens_mode_3_when_mode_0_was_the_last_open_layout(): void
     {
         $this->setRow('room_mode_0', '1');
@@ -615,6 +628,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->assertSame([3], RoomModeService::enabledIds());
     }
 
+    #[Group('needs:RoomMode8')]
     public function test_the_live_mode_migration_leaves_closed_mode_3_closed_while_another_layout_is_open(): void
     {
         $this->setRow('room_mode_0', '1');
@@ -665,6 +679,7 @@ class RoomModeCatalogueTest extends TestCase
     }
 
     /** Run in order, the two migrations leave the value where the app reads it: mode 3. */
+    #[Group('needs:RoomMode8')]
     public function test_the_twin_then_live_migrations_end_with_the_value_on_mode_3(): void
     {
         $this->setRow(RoomModeService::nameKey(3), 'Audio only');
@@ -687,7 +702,7 @@ class RoomModeCatalogueTest extends TestCase
 
     public function test_the_migration_deletes_exactly_the_internal_names_the_bug_wrote(): void
     {
-        // The demo rows as measured 2026-09-16.
+        // The rows as measured on an install.
         $this->setRow('room_mode_name_0', 'Mode 9');
         $this->setRow('room_mode_image_0', 'images/mode-9.jpg');
         foreach (['3' => 'topCenter', '4' => 'game', '5' => 'cinema', '6' => 'seats2', '7' => 'seats22', '8' => 'eight', '9' => 'seats8'] as $id => $name) {
@@ -733,7 +748,7 @@ class RoomModeCatalogueTest extends TestCase
         $this->assertSame('Mode 9', Setting::where('key', RoomModeService::nameKey(3))->value('value'));
     }
 
-    // ── (6) Game (mode 4) is gone (owner, 2026-09-16) ───────────────────────
+    // ── (6) Game (mode 4) is gone ───────────────────────
 
     /** The page lists what a user can actually pick: 11 rows (the default layout and the ten add-on modes), the same as the app. */
     public function test_the_page_has_no_game_row_and_matches_the_app(): void
@@ -742,7 +757,7 @@ class RoomModeCatalogueTest extends TestCase
 
         $html = $this->get(route('admin.room-settings.index'))->assertOk()->getContent();
 
-        $this->assertSame(11, preg_match_all('~<details\s+class="pnl-fold"~', $html));
+        $this->assertSame(count(RoomModeService::modes()), preg_match_all('~<details\s+class="pnl-fold"~', $html));
         $this->assertStringNotContainsString('name="mode_4"', $html);
         $this->assertStringNotContainsString('name="mode_name_4"', $html);
         $this->assertStringNotContainsString('name="mode_image_4"', $html);
@@ -769,9 +784,10 @@ class RoomModeCatalogueTest extends TestCase
         }
     }
 
+    #[Group('needs:GamesUtd')]
     public function test_the_game_migration_deletes_exactly_the_mode_4_rows(): void
     {
-        // Demo after the name cleanup, plus the two rows it never had.
+        // An install after the name cleanup, plus the two rows it never had.
         $this->setRow('room_mode_4', '1');
         $this->setRow('room_mode_name_4', 'Game');
         $this->setRow('room_mode_image_4', 'images/game.png');

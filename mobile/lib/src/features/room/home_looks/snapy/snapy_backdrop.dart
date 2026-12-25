@@ -1,8 +1,7 @@
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/ui/theme_header.dart';
 import 'package:general/src/features/room/home_looks/snapy/snapy_colors.dart';
 
-/// What the Snapy home sits on: the page colour of the palette, and over its top the header of the theme (the one `ThemeHeader` every page draws: the file the theme brings, melting into the
+/// What the V-One home sits on: the page colour of the palette, and over its top the header of the theme (the one `ThemeHeader` every page draws: the file the theme brings, melting into the
 /// page), from the first pixel of the screen so it runs under the status bar. The scaffold above it paints nothing.
 class SnapyBackdrop extends StatelessWidget {
   const SnapyBackdrop({super.key, required this.child});

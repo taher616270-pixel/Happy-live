@@ -18,7 +18,7 @@ import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc
 /// country-filter branch and the refresh set are the other homes' (the country filter swaps the list the bloc fills); only the rows and the
 /// banner are mico's.
 class MicoTrendingBody extends StatefulWidget {
-  const MicoTrendingBody({super.key, required this.bloc, this.grid = false, this.showRooms = true, this.controller, this.bannerAfterRooms, this.banner, this.rowBuilder, this.extraTop, this.sorter, this.newRooms = false, this.gridDelegate, this.gridPadding, this.live});
+  const MicoTrendingBody({super.key, required this.bloc, this.grid = false, this.showRooms = true, this.controller, this.bannerAfterRooms, this.banner, this.rowBuilder, this.extraTop, this.sorter, this.newRooms = false, this.gridDelegate, this.gridPadding, this.live, this.bannerSide = MicoGrid.side});
 
   final HomeBloc bloc;
 
@@ -31,16 +31,19 @@ class MicoTrendingBody extends StatefulWidget {
   /// The two-column cover grid (the Trend tab of the video home) instead of the voice rows (the Audio tab).
   final bool grid;
 
-  /// The Snapy home puts the banner between the rows of the grid, after this many rooms, instead of at the top of the list (null: the top, as the mico home).
+  /// The V-One theme's home puts the banner between the rows of the grid, after this many rooms, instead of at the top of the list (null: the top, as the mico home).
   final int? bannerAfterRooms;
+
+  /// The side of the rooms under the top banner, which the banner takes so its edges are theirs (the mico grid and rows by default).
+  final double bannerSide;
 
   /// The row a look draws for a room in the list (null: the mico voice row).
   final Widget Function(RoomEntity room, int index)? rowBuilder;
 
-  /// Slivers-free widgets a look puts under the banner and above the rooms (the ranking cards and the filter chips of the Nuo home).
+  /// Slivers-free widgets a look puts under the banner and above the rooms (the ranking cards and the filter chips of the Naddy Star home).
   final Widget? extraTop;
 
-  /// How a look orders the rooms it draws (the Nuo chips: popular as the list comes, new by the newest room first); null leaves the list as it is.
+  /// How a look orders the rooms it draws (the Naddy Star chips: popular as the list comes, new by the newest room first); null leaves the list as it is.
   final List<RoomEntity> Function(List<RoomEntity> rooms)? sorter;
 
   /// The rooms created in the last week (the server's `last_create` list the bloc keeps) instead of the popular ones; the country filter does not apply to them.
@@ -138,7 +141,7 @@ class _MicoTrendingBodyState extends State<MicoTrendingBody> with AutomaticKeepA
                 controller: widget.controller ?? (hasCountryFilter ? state.filterScrollCtrl : (widget.newRooms ? state.lastCreateScrollCtrl : state.popularScrollCtrl)),
                 scrollCacheExtent: const ScrollCacheExtent.pixels(250),
                 slivers: [
-                  if (widget.bannerAfterRooms == null) const SliverToBoxAdapter(child: MicoTopBanner()),
+                  if (widget.bannerAfterRooms == null) SliverToBoxAdapter(child: MicoTopBanner(side: widget.bannerSide)),
                   if (widget.extraTop != null) SliverToBoxAdapter(child: widget.extraTop),
                   if (widget.live == null) ...[
                     if (reqState.isLoading || reqState.isError || count == 0) placeholder(),

@@ -6,34 +6,28 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * MONEY STAGE — stage 12, batch: the "silver" domain (docs/DOUBLE-COLUMNS.md
- * rows 39-42). No owner decision needed - "silver" is the same integral
- * secondary-coin concept as charge_values.type=1 ("silver coin"), already
- * confirmed BIGINT in 2026_09_28_100200.
+ * MONEY STAGE: the silver columns, DOUBLE -> BIGINT
  *
- * silvers.coin             -> BIGINT (silver coin balance)
- * silvers.silver           -> BIGINT (silver balance)
- * silver_histories.coins   -> BIGINT (silver coin ledger)
- * silver_histories.silvers -> BIGINT (silver balance ledger)
+ * silvers.coin              ->  BIGINT (silver coin balance)
+ * silvers.silver            ->  BIGINT (silver balance)
+ * silver_histories.coins    ->  BIGINT (silver coin ledger)
+ * silver_histories.silvers  ->  BIGINT (silver balance ledger)
  *
- * Safety (same contract as every migration in this stage, all named
- * "MONEY STAGE" so tests/Unit/Migrations/MoneyStageMigrationsAvoidSchemaChangeTest.php
- * covers this file too):
- *   1. Pre-check that aborts on any value the new type would move
- *      (would_change > 0 - a real fraction or binary-float noise, either
- *      way a human decides, not this migration).
- *   2. The AFTER snapshot is bounded to `id <= :before_max_id` captured
- *      BEFORE the ALTER (HIGH-2, 2026-09-28 adversarial review).
- *   3. Each ALTER runs under a bounded `lock_wait_timeout` (5s, save/restore).
- *   4. Raw `ALTER TABLE ... MODIFY COLUMN`, never
- *      `Schema::table(...)->change()` (HIGH-4, 2026-09-29): ->change() asks
- *      Doctrine DBAL to introspect the WHOLE table - every index included -
- *      before altering one column, and a functional index (present on
- *      a reference install and every client's `users`) crashes DBAL's index parser
- *      before a single column changes. The column's own current
- *      nullability/default/comment are read fresh from
- *      information_schema.COLUMNS, never hardcoded.
- *   5. A down() that restores DOUBLE.
+ * Silver is a whole-number secondary coin, as charge_values.type = 1, which 2026_09_28_100200 made BIGINT.
+ *
+ * Safety:
+ *  1. A pre-check aborts on any value the new type would move. Binary-float noise (-2.8e-14 on a whole number) is
+ *     flagged like a real fraction and is not rounded away: a person reads the flagged rows and decides.
+ *  2. The AFTER snapshot is bounded to `id <= :before_max_id`, captured before the ALTER, for the row count and the
+ *     checksum: rows inserted between the two reads are not reported as a change. An UPDATE of an older row in that
+ *     window is not covered.
+ *  3. Each ALTER runs under a bounded `lock_wait_timeout` (5s, save/restore): behind a long transaction it fails fast
+ *     with a clear MySQL error.
+ *  4. down() restores DOUBLE.
+ *  5. Raw `ALTER TABLE ... MODIFY COLUMN`, never `Schema::table(...)->change()`: change() has Doctrine DBAL read
+ *     every index of the table, and it fails on a FUNCTIONAL index (information_schema reports its COLUMN_NAME as
+ *     NULL). The column's current nullability, default and comment are read from information_schema.COLUMNS, never
+ *     hardcoded.
  */
 return new class extends Migration
 {
@@ -178,7 +172,7 @@ return new class extends Migration
      *                               MAX(id) to freeze the row set); the same value
      *                               passed back in on the AFTER snapshot so both
      *                               reads compare the identical set of rows
-     *                               regardless of concurrent inserts (HIGH-2).
+     *                               regardless of concurrent inserts.
      */
     private function snapshot(string $table, array $presentColumns, ?int $idCeiling): array
     {
@@ -196,7 +190,7 @@ return new class extends Migration
     }
 
     /**
-     * Raw MODIFY COLUMN, never Schema::table(...)->change() - see HIGH-4
+     * Raw MODIFY COLUMN, never Schema::table(...)->change() - see point 5
      * above. Reads the column's own current nullability/default/comment
      * fresh from information_schema.COLUMNS - never hardcoded.
      */

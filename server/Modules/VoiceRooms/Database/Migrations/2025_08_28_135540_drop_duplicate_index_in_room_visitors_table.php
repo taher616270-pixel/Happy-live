@@ -13,11 +13,9 @@ use Illuminate\Support\Facades\Schema;
  * key constraint") — a replacement index isn't added until
  * 2026_05_17_120001_add_all_foreign_key_indexes.php, ~10 months later.
  * Guarded to only drop when another index already covers room_id as its
- * leading column; otherwise this is a no-op, matching what actually
- * happened on the demo/client databases (the index is still present there
- * today). Editing this already-executed migration does not re-run it on
- * databases where it's already recorded as applied — this only affects
- * migrate-from-scratch.
+ * leading column; otherwise this is a no-op and the index stays. Only a
+ * migrate-from-scratch reads this guard: a database that has this migration
+ * recorded does not run it again.
  */
 return new class extends Migration
 {

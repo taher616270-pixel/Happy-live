@@ -87,7 +87,7 @@ void onGiftSent(PlaceContext context) {
   }
 }
 
-final PlaceEntry roomGiftSentEntry = PlaceEntry(
+const PlaceEntry roomGiftSentEntry = PlaceEntry(
   id: 'room',
   feature: 'voice_rooms',
   data: {'handle': onGiftSent},

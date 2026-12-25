@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * room_cup and room_cup_setting have no reader: the room cup was replaced by the room target (2026-09-05) and only the base's
- * OperatingSettingsDefaultsSeeder still planted the two rows (removed there, owner decision 2026-10-23: the base seeds nothing of a
+ * OperatingSettingsDefaultsSeeder still planted the two rows (removed there: the base seeds nothing of a
  * feature). This removes the rows older installs carry in `settings`. The values are written to the log before the delete so they can
  * be put back by hand; down() restores the rows with their seeded value.
  */

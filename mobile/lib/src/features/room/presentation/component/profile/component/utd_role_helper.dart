@@ -93,8 +93,8 @@ Future<void> changeUserRole({
 
   final bool adminAfter = role == 'admin';
 
-  // The OWNER picks this admin's powers before the assignment goes through
-  // (owner spec 2026-06-11). Cancel = abort. null = all powers.
+  // The OWNER picks this admin's powers before the assignment goes through.
+  // Cancel = abort. null = all powers.
   List<String>? grantedPermissions;
   if (adminAfter &&
       ctx != null &&
@@ -108,7 +108,7 @@ Future<void> changeUserRole({
   //    durable source of truth that enter_room / the admins list / the admin
   //    panel read; the engine grant below is session state only. A failed
   //    persist aborts loudly instead of silently producing an admin who
-  //    evaporates on the next rejoin (owner report 2026-06-12).
+  //    evaporates on the next rejoin.
   final persisted = await _persistAdminToBackend(
     userId: id,
     isAdmin: adminAfter,
@@ -171,7 +171,7 @@ Future<void> changeUserRole({
   final message = "$name ${adminAfter ? 'BeAdMiN' : 'removedFromAdmins'}";
   final userData = {
     "img": MyDataModel.getInstance().profile?.image ?? "",
-    "bu": MyDataModel.getInstance().extras.text('bubble') ?? "",
+    "bu": MyDataModel.getInstance().extras.text('bubble'),
     "buId": MyDataModel.getInstance().extras.integer('bubble_id').toString(),
     "sender_level_img": UserTiers.of(MyDataModel.getInstance().extras).senderPlate ?? "",
     "receiver_level_img": UserTiers.of(MyDataModel.getInstance().extras).receiverPlate ?? "",

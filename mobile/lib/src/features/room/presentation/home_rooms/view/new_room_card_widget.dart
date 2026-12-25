@@ -1,6 +1,5 @@
 import 'package:general/src/components/utd_stream/room_cover_placeholder.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_widgets.dart';
-import 'package:general/src/features/auth/auth.dart';
 import 'package:general/src/core/base/place_view.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';

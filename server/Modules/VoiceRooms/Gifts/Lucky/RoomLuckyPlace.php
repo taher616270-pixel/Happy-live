@@ -137,7 +137,7 @@ final class RoomLuckyPlace implements LuckyPlace, TellsLuckyResult
         }
 
         // Stream-battle PK score (host-vs-host). Points = coinsForReceiver, what actually reached the host: a lucky gift's PK score is the
-        // receiver's payout, not the sender's list price (owner decision 2026-09-29).
+        // receiver's payout, not the sender's list price.
         try {
             if ($userId && $coinsForReceiver > 0) {
                 [$shouldDispatch, $battleId] = $this->sendTimeBattleDecision($roomId, $snapshot);
@@ -198,7 +198,7 @@ final class RoomLuckyPlace implements LuckyPlace, TellsLuckyResult
             }
         }
 
-        // Room boom is a voice-room feature (owner decision #7, 2026-09-29): gated on the room's own type so a lucky gift sent during a stream
+        // Room boom is a voice-room feature: gated on the room's own type so a lucky gift sent during a stream
         // never opens a room-boom transaction at all.
         if (($snapshot['type'] ?? null) === 'audio' && $totalPrice > 0) {
             try {

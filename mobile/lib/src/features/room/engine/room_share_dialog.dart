@@ -134,7 +134,7 @@ class RoomShareDialog extends StatelessWidget {
 /// (`room_` + base64url(JSON room id)), which `DynamicLinkHandler` opens
 /// directly and which every app version in the field understands. It used to
 /// be an unprefixed `path: room` envelope that no handler claimed, so the app
-/// opened from WhatsApp and then did nothing (#252).
+/// opened from the shared link and then did nothing.
 Future<String> roomShareLink(String roomId) =>
     DynamicLinkHandler.instance
         .buildShareLink('room_${DynamicLinkHandler.encodePayload(roomId)}');

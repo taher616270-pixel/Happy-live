@@ -6,5 +6,8 @@ components: [board_standing, discover, id_look, list_layout, partial_ban, payloa
 requires: [animated_media, profile]
 # Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
 guard: room ~ (?<![a-z])[Rr]oom(?:s|_|[A-Z]|\b)
+guard_ok: 'Room disposed'|utd_audio_room_kit
 modules:
   - {class: RoomModule, path: features/room/room_module.dart, order: 520}
+  - {class: CharizmaModule, path: features/room/charisma/charizma_module.dart, order: 590}
+  - {class: SpecialMessageModule, path: features/room/special_message/special_message_module.dart, order: 650}

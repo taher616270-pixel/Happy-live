@@ -9,9 +9,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Lang;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * A client: a user was banned and lifted two minutes later, and admin/bans showed
+ * A user was banned and lifted two minutes later, and admin/bans showed
  * zero rows - the grid only listed active bans. It lists every ban now, with
  * its status, who lifted it and when; the form offers the fixed types only (no
  * Ban types page, no IP); lifting says so to the user once.
@@ -29,7 +30,7 @@ class BansGridShowsEveryBanTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         // Sync: the announcement closures run inside the test, so the notifications are measured.
@@ -137,6 +138,7 @@ class BansGridShowsEveryBanTest extends TestCase
         $this->assertStringContainsString('data-uid="' . $active->uid . '"', $html);
     }
 
+    #[Group('needs:AdminPositions')]
     public function test_a_scoped_operator_sees_only_bans_of_their_countries(): void
     {
         $this->requireFeatures('AdminPositions');
@@ -201,13 +203,17 @@ class BansGridShowsEveryBanTest extends TestCase
         $html = (string) $this->get($this->url())->assertOk()->getContent();
         $doc = new \DOMDocument();
         @$doc->loadHTML('<?xml encoding="utf-8"?>' . $html);
-        $cards = fn (string $group) => collect((new \DOMXPath($doc))->query("//button[contains(@class,'bnd-card')][@data-group='{$group}']"))
+        // the cards of the "new ban" drawer only (its type step: the section the cards sit right under), not every card the page holds;
+        // an empty grid draws the create drawer twice (toolbar and empty state), and the page's own outer <section> holds both
+        $cards = fn (string $group) => collect((new \DOMXPath($doc))->query("(//section[div[contains(concat(' ', normalize-space(@class), ' '), ' bnd-cards ')]])[1]//button[contains(@class,'bnd-card')][@data-group='{$group}']"))
             ->map(fn ($n) => $n->getAttribute('data-type'))->sort()->values()->all();
 
-        $this->assertSame(['device', 'normal'], $cards('full'));
+        // the answer carries the cards as they came, so a failing run tells what the page drew (not a guess)
+        $drawn = preg_match('/<div class="bnd-cards">.*?<\/div>/s', $html, $found) === 1 ? $found[0] : substr(strip_tags($html), 0, 600);
+        $this->assertSame(['device', 'normal'], $cards('full'), 'the full-ban cards drawn: ' . substr($drawn, 0, 1500));
         $this->assertSame(
-            // the rooms' three, and each of the other features' (reels, moments, gifts, chat) only where that feature registered it
-            collect(['enter_rooms', 'open_room', 'mic'])->merge(collect(['reels', 'moments', 'send_gift', 'write'])->filter(fn ($k) => in_array($k, \App\Support\BanRestrictions::keys(), true)))->sort()->values()->all(),
+            // the rooms' three, and every other feature's restriction (reels, moments, gifts, chat, lucky box...) only where that feature registered it
+            collect(['enter_rooms', 'open_room', 'mic'])->merge(\App\Support\BanRestrictions::keys())->unique()->sort()->values()->all(),
             $cards('restriction')
         );
         $this->assertStringNotContainsString('confirm_shared_network', $html);
@@ -341,6 +347,7 @@ class BansGridShowsEveryBanTest extends TestCase
         $this->assertStringContainsString('Deleted user', $rows[$uid]);
     }
 
+    #[Group('needs:AdminPositions')]
     public function test_a_country_scoped_account_lifts_nothing_not_even_inside_its_country(): void
     {
         $this->requireFeatures('AdminPositions');

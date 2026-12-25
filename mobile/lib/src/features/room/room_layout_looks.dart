@@ -10,7 +10,7 @@ const String roomsLayoutPoint = 'voice_rooms.room_layout';
 /// The id the server declares for [roomsLayoutPoint] besides `classic`.
 const String roomsLayoutMico = 'mico';
 
-/// Mico: the visitors sit on small chairs in the header strip, the seat reads avatar then name then charisma, the faces are three quarters of
+/// The mico look: the visitors sit on small chairs in the header strip, the seat reads avatar then name then charisma, the faces are three quarters of
 /// the slot (the slot itself, and so every seat centre other features aim at, is unchanged), the name one step above the metrics' size.
 const AppRoomSpec micoRoomSpec = AppRoomSpec(
   visitorsOnChairs: true,
@@ -20,7 +20,7 @@ const AppRoomSpec micoRoomSpec = AppRoomSpec(
 );
 
 /// The party room as every client has it by default (no look chosen): the seat reads avatar, name, charisma, with the owner's house and the admin's person
-/// beside the name, «Host» on the owner's empty chair, and the numbers of the empty seats under them. Mico keeps its own seat ([micoRoomSpec]).
+/// beside the name, «Host» on the owner's empty chair, and the numbers of the empty seats under them. The mico look keeps its own seat ([micoRoomSpec]).
 const AppRoomSpec partyRoomSpec = AppRoomSpec(seatNameThenCharisma: true, seatRoles: true);
 
 /// Puts the rooms' own looks of the room layout into the base's look registry. Idempotent: a logout re-registers the modules.

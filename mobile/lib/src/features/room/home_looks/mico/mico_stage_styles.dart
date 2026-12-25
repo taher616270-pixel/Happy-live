@@ -2,7 +2,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/shared/palette_home_colors.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
 
-/// The Mico room (mico-kit SPEC 1.4: what is measured in the real MICO's room; the colours of the Mico palette): every surface over the scene is dark and see-through (35%, as measured) and its ink white. White on 35% over a light room is not readable by itself,
+/// The Mico room (the colours of the Mico palette): every surface over the scene is dark and see-through (35%) and its ink white. White on 35% over a light room is not readable by itself,
 /// so the writing and the icons carry a dark halo ([micoInkHalo]); the surface stays see-through.
 ///
 /// The top bar: the picture, name and ID of the room in a dark see-through capsule, and the share and exit buttons on dark see-through circles of 44 dp (the close button always shows).
@@ -14,7 +14,7 @@ const RoomCommentsStyle micoCommentsStyle = RoomCommentsStyle(tabsFill: _scrim, 
 /// The bottom bar: 56 dp tall, and the gift button on a plate of 41 dp in the accent of the Mico palette (its violet; the real one runs blue to violet to pink), sitting in the bar.
 const RoomBottomBarStyle micoBottomBarStyle = RoomBottomBarStyle(compact: true, fieldFill: _scrim, fieldInk: _inkMuted, barHeight: 56, giftFill: _accent, giftSize: 41, giftLift: 0);
 
-/// What the real MICO measures: black at 35% over the scene.
+/// Black at 35% over the scene.
 const double micoScrimShare = 0.35;
 
 /// The halo of the writing and the icons: a tight dark shadow at 90% and a wide one at 60% (the scrim role), so the ink stays at 4.5:1 or more against what is right behind each glyph on the whitest room.

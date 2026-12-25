@@ -26,11 +26,11 @@ String entranceDisplayName(Object? raw) {
 /// The name as the `{name}` argument of an entrance line: wrapped in a Unicode
 /// first-strong isolate (U+2068 .. U+2069) so a Latin name inside an Arabic or
 /// Urdu sentence (or an Arabic name inside an English one) keeps its own
-/// direction and does not reorder the words around it (app#170).
+/// direction and does not reorder the words around it.
 String entranceIsolatedName(String name) => '\u2068$name\u2069';
 
 /// The direction the entrance line is laid out in: the app language's. A line
-/// painted as LTR in Arabic printed "الغرفة Utd Steam دخل" (app#170).
+/// painted as LTR in Arabic printed "الغرفة Utd Steam دخل".
 ui.TextDirection entranceTextDirection() =>
     AppLanguage.isRtl ? ui.TextDirection.rtl : ui.TextDirection.ltr;
 
@@ -43,7 +43,7 @@ String entranceEnteredLine(String name) => RoomStrings.userEnteredRoom
 enum EntranceAssetKind { svga, image, mp4, pag, unknown }
 
 /// The lower-cased extension of the URL's path: a query string or fragment
-/// (`.../w.webp?v=3`, signed links) never hides it (app#173).
+/// (`.../w.webp?v=3`, signed links) never hides it.
 String entranceExtension(String? url) {
   return assetUrlExtension(url);
 }
@@ -93,7 +93,7 @@ String entranceUnsupportedMessage(String? url, {required bool pagEnabled}) {
 
 /// True when the SVGA asset reserves a text slot for the name. Wabbles
 /// uploaded without a key map have none, so the name is drawn into the
-/// animation itself (see [entranceNameHostKey]) instead (app#161).
+/// animation itself (see [entranceNameHostKey]) instead.
 bool entranceHasTextSlot(Map<String, dynamic>? keyMap) =>
     keyMap != null && keyMap.values.any((v) => v == 'text');
 
@@ -161,7 +161,7 @@ void entranceAttachNameDrawer(
 /// The sprite key that holds the baked "load failed" avatar placeholder, or
 /// null when the asset has none. Wabbles are authored with a sprite named
 /// `Avatar` (any case); a key map that already maps an `avatar` slot is
-/// handled by the key-map loop, so it is skipped here (app#177).
+/// handled by the key-map loop, so it is skipped here.
 String? entranceAvatarKey(MovieEntity movie, Map<String, dynamic>? keyMap) {
   if (keyMap != null && keyMap.values.any((v) => v == 'avatar')) return null;
   for (final sprite in movie.sprites) {
@@ -198,8 +198,8 @@ Future<void> entranceApplyAvatar(
 
 /// The ONE widget that draws an entrance (wabble) banner: in the room when
 /// someone enters, and in the store / bag preview. It owns every per-kind
-/// player and, for an SVGA, the user's name (#161/#170) and avatar (#177), so
-/// a preview can never differ from what the room shows (app#183).
+/// player and, for an SVGA, the user's name and avatar, so
+/// a preview can never differ from what the room shows.
 class EntranceBannerView extends StatefulWidget {
   /// The asset to play (svga / image / mp4 / pag); its extension picks the player.
   final String url;
@@ -335,7 +335,7 @@ class _EntranceBannerViewState extends State<EntranceBannerView>
 
       // An entrance without a key map (no avatar/text slots) is still a valid
       // animation: it must play and clear itself, not freeze on frame 0 with
-      // the signal never reset (app#145).
+      // the signal never reset.
       for (final entry in (keyMap ?? const <String, dynamic>{}).entries) {
         final String key = entry.key;
         final String type = entry.value;

@@ -11,45 +11,20 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Concerns\DetectsAdminExceptionPanel;
 use Tests\Concerns\ProvisionsAdminRbac;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Standing guard: user-controlled text rendered by a rooms-grid column is
- * escaped exactly once, on every portal.
+ * Standing guard: user-controlled text rendered by a rooms-grid column is escaped exactly once, on every portal.
  *
- * The bug this exists for
- * -----------------------
- * rooms.room_name is set by the room owner from inside the app. All three
- * copies of RoomController build the room cell as a raw HTML string inside a
- * display() callback and interpolate the name into it. The admin copy escaped
- * it; the region and country copies did not, so this reached the page verbatim
- * and the browser built a real element out of it:
+ * rooms.room_name is set by the room owner from inside the app, and the grid builds the room cell as an HTML string. The order is: drop invalid
+ * UTF-8, strip control characters, truncate while raw, escape once. Escaped twice, an ordinary room called "A & B" prints as "A &amp;amp; B".
  *
- *     <span style="cursor: pointer;"><img src="x" onerror="alert(1)">ZZ...</span>
+ * This does not extend RegressionTestCase: that base skips when the wallet tables are absent, and this guard must always run. It declares the
+ * tables it needs.
  *
- * That is script execution inside a signed-in region/country manager's admin
- * session, triggered by any ordinary user renaming their own room. Not a
- * display defect - session takeover.
- *
- * Why it also asserts "not escaped twice"
- * ---------------------------------------
- * The admin copy escaped with e() AND htmlspecialchars(), and truncated to 50
- * characters BETWEEN the two - so a cut could land inside an entity and split
- * it back into live markup, and an ordinary room called "A & B" printed as
- * "A &amp;amp; B". Safe-but-wrong is still wrong, and copying that into the
- * portals was the easy mistake. Correct order: drop invalid UTF-8, strip
- * control characters, truncate while raw, escape once.
- *
- * Why it does not extend RegressionTestCase
- * ------------------------------------
- * That base skips when the wallet tables are absent. A security regression
- * guard that goes green-by-skipping because an unrelated module is mid-migration
- * is the exact false green this suite keeps paying for. This one declares the
- * tables it actually needs.
- *
- * Adding a column: if it renders anything a user can type, add it to
- * seedRoomsWithPayloads() and give it a marker. Do not add such a column to the
- * grid without adding it here.
+ * Adding a column: if it renders anything a user can type, add it to seedRoomsWithPayloads() and give it a marker.
  */
+#[Group('needs:AdminPositions')]
 class RoomGridEscapesUserControlledFieldsTest extends \Tests\TestCase
 {
     use DatabaseTransactions;
@@ -108,7 +83,7 @@ class RoomGridEscapesUserControlledFieldsTest extends \Tests\TestCase
             'admin_roles', 'admin_role_users', 'admin_permissions', 'admin_role_permissions',
         ] as $table) {
             if (! Schema::hasTable($table)) {
-                $this->markTestSkipped("required table `{$table}` missing in the test DB.");
+                $this->fail("required table `{$table}` missing in the test DB.");
             }
         }
     }
@@ -129,17 +104,8 @@ class RoomGridEscapesUserControlledFieldsTest extends \Tests\TestCase
     }
 
     /**
-     * The three copies were 97% identical and every divergence found in this
-     * controller had been a fix applied to one copy and forgotten in the
-     * others - this XSS included. Escaping is not something to re-derive per
-     * portal: pin the block, so an edit that touches one copy and skips the
-     * other two fails here instead of in a customer's session.
-     *
-     * Region and Country now share this code through RoomsPortalTrait, so
-     * their copy of the block lives in the trait file, not in the
-     * controller file - checked twice would just be the same file compared
-     * with itself. Admin was not folded into the trait (it diverges too far
-     * beyond this block to share it safely) and keeps its own copy.
+     * The block that prints the room's name is the same in every copy: Region and Country share it through RoomsPortalTrait, and the admin
+     * controller keeps its own (it differs too much beyond this block). An edit that touches one and skips the other fails here.
      */
     public function test_the_escaping_block_is_identical_in_all_three_copies(): void
     {

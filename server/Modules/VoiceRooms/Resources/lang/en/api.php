@@ -9,4 +9,8 @@ return [
     'joinedRoom' => 'joined the room',
     'updated_successfully' => 'Updated successfully',
     'ban_expired' => 'Expired',
+    'charisma_room_not_found' => 'Room not found',
+    'charisma_you_dont_have_permission' => 'you dont have permission',
+    'charisma_missing_owner_id' => 'Missing Owner Id',
+    'room_level' => 'Your Room have new Vip level :level and you reached reward :reward',
 ];

@@ -16,7 +16,7 @@ use Tests\TestCase;
 /**
  * rooms/{owner}/edit refuses a room_type that is not an enabled RoomCategory;
  * rooms/create stored whatever it was sent, so a room could carry a category
- * that does not exist and drop out of every category filter (#88).
+ * that does not exist and drop out of every category filter.
  */
 class RoomCreateRoomTypeTest extends TestCase
 {
@@ -32,11 +32,11 @@ class RoomCreateRoomTypeTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'configs', 'room_categories', 'user_coin_logs'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -78,7 +78,7 @@ class RoomCreateRoomTypeTest extends TestCase
     }
 
     /**
-     * #322: room_cover is required at create now, so every payload below
+     * room_cover is required at create now, so every payload below
      * carries one - these tests are about the room_type refusal, not the
      * (separately pinned) missing-cover refusal.
      */

@@ -8,45 +8,16 @@ use App\Http\Middleware\VerifyCsrfToken;
 use App\Models\Admin;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * RoomController::edit()/update()/destroy() had no tenant-scope check on
- * either portal - the same class of bug LiveRoomCrossTenantIsolationTest
- * covers for LiveStreamController, confirmed independently here by real HTTP
- * requests against a live app instance (not a source-code read):
+ * The rooms of the region and country portals are scoped: edit, update and destroy of a room outside the manager's area are refused, and the
+ * room stays as it was. LiveRoomCrossTenantIsolationTest covers the same for the live streams.
  *
- *  - edit() called parent::edit($id, ...->body($this->form()->edit($id))))
- *    with no authorize call and no scope predicate - $this->form()->edit($id)
- *    resolved the Room by raw id, returning HTTP 200 with the target room's
- *    fields (name, cover, admin count, pass, intro, ...) for a region/country
- *    manager scoped to a different country.
- *  - update()/destroy() were not declared in RoomsPortalTrait at all - the
- *    trait pulls in Encore\Admin\Controllers\HasResourceActions via
- *    `use HasResourceActions;`, and PHP resolves a name collision between an
- *    inherited (parent-class) method and one a trait supplies in the trait's
- *    favor. So HasResourceActions::update()/destroy() - a bare
- *    `$this->form()->update($id)` / `$this->form()->destroy($id)`, no scope
- *    predicate - is what actually ran for every Region/Country RoomController
- *    request, confirmed by ReflectionMethod::getFileName() pointing at
- *    vendor/encore/laravel-admin, not this trait, before the fix below.
- *    Verified live: a scoped manager's PUT actually changed another tenancy's
- *    room_name in the database (not just a 200 status), and DELETE actually
- *    removed the row.
- *
- * The permission_name check itself (Permission::check('edit-' . ..)  /
- * ('delete-' . ..)) is enforced separately and correctly by the
- * EnforceResourcePermission controller-middleware (app/Http/Middleware/
- * EnforceResourcePermission.php), which exists specifically because this same
- * trait-collision pattern silently drops MainController::update()/destroy()'s
- * inline Permission::check() call - confirmed live too: a manager holding
- * zero 'rooms' permission rows gets HTTP 403 on the same PUT. So this class
- * is a pure tenant-scope gap, not a permission bypass: a manager who
- * legitimately holds edit-rooms/delete-rooms for their own portal could also
- * read, overwrite or permanently delete any other tenancy's room by id.
- *
- * Fixed by adding RoomsPortalTrait::authorizeRoomForPortal() (same shape as
- * LiveStreamsPortalTrait's) and routing edit()/update()/destroy() through it.
+ * RoomsPortalTrait::authorizeRoomForPortal() is the check, and edit()/update()/destroy() go through it. The permission itself (edit-rooms,
+ * delete-rooms) is checked apart, by the EnforceResourcePermission middleware.
  */
+#[Group('needs:AdminPositions')]
 class RoomCrossTenantIsolationTest extends RegressionTestCase
 {
     protected function setUp(): void
@@ -59,21 +30,14 @@ class RoomCrossTenantIsolationTest extends RegressionTestCase
             'admin_role_permissions',
         ] as $t) {
             if (! Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing in the test DB.");
+                $this->fail("required table `{$t}` missing in the test DB.");
             }
         }
     }
 
     /**
-     * #344 (owner decision 2026-09-29): region rooms are view-only. edit()
-     * calls denyRoomsPortalWriteWhenReadOnly() (403) before
-     * authorizeRoomForPortal() (404) ever runs, so a foreign-tenancy id gets
-     * a blanket 403, not the tenant-scope 404. That is not an information
-     * leak - the 403 fires before any room lookup, so the SAME response
-     * comes back for an id that does not exist at all (asserted below), and
-     * for the manager's OWN room too (see
-     * test_region_portal_rooms_are_read_only_even_for_its_own_country). No
-     * id, in scope or not, real or not, discloses anything different.
+     * Region rooms are view-only: the answer is 403 before any room is looked up, so it is the same for a room of another area, for the manager's
+     * own room (test_region_portal_rooms_are_read_only_even_for_its_own_country) and for an id that does not exist (asserted below).
      */
     public function test_region_portal_cannot_open_edit_form_of_another_tenancys_room(): void
     {
@@ -208,9 +172,9 @@ class RoomCrossTenantIsolationTest extends RegressionTestCase
     }
 
     /**
-     * #344 (owner decision 2026-09-29): a region manager only writes its own
+     * A region manager only writes its own
      * accounts now - rooms are view-only for region, full stop, including
-     * rooms inside the manager's own country. This replaces the pre-#344
+     * rooms inside the manager's own country. This replaces the older
      * expectation (that a region manager could still edit its own rooms),
      * which the read-only decision made obsolete.
      */
@@ -225,7 +189,7 @@ class RoomCrossTenantIsolationTest extends RegressionTestCase
         $this->assertSame(
             403,
             $this->get('/region/rooms/' . $roomId . '/edit')->getStatusCode(),
-            'A region manager opened the edit form of a room inside their own country - #344 made rooms view-only for region.'
+            'A region manager opened the edit form of a room inside their own country - rooms are view-only for region.'
         );
 
         $response = $this->withoutMiddleware(VerifyCsrfToken::class)
@@ -236,7 +200,7 @@ class RoomCrossTenantIsolationTest extends RegressionTestCase
         $this->assertSame(
             $originalName,
             $persistedName,
-            'A region manager updated a room inside their own country - #344 made rooms view-only for region. HTTP '
+            'A region manager updated a room inside their own country - rooms are view-only for region. HTTP '
             . $response->getStatusCode()
         );
     }

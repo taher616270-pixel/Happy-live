@@ -3,10 +3,10 @@ import 'dart:math' as math;
 
 import 'package:general/src/components/person_look/avatar_overlay_metrics.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart' show EmptySeatStrings;
 import 'package:general/src/features/room/presentation/component/seat_config/seat_avatar_widget.dart';
-import 'package:general/src/features/room/presentation/component/seat_config/seat_metrics.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_role_mark.dart';
 import 'package:general/src/features/room/mic_image_store.dart';
 import 'package:general/src/features/room/room.dart';
@@ -63,6 +63,9 @@ class StarSeatGeometry {
   final double lineToCapsule;
   final double capsuleHeight;
 
+  /// The width of the charisma level's picture under the name: a little wider than the face, and never the whole cell (the picture of the next seat is beside it).
+  double get levelWidth => math.min(cellWidth - 3, face * 1.3);
+
   /// Star 20: a cell of 72 x 90, a face of 43.
   static const StarSeatGeometry star20 = StarSeatGeometry(cellWidth: 72, cellHeight: 90, face: 43, faceWithFrame: 30, faceToLine: 6);
 
@@ -104,7 +107,7 @@ class StarSeatLook extends RoomSeatLook {
   Widget locked(BuildContext context, {required int index}) {
     return _StarSeatCell(
       geometry: geometry,
-      face: _SeatFace(side: MicSide.close, keyName: 'starSeatLockedFace'),
+      face: const _SeatFace(side: MicSide.close, keyName: 'starSeatLockedFace'),
       line: _LabelLine(text: StarSeatStrings.number.tr(namedArgs: {'number': '${index + 1}'}), textKey: 'starSeatNumber'),
       userId: '',
     );
@@ -113,9 +116,10 @@ class StarSeatLook extends RoomSeatLook {
   @override
   Widget occupied(BuildContext context, {required String userId, required Map<String, String> attributes}) {
     final name = attributes['name'] ?? '';
-    final photo = attributes['avatar'] ?? '';
-    final frame = attributes['fr'];
-    final frameType = attributes['frt'];
+    final photo = participantAvatar(attributes, userId);
+    final frameLook = participantFrameLook(attributes, userId);
+    final frame = frameLook?.url;
+    final frameType = frameLook?.type;
     return ValueListenableBuilder<int>(
       // the owner's or the admin's mark beside the name follows the room's roles
       valueListenable: RoomData.instance.roleVersion,
@@ -123,7 +127,7 @@ class StarSeatLook extends RoomSeatLook {
         geometry: geometry,
         userId: userId,
         face: _OccupiedFace(userId: userId, name: name, photo: photo),
-        frame: frame == null || frame.isEmpty ? null : (frame, frameType, int.tryParse(userId) ?? 0),
+        frame: frame == null ? null : (frame, frameType, int.tryParse(userId) ?? 0),
         line: _NameLine(name: name, role: seatRoleOf(userId)),
         micState: true,
       ),
@@ -155,7 +159,7 @@ class _StarSeatCell extends StatelessWidget {
         final faceLeft = (w - face) / 2;
         final faceTop = (g.face * k - face) / 2;
         final frameSize = AvatarOverlayMetrics.overlayFor(face);
-        // the line starts under the photo, or, while a frame hangs on it, clear of the frame's lower edge (owner order 11-29)
+        // the line starts under the photo, or, while a frame hangs on it, clear of the frame's lower edge
         final plainLineTop = g.face * k + g.faceToLine * k;
         final lineTop = frame == null ? plainLineTop : math.max(plainLineTop, faceTop + (face + frameSize) / 2 + SeatMetrics.frameNameGap * k);
         final capsuleTop = lineTop + (g.lineHeight + math.max(g.lineToCapsule, SeatMetrics.nameBadgeGap)) * k;
@@ -199,7 +203,7 @@ class _StarSeatCell extends StatelessWidget {
                   right: 0,
                   top: capsuleTop,
                   height: g.capsuleHeight,
-                  child: Center(child: _Capsule(userId: userId, face: face, compact: g.compactCapsule)),
+                  child: Center(child: _Capsule(userId: userId, face: face, levelWidth: g.levelWidth * k, compact: g.compactCapsule)),
                 ),
               ],
             ),
@@ -224,7 +228,7 @@ class _ColumnClipper extends CustomClipper<Rect> {
 }
 
 /// The face of an empty or a locked seat of a Star mode: the seat the room wears (the one bought in the store), else the default seat of the rooms settings, else the
-/// seat every room draws (owner decision 11-27: the Star modes have no seat pictures of their own). The first seat is the same chair and says «Host».
+/// seat every room draws (the Star modes have no seat pictures of their own). The first seat is the same chair and says «Host».
 class _SeatFace extends StatelessWidget {
   const _SeatFace({required this.side, required this.keyName});
 
@@ -316,7 +320,7 @@ class _NameLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Text(name, key: const ValueKey('starSeatName'), maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: _lineStyle(context));
-    if (role == null) return text;
+    if (role == null) return Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: text); // ui-kit-ok 2 dp of air: a long name fills its cell and met the name beside it
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -328,19 +332,21 @@ class _NameLine extends StatelessWidget {
   }
 }
 
-/// The counter the charisma feature lays under a seat's name: the charisma total and the icon of its level on every seat while the room's charisma is open; nothing when that feature is not there.
+/// The badge the charisma feature lays under a seat's name, the one of every other mode: the total on the picture of its level (or beside the heart, without one)
+/// while the room's charisma is open; nothing when that feature is not there.
 class _Capsule extends StatelessWidget {
-  const _Capsule({required this.userId, required this.face, this.compact = false});
+  const _Capsule({required this.userId, required this.face, required this.levelWidth, this.compact = false});
 
   final String userId;
   final double face;
+  final double levelWidth;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final badges = roomSeatBadgeSlot.visible();
     if (badges.isEmpty) return const SizedBox.shrink();
-    final seat = RoomSeatContext(userId: userId, avatarSize: face, stacked: true, party: true, compact: compact, diamond: true);
+    final seat = RoomSeatContext(userId: userId, avatarSize: face, stacked: true, party: true, compact: compact, levelWidth: levelWidth);
     return Column(mainAxisSize: MainAxisSize.min, children: [for (final b in badges) b.builder(context, seat)]);
   }
 }

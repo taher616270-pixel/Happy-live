@@ -7,7 +7,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * The engine is "UTD Stream" to everyone outside the company (owner rule 11-29): no file of the module, and no file name, may carry
+ * The engine is "UTD Stream" to everyone outside the company: no file of the module, and no file name, may carry
  * the name of the engine's vendor. The word is built here so this file does not carry it either.
  */
 class NoEngineVendorNameTest extends TestCase

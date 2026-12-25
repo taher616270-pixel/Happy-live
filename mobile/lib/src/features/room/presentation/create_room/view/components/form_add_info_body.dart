@@ -216,8 +216,8 @@ class _FormAddInfoBodyState extends State<_FormAddInfoBody> {
                           // the word filter told the user which word stopped the name or the announcement
                           return;
                         } else {
-                          // Room category is optional (owner decision,
-                          // 2026-09-20): selectedRoomTypeId stays -1 when the
+                          // Room category is optional:
+                          // selectedRoomTypeId stays -1 when the
                           // host skips the picker, so we send no room_type at
                           // all rather than the sentinel id.
                           final roomType = state.selectedRoomTypeId == -1

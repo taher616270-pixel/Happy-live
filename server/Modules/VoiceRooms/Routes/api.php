@@ -40,7 +40,7 @@ Route::prefix(config('app.api_prefix'))->group(function () {
         Route::post('change-room-effect', [\Modules\VoiceRooms\Http\Controllers\Api\V1\RoomEffectController::class, 'flip']);
 
         // a gift sent inside a room or a live: a combo is a burst of taps, so the shared per-IP throttle:api (90 a minute for every caller behind one IP) is not the limit here; the send has its own, per user
-        Route::prefix('gifts')->group(function () {
+        if (class_exists(\Modules\Gifts\Services\SendGiftService::class)) Route::prefix('gifts')->group(function () {
             Route::post('/send', [RoomGiftController::class, 'gift_queue_cp'])->middleware(['banned:send_gift', 'idempotent:gift.send,inline', 'throttle:120,1'])->withoutMiddleware(['throttle:api']);
         });
 
@@ -109,7 +109,7 @@ Route::prefix(config('app.api_prefix'))->group(function () {
     });
 });
 
-// The panel's room pickers (until 2026-10-23 in the base routes/api.php search group): same uris, names and middleware.
+// The panel's room pickers (formerly in the base routes/api.php search group): same uris, names and middleware.
 Route::prefix(config('app.api_prefix'))->group(function () {
     Route::prefix('search')->name('search.')->middleware(['adminOrSanctum'])->group(function () {
         Route::get('users7', [\Modules\VoiceRooms\Http\Controllers\Api\RoomOwnerPickersController::class, 'usersAudioRoom'])->name('users7');

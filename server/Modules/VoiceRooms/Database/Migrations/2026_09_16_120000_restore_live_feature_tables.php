@@ -5,57 +5,35 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * On 2026-09-14 a "dead schema" cleanup ran as hand-written SQL against the
- * demo database only: 43 tables dropped, no migration, nothing recorded. The
- * measurement afterwards was 0/43 present on demo and 43/43 present on every
- * client - so demo, the database every pre-deploy test runs on,
- * stopped describing the schema we actually deploy onto.
+ * Sixteen tables that live features read and write were missing on some databases. They are rebuilt here. What breaks
+ * where they are absent:
  *
- * Sixteen of those tables carry features the owner confirmed are live, and are
- * rebuilt here. What their absence costs today, all of it on demo only:
+ *   charge_winners                  GET /api/v1/home_carousels answers 500 (the app's home screen).
+ *   user_payment_withdraws          withdraw-methods answers 500 (the whole withdraw screen).
+ *   user_payment_withdraw_fields
+ *   kick_records                    room/kick_out_of_room and admin/rooms/{room}/kick-visitor fail.
+ *   room_targets                    my-store; room salaries read it.
+ *   super_package_rewards           the two reward panel pages, with the actions that grant gifts and currency.
+ *   package_rewards
+ *   core_wallet_transactions        admin/wallet-transfer/submit fails inside its transaction: nothing is moved.
+ *   game_sessions                   api/webhook/game-start and game-end, both inside a transaction: the round is not
+ *                                   recorded and the wallet does not move.
+ *   silvers, silver_histories       a second currency; empty until it is switched on.
+ *   streaming_room_sessions         the presence webhooks (UtdStreamController). They feed the who-is-in-the-room
+ *   streaming_participant_sessions  counter shown on the room cards from outside the room: they are not analytics only.
+ *   streaming_tracks
+ *   streaming_analytics
+ *   user_presence_sessions
  *
- *   charge_winners                  GET /api/v1/home_carousels -> 500 on the
- *                                   app's home screen (HomeCarouselResource:66
- *                                   -> \App\Services\MiscHelperService::switch_events() -> Common:127;
- *                                   demo has two charge_event carousel rows).
- *   user_payment_withdraws          withdraw-methods -> 500, the whole withdraw
- *   user_payment_withdraw_fields    screen (WithdrawTypeResource:22).
- *   kick_records                    room/kick_out_of_room and
- *                                   admin/rooms/{room}/kick-visitor both fail.
- *   room_targets                    my-store, via UserService:583 ->
- *                                   RoomGameServices:32; room salaries read it.
- *   super_package_rewards           the two reward panel pages, including the
- *   package_rewards                 actions that grant gifts and currency.
- *   core_wallet_transactions        admin/wallet-transfer/submit fails outright
- *                                   (inside DB::transaction, so no money was
- *                                   lost - the transfer just never happens).
- *   game_sessions                   api/webhook/game-start and game-end, both
- *                                   inside a transaction: the round is never
- *                                   recorded and the wallet never moves.
- *   silvers                         a second currency, not switched on yet.
- *   silver_histories                Empty on all five hosts by design.
- *   streaming_room_sessions         the presence webhooks in
- *   streaming_participant_sessions  UtdStreamController:496-922. These feed the
- *   streaming_tracks                who-is-in-the-room counter shown on the
- *   streaming_analytics             room cards from outside the room - they are
- *   user_presence_sessions          not analytics-only.
+ * image_colors is deliberately NOT here: its replacement is the theme system and /api/colors/v2.
  *
- * image_colors is deliberately NOT here: its replacement (the theme system and
- * /api/colors/v2) is live, and the old relation is being removed separately.
+ * THE STRUCTURE IS THE DEPLOYED ONE, NOT THE ORIGINAL MIGRATIONS'. They agree everywhere except for the foreign-key
+ * helper indexes MySQL creates by itself: on kick_records, streaming_participant_sessions and streaming_tracks there is
+ * no *_foreign index, because another index with the same leading column already serves the constraint. On those three
+ * tables the indexes are created BEFORE the foreign keys, so InnoDB adopts them instead of adding its own. Every other
+ * table keeps the auto-created *_foreign index.
  *
- * STRUCTURE IS COPIED FROM PRODUCTION, NOT FROM THE ORIGINAL MIGRATIONS.
- * Each definition below was diffed against SHOW CREATE TABLE on a client. They
- * agree everywhere except for the foreign-key helper indexes MySQL creates by
- * itself: on kick_records, streaming_participant_sessions and streaming_tracks
- * production has no *_foreign index, because another index with the same
- * leading column already serves the constraint. Replaying the original
- * migrations would leave three redundant indexes the four clients do not have,
- * so on those three tables the indexes are created BEFORE the foreign keys and
- * InnoDB adopts them instead of adding its own. Every other table keeps the
- * auto-created *_foreign index, because the client has it.
- *
- * Every create is guarded by hasTable(): on the four clients all sixteen tables
- * are present and this migration must be, and is, an exact no-op.
+ * Every create is guarded by hasTable(): where the tables are present this migration is an exact no-op.
  */
 return new class extends Migration
 {
@@ -159,7 +137,7 @@ return new class extends Migration
                 $table->unsignedInteger('room_id')->nullable();
                 $table->timestamps();
                 // 2025_07_30_100544 dropped the kicked_user_id constraint and
-                // added this column; production carries both changes.
+                // added this column; the deployed table carries both changes.
                 $table->string('type')->default('user');
 
                 $table->index('user_id', 'idx_kick_records_user_id');
@@ -209,7 +187,7 @@ return new class extends Migration
                 // The original migration chained ->constrained() onto string()
                 // columns. string() returns a plain ColumnDefinition, so that
                 // call only set an unused fluent attribute: no foreign key was
-                // ever created, and the client has none. Kept as plain strings.
+                // ever created. Kept as plain strings.
                 $table->string('from_wallet');
                 $table->string('to_wallet');
                 $table->string('admin_id');
@@ -315,7 +293,7 @@ return new class extends Migration
                 $table->unsignedInteger('tracks_2k_plus')->default(0);
                 $table->unsignedInteger('tracks_audio')->default(0);
                 // 2026_05_14_070015 placed this after tracks_audio and before
-                // the timestamps, which is where the client has it.
+                // the timestamps, as in the deployed table.
                 $table->unsignedInteger('total_messages')->default(0);
                 $table->timestamps();
             });

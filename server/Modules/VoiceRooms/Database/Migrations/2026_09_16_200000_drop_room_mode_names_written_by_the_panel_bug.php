@@ -6,21 +6,21 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Removes the room-mode names the owner never typed.
+ * Removes the room-mode names nobody typed.
  *
- * Until fadc6d50 the Room Modes page built its rows with `$mode + [...]`. PHP's
+ * Before this the Room Modes page built its rows with `$mode + [...]`. PHP's
  * `+` keeps the LEFT value, so each name box was pre-filled with the mode's
  * internal stream name, and any save of the page stored that stream name as the
- * mode's display name. On reference install (measured 2026-09-16) room_mode_name_3..9 held
+ * mode's display name. room_mode_name_3..9 could hold
  * exactly `topCenter`, `game`, `cinema`, `seats2`, `seats22`, `eight`, `seats8`,
  * and RoomModeService::label() published "topCenter" to the app instead of the
- * shipped label -- and, since modes 0 and 3 share a name, hid the "Mode 9" the
- * owner set on mode 0 from every audio room.
+ * shipped label -- and, since modes 0 and 3 share a name, hid the "Mode 9"
+ * set on mode 0 from every audio room.
  *
  * A row is deleted ONLY when its value is byte-for-byte the internal name of
  * its own mode. The comparison is done in PHP with ===, not in SQL: settings.value
  * is compared under a case-insensitive collation, which would also match a name
- * the owner actually chose, like "Party". A missing row means "use the shipped
+ * somebody actually chose, like "Party". A missing row means "use the shipped
  * label", the same as the empty value the panel stores, so nothing else changes.
  *
  * The map is a frozen copy on purpose. RoomModeService::MODES is free to change;

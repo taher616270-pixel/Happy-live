@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:general/src/features/room/engine/input_board.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
+import 'package:general/src/features/room/room_scene.dart' show notifyRoomOutgoingMessage;
 
 /// The audio room's in-room message board: the shared [InRoomMessageInputBoard]
 /// bound to the AUDIO room's session, chat channel, ban switch and people.
@@ -16,8 +19,17 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
 
   static String _roomId() => RoomSession.instance.room.id.toString();
 
-  static void _send(String message, Map<String, dynamic> userData) =>
-      RoomData.instance.chatController?.sendMessage(message, userData: userData);
+  static void _send(String message, Map<String, dynamic> userData) {
+    final sent = RoomData.instance.chatController?.sendMessage(message, userData: userData);
+    if (sent != null) unawaited(tellWhenSent(sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
+  }
+
+  /// When [sent] says the text went out, the outgoing-message listeners hear it once. A send the kit dropped (banned, too long, not connected) is
+  /// not told.
+  @visibleForTesting
+  static Future<void> tellWhenSent(Future<bool> sent, String? roomId, String message) async {
+    if (await sent && roomId != null) notifyRoomOutgoingMessage(roomId, message.trim());
+  }
 
   static ValueListenable<bool>? _chatBanned() =>
       RoomData.instance.utdController?.chatBanned;

@@ -18,11 +18,9 @@ use Tests\Feature\Regression\RegressionTestCase;
  */
 class RoomBagGiftIsPaidTest extends RegressionTestCase
 {
-    use \Modules\Gifts\Tests\Support\FakesLevelsAward;
-
     public function test_a_room_bag_send_still_costs_no_coins_and_takes_the_units_out_of_the_bag(): void
     {
-        // Eighth adversarial review (2026-09-24): a room gift always dispatches
+        // A room gift always dispatches
         // SendPkBattleScoreJob's speculative recovery check (no local PK
         // evidence at all is still throttled-checked, see
         // PkBattleService::shouldSpeculativelyRecover()), and with
@@ -67,10 +65,13 @@ class RoomBagGiftIsPaidTest extends RegressionTestCase
         $this->assertCount(1, $rows);
         $this->assertSame('gift', $rows[0]['source_type']);
         $this->assertSame($roomId, (int) $rows[0]['room_id']);
-        $this->assertSame(
-            0,
-            DB::table('user_diamond_logs')->where('get_by_id', $sender->id)->count(),
-            'A bag gift books no diamond-ledger row in a room either.'
-        );
+        // the diamond ledger is the agencies' table: without them there is no ledger to book into
+        if (\Illuminate\Support\Facades\Schema::hasTable('user_diamond_logs')) {
+            $this->assertSame(
+                0,
+                DB::table('user_diamond_logs')->where('get_by_id', $sender->id)->count(),
+                'A bag gift books no diamond-ledger row in a room either.'
+            );
+        }
     }
 }

@@ -18,7 +18,7 @@ use Tests\TestCase;
  * room card and in the room header - see the accessor's own docblock). The room
  * list's base select() in RoomRepository::all() never listed that column, so the
  * attribute was never hydrated and every room card read 0 regardless of how many
- * diamonds the room actually earned. #372.
+ * diamonds the room actually earned.
  */
 class RoomListSessionDiamondsTest extends TestCase
 {
@@ -60,7 +60,7 @@ class RoomListSessionDiamondsTest extends TestCase
             'updated_at'               => now(),
         ]);
 
-        // the figure on the card is the room rank of the month (11-15), not the column
+        // the figure on the card is the room rank of the month, not the column
         RoomRank::rebuild((int) $room->id, 543210.0);
 
         Sanctum::actingAs($viewer);
@@ -101,7 +101,7 @@ class RoomListSessionDiamondsTest extends TestCase
             'updated_at'               => now(),
         ]);
 
-        // the figure on the card is the room rank of the month (11-15), not the column
+        // the figure on the card is the room rank of the month, not the column
         RoomRank::rebuild((int) $room->id, 123450.0);
 
         Sanctum::actingAs($owner);
@@ -143,7 +143,7 @@ class RoomListSessionDiamondsTest extends TestCase
             'updated_at'               => now(),
         ]);
 
-        // the figure on the card is the room rank of the month (11-15), not the column
+        // the figure on the card is the room rank of the month, not the column
         RoomRank::rebuild((int) $room->id, 456780.0);
 
         Sanctum::actingAs($viewer);

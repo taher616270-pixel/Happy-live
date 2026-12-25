@@ -5,16 +5,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Index audit 2026-09-14, re-measured against information_schema on a reference install
- * schema (404 tables, 1063 BTREE indexes). Two classes came out of it:
- *
- *   7  exact duplicates - a surviving index holds the SAME column list, in the
- *      same order, with the same prefix lengths. Dropped here.
- *   42 prefix-redundant indexes - covered by a wider index that merely starts
- *      with their columns. NOT touched. 2026_09_04_160000 already made that
- *      mistake and 2026_09_05_250000 had to put thirteen of them back: an index
- *      whose reads we did not happen to sample is not the same thing as an
- *      index nothing can use. They are listed in the audit report, not here.
+ * Drops seven exact duplicates: a surviving index holds the SAME column list,
+ * in the same order, with the same prefix lengths. An index that is only
+ * covered by a wider one starting with its columns is not touched.
  *
  * Each pair below, with the survivor that makes it redundant:
  *   achievement_levels          idx_achievement_levels_id           = PRIMARY (id)
@@ -45,7 +38,7 @@ use Illuminate\Support\Facades\Schema;
  * The guard re-reads the live schema before every drop and demands all three:
  * the survivor exists, its column list is byte-identical to the one being
  * dropped, and it is not weaker (a UNIQUE index is never replaced by a
- * non-unique one). A client whose schema drifted simply keeps its index.
+ * non-unique one). A schema that drifted simply keeps its index.
  */
 return new class extends Migration
 {

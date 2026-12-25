@@ -8,12 +8,14 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Modules\Vip\Entities\UserVip;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Before W5-3 User declared `public function UserVip()`; PHP method names are case-insensitive, so `$user->userVip`
  * (the spelling the gift banner code uses) worked. resolveRelationUsing('UserVip') is a case-SENSITIVE array key, so
  * `$user->userVip` is null and the banner showed VIP level 0 for everyone.
  */
+#[Group('needs:Vip')]
 class UserVipRelationCaseTest extends TestCase
 {
     use DatabaseTransactions;

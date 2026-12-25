@@ -13,7 +13,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#577. RoomSettingsController::store wrote every key of the
+ * RoomSettingsController::store wrote every key of the
  * request into `configs`, so any holder of edit-room-settings could create or overwrite
  * any configs row. It now owns an explicit list (the inputs of room_settings.blade.php),
  * refuses the rest with 422 BEFORE anything is uploaded or written, and never accepts a
@@ -24,10 +24,17 @@ class RoomSettingsStoreOwnsOnlyItsKeysTest extends TestCase
     use DatabaseTransactions;
     use ProvisionsAdminRbac;
 
+    /** the media disk of this process only: on the real one, a test process beside this one deletes or lists the same pictures */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake(\App\Services\Media\MediaFileService::webDisk());
+    }
+
     private function platformAdmin(): Admin
     {
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'i577_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'issue 577',
+            'email' => 'i577_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'test admin',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('admin_role_users')->insert([
@@ -136,17 +143,17 @@ class RoomSettingsStoreOwnsOnlyItsKeysTest extends TestCase
         $this->assertSame('rules', \Modules\VoiceRooms\Entities\RoomRule::text());
     }
 
-    // ---- review (Mariam): key spellings, query string, and what reaches the disk before the check ----
+    // ---- review: key spellings, query string, and what reaches the disk before the check ----
 
     private function publicFiles(): array
     {
-        return Storage::disk('public')->allFiles('images');
+        return Storage::disk(\App\Services\Media\MediaFileService::webDisk())->allFiles('images');
     }
 
     private function dropNewFiles(array $before): void
     {
         foreach (array_diff($this->publicFiles(), $before) as $file) {
-            Storage::disk('public')->delete($file);
+            Storage::disk(\App\Services\Media\MediaFileService::webDisk())->delete($file);
         }
     }
 
@@ -186,6 +193,19 @@ class RoomSettingsStoreOwnsOnlyItsKeysTest extends TestCase
 
         $this->assertSame(422, $response->getStatusCode());
         $this->assertFalse(DB::table('configs')->where('name', 'evil_qs')->exists());
+    }
+
+    /** the two checks below say "no file was written": this one says an accepted picture does show on the very disk they list */
+    public function test_an_accepted_upload_shows_on_the_disk_the_checks_list(): void
+    {
+        $before = $this->publicFiles();
+
+        $response = $this->sendRaw([], ['open_mic_image' => UploadedFile::fake()->image('a.png')]);
+        $stored = array_values(array_diff($this->publicFiles(), $before));
+
+        $this->assertLessThan(400, $response->getStatusCode());
+        $this->assertCount(1, $stored);
+        $this->assertSame($stored[0], $this->config('open_mic_image'));
     }
 
     public function test_an_upload_next_to_a_foreign_key_stores_no_file_at_all(): void
@@ -229,9 +249,11 @@ class RoomSettingsStoreOwnsOnlyItsKeysTest extends TestCase
         // the engine form posts to its own route (admin.room-settings.stream, StreamSettings::KEYS), not to store()
         $blade = preg_replace('~<form action="\{\{ route\(\'admin\.room-settings\.stream\'\) \}\}"[^>]*>.*?</form>~s', '', $blade);
         preg_match_all('~name="([a-z_]+)"~', $blade, $m);
-        // #767: the two mic inputs are drawn by voice_rooms::admin.partials.mic-image from this literal key list
+        // The two mic inputs are drawn by voice_rooms::admin.partials.mic-image from this literal key list
         preg_match_all("~'((?:open|close)_mic_image)' => \[~", $blade, $mic);
-        $posted = array_values(array_unique(array_merge($m[1], $mic[1])));
+        // the default room background is drawn by the same partial with a literal `'inputName' => '<key>'`
+        preg_match_all("~'inputName' => '(default_room_background)'~", $blade, $named);
+        $posted = array_values(array_unique(array_merge($m[1], $mic[1], $named[1])));
 
         $owned = array_merge(RoomSettingsController::OWNED_KEYS, RoomSettingsController::FILE_KEYS);
 

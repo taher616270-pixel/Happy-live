@@ -9,32 +9,18 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * (The users-settings screen this guard first covered was removed by the owner's decision; admin/report_user is the screen
- * that still edits a users row and carries the same form, so the guard lives here. The balance-ledger cases are covered by
- * Wallet's ReportUserCoinAdjustmentLogTest and the deduct-balance button.)
+ * Saving admin/report_user leaves the columns that belong to the runtime as they are: `remember_token`, `now_room_uid` and `family_id`.
  *
- * Three columns on admin/report_user that belong to the runtime, not to an
- * operator: `remember_token`, `now_room_uid` and `family_id`.
+ * The users-settings screen this guard first covered was removed; admin/report_user is the screen that still edits a users row, so the guard
+ * lives here. The balance-ledger cases are covered by Wallet's ReportUserCoinAdjustmentLogTest and the deduct-balance button.
  *
- * 8641570 fixed this exact shape on the seventeen balance columns and left
- * these three behind, named in its own closing paragraph. They are the
- * identical defect: the form renders whatever the row held when the page was
- * drawn and laravel-admin writes it back verbatim, so pressing Save restores a
- * snapshot over whatever the runtime has done since. On a balance that mints
- * money. On these three it rewrites session, presence and membership state
- * that no admin ever typed.
- *
- * It matters NOW and did not before: until 8641570 this screen threw on every
- * save for every admin, so none of these writes ever reached a column. The
- * screen started saving today, which is when these three went live.
- *
- * The reverse risk is the point of the last test: a fix that pins a field an
- * operator legitimately needs is an outage wearing a fix's clothes, so an
- * ordinary edit is asserted to still land after everything else here is
- * pinned.
+ * The last test keeps the other side: an ordinary edit still lands.
  */
+#[Group('needs:Family')]
+#[Group('needs:AgencyApp')]
 class AdminSaveDoesNotSignTheUserOutTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -50,7 +36,7 @@ class AdminSaveDoesNotSignTheUserOutTest extends TestCase
         \Illuminate\Support\Facades\Cache::put('host_agency', 1);
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The admin form guards need the MySQL schema.');
+            $this->fail('The admin form guards need the MySQL schema.');
         }
     }
 
@@ -194,14 +180,8 @@ class AdminSaveDoesNotSignTheUserOutTest extends TestCase
     }
 
     /**
-     * A remember token is rotated by the runtime, never by an operator.
-     *
-     * The measured sequence: the page renders the token the row holds, the user
-     * signs in again and the runtime issues a new one, the admin presses Save
-     * without touching anything - and the row goes back to the token from the
-     * render. 2907fe7 established what this column is in this codebase: a live
-     * authentication channel whose stale value is exactly the artefact of a
-     * theft, which is why three staff portals clear it on a password change.
+     * A remember token is rotated by the runtime, never by an operator: a token issued while the page was open is still there after the admin
+     * presses Save.
      */
     public function test_a_routine_save_does_not_rewrite_the_remember_token(): void
     {
@@ -220,14 +200,7 @@ class AdminSaveDoesNotSignTheUserOutTest extends TestCase
             'the save reinstated the authentication token the page had rendered');
     }
 
-    /**
-     * And it may not be written by hand either.
-     *
-     * The lesson 8641570 learned on display(): dropping the input is not the
-     * guard, because Form::prepareUpdate() writes any DECLARED field whose name
-     * turns up in the request. An operator who can post an arbitrary
-     * remember_token can plant one - session fixation by form field.
-     */
+    /** A posted `remember_token` is not written: it is not a field the operator edits. */
     public function test_a_remember_token_posted_by_hand_is_discarded(): void
     {
         $this->loginAsUserSettingOperator();
@@ -242,20 +215,7 @@ class AdminSaveDoesNotSignTheUserOutTest extends TestCase
         $this->assertSame('genuine-token', $this->column($user->id, 'remember_token'));
     }
 
-    /**
-     * The token is a credential, and this screen printed it.
-     *
-     * User::$hidden lists remember_token precisely so it never leaves the
-     * application - and that hiding is also the mechanism of the wipe above:
-     * laravel-admin builds the field's value from the model's array form, does
-     * not find a hidden attribute there, and renders an EMPTY input. So the
-     * page never showed the token, and every save posted '' over it. Not a
-     * race with a rotation: an unconditional NULL on every save by every
-     * admin, which is why this one is not merely a snapshot problem.
-     *
-     * Both halves are asserted. detail() had no such excuse: Show reads the
-     * attribute directly and printed the credential to any operator.
-     */
+    /** The token is a credential: neither the form nor the detail page prints it, and a save leaves it as it was. */
     public function test_the_screen_neither_offers_nor_prints_the_remember_token(): void
     {
         $this->loginAsUserSettingOperator();
@@ -390,11 +350,7 @@ class AdminSaveDoesNotSignTheUserOutTest extends TestCase
         $this->assertSame(0, (int) $this->column($user->id, 'family_id'));
     }
 
-    /**
-     * The presence marker is declared as a display field: it draws no input, so a routine save never posts it and the tests above
-     * pass without the ignore list. What the ignore list guards is a value posted by hand: Form::prepareUpdate() writes any declared
-     * field whose name turns up in the request, so an operator could move a user into (or out of) a room by form field.
-     */
+    /** The presence marker is a display field: it draws no input, and a posted value is not written either. */
     public function test_a_room_marker_posted_by_hand_is_discarded(): void
     {
         $this->loginAsUserSettingOperator();

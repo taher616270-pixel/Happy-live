@@ -123,8 +123,8 @@ class _HeaderTabsTrendingBodyState extends State<HeaderTabsTrendingBody>
             controller: scrollCtrlSelector(homeState),
             scrollCacheExtent: const ScrollCacheExtent.pixels(250),
             slivers: [
-              SliverToBoxAdapter(
-                child: const PlaceView('banners.strip', args: {'place': 'rooms_list'}),
+              const SliverToBoxAdapter(
+                child: PlaceView('banners.strip', args: {'place': 'rooms_list'}),
               ),
 
               SliverToBoxAdapter(

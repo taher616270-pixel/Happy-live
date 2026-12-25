@@ -1,6 +1,5 @@
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/data/model/room_model.dart';
-import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/domain/rooms_list_repository.dart';
 

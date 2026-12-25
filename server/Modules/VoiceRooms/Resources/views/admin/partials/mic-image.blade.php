@@ -1,4 +1,4 @@
-{{-- #767: one mic picture control = the kit's image-slot. Shows ONE picture - the custom one, else the default (with a "Default" badge).
+{{-- One mic picture control = the kit's image-slot. Shows ONE picture - the custom one, else the default (with a "Default" badge).
      Params: $label, $inputName, $previewKey, $current (stored path|null), $defaultUrl (absolute url), $resetFormId (string|null),
              $hint (optional), $srLabel (optional screen-reader text), $isDefault (optional: true when the shown picture is not an upload of this control) --}}
 @php($hasCustom = isset($isDefault) ? ! $isDefault : ! empty($current))

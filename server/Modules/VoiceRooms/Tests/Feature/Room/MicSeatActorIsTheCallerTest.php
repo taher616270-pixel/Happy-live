@@ -12,11 +12,6 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * #929: rooms/up-microphone and rooms/leave-microphone resolved the seated
- * user from the caller-supplied `user_id` (MicService::upMic2 / goMic2) and
- * never compared it with the authenticated user. Measured on main d82fb4ee:
- * B posting {user_id: A} seated A, took A's occupied seat, or removed A.
- *
  * The seat actor is the caller. Leaving someone else's seat is a moderation
  * act gated by the existing granular power `remove_from_mic` (owner always).
  */
@@ -29,11 +24,11 @@ class MicSeatActorIsTheCallerTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'room_microphones', 'room_administrators'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 

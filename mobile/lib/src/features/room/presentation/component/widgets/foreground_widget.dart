@@ -358,8 +358,7 @@ class _ForegroundWidgetState extends State<ForegroundWidget>
                     child: RepaintBoundary(
                       child: ShowEntroWidget(
                         // New entrance = new State, so initState starts its
-                        // animation even when the signal swaps value-to-value
-                        // (app#146).
+                        // animation even when the signal swaps value-to-value.
                         key: ObjectKey(data),
                         userIntroData: data,
                       ),

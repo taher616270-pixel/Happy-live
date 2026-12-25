@@ -5,9 +5,10 @@ namespace Modules\VoiceRooms\Tests\Feature\Room;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * #196 measured 94 dropped events/day on the demo, 10 event types wide, all
+ * 94 dropped events/day were measured, 10 event types wide, all
  * falling into the `default => Log::error('Unknown ...')` branch. This pins
  * the explicit whitelist for 9 of them (live_ended is pinned separately in
  * UtdStreamWebhookLiveEndedTest): each must log at DEBUG (deliberately
@@ -29,6 +30,7 @@ use Tests\TestCase;
  * A genuinely unrecognized event type must still hit Log::error — the
  * difference between "deferred on purpose" and "unknown" must stay visible.
  */
+#[Group('needs:Events')]
 class UtdStreamWebhookDeferredEventsTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

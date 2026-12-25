@@ -1,5 +1,4 @@
 import 'package:flutter/widgets.dart';
-import 'package:general/src/features/room/engine/room_message_processor.dart';
 import 'package:general/src/features/room/engine/room_wire_routes.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/rtm_handler/handlers/room_state_message_handler.dart';
@@ -8,18 +7,16 @@ import 'package:general/src/features/room/room.dart';
 
 /// A route handler made of what the room's handler classes already do.
 class _Route implements RoomWireRouteHandler {
-  _Route(this._handle, [this._tick]);
+  _Route(this._handle);
 
   final void Function(CategorizedMessage message, BuildContext? context) _handle;
-  final void Function(TickerProvider tickerProvider)? _tick;
 
   @override
   void handle(CategorizedMessage message, BuildContext? context) =>
       _handle(message, context);
 
   @override
-  void updateTickerProvider(TickerProvider tickerProvider) =>
-      _tick?.call(tickerProvider);
+  void updateTickerProvider(TickerProvider tickerProvider) {}
 }
 
 /// The PK messages of the audio room's seats (the charisma ones are not).

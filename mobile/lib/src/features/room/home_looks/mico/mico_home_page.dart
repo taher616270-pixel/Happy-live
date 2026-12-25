@@ -17,7 +17,7 @@ import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc
 class MicoHomePage extends StatelessWidget {
   const MicoHomePage({super.key});
 
-  /// The strip is Follow / Trend / Events (owner decision 11-27, like the video home): there is no Live tab (the streams are the Trend tab) and no Explore tab.
+  /// The strip is Follow / Trend / Events (like the video home): there is no Live tab (the streams are the Trend tab) and no Explore tab.
   static const Set<String> hide = {'live', 'discover'};
 
   /// The names of the tabs. The parameter lets a test pick the language without touching the stored preference.
@@ -29,11 +29,11 @@ class MicoHomePage extends StatelessWidget {
       );
 
   /// Follow is the live streams of the people the reader follows (the live feature's `follow` slice), and nothing else: the followed ROOMS are the Audio page's Follow
-  /// tab (owner decision 11-27: each page has its own Follow and Trend). With the live feature closed there is nothing to list, so the tab shows the live empty state.
+  /// tab (each page has its own Follow and Trend). With the live feature closed there is nothing to list, so the tab shows the live empty state.
   static Widget buildFollow(HomeBloc bloc) =>
       MicoLivesBody.slice('follow') ?? Builder(builder: (context) => SingleChildScrollView(child: MicoLivesBody.args.emptyState!(context)));
 
-  /// Trend is the live streams only, in the live slice's own grid (owner decision 11-27: no rooms on the home Trend tab; the rooms are the Audio tab's). With the
+  /// Trend is the live streams only, in the live slice's own grid (no rooms on the home Trend tab; the rooms are the Audio tab's). With the
   /// live feature closed there is nothing to list, so the tab shows the live empty state and no room card.
   static Widget buildTrend(HomeBloc bloc) =>
       MicoLivesBody.slice('trend') == null ? Builder(builder: (context) => SingleChildScrollView(child: MicoLivesBody.args.emptyState!(context))) : _MicoTrendTab(bloc: bloc);

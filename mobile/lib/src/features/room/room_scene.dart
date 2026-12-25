@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/widgets.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/base/slot_registry.dart';
@@ -360,6 +361,81 @@ class RoomEnterListener implements SlotEntry {
   final void Function(Map<String, dynamic> enterPayload) onEntered;
 }
 
+/// A mic seat of the room the viewer is in changed: somebody sat on it or left it (the viewer or anyone else).
+class RoomSeatChangeListener implements SlotEntry {
+  const RoomSeatChangeListener({required this.id, required this.onChange, this.feature, this.order = 0});
+
+  @override
+  final String id;
+  @override
+  final int order;
+  @override
+  final String? feature;
+
+  /// [roomId] the room, [index] the seat, [before] who sat there before (null: empty), [now] who sits there now (null: empty).
+  final void Function(String roomId, int index, String? before, String? now) onChange;
+}
+
+/// A chat text the viewer typed and the room sent. Not messages received from others, not gifts or effects.
+class RoomOutgoingMessageListener implements SlotEntry {
+  const RoomOutgoingMessageListener({required this.id, required this.onSent, this.feature, this.order = 0});
+
+  @override
+  final String id;
+  @override
+  final int order;
+  @override
+  final String? feature;
+
+  /// [roomId] the room, [text] the text exactly as it was sent.
+  final void Function(String roomId, String text) onSent;
+}
+
+/// A mode of the room a feature outside it brings (it imports nothing of the room). The owner or an admin picks it from the room's
+/// mode cards; while it runs in a room, the room draws [view] under the owner's seat and the mode's own seats (1 to `seats`), then
+/// the other seats as they are. The room's seat layout (`rooms.mode`) does not change.
+class RoomSceneMode implements SlotEntry {
+  const RoomSceneMode({
+    required this.id,
+    required this.name,
+    required this.available,
+    required this.pick,
+    required this.stop,
+    required this.current,
+    required this.view,
+    this.image,
+    this.feature,
+    this.order = 0,
+  });
+
+  @override
+  final String id;
+  @override
+  final int order;
+  @override
+  final String? feature;
+
+  /// The name on its card, and its picture (a URL; null: an icon).
+  final String Function() name;
+  final String? image;
+
+  /// Whether the mode can run in room [roomId]: false shows no card.
+  final bool Function(String roomId) available;
+
+  /// Starts it in room [roomId] (the feature shows its own choices and saves them); null when the person gave up.
+  final Future<Map<String, Object?>?> Function(BuildContext context, String roomId) pick;
+
+  /// Stops it in room [roomId].
+  final Future<bool> Function(String roomId) stop;
+
+  /// What runs now, for everybody in the room: `{room_id, seats, ...}` (`seats`: how many seats after the owner's are the mode's), or
+  /// null when it does not run. The room reads `room_id` and `seats` only.
+  final ValueListenable<Map<String, Object?>?> current;
+
+  /// What the mode shows in the room, told `{roomId, seats}`.
+  final Widget Function(BuildContext context, Map<String, Object?> scene) view;
+}
+
 /// The scene places by key, for features that are not the room's addons (they import nothing of the room): each entry keeps plain
 /// values under documented names, and the room turns them into its own entries when it reads a registry below.
 ///
@@ -372,6 +448,11 @@ class RoomEnterListener implements SlotEntry {
 ///   room.scene.session      onEnter(Map scene), onExit, onMinimize, onScreenClosed, endSession, onLeaveForGood, cleanup
 ///   room.scene.entered      onEntered: void Function(Map enterPayload)
 ///   room.scene.seat         builder: Widget Function(BuildContext, Map grid)   grid: {rows, seatSize}
+///   room.scene.seat_change  onChange: void Function(String roomId, int index, String? before, String? now)   before/now: who sat / sits (null: empty)
+///   room.scene.outgoing_message  onSent: void Function(String roomId, String text)   a text the viewer sent, as it was sent
+///   room.scene.mode         name: String Function(), image: String?, available: bool Function(String roomId),
+///                           pick: Future<Map?> Function(BuildContext, String roomId), stop: Future<bool> Function(String roomId),
+///                           current: ValueListenable<Map?> {room_id, seats}, view: Widget Function(BuildContext, Map scene {roomId, seats})
 ///   room.channel            sendChat(String, Map?), showSystemLine(String), sendRoomData(Map), available: bool Function()
 ///
 /// A scene map is `{roomId, ownerId, isHost, isLive, extras}`; a message map is `{type, data, senderId}`.
@@ -456,6 +537,89 @@ void notifyRoomEntered(Map<String, dynamic> enterPayload) {
       debugPrintStack(stackTrace: stack, maxFrames: 5);
     }
   }
+}
+
+final SlotRegistry<RoomSeatChangeListener> roomSeatChangeListeners = _WithPlaces<RoomSeatChangeListener>(
+  'room.seat_change',
+  'room.scene.seat_change',
+  (e) => RoomSeatChangeListener(
+    id: e.id,
+    feature: e.feature,
+    order: e.order,
+    onChange: e.get<void Function(String, int, String?, String?)>('onChange')!,
+  ),
+);
+
+/// Tells every listener about each seat of room [roomId] whose occupant differs between [before] and [now] ([seat index: user id], occupied
+/// seats only), in seat order. A failing listener never stops the room or the other listeners.
+void notifyRoomSeatChanges(String roomId, Map<int, String> before, Map<int, String> now) {
+  final listeners = roomSeatChangeListeners.visible();
+  if (listeners.isEmpty) return;
+  final seats = {...before.keys, ...now.keys}.toList()..sort();
+  for (final index in seats) {
+    final was = before[index];
+    final next = now[index];
+    if (was == next) continue;
+    for (final l in listeners) {
+      try {
+        l.onChange(roomId, index, was, next);
+      } catch (error, stack) {
+        debugPrint('RoomSeatChange: ${l.id} failed: $error');
+        debugPrintStack(stackTrace: stack, maxFrames: 5);
+      }
+    }
+  }
+}
+
+final SlotRegistry<RoomOutgoingMessageListener> roomOutgoingMessageListeners = _WithPlaces<RoomOutgoingMessageListener>(
+  'room.outgoing_message',
+  'room.scene.outgoing_message',
+  (e) => RoomOutgoingMessageListener(
+    id: e.id,
+    feature: e.feature,
+    order: e.order,
+    onSent: e.get<void Function(String, String)>('onSent')!,
+  ),
+);
+
+/// Tells every listener that the viewer's [text] was sent in room [roomId]. A failing listener never stops the send or the other listeners.
+void notifyRoomOutgoingMessage(String roomId, String text) {
+  for (final l in roomOutgoingMessageListeners.visible()) {
+    try {
+      l.onSent(roomId, text);
+    } catch (error, stack) {
+      debugPrint('RoomOutgoingMessage: ${l.id} failed: $error');
+      debugPrintStack(stackTrace: stack, maxFrames: 5);
+    }
+  }
+}
+
+final SlotRegistry<RoomSceneMode> roomSceneModes = _WithPlaces<RoomSceneMode>(
+  'room.mode',
+  'room.scene.mode',
+  (e) => RoomSceneMode(
+    id: e.id,
+    feature: e.feature,
+    order: e.order,
+    name: e.get<String Function()>('name')!,
+    image: e.get<String>('image'),
+    available: e.get<bool Function(String)>('available')!,
+    pick: e.get<Future<Map<String, Object?>?> Function(BuildContext, String)>('pick')!,
+    stop: e.get<Future<bool> Function(String)>('stop')!,
+    current: e.get<ValueListenable<Map<String, Object?>?>>('current')!,
+    view: e.get<Widget Function(BuildContext, Map<String, Object?>)>('view')!,
+  ),
+);
+
+/// The scene mode running in room [roomId] now and how many seats after the owner's are its own, or null when none runs there.
+({RoomSceneMode mode, int seats})? runningSceneMode(String roomId) {
+  for (final mode in roomSceneModes.visible()) {
+    final now = mode.current.value;
+    if (now == null || now['room_id']?.toString() != roomId) continue;
+    final seats = now['seats'];
+    if (seats is int && seats > 0) return (mode: mode, seats: seats);
+  }
+  return null;
 }
 
 final SlotRegistry<RoomOverlay> roomOverlays = _WithPlaces<RoomOverlay>(

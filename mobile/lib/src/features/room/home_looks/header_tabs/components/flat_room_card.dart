@@ -58,7 +58,7 @@ class FlatRoomCard extends StatelessWidget {
                     // Cover — falls back to the host's avatar when the room has
                     // no cover (most lives: the broadcast row never had one set),
                     // and to name initials as the last resort. Never the black
-                    // app-logo placeholder (owner report 2026-06-11).
+                    // app-logo placeholder.
                     ImageViewWidget(
                       url:
                           (roomEntity.cover ?? '').isNotEmpty
@@ -178,7 +178,7 @@ class FlatRoomCard extends StatelessWidget {
                         children: [
                           RoomOwnerAvatar(room: roomEntity, size: 22.w),
                           if (RoomCardRules.showAgency(roomEntity)) ...[
-                            4.wBox,
+                            AppSpace.xs.wBox,
                             RoomAgencyBadge(
                               room: roomEntity,
                               // Narrow on purpose: this row shares the bottom of

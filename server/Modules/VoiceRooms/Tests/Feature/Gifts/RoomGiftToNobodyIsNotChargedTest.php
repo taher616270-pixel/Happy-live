@@ -61,7 +61,7 @@ final class RoomGiftToNobodyIsNotChargedTest extends TestCase
 
     public function test_a_send_where_one_of_the_ids_is_nobody_is_refused_whole(): void
     {
-        $real = User::factory()->create(['agency_id' => 0]);
+        $real = User::factory()->create([]);
         [$thrown, $before, $after, $logs] = $this->send($real->id . ',99999999');
 
         $this->assertNotNull($thrown, 'one wrong id refuses the whole send, not a charge for a receiver that does not exist');
@@ -71,7 +71,7 @@ final class RoomGiftToNobodyIsNotChargedTest extends TestCase
 
     public function test_a_send_to_a_real_receiver_still_goes_through(): void
     {
-        $real = User::factory()->create(['agency_id' => 0]);
+        $real = User::factory()->create([]);
         [$thrown, $before, $after, $logs] = $this->send((string) $real->id);
 
         $this->assertNull($thrown);
@@ -81,7 +81,7 @@ final class RoomGiftToNobodyIsNotChargedTest extends TestCase
 
     public function test_a_repeated_id_is_one_receiver_charged_once_for_the_exact_amount(): void
     {
-        $real = User::factory()->create(['agency_id' => 0]);
+        $real = User::factory()->create([]);
         [$thrown, $before, $after, $logs] = $this->send($real->id . ',' . $real->id);
 
         $this->assertNull($thrown);
@@ -91,7 +91,7 @@ final class RoomGiftToNobodyIsNotChargedTest extends TestCase
 
     public function test_a_list_with_the_same_id_many_times_and_spaces_is_still_one_receiver(): void
     {
-        $real = User::factory()->create(['agency_id' => 0]);
+        $real = User::factory()->create([]);
         [$thrown, $before, $after, $logs] = $this->send(" {$real->id} , {$real->id},{$real->id} ");
 
         $this->assertNull($thrown);
@@ -101,8 +101,8 @@ final class RoomGiftToNobodyIsNotChargedTest extends TestCase
 
     public function test_two_different_receivers_are_charged_for_both(): void
     {
-        $a = User::factory()->create(['agency_id' => 0]);
-        $b = User::factory()->create(['agency_id' => 0]);
+        $a = User::factory()->create([]);
+        $b = User::factory()->create([]);
         [$thrown, $before, $after, $logs] = $this->send($a->id . ',' . $b->id);
 
         $this->assertNull($thrown);

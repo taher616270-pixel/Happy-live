@@ -4,8 +4,9 @@ namespace Modules\VoiceRooms\Domain\Services;
 
 use App\Helpers\Common;
 use Modules\VoiceRooms\Support\RoomData;
+use Modules\VoiceRooms\Support\RoomDoor;
+use Modules\VoiceRooms\Jobs\TellFollowersRoomIsOpen;
 use Modules\VoiceRooms\Http\Resources\Api\V1\EnterRoomCollection;
-use Modules\Profile\Social\Jobs\SendNotificationToAllFollowers;
 use Modules\VoiceRooms\Entities\EnteredRoom;
 use Modules\VoiceRooms\Entities\Room;
 use Modules\VoiceRooms\Entities\RoomMicrophone;
@@ -72,14 +73,13 @@ class EnteranceRoomServices
         }
 
 
-        if ($room->room_pass &&  $owner_id != $user->id) {
-            if (!$room_pass)  return Common::apiResponse(false, __('The room is locked, please enter the password'), null, 409);
-            if ($room->room_pass != $room_pass) return Common::apiResponse(false, __('Password is incorrect, please re-enter'), null, 410);
+        if ($refusal = RoomDoor::refusal($room, $user, $room_pass)) {
+            return $refusal;
         }
 
         $this->deleteOldRoomMic($user, $room);
 
-        if ($user->id == $owner_id) {
+        if ($user->id == $room->uid) {
             $room->is_afk = 1;
             // Mirror of exit-room: owner re-entering a non-audio room resumes the
             // broadcast, otherwise is_live stays false forever after the first exit
@@ -88,11 +88,6 @@ class EnteranceRoomServices
                 $room->is_live = true;
             }
             $room->save();
-            if ($room->count_room_socket == 0) {
-
-                    dispatch(new SendNotificationToAllFollowers($room->uid))->onQueue('notification_heavy');
-
-            }
         }
 
 
@@ -105,10 +100,16 @@ class EnteranceRoomServices
         $this->enterTheRoomCreateOrUpdate($user->id, $owner_id, $room->id);
         // $this->updateRoomVisitor($user_id, $owner_id, $room);
 
+        // an owner whose app reconnects while he is in his room did not open it
+        $opened = (int) $user->id === (int) $room->uid && (int) $user->now_room_uid !== (int) $room->id;
         //send to stream
         $user->enableSaving = false;
         $user->now_room_uid = (int)$room->id;
         $user->save();
+        RoomDoor::entered($room, (int) $user->id);
+        if ($opened) {
+            TellFollowersRoomIsOpen::dispatch((int) $room->id, (int) $user->id, now()->timestamp)->afterCommit();
+        }
 
         if (config('app.env') != "production") {
             try {
@@ -272,19 +273,6 @@ class EnteranceRoomServices
         );
     }
 
-    private function checkRoomPassword(Room $room, ?string $roomPass, int $ownerId, int $userId)
-    {
-        if ($room->room_pass && $ownerId !== $userId) {
-            if (!$roomPass) {
-                return Common::apiResponse(false, __('The room is locked, please enter the password'), null, 409);
-            }
-            if ($room->room_pass !== $roomPass) {
-                return Common::apiResponse(false, __('Password is incorrect, please re-enter'), null, 410);
-            }
-        }
-        return null;
-    }
-
     private function handleOwnerLogic(Room $room, $user): void
     {
         if ($user->id === $room->uid) {
@@ -295,14 +283,6 @@ class EnteranceRoomServices
                 $room->is_live = true;
             }
             $room->save();
-
-            if ($room->count_room_socket == 0) {
-                try {
-                    dispatch(new SendNotificationToAllFollowers($room->uid))->onQueue('notification_heavy');
-                } catch (\Throwable $e) {
-                    Log::warning('Failed to dispatch follower notification: ' . $e->getMessage());
-                }
-            }
         }
     }
 

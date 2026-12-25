@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#197.
- *
  * The guard test (ApiResponseStatusCodeArgumentOrderGuardTest) proves every
  * apiResponse() call site is now written correctly. This proves the OTHER
  * half: that the fix actually changes what reaches the client - a real

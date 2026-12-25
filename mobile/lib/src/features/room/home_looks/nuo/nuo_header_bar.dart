@@ -6,7 +6,7 @@ import 'package:general/src/features/room/home_looks/shared/palette_home_colors.
 import 'package:general/src/features/room/home_looks/shared/themed_home_page.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The tab row of the Nuo header for another page of the same look (the broadcast page): the strip, then the page's actions and its trailing widget, on the purple, in the palette's ink.
+/// The tab row of the Naddy Star header for another page of the same look (the broadcast page): the strip, then the page's actions and its trailing widget, on the purple, in the palette's ink.
 Widget nuoPageTabs(TabController controller, List<String> labels, {Widget Function(Color ink)? actions, Widget Function(Color ink)? trailing}) {
   final c = paletteHomeColors();
   return Padding(
@@ -21,7 +21,7 @@ Widget nuoPageTabs(TabController controller, List<String> labels, {Widget Functi
   );
 }
 
-/// The Nuo home header (Naddy Star): on the purple of the palette, the tab words at the start (the active one big and bold with a short bar under it) and at the end the search glass in their own
+/// The Naddy Star home header: on the purple of the palette, the tab words at the start (the active one big and bold with a short bar under it) and at the end the search glass in their own
 /// picture and the actions the features registered (the ranking trophy, start a live). The ink is the palette's own for a tab on the purple (white, held at 4.5:1 by the palette's test).
 class NuoHeaderBar extends StatelessWidget {
   const NuoHeaderBar({super.key, required this.controller});
@@ -51,8 +51,8 @@ class NuoHeaderBar extends StatelessWidget {
             color: c.onHeader,
             size: 24.h,
             exclude: const {'ranking'},
-            // Naddy Star's header has the house (the user's own room) and the search glass only: the ranking trophy is not here (the ranking is the cards on the tab),
-            // and the house is Naddy Star's own picture, the same size as the glass; the owner changes either from the panel
+            // The Naddy Star theme's header has the house (the user's own room) and the search glass only: the ranking trophy is not here (the ranking is the cards on the tab),
+            // and the house is the Naddy Star theme's own picture, the same size as the glass; the owner changes either from the panel
             glyphs: {
               'start_live': (color, size) => Image.asset(RoomAssets.naddyOpenRoom, key: const ValueKey('nuo_open_room'), width: size * 1.15, height: size * 1.15, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(Icons.home_outlined, color: color, size: size)),
             },

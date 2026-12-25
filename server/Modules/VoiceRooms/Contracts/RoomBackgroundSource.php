@@ -18,7 +18,7 @@ interface RoomBackgroundSource
 
     /**
      * Put an owned background on the room (the owner's own, still valid, not taken off by an administrator).
-     * A null $backgroundId parks the running one (the owner picked a preset instead).
+     * A null $backgroundId parks the running one (a preset was picked instead).
      *
      * @return string|null the image path now on the room ('' when parked); null when refused (not owned, ended, removed, or no add-on)
      */

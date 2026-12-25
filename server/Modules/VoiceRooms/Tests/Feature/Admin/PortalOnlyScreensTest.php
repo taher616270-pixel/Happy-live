@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * panel_screens `portal_only`: a screen of ONE position portal whose paths are that portal's own generic ones ('users', 'rooms') is
@@ -116,6 +117,7 @@ final class PortalOnlyScreensTest extends TestCase
         $this->get('/zz-portal-only-probe')->assertOk();
     }
 
+    #[Group('needs:AdminPositions')]
     public function test_closing_admin_positions_closes_its_admin_reward_screens(): void
     {
         $this->requireFeatures('AdminPositions');
@@ -130,6 +132,7 @@ final class PortalOnlyScreensTest extends TestCase
         $this->assertNull($screens->closedFeatureForPath('admin/admin-rewards'));
     }
 
+    #[Group('needs:AdminPositions')]
     public function test_admin_positions_declares_its_portal_screens_this_way_and_none_is_lost(): void
     {
         $this->requireFeatures('AdminPositions');

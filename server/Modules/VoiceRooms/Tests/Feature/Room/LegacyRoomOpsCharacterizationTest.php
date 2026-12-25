@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Services\RoomHands;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * T(a): the room-hand helpers that lived in RoomTrait (mixed into Common) - quit_hand, quit_hand_2, go_microphone_hand,
@@ -30,7 +31,7 @@ class LegacyRoomOpsCharacterizationTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
     }
 
@@ -86,6 +87,8 @@ class LegacyRoomOpsCharacterizationTest extends TestCase
         $this->assertSame(0, (int) DB::table('rooms')->where('id', $room)->value('is_afk'));
     }
 
+    #[Group('needs:AgencyApp')]
+    #[Group('needs:RoomPk')]
     public function test_microphone_hand_2_helpers_and_calc_time(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -125,6 +128,7 @@ class LegacyRoomOpsCharacterizationTest extends TestCase
         $this->assertNull($this->op('calcTime', $a->id));
     }
 
+    #[Group('needs:RoomPk')]
     public function test_go_microphone_hand_on_the_string_column_and_the_small_helpers(): void
     {
         $owner = User::factory()->create();

@@ -151,6 +151,8 @@ abstract final class RoomStrings {
   static const String gameType = "gameType";
   static const String rps = "RPS";
   static const String luckyNumGame = "Lucky Number";
+  /// The tile of the lucky box in the tools sheet; its Arabic is in the lucky box feature's own texts.
+  static const String luckyBox = "Lucky Box";
   static const String enterRoomIntro = "Please enter the room intro";
   static const String roomNotice = "Room Notice";
   static const String roomName = "Room Name";
@@ -167,7 +169,7 @@ abstract final class RoomStrings {
   static const String micMode = "Mic Mode";
   /// Shown when a room connected while the app was in the background: the
   /// media session may never have opened, and the room would otherwise look
-  /// perfectly healthy while carrying no audio at all (measured 2026-09-22).
+  /// perfectly healthy while carrying no audio at all.
   static const String roomAudioMayBeSilent =
       "Sound may not be working in this room. Leave and enter again.";
   static const String takeOnSeat = "Take On Seat";

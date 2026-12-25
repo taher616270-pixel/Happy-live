@@ -96,7 +96,7 @@ class _RoomReportSheetState extends State<RoomReportSheet> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _sending = false);
-      AppToast.error(context, NetworkExceptions.getErrorMessage(NetworkExceptions.getDioException(error)));
+      AppToast.error(context, NetworkExceptions.getErrorMessage(error is NetworkExceptions ? error : NetworkExceptions.getDioException(error)));
     }
   }
 

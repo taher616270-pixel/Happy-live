@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Entities\Room;
 use Tests\Feature\Regression\RegressionTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Owner 2026-11-16: no picture that moves unless the person holds the VIP privilege 22. The room cover was the one place that still
- * took a gif from anybody (create: mimes:...,gif; edit: nothing). The files are the profile's real fixtures; the rule reads their bytes.
+ * No picture that moves unless the person holds the VIP privilege 22, the room cover included (create and edit). The files are the profile's
+ * real fixtures; the rule reads their bytes.
  */
 #[\PHPUnit\Framework\Attributes\Group('needs:Mall')]
-#[\PHPUnit\Framework\Attributes\Group('needs:Profile')]
 #[\PHPUnit\Framework\Attributes\Group('needs:Vip')]
 class AnimatedRoomCoverVipOnlyTest extends RegressionTestCase
 {
@@ -23,7 +23,7 @@ class AnimatedRoomCoverVipOnlyTest extends RegressionTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->requireFeatures('Profile', 'Vip', 'Mall');
+        $this->requireFeatures('Vip', 'Mall');
         $this->withoutMiddleware([
             \App\Http\Middleware\CheckLatestToken::class,
             \App\Http\Middleware\GeneralBanMiddleware::class,

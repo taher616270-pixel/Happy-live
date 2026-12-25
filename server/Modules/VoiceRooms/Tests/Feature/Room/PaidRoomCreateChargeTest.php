@@ -15,12 +15,7 @@ use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Tests\Support\FakesRoomCoverUpload;
 use Tests\TestCase;
 
-/**
- * RoomController::store treats an omitted type as 'audio', but the charge only
- * ran on the literal string 'audio': measured with paid_room=1 and
- * paid_room_amount=500, a create without `type` made an audio room and the
- * balance stayed 1000.
- */
+/** A create without `type` makes an audio room, and it is charged like one that names 'audio'. */
 class PaidRoomCreateChargeTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -35,11 +30,11 @@ class PaidRoomCreateChargeTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'configs', 'user_coin_logs'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 

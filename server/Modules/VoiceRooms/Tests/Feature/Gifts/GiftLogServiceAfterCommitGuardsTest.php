@@ -20,9 +20,10 @@ use Illuminate\Support\Facades\Log;
 use Tests\Support\AfterCommitAwareFakeQueue;
 use Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * HIGH-1 (adversarial review, 2026-09-24): GiftLogService::send() registers
+ * GiftLogService::send() registers
  * NINE afterCommit callbacks on the same list — DatabaseTransactionsManager
  * ::addCallback(), executed by DatabaseTransactionRecord::executeCallbacks()
  * with a bare foreach and no try/catch (vendor/laravel/framework/src/
@@ -47,7 +48,7 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('This ordering only exists on a real DB connection with a transactions manager.');
+            $this->fail('This ordering only exists on a real DB connection with a transactions manager.');
         }
     }
 
@@ -71,10 +72,10 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
             'uid'                      => $owner->id,
             'room_name'                => 'QA-AFTERCOMMIT-ROOM',
             'type'                     => 'audio',
-            'target_lifetime_diamonds' => 0,
             'created_at'               => now(),
             'updated_at'               => now(),
-        ]);
+            // the room target add-on adds this column: a server without it has none to plant
+        ] + (\App\Support\SchemaProbe::hasColumn('rooms', 'target_lifetime_diamonds') ? ['target_lifetime_diamonds' => 0] : []));
     }
 
     private function pinSettings(): void
@@ -97,22 +98,27 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
      */
     private function armAllFiveBranches(int $roomId, User $receiver): void
     {
-        DB::table('pks')->insert([
-            'room_id'    => $roomId,
-            'status'     => 1,
-            'start_at'   => now()->subMinute(),
-            'end_at'     => now()->addHour(),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // each branch is armed where its feature is installed: the rooms' own two jobs (room coins, room level) are asked of every server
+        if (\Illuminate\Support\Facades\Schema::hasTable('pks')) {
+            DB::table('pks')->insert([
+                'room_id'    => $roomId,
+                'status'     => 1,
+                'start_at'   => now()->subMinute(),
+                'end_at'     => now()->addHour(),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
 
-        PkBattle::query()->create([
-            'battle_id'  => 'qa-aftercommit-' . uniqid(),
-            'room_id_a'  => $roomId,
-            'room_id_b'  => $this->roomOwnedBy($receiver),
-            'status'     => 'active',
-            'started_at' => now(),
-        ]);
+        if (class_exists(PkBattle::class)) {
+            PkBattle::query()->create([
+                'battle_id'  => 'qa-aftercommit-' . uniqid(),
+                'room_id_a'  => $roomId,
+                'room_id_b'  => $this->roomOwnedBy($receiver),
+                'status'     => 'active',
+                'started_at' => now(),
+            ]);
+        }
     }
 
     private function sendRequest(int $roomId, Gift $gift, User $sender, array $receivers): Request
@@ -137,7 +143,7 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
 
         $owner    = User::factory()->create();
         $sender   = User::factory()->create(['coin_balance' => 9500]);
-        $receiver = User::factory()->create(['agency_id' => 0]);
+        $receiver = User::factory()->create([]);
         $gift     = $this->gift(500);
         $roomId   = $this->roomOwnedBy($owner);
 
@@ -189,6 +195,9 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
         return $fake;
     }
 
+    #[Group('needs:RoomPk')]
+    #[Group('needs:LivePk')]
+    #[Group('needs:Family')]
     public function test_updatepkandsendtozigo_failure_does_not_break_the_send(): void
     {
         $fake = $this->assertSendGiftSucceedsDespiteTheFailure(UpdatePkAndSendToZigo::class);
@@ -201,6 +210,8 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
         $fake->assertPushed(UpdateRoomLevelJob::class);
     }
 
+    #[Group('needs:LivePk')]
+    #[Group('needs:Family')]
     public function test_sendpkbattlescorejob_failure_does_not_break_the_send(): void
     {
         $fake = $this->assertSendGiftSucceedsDespiteTheFailure(SendPkBattleScoreJob::class);
@@ -210,6 +221,7 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
         $fake->assertPushed(UpdateRoomLevelJob::class);
     }
 
+    #[Group('needs:Family')]
     public function test_updatefamilyleveljob_failure_does_not_break_the_send(): void
     {
         $fake = $this->assertSendGiftSucceedsDespiteTheFailure(UpdateFamilyLevelJob::class);
@@ -231,11 +243,14 @@ class GiftLogServiceAfterCommitGuardsTest extends TestCase
     }
 
     /**
-     * The decisive scenario from the review: the EARLIEST-registered raw
+     * The decisive scenario: the EARLIEST-registered raw
      * dispatch (UpdatePkAndSendToZigo, #1 of 9 on the list) throws, and every
      * one of the four other raw dispatches registered after it — plus the
      * user-facing success payload — must still land.
      */
+    #[Group('needs:RoomPk')]
+    #[Group('needs:LivePk')]
+    #[Group('needs:Family')]
     public function test_an_early_raw_dispatch_failure_never_starves_the_later_callbacks_or_the_user(): void
     {
         Log::spy();

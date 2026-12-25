@@ -3,10 +3,11 @@ import 'package:general/src/core/base/place_value.dart';
 import 'package:general/src/core/base/place_view.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
+import 'package:general/src/features/room/home_looks/shared/countries_wait.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 
 /// The countries the rooms home filters by: the country tab of the home and the globe of the header-tabs look open it. The list is the
-/// profile feature's world list (the `country.picker` place, as the V-One Global sheet reads it): a pick selects that country there and asks
+/// profile feature's world list (the `country.picker` place, as the V-One theme's Global sheet reads it): a pick selects that country there and asks
 /// the home for its rooms. [withGlobal] leads with "Global", which clears the pick (a look whose list without a country is every room); without
 /// it the tab's own country (`mine`) is the one marked while nothing is picked.
 Future<void> showRoomCountrySheet(BuildContext context, {HomeBloc? bloc, bool withGlobal = false}) => showAppBottomSheet<void>(
@@ -55,7 +56,7 @@ class _RoomCountrySheetState extends State<RoomCountrySheet> {
       builder: (context, selected, _) => ValueListenableBuilder<List<Map<String, Object?>>>(
         valueListenable: PlaceValue.list<Map<String, Object?>>('country.picker', 'items'),
         builder: (context, items, _) {
-          if (items.isEmpty) return const Center(child: AppLoading.inline());
+          if (items.isEmpty) return const CountriesWait();
           final countries = [
             for (final c in items)
               if (!isExcludedRegion(iso: c['iso']?.toString(), name: c['name']?.toString(), nameEn: c['nameEn']?.toString())) c,

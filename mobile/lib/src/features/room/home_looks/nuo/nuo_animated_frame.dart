@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:general/src/core/base/animated_asset_renderers.dart';
 import 'package:general/src/features/animated_media/animated_kind.dart';
 
-/// A place frame of the Naddy Star podium: the owner's animated SVGA, stopped while the card is off the screen or the app is in the background, and the still picture when the clip
+/// A place frame of the Naddy Star theme's podium: the owner's animated SVGA, stopped while the card is off the screen or the app is in the background, and the still picture when the clip
 /// cannot be read (so the card never shows a bare picture).
 class NuoAnimatedFrame extends StatefulWidget {
   const NuoAnimatedFrame({super.key, required this.svga, required this.still});

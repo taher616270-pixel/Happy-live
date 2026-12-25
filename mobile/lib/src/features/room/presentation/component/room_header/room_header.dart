@@ -1,6 +1,5 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'package:general/src/features/room/room_routes.dart';
-import 'package:general/src/features/room/room_config.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
@@ -12,7 +11,6 @@ import 'package:general/src/features/room/presentation/component/room_header/exi
 import 'package:general/src/features/room/presentation/component/room_header/room_intro_bubble.dart';
 import 'package:general/src/features/room/presentation/component/room_header/room_share_action.dart';
 import 'package:general/src/features/room/room.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:general/src/core/services/connectivity_service.dart';
 
 class RoomHeader extends StatelessWidget {

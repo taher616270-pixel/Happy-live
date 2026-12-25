@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_room_row.dart';
+import 'package:general/src/features/room/home_looks/shared/home_rooms_empty.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 
 /// The mico "Following" tab: the followed-rooms list (the voice rows). It owns nothing: the fetch, the scroll listener and their teardown belong to the shared
@@ -35,18 +36,9 @@ class _MicoRelatedBodyState extends State<MicoRelatedBody> with AutomaticKeepAli
         }
 
         if (rooms.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.nights_stay_outlined, color: AppRole.textSecondary, size: 60.h),
-                SizedBox(height: AppSpace.lg.h),
-                Text(
-                  HomeLooksStrings.roomsEmptyLabel.tr(),
-                  style: TextStyle(color: AppRole.textSecondary, fontSize: HomeLooksFont.sixteen.sp),
-                ),
-              ],
-            ),
+          return HomeRoomsEmpty(
+            reqState: state.reqStateFollow,
+            onRetry: () => bloc.add(const FetchFollowRoomsEvent(isFollowLoading: true)),
           );
         }
 

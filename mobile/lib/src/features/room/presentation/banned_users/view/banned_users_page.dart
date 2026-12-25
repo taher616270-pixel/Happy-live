@@ -4,7 +4,6 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/room_end_points.dart';
 import 'package:general/src/features/room/presentation/engine_state/room_ban_notice.dart';
-import 'package:general/src/core/network/dio_factory.dart';
 
 /// Host/admin screen listing the users banned/kicked from the room — read
 /// straight from the UTD-Stream kit (`controller.listBans()`), the single source
@@ -89,11 +88,8 @@ class _BannedUsersPageState extends State<BannedUsersPage> {
     final roomId = RoomData.instance.room.id;
     final userId = int.tryParse(user.identity);
     if (roomId == null || userId == null || user.isGlobal) return;
-    try {
-      await di<DioFactory>().post(RoomEndPoints.removeBlock, data: {'room_id': roomId, 'user_id': userId});
-    } catch (_) {
-      // the engine side is lifted; the list had no row of him, or the server could not be reached
-    }
+    // the engine side is lifted already; a list with no row of him, or a server that cannot be reached, leaves nothing to undo
+    await ApiClient().post(RoomEndPoints.removeBlock, data: {'room_id': roomId, 'user_id': userId});
   }
 
   @override

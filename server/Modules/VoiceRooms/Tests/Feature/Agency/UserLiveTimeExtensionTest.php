@@ -7,8 +7,10 @@ use App\Models\User;
 use App\Support\UserExtensions;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /** N1ج: agencies registers User::getLiveTimeThisMonth itself, so the base can drop its copy; both must answer the same hours */
+#[Group('needs:AgencyApp')]
 class UserLiveTimeExtensionTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

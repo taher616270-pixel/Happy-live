@@ -1,3 +1,4 @@
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/features/room/room_trace.dart';
 import 'package:general/src/components/utd_stream/early_stream_token.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
@@ -15,7 +16,6 @@ import 'package:general/src/features/room/presentation/engine_state/room_mic_den
 import 'package:general/src/features/room/presentation/engine_state/room_seat_grid_setup.dart';
 import 'package:general/src/features/room/presentation/engine_state/room_seat_lost_notice.dart';
 import 'package:general/src/features/room/presentation/engine_state/room_offline_bottom_bar.dart';
-import 'package:general/src/features/room/engine/room_session.dart';
 import 'package:general/src/features/room/engine/room_token_latch.dart';
 import 'dart:async';
 import 'package:general/src/features/room/presentation/gifts/transport/room_gift_transport.dart';
@@ -28,6 +28,7 @@ import 'package:general/src/features/room/engine/stream_bearer_refresher.dart';
 import 'package:general/src/features/room/engine/stream_token_service.dart';
 import 'package:general/src/features/room/presentation/room_minimizer.dart';
 import 'package:general/src/features/room/presentation/owner_join_local.dart';
+import 'package:general/src/features/room/presentation/component/seat_config/seat_presence_guard.dart';
 import 'package:general/src/features/room/room_connect_guard.dart';
 import 'package:general/src/core/utils/app_lifecycle_signal.dart';
 import 'package:general/src/features/room/presentation/room_banned_dialog.dart';
@@ -35,11 +36,8 @@ import 'package:general/src/features/room/presentation/engine_state/room_ban_not
 import 'package:general/src/features/room/presentation/component/room_header/exit_room/exit_side_panel_overlay.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/locked_seat_widget.dart';
+import 'package:general/src/features/room/presentation/component/seat_config/scene_mode_seats.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_avatar_widget.dart';
-import 'package:general/src/features/room/presentation/component/seat_config/seat_metrics.dart';
-import 'package:general/src/features/room/room_scene.dart';
-import 'package:general/src/features/room/presentation/manager/room_mode/room_mode_cubit.dart';
-import 'package:general/src/features/room/room_media_sync.dart';
 import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/presentation/component/messages/tabbed_messages_view.dart';
@@ -113,10 +111,6 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   /// Live subscription to audio-output device changes, so the room re-routes
   /// audio the moment a Bluetooth headset connects/disconnects mid-session.
   StreamSubscription<Set<AudioDevice>>? _audioDevicesSub;
-
-  /// Guards the UTD Stream "service unavailable" notice so it is shown only
-  /// once even if onConnectError fires repeatedly during connect/token retries.
-  bool _streamNoticeShown = false;
 
   /// Where the engine connection is. The room is on screen whatever it says (see [RoomEngineOverlay]).
   final RoomEngineState _engine = RoomEngineState();
@@ -192,7 +186,6 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   /// Try the engine again: the room widget gets a new key (a new connect), and nothing else starts over - the room was entered once, by the
   /// manager, before this screen, and is not entered again.
   void _retryEngine() {
-    _streamNoticeShown = false;
     setState(() => _engine.retry());
   }
 
@@ -271,7 +264,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   }
 
   void _requestBluetoothWhenSafe(UTDRoomController controller) {
-    if (kIsWeb || !Platform.isAndroid) return;
+    if (!Platform.isAndroid) return;
     if (!RoomConnectGuard.mayPrompt(
       isConnected: controller.isConnected,
       lifecycle: AppLifecycleSignal.state.value,
@@ -283,7 +276,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   }
 
   /// A connect that did not keep the foreground produced a room with no audio
-  /// and no error on 2026-09-22. It does not get to be silent again: the user
+  /// and no error. It does not get to be silent again: the user
   /// is told the session is suspect, and it is recorded so we can count it.
   void _reportSuspectConnect(String reason) {
     Methods.recordNonFatal(
@@ -327,11 +320,13 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
   /// The signed-in user's own seat data, from what the app already holds: the kit gets it as `userInRoomAttributes`, and seat 0 shows it
   /// for the owner before the kit has seated them.
   Map<String, String> _ownSeatAttributes() => {
-        'fr': ProfileAvatarOverlay.of(MyDataModel.getInstance().extras)?.url ?? "",
+        ...ownFrameAttributes(
+          ProfileAvatarOverlay.of(MyDataModel.getInstance().extras)?.url,
+          ProfileAvatarOverlay.of(MyDataModel.getInstance().extras)?.type,
+        ),
         'avatar': EndPoints.getImage(
           MyDataModel.getInstance().profile?.image,
         ),
-        'frt': ProfileAvatarOverlay.of(MyDataModel.getInstance().extras)?.type ?? "",
         'name_color_name': ProfileNameLook.of(MyDataModel.getInstance().extras).nameColor,
         // Local user's name so their seat initial is their name letter,
         // not '?' when the avatar URL fails to load.
@@ -417,8 +412,8 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     // THIS screen's context, not `SafeNavigator.context`: the panel's
     // "minimize" runs against the context it was opened with, and the kit
     // records that context's route as the one to push back. The navigator's own
-    // context has no ModalRoute, so a room minimized from here had no way home
-    // (2026-09-21 report).
+    // context has no ModalRoute, so a room minimized from here had no way
+    // home.
     ExitSidePanelOverlay.show(context);
   }
 
@@ -427,23 +422,42 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     const kit = RoomSeatModeKit();
 
     return [
-      UTDRoomMode(
-        id: '3',
-        displayName: RoomStrings.classic,
-        seatCount: 9,
-        rows: const [
-          [0],
-          [1, 2, 3, 4],
-          [5, 6, 7, 8],
-        ],
-        containerBuilder: kit.rowsContainer(const [
-          [0],
-          [1, 2, 3, 4],
-          [5, 6, 7, 8],
-        ]),
-      ),
-      for (final mode in roomSeatModeSlot.visible()) mode.builder(kit),
+      for (final mode in [
+        UTDRoomMode(
+          id: '3',
+          displayName: RoomStrings.classic,
+          seatCount: 9,
+          rows: const [
+            [0],
+            [1, 2, 3, 4],
+            [5, 6, 7, 8],
+          ],
+          containerBuilder: kit.rowsContainer(const [
+            [0],
+            [1, 2, 3, 4],
+            [5, 6, 7, 8],
+          ]),
+        ),
+        for (final entry in roomSeatModeSlot.visible()) entry.builder(kit),
+      ])
+        _withSceneModes(mode),
     ];
+  }
+
+  /// [mode] with its seats given to a running scene mode (`room.scene.mode`) while one runs in the room. A mode the kit draws itself
+  /// (no container of its own) stays as it is.
+  static UTDRoomMode _withSceneModes(UTDRoomMode mode) {
+    final layout = mode.containerBuilder;
+    if (layout == null) return mode;
+    return UTDRoomMode(
+      id: mode.id,
+      displayName: mode.displayName,
+      seatCount: mode.seatCount,
+      rows: mode.rows,
+      seatSize: mode.seatSize,
+      backgroundBuilder: mode.backgroundBuilder,
+      containerBuilder: withSceneModes(layout),
+    );
   }
 
   @override
@@ -556,11 +570,9 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
               // ask again, shows no ban dialog and no error screen). The latch
               // is set BEFORE the dialog as a second guard, so any ask that
               // still comes is refused at once, with no fetch and no second
-              // dialog. Claim the one-shot "service unavailable" notice here so
-              // the kit's own report cannot contradict the ban message.
+              // dialog. The kit's own connect error says nothing for a ban (onConnectError returns on UTDTokenDeniedException).
               if (result.isBanned) {
                 _banLatch.markHandled();
-                _streamNoticeShown = true;
                 // AWAITED, not fired and forgotten: awaiting means the route
                 // is already popped when the kit resumes, and every kit
                 // handler past that point is mounted-guarded.
@@ -688,8 +700,8 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
               // just mic users), so listeners also route audio to Bluetooth —
               // but NOT from here. This hook runs microseconds before the kit's
               // own _connect(), and a permission dialog is an Activity: it
-              // pauses ours for the whole handshake. Measured on 2026-09-22
-              // (samsung2.log, room 117): the one launch that raised this
+              // pauses ours for the whole handshake.
+              // Measured on a phone: the one launch that raised this
               // dialog connected on a valid token and then carried zero media
               // in either direction — no onAddTrack, no getUserMedia, no error.
               // See RoomConnectGuard. The request now waits for a connected,
@@ -777,7 +789,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
               turnOnMicrophoneWhenJoining: false,
               useSpeakerWhenJoining: true,
               showControlsBar: false,
-              // the name hangs below a worn frame's lower edge (owner order 11-29): the rows of the kit's grid leave room for it
+              // the name hangs below a worn frame's lower edge: the rows of the kit's grid leave room for it
               seatLayout: UTDSeatLayout.defaults.copyWith(rowSpacing: SeatMetrics.gridRowSpacing),
               emptySeatBuilder:
                   (index, size) => OwnerSeatPlaceholder(
@@ -791,7 +803,15 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
               avatarBuilder:
                   (userId, size, attributes, isMuted, seatIndex, userName) {
                     OwnerJoinLocal.seatSeen(userId);
-                    return SeatAvatarWidget(
+                    return SeatPresenceGuard(
+                      userId: userId,
+                      selfId: MyDataModel.getInstance().id?.toString(),
+                      participants: () => RoomService.instance.getAllUsers().map((p) => p.id.toString()),
+                      changes: RoomService.instance
+                          .getUserListStream()
+                          .map((l) => l.map((p) => p.id.toString())),
+                      empty: () => EmptySeat(index: seatIndex, size: size),
+                      occupied: () => SeatAvatarWidget(
                         // Register the stable per-userId key HERE, not only in
                         // onSeatChanged: the kit may build the avatar before
                         // onSeatChanged registers the key, leaving key:null so
@@ -802,7 +822,8 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
                         userId: userId,
                         attributes: attributes,
                         size: size,
-                      );
+                      ),
+                    );
                   },
               userInRoomAttributes: _ownSeatAttributes(),
               backgroundWidget: Stack(

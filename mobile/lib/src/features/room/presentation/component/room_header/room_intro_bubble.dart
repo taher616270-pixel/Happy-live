@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:general/src/core/index.dart';
 
 /// How long the room's intro stays under the room rank after the user comes in.

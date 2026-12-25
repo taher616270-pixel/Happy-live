@@ -11,9 +11,9 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#757. "Back to default" on a mic picture (room-settings, microphone tab).
+ * "Back to default" on a mic picture (room-settings, microphone tab).
  *
- * What the app does with the config payload (read in app/lib, 2026-10-09): _cacheMicImageIfChanged() returns at once
+ * What the app does with the config payload (read in app/lib): _cacheMicImageIfChanged() returns at once
  * when mic_images.open/close is empty, and empty_seat_widget / locked_seat_widget draw Image.asset(seat / lock_seat)
  * when no cached file is set. So an empty value in `mic_images` IS the bundled default for a new install; a device that
  * already cached the custom picture keeps it until the app clears that Hive key (app-side follow-up, not a server thing).
@@ -22,6 +22,13 @@ class RoomSettingsMicResetTest extends TestCase
 {
     use DatabaseTransactions;
     use ProvisionsAdminRbac;
+
+    /** the media disk of this process only: on the real one, a test process beside this one deletes or lists the same pictures */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake(\App\Services\Media\MediaFileService::webDisk());
+    }
 
     private function limitedAdmin(): Admin
     {
@@ -52,7 +59,7 @@ class RoomSettingsMicResetTest extends TestCase
     private function admin(): Admin
     {
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'i757_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'issue 757',
+            'email' => 'i757_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'test admin',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('admin_role_users')->insert([
@@ -167,7 +174,7 @@ class RoomSettingsMicResetTest extends TestCase
         $this->app['auth']->forgetGuards();
         $html = $this->actingAs($this->admin(), 'admin')->get('/admin/room-settings?firsttab=microphone_settings')->assertOk()->getContent();
 
-        // #767: ONE picture per control - the custom open one replaces its default, the close one (no upload) shows the default
+        // ONE picture per control - the custom open one replaces its default, the close one (no upload) shows the default
         $this->assertStringNotContainsString('mic-defaults/seat.png', $html);
         $this->assertStringContainsString('mic-defaults/lock_seat.png', $html);
         $this->assertStringContainsString('form="reset-open_mic_image"', $html, 'a custom picture gets the button');

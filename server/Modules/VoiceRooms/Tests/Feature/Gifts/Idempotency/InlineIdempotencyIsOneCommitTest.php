@@ -13,7 +13,7 @@ use Tests\TestCase;
 
 /**
  * `idempotent:gift.send,inline`: the claim, the charge and the recorded answer are ONE transaction (the default mode wrote the claim and the
- * answer outside any transaction: two commits on every send, +137ms p50 measured on appgo-test, 2026-11-20).
+ * answer outside any transaction: two commits on every send, +137ms p50 measured).
  *
  * The middleware is driven directly with a closure that takes coins the way the gift does, so each property is read off the database:
  * at what transaction level every statement ran, what is left after a throw, what a second request with the same key charges.

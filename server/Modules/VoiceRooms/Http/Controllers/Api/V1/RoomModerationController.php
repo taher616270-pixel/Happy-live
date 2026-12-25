@@ -97,7 +97,7 @@ class RoomModerationController extends Controller
             if ($userToBlock == $room->uid) {
                 return Common::apiResponse(0, 'cant block this user', null, 422);
             }
-            // #735: add-block had no protection check at all
+            // add-block had no protection check at all
             if (\Modules\VoiceRooms\Support\VipRoomPrivileges::banProtected((int) $userToBlock)) {
                 return Common::apiResponse(0, 'cant block this user', null, 422);
             }

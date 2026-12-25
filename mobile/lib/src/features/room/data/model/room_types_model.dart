@@ -1,7 +1,6 @@
 import 'package:general/src/features/room/domain/entities/room_types_entity.dart';
 import 'package:general/src/core/index.dart';
 
-import '../../domain/entities/room_types_entity.dart';
 
 class RoomTypesModel extends RoomTypesEntity {
   const RoomTypesModel(

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Regression guard for the 2026-09-02 ambiguous-column bug in the rooms
+ * Regression guard for the ambiguous-column bug in the rooms
  * "nearby" filter: RoomRepo::all()'s 'nearby' case ran
  *   selectRaw('*, (haversine distance) AS distance, ...')
  *       ->join('users as owner', 'rooms.uid', '=', 'owner.id')
@@ -36,7 +36,7 @@ class RoomNearbyOwnerColumnCollisionTest extends RegressionTestCase
 
         foreach (['rooms', 'users'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing in the test DB.");
+                $this->fail("required table `{$t}` missing in the test DB.");
             }
         }
     }

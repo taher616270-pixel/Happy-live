@@ -10,13 +10,13 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#370: GET /api/rooms?filter=nearby returned
+ * GET /api/rooms?filter=nearby returned
  * HTTP 500 -- "SQLSTATE[23000]: ... 1052 Column 'id' in field list is
  * ambiguous". Modules\VoiceRooms\Domain\Repositories\RoomRepository::all()'s base select
  * (~line 245) listed bare column names ('id', 'uid', ...), and the 'nearby'
  * case joins `users as owner` -- once that join is active, an unqualified
  * `id` matches both `rooms.id` and `owner.id`, and MySQL refuses to guess.
- * The final `orderByDesc('id')` tiebreaker added in #363 (every filter
+ * The final `orderByDesc('id')` tiebreaker (every filter
  * branch runs it) is ambiguous for the exact same reason under this same
  * join.
  *
@@ -46,7 +46,7 @@ class NearbyFilterAmbiguousIdTest extends TestCase
         $id = DB::table('rooms')->insertGetId([
             'uid' => $owner->id,
             'numid' => (string) random_int(1000000, 9999999),
-            'room_name' => 'QA-370-' . uniqid(),
+            'room_name' => 'QA-NEARBY-' . uniqid(),
             'room_status' => 1,
             'type' => 'audio',
             // pin=1 bypasses the whereHas('roomVisitors')->orWhere('pin', 1)

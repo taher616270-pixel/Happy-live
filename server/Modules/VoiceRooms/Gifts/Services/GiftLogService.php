@@ -132,11 +132,17 @@ class GiftLogService
 
 
             $cpIds = [];
+            $level = DB::transactionLevel();
             try {
                 // ONE savepoint for the whole call: the couples credit every receiver or none (the first receiver's credit used to stay written when the second threw)
                 $cpIds = DB::transaction(fn () => \App\Support\FeatureCalls::call('couples.credit_sent_gift', [], $user, $receivedUsers, $giftId, $totalPriceForOnlyReceiver, false));
             } catch (\Throwable $e) {
-                // the database killed the whole transaction (a deadlock victim): the debit went with it, so a send that went on would be logged and never charged
+                // the database may have killed the whole transaction (a deadlock victim, a lost connection): the debit went with it, so a send
+                // that went on would credit and log in autocommit and never be charged. PDO::inTransaction() alone does not see it: after a
+                // real deadlock (Laravel's DeadlockException) or a dead connection (the level drops to 0) it still answers true.
+                if ($level > 0 && ($e instanceof \PDOException || DB::transactionLevel() < $level)) {
+                    throw $e;
+                }
                 if (! DB::connection()->getPdo()->inTransaction()) {
                     throw $e;
                 }
@@ -172,7 +178,7 @@ class GiftLogService
             // ONE decision — StreamPkBattles::resolveForGift() (the live PK add-on's
             // PkBattleService; Null without the add-on) — feeds BOTH the
             // pk flag below and the score dispatch after send().
-            // Fifth adversarial review (2026-09-23): this used to be two
+            // This used to be two
             // independent active-battle calls (one here, one after
             // send()) that could resolve to different battles across the gap
             // between them, and neither one applied the engine-recovery/staleness
@@ -249,8 +255,8 @@ class GiftLogService
                 $settings = $settings->pluck('value', 'key')->toArray();
             }
 
-            // The gift counts toward the room's daily gift total (the room boom is made of it). Room boom is a voice-room feature (owner
-            // decision #7, 2026-09-29: "انفجار الغرفة للغرف الصوتية بس"): the room type travels with the event so the room-boom add-on
+            // The gift counts toward the room's daily gift total (the room boom is made of it). Room boom is a voice-room
+            // feature: the room type travels with the event so the room-boom add-on
             // can skip a stream (single_live/multi_live) gift, which shares this exact sendGift() path, before it opens a transaction.
             event(new RoomGiftCounted((int) $room->id, (string) $room->type, (int) $userId, $totalPrice, $room));
 

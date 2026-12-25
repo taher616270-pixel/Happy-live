@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Modules\Gifts\Entities\Gift;
 use Modules\Gifts\Tests\Support\FakesLevelsAward;
-use Modules\Gifts\Tests\Support\RequiresFeatures;
+use Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 use Modules\LuckyGifts\Entities\LuckySetting;
 use Modules\LuckyGifts\Jobs\FinishLuckyRound;
 use Modules\LuckyGifts\Jobs\RecordLuckyGiftHistory;
@@ -28,6 +28,7 @@ use Modules\VoiceRooms\Gifts\Services\RoomGiftLedger;
 use Modules\VoiceRooms\Gifts\Support\RoomGiftContext;
 use Modules\VoiceRooms\Gifts\Support\RoomRank;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * THE REAL LUCKY SEND IN A ROOM, through every job it starts: the round plays (`LuckyRoundService::play`), the job that finishes it runs, the history job it
@@ -38,6 +39,8 @@ use Tests\TestCase;
  * the three keys the room reads when the round settles, and every test of the room fed the place a payload written by hand WITH them, so nothing noticed:
  * the room's charisma was never credited for a lucky gift.
  */
+#[Group('needs:LuckyGifts')]
+#[Group('needs:VoiceRooms')]
 final class LuckyGiftCountsInRoomCharismaAndRankTest extends TestCase
 {
     use DatabaseTransactions;
@@ -63,15 +66,15 @@ final class LuckyGiftCountsInRoomCharismaAndRankTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->requireFeatures('VoiceRooms');
+        $this->requireFeatures('LuckyGifts', 'VoiceRooms');
         \App\Models\AppFeature::query()->get()->each->update(['status' => 1]);
         foreach (['f_lucky__rounds', 'f_lucky__pools', 'f_lucky__odds_versions', 'f_lucky__receiver_carry', 'f_lucky__round_tiers', 'gift_logs', 'rooms'] as $table) {
             if (! Schema::hasTable($table)) {
-                $this->markTestSkipped("required table `{$table}` missing in the test DB.");
+                $this->fail("required table `{$table}` missing in the test DB.");
             }
         }
         if (! Schema::hasColumn('rooms', 'charizma_status')) {
-            $this->markTestSkipped('rooms.charizma_status is missing in the test DB.');
+            $this->fail('rooms.charizma_status is missing in the test DB.');
         }
         Cache::flush();
         settings()->set('lucky_gift_coins', 2000);
@@ -97,7 +100,7 @@ final class LuckyGiftCountsInRoomCharismaAndRankTest extends TestCase
 
         $this->sender = User::factory()->create(['coin_balance' => 100_000]);
         $owner = User::factory()->create();
-        $this->receiver = User::factory()->create(['agency_id' => 0]);
+        $this->receiver = User::factory()->create([]);
         $this->gift = Gift::factory()->create(['type' => 6, 'price' => self::BET, 'enable' => 1, 'vip_level' => 0]);
         $this->room = Room::query()->create(['uid' => $owner->id, 'numid' => random_int(1000000, 9999999), 'room_name' => 'LUCKY-RANK-' . uniqid(), 'type' => 'audio', 'charizma_status' => 1]);
     }

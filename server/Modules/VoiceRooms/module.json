@@ -1,7 +1,7 @@
 {
     "name": "VoiceRooms",
     "alias": "voicerooms",
-    "description": "The voice rooms: rooms, seats, roles, bans, levels, targets, categories, backgrounds. Add-ons: music, emoji, room boom, charisma.",
+    "description": "The voice rooms: rooms, seats, roles, bans, levels, targets, categories, backgrounds. Add-ons: music, emoji, room boom. The charisma is a setting of the rooms.",
     "keywords": [],
     "priority": 0,
     "providers": [

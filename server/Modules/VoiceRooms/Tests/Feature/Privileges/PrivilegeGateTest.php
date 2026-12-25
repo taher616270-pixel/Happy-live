@@ -15,14 +15,17 @@ use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Modules\Vip\Services\Api\VipService;
 use Tests\Feature\Regression\RegressionTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * voice-room/meow-live-backend#735: a behaviour privilege (kick / ban protection, hidden visits, hidden last seen,
+ * A behaviour privilege (kick / ban protection, hidden visits, hidden last seen,
  * hidden country, coloured name, animated avatar) is a flag on a VIP level, asked of ONE gate from every path.
  *
  * Each path is driven with the user who holds the flag through his LEVEL (vip_prev) and no pack at all - the shape the
  * old code never saw - and with the user who holds nothing.
  */
+#[Group('needs:Mall')]
+#[Group('needs:Vip')]
 class PrivilegeGateTest extends RegressionTestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -54,7 +57,8 @@ class PrivilegeGateTest extends RegressionTestCase
     /** a VIP level that carries these behaviour types, and a user who holds it */
     private function vipUser(array $types, array $user = [], ?string $color = null, array $membership = []): User
     {
-        $level = random_int(100, 900);
+        // a level no row holds yet: o_vips.level is unique, and a random pick could meet one already there
+        $level = max(100, (int) DB::table('o_vips')->max('level') + 1);
         $vipId = (int) DB::table('o_vips')->insertGetId([
             'level' => $level, 'name' => 'L' . $level, 'img' => 'q.png', 'price' => 1, 'expire' => 30,
             'created_at' => now(), 'updated_at' => now(),
@@ -90,7 +94,7 @@ class PrivilegeGateTest extends RegressionTestCase
         $targetId = 0;
         if ($wareColor !== null) {
             $targetId = (int) DB::table('wares')->insertGetId([
-                'name' => 'QA-735-ware', 'enable' => 1, 'level' => 0, 'exp' => 0, 'type' => $type, 'get_type' => 4, 'price' => 1,
+                'name' => 'QA-GATE-ware', 'enable' => 1, 'level' => 0, 'exp' => 0, 'type' => $type, 'get_type' => 4, 'price' => 1,
                 'expire' => 9, 'num' => 1, 'color' => sprintf('#%06x', $wareColor), 'created_at' => now(), 'updated_at' => now(),
             ]);
         }
@@ -136,7 +140,7 @@ class PrivilegeGateTest extends RegressionTestCase
 
     public function test_a_pack_granted_before_behaviours_lost_theirs_holds_nothing_since_phase_3(): void
     {
-        // #1309 phase 3, the owner's rule "how does he get a privilege without a VIP?": the old behaviour packs are no longer read
+        // nobody gets a privilege without a VIP: the old behaviour packs are no longer read
         $old = $this->makeUser();
         $this->legacyPack($old, 13, 1);
         $this->assertFalse($this->gate()->has($old, 13), 'an old pack in use, no VIP: nothing');

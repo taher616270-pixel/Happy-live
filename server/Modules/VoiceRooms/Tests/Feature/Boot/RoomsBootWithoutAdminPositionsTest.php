@@ -4,6 +4,7 @@ namespace Modules\VoiceRooms\Tests\Feature\Boot;
 
 use Modules\VoiceRooms\Providers\VoiceRoomsServiceProvider;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The rooms show a figure and a board inside the country pages of the administrative positions, but a server may run the rooms without that feature:
@@ -26,11 +27,9 @@ class RoomsBootWithoutAdminPositionsTest extends TestCase
         }
     }
 
+    #[Group('needs:AdminPositions')]
     public function test_with_the_positions_the_rooms_figure_is_registered(): void
     {
-        if (! class_exists(\Modules\AdminPositions\Support\Area\AreaFigures::class)) {
-            $this->markTestSkipped('needs the AdminPositions feature installed');
-        }
         \Modules\AdminPositions\Support\Area\AreaFigures::flush();
 
         VoiceRoomsServiceProvider::registerAreaSources(true);

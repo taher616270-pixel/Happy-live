@@ -4,7 +4,6 @@ namespace Modules\VoiceRooms\Tests\Feature\Room;
 
 use App\Models\Config;
 use App\Models\User;
-use App\Support\UserPayload;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -14,40 +13,20 @@ use Modules\VoiceRooms\Support\DefaultRoomBackground;
 use Tests\TestCase;
 
 /**
- * The room lists asked the feature-calls registry for `store.default_background`, a name nobody registers any more, so a room without a
- * background of its own came back with room_background null whatever default the admin had chosen (the owner's own room, on the test server).
- * They now ask for `default_room_background`, through one reader with one cache that the admin's change drops.
+ * The room lists show the default background in a room without one of its own: the picture the admin set in the rooms' settings (`default_room_background`),
+ * else the one that ships with the rooms, through one reader with one cache that the admin's change drops. No add-on is asked: nothing here installs the
+ * room backgrounds store.
  */
 class DefaultBackgroundReachesTheRoomListsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    private mixed $originalPart = null;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $parts = new \ReflectionProperty(UserPayload::class, 'parts');
-        $parts->setAccessible(true);
-        $this->originalPart = $parts->getValue()['default_room_background'] ?? null;
-        // what the backgrounds feature answers: the config row it keeps
-        UserPayload::register('default_room_background', 'room_backgrounds', function () {
-            $v = trim((string) DB::table('configs')->where('name', 'default_room_background')->value('value'));
-
-            return $v === '' ? null : $v;
-        });
-        // the backgrounds feature is on, as the rooms ask it
-        DB::table('app_features')->updateOrInsert(['slug' => 'room_backgrounds'], ['name' => 'Room Backgrounds', 'name_ar' => 'x', 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
         Cache::flush();
+        DefaultRoomBackground::forget();
         config(['rooms.shared_cache_enabled' => false]);
-    }
-
-    protected function tearDown(): void
-    {
-        if ($this->originalPart !== null) {
-            UserPayload::register('default_room_background', $this->originalPart['owner'], $this->originalPart['fn'], $this->originalPart['preload'] ?? null);
-        }
-        parent::tearDown();
     }
 
     private function setDefault(?string $path): void
@@ -59,6 +38,7 @@ class DefaultBackgroundReachesTheRoomListsTest extends TestCase
             Config::updateOrCreate(['name' => 'default_room_background'], ['value' => $path]);
         }
         Cache::forget('all_configs');
+        DefaultRoomBackground::forget();
     }
 
     private function room(): Room
@@ -92,6 +72,18 @@ class DefaultBackgroundReachesTheRoomListsTest extends TestCase
         $this->assertSame('images/zz-default-bg-a.png', $this->backgroundOf('/api/rooms', $room->id));
     }
 
+    public function test_with_no_default_set_the_list_shows_the_picture_that_ships_with_the_rooms(): void
+    {
+        $this->setDefault(null);
+        $room = $this->room();
+        Sanctum::actingAs(User::factory()->create());
+
+        $shown = $this->backgroundOf('/api/rooms', $room->id);
+
+        $this->assertSame(DefaultRoomBackground::shipped(), $shown);
+        $this->assertStringEndsWith('images/room-defaults/background.webp', (string) $shown);
+    }
+
     public function test_my_room_and_a_users_room_show_it_too(): void
     {
         $this->setDefault('images/zz-default-bg-b.png');
@@ -114,6 +106,6 @@ class DefaultBackgroundReachesTheRoomListsTest extends TestCase
         $this->assertSame('images/zz-default-bg-2.png', DefaultRoomBackground::get(), 'changed');
 
         $this->setDefault(null);
-        $this->assertNull(DefaultRoomBackground::get(), 'removed');
+        $this->assertSame(DefaultRoomBackground::shipped(), DefaultRoomBackground::get(), 'removed: the picture that ships with the rooms');
     }
 }

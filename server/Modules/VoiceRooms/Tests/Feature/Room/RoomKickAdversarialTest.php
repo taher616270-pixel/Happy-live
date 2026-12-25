@@ -16,7 +16,7 @@ use Modules\VoiceRooms\Tests\Concerns\BuildsRoomsAndStreams;
 use Tests\TestCase;
 
 /**
- * The adversarial review of the kick / ban / block list (Mariam, 11-29): who may do what, what the token and enter_room refuse whatever the engine did,
+ * The hard cases of the kick / ban / block list: who may do what, what the token and enter_room refuse whatever the engine did,
  * what a lost race or a failed engine call may never leave behind.
  */
 class RoomKickAdversarialTest extends TestCase

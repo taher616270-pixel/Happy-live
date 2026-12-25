@@ -58,11 +58,11 @@ class GiftChatLineProtocolTest extends TestCase
 
     public function test_single_receiver_line_carries_the_receiver_name(): void
     {
-        $parsed = $this->parseLikeTheClient(GiftChatLine::text(2, 200, 'Sara'));
+        $parsed = $this->parseLikeTheClient(GiftChatLine::text(2, 200, 'Guest 8'));
 
         $this->assertSame(2, $parsed['count']);
         $this->assertSame(200, $parsed['price']);
-        $this->assertSame('Sara', $parsed['to']);
+        $this->assertSame('Guest 8', $parsed['to']);
     }
 
     /**
@@ -76,7 +76,7 @@ class GiftChatLineProtocolTest extends TestCase
 
         foreach (['ar', 'en', 'tr', 'id', 'zh-CN'] as $locale) {
             App::setLocale($locale);
-            $line = GiftChatLine::text(6, 600, 'Sara');
+            $line = GiftChatLine::text(6, 600, 'Guest 8');
             $this->parseLikeTheClient($line);
 
             $first ??= $line;
@@ -126,7 +126,7 @@ class GiftChatLineProtocolTest extends TestCase
         $sender->id = 77;
 
         $frame = json_decode(
-            GiftChatLine::frame('gift-abc', $sender, GiftChatLine::text(6, 600, 'Sara'), ['type' => 'gift']),
+            GiftChatLine::frame('gift-abc', $sender, GiftChatLine::text(6, 600, 'Guest 8'), ['type' => 'gift']),
             true,
         );
 
@@ -134,7 +134,7 @@ class GiftChatLineProtocolTest extends TestCase
         $this->assertSame('chatMessage', $frame['roomChat']['message']);
         $this->assertSame('77', $frame['roomChat']['senderUserId']);
         $this->assertSame('gift-abc', $frame['roomChat']['messageID']);
-        $this->assertSame('6 x ارسل هدية قيمتها 600 الى Sara', $frame['roomChat']['text']);
+        $this->assertSame('6 x ارسل هدية قيمتها 600 الى Guest 8', $frame['roomChat']['text']);
         $this->assertSame('gift', $frame['roomChat']['userData']['type']);
     }
 }

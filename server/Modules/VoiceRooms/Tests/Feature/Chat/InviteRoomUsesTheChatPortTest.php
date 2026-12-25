@@ -9,8 +9,10 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /** The room's invitation talks to the chat only through the ChatInbox port: the numbers go in the port's order, and a base without the chat answers an error. */
+#[Group('needs:Chat')]
 class InviteRoomUsesTheChatPortTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

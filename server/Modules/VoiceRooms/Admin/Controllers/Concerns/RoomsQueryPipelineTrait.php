@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Cache;
 
 /**
  * The query behind the /rooms and /live-rooms grids - tabs, base query and its order, one query
- * per filter tab, the filter form - one copy for the admin, region and country screens
- * (#456 step 4). Four copies had drifted: the admin's were newer (the order matches the API's
+ * per filter tab, the filter form - one copy for the admin, region and country screens.
+ * Four copies had drifted: the admin's were newer (the order matches the API's
  * RoomRepository::all, a Countries tab and filter, qualified columns so joins work), the portals'
  * the older ones.
  *
@@ -102,13 +102,11 @@ trait RoomsQueryPipelineTrait
 
             ->with([
                 'roomLevel',
-                'owner' => fn($q)  => $q->with([
+                // sender_level / received_level and the senderLevel / receiverLevel relations are the levels feature's: a server without it has neither
+                'owner' => fn($q)  => $q->with(array_merge([
                     'profile:id,user_id,avatar',
                     'country:id,flag,name,e_name',
-                    'senderLevel',
-                    'receiverLevel',
-
-                ])->select(['id', 'uid', 'name', 'country_id', 'sender_level', 'received_level',]),
+                ], \App\Support\KnownRelations::of(\App\Models\User::class, ['senderLevel', 'receiverLevel'])))->select(\App\Support\UserColumns::existing(['id', 'uid', 'name', 'country_id', 'sender_level', 'received_level'])),
                 'microphones' => function ($q) {
                     $q->orderBy('position');
                 },

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:general/src/components/utd_stream/broadcast_feed.dart';
 import 'package:general/src/components/utd_stream/start_live_port.dart';
 import 'package:general/src/core/user_data/user_data_bloc.dart';
@@ -89,10 +88,15 @@ class MicoLiveFeed {
   final Future<void> Function() loadMore;
   final void Function() dispose;
 
-  /// Opens the stream of [room] as a viewer (nothing while the user's own data has not loaded, as the live feature's own list does).
+  /// Opens a card of the Trend grid as what it is: a voice room (`streamType` `audio`, listed while the panel's switch says so) as a room with its own json,
+  /// a stream as a viewer of the stream. Nothing while the user's own data has not loaded, as the live feature's own list does.
   static void enter(BuildContext context, Map<String, Object?> room) {
     if (!di<FetchUserDataBloc>().state.reqState.isLoaded) return;
-    Places.call('room.enter', {'context': context, 'room': room, 'isLive': true});
+    if (room['streamType'] == 'audio') {
+      Places.call('room.enter', {'context': context, 'roomJson': room['roomJson'], 'isLive': false});
+    } else {
+      Places.call('room.enter', {'context': context, 'room': room, 'isLive': true});
+    }
   }
 }
 

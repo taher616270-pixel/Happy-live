@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Concerns\IsolatesAppSettingsFile;
 use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
@@ -29,6 +30,8 @@ final class VisitorsIconIsDeclaredTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        // the disk of this process only: the real one is shared by the test processes the CI runs side by side
+        Storage::fake(\App\Services\Media\MediaFileService::webDisk());
         $this->withoutMiddleware(\App\Http\Middleware\VerifyCsrfToken::class);
         $this->backupAppSettingsFiles((string) json_encode(['colors_updated_at' => 1793280987, 'icons_updated_at' => 1793280987]));
         Cache::flush();

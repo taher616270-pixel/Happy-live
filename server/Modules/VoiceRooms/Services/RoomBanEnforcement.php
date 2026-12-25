@@ -311,6 +311,7 @@ final class RoomBanEnforcement
         }
 
         $this->enforcer->step('remove visitor', $user, fn () => $this->rooms()->removeVisitor((int) $user->id, $roomId));
+        $this->enforcer->step('close the door', $user, fn () => \Modules\VoiceRooms\Support\RoomDoor::putOut($roomId, (int) $user->id));
         $this->kick($user, $roomId, $user->id);
     }
 
@@ -352,7 +353,7 @@ final class RoomBanEnforcement
     }
 
     /**
-     * The panel's ban, right after it was committed: out of every room he is in at once (owner decision), a room-entry ban on each, and the
+     * The panel's ban, right after it was committed: out of every room he is in at once, a room-entry ban on each, and the
      * ban-device command to the rooms of a full ban. Answers the warnings of the steps that could not be done right now.
      *
      * @param array<string,mixed> $ctx
@@ -366,12 +367,13 @@ final class RoomBanEnforcement
         $roomIds = $presence->visitingRoomIds((int) $user->id, $currentRoomId);
 
         // "No entering rooms" takes effect at once: out of every room they are
-        // in (owner decision). Their own open room is "opening a room", which
+        // in. Their own open room is "opening a room", which
         // leaves a running room alone.
         if (($roomEntry = BanRestrictions::roleKey('blocks_room_entry')) !== null && in_array($roomEntry, $ctx['restrictions'], true)) {
             foreach (array_filter($roomIds, fn (int $roomId) => $presence->ownerIdOf($roomId) !== (int) $user->id) as $roomId) {
                 try {
                     $presence->removeVisitor((int) $user->id, $roomId);
+                    \Modules\VoiceRooms\Support\RoomDoor::putOut($roomId, (int) $user->id);
                     $outcome = null;
                     app(\Modules\VoiceRooms\Contracts\StreamEngine::class)->kickUser((string) $roomId, (string) $user->id, $outcome);
                     $this->banFromRoom($user, $roomId, $ctx['expires_at']);

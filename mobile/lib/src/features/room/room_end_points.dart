@@ -5,7 +5,7 @@ abstract final class RoomEndPoints {
   static const String getConfigKey = "${EndPoints.baseURL}/config/keys-values";
   static const String rooms = "/rooms";
 
-  /// The countries that have an open room now, with the count (`?with_rooms=1`); the answer is the resource collection `{data: [...]}`, biggest first, never Israel.
+  /// The countries that have an open room now, with the count (`?with_rooms=1`); the answer is the resource collection `{data: [...]}`, biggest first, without the excluded region.
   static const String activeCountries = "${EndPoints.baseURL}/room-countries?with_rooms=1";
   static const String fetchAllTypesRoom = "${EndPoints.baseURL}/room_category/types";
   static const String createRoom = "${EndPoints.baseURL}/rooms/create";

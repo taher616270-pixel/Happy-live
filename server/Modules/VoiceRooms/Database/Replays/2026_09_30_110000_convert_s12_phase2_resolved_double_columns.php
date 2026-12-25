@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * MONEY STAGE — stage 12, phase 2: the "غير محسوم" (undecided) columns from
- * docs/DOUBLE-COLUMNS.md section 5, resolved after a pure code-analysis pass
- * (owner review, 2026-09-30) and confirmed zero-row on every client and
- * a reference install (owner's own measurement, written up on card #6).
+ * MONEY STAGE: the remaining double columns (stage 12, phase 2)
  *
  * request_background_images.price  ->  BIGINT
  * salary_trxs.amount               ->  DECIMAL(20,4)
@@ -19,55 +16,28 @@ use Illuminate\Support\Facades\Schema;
  * commissions.amount               ->  DECIMAL(20,4)
  * pks.prize_value                  ->  BIGINT
  *
- * Why each unit (docs/DOUBLE-COLUMNS.md, section-5 analysis, 2026-09-30)
- * ------------------------------------------------------------------------
- * request_background_images.price: CONFIRMED coins by a live writer -
- * App\Domain\Services\RequestBackgroundImagService.php:48 calls
- * $this->userRepository->decrementCoinsById($userId, $price) directly
- * against the user's di balance.
+ * Why each unit:
+ *  - request_background_images.price is coins: RoomBackgroundUploadService takes it from the user's coin balance.
+ *  - salary_trxs.amount is USD: PaySalariesAction and SalariesAction compare it with $user->salary / $agency->salary
+ *     and call WalletHelper::adjustPaid() / AgencyWalletHelper::adjustPaid(). before_pay and after_pay have no reader
+ *     and no writer, and take the type of amount on the same row.
+ *  - charge_winners.total_charge, commissions.amount and pks.prize_value have no writer; they are only read for
+ *     display. Where nothing in the code says USD the column is a whole number; commissions.amount keeps four
+ *     decimals.
  *
- * salary_trxs.amount: CONFIRMED USD - App\Admin\Actions\PaySalariesAction.php
- * (:62,83,96,116) and SalariesAction.php compare the value against
- * $user->salary / $agency->salary (the wallet-USD accessor also used by
- * Modules/SalaryTransaction) and call WalletHelper::adjustPaid() /
- * AgencyWalletHelper::adjustPaid() - the same USD helpers used everywhere
- * else in that domain. before_pay/after_pay have ZERO reader and ZERO
- * writer anywhere in app/ or Modules/ (not even the admin grid displays
- * them) - converted to the same type as amount on the same row for
- * consistency, per the owner's decision on card #6, not because any code
- * proves their unit directly.
- *
- * charge_winners.total_charge, commissions.amount, pks.prize_value: no live
- * writer OR reader found anywhere in app/ or Modules/ for any of the three
- * (charge_winners.total_charge and commissions.amount are read only for
- * admin-grid/banner display, pks.prize_value has one raw blade read -
- * resources/views/room_profile.blade.php:532 - with no writer at all).
- * The owner's own measurement across every client and a reference install confirmed
- * ZERO rows on all three, so there is no live-data risk either way; the
- * type below is the owner's decision on card #6, following this doc's own
- * naming convention (a column not named usd/_usd/dollar defaults to the
- * integral coins/diamonds family unless the code proves otherwise -
- * matching sibling "prize/value" columns already resolved in this same
- * inventory: o_vips.price, cps.price, weekly_cp_winners.total_price).
- *
- * Safety (same contract as every other migration in this stage, all named
- * "MONEY STAGE" so tests/Unit/Migrations/MoneyStageMigrationsAvoidSchemaChangeTest.php
- * covers this file too):
- *   1. Pre-check that aborts on any value the new type would move
- *      (would_change > 0 - a real fraction or binary-float noise, either
- *      way a human decides, not this migration).
- *   2. The AFTER snapshot is bounded to `id <= :before_max_id` captured
- *      BEFORE the ALTER (HIGH-2, 2026-09-28 adversarial review).
- *   3. Each ALTER runs under a bounded `lock_wait_timeout` (5s, save/restore).
- *   4. Raw `ALTER TABLE ... MODIFY COLUMN`, never
- *      `Schema::table(...)->change()` (HIGH-4, 2026-09-29): ->change() asks
- *      Doctrine DBAL to introspect the WHOLE table - every index included -
- *      before altering one column, and a functional index (present on
- *      a reference install and every client's `users`) crashes DBAL's index parser
- *      before a single column changes. The column's own current
- *      nullability/default/comment are read fresh from
- *      information_schema.COLUMNS, never hardcoded.
- *   5. A down() that restores DOUBLE.
+ * Safety:
+ *  1. A pre-check aborts on any value the new type would move. Binary-float noise (-2.8e-14 on a whole number) is
+ *     flagged like a real fraction and is not rounded away: a person reads the flagged rows and decides.
+ *  2. The AFTER snapshot is bounded to `id <= :before_max_id`, captured before the ALTER, for the row count and the
+ *     checksum: rows inserted between the two reads are not reported as a change. An UPDATE of an older row in that
+ *     window is not covered.
+ *  3. Each ALTER runs under a bounded `lock_wait_timeout` (5s, save/restore): behind a long transaction it fails fast
+ *     with a clear MySQL error.
+ *  4. down() restores DOUBLE.
+ *  5. Raw `ALTER TABLE ... MODIFY COLUMN`, never `Schema::table(...)->change()`: change() has Doctrine DBAL read
+ *     every index of the table, and it fails on a FUNCTIONAL index (information_schema reports its COLUMN_NAME as
+ *     NULL). The column's current nullability, default and comment are read from information_schema.COLUMNS, never
+ *     hardcoded.
  */
 return new class extends Migration
 {
@@ -232,7 +202,7 @@ return new class extends Migration
      *                               MAX(id) to freeze the row set); the same value
      *                               passed back in on the AFTER snapshot so both
      *                               reads compare the identical set of rows
-     *                               regardless of concurrent inserts (HIGH-2).
+     *                               regardless of concurrent inserts.
      */
     private function snapshot(string $table, array $presentColumns, array $columns, ?int $idCeiling): array
     {
@@ -253,7 +223,7 @@ return new class extends Migration
     }
 
     /**
-     * Raw MODIFY COLUMN, never Schema::table(...)->change() - see HIGH-4
+     * Raw MODIFY COLUMN, never Schema::table(...)->change() - see point 5
      * above. Reads the column's own current nullability/default/comment
      * fresh from information_schema.COLUMNS - never hardcoded.
      */

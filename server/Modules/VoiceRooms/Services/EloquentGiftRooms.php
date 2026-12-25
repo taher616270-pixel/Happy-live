@@ -62,7 +62,7 @@ final class EloquentGiftRooms implements GiftRooms
 
     public function findWithMics(?int $ownerUid, ?int $roomId, string $kind = self::KIND_ROOM): ?GiftRoom
     {
-        $query = Room::withoutProfileAppends()->with('microphones');
+        $query = Room::withoutProfileAppends();
         $room = ($ownerUid !== null ? $query->where('uid', $ownerUid) : $query->where('id', $roomId))
             ->selectRaw(self::columns(self::LUCKY_COLUMNS))
             ->first();
@@ -71,10 +71,12 @@ final class EloquentGiftRooms implements GiftRooms
             return null;
         }
 
+        // who sits where comes from the seat port (the kit), by seat order: the first seat a user holds is the one the send has always reported
+        $occupants = app(\Modules\VoiceRooms\Contracts\RoomSeats::class)->occupants($room);
+        ksort($occupants);
         $positions = [];
-        foreach ($room->microphones as $mic) {
-            // the first seat a user holds is the one the send has always reported
-            $positions[(int) $mic->user_id] ??= (int) $mic->position;
+        foreach ($occupants as $position => $userId) {
+            $positions[(int) $userId] ??= (int) $position;
         }
 
         return $this->view($room, $positions);

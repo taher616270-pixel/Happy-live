@@ -19,7 +19,7 @@ import 'package:general/src/features/room/presentation/room_controller.dart';
 /// The home header's "start a room" button: put the signed-in user in their own room.
 ///
 /// Leaves a minimized room first — the room widget is still mounted over the app, and entering another one on top of it strands the old session — then goes straight into
-/// the owned audio room via [enterOwnedRoom]. There is no "room or live" chooser any more (owner 11-27: two icons, two pages): the live feature has its own
+/// the owned audio room via [enterOwnedRoom]. There is no "room or live" chooser any more (two icons, two pages): the live feature has its own
 /// `start_live_broadcast` button that starts a broadcast.
 Future<void> startFromHomeHeader(
     BuildContext context, MyRoomsModel? rooms) async {

@@ -6,7 +6,7 @@ import 'package:general/src/features/room/room_scene.dart' show FrameSource;
 /// room's lock) is obeyed only when it comes from someone who may do it. Who sent it is the frame's publisher, which the room authenticated (the plain user id).
 ///
 /// The sender is judged against what the SERVER told us, never against the engine's participant metadata: every participant may write his own metadata (his `role`
-/// included), so a role read from it can be claimed by anyone (review 11-27).
+/// included), so a role read from it can be claimed by anyone.
 ///  - A frame from the server ([CategorizedMessage.fromServer]: published by the backend after it checked the power) is always obeyed.
 ///  - A frame from a participant is obeyed only when he is the owner of the room (`room.ownerId`, from enter-room) or an admin on the TRUSTED list (`trustedAdmins`:
 ///    enter-room and the server's or the owner's `updateAdmins`, NEVER the engine's `_role_change`, which any member can publish for himself and the kit takes from

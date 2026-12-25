@@ -1,10 +1,8 @@
 import 'package:general/src/components/id_look/decorated_id_view.dart';
 import 'package:general/src/components/id_look/id_look_entity.dart';
-import 'package:general/src/core/widgets/public_id/public_id_view.dart';
 import 'package:general/src/components/person_look/plate_image.dart';
 import 'package:general/src/components/utd_stream/male_female_icon.dart';
 import 'package:general/src/components/person_look/name_plate.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:general/src/features/room/room.dart';
 
 import '../../../../../../core/index.dart';

@@ -11,7 +11,7 @@ part 'admin_room_states.dart';
 ///
 /// The engine's `list-by-role` is session-scoped, and inside a LIVE room the
 /// audio `utdController` is null, which rendered the live admins list
-/// permanently empty (owner report 2026-06-12). Promote/demote still go
+/// permanently empty. Promote/demote still go
 /// through [changeUserRole] in `utd_role_helper.dart` (backend persist +
 /// engine session grant); realtime membership stays in `adminsInRoom`.
 class AdminRoomBloc extends Bloc<AdminRoomEvents, AdminRoomStates> {

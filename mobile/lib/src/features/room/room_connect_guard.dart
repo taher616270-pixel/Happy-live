@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 /// `Methods.requestPermission(Permission.bluetoothConnect)` straight out, on
 /// every single room entry.
 ///
-/// Measured on the owner's device (samsung2.log, 2026-09-22, room 117, four
+/// Measured on a phone (one room, four
 /// launches in twelve minutes):
 ///
 /// ```

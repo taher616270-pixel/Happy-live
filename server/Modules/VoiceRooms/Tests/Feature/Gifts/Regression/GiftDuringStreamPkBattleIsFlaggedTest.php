@@ -13,24 +13,16 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * gift_logs.pk answers one question: "was this gift sent while a PK battle
- * was running?" — for EITHER kind of battle this product has. It only ever
- * checked Room::lastPk (the in-room mic-team PK, `pks` table) and
- * lastPkSession (TaskStream). A UTD-Stream engine host-vs-host battle
- * (`pk_battles`, a separate room-vs-room feature — see PkBattleService) was
- * invisible to it, so every gift sent during a live stream PK battle was
- * logged pk=0.
+ * gift_logs.pk answers one question: "was this gift sent while a PK battle was running?", for every kind of battle this product has: the mic-team
+ * PK in the room (`pks`), TaskStream's session, and the host-vs-host battle of the UTD Stream engine (`pk_battles`, see PkBattleService).
  *
- * That flag is not cosmetic: the weekly PK event (Modules/Events, pk-king /
- * pk-star / pk-room) sums gift_logs.pk=1 rows to rank participants and pay
- * out real coins/VIP/wares at week's end (PKEventWinnerCommand). A stream
- * battle's gifts silently never counted toward it.
- *
- * Measured on the demo production DB 2026-09-23: 17 gifts / 7722 coins sent
- * during active pk_battles rows were logged pk=0.
+ * That flag is not cosmetic: the weekly PK event (Modules/Events, pk-king / pk-star / pk-room) sums gift_logs.pk=1 rows to rank participants and
+ * pay out real coins/VIP/wares at week's end (PKEventWinnerCommand).
  */
+#[Group('needs:LivePk')]
 class GiftDuringStreamPkBattleIsFlaggedTest extends RegressionTestCase
 {
     private function gift(int $price = 500): Gift

@@ -17,13 +17,15 @@ use Illuminate\Support\Facades\DB;
 use Modules\Vip\Entities\UserVip;
 use Tests\TestCase;
 use Modules\Gifts\Support\GiftLedger\LedgerNames;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * #1290: a gift that asks for vip level N opens for a user whose ACTIVE vip (the vip centre) is N or above - the very condition the send
+ * A gift that asks for vip level N opens for a user whose ACTIVE vip (the vip centre) is N or above - the very condition the send
  * checks (GiftPayment::assertVipAllowed). What the user spent is not a vip level. The resource used to read the level of `$this->receiver`
  * - an attribute a gift never has - so every vip gift stayed locked. Real users_vips rows, the real FeatureCalls registration of the vip
  * feature, and the room send for the refusal.
  */
+#[Group('needs:Vip')]
 final class RoomVipGiftRefusalTest extends TestCase
 {
     use DatabaseTransactions;
@@ -65,7 +67,7 @@ final class RoomVipGiftRefusalTest extends TestCase
         }
         $owner = User::factory()->create();
         $sender = $this->user(1);
-        $receiver = User::factory()->create(['agency_id' => 0]);
+        $receiver = User::factory()->create([]);
         $gift = $this->giftNeeding(2);
         $roomId = DB::table('rooms')->insertGetId([
             'numid' => (string) random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'QA-VIP-ROOM', 'type' => 'audio',

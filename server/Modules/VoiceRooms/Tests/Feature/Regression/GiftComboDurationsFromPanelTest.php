@@ -9,28 +9,30 @@ use App\Models\Setting;
 use Modules\Gifts\Support\GiftComboSettings;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The gift-combo durations moved out of the app's code and into the panel, and
  * three things about that move can silently break the product:
  *
  *  1. A client that upgrades without touching the panel must behave EXACTLY as
- *     it does today (normal 1s, lucky 3s). No seeded row, so the defaults live
- *     in code and this is the only thing that proves they are still the two
- *     numbers the app ships with.
+ *     it does today (normal 1s). No seeded row, so the default lives in code and
+ *     this is the only thing that proves it is still the number the app ships with.
  *
- *  2. Zero means opposite things on the two settings. On the normal combo it is
- *     the feature the owner asked for — the gift leaves on the tap. On the lucky
- *     session it closes the panel the instant a tap lands, which is not a faster
- *     combo, it is a broken one. So zero is accepted on one and refused on the
- *     other, and a row that gets a zero past the form is floored on read.
+ *  2. Zero on the normal combo is a feature: the gift leaves
+ *     on the tap. Lucky gifts have no combo and no setting (gifts
+ *     1.3.15): an old lucky row a database still holds changes nothing anyone gets.
  *
  *  3. Both delivery points must hand the app the SAME shape. If app-check and
  *     room entry ever disagree, the client has to guess which one it got.
  */
+#[Group('needs:Gifts')]
 class GiftComboDurationsFromPanelTest extends RegressionTestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
+
+    /** The row the lucky combo was stored under before gifts 1.3.15; a database may still hold it. */
+    private const OLD_LUCKY_KEY = 'gift_combo_lucky_session_seconds';
     protected function setUp(): void
     {
         parent::setUp();
@@ -91,11 +93,11 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
     /** A fresh install with nobody touching the panel behaves as the app does today. */
     public function test_unset_settings_deliver_todays_behaviour(): void
     {
-        Setting::whereIn('key', [GiftComboSettings::NORMAL_KEY, GiftComboSettings::LUCKY_KEY])->delete();
+        Setting::whereIn('key', [GiftComboSettings::NORMAL_KEY, self::OLD_LUCKY_KEY])->delete();
         Cache::flush();
 
         $this->assertSame(
-            ['normal_delay_ms' => 1000, 'lucky_session_ms' => 3000],
+            ['normal_delay_ms' => 1000],
             GiftComboSettings::payload()
         );
     }
@@ -104,10 +106,9 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
     public function test_panel_seconds_reach_the_app_as_milliseconds(): void
     {
         $this->store(GiftComboSettings::NORMAL_KEY, '2');
-        $this->store(GiftComboSettings::LUCKY_KEY, '5');
 
         $this->assertSame(
-            ['normal_delay_ms' => 2000, 'lucky_session_ms' => 5000],
+            ['normal_delay_ms' => 2000],
             GiftComboSettings::payload()
         );
     }
@@ -124,20 +125,6 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
         $this->assertSame(0, GiftComboSettings::payload()['normal_delay_ms']);
     }
 
-    /** Zero on the lucky session breaks the feature: refused at the form, floored on read. */
-    public function test_zero_lucky_session_is_refused_and_floored(): void
-    {
-        $this->assertNotNull(
-            GiftComboSettings::rejectionMessage([GiftComboSettings::LUCKY_KEY => '0'])
-        );
-
-        // Behind the form: the settings table has generic writers that take the
-        // key from the request, so the row can still land at zero.
-        $this->store(GiftComboSettings::LUCKY_KEY, '0');
-
-        $this->assertSame(1000, GiftComboSettings::payload()['lucky_session_ms']);
-    }
-
     /** Out of range, fractional and non-numeric never become a Duration on a phone. */
     public function test_refused_and_clamped_values(): void
     {
@@ -146,20 +133,19 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
                 GiftComboSettings::rejectionMessage([GiftComboSettings::NORMAL_KEY => $bad]),
                 "normal combo accepted [{$bad}]"
             );
-            $this->assertNotNull(
-                GiftComboSettings::rejectionMessage([GiftComboSettings::LUCKY_KEY => $bad]),
-                "lucky combo accepted [{$bad}]"
-            );
         }
 
         $this->store(GiftComboSettings::NORMAL_KEY, '999');
-        $this->store(GiftComboSettings::LUCKY_KEY, 'not-a-number');
 
         $this->assertSame(
-            [
-                'normal_delay_ms'  => GiftComboSettings::MAX_SECONDS * 1000,
-                'lucky_session_ms' => GiftComboSettings::LUCKY_DEFAULT_SECONDS * 1000,
-            ],
+            ['normal_delay_ms' => GiftComboSettings::MAX_SECONDS * 1000],
+            GiftComboSettings::payload()
+        );
+
+        $this->store(GiftComboSettings::NORMAL_KEY, 'not-a-number');
+
+        $this->assertSame(
+            ['normal_delay_ms' => GiftComboSettings::NORMAL_DEFAULT_SECONDS * 1000],
             GiftComboSettings::payload()
         );
     }
@@ -174,21 +160,21 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
     public function test_app_check_delivers_the_block(): void
     {
         $this->store(GiftComboSettings::NORMAL_KEY, '4');
-        $this->store(GiftComboSettings::LUCKY_KEY, '6');
+        $this->store(self::OLD_LUCKY_KEY, '6');
 
         $uri = 'api/' . trim(config('app.api_prefix') . '/config/app-check', '/');
 
         $this->postJson($uri)
             ->assertOk()
             ->assertJsonPath('gift_combo.normal_delay_ms', 4000)
-            ->assertJsonPath('gift_combo.lucky_session_ms', 6000);
+            ->assertJsonMissingPath('gift_combo.lucky_session_ms');
     }
 
-    /** The normal combo is on the Gift Settings page with what is stored today; the lucky one moved to the Lucky Gift Settings page (LuckyAdminActionRoutesTest). */
+    /** The normal combo is on the Gift Settings page with what is stored today; lucky gifts have no combo field anywhere. */
     public function test_settings_page_exposes_the_normal_field_only(): void
     {
         $this->store(GiftComboSettings::NORMAL_KEY, '2');
-        $this->store(GiftComboSettings::LUCKY_KEY, '5');
+        $this->store(self::OLD_LUCKY_KEY, '5');
 
         $html = $this->actingAs($this->makeSettingsAdmin(), 'admin')
             ->get('admin/gift-settings')
@@ -200,39 +186,35 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
             $html,
             'the normal combo is not on the settings page with its stored value'
         );
-        $this->assertStringNotContainsString('name="' . GiftComboSettings::LUCKY_KEY . '"', $html, 'the lucky combo is on the lucky gift settings page');
+        $this->assertStringNotContainsString('name="' . self::OLD_LUCKY_KEY . '"', $html, 'lucky gifts have no combo field');
     }
 
-    /** The panel form persists a legal pair and refuses an illegal one, end to end. */
+    /** The panel form persists a legal value and refuses an illegal one, end to end. */
     public function test_settings_form_saves_legal_values_and_refuses_illegal_ones(): void
     {
         $this->store(GiftComboSettings::NORMAL_KEY, '1');
-        $this->store(GiftComboSettings::LUCKY_KEY, '3');
 
         $this->actingAs($this->makeSettingsAdmin(), 'admin')
             ->post('admin/app-settings/update', [
                 GiftComboSettings::NORMAL_KEY => '0',
-                GiftComboSettings::LUCKY_KEY  => '4',
             ]);
 
         // Read WITHOUT clearing the cache on purpose: a saved value that only
         // shows up after a cache rebuild is the bug this panel already had
         // once, and the API would keep serving the old duration until then.
         $this->assertSame(
-            ['normal_delay_ms' => 0, 'lucky_session_ms' => 4000],
+            ['normal_delay_ms' => 0],
             GiftComboSettings::payload()
         );
 
         $this->actingAs($this->makeSettingsAdmin(), 'admin')
             ->post('admin/app-settings/update', [
-                GiftComboSettings::NORMAL_KEY => '2',
-                GiftComboSettings::LUCKY_KEY  => '0',
+                GiftComboSettings::NORMAL_KEY => '11',
             ]);
 
-        // Refused as a whole: not the lucky value, and not the normal one that
-        // rode along in the same submission.
+        // Refused: past MAX_SECONDS the stored value stays what it was.
         $this->assertSame(
-            ['normal_delay_ms' => 0, 'lucky_session_ms' => 4000],
+            ['normal_delay_ms' => 0],
             GiftComboSettings::payload()
         );
     }
@@ -247,7 +229,6 @@ class GiftComboDurationsFromPanelTest extends RegressionTestCase
     public function test_both_delivery_points_emit_one_shape(): void
     {
         $this->store(GiftComboSettings::NORMAL_KEY, '4');
-        $this->store(GiftComboSettings::LUCKY_KEY, '6');
 
         $uri = 'api/' . trim(config('app.api_prefix') . '/config/app-check', '/');
         $this->postJson($uri)->assertOk()->assertJsonPath('gift_combo', GiftComboSettings::payload());

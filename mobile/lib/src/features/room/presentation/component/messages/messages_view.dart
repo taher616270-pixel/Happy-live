@@ -8,8 +8,6 @@ import 'package:general/src/features/room/room_stage_looks.dart';
 import 'package:general/src/components/utd_stream/join_timeline.dart';
 import 'package:general/src/features/room/engine/chat_sender.dart';
 import 'package:general/src/core/base/places.dart';
-import 'package:general/src/core/widgets/identity/identity_row.dart';
-import 'package:general/src/core/widgets/identity/identity_slots.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/engine/room_message_processor.dart';
 

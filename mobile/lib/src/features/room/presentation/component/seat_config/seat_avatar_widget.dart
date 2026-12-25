@@ -1,12 +1,10 @@
 import 'package:general/src/features/room/room_assets.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'dart:math' as math;
 
 import 'package:avatar_glow/avatar_glow.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/animated_media/widgets/cache_alpha_widget.dart';
-import 'package:general/src/features/animated_media/widgets/cache_vap_widget.dart';
-import 'package:general/src/features/animated_media/widgets/cache_video_widget.dart';
-import 'package:general/src/features/room/presentation/component/seat_config/seat_metrics.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_role_mark.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_room_spec.dart';
 import 'package:general/src/features/room/app_room_spec.dart';
@@ -46,9 +44,10 @@ class SeatAvatarWidget extends StatelessWidget {
     if (look != null) return look.occupied(context, userId: userId, attributes: attributes);
 
     // All data comes from backend metadata (attributes) — no local cache.
-    final String resolvedImage = attributes['avatar'] ?? "";
-    final String? frame = attributes['fr'];
-    final String? frameType = attributes['frt'];
+    final String resolvedImage = participantAvatar(attributes, userId);
+    final frameLook = participantFrameLook(attributes, userId);
+    final String? frame = frameLook?.url;
+    final String? frameType = frameLook?.type;
     final String displayName = attributes['name'] ?? "";
     final String colorName = UTDAttributeKeys.readNameColor(attributes) ?? '';
 
@@ -72,8 +71,8 @@ class SeatAvatarWidget extends StatelessWidget {
         // The initials circle is ALWAYS rendered as the base layer, with the
         // photo painted over it once loaded. An occupied seat whose occupant
         // arrived with empty metadata (reconnect race) or whose avatar URL
-        // hangs used to render nothing at all — an invisible seat (owner
-        // report 2026-06-11, seat 7).
+        // hangs used to render nothing at all — an invisible
+        // seat.
         final Widget avatarImage = Stack(
           alignment: Alignment.center,
           children: [
@@ -98,7 +97,7 @@ class SeatAvatarWidget extends StatelessWidget {
 
         final faceTop = (boxH - avatarSize) / 2;
         final faceSide = (boxW - avatarSize) / 2;
-        final bool framed = frame != null && frame != "";
+        final bool framed = frame != null;
         final labelTop = faceTop + avatarSize + m.nameGapFor(party: spec.seatRoles, framed: framed);
 
         final nameStyle = context.bodyMedium
@@ -163,7 +162,7 @@ class SeatAvatarWidget extends StatelessWidget {
               ),
 
               // ================== Frame ==================
-              if (frame != null && frame != "")
+              if (frame != null)
                 SeatFrameBox(
                   boxWidth: boxW,
                   boxHeight: boxH,
@@ -194,7 +193,7 @@ class SeatAvatarWidget extends StatelessWidget {
                 )
               else ...[
                 // Charisma sits on the face's lower edge; the name hangs under the
-                // face, so the two can never cover each other (app#109).
+                // face, so the two can never cover each other.
                 Positioned(
                   bottom: faceTop,
                   left: 0,
@@ -289,7 +288,7 @@ class SeatAvatarWidget extends StatelessWidget {
 /// The seat's name on a dark translucent pill. The frame art hangs past the
 /// photo (the ribbon of VIP1 reaches 0.24 of the photo below it) and the grid
 /// leaves no room to push the name clear of it, so the pill keeps the name
-/// readable over the ribbon (app#185). It hugs the text and never exceeds
+/// readable over the ribbon. It hugs the text and never exceeds
 /// [maxWidth]; a longer name scrolls inside it.
 class SeatNamePill extends StatelessWidget {
   /// Black at 45%: dark enough for white text over the gold ribbon, light
@@ -321,9 +320,12 @@ class SeatNamePill extends StatelessWidget {
   Widget build(BuildContext context) {
     final fontSize = style.fontSize ?? 10;
     final padH = fontSize * 0.5;
+    // The name is read in its own direction (a Latin name in an Arabic app runs left to right, an Arabic one right to left), so the dots of a cut name
+    // stand at the end of the name; a name with no letter of its own (digits) follows the screen.
+    final direction = Bidi.hasAnyRtl(name) || Bidi.hasAnyLtr(name) ? (Bidi.detectRtlDirectionality(name) ? TextDirection.rtl : TextDirection.ltr) : textDirection;
     final painter = TextPainter(
       text: TextSpan(text: name, style: style),
-      textDirection: textDirection,
+      textDirection: direction,
       maxLines: 1,
     )..layout();
     final textWidth = math.min(painter.width.ceilToDouble() + 1, maxWidth - 2 * padH);
@@ -331,13 +333,13 @@ class SeatNamePill extends StatelessWidget {
     painter.dispose();
     final overflows = overflowsPill;
     final pill = DecoratedBox(
-      decoration: ShapeDecoration(color: fill, shape: StadiumBorder()),
+      decoration: ShapeDecoration(color: fill, shape: const StadiumBorder()),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: padH),
         child: SizedBox(
           width: textWidth,
           child: ellipsis && overflows
-              ? Text(name, key: const ValueKey('seatNameEllipsis'), maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, textAlign: TextAlign.center, style: style)
+              ? Text(name, key: const ValueKey('seatNameEllipsis'), textDirection: direction, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, textAlign: TextAlign.center, style: style)
               : TextScroll(
                   name,
                   velocity: const Velocity(pixelsPerSecond: Offset(50, 0)),
@@ -356,7 +358,7 @@ class SeatNamePill extends StatelessWidget {
 /// is wider than the seat box (the photo is 0.62-0.7 of the slot, the frame
 /// 1.73x the photo), and a plain child of the seat's Stack gets the box as its
 /// maximum, which silently shrank the frame back to the box and left the photo
-/// peeking out of the ring (app#178). A Positioned with a size is tight, so the
+/// peeking out of the ring. A Positioned with a size is tight, so the
 /// frame keeps its size and overflows the box symmetrically.
 class SeatFrameBox extends StatelessWidget {
   final double boxWidth;

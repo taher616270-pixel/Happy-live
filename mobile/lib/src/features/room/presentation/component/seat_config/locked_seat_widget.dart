@@ -3,7 +3,6 @@ import 'package:general/src/features/room/mic_image_store.dart';
 import 'dart:io';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart';
-import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_metrics.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_role_mark.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/seat_room_spec.dart';

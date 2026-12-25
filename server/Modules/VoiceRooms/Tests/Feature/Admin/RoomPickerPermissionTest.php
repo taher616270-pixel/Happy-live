@@ -10,8 +10,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * GET admin/filter-rooms (the room picker of the panel forms) had no permission check: any panel account with one unrelated permission could
- * list the rooms. It needs browse-rooms now. The room-mic page (the people on a room's microphones) had no caller and no check, and is removed.
+ * GET admin/filter-rooms (the room picker of the panel forms) needs browse-rooms. The old room-mic page is gone.
  *
  * @group security
  */

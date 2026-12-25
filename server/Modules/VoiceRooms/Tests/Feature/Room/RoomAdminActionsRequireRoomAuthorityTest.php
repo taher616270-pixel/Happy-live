@@ -12,37 +12,24 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Real HTTP coverage, not service-unit coverage, for every room action that
- * shipped with zero ownership check:
+ * Real HTTP coverage, not service-unit coverage, of who may run these room actions:
  *
  *   1. POST rooms/close-pk              (PkService::closePk)                      - owner only
  *   2. POST rooms/pk/change-image       (RoomRepoService::changeRoomImage)        - owner only
  *   3. POST rooms/remove_pass           (RoomRepoService::changePasswordRoom)     - owner only
  *   4. POST rooms/{room_id}/disable-writing (RoomRepoService::disableWriting)     - owner or admin with `manage_chat`
  *
- * remove_pass is owner-only, not owner-or-admin: EnteranceController::update()
- * (the only other live writer of room_pass) is owner-only too, and an admin
- * who could clear the password would have no path to set it back.
+ * remove_pass is owner-only, not owner-or-admin: EnteranceController::update() (the only other writer of room_pass) is owner-only too, and an
+ * admin who could clear the password would have no path to set it back.
  *
- * Two blind spots a plain service unit test cannot see, both exercised here
- * with real HTTP requests:
- *
- * 1. Argument-swap wiring bugs. A unit test that constructs the service
- *    directly and passes the right id by hand stays green even if the
- *    controller itself sends the wrong one (`$request->owner_id` instead of
- *    `$request->user()->id`, making `$room->uid == $ownerId` always true).
- *
- * 2. Trusted-body-field wiring bugs. Every attacker request below also sends
- *    `owner_id`/`user_id`/`uid`/`acting_id` = the victim owner's id, so a
- *    controller that ever reads any of those instead of the authenticated
- *    user (e.g. `$request->acting_id ?: Auth::id()`) fails these tests
- *    instead of silently shipping a full impersonation backdoor.
- *
- * Queue::assertNotPushed(PushStreamDataJob) proves the rejection happens
- * BEFORE any broadcast to the room's viewers, not just before the DB write.
+ * Real requests show what a unit test of the service cannot: that the controller passes the signed-in user, and that no id in the body
+ * (`owner_id`, `user_id`, `uid`, `acting_id`) takes his place. Queue::assertNotPushed(PushStreamDataJob) proves the refusal comes BEFORE any
+ * broadcast to the room's viewers, not just before the DB write.
  */
+#[Group('needs:RoomPk')]
 class RoomAdminActionsRequireRoomAuthorityTest extends TestCase
 {
     use DatabaseTransactions;
@@ -52,11 +39,11 @@ class RoomAdminActionsRequireRoomAuthorityTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires a MySQL test database');
+            $this->fail('requires a MySQL test database');
         }
         foreach (['users', 'rooms', 'pks'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -82,11 +69,7 @@ class RoomAdminActionsRequireRoomAuthorityTest extends TestCase
         return Room::withoutProfileAppends()->find($roomId);
     }
 
-    /**
-     * Every alias an attacker might try to smuggle in as "who is acting",
-     * all pointed at the victim owner. A controller trusting any one of
-     * these instead of the authenticated user must fail these tests.
-     */
+    /** The names of "who is acting" a body may carry, all pointed at the owner: the server reads the signed-in user and none of these. */
     private function forgedIdentity(int $ownerId): array
     {
         return ['owner_id' => $ownerId, 'user_id' => $ownerId, 'uid' => $ownerId, 'acting_id' => $ownerId];
@@ -292,11 +275,8 @@ class RoomAdminActionsRequireRoomAuthorityTest extends TestCase
     }
 
     // ── 5. {room}/comment_status - disable-writing's sibling, same gate ──
-    // (is_comment_closed and writing_disabled both silence the room's chat
-    // and both ride the same enter-room payload to viewers - the review
-    // caught a bypass here: a DJ scoped to `music` closing writing_disabled
-    // got refused, then closed the exact same chat via comment_status,
-    // which was still "owner or any admin".)
+    // (is_comment_closed and writing_disabled both silence the room's chat and
+    // both ride the same enter-room payload to viewers: both need `manage_chat`)
 
     public function test_comment_status_is_refused_to_a_third_party(): void
     {

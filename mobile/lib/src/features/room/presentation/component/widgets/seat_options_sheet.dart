@@ -85,7 +85,7 @@ void showSeatOptionsSheet(
 
             // ── Case 1: Empty seat + host/admin ──
             if (isSeatEmpty && (isHost || isAdmin)) ...[
-              // Lock / Unlock — the owner and any admin (owner decision 11-27: the kit's act, protected by the engine by role).
+              // Lock / Unlock — the owner and any admin (the kit's act, protected by the engine by role).
               _buildSheetOption(
                 title: isLocked
                     ? RoomStrings.unLockSeat.tr()

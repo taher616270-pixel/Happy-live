@@ -1,4 +1,3 @@
-import 'package:general/src/core/base/handle_return.dart';
 import 'package:general/src/core/base/place_view.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
@@ -217,7 +216,7 @@ class _MicoCountryPageState extends State<MicoCountryPage> with SingleTickerProv
         itemCount: MicoCountryPage.skeletonRows,
         itemBuilder: (context, _) => Padding(
           padding: EdgeInsetsDirectional.only(start: MicoCountryPage.skeletonSide.w, end: MicoCountryPage.skeletonSide.w, bottom: MicoRoomRow.gapBelow.h),
-          child: AppSkeleton(height: MicoCountryPage.skeletonCover, radius: MicoCountryPage.skeletonRadius),
+          child: const AppSkeleton(height: MicoCountryPage.skeletonCover, radius: MicoCountryPage.skeletonRadius),
         ),
       );
 }

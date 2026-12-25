@@ -9,8 +9,8 @@ use Tests\TestCase;
 
 /**
  * `live_ended` is one of 10 documented UTD-Stream webhook events the
- * controller used to drop into the unknown-event `default` branch (#196;
- * 94 dropped events/day measured on the demo). Its payload
+ * controller used to drop into the unknown-event `default` branch
+ * (94 dropped events/day measured). Its payload
  * (room.name / room.sid / participant.identity / participant.reason —
  * utdsoftware.com/ar/developers/webhooks) is identical in shape to
  * room_finished's, and it means the same thing: the live broadcast is over.
@@ -25,7 +25,7 @@ class UtdStreamWebhookLiveEndedTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         $this->withoutMiddleware(\Modules\VoiceRooms\Http\Middleware\VerifyUtdStreamWebhook::class);
     }

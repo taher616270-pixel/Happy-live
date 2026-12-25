@@ -82,19 +82,19 @@ class RoomEarningsToCoins
             ];
 
             $this->create($data);
-            // MEDIUM-3 fix (2026-08-31): lock room_target_earnings + re-check available
+            // MEDIUM-3 fix: lock room_target_earnings + re-check available
             // (salary - cut_amount) under the lock before cutting — prevents
             // concurrent double-spend of the same room salary.
             $this->roomSalaryRepo->lockAndIncrementCutAmount($room->id, $amount);
             // Credit the user already resolved above — re-resolving the raw
             // identifier here could fall back to findById($uid) and treat the
             // public uid as a primary key (wrong receiver).
-            // #1045 P2-4: the credit and its coin-ledger line together (the old incrementUserCoins() moved the balance and left no
+            // The credit and its coin-ledger line together (the old incrementUserCoins() moved the balance and left no
             // user_coin_logs row, so a room's earnings turned into coins without a trace in the user's coin history)
             CoinCredit::credit($userResve, $coins, UserCoinLogType::APP_CHARGE, 'room_earnings');
 
             \DB::commit();
-            // #910: the coins and their ledger line have committed. The achievement and the invitation commission are side effects: a
+            // The coins and their ledger line have committed. The achievement and the invitation commission are side effects: a
             // failure in them is logged, never thrown back as "An error occurred" over a transfer that already happened.
             \App\Support\AfterCommit::guarded(function () use ($userResve, $coins) {
                 app(\Modules\Wallet\Support\Recharge\RechargeCommission::class)->book((int) $userResve->id, $coins ?? 0, 0, \Modules\Wallet\Support\Recharge\RechargeCommission::SOURCE_ROOM_EARNINGS);

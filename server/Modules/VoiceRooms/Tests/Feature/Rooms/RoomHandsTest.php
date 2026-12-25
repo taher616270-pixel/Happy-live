@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Services\RoomHands;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * U5: what happens to a person's seat and presence when they leave a voice room lives with the voice rooms
@@ -26,10 +27,16 @@ class RoomHandsTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         // the mic hours of a day are cut at midnight: a test that runs in the first hours of the day must not lose them (Laravel clears the frozen clock in tearDown)
         \Illuminate\Support\Carbon::setTestNow(\Illuminate\Support\Carbon::today(config('app.timezone'))->setTime(12, 0));
+    }
+
+    protected function tearDown(): void
+    {
+        \App\Support\FeatureCalls::flush();
+        parent::tearDown();
     }
 
     private function visit(int $roomId, $user): void
@@ -102,6 +109,7 @@ class RoomHandsTest extends TestCase
         $this->assertSame(0, RoomHands::goMicrophoneHand2(2147483000, 1));
     }
 
+    #[Group('needs:RoomPk')]
     public function test_leaving_the_mic_updates_the_running_pk_seats_and_clears_the_timer(): void
     {
         $owner = User::factory()->create();
@@ -145,6 +153,7 @@ class RoomHandsTest extends TestCase
         $this->assertSame(1, DB::table('mics')->where('user_id', $b->id)->count());
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_calc_time_closes_the_open_timer_and_counts_a_day_after_an_hour(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -164,17 +173,16 @@ class RoomHandsTest extends TestCase
     /** users.today_days is the agencies' column: closing the timer after an hour must not name it when nobody answers (it was an Unknown column 500) */
     public function test_closing_the_timer_after_an_hour_works_without_the_agencies_column(): void
     {
-        if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'today_days')) {
-            $this->markTestSkipped('this database has the agencies column; the case is a database without it');
-        }
         $user = User::factory()->create();
         $id = $this->openTimer($user->id, 3);
+        \App\Support\FeatureCalls::flush();
 
         RoomHands::calcTime($user->id);
 
         $this->assertNotNull(DB::table('live_times')->find($id)->end_time);
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_calc_time_with_no_open_timer_does_nothing(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -185,7 +193,7 @@ class RoomHandsTest extends TestCase
         $this->assertSame(0, (int) DB::table('users')->where('id', $user->id)->value('today_days'));
     }
 
-    /** The hours a day needs (the agencies' `hours_days` setting; two when it was never set, since 11-16): these cases pin the rule for one hour. */
+    /** The hours a day needs (the agencies' `hours_days` setting; two when it was never set): these cases pin the rule for one hour. */
     private function dayNeedsHours(string $hours): void
     {
         (new \App\Services\SettingsService())->set('hours_days', $hours);
@@ -200,6 +208,7 @@ class RoomHandsTest extends TestCase
         ]);
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_an_hour_and_a_half_sets_the_day_counter_when_a_day_needs_one_hour(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -213,6 +222,7 @@ class RoomHandsTest extends TestCase
         $this->assertSame(1, (int) DB::table('users')->where('id', $user->id)->value('today_days'));
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_under_the_hours_of_a_day_does_not_set_it_but_two_short_sessions_that_add_up_do(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -227,6 +237,7 @@ class RoomHandsTest extends TestCase
         $this->assertSame(1, (int) DB::table('users')->where('id', $user->id)->value('today_days'), 'the day adds up');
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_a_day_that_already_counted_is_not_set_again(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -238,7 +249,8 @@ class RoomHandsTest extends TestCase
         $this->assertSame(5, (int) DB::table('users')->where('id', $user->id)->value('today_days'), 'only a 0 is set');
     }
 
-    /** Since 11-16 an open timer is found whatever day it was opened (its hours are cut at midnight, each day its own): it is closed, not left running. */
+    /** An open timer is found whatever day it was opened (its hours are cut at midnight, each day its own): it is closed, not left running. */
+    #[Group('needs:AgencyApp')]
     public function test_a_timer_opened_yesterday_is_closed_too(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -251,6 +263,7 @@ class RoomHandsTest extends TestCase
     }
 
     /** A session that crosses midnight is cut there: the hours before it belong to yesterday and must not make today a counted day. */
+    #[Group('needs:AgencyApp')]
     public function test_the_hours_of_yesterdays_timer_are_not_counted_in_todays_day(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -275,6 +288,7 @@ class RoomHandsTest extends TestCase
         }
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_another_users_hours_are_not_counted_for_this_user(): void
     {
         $this->requireFeatures('AgencyApp');

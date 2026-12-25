@@ -74,8 +74,10 @@ class EnterRoomCollection extends JsonResource
             // or the owner has none. Lets a late-joiner render the owner badge with
             // zero client resync.
             "owner_charisma_total" => $this->charizma_status
-                ? \Modules\Charizma\Services\RoomCharismaStore::total((int) $this->id, (int) $this->uid)
+                ? \Modules\VoiceRooms\Charisma\RoomCharismaStore::total((int) $this->id, (int) $this->uid)
                 : 0,
+            // {userId: total} as the gift frame carries it. The seats live in the engine, so the list of microphones above does not know who sits where.
+            "receiver_charisma_totals" => (object) ($this->charizma_status ? \Modules\VoiceRooms\Charisma\RoomCharismaStore::forEntrance($this->resource) : []),
             "is_comment_closed"   => $this->is_comment_closed,
             "chat_tabs_enabled"   => (bool) $this->chat_tabs_enabled,
             // Does the requesting user follow the host? Drives the live
@@ -97,7 +99,8 @@ class EnterRoomCollection extends JsonResource
             "room_status"         => (string)$this->room_status,
 
             "name"                => @$this->name ?? '',
-            "room_pass"           => $this->room_pass,
+            // read password_status
+            "room_pass"           => '',
             'room_type'           =>  LocalizedText::of($this->roomCategory, 'name'),
             'room_level_image'   => $this->type == 'audio' ? @$this->roomLevel->img ?? '' : '',
             "hot"                 => '',
@@ -284,7 +287,7 @@ class EnterRoomCollection extends JsonResource
         $charismaTotals = [];
         if ($this->charizma_status) {
             $seatedIds = $microphones->map(fn ($m) => $m->user?->id)->filter()->values()->all();
-            $charismaTotals = \Modules\Charizma\Services\RoomCharismaStore::totals((int) $this->id, $seatedIds);
+            $charismaTotals = \Modules\VoiceRooms\Charisma\RoomCharismaStore::totals((int) $this->id, $seatedIds);
         }
 
         $result = [];

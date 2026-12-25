@@ -1,6 +1,5 @@
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_rules.dart';
-import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
 import 'package:general/src/core/index.dart';
 

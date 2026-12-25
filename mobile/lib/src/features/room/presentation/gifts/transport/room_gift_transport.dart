@@ -1,4 +1,5 @@
 import 'package:general/src/core/index.dart';
+import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/features/room/room.dart';
 
 /// The audio room as a gift destination.
@@ -34,17 +35,15 @@ class RoomGiftTransport {
     if (seats == null) return const [];
     final occupied = seats.where((s) => s.isOccupied).toList()
       ..sort((a, b) => a.index.compareTo(b.index));
-    return occupied
-        .map(
-          (s) => <String, Object?>{
-            'id': s.occupantUserId!,
-            'name': RoomData.instance.users[int.tryParse(s.occupantUserId!) ?? 0]
-                    ?.name ??
-                '',
-            'avatar': s.attributes['avatar'],
-          },
-        )
-        .toList();
+    return occupied.map((s) {
+      final avatar = participantAvatar(s.attributes, s.occupantUserId!);
+      return <String, Object?>{
+        'id': s.occupantUserId!,
+        'name': RoomData.instance.users[int.tryParse(s.occupantUserId!) ?? 0]?.name ?? '',
+        // null (not '') when there is none: the recipient list then looks the picture up itself
+        'avatar': avatar.isEmpty ? null : avatar,
+      };
+    }).toList();
   }
 
   /// The kit answers with a 0-based grid index, or `-1` for someone who is not

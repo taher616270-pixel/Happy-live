@@ -11,8 +11,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * POST admin/rooms/{room}/pin was a closure with no permission check: any panel account (a country admin, a plain
- * employee with one unrelated permission) could pin or unpin any room. It now needs pin-switch-rooms.
+ * POST admin/rooms/{room}/pin needs pin-switch-rooms.
  *
  * @group security
  */

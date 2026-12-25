@@ -17,11 +17,14 @@ use Modules\VoiceRooms\Database\Seeders\RoomLevelsSeeder;
 use Modules\VoiceRooms\Entities\RoomLevelTier;
 use Modules\VoiceRooms\Http\Controllers\RoomLevelBadgesController;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The room level is part of the voice rooms: its ladder (level_tiers type 4), its badge list, its cache, its panel permission and
  * the "room reached a level" fact are the rooms' own, and nothing in it reads another feature's ladder.
  */
+#[Group('needs:Badge')]
+#[Group('needs:Levels')]
 class RoomLevelOwnedByRoomsTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -191,24 +194,21 @@ class RoomLevelOwnedByRoomsTest extends TestCase
         Event::assertDispatchedTimes('rooms.level_up', 1);
     }
 
-    /** the room-interval reward job: where the levels feature keeps it (its own namespace once split, the Public module's before) */
+    /** the room-interval reward job: the rooms' own since the levels dropped the room rewards */
     private function rewardJob(): string
     {
-        return \Modules\Levels\Jobs\RewardWinnerLevel::class;
+        return \Modules\VoiceRooms\Jobs\PayRoomLevelRewards::class;
     }
 
-    public function test_with_the_levels_installed_the_level_up_pays_the_room_reward_through_its_listener(): void
+    public function test_the_level_up_pays_the_room_reward_through_the_rooms_listener(): void
     {
-        if (! Event::hasListeners('rooms.level_up')) {
-            $this->markTestSkipped('no levels listener on rooms.level_up in this tree (RewardRoomLevelWinner lands with the levels split)');
-        }
         $this->tier(4, 1, 1000);
         $room = $this->room(900);
         Bus::fake();
 
         (new UpgradeRoomLevelServices())->sendGift($room, 200);
 
-        Bus::assertDispatched($this->rewardJob(), fn ($job) => $job->queue === 'level_rewards');
+        Bus::assertDispatched($this->rewardJob(), fn ($job) => $job->queue === \Modules\VoiceRooms\Jobs\PayRoomLevelRewards::QUEUE);
     }
 
     public function test_with_nobody_listening_the_level_up_pays_nothing_and_breaks_nothing(): void

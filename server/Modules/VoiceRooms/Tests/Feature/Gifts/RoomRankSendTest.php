@@ -14,6 +14,7 @@ use Modules\VoiceRooms\Gifts\Services\RoomGiftLedger;
 use Modules\VoiceRooms\Gifts\Support\RoomRank;
 use Modules\VoiceRooms\Jobs\SendRoomDataJob;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Room Rank through a real send: a gift sent the way the app sends it (POST /api/gifts/send behind the real middleware stack, committed for
@@ -22,13 +23,13 @@ use Tests\TestCase;
  *
  * No DatabaseTransactions: the send commits for real (the event the counter listens to is dispatched after the commit).
  */
+#[Group('needs:VoiceRooms')]
 class RoomRankSendTest extends TestCase
 {
     use GiftFrameOutboxRows;
 
     use \Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
-    use \Modules\Gifts\Tests\Support\RequiresFeatures;
-    use \Modules\Gifts\Tests\Support\FakesLevelsAward;
+    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
     private const PRICE = 500;
 
@@ -48,7 +49,7 @@ class RoomRankSendTest extends TestCase
         $this->requireFeatures('VoiceRooms');
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The send commits for real: it needs a real DB connection.');
+            $this->fail('The send commits for real: it needs a real DB connection.');
         }
 
         $this->calls = (new \ReflectionProperty(FeatureCalls::class, 'calls'))->getValue();
@@ -73,7 +74,7 @@ class RoomRankSendTest extends TestCase
     {
         $sender = User::factory()->create(['notification_id' => null, 'coin_balance' => 5000]);
         $owner = User::factory()->create(['notification_id' => null]);
-        $receiver = User::factory()->create(['notification_id' => null, 'agency_id' => 0]);
+        $receiver = User::factory()->create(['notification_id' => null]);
         $gift = Gift::factory()->create([
             'name' => 'RANK-SEND-' . uniqid(), 'price' => self::PRICE, 'type' => 1, 'vip_level' => 0,
             'img' => 'files/gift.png', 'show_img' => 'files/gift.svga', 'image_type' => 'svga',

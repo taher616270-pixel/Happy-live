@@ -12,7 +12,7 @@ class RoomObserver
     {
         if ($room->type == 'audio') {
             // Was a hardcoded 3. That was safe only while mode 3 could not be
-            // switched off; now that every mode has a switch (owner, 2026-09-16)
+            // switched off; now that every mode has a switch
             // a literal here would BORN every new audio room in a closed mode --
             // and the API refuses a closed mode on all four change paths, so the
             // owner could not even switch the room back into the mode it is in.

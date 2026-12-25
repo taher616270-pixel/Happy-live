@@ -4,6 +4,7 @@ namespace Modules\VoiceRooms\Tests\Feature\Room;
 
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The room API routes by uri, verb, name, middleware and action NAME, whichever controller class holds the action. The split of the room
@@ -39,6 +40,7 @@ class RoomApiRoutesSnapshotTest extends TestCase
         return $lines;
     }
 
+    #[Group('needs:RoomPk')]
     public function test_the_room_api_routes_are_exactly_the_recorded_ones(): void
     {
         $expected = array_values(array_filter(array_map('rtrim', file(__DIR__ . '/../../Fixtures/room_api_routes.txt') ?: [])));

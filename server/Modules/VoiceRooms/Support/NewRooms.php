@@ -6,7 +6,7 @@ use App\Helpers\Common;
 use Illuminate\Support\Carbon;
 
 /**
- * "New rooms" (owner, 2026-11-27): the rooms created in the last week. One setting for every theme and for the panel's own list:
+ * "New rooms": the rooms created in the last week. One setting for every theme and for the panel's own list:
  * `new_room_days` of the Room Settings page, 7 when it is empty, never below 1 or above 30.
  */
 final class NewRooms

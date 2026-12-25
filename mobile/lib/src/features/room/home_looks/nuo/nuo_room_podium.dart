@@ -10,8 +10,8 @@ import 'package:general/src/features/room/presentation/home_rooms/enter_audio_ro
 import 'package:general/src/features/room/home_looks/nuo/nuo_animated_frame.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The first three rooms of the Party tab as Naddy Star draws them: three cards side by side in one row, number 1 first, each in the gold, blue or bronze frame of its place, the
-/// people in the room in a capsule at the foot of the picture, and under the card the country flag and the name. The rooms under them (4 and after) are the rows of [NuoRoomRow].
+/// The first three rooms of the Party tab as the Naddy Star theme draws them: three cards side by side in one row, number 1 first, each in the gold, blue or bronze frame of its place, the
+/// people in the room in a capsule at the foot of the picture, and under the card the country flag and the name. The rooms under them (4 and after) are plain rows.
 class NuoRoomPodium extends StatelessWidget {
   const NuoRoomPodium({super.key, required this.bloc, required this.newRooms});
 

@@ -5,15 +5,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Perf audit 2026-08-19: literal duplicate secondary indexes (same column list
+ * Literal duplicate secondary indexes (same column list
  * as a surviving index, or a strict prefix of it — InnoDB secondary indexes
  * implicitly append the PK, so (col) duplicates (col, id) too, and any index
- * beginning with the PK column is useless). Every name below was verified
- * against information_schema on a reference install DB before this migration was written.
+ * beginning with the PK column is useless). Each name below
+ * has beside it the index that covers it.
  *
  * Each drop only fires when BOTH the duplicate and its designated survivor
- * exist, so a schema that already diverged (fresh client clone, partial
- * earlier cleanup) is never left without coverage.
+ * exist, so a schema that already diverged (a partial earlier cleanup)
+ * is never left without coverage.
  */
 return new class extends Migration
 {

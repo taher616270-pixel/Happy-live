@@ -18,32 +18,17 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * A gift type must agree with the category it is filed under.
  *
- * `gifts.type` and `gift_categories.type` are two spellings of one fact, paired
- * by GiftCategorySeeder: type 6 into the lucky_gift category, 9 into vip, 10
- * into cp, 1/2/3/4/5/7 into the six 'normal' ones. Nothing enforced the pairing
- * afterwards, and the admin gift form has no `type` field at all - so every gift
- * the panel creates takes the column default 1, whatever category it was created
- * in.
+ * `gifts.type` and `gift_categories.type` are two spellings of one fact, paired by GiftCategorySeeder: type 6 into the lucky_gift category, 9
+ * into vip, 10 into cp, 1/2/3/4/5/7 into the six 'normal' ones. The admin gift form has no `type` field, so the type is derived from the
+ * category on every panel path that writes a gift. It is a derivation and not a refusal, because there is no field an admin could correct.
  *
- * That is not cosmetic. The app picks its send endpoint by CATEGORY, so an
- * ordinary gift filed under the lucky category is posted to the lucky endpoint
- * by the client itself. On a client nine such gifts, created 2026-08-30 08:54-08:59
- * inside gift_category_id 8, took 33,676 draws by 2026-09-04 - their receivers
- * credited the engine cut instead of the gift face value.
- *
- * the lucky round now refuses those ids (2ebfe97). This closes the other end: the
- * panel can no longer mint one. The rule is a derivation and not a refusal
- * because there is no `type` field for an admin to correct - refusing would only
- * make creating a lucky gift from the panel impossible, which is the very thing
- * that client's admin was doing.
- *
- * Every assertion here is about a row that a PANEL path wrote. The numbers 6 and
- * 1 are never assumed to mean anything on their own: the last two tests read
- * what the money paths actually do with them at runtime.
+ * Every assertion here is about a row that a PANEL path wrote. The numbers 6 and 1 are never assumed to mean anything on their own: the last
+ * two tests read what the money paths do with them at runtime.
  */
 class GiftTypeAcrossThePathsTest extends RegressionTestCase
 {
@@ -155,7 +140,7 @@ class GiftTypeAcrossThePathsTest extends RegressionTestCase
         return $value === null ? null : (int) $value;
     }
 
-    // the hole: the panel could mint the mismatch
+    // a gift created from the panel takes the type of its category
 
 
 
@@ -214,6 +199,7 @@ class GiftTypeAcrossThePathsTest extends RegressionTestCase
      * Read at runtime by making each path answer, so a renamed constant or a
      * changed guard number cannot leave this passing while the product is broken.
      */
+    #[Group('needs:LuckyGifts')]
     public function test_what_the_panel_creates_in_the_lucky_category_is_what_the_lucky_engine_accepts(): void
     {
         $sender   = $this->makeUser(['coin_balance' => 100000]);
@@ -233,10 +219,11 @@ class GiftTypeAcrossThePathsTest extends RegressionTestCase
             'The lucky engine must let the panel-created lucky gift past its type check.'
         );
 
+        $this->assertSame(__('luckygifts::api_responses.giftNotFound'), $refusedByType, 'The lucky engine refuses an ordinary gift for its type.');
         $this->assertSame(
+            __('gifts::api_responses.giftNotFound'),
             $this->ordinaryPathAnswerFor((int) $created->id, $sender),
-            $refusedByType,
-            'And the ordinary path must refuse it, with the refusal the two paths share.'
+            'And the ordinary path must refuse the lucky one, with its own "gift not found".'
         );
 
         $this->assertSame(
@@ -252,6 +239,7 @@ class GiftTypeAcrossThePathsTest extends RegressionTestCase
      * created in differs - so the difference in the answer is the category, and
      * nothing else in either path.
      */
+    #[Group('needs:LuckyGifts')]
     public function test_what_the_panel_creates_in_an_ordinary_category_is_refused_by_the_lucky_engine(): void
     {
         $sender   = $this->makeUser(['coin_balance' => 100000]);

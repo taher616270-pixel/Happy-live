@@ -38,7 +38,7 @@ class MineKeyStaysTheBasesTest extends TestCase
             $bundle = AppBundle::build('ar');
 
             $this->assertSame('أنا', $bundle['Mine'] ?? null, 'the bottom Me tab');
-            $this->assertSame('غرفي', $bundle['My rooms'] ?? null, 'the Naddy rooms tab');
+            $this->assertSame('غرفي', $bundle['My rooms'] ?? null, 'the rooms tab of the Naddy Star theme');
         } finally {
             DB::rollBack();
         }

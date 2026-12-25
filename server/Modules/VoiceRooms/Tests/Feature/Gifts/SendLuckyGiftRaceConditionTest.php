@@ -13,12 +13,14 @@ use Modules\Gifts\Entities\GiftLog;
 use Modules\LuckyGifts\Entities\LuckySetting;
 use Modules\VoiceRooms\Entities\Room;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The lucky send ROUTE (`api/gifts/v2/send-lucky-gift-combo`) end to end, on the one lucky engine: the request, the validation, the sender's debit and the round it
  * writes. No test here skips because a server is missing: the engine is the database (one transaction per send), so there is nothing to be unreachable. The races
  * of the engine itself (twenty senders on one pool, five processes on one nonce) are LuckyRoundConcurrencyTest in the lucky gifts feature.
  */
+#[Group('needs:LuckyGifts')]
 class SendLuckyGiftRaceConditionTest extends TestCase
 {
     use DatabaseTransactions;

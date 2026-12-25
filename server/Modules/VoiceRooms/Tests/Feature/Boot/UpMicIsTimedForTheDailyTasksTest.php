@@ -9,19 +9,25 @@ use App\Support\FeatureCalls;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\VoiceRooms\Tests\Support\RequiresFeatures;
+use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
  * The mic session raises `up_mic` with its SECONDS and a session key, but nobody said the kind is timed: the daily tasks counted the
  * seconds as times (a task "take the mic 3 times" was done after 3 seconds) and the API said `times`. The rooms now declare it.
  */
+#[Group('needs:Tasks')]
+#[Group('needs:DailyPrize')]
 final class UpMicIsTimedForTheDailyTasksTest extends TestCase
 {
     use DatabaseTransactions;
+    use RequiresFeatures;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->requireFeatures('Tasks', 'DailyPrize');
         // the call is the rooms' while their switch is on; the daily tasks count while theirs (and the prize's) is on (the rows roll back)
         foreach (['voice_rooms', 'daily_prize', 'daily_tasks'] as $slug) {
             DB::table('app_features')->updateOrInsert(['slug' => $slug], ['name' => $slug, 'name_ar' => $slug, 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);

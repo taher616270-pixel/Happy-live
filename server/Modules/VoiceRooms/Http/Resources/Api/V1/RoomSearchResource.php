@@ -50,7 +50,8 @@ class RoomSearchResource extends JsonResource
             'type' => @$this->myType ?: new \stdClass(),
             "is_pk"               => (bool) (!is_null(@$this?->room_id) ? app(\Modules\VoiceRooms\Contracts\RoomPks::class)->runningStatus((int) $this->room_id) : 0),
 
-            "room_pass" => $this->room_pass ?? '',
+            // read password_status
+            "room_pass" => '',
             "uid" => $this->uid ?? 0,
             'owner_id' =>  $this->uid ?? 0,
             'owner_uid' => $this->owner?->uid ?? '',

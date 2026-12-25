@@ -14,13 +14,15 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * #1303 (B2): the rooms' resources ask the PrivilegeReader port for the privilege flags (13 hide country, 16 hide room, 18
+ * The rooms' resources ask the PrivilegeReader port for the privilege flags (13 hide country, 16 hide room, 18
  * colour name) instead of the User pack extensions. The answers must be the ones they gave before. These tests state the
  * behaviour in terms of real rows (a worn pack, an unworn one, an expired one, none), so they pass on the code before the move
  * and after it; 16 is only READ (no new enforcement).
  */
+#[Group('needs:Vip')]
 class RoomPrivilegeFlagsParityTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -34,14 +36,14 @@ class RoomPrivilegeFlagsParityTest extends TestCase
         parent::setUp();
         $this->requireFeatures('Vip');
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
     }
 
     /** @param  'worn'|'unworn'|'expired'  $state */
     private function hold(User $user, int $type, string $state): void
     {
-        // #1309 phase 3: a privilege is held through a running VIP whose level carries it; 'worn' = that VIP, 'unworn' = the VIP and the
+        // A privilege is held through a running VIP whose level carries it; 'worn' = that VIP, 'unworn' = the VIP and the
         // user's own switch OFF (13 and 18 have one; 16 is read only), 'expired' = an ended subscription. The pack rows stay as they were.
         $this->grantBehaviourByVip($user->id, [$type], [], $state === 'expired' ? time() - 3600 : null);
         if ($state === 'unworn' && in_array($type, \Modules\Vip\Support\Privileges\PrivilegeKinds::enforced(), true)) {
@@ -119,7 +121,7 @@ class RoomPrivilegeFlagsParityTest extends TestCase
 
     public function test_the_room_rows_hide_the_country_of_an_owner_wearing_13(): void
     {
-        // #1305: RoomResource and NowRoomUserResource computed the flag and never used it, so the country was listed anyway.
+        // RoomResource and NowRoomUserResource computed the flag and never used it, so the country was listed anyway.
         [, $hidden] = $this->ownerWithRoom('worn', 13);
         [, $shown] = $this->ownerWithRoom(null);
         [, $unworn] = $this->ownerWithRoom('unworn', 13);

@@ -1,5 +1,4 @@
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/ui/app_svg_icon.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 /// The small flame before the visitors count of a classic room card: the kit's flame, breathing (it grows and narrows from its foot and leans a
@@ -43,7 +42,7 @@ class _RoomCardFlameState extends State<RoomCardFlame> with SingleTickerProvider
   void didChangeDependencies() {
     super.didChangeDependencies();
     _reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    _pageActive = TickerMode.of(context);
+    _pageActive = TickerMode.valuesOf(context).enabled;
     _sync();
   }
 
@@ -73,7 +72,7 @@ class _RoomCardFlameState extends State<RoomCardFlame> with SingleTickerProvider
             alignment: Alignment.bottomCenter,
             transform: Matrix4.identity()
               ..rotateZ((t - 0.5) * 2 * _lean)
-              ..scale(1.0 - (t - 0.5) * _grow, 1.0 + (t - 0.5) * 2 * _grow),
+              ..scaleByDouble(1.0 - (t - 0.5) * _grow, 1.0 + (t - 0.5) * 2 * _grow, 1.0 - (t - 0.5) * _grow, 1.0),
             child: child,
           );
         },

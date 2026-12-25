@@ -1,7 +1,6 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/domain/entities/room_parts_entity.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 
 class RoomEntity extends Equatable {
   final int? id;

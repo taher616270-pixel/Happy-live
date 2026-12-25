@@ -1,11 +1,12 @@
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
+import 'package:general/src/features/room/home_looks/shared/home_rooms_empty.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 import 'package:general/src/features/room/room_card_looks.dart';
 
-/// Zujaji (NEXO) "Related" chip body — the followed-rooms grid. Phase 1
-/// keeps this to a single list (no Asri-style Joined/Following/Recently
+/// Zujaji "Related" chip body — the followed-rooms grid. It
+/// is a single list (no Asri-style Joined/Following/Recently
 /// sub-tabs) reusing [HomeBloc.state.follow]/`reqStateFollow`, which are
 /// already fetched/listened to by [ChipFiltersHomePage]'s init/dispose (copied
 /// from HeaderTabsHomePage).
@@ -46,25 +47,10 @@ class _ChipFiltersRelatedBodyState extends State<ChipFiltersRelatedBody>
         }
 
         if (rooms.isEmpty) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  Icons.nights_stay_outlined,
-                  color: ColorManager.secondaryText,
-                  size: 60.h,
-                ),
-                16.hBox,
-                Text(
-                  HomeLooksStrings.roomsEmptyLabel.tr(),
-                  style: TextStyle(
-                    color: ColorManager.secondaryText,
-                    fontSize: 16.sp,
-                  ),
-                ),
-              ],
-            ),
+          return HomeRoomsEmpty(
+            reqState: state.reqStateFollow,
+            color: ColorManager.secondaryText,
+            onRetry: () => bloc.add(const FetchFollowRoomsEvent(isFollowLoading: true)),
           );
         }
 

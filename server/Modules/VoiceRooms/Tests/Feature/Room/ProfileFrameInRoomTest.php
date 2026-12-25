@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 class ProfileFrameInRoomTest extends TestCase
 {
@@ -34,9 +35,10 @@ class ProfileFrameInRoomTest extends TestCase
     }
 
     /**
-     * #756 (demo user 148): a bought frame (vap .mp4 or svga), worn from the bag, next to an older unworn one and an ended VIP
-     * frame, is what the room payloads carry as profile_frame / profile_frame_id. Measured on the demo the same way.
+     * A bought frame (vap .mp4 or svga), worn from the bag, next to an older unworn one and an ended VIP
+     * frame, is what the room payloads carry as profile_frame / profile_frame_id. Measured the same way.
      */
+    #[Group('needs:Mall')]
     public function test_the_worn_bought_frame_wins_over_unworn_and_ended_vip_frames(): void
     {
         $this->requireFeatures('Mall');
@@ -54,6 +56,7 @@ class ProfileFrameInRoomTest extends TestCase
         $this->assertSame($worn, $r['profile_frame_id']);
     }
 
+    #[Group('needs:Mall')]
     public function test_a_worn_svga_frame_is_carried_too(): void
     {
         $this->requireFeatures('Mall');

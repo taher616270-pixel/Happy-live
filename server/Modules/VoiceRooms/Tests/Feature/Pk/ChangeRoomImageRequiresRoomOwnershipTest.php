@@ -8,16 +8,8 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
 /**
- * RoomRepoService::changeRoomImage() fetched the room by `owner_id` (whatever
- * the caller sent) with zero ownership check. `POST rooms/pk/change-image`
- * passes `$request->owner_id` straight through, so any authenticated user
- * could permanently flip a victim's room to `is_pk_custom = true` and
- * broadcast `changeBackground` to every viewer in that room, by sending
- * someone else's owner_id.
- *
- * Same family as PkService::closePk() (PkServiceCloseRequiresRoomOwnershipTest):
- * ownership is checked the same way showPkOrHide() checks it — the caller
- * must be the room's owner (`room.uid`).
+ * POST rooms/pk/change-image is for the owner of the room (`room.uid`): anybody else is refused, the room stays as it was and nothing is
+ * broadcast. The ownership is read the way showPkOrHide() and PkService::closePk() read it.
  */
 class ChangeRoomImageRequiresRoomOwnershipTest extends TestCase
 {

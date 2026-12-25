@@ -199,7 +199,7 @@ class RoomStateManager {
     try {
       if (request.hasPassword) {
         _releaseOperationLock();
-        _showPasswordDialog(request);
+        askRoomPassword(request.context, roomId: request.roomData.id.toString(), isLive: request.isLive);
         return RoomNavigationResult.success(RoomStateType.none);
       }
 
@@ -328,15 +328,16 @@ class RoomStateManager {
       // screen's setup consumes the flag and skips its duplicate dispatch.
       // Password-verified entries are excluded: their enter_room already ran
       // with the password (re-sending with "" would be rejected) and the
-      // screen keeps its EmitCachedRoomDataEvent path.
-      if (!request.isPasswordVerified) {
+      // screen keeps its EmitCachedRoomDataEvent path. A broadcast is entered by its own call (live/streams/{id}/enter): enter_room with a
+      // broadcast's id answered 404 on every entry.
+      if (!request.isPasswordVerified && !request.isLiveRoom) {
         _room.dispatchEnterRoomAtTap(ctx, request.roomData);
       }
       if (!request.isLiveRoom) {
         // An early start is only a head start: if it cannot be made, the screen asks for its own token as before.
         try {
           startEarlyRoomToken(request.roomData);
-        } catch (e, s) {
+        } catch (e) {
           log('[RoomStateManager] early token not started: $e', name: 'room_nav');
         }
       } else {
@@ -546,15 +547,15 @@ class RoomStateManager {
 
   // ========== Helpers ==========
 
-  void _showPasswordDialog(RoomEntryRequest request) {
-    AppDialog.open(context: request.context, builder: (context) => Dialog(
+  void askRoomPassword(BuildContext context, {required String roomId, required bool isLive}) {
+    AppDialog.open(context: context, builder: (context) => Dialog(
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
         insetPadding: const EdgeInsets.symmetric(horizontal: AppSpace.xxxl),
         child: _room.buildPasswordPrompt(
-          roomId: request.roomData.id.toString(),
-          isLive: request.isLive,
+          roomId: roomId,
+          isLive: isLive,
         ),
       ));
   }

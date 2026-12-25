@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Schema;
 use Modules\VoiceRooms\Entities\RoomLevelTier;
 
 /**
- * The room ladder the voice rooms own in the shared `level_tiers` table (type 4): the 10 levels of the Meow Live demo, from
+ * The room ladder the voice rooms own in the shared `level_tiers` table (type 4): the 10 default levels, from
  * data/room_level_tiers.json (level, exp threshold, badge image, the name in English and Arabic). Fills only an empty ladder; a type that already has rows is
  * left exactly as it is, the ladder is edited on the room-levels screen and an install's own curve must survive every re-seed.
  * (The demo has no room reward interval, so none is seeded.)

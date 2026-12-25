@@ -1,9 +1,8 @@
-import 'package:general/src/core/base/handle_return.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_backdrop.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_band.dart';
-import 'package:general/src/features/room/home_looks/mico/mico_header_bar.dart' show MicoTabStrip, micoStartRoomGlyph;
+import 'package:general/src/features/room/home_looks/mico/mico_header_bar.dart' show MicoActionCell, MicoActionSlot, MicoHeaderActions, MicoTabStrip, micoStartRoomGlyph;
 import 'package:general/src/features/room/home_looks/mico/mico_new_rooms_body.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_related_body.dart';
 import 'package:general/src/features/room/presentation/home_actions/start_live_home_action.dart' show startLiveActionId, startLiveHomeAction;
@@ -11,7 +10,7 @@ import 'package:general/src/core/base/slots.dart' show HomeActionStyle;
 import 'package:general/src/features/room/home_looks/mico/mico_trending_body.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 
-/// The mico Audio tab of the bottom bar: three tabs like the home's (owner decision 11-27), all voice rooms as the mico rows: Follow (the rooms of the people the reader
+/// The mico Audio tab of the bottom bar: three tabs like the home's, all voice rooms as the mico rows: Follow (the rooms of the people the reader
 /// follows), Trend (the popular rooms) and New (the rooms opened in the last days). The rooms and their paging are the home bloc's; the page keeps a scroll
 /// controller of its own for Trend so it never shares the home tab's, and asks the bloc for the next page itself.
 class MicoAudioPage extends StatefulWidget {
@@ -84,14 +83,20 @@ class _MicoAudioPageState extends State<MicoAudioPage> with SingleTickerProvider
                         ),
                       ),
                     ),
-                    // the Audio page's own create button: the user's room (the live camera is the home's, owner 11-27: two icons, two pages)
+                    // the strip's own 6 of air; the cell brings the other 6, as on the broadcast page's header
+                    SizedBox(width: MicoActionCell.air.w),
+                    // the same three as the broadcast page, this page's opener being the user's room
                     Padding(
                       padding: EdgeInsetsDirectional.only(end: HomeLooksSpace.eight.w),
-                      child: HomeActionStyle(
-                        color: MicoBand.ink,
-                        size: 24.h,
-                        glyphs: {startLiveActionId: micoStartRoomGlyph},
-                        child: Builder(builder: startLiveHomeAction.builder),
+                      child: MicoHeaderActions(
+                        opener: MicoActionSlot(
+                          child: HomeActionStyle(
+                            color: MicoBand.ink,
+                            size: 24.h,
+                            glyphs: const {startLiveActionId: micoStartRoomGlyph},
+                            child: Builder(builder: startLiveHomeAction.builder),
+                          ),
+                        ),
                       ),
                     ),
                   ],

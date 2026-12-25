@@ -139,7 +139,7 @@ class _UserRoomProfileState extends State<UserRoomProfile> {
     final isMyProfile = myId != null && myId.toString() == userId;
     // The cached copy of my own profile can predate a frame I just put on;
     // MyData is always current for me.
-    final myFrameId = MyDataModel.getInstance().extras.text('profile_frame_id') ?? '';
+    final myFrameId = MyDataModel.getInstance().extras.text('profile_frame_id');
     if (isMyProfile && myFrameId.isNotEmpty) {
       userData = userData.copyWith(profileFrameId: myFrameId);
     }

@@ -3,7 +3,6 @@ import 'package:general/src/features/room/presentation/room_card/room_card_svga_
 import 'package:general/src/core/base/look.dart';
 import 'package:general/src/features/room/home_looks/home_looks.dart' show roomsHomePoint;
 import 'package:general/src/features/room/room_constants.dart';
-import 'package:general/src/features/room/room_slots.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';

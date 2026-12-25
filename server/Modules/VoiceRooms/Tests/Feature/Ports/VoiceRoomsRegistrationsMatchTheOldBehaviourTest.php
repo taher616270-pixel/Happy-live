@@ -12,15 +12,15 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * U1 (#1270): what the voice rooms provider registers for the base - the audio room of a user and the rooms a user follows - run
+ * U1: what the voice rooms provider registers for the base - the audio room of a user and the rooms a user follows - run
  * through the REAL provider (no flush: the registry holds exactly what the booted app registered) on real rows, and compared with
  * what UserService used to compute itself.
  */
 class VoiceRoomsRegistrationsMatchTheOldBehaviourTest extends TestCase
 {
-    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
     use AppliesPanelBans;
     use \Modules\VoiceRooms\Tests\Concerns\BuildsRoomsAndStreams;
@@ -30,7 +30,7 @@ class VoiceRoomsRegistrationsMatchTheOldBehaviourTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
     }
 
@@ -72,7 +72,6 @@ class VoiceRoomsRegistrationsMatchTheOldBehaviourTest extends TestCase
 
     public function test_followed_rooms_are_what_the_old_screen_built_for_this_user_only(): void
     {
-        $this->requireFeatures('Profile');
         $me = User::factory()->create();
         $stranger = User::factory()->create();
         $liveOwner = User::factory()->create();

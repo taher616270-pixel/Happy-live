@@ -13,11 +13,7 @@ use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
-/**
- * The demo's room voice was down for days because the engine answered 401 invalid_credentials and the mint turned that into a bare
- * 500 "Failed to generate token" without a line in the log. The refusal (and the unreachable engine) must now say why, and must never
- * write the credentials.
- */
+/** When the engine refuses the mint, or cannot be reached, the log says why, and never holds the credentials. */
 class StreamTokenFailureLogTest extends TestCase
 {
     use DatabaseTransactions;
@@ -32,7 +28,7 @@ class StreamTokenFailureLogTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         Cache::flush();
         Queue::fake();

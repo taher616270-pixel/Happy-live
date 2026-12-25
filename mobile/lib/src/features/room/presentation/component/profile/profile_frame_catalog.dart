@@ -5,7 +5,7 @@ import 'package:general/src/core/index.dart';
 ///
 /// The list is cached on the device and only re-fetched when the server's
 /// app-check says it changed. A frame bought or added since then is missing
-/// from the cache, and the card used to draw nothing for it (app#756). A miss
+/// from the cache, and the card used to draw nothing for it. A miss
 /// now fetches the list once, so the frame appears without reinstalling.
 class ProfileFrameCatalog {
   ProfileFrameCatalog._();

@@ -84,14 +84,16 @@ class GiftSendDoesNotDuplicateTheProfileQueryTest extends RegressionTestCase
         $roomId   = $this->roomOwnedBy($owner);
 
         // Also exercises the PK-battle branch, which is where the extra
-        // avatar read lived.
-        PkBattle::query()->create([
-            'battle_id'  => 'qa-battle-' . uniqid(),
-            'room_id_a'  => $roomId,
-            'room_id_b'  => $this->roomOwnedBy($receiver),
-            'status'     => 'active',
-            'started_at' => now(),
-        ]);
+        // avatar read lived (where the live PK is installed; the count is asked of every server).
+        if (class_exists(PkBattle::class)) {
+            PkBattle::query()->create([
+                'battle_id'  => 'qa-battle-' . uniqid(),
+                'room_id_a'  => $roomId,
+                'room_id_b'  => $this->roomOwnedBy($receiver),
+                'status'     => 'active',
+                'started_at' => now(),
+            ]);
+        }
 
         $senderProfileQueries = 0;
         DB::listen(function ($query) use (&$senderProfileQueries, $sender) {
@@ -112,7 +114,7 @@ class GiftSendDoesNotDuplicateTheProfileQueryTest extends RegressionTestCase
 
         // The count is 0 BECAUSE the sender's level did not rise (coin_balance 9500, gift 500): the one read this test used to count was never the eager
         // load but the letter-avatar hook of User::saved(), fired by the save() the old level check made on every
-        // gift (the exp now goes through levels.award_exp, which the gifts do not wait on). A level now only ever rises (owner 2026-10-15), so a gift that does not raise it writes nothing and the hook does not run.
+        // gift (the exp now goes through levels.award_exp, which the gifts do not wait on). A level now only ever rises, so a gift that does not raise it writes nothing and the hook does not run.
         // If someone changes the numbers so the level DOES rise, this fails here first, with the reason, not on the count.
         $this->assertSame(
             $levelBefore,

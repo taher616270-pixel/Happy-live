@@ -4,13 +4,15 @@ namespace Modules\VoiceRooms\Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Wallet\Enum\UserCoinLogType;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * #638 phase 1d, the credit sites that live in the rooms features: the room boom coins and the room target reward are credited through
+ * The credit sites that live in the rooms features: the room boom coins and the room target reward are credited through
  * CoinCredit on the live balance. They left the wallet's credit-site test when the lucky box stopped naming rooms; the rooms keep them.
  */
 class RoomCreditSitesTest extends TestCase
@@ -78,23 +80,41 @@ class RoomCreditSitesTest extends TestCase
         return $u;
     }
 
+    #[Group('needs:RoomBoom')]
     public function test_room_boom_coins_reach_a_null_balance_and_land_on_the_live_one(): void
     {
+        Cache::flush();
+        Bus::fake(); // the frames of the room and the countdown job
+        DB::table('settings')->updateOrInsert(['key' => 'room_boom'], ['value' => '1']);
+        DB::table('settings')->updateOrInsert(['key' => 'enable_room_boom'], ['value' => '1']);
+        foreach (['room_boom_winners', 'room_booms', 'room_boom_rewards', 'room_boom_levels'] as $table) {
+            DB::table($table)->delete();
+        }
+
         $stale = $this->staleUser();
         $null = $this->nullUser();
-        $job = (new \ReflectionClass(\Modules\RoomBoom\Jobs\NewRoomBoomRewardJob::class))->newInstanceWithoutConstructor();
-        $p = new \ReflectionProperty($job, 'pendingCoins');
-        $p->setAccessible(true);
-        $p->setValue($job, [$stale->id => 30, $null->id => 45, 987654321 => 10, $this->user(1)->id => 0]);
-        $m = new \ReflectionMethod($job, 'creditPendingCoins');
-        $m->setAccessible(true);
+        $room = \Modules\VoiceRooms\Entities\Room::findOrFail($this->room($this->user(1)));
+        DB::table('room_visitors')->insert(['room_id' => $room->id, 'user_id' => $null->id, 'created_at' => now(), 'updated_at' => now()]);
+        $level = \Modules\RoomBoom\Entities\RoomBoomLevel::create(['level' => 1, 'min_target' => 0, 'target' => 100, 'image_type' => 'svga']);
+        foreach ([30, 45] as $i => $coins) {
+            \Modules\RoomBoom\Entities\RoomBoomReward::create([
+                'room_boom_level_id' => $level->id, 'target' => (string) $coins, 'target_type' => 'coin', 'priority' => $i + 1, 'quantity' => 1, 'expire_days' => 0,
+            ]);
+        }
 
-        DB::transaction(fn () => $m->invoke($job));
+        // the sender fills the level and wins the first prize; the second goes to the one visitor in the room
+        (new \Modules\RoomBoom\Services\NewRoomBoomGiftService())->sendGift($room, 120, $stale->id);
+        $boom = \Modules\RoomBoom\Entities\RoomBoom::where('room_boom_level_id', $level->id)->whereNotNull('ended_at')->firstOrFail();
+        foreach ([$stale, $null] as $winner) {
+            Cache::put("data_user_{$winner->id}", 'stale', 600);
+        }
+        (new \Modules\RoomBoom\Jobs\NewRoomBoomRewardJob($boom->id, $stale->id))->handle();
 
         $this->assertCredited($stale, 'room_boom', 100, 30);
         $this->assertCredited($null, 'room_boom', 0, 45);
     }
 
+    #[Group('needs:RoomTarget')]
     public function test_claiming_a_room_target_reward_lands_on_the_live_balance(): void
     {
         $owner = $this->staleUser();

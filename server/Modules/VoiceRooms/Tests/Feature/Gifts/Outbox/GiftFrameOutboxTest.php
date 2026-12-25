@@ -19,7 +19,7 @@ use Modules\VoiceRooms\Tests\Concerns\GiftFrameOutboxRows;
 use Tests\Feature\Regression\RegressionTestCase;
 
 /**
- * The room is told about a paid gift by an effect-outbox row written in the transaction that takes the coins (owner, 2026-11-20: the gift is not sent to
+ * The room is told about a paid gift by an effect-outbox row written in the transaction that takes the coins (the gift is not sent to
  * the room before the balance is taken, and the sender sees it at once from its own tap).
  *
  * Read off the room's publish (the SendRoomDataJob pushes) and the outbox tables, with a real GiftLogService::sendGift:

@@ -17,11 +17,14 @@ use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The four places the app raises base.user_activity: once after a success, never after a refusal.
  * (A profile upload raises it per image, amount 1 each.)
  */
+#[Group('needs:DailyPrize')]
+#[Group('needs:Events')]
 final class UserActivityIsRaisedWhereItHappensTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -83,7 +86,7 @@ final class UserActivityIsRaisedWhereItHappensTest extends TestCase
 
     private function aLiveTimer(int $user, int $secondsAgo, ?int $endedAt = null): LiveTime
     {
-        return LiveTime::query()->create(['uid' => $user, 'start_time' => time() - $secondsAgo, 'end_time' => $endedAt]);
+        return LiveTime::query()->create(['uid' => $user, 'start_time' => now()->timestamp - $secondsAgo, 'end_time' => $endedAt]);
     }
 
     private function micEvents(): \Illuminate\Support\Collection
@@ -154,6 +157,7 @@ final class UserActivityIsRaisedWhereItHappensTest extends TestCase
 
     public function test_every_way_the_session_ends_closes_the_timer_through_the_same_place(): void
     {
+        $this->travelTo(now()->startOfDay()->addHours(12));   // a session over midnight is two rows and raises two: at noon the two minutes are one
         $user = User::factory()->create();
         $this->aLiveTimer($user->id, 120);
 
@@ -184,8 +188,10 @@ final class UserActivityIsRaisedWhereItHappensTest extends TestCase
         $this->assertSame(2, $this->raised('images', $user->id, 'profile'));
     }
 
+    #[Group('needs:RoomPk')]
     public function test_changing_the_room_image_raises_it_for_the_owner_and_not_for_a_stranger(): void
     {
+        $this->requireFeatures('RoomPk');
         $owner = $this->appUser();
         $stranger = $this->appUser();
         $this->roomOwnedBy($owner, ['type' => 'live']);

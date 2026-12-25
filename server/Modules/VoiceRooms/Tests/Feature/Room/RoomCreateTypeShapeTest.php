@@ -18,7 +18,7 @@ use Tests\TestCase;
  * `true == 'audio'`. create(..., string $type) then turned true into "1": no
  * "you already have a room" hit, no charge (the charge runs on 'audio'), and a
  * dead room of type "1" nobody can enter - as many per account as requests
- * sent, each one burning a numid and a GD-rendered cover (#91).
+ * sent, each one burning a numid and a GD-rendered cover.
  */
 class RoomCreateTypeShapeTest extends TestCase
 {
@@ -30,11 +30,11 @@ class RoomCreateTypeShapeTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'configs', 'user_coin_logs'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -63,7 +63,7 @@ class RoomCreateTypeShapeTest extends TestCase
             $this->post('api/rooms/create', ['room_name' => 'X', 'type' => $type, 'room_cover' => $this->fakeRoomCover()])
                 ->assertStatus(400);
         }
-        // The measured attack: the same request twice.
+        // the same request twice
         $this->post('api/rooms/create', ['room_name' => 'X', 'type' => true, 'room_cover' => $this->fakeRoomCover()])->assertStatus(400);
 
         $this->assertSame(0, DB::table('rooms')->where('uid', $user->id)->count(), 'a room was created');
@@ -72,7 +72,7 @@ class RoomCreateTypeShapeTest extends TestCase
 
     public function test_audio_and_an_omitted_type_still_create(): void
     {
-        // a live stream is not made here any more (live split, 10-26): audio and an omitted type are the two that create
+        // a live stream is not made here any more (live split): audio and an omitted type are the two that create
         foreach ([['type' => 'audio'], []] as $payload) {
             $user = User::factory()->create();
             DB::table('users')->where('id', $user->id)->update(['coin_balance' => 1000]);

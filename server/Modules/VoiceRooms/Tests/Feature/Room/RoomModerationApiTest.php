@@ -12,6 +12,7 @@ use Modules\VoiceRooms\Repositories\RoomAdministratorRepository;
 use Modules\VoiceRooms\Repositories\RoomBlacklistRepository;
 use Modules\VoiceRooms\Tests\Concerns\BuildsRoomsAndStreams;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The owner/admin and room-state routes the app dials over HTTP that had no test naming them: add_admin_to_room, admins, remove_admin,
@@ -238,6 +239,7 @@ class RoomModerationApiTest extends TestCase
         $this->getJson('api/rooms/extra-data?room_id=987654321')->assertJsonPath('success', false);
     }
 
+    #[Group('needs:Levels')]
     public function test_the_countries_the_level_badges_and_the_callers_room_answer(): void
     {
         $owner = User::factory()->create();

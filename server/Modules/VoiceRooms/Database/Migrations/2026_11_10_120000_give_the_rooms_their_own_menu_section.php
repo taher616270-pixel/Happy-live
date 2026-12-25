@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Owner 2026-11-10: the rooms and the live broadcast are two separate features, each with a panel section of its own; both planted their screens
+ * The rooms and the live broadcast are two separate features, each with a panel section of its own; both planted their screens
  * under one root titled "Rooms & Live". The rooms now plant their own root, "Rooms" (slots.panel_menu of VoiceRooms and RoomBackgrounds), and this
  * moves what a server already has: the rows of the rooms' screens (by uri) that sit under "Rooms & Live" go under "Rooms", made with the old
  * root's icon, place and roles when it is missing. A row somebody put elsewhere is not touched. When nothing is left under "Rooms & Live" (the live

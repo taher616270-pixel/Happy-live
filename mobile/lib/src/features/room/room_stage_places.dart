@@ -2,12 +2,10 @@ import 'package:general/src/components/partial_ban/partial_ban.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart' show RoomData;
 import 'package:general/src/features/room/presentation/banners/banner_room_tap.dart';
 import 'package:general/src/features/room/room_runtime.dart';
-import 'package:flutter/widgets.dart';
 
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/base/slots.dart';
 import 'package:general/src/core/widgets/multi_tap_card.dart';
-import 'package:general/src/core/base/place_view.dart';
 import 'package:general/src/features/room/data/model/room_model.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
 import 'package:general/src/features/room/presentation/room_card/card_live_widget.dart';

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The live team PK add-on (Modules/TaskStream): the room's team-PK relations and the leave-the-room step come from its provider
@@ -28,7 +29,7 @@ class LiveTeamPkAddOnTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
     }
 
@@ -50,6 +51,7 @@ class LiveTeamPkAddOnTest extends TestCase
         $this->assertSame(['lastPk'], KnownRelations::of(Room::class, ['lastPk', 'notARelation']), 'a relation the model does not know is left out');
     }
 
+    #[Group('needs:TaskStream')]
     public function test_a_room_with_no_team_pk_reads_null_and_leaving_it_is_a_no_op(): void
     {
         $this->requireFeatures('TaskStream');
@@ -68,6 +70,7 @@ class LiveTeamPkAddOnTest extends TestCase
         $this->assertNull(FeatureCalls::call('live_team_pk.leave_room', 'default', $room), 'no team PK to leave: nothing happens');
     }
 
+    #[Group('needs:TaskStream')]
     public function test_the_team_pk_routes_are_the_add_on_s_and_a_closed_switch_closes_them(): void
     {
         $this->requireFeatures('TaskStream');
@@ -88,6 +91,7 @@ class LiveTeamPkAddOnTest extends TestCase
         $this->postJson('/api/v1/pk/start', [])->assertStatus(404);
     }
 
+    #[Group('needs:TaskStream')]
     public function test_pk_start_is_also_behind_the_pk_live_switch(): void
     {
         $this->requireFeatures('TaskStream');

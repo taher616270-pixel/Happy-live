@@ -10,7 +10,7 @@ use Illuminate\Support\ViewErrorBag;
 
 /**
  * The room profile page (admins, gifts, visitors, blacklist; a feature adds its own tabs through RoomProfileTabs): one copy for the
- * admin, region and country screens of /rooms and /live-rooms (#456 step 4). It was four, and
+ * admin, region and country screens of /rooms and /live-rooms. It was four, and
  * the portals' two had fallen behind the admin's: they read the microphone positions from the
  * legacy rooms.microphone CSV instead of room_microphones, and paged the visitors in PHP.
  *

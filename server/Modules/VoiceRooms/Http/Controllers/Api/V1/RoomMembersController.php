@@ -107,7 +107,7 @@ class RoomMembersController extends Controller
 
         if ((!$uid && !$roomId) || !$black_id) return Common::apiResponse(0, 'invalid data', null, 422);
         if (!User::whereKey($black_id)->exists()) return Common::apiResponse(0, 'invalid data', null, 422);
-        // #735: a kick is refused for kick protection (9); a permanent ban for ban protection (15) as well as 9
+        // A kick is refused for kick protection (9); a permanent ban for ban protection (15) as well as 9
         if ($type === 'ban' ? \Modules\VoiceRooms\Support\VipRoomPrivileges::banProtected($black_id) : \Modules\VoiceRooms\Support\VipRoomPrivileges::kickProtected($black_id)) return Common::apiResponse(0, 'cant kick this user', null, 422);
         //        if (!Common::can_kick ($black_id)) return Common::apiResponse (0,'cant kick this user',null,403);
         $room = $roomId
@@ -182,7 +182,7 @@ class RoomMembersController extends Controller
             ]);
 
             // In the moderator's language (X-localization), like every API text;
-            // it was pinned to 'ar' for every room (#121).
+            // it was pinned to 'ar' for every room.
             $message = $type === 'ban'
                 ? __('voicerooms::api.permanentBanRoom', ['name' => $b->name ?? 'nan', 'actionName' => $request->user()->name])
                 : __('voicerooms::api.blockRoom', ['name' => $b->name ?? 'nan', 'actionName' => $request->user()->name, 'duration' => $duration]);

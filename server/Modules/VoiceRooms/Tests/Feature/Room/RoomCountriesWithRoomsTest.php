@@ -11,7 +11,7 @@ use Modules\VoiceRooms\Entities\Room;
 use Tests\TestCase;
 
 /**
- * Owner, 2026-11-27 (V-One «Global» button): `room-countries?with_rooms=1` answers only the countries that have an open room,
+ * The «Global» button of the V-One theme: `room-countries?with_rooms=1` answers only the countries that have an open room,
  * each with its count, biggest first; without the flag the old answer stays exactly as it was.
  */
 class RoomCountriesWithRoomsTest extends TestCase

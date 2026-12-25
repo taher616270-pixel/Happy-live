@@ -1,4 +1,3 @@
-import 'package:general/src/features/room/engine/models/background_model.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class OnRoomStates extends Equatable {

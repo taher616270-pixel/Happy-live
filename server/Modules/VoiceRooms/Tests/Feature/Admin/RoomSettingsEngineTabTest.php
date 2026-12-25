@@ -10,7 +10,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * Owner 2026-11-10: the engine tab of the room settings. The Webhook URL is the kit's copy field (a read-only value with a copy button) with a hint that
+ * The engine tab of the room settings. The Webhook URL is the kit's copy field (a read-only value with a copy button) with a hint that
  * says where to paste it, and the Base URL box arrives filled with the address the server really uses (the saved one, else the default of
  * config voice_rooms.stream.base_url) that the admin can change. "UTD Stream" and "Webhook" are names, not translated.
  */

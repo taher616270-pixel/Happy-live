@@ -20,13 +20,15 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasTable('rooms') && Schema::hasColumn('rooms', 'exp') && Schema::hasColumn('rooms', 'total_game_coins')) {
-            if (! Schema::hasTable('f_voice_rooms__room_amounts_backup_20261116') && DB::table('rooms')->exists()) {
-                Schema::create('f_voice_rooms__room_amounts_backup_20261116', function (Blueprint $table) {
-                    $table->unsignedBigInteger('id')->primary();
-                    $table->bigInteger('exp')->nullable();
-                    $table->bigInteger('total_game_coins')->default(0);
-                });
-                DB::table('f_voice_rooms__room_amounts_backup_20261116')->insertUsing(['id', 'exp', 'total_game_coins'], DB::table('rooms')->select('id', 'exp', 'total_game_coins'));
+            if (! Schema::hasTable('f_voice_rooms__room_amounts_backup_20261116')) {
+                if (DB::table('rooms')->exists()) {
+                    Schema::create('f_voice_rooms__room_amounts_backup_20261116', function (Blueprint $table) {
+                        $table->unsignedBigInteger('id')->primary();
+                        $table->bigInteger('exp')->nullable();
+                        $table->bigInteger('total_game_coins')->default(0);
+                    });
+                    DB::table('f_voice_rooms__room_amounts_backup_20261116')->insertUsing(['id', 'exp', 'total_game_coins'], DB::table('rooms')->select('id', 'exp', 'total_game_coins'));
+                }
             }
             Schema::table('rooms', function (Blueprint $table) {
                 $table->bigInteger('exp')->nullable()->change();
@@ -35,12 +37,14 @@ return new class extends Migration
         }
 
         if (Schema::hasTable('room_private_messages') && Schema::hasColumn('room_private_messages', 'price')) {
-            if (! Schema::hasTable('f_voice_rooms__private_message_price_backup_20261116') && DB::table('room_private_messages')->exists()) {
-                Schema::create('f_voice_rooms__private_message_price_backup_20261116', function (Blueprint $table) {
-                    $table->unsignedBigInteger('id')->primary();
-                    $table->bigInteger('price')->nullable();
-                });
-                DB::table('f_voice_rooms__private_message_price_backup_20261116')->insertUsing(['id', 'price'], DB::table('room_private_messages')->select('id', 'price'));
+            if (! Schema::hasTable('f_voice_rooms__private_message_price_backup_20261116')) {
+                if (DB::table('room_private_messages')->exists()) {
+                    Schema::create('f_voice_rooms__private_message_price_backup_20261116', function (Blueprint $table) {
+                        $table->unsignedBigInteger('id')->primary();
+                        $table->bigInteger('price')->nullable();
+                    });
+                    DB::table('f_voice_rooms__private_message_price_backup_20261116')->insertUsing(['id', 'price'], DB::table('room_private_messages')->select('id', 'price'));
+                }
             }
             Schema::table('room_private_messages', function (Blueprint $table) {
                 $table->bigInteger('price')->nullable()->change();

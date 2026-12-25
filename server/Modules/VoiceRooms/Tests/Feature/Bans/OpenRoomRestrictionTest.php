@@ -11,9 +11,9 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * #123: "no opening a room". Creating a room is refused, and the owner gets no
+ * "no opening a room". Creating a room is refused, and the owner gets no
  * token for their own room, so it cannot be opened again. A room that is open
- * when the ban is applied is left running (owner decision).
+ * when the ban is applied is left running.
  */
 class OpenRoomRestrictionTest extends TestCase
 {
@@ -25,7 +25,7 @@ class OpenRoomRestrictionTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         Queue::fake();

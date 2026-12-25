@@ -4,10 +4,10 @@ import 'package:general/src/features/room/presentation/share/open_shared_room.da
 
 /// The unprefixed envelope `{"type": "room", "path": "room", "id": "<roomId>"}`.
 ///
-/// Every room/live share sent to WhatsApp and other apps since 2025-12 carried
+/// Every room/live share sent to another app used to carry
 /// this envelope (`shareRoomLink` built it with the share-link builder), yet no
 /// handler claimed `path == "room"` — core only opens the `room_<...>` form —
-/// so tapping such a link opened the app and then did nothing (#252). New
+/// so tapping such a link opened the app and then did nothing. New
 /// shares use the `room_` form again; this handler keeps the links already out
 /// in chats working.
 class RoomDeepLinkHandler implements DeepLinkHandler {

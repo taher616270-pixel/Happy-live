@@ -10,7 +10,7 @@ use Modules\VoiceRooms\Helpers\RoomHelper;
 use Tests\Feature\Regression\RegressionTestCase;
 
 /**
- * Owner's rule (11-16, "backup first"): the widening migration copies the rows that exist into its backup tables before it changes a column, the
+ * The widening migration copies the rows that exist into its backup tables before it changes a column, the
  * columns keep their nullability and default, and the room settings stop at exactly 9e15 (saved through the panel, not read off a constant).
  */
 final class RoomAmountsBackupAndSettingsTest extends RegressionTestCase
@@ -37,7 +37,7 @@ final class RoomAmountsBackupAndSettingsTest extends RegressionTestCase
     {
         foreach ([self::ROOMS_BACKUP, self::PRICE_BACKUP] as $backup) {
             if (Schema::hasTable($backup) && DB::table($backup)->exists()) {
-                $this->markTestSkipped("{$backup} holds a real backup on this database; the test does not drop it");
+                $this->fail("{$backup} holds a real backup on this database; the test does not drop it");
             }
         }
         $owner = $this->makeUser();

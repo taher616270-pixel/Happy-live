@@ -10,11 +10,8 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#594. The prices and limits RoomSettingsController::store saves are
- * read straight into money and room logic, and used to be stored unchecked: private_comment_price
- * '-5', paid_room_amount 'abc', max_room_admin '999999999999'. RoomRepoService::chargeCoins() does
- * nothing below 1 coin, so a bad price made the paid feature silently free. Every owned key now has a
- * rule by its kind, checked before anything is written; a refused request writes nothing at all.
+ * Every key RoomSettingsController::store owns (prices and limits) has a rule by its kind, checked before anything is written; a refused
+ * request writes nothing at all.
  */
 class RoomSettingsValuesAreValidatedTest extends TestCase
 {
@@ -24,7 +21,7 @@ class RoomSettingsValuesAreValidatedTest extends TestCase
     private function platformAdmin(): Admin
     {
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'i594_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'issue 594',
+            'email' => 'i594_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'test admin',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('admin_role_users')->insert([
@@ -49,7 +46,7 @@ class RoomSettingsValuesAreValidatedTest extends TestCase
         return DB::table('configs')->where('name', $name)->value('value');
     }
 
-    /** the three cases of the review, plus the rest of the same kind */
+    /** the three known cases, plus the rest of the same kind */
     public static function badValues(): array
     {
         return [

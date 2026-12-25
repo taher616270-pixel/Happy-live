@@ -2,7 +2,7 @@
     "contract": "2.1",
     "slug": "voice_rooms",
     "kind": "feature",
-    "version": "1.5.201",
+    "version": "1.5.251",
     "name": {
         "key": "voice_rooms::feature.name"
     },
@@ -10,16 +10,23 @@
         "key": "voice_rooms::feature.description"
     },
     "app_switch": "voice_rooms",
+    "legacy_switches": [
+        "charizma",
+        "special_message"
+    ],
     "requires": [
         "base:users@1",
+        "base:stream_engine@1",
         "wallet@^1",
-        "profile@^2"
+        "profile@^2",
+        "animated_media@^1"
     ],
     "requires_services": [
         "pusher"
     ],
     "optional": [
-        "animated_media",
+        "gifts",
+        "lucky_box",
         "vip"
     ],
     "namespace": "Modules\\VoiceRooms",
@@ -54,6 +61,26 @@
                 "formats": ["webp", "png"],
                 "max_kb": 64,
                 "size": 192
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "voice_rooms.owner_opened",
+                "audience": "user",
+                "channels": ["push", "in_app"],
+                "variables": ["app", "owner", "room"],
+                "message_type": "enter-room",
+                "type": "voice_rooms_owner_opened",
+                "texts": {
+                    "en": {
+                        "title": "{owner}'s room is open",
+                        "body": "{room}: you can join now"
+                    },
+                    "ar": {
+                        "title": "غرفة {owner} مفتوحة الآن",
+                        "body": "{room}: يمكنك الدخول الآن"
+                    }
+                }
             }
         ],
         "translatable": [
@@ -349,6 +376,7 @@
             }
         ],
         "wallet_charge_types": [{ "type": "create_room" }],
+        "wallet_credit_types": [{ "type": "room_level" }],
         "routes": {
             "api": {
                 "file": "Routes/api.php"
@@ -410,7 +438,11 @@
                 "f_voice_rooms__menu_backup",
                 "f_voice_rooms__role_menu_backup",
                 "f_voice_rooms__room_amounts_backup_20261116",
-                "f_voice_rooms__private_message_price_backup_20261116"
+                "f_voice_rooms__private_message_price_backup_20261116",
+                "charisma_levels",
+                "f_voice_rooms__level_intervals",
+                "f_voice_rooms__level_rewards",
+                "f_voice_rooms__level_winners"
             ],
             "grandfathered": [
                 "rooms",
@@ -440,9 +472,12 @@
                 "user_payment_withdraw_fields",
                 "super_package_rewards",
                 "package_rewards",
-                "game_sessions"
+                "game_sessions",
+                "charisma_levels"
             ],
             "legacy_migrations": [
+                "2023_10_11_122056_add_charizma_status_to_rooms.php",
+                "2026_04_21_095747_create_charisma_levels_table.php",
                 "2026_10_29_200000_voice_rooms_converge_users_columns_and_indexes",
                 "2026_10_04_220000_add_lifted_columns_to_bans_rooms.php",
                 "2022_11_23_043232_create_rooms_table.php",
@@ -516,7 +551,10 @@
                 "2026_05_14_064142_create_streaming_analytics_table.php",
                 "2026_05_14_070015_add_total_messages_to_streaming_analytics_table.php",
                 "2026_10_28_000002_rename_room_intro_to_room_description",
-                "2026_11_12_100000_give_rooms_type_its_audio_default_back"
+                "2026_11_12_100000_give_rooms_type_its_audio_default_back",
+                "2026_11_15_100000_drop_the_restored_tables_their_owners_retired",
+                "2026_11_16_130000_widen_room_amounts_to_bigint",
+                "2026_11_16_140000_live_times_hours_hold_five_decimals"
             ],
             "alters": [
                 {
@@ -532,17 +570,17 @@
                 {
                     "table": "configs",
                     "kind": "dml",
-                    "reason": "2026_10_28_000010 inserts the max_room_admin config row (insert-if-missing; a value already saved is never touched)"
+                    "reason": "2026_10_28_000010 inserts the max_room_admin config row (insert-if-missing; a value already saved is never touched); 2026_10_21_100000_rename_special_bar_coin_to_special_message_coin renames the configs row special_bar_coin (the price of the special message) to special_message_coin, keeping its value (came with the special message add-on under the same name)"
                 },
                 {
                     "table": "feature_panel_rows",
                     "kind": "dml",
-                    "reason": "2026_10_20_100000_record_the_voice_rooms_panel_rows_that_already_exist records the rooms menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                    "reason": "2026_10_20_100000_record_the_voice_rooms_panel_rows_that_already_exist records the rooms menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed); 2026_12_12_100000_record_the_charisma_panel_rows_as_the_rooms records the charisma levels menu row and its five permissions that already exist as the rooms' own (a record only); the upgrade task SwitchOffTheAddonsTheRoomsTookIn makes the records of the two old add-ons the rooms' own, or deletes the record when the rooms hold it already or it is a section (records only)"
                 },
                 {
                     "table": "app_features",
                     "kind": "dml",
-                    "reason": "2026_10_20_110000_settle_the_voice_rooms_switch_row inserts the voice_rooms switch row, OPEN, on a server that already has rooms and none (insert-if-missing; an existing row, open or closed, is never touched)"
+                    "reason": "2026_10_20_110000_settle_the_voice_rooms_switch_row inserts the voice_rooms switch row, OPEN, on a server that already has rooms and none (insert-if-missing; an existing row, open or closed, is never touched); the charisma (a setting of the rooms): 2026_10_20_110000_settle_the_charizma_switch_row inserts the charizma switch row, OPEN, on a server that already has rooms and none (insert-if-missing), and 2026_11_14_120000_set_the_charizma_app_feature_official_name sets its name to 'Charisma' only while it holds the old one (its status is never touched); both came with the charisma add-on under the same names; 2026_10_20_110000_settle_the_special_message_switch_row inserts the special_message switch row, OPEN, on a server that already runs rooms and has none (insert-if-missing; came with the special message add-on under the same name)"
                 },
                 {
                     "table": "user_unions",
@@ -583,6 +621,9 @@
             "seeders": [
                 "Modules\\VoiceRooms\\Database\\Seeders\\PkBackgroundAssetFixSeeder",
                 "Modules\\VoiceRooms\\Database\\Seeders\\DefaultRoomCategorySeeder"
+            ],
+            "upgrade_tasks": [
+                "Modules\\VoiceRooms\\Database\\UpgradeTasks\\SwitchOffTheAddonsTheRoomsTookIn"
             ]
         },
         "schedules": [
@@ -593,6 +634,29 @@
             {"command": "voice_rooms:room-rank-reconcile", "cron": "7 * * * *"}
         ],
         "panel_screens": [
+            {
+                "id": "admin-charisma-level",
+                "path": "charisma-levels",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Charisma\\Admin\\CharismaLevelController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "charisma-levels",
+                            {
+                                "middleware": [
+                                    "charisma.badge"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\VoiceRooms\\Charisma\\CharismaLevel"
+                ]
+            },
             {
                 "id": "admin-room-reports",
                 "path": "room-reports",
@@ -614,6 +678,21 @@
                 },
                 "models": [
                     "Modules\\VoiceRooms\\Entities\\RoomReport"
+                ]
+            },
+            {
+                "id": "admin-room-level-rewards",
+                "path": "room-level-intervals",
+                "scope": "global",
+                "controller": "Modules\\VoiceRooms\\Admin\\Controllers\\RoomLevelIntervalController",
+                "guard_paths": [
+                    "room-level-interval-rewards",
+                    "room-level-winners",
+                    "room-level-winners-rewards"
+                ],
+                "models": [
+                    "Modules\\VoiceRooms\\Entities\\RoomLevelRewardInterval",
+                    "Modules\\VoiceRooms\\Entities\\RoomLevelReward"
                 ]
             },
             {
@@ -794,7 +873,7 @@
                             "resource",
                             "rooms",
                             {
-                                "all_verbs": "View-only portal screen: RoomsPortalTrait denies every write verb through roomsPortalIsReadOnly (#344), the routes stay so the screen links resolve."
+                                "all_verbs": "View-only portal screen: RoomsPortalTrait denies every write verb through roomsPortalIsReadOnly, the routes stay so the screen links resolve."
                             }
                         ]
                     ]
@@ -815,7 +894,7 @@
                                     "create",
                                     "store"
                                 ],
-                                "reason": "A country does not create rooms from its panel: the grid has no create button and POST answered 500 (#456 step 4); edit, update and delete stay, scoped to the country by RoomsPortalTrait."
+                                "reason": "A country does not create rooms from its panel: the grid has no create button and POST answered 500; edit, update and delete stay, scoped to the country by RoomsPortalTrait."
                             }
                         ]
                     ]
@@ -884,6 +963,16 @@
                         "permission": "browse-room-vip"
                     },
                     {
+                        "title": "Room Level Gifts",
+                        "uri": "room-level-intervals",
+                        "permission": "voice_rooms.browse-level-intervals"
+                    },
+                    {
+                        "title": "Room Level History",
+                        "uri": "room-level-winners",
+                        "permission": "voice_rooms.browse-level-winners"
+                    },
+                    {
                         "title": "Banned Rooms",
                         "uri": "bans-rooms",
                         "permission": "browse-close-room"
@@ -892,13 +981,135 @@
                         "title": "Room Reports",
                         "uri": "room-reports",
                         "permission": "voice_rooms.browse-room-reports"
+                    },
+                    {
+                        "title": "Charisma Level",
+                        "uri": "charisma-levels",
+                        "permission": "browse-charisma-levels"
                     }
                 ]
             }
         ],
         "panel_permissions": [
             {
+                "key": "browse-charisma-levels",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-charisma-levels",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-charisma-levels",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-charisma-levels",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-charisma-levels",
+                "legacy": true,
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
                 "key": "voice_rooms.browse-room-reports",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.browse-level-intervals",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.show-level-intervals",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.create-level-intervals",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.edit-level-intervals",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.delete-level-intervals",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.browse-level-rewards",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.show-level-rewards",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.create-level-rewards",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.edit-level-rewards",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.delete-level-rewards",
+                "category": "Room",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "voice_rooms.browse-level-winners",
                 "category": "Room",
                 "default_positions": [
                     "admin"

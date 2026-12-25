@@ -12,35 +12,37 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * Covers database/migrations/2026_09_16_120000_restore_live_feature_tables.php
  *
- * The 2026-09-14 cleanup dropped 43 tables straight out of the demo database
+ * A cleanup dropped 43 tables straight out of one database
  * with hand-written SQL. Sixteen of them back live features, and are rebuilt by
  * the migration under test. Two properties have to hold at once:
  *
- *   on demo   - a schema missing all sixteen must come out of the migration
- *               with the same structure the four clients carry;
- *   on those  - a schema that already has them must come out untouched, with
- *     four     no error and no DDL, because the migration ships to them too.
+ *   there     - a schema missing all sixteen must come out of the migration
+ *               with the same structure the other installs carry;
+ *   elsewhere - a schema that already has them must come out untouched, with
+ *               no error and no DDL, because the migration ships to them too.
  *
- * Both are exercised against a throwaway database created in setUp and dropped
- * in tearDown, the same isolation LuckyGiftValueIsBigintTest uses: the shared
- * test schema is only ever read from. Reading it is the point - it is the
- * reference. Its copy of the sixteen tables was built by the original
+ * Both are exercised against throwaway tables planted in setUp and dropped in
+ * tearDown (PlantsScratchTables: the job's own database, under a table prefix -
+ * the test's user may not create a database): the job's own tables are only
+ * ever read from. Reading them is the point - they are the reference. Its copy of the sixteen tables was built by the original
  * migrations, so "new migration == shared schema" is the assertion that the
  * rebuild is faithful. That the shared schema in turn matches production was
- * measured read-only against a client on 2026-09-16: 195 information_schema rows
+ * measured read-only on an install: 195 information_schema rows
  * (columns, index parts, foreign keys) on each side, identical once the two
  * spellings of the same thing are folded together - MariaDB's int(11)/
  * bigint(20) display widths, its longtext-backed JSON, its RESTRICT where
  * MySQL 8 prints NO ACTION, and the implicit CURRENT_TIMESTAMP it still puts
  * on the first NOT NULL timestamp of a table.
  *
- * Comparisons here run inside one server, so no such folding is needed: the
- * two schemas are compared through SHOW CREATE TABLE, word for word except the charset / collation words.
+ * Comparisons here run inside one database, so no such folding is needed: the
+ * two copies are compared through SHOW CREATE TABLE, word for word except the charset / collation words and the scratch prefix.
  */
 #[Group('needs:RoomTarget')]
+#[Group('needs:PaymentGateways')]
 class RestoreLiveFeatureTablesTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
+    use \Modules\VoiceRooms\Tests\Support\PlantsScratchTables;
 
     private const CONNECTION = 'restore_live_feature_tables_test';
 
@@ -56,7 +58,7 @@ class RestoreLiveFeatureTablesTest extends TestCase
     private const LATER_ALTERATIONS = [
         '2026_09_30_110000_convert_s12_phase2_resolved_double_columns',
         '2026_10_01_050000_convert_s12_silver_domain_double_columns_to_bigint',
-        '2026_10_09_160000_widen_duration_columns_to_int', // package_rewards.expire TINYINT -> INT UNSIGNED (#732)
+        '2026_10_09_160000_widen_duration_columns_to_int', // package_rewards.expire TINYINT -> INT UNSIGNED
         '2026_11_16_130000_widen_room_target_coins_to_bigint', // room_targets.coins and .usd INT -> BIGINT
     ];
 
@@ -99,44 +101,27 @@ class RestoreLiveFeatureTablesTest extends TestCase
         'payment_withdraw_fields',
     ];
 
-    private string $reference;
+    /** the table prefix of each copy: the job's own tables (the reference) and the scratch ones */
+    private string $reference = '';
 
-    private string $scratch;
-
-    private string $previousDefault;
+    private string $scratch = self::SCRATCH_PREFIX;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->requireFeatures('PaymentGateways');
 
-        $this->previousDefault = config('database.default');
-        $base = config('database.connections.' . $this->previousDefault);
-        $this->reference = DB::getDatabaseName();
-        $this->scratch = 'meow_restore_probe_' . bin2hex(random_bytes(4));
-
-        DB::statement('CREATE DATABASE `' . $this->scratch . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-
-        foreach (self::PARENTS as $parent) {
-            DB::statement('CREATE TABLE `' . $this->scratch . '`.`' . $parent . '` LIKE `' . $this->reference . '`.`' . $parent . '`');
-        }
-
-        config([
-            'database.connections.' . self::CONNECTION => array_merge($base, ['database' => $this->scratch]),
-            'database.default' => self::CONNECTION,
-        ]);
+        $this->plantScratchTables(self::CONNECTION, self::PARENTS, array_merge(self::TABLES, array_keys($this->owners())));
     }
 
     protected function tearDown(): void
     {
-        config(['database.default' => $this->previousDefault]);
-
-        DB::purge(self::CONNECTION);
-        DB::statement('DROP DATABASE IF EXISTS `' . $this->scratch . '`');
+        $this->removeScratchTables(self::CONNECTION);
 
         parent::tearDown();
     }
 
+    #[Group('needs:RoomTarget')]
     public function test_the_reference_schema_still_has_all_sixteen(): void
     {
         $this->requireFeatures('RoomTarget');
@@ -216,7 +201,7 @@ class RestoreLiveFeatureTablesTest extends TestCase
 
     public function test_it_leaves_an_existing_table_alone(): void
     {
-        // This is the four clients' case, in its sharpest form: a table with
+        // This is the other installs' case, in its sharpest form: a table with
         // the right name and a shape the migration would never write. Surviving
         // untouched is the only proof that hasTable() skipped it rather than
         // the CREATE happening to be identical.
@@ -341,12 +326,12 @@ class RestoreLiveFeatureTablesTest extends TestCase
         return require $this->path(self::MIGRATION);
     }
 
-    private function existsIn(string $schema, string $table): bool
+    private function existsIn(string $prefix, string $table): bool
     {
         // SHOW TABLES over information_schema.TABLES on purpose: MariaDB fills
         // that view by opening every table in the server, which turned this
         // file into a twelve-minute test.
-        return DB::select('SHOW TABLES FROM `' . $schema . '` LIKE ' . $this->quoted($table)) !== [];
+        return $this->job()->select('SHOW TABLES LIKE ' . $this->quoted($prefix . $table)) !== [];
     }
 
     /**
@@ -356,24 +341,29 @@ class RestoreLiveFeatureTablesTest extends TestCase
      * has to go, because the reference schema may hold data and the scratch
      * one never does.
      */
-    private function fingerprint(string $schema, string $table): string
+    private function fingerprint(string $prefix, string $table): string
     {
-        $row = DB::selectOne('SHOW CREATE TABLE `' . $schema . '`.`' . $table . '`');
+        $row = $this->job()->selectOne('SHOW CREATE TABLE `' . $prefix . $table . '`');
 
         $sql = preg_replace('/ AUTO_INCREMENT=\d+/', '', ((array) $row)['Create Table']);
 
         // The reference database and the scratch one may have different default collations (the test server's database is not created the way
         // this one is, and MariaDB / MySQL print the collation words of a column or table only when they differ from the default). The structure
         // - columns, types, indexes, foreign keys - is what is compared, so the charset / collation words are taken out of both sides.
+        // The scratch copy's own name, its foreign keys' names and the tables they point at carry the prefix: it goes too.
+        if ($prefix !== '') {
+            $sql = str_replace('`' . $prefix, '`', $sql);
+        }
+
         return preg_replace('/ (COLLATE|CHARSET|CHARACTER SET)[= ][A-Za-z0-9_]+/', '', $sql);
     }
 
-    private function fingerprintAll(string $schema): string
+    private function fingerprintAll(string $prefix): string
     {
         $all = [];
 
         foreach (self::TABLES as $table) {
-            $all[$table] = $this->existsIn($schema, $table) ? $this->fingerprint($schema, $table) : null;
+            $all[$table] = $this->existsIn($prefix, $table) ? $this->fingerprint($prefix, $table) : null;
         }
 
         return json_encode($all);
@@ -381,7 +371,7 @@ class RestoreLiveFeatureTablesTest extends TestCase
 
     private function quoted(string $value): string
     {
-        return DB::connection()->getPdo()->quote($value);
+        return $this->job()->getPdo()->quote($value);
     }
 
     /** The listed tables, in the order the given statement mentions them. */

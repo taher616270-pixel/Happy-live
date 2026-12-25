@@ -9,7 +9,7 @@ const Color roomInfoText = ColorManager.black;
 /// stand off it (same idea as the asri profile).
 Color get roomInfoPageBg => PinnedColors.pageBg;
 
-/// Spacing unit of the whole screen (app#195).
+/// Spacing unit of the whole screen.
 double get roomInfoGap => 16.w;
 
 /// A white rounded card holding [children] separated by hairlines.

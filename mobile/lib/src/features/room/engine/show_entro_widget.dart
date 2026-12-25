@@ -58,7 +58,7 @@ class _ShowEntroWidgetState extends State<ShowEntroWidget>
 
     if (!isTypeMatch || image == null || image.isEmpty) {
       // No wabble (or one nothing can play): no banner at all. The chat line
-      // «X entered the room» already says it; a stand-in bar is worse (app#201).
+      // «X entered the room» already says it; a stand-in bar is worse.
       _noBanner = true;
       WidgetsBinding.instance.addPostFrameCallback((_) => _svgaFinished());
       return;

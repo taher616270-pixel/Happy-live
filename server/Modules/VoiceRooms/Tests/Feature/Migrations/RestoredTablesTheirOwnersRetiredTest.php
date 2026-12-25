@@ -11,51 +11,31 @@ use PHPUnit\Framework\Attributes\Group;
 
 /**
  * A clean install runs the wallet first and its drop of the company wallet history, then the rooms: the restore of the live tables builds the dropped table
- * again, with no owner. The follow-up migration removes it when it is empty and leaves it, with its rows, when it is not. Run in a throwaway database; its name starts with meow_restore_probe_, the only scratch name the test server's user may create.
+ * again, with no owner. The follow-up migration removes it when it is empty and leaves it, with its rows, when it is not. Run on throwaway tables in the job's own database (PlantsScratchTables): the test's user may not create a database.
  */
 #[Group('needs:PaymentGateways')]
 #[Group('needs:RoomTarget')]
-#[Group('needs:Wallet')]
 class RestoredTablesTheirOwnersRetiredTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
+    use \Modules\VoiceRooms\Tests\Support\PlantsScratchTables;
 
     private const CONNECTION = 'restored_tables_retired_test';
 
     private const PARENTS = ['users', 'rooms', 'payment_withdraw_types', 'payment_withdraw_fields'];
-
-    private string $reference;
-
-    private string $scratch;
-
-    private string $previousDefault;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->requireFeatures('PaymentGateways', 'RoomTarget', 'Wallet');
 
-        $this->previousDefault = config('database.default');
-        $base = config('database.connections.' . $this->previousDefault);
-        $this->reference = DB::getDatabaseName();
-        $this->scratch = 'meow_restore_probe_retired_' . bin2hex(random_bytes(4));
-
-        DB::statement('CREATE DATABASE `' . $this->scratch . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
-        foreach (self::PARENTS as $parent) {
-            DB::statement('CREATE TABLE `' . $this->scratch . '`.`' . $parent . '` LIKE `' . $this->reference . '`.`' . $parent . '`');
-        }
-
-        config([
-            'database.connections.' . self::CONNECTION => array_merge($base, ['database' => $this->scratch]),
-            'database.default' => self::CONNECTION,
-        ]);
+        // every table here goes through Schema / DB::table, which put the prefix on themselves: no raw SQL to point at the scratch
+        $this->plantScratchTables(self::CONNECTION, self::PARENTS, []);
     }
 
     protected function tearDown(): void
     {
-        config(['database.default' => $this->previousDefault]);
-        DB::purge(self::CONNECTION);
-        DB::statement('DROP DATABASE IF EXISTS `' . $this->scratch . '`');
+        $this->removeScratchTables(self::CONNECTION);
 
         parent::tearDown();
     }
@@ -134,7 +114,7 @@ class RestoredTablesTheirOwnersRetiredTest extends TestCase
 
     private function exists(string $table): bool
     {
-        return DB::select('SHOW TABLES FROM `' . $this->scratch . '` LIKE ' . DB::connection()->getPdo()->quote($table)) !== [];
+        return $this->scratchTableExists($table);
     }
 
     private function followUp(): Migration

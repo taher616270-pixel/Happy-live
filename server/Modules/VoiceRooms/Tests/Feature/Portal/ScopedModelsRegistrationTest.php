@@ -4,6 +4,7 @@ namespace Modules\VoiceRooms\Tests\Feature\Portal;
 
 use App\Support\Scope\ScopedModels;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * R1 (wave 6): the base owns only 'user' in ScopedModels; bd/bd_team (agencies), country_account (regions/countries) and
@@ -13,6 +14,9 @@ class ScopedModelsRegistrationTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
+    #[Group('needs:Bd')]
+    #[Group('needs:AdminPositions')]
+    #[Group('needs:AgencyApp')]
     public function test_the_booted_app_has_the_same_six_definitions_the_base_used_to_list(): void
     {
         $this->requireFeatures('Bd', 'AdminPositions', 'AgencyApp');

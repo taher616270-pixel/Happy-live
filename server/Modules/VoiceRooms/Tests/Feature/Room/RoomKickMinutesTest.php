@@ -17,7 +17,7 @@ use Modules\VoiceRooms\Providers\VoiceRoomsServiceProvider;
 use Tests\TestCase;
 
 /**
- * Owner rule 11-29 (tracker 144 / 154): a KICK takes the person out at once and he cannot come back for N minutes (N goes to the engine
+ * A KICK takes the person out at once and he cannot come back for N minutes (N goes to the engine
  * with the order: POST /rooms/ban with `duration`); a BAN takes him out at once and he cannot come back until it is lifted (the same call
  * without a duration, unbanned by DELETE /rooms/ban). The engine's "remove participant" is never the kick. Kick protection (VIP 9) and ban
  * protection (VIP 15) keep refusing.

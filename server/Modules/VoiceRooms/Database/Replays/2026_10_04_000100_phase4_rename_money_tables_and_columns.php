@@ -16,11 +16,11 @@ if (!class_exists('Phase4NameRenamer', false)) {
      *
      * - tables: RENAME TABLE (metadata only). Columns: ALTER ... ALGORITHM=INPLACE, LOCK=NONE, which errors instead of silently
      *   rebuilding a money table;
-     * - ONE honest exception, MySQL 8 only (measured on 8.4.5 with a client schema): a table that carries a CHECK constraint
+     * - ONE honest exception, MySQL 8 only: a table that carries a CHECK constraint
      *   (user_target_earnings and admin_users have json_valid(...)) refuses INPLACE and INSTANT for ANY column rename,
      *   RENAME COLUMN and CHANGE alike (error 1845). Those renames run as ALGORITHM=COPY, LOCK=SHARED (reads allowed, writes wait):
-     *   a real table rebuild, seconds at client sizes (<= ~10^4 rows), refused above MAX_COPY_ROWS. So the deploy still
-     *   needs the maintenance window the plan already asks for; it is not 'metadata only' on those tables;
+     *   a real table rebuild, seconds up to about 10^4 rows, refused above MAX_COPY_ROWS. So the update needs a
+     *   maintenance window; it is not 'metadata only' on those tables;
      * - idempotent: a rename whose old name is gone (or whose new name already exists) is skipped, so a half-failed
      *   run converges when it is run again; if BOTH names exist the table/column is inconsistent and it throws;
      * - MariaDB < 10.5.2 has no RENAME COLUMN: the column is changed with its full definition read from
@@ -151,7 +151,7 @@ if (!class_exists('Phase4NameRenamer', false)) {
 
                 return;
             } catch (QueryException $e) {
-                // MySQL 8 (measured on 8.4.5, a client schema): a table that carries a CHECK constraint (user_target_earnings and
+                // MySQL 8: a table that carries a CHECK constraint (user_target_earnings and
                 // admin_users have json_valid) refuses an in-place rename of ANY of its columns (error 1845). A rename that needs a
                 // table copy is safe on a small table, never on a big one: bounded by row count, and done ONCE for all the
                 // columns of the table.
@@ -216,12 +216,12 @@ if (!class_exists('Phase4NameRenamer', false)) {
 /*
  * Phase 4, tier A: money names in the database. No data is read, written or deleted. Names come from map() below (a copy of database/phase4-name-map.php, which the codemod and the tests read; a test pins the two equal).
  *
- * Tables: RENAME TABLE (metadata only). Columns: one ALTER per table, ALGORITHM=INPLACE, LOCK=NONE. EXCEPTION (MySQL 8, measured):
+ * Tables: RENAME TABLE (metadata only). Columns: one ALTER per table, ALGORITHM=INPLACE, LOCK=NONE. EXCEPTION (MySQL 8):
  * a table carrying a CHECK constraint (user_target_earnings, admin_users) refuses INPLACE, so ITS columns are renamed by ONE
- * ALGORITHM=COPY, LOCK=SHARED statement per table (a real rebuild, seconds at client sizes, refused above 1,000,000 rows):
- * deploy in the maintenance window. See Phase4NameRenamer (declared above).
+ * ALGORITHM=COPY, LOCK=SHARED statement per table (a real rebuild, refused above 1,000,000 rows):
+ * run it in a maintenance window. See Phase4NameRenamer (declared above).
  *
- * Order: the stored routine _SP_calculate_users_salaries (dead code, retired by the owner) is dropped first, then tables, then columns
+ * Order: the stored routine _SP_calculate_users_salaries (dead code) is dropped first, then tables, then columns
  * (the map keys columns by the NEW table name). It is NOT recreated. down() is the inverse and puts the old body back (OLD_PROCEDURE).
  * Index names keep their old text on purpose (MariaDB 10.4 has no RENAME INDEX).
  *
@@ -658,7 +658,7 @@ SQLBODY;
             \Phase4NameRenamer::dropRoutines($map['dropped_routines']);
             \Phase4NameRenamer::revertColumns($map['columns']);
             \Phase4NameRenamer::revertTables($map['tables']);
-            // the owner retired the procedure (dead code): up() only drops it; down() puts the OLD body back, on the old names
+            // the procedure is dead code: up() only drops it; down() puts the OLD body back, on the old names
             DB::statement(self::OLD_PROCEDURE);
         });
     }

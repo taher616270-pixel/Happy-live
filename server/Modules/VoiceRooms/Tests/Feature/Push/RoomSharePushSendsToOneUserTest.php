@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Modules\VoiceRooms\Services\RoomSharePush;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The share-a-room push to ONE device asked the base's Common::hasInPack for the colour-name pack, which moved to the mall (the call is
@@ -39,13 +40,11 @@ class RoomSharePushSendsToOneUserTest extends TestCase
         });
     }
 
+    #[Group('needs:Mall')]
     public function test_a_sender_with_the_colour_name_privilege_is_said_to_have_it_and_one_without_is_not(): void
     {
         // the colour name (type 18) is a behaviour privilege: the mall answers it from the VIP feature (vip.privilege_has), never from the packs
         // table, so the answer is made here at its source
-        if (! \App\Support\FeatureCalls::has('mall.has_in_pack')) {
-            $this->markTestSkipped('the Mall is not installed and open in this test environment: the answer without it is false, asserted above');
-        }
         config(['app.projectName' => 'qa-project']);
         Cache::put('firebase_google_access_token', 'qa-token', 600);
         Http::fake(['fcm.googleapis.com/*' => Http::response(['name' => 'projects/qa/messages/2'], 200)]);

@@ -31,7 +31,7 @@ class AppRoomSpec {
 
   /// Added to the seat name's font size on top of the size the seat metrics
   /// derive, so the name can grow without resizing the seat. The base is one
-  /// step above the metrics' size for every client (app#109); a variant sets
+  /// step above the metrics' size for every client; a variant sets
   /// the total step it wants, not an extra step on top of this one.
   final double seatNameFontStep;
 

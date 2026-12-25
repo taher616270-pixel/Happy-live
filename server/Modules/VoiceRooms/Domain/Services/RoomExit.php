@@ -43,6 +43,7 @@ class RoomExit
 
         $user->now_room_uid = 0;
         $user->save();
+        \Modules\VoiceRooms\Support\RoomDoor::left((int) $room->id, (int) $user->id);
 
         // leaving the room also leaves the live team PK he is in (nothing without the live team PK add-on)
         \App\Support\FeatureCalls::call('live_team_pk.leave_room', null, $room);

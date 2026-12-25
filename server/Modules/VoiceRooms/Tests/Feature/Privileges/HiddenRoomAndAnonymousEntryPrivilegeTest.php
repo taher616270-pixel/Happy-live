@@ -13,9 +13,10 @@ use Modules\VoiceRooms\Entities\Room;
 use Modules\VoiceRooms\Providers\VoiceRoomsServiceProvider;
 use Modules\VoiceRooms\Support\VipRoomPrivileges;
 use Tests\Feature\Regression\RegressionTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Owner decision 11-16: VIP privileges 16 (hidden room) and 17 (anonymous entry) work inside the rooms again, each registered by the rooms
+ * VIP privileges 16 (hidden room) and 17 (anonymous entry) work inside the rooms again, each registered by the rooms
  * and asked with `vip.privilege_has`. The holder through his level is hidden, the one without is not, and with the kind unregistered
  * (the rooms feature closed) the level row changes nothing.
  */
@@ -45,7 +46,8 @@ class HiddenRoomAndAnonymousEntryPrivilegeTest extends RegressionTestCase
     /** one level that carries the kind, as [its id, its level number] */
     private function level(int $type): array
     {
-        $level = random_int(100, 900000);
+        // a level no row holds yet: o_vips.level is unique, and a random pick could meet one already there
+        $level = max(100, (int) DB::table('o_vips')->max('level') + 1);
         $vipId = (int) DB::table('o_vips')->insertGetId([
             'level' => $level, 'name' => 'L' . $level, 'img' => 'q.png', 'price' => 1, 'expire' => 30,
             'created_at' => now(), 'updated_at' => now(),

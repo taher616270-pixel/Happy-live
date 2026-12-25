@@ -11,8 +11,8 @@ class ActiveCountry {
   final String? flag;
   final int rooms;
 
-  /// The countries of the answer's `data`, in the server's order, without a row that has no id or no name and without an excluded region (owner rule:
-  /// the server leaves it out and the reader does too, through the app's one filter, so an old answer cannot bring it back).
+  /// The countries of the answer's `data`, in the server's order, without a row that has no id or no name and without an excluded region
+  /// (the server leaves it out and the reader does too, through the app's one filter, so an old answer cannot bring it back).
   static List<ActiveCountry> listFrom(Object? data) {
     if (data is! List) return const [];
     final out = <ActiveCountry>[];
@@ -30,13 +30,15 @@ class ActiveCountry {
 
 /// `GET room-countries?with_rooms=1`: the countries with an open room now. The network is handed in, so a test can see the path.
 class RoomActiveCountriesApi {
-  RoomActiveCountriesApi([DioFactory? dio]) : _dio = dio ?? DioFactory();
+  RoomActiveCountriesApi([ApiClient? api]) : _api = api ?? ApiClient();
 
-  final DioFactory _dio;
+  final ApiClient _api;
 
   Future<List<ActiveCountry>> fetch() async {
-    final response = await _dio.get(RoomEndPoints.activeCountries);
-    final body = response.data;
-    return ActiveCountry.listFrom(body is Map ? body['data'] : null);
+    final result = await _api.get(RoomEndPoints.activeCountries);
+    return result.fold((failure) => throw failure, (response) {
+      final body = response.data;
+      return ActiveCountry.listFrom(body is Map ? body['data'] : null);
+    });
   }
 }

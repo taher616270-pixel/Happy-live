@@ -4,7 +4,6 @@ import 'package:general/src/features/room/presentation/room_card/card_live_widge
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/user_search/user_search.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 import 'package:general/src/features/room/presentation/home_rooms/enter_audio_room.dart';
 import 'package:general/src/features/room/room_card_looks.dart';
@@ -151,7 +150,7 @@ class _HeaderTabsRelatedBodyState extends State<HeaderTabsRelatedBody>
           },
         ),
 
-        8.hBox,
+        AppSpace.sm.hBox,
 
         // ─── Tab Content ─────────────────────────────
         Expanded(
@@ -223,7 +222,7 @@ class _HeaderTabsRelatedBodyState extends State<HeaderTabsRelatedBody>
                   color: ColorManager.primary,
                   size: 60.h,
                 ),
-                16.hBox,
+                AppSpace.lg.hBox,
                 Text(
                   HomeLooksStrings.roomsEmptyLabel.tr(),
                   style: TextStyle(

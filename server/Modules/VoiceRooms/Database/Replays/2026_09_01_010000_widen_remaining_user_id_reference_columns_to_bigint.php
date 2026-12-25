@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\Schema;
 /**
  * Follow-up to 2026_08_31_220000_widen_user_id_reference_columns_to_bigint.php,
  * which fixed the same users.id (bigint unsigned) vs INT mismatch for
- * charges/gift_logs and explicitly deferred the rest of the schema
- * ("~50 other user-id-referencing INT columns ... out of this migration's
- * scope"). This migration widens that remaining set.
+ * charges/gift_logs. This migration widens the rest of the schema.
  *
  * Columns were found by querying information_schema.COLUMNS for
  * DATA_TYPE='int' and manually reviewing every hit whose name suggested a
@@ -29,7 +27,7 @@ use Illuminate\Support\Facades\Schema;
  *     codebase has competing relations (Agency/User treat it as users.id,
  *     Admin/PreviewAdmin treat it as admin_users.id) and Admin::agencies()
  *     is explicitly commented "agency_manger_id is unpopulated today" --
- *     genuinely ambiguous/dead, reported separately rather than guessed at.
+ *     ambiguous, so they stay as they are.
  *
  * Two columns keep a non-NULL DEFAULT today (official_messages.user_id,
  * users.now_room_uid both default 0) and restate it explicitly, since
@@ -50,11 +48,8 @@ use Illuminate\Support\Facades\Schema;
  * play_num_logs, profile_visitors, search_histories, store_logs, off_reads,
  * pack_logs.
  *
- * Measured on all installed server databases and a reference install before this shipped:
- * the largest of these tables held 77 rows and the whole set was under one
- * megabyte, so no window was needed. That will not stay true forever --
- * re-check information_schema.TABLES.TABLE_ROWS on the target database
- * before running this against an installation with real traffic.
+ * Small tables need no window: check information_schema.TABLES.TABLE_ROWS
+ * on the target database before running this against one with real traffic.
  *
  * Idempotent: each column is only altered if it is not already bigint.
  * down() only reverts a column to its original (int) type if no existing

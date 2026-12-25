@@ -1,5 +1,7 @@
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter/rendering.dart';
+import 'package:general/src/core/base/slots.dart' show HomeActionPlacement, homeActions;
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/widgets/home_actions_row.dart';
 import 'package:general/src/features/room/home_looks/shared/themed_home_page.dart';
@@ -8,9 +10,9 @@ import 'package:general/src/features/room/home_looks/mico/mico_band.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_palette.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// The mico home header: the tab words on the leading side (the active one heavier, with a short bar under it), and the actions features
-/// registered (start a live, the ranking trophy) plus search on the trailing side. Every ink is a panel role: it sits on the band
-/// ([MicoBand]): white with a soft shadow (the one header that drops the 4.5:1 rule, owner 2026-11-23), and its weaker form for the tabs not selected.
+/// The mico home header (the broadcast page): the tab words on the leading side (the active one heavier, with a short bar under it), and on the
+/// trailing side the live camera, search and the actions features registered (the ranking trophy), see [MicoHeaderActions]. Every ink is a panel role: it sits on the band
+/// ([MicoBand]): white with a soft shadow (the one header that drops the 4.5:1 rule), and its weaker form for the tabs not selected.
 ///
 /// The strip drives the parent [TabController] and reads its labels from the page ([HomeTabLabels]: the shared names, or the ones the home gives its tabs), so the tabs it shows and their order
 /// cannot drift from the page's index maths: a panel that switches audio rooms or live off drops the words here with no edit.
@@ -41,41 +43,123 @@ class MicoHeaderBar extends StatelessWidget {
           ),
           // the strip's own 6 of air; the cell brings the other 6, so the strip keeps 12 from the first action
           SizedBox(width: MicoActionCell.air.w),
-          Semantics(
-            button: true,
-            child: InkResponse(
-              onTap: () => Navigator.pushNamed(context, Routes.searchScreen),
-              child: MicoActionCell(
-                key: const ValueKey('mico_search'),
-                child: MicoArtwork(RoomAssets.micoSearch, ink: MicoBand.ink == MicoPalette.onBand ? null : MicoBand.ink, fallback: Icon(Icons.search, color: ink, size: 24.h, shadows: MicoBand.shadows)),
-              ),
-            ),
-          ),
-          HomeActionsRow(
-            color: ink,
-            size: 24.h,
-            // the design draws them search, the crown, then the create button last (a plus on the voice list); the features' own order is theirs and is not touched
-            // the room's create button is the Audio page's, and the live camera is the broadcast page's (owner 11-29: two icons, two pages)
-            exclude: const {'start_live'},
-            glyphs: {
-              'ranking':
-                  // The ranking feature draws its own 48 button and puts the glyph in a [size] box: the picture is let out of that box to its own 30, as the other two
-                  // are (inside a cell it was scaled down with the cell to about 15, the owner's "the trophy is very small").
-                  (color, size) => SizedBox(
-                    key: const ValueKey('mico_ranking'),
-                    width: size,
-                    height: size,
-                    child: OverflowBox(
-                      maxWidth: MicoArtwork.artSize.h,
-                      maxHeight: MicoArtwork.artSize.h,
-                      child: MicoArtwork(RoomAssets.micoRanking, fallback: Icon(Icons.emoji_events, color: color, size: size)),
-                    ),
-                  ),
-            },
-          ),
+          // this page is the broadcasts': its opener is the live feature's go-live camera
+          const MicoHeaderActions(opener: MicoLiveOpener()),
         ],
       ),
     );
+  }
+}
+
+/// The trailing side of a mico page header, the same on the broadcast page ([MicoHeaderBar]) and on the Audio page: the page's own [opener] first (the live camera on the broadcast page, the room house on the Audio page), then search, then the
+/// actions the features registered for the header (the ranking trophy). Each is a 48 cell, so their centres are 48 apart.
+class MicoHeaderActions extends StatelessWidget {
+  const MicoHeaderActions({super.key, required this.opener});
+
+  final Widget opener;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = MicoBand.ink;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        opener,
+        Semantics(
+          button: true,
+          child: InkResponse(
+            onTap: () => Navigator.pushNamed(context, Routes.searchScreen),
+            child: MicoActionCell(
+              key: const ValueKey('mico_search'),
+              child: MicoArtwork(RoomAssets.micoSearch, ink: MicoBand.ink == MicoPalette.onBand ? null : MicoBand.ink, fallback: Icon(Icons.search, color: ink, size: 24.h, shadows: MicoBand.shadows)),
+            ),
+          ),
+        ),
+        HomeActionsRow(
+          color: ink,
+          size: 24.h,
+          // the room's button is the Audio page's opener, not one of the header's actions
+          exclude: const {'start_live'},
+          glyphs: {
+            'ranking':
+                // The ranking feature draws its own 48 button and puts the glyph in a [size] box: the picture is let out of that box to its own 30, as the other two
+                // are (inside a cell it was scaled down with the cell to about 15, the owner's "the trophy is very small").
+                (color, size) => SizedBox(
+                  key: const ValueKey('mico_ranking'),
+                  width: size,
+                  height: size,
+                  child: OverflowBox(
+                    maxWidth: MicoArtwork.artSize.h,
+                    maxHeight: MicoArtwork.artSize.h,
+                    child: MicoArtwork(RoomAssets.micoRanking, fallback: Icon(Icons.emoji_events, color: color, size: size)),
+                  ),
+                ),
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// The opener of the broadcast page: the live feature's go-live button, read from the actions by its id (the rooms do not import the live feature), in a
+/// mico cell with the mico camera as its picture. The live feature's own builder decides what a tap does and whether it is there at all (nothing while
+/// the feature is closed, and then no cell either); the panel's upload for its key (`live.home.start_live_broadcast`) is drawn over the camera.
+class MicoLiveOpener extends StatelessWidget {
+  const MicoLiveOpener({super.key});
+
+  /// The id the live feature registers its go-live button under (a page-header action).
+  static const String actionId = 'start_live_broadcast';
+
+  @override
+  Widget build(BuildContext context) => HomeActionsRow(
+        placement: HomeActionPlacement.pageHeader,
+        color: MicoBand.ink,
+        size: 24.h,
+        exclude: {for (final action in homeActions.all) if (action.id != actionId) action.id},
+        glyphs: const {actionId: micoStartLiveGlyph},
+        cell: (action) => MicoActionSlot(child: action),
+      );
+}
+
+/// A [MicoActionCell] for an action that may draw nothing (a feature's button before its data is in, or while it is off): the cell's 48 while the
+/// action has a size, nothing at all while it has none, so an action that is not there leaves no gap. The action keeps its own size in the middle of
+/// the cell, so a picture the panel uploads over it takes the action's box (the 30 of the picture) and not the whole cell.
+class MicoActionSlot extends SingleChildRenderObjectWidget {
+  const MicoActionSlot({super.key, required Widget super.child});
+
+  Size get _cell => Size(MicoActionCell.size.h + 2 * MicoActionCell.air.w, MicoActionCell.touchHeight);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderMicoActionSlot(_cell);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderMicoActionSlot renderObject) => renderObject.cell = _cell;
+}
+
+class RenderMicoActionSlot extends RenderShiftedBox {
+  RenderMicoActionSlot(this._cell) : super(null);
+
+  Size _cell;
+  set cell(Size value) {
+    if (_cell == value) return;
+    _cell = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.constrain(Size.zero);
+      return;
+    }
+    child.layout(BoxConstraints.loose(Size(MicoActionCell.size.h, _cell.height)), parentUsesSize: true);
+    if (child.size.isEmpty) {
+      size = constraints.constrain(Size.zero);
+      return;
+    }
+    size = constraints.constrain(_cell);
+    (child.parentData! as BoxParentData).offset = Offset((size.width - child.size.width) / 2, (size.height - child.size.height) / 2);
   }
 }
 
@@ -108,7 +192,7 @@ class MicoArtwork extends StatelessWidget {
 
   static const double artSize = 30;
 
-  /// How a header action is drawn: the picture as it is, with no shadow under it (the real MICO draws none; a shadow drawn round its box would be a square, so
+  /// How a header action is drawn: the picture as it is, with no shadow under it (a shadow drawn round its box would be a square, so
   /// none is made of the picture either).
   @override
   Widget build(BuildContext context) {
@@ -196,6 +280,7 @@ abstract final class MicoTabFade {
 /// cut), and a change of the active tab scrolls that tab into view.
 class MicoTabStrip extends StatefulWidget {
   const MicoTabStrip({
+    super.key,
     required this.controller,
     required this.labels,
     required this.ink,
@@ -212,7 +297,7 @@ class MicoTabStrip extends StatefulWidget {
   /// The ink of a tab that is not selected: [ink] weakened as far as it still reads on the band ([MicoBand.fadedInk]).
   final Color idle;
 
-  /// The air between two words, and the sizes of the active word and of the others, in dp (a home that has less room for its strip, V-One, narrows them).
+  /// The air between two words, and the sizes of the active word and of the others, in dp (a home that has less room for its strip, the V-One theme's, narrows them).
   final double gap;
   final double activeSize;
   final double idleSize;
@@ -238,10 +323,10 @@ class MicoTabStripState extends State<MicoTabStrip> {
   }
 
   @override
-  void didUpdateWidget(covariant MicoTabStrip old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller) {
-      old.controller.removeListener(_reveal);
+  void didUpdateWidget(covariant MicoTabStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_reveal);
       widget.controller.addListener(_reveal);
     }
     if (_keys.length != widget.labels.length) {
@@ -402,8 +487,17 @@ class MicoTabStripState extends State<MicoTabStrip> {
   }
 }
 
-/// The glyph of the room's create button (the plus on the voice list), the Audio page's.
-Widget micoStartRoomGlyph(Color color, double size) => MicoActionCell(
-      key: const ValueKey('mico_start_room'),
-      child: MicoArtwork(RoomAssets.micoStartLive, fallback: Icon(Icons.add_circle_outline, color: MicoBand.cameraInk, size: size)),
+/// The glyph of the room's button (the user's own room), the Audio page's opener: the house.
+Widget micoStartRoomGlyph(Color color, double size) => _micoOpenerArt(const ValueKey('mico_start_room'), RoomAssets.naddyOpenRoom, Icons.home_outlined);
+
+/// The glyph of the live feature's go-live button, the broadcast page's opener: the mico camera.
+Widget micoStartLiveGlyph(Color color, double size) => _micoOpenerArt(const ValueKey('mico_start_live'), RoomAssets.micoStartLive, Icons.videocam_rounded);
+
+/// An opener's picture: the 30 of the design in the middle of a box as high as a finger's target. The panel's upload is laid over this box and fitted
+/// in it, so an uploaded icon comes out at the same 30 as search and the trophy (put in a [MicoActionSlot], never in a whole cell).
+Widget _micoOpenerArt(Key key, String asset, IconData glyph) => SizedBox(
+      key: key,
+      width: MicoArtwork.artSize.h,
+      height: MicoActionCell.touchHeight,
+      child: Center(child: MicoArtwork(asset, fallback: Icon(glyph, color: MicoBand.cameraInk, size: 24.h))),
     );

@@ -8,7 +8,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 import 'package:general/src/features/room/room_card_looks.dart';
 
-/// Zujaji (NEXO) "Popular" chip body — the 2-column room grid with the
+/// Zujaji "Popular" chip body — the 2-column room grid with the
 /// "POPULAR EVENTS" banner slot on top ([CarouselWidget] bound to
 /// [GetCarouselBloc]'s `homeMiddle` source, same as HeaderTabsTrendingBody).
 /// Includes the shared [TopCountriesBar] (countries with the most active
@@ -86,8 +86,8 @@ class _ChipFiltersTrendingBodyState extends State<ChipFiltersTrendingBody>
                     : state.popularScrollCtrl,
                 scrollCacheExtent: const ScrollCacheExtent.pixels(250),
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: const PlaceView('banners.strip', args: {'place': 'rooms_list'}),
+                  const SliverToBoxAdapter(
+                    child: PlaceView('banners.strip', args: {'place': 'rooms_list'}),
                   ),
                   SliverToBoxAdapter(
                     child: Padding(

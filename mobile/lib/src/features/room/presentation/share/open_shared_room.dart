@@ -50,6 +50,10 @@ Future<void> openSharedRoomFromChat(String id) async {
   );
 }
 
+/// The live feature before 1.0.128 sent a broadcast as a room, with the stream's number where the room's goes. Only the folder of its cover tells them
+/// apart (a broadcast that had no cover of its own has none to tell).
+final RegExp _broadcastCover = RegExp(r'(^|/)streams/[^/]+$');
+
 /// One instance for the whole run: registering a second, different object under
 /// the same id (a container rebuild runs the module again) is refused.
 final PlaceEntry roomSharedItemOpener = PlaceEntry(
@@ -59,5 +63,23 @@ final PlaceEntry roomSharedItemOpener = PlaceEntry(
     'prefix': 'share_room:',
     'label': () => RoomStrings.room.tr(),
     'open': (BuildContext _, String id) async => openSharedRoomFromChat(id),
+    // How the chat draws it inside a message (title: the room's name, cover: the picture sent with it). Without it the chat shows the wire.
+    'card': (String title, String? cover, VoidCallback? onTap) {
+      final broadcast = cover != null && _broadcastCover.hasMatch(cover);
+      final name = title.trim().isEmpty && !broadcast ? RoomStrings.room.tr() : title;
+      return AppMediaShareCard(
+        title: name,
+        showPlay: broadcast,
+        thumbnail: cover == null || cover.isEmpty
+            ? ColoredBox(
+                color: AppRole.surfaceSunken,
+                child: const Center(child: AppIcon(Icons.mic_rounded, tone: AppIconTone.secondary)),
+              )
+            : ImageViewWidget(url: EndPoints.getImage(cover), boxFit: BoxFit.cover),
+        // the number is a stream's: the room that has the same number is somebody else's
+        onTap: broadcast ? null : onTap,
+        semanticLabel: broadcast ? name : '${RoomStrings.room.tr()} $name',
+      );
+    },
   },
 );

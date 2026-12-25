@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Log;
  * branch. That is the wrong place, for two reasons that have nothing to do
  * with taste:
  *
- *  1. Volume. #196 measured 94 deferred events/day, and a network call per
+ *  1. Volume. 94 deferred events/day were measured, and a network call per
  *     event would add load to a path that is not ours to slow down.
  *  2. Blast radius. The webhook must answer 200 no matter what — the engine
  *     retries any non-2xx into a dead-letter queue. A probe living inside that
@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\Log;
  * schedule rather than whatever the engine happens to send.
  *
  * OFF BY DEFAULT. It reports nothing anywhere until UTD_STREAM_SEAT_PROBE is
- * turned on, so it can ship to all five deployments and be enabled on one.
+ * turned on, so it can ship to every install and be enabled on one.
  */
 class ProbeSeatMirror extends Command
 {
@@ -132,8 +132,8 @@ class ProbeSeatMirror extends Command
             $seats = $probe->normalizeSeats(app(\Modules\VoiceRooms\Contracts\StreamEngine::class)->getRoomSeats($roomName));
             $stage = $probe->normalizeStage(app(\Modules\VoiceRooms\Contracts\StreamEngine::class)->getRoomStage($roomName));
 
-            // The LIVE store, not room_microphones. Measured 2026-09-23:
-            // room_microphones is empty on all five deployments and MAX(id)=0
+            // The LIVE store, not room_microphones. Measured:
+            // room_microphones is empty on every install and MAX(id)=0
             // (never written to once), while rooms.microphone is populated on
             // 100% of rooms. Comparing against the empty table would report
             // every occupied engine seat as drift and mean nothing.
@@ -177,8 +177,8 @@ class ProbeSeatMirror extends Command
      * How many rows `room_microphones` holds for this room.
      *
      * Kept in the report as a third column so "the table is dead" stays a
-     * measured number rather than a claim. Measured 2026-09-23: zero on every
-     * deployment, with MAX(id)=0 — the auto-increment has never been used, so
+     * measured number rather than a claim. Measured: zero on every
+     * install, with MAX(id)=0 — the auto-increment has never been used, so
      * it is not that the rows were cleared, it is that none were ever written.
      * Its only writer, RoomMicrophoneRepository, has no callers at all.
      */

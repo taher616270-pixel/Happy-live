@@ -1,10 +1,7 @@
-import 'package:intl/intl.dart' show Bidi;
 import 'package:general/src/components/id_look/decorated_id_view.dart';
 import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/widgets/public_id/public_id_view.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:general/src/features/room/room.dart';
 
 class OwnerOfRoom extends StatelessWidget {

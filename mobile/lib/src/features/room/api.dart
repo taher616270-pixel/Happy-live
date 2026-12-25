@@ -127,7 +127,7 @@ final roomSeatModeSlot =
 
 /// What an addon drawing on a seat is told: whose seat it is and the size of the avatar on it.
 class RoomSeatContext {
-  const RoomSeatContext({required this.userId, required this.avatarSize, this.stacked = false, this.party = false, this.compact = false, this.diamond = false});
+  const RoomSeatContext({required this.userId, required this.avatarSize, this.stacked = false, this.party = false, this.compact = false, this.levelWidth, this.diamond = false});
 
   final String userId;
   final double avatarSize;
@@ -141,8 +141,12 @@ class RoomSeatContext {
   /// The party capsule of a dense mode (Star 40): 4 dp of padding and 2 dp before the count, so a count like 4.6k stays in the narrow column.
   final bool compact;
 
-  /// The Star modes' counter: the same total as the charisma capsule, drawn as a plain `N` and the icon of the charisma level (no capsule, no heart), shown only while the
-  /// room's charisma is open, like every other look of it.
+  /// The width the seat has for the picture of the charisma level, when it does not follow the face (the Star modes' narrow columns, where a worn frame makes
+  /// the face smaller); null lets the badge take it from [avatarSize].
+  final double? levelWidth;
+
+  /// No longer set by the rooms: [levelWidth] took its place. It stays, false, so an app built with an older charisma addon that reads it still compiles.
+  @Deprecated('The rooms no longer set it; read levelWidth. It will be removed in a later version.')
   final bool diamond;
 }
 
@@ -174,7 +178,7 @@ class RoomBarButton {
   final bool keepsBarPlace;
 
   /// True: in a compact bottom bar (the mico room) this button stays in the bar, before the microphone; the others are tiles of the tools sheet. A tool that has a button
-  /// in the bar has no tile in the sheet (owner 11-27: "why repeat").
+  /// in the bar has no tile in the sheet.
   final bool staysInCompactBar;
 
   /// What tells the bar to build again (a button whose [build] answer changes while the room is open: null now, a widget later). Null: nothing.

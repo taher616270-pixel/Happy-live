@@ -16,12 +16,7 @@ use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Tests\Support\FakesRoomCoverUpload;
 use Tests\TestCase;
 
-/**
- * isBlocked(int|string) let PHP coerce the value before the gate looked at it:
- * 3.5 became 3 and passed, then MySQL rounded the stored value to 4 (a removed
- * mode); 6.5 with mode 7 closed was stored as 7; an array was a TypeError, i.e.
- * a 500. Every writer of rooms.mode is covered.
- */
+/** Every writer of rooms.mode takes a whole number of a known mode and nothing else: a fraction, a text or a list is refused, and nothing is stored. */
 class RoomModeValueShapeTest extends TestCase
 {
     use DatabaseTransactions;
@@ -43,11 +38,11 @@ class RoomModeValueShapeTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'settings', 'room_microphones'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 

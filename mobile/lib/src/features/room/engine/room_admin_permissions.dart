@@ -2,8 +2,8 @@ import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
 
-/// The complete inventory of admin powers in rooms AND lives (owner spec
-/// 2026-06-11). The owner picks a subset when assigning an admin; a null
+/// The complete inventory of admin powers in rooms AND lives. The
+/// owner picks a subset when assigning an admin; a null
 /// stored set means ALL powers (legacy admins / "select all").
 class RoomAdminPermissions {
   const RoomAdminPermissions._();
@@ -81,7 +81,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
     ...(widget.initial ?? RoomAdminPermissions.all.map((p) => p.$1)),
   };
 
-  bool get _all => _selected.length == RoomAdminPermissions.all.length;
+  bool get _all => RoomAdminPermissions.all.every((p) => _selected.contains(p.$1));
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +94,9 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
         context,
         (permissions: _all ? null : _selected.toList()),
       ),
-      child: SizedBox(
+      // Flexible: the scroll takes the room the screen leaves, so the Save and Cancel buttons under it stay on screen.
+      child: Flexible(
+       child: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
           child: Column(
@@ -132,6 +134,7 @@ class _PermissionsDialogState extends State<_PermissionsDialog> {
             ],
           ),
         ),
+       ),
       ),
     );
   }

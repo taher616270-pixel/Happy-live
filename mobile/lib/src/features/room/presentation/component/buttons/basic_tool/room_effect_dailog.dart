@@ -1,6 +1,5 @@
 import 'package:general/src/components/utd_stream/room_user_fields.dart';
 import 'package:general/src/features/room/room_strings.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/components/utd_stream/close_effect_entity.dart';
 import 'package:general/src/features/room/presentation/manager/clear_mode_manager/clear_mode_bloc.dart';

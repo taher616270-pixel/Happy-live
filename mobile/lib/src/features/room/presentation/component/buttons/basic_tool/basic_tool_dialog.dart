@@ -2,8 +2,6 @@ import 'package:general/src/features/room/room_controls_looks.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_assets.dart';
-import 'package:general/src/features/room/room_scene.dart';
-import 'package:general/src/features/room/engine/room_admin_permissions.dart';
 import 'package:general/src/features/room/presentation/room_clear_chat.dart';
 import 'package:collection/collection.dart';
 import 'package:general/src/core/index.dart';
@@ -14,7 +12,6 @@ import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/room.dart';
 
 import '../../../manager/check_admin_owner_manager/check_admin_owner_bloc.dart';
-import 'package:general/src/core/services/connectivity_service.dart';
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/presentation/component/room_header/room_share_action.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
@@ -168,7 +165,11 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           title: RoomStrings.micMode.tr(),
           image: RoomAssets.micMode,
           needsEngine: true,
-          isVisible: (context, widget) => widget.ownerId == widget.userId,
+          // the owner; an admin too when a scene mode can run here (it is the only mode an admin changes)
+          isVisible: (context, widget) =>
+              widget.ownerId == widget.userId ||
+              (RoomSession.instance.adminsInRoom.containsKey(widget.userId) &&
+                  roomSceneModes.visible().any((m) => m.available(widget.roomData.id.toString()))),
           onTap: () {
             Navigator.pop(context);
             final ctx = navKey.currentContext;
@@ -276,7 +277,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
               : RoomStrings.lockComments.tr(),
           image: RoomAssets.closeComments,
           height: 25.h,
-          // locking the comments is the owner's and any admin's (owner decision 11-27)
+          // locking the comments is the owner's and any admin's
           isVisible: (context, widget) => widget.ownerId == widget.userId || widget.isAdmin,
           onTap: () {
             if (RoomData.instance.isCommentsClosed.value) {
@@ -341,8 +342,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
       padding: context.paddingSymmetric(horizontal: 10),
       decoration: BoxDecoration(
         // Translucent black, not the themed card surface: the sheet sits over
-        // the owner's room background and a white slab hid it (owner,
-        // 2026-09-16 -- this restores what the theme pass had replaced).
+        // the owner's room background and a white slab hid it.
         color: PinnedColors.sheet,
         borderRadius: BorderRadius.only(
           topRight: Radius.circular(AppRadius.md.r),
@@ -380,7 +380,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
                   ),
                   // Tools, then the other features' tools last — plus the speaker in front when it
                   // shows. Counting the speaker is what keeps games reachable:
-                  // without it the last index was never built (#22).
+                  // without it the last index was never built.
                   itemCount: leadTiles.length + tools.length + extraTools.length + barButtons.length + (hasSpeaker ? 1 : 0),
                   itemBuilder: (context, cell) {
                     if (cell < leadTiles.length) return Center(child: leadTiles[cell]);
@@ -429,7 +429,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
                     // The label used to be computed once, when the sheet was
                     // built, and the tile only listened when its TRANSLATED
                     // title contained the English key "Comments" — never in
-                    // Arabic. Now the tool names what it listens to (#23).
+                    // Arabic. Now the tool names what it listens to.
                     final listenTo = tool.listenTo;
                     if (listenTo != null) {
                       return ValueListenableBuilder<bool>(

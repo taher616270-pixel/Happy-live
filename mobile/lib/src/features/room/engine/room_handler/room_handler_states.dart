@@ -11,10 +11,13 @@ class InitialHandlerRoomStates extends RoomHandlerStates {
 class EnterRoomErrorMessageState extends RoomHandlerStates {
   final String errorMessage;
 
-  EnterRoomErrorMessageState({required this.errorMessage});
+  /// The room is locked and no password was sent with the entry.
+  final bool needsPassword;
+
+  EnterRoomErrorMessageState({required this.errorMessage, this.needsPassword = false});
 
   @override
-  List<Object?> get props => [errorMessage];
+  List<Object?> get props => [errorMessage, needsPassword];
 }
 
 class EnterRoomLaoding extends RoomHandlerStates {

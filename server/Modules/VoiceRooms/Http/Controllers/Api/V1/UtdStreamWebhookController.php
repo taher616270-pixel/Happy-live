@@ -7,8 +7,11 @@ use App\Helpers\Common;
 use App\Http\Controllers\Controller;
 use Modules\VoiceRooms\Events\UtdStreamWebhookReceived;
 use Modules\VoiceRooms\Entities\LiveTime;
+use Modules\VoiceRooms\Entities\Room;
+use Modules\VoiceRooms\Services\RoomHands;
 use Modules\VoiceRooms\Domain\Services\RoomOccupancyReconciler;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 
 class UtdStreamWebhookController extends Controller
@@ -66,7 +69,7 @@ class UtdStreamWebhookController extends Controller
                 'pk_ended',
                 'pk_invited' => null,
 
-                // Deferred (#196), not unknown — reason 1 of 3: stage_* (six
+                // Deferred, not unknown — reason 1 of 3: stage_* (six
                 // events). Live-room "stage" invites already run end-to-end on
                 // the UTD Stream package's own protocol (data-channel
                 // `_speaker_invitation` + inviteToSpeak/acceptInvitation/
@@ -81,7 +84,7 @@ class UtdStreamWebhookController extends Controller
                 'stage_invitation_declined',
                 'stage_invitation_accepted' => Log::debug('UTD-Stream webhook deferred: no backend stage contract yet', ['event' => $event, 'data' => $data]),
 
-                // Deferred (#196), not unknown — reason 2 of 3: seat_* (four
+                // Deferred, not unknown — reason 2 of 3: seat_* (four
                 // events). Different reason than stage_*: mic seats already have
                 // a working owner at runtime — the kit manages them through its
                 // own `_seat_update` protocol, which is what writes
@@ -90,13 +93,13 @@ class UtdStreamWebhookController extends Controller
                 // which side is authoritative, creates a second source of truth
                 // for the same seat — the exact trap already hit twice (two
                 // settings stores, two withdrawal systems). Do not write
-                // room_microphones from here.
+                // room_microphones from here. (participant_left only lets go of the seat of a user the engine no longer has: freeTheSeatOf.)
                 'seat_taken',
                 'seat_left',
                 'seat_locked',
                 'seat_unlocked' => Log::debug('UTD-Stream webhook deferred: seat state is owned by the kit protocol', ['event' => $event, 'data' => $data]),
 
-                // Deferred (#196), not unknown — reason 3 of 3:
+                // Deferred, not unknown — reason 3 of 3:
                 // participant_role_changed changes a permission, and its payload
                 // carries role.changed_by/role.reason — meaning the role
                 // decision was already made somewhere else. Unclear whether this
@@ -144,7 +147,7 @@ class UtdStreamWebhookController extends Controller
         // ends, clear local occupancy and flip is_live off. Same reconciler used
         // by the rooms:sync-occupancy command — no duplicated logic.
         //
-        // Also handles live_ended (#196): identical payload shape
+        // Also handles live_ended: identical payload shape
         // (room.name/room.sid/participant.identity/participant.reason per
         // utdsoftware.com/ar/developers/webhooks) and identical meaning — the
         // broadcast is over. Closes the "viewer stuck in a finished live" gap
@@ -176,6 +179,7 @@ class UtdStreamWebhookController extends Controller
         }
 
         app(RoomOccupancyReconciler::class)->addParticipant($room, $userId);
+        $this->rememberTheSession($room, $userId, $data);
 
         // A media token minted before a ban still opens the room: apply the ban the moment he arrives.
         try {
@@ -209,13 +213,67 @@ class UtdStreamWebhookController extends Controller
         }
 
         app(RoomOccupancyReconciler::class)->removeParticipant($room, $userId);
+        $this->freeTheSeatOf($room, $userId, $data);
+    }
+
+    /**
+     * The engine says this user is no longer in the room, so the seat of the rooms' mirror (`room_microphones`) he still holds is let go, the way
+     * the quit-room path lets it go. A user who leaves with the app (not by its exit) never calls the server, and a crash never does either: without
+     * this the mirror kept him on a seat the engine no longer has. It follows the engine and never writes a seat the engine did not drop (the seat_*
+     * events stay with the kit). The webhook owes the engine a 200: a failure is logged (error level: the clients log errors only), not thrown.
+     *
+     * There is no grace period and no second question to the engine before it lets go (the event is the engine's own word, and a network call inside the
+     * webhook is what the probe's comment rules out). A user who comes back at once takes his seat again through the kit, whose answer is the one the
+     * rooms read first (`KitRoomSeats`: the mirror is only the fallback when the kit does not answer): where the mirror and the kit differ, the kit decides.
+     */
+    private function freeTheSeatOf(Room $room, int $userId, array $data): void
+    {
+        if ($room->type !== 'audio') {
+            return;
+        }
+
+        // A `participant_left` can arrive late, after the same user came back on a new connection: it belongs to the session that ended, not to the
+        // one that runs now, so it lets go of nothing. The session the engine last told us about is kept at `participant_joined`; an event of
+        // another session is ignored, one of the same session (or of a user whose join we never saw) frees the seat.
+        $sid = $this->sessionOf($data);
+        $current = Cache::get($this->sessionKey($room, $userId));
+        if ($sid !== null && $current !== null && $current !== $sid) {
+            return;
+        }
+
+        try {
+            RoomHands::goMicrophoneHand2((int) $room->uid, $userId, (int) $room->id);
+            Cache::forget($this->sessionKey($room, $userId));
+        } catch (\Throwable $e) {
+            Log::error('seat release on participant_left failed', ['user_id' => $userId, 'room_id' => $room->id, 'error' => $e->getMessage()]);
+        }
+    }
+
+    private function rememberTheSession(Room $room, int $userId, array $data): void
+    {
+        $sid = $this->sessionOf($data);
+        if ($sid !== null) {
+            Cache::put($this->sessionKey($room, $userId), $sid, now()->addDay());
+        }
+    }
+
+    private function sessionKey(Room $room, int $userId): string
+    {
+        return 'voice_rooms:engine_session:' . $room->id . ':' . $userId;
+    }
+
+    private function sessionOf(array $data): ?string
+    {
+        $sid = $data['participant']['sid'] ?? null;
+
+        return is_string($sid) && $sid !== '' ? $sid : null;
     }
 
     /**
      * live_times writer for the UTD Stream room flow.
      *
      * The legacy writers (POST rooms/up-microphone | leave-microphone |
-     * liveTime) died with the engine-room rollout on 2026-06-04 — the new
+     * liveTime) died with the engine-room rollout — the new
      * client takes mic seats through the engine, so the host live-hours feed
      * (salaries) went silent. In the engine, publishing an audio track IS
      * being on a mic seat (audience can't publish), so these webhooks are the

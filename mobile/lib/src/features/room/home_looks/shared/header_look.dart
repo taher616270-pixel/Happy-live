@@ -11,7 +11,7 @@ class RoomsHeaderLook {
 
   final List<Widget> Function(TabController controller, HomeBloc bloc) buildChrome;
 
-  /// The tab row of this look for a page of another feature that wears the same header (the broadcast page: owner 11-29, the same tabs as the party page): the words
+  /// The tab row of this look for a page of another feature that wears the same header (the broadcast page: the same tabs as the party page): the words
   /// as the look draws them, then the [actions] and the [trailing] widget (each is handed the ink the look draws on). Null: the look has no such row and the page draws its own.
   final RoomsPageTabsBuilder? buildTabs;
 }

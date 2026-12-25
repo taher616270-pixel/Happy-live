@@ -10,9 +10,8 @@ use ReflectionMethod;
  * Pins the live_times writer for the UTD Stream room flow.
  *
  * Root cause being pinned: the legacy writers (POST rooms/up-microphone /
- * leave-microphone / liveTime) died with the engine-room rollout on
- * 2026-06-04 — the table that feeds host salaries went silent (last row
- * 2026-06-08 13:35, the final legacy-client call). In the engine flow,
+ * leave-microphone / liveTime) died with the engine-room rollout
+ * — the table that feeds host salaries went silent. In the engine flow,
  * publishing an AUDIO track IS being on a mic seat, so the webhook handlers
  * are the successor writers:
  *

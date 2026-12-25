@@ -88,7 +88,7 @@ final class RoomBans
     }
 
     /**
-     * The restriction that stops this user joining this room: their own room is "opening a room", anyone else's is "entering rooms" (#123).
+     * The restriction that stops this user joining this room: their own room is "opening a room", anyone else's is "entering rooms".
      *
      * @return array<string, mixed>|null
      */

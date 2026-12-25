@@ -19,7 +19,7 @@ class RoomCoinChargeTest extends TestCase
 
     private function holder(int $balance): User
     {
-        return User::factory()->create(['type_user' => 0, 'agency_id' => 0, 'is_host' => 0, 'coin_balance' => $balance]);
+        return User::factory()->create(['type_user' => 0, 'coin_balance' => $balance]);
     }
 
     private function balance(User $user): int

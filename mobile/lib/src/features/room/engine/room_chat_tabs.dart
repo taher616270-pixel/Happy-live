@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Owner setting of the room: show the All / Chat / Games / Gift filter row
 /// above the in-room chat (audio and live). Hidden unless the owner turns it
-/// on (app#186); the room says so in `chat_tabs_enabled`, and the owner's
+/// on; the room says so in `chat_tabs_enabled`, and the owner's
 /// change reaches the people already inside as the `chatTabsEnabled` message.
 class RoomChatTabs {
   RoomChatTabs._();

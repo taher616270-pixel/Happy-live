@@ -13,10 +13,11 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\AfterCommitAwareFakeQueue;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The three money-safety claims that only ever had a test on sendTestGift() (voice-room/meow-live-app#83),
- * now made of the one room send that is left (voice-room/meow-live-backend#939), with an ordinary sender.
+ * The three money-safety claims that only ever had a test on sendTestGift(),
+ * now made of the one room send that is left, with an ordinary sender.
  *
  * No DatabaseTransactions: the afterCommit-deferred pushes under test only run on a REAL top-level commit.
  */
@@ -30,22 +31,29 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
     private array $gifts = [];
     /** @var list<int> */
     private array $rooms = [];
+    /** the pks table is the room PK's: only the needs:RoomPk test that armed a PK has rows there to clean */
+    private bool $armedARoomPk = false;
 
     protected function setUp(): void
     {
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('This ordering only exists on a real DB connection with a transactions manager.');
+            $this->fail('This ordering only exists on a real DB connection with a transactions manager.');
         }
     }
 
     protected function tearDown(): void
     {
         DB::table('gift_logs')->whereIn('sender_id', $this->users)->delete();
-        DB::table('pks')->whereIn('room_id', $this->rooms)->delete();
+        if ($this->armedARoomPk) {
+            DB::table('pks')->whereIn('room_id', $this->rooms)->delete();
+        }
         DB::table('rooms')->whereIn('id', $this->rooms)->delete();
-        DB::table('user_diamond_logs')->whereIn('user_id', $this->users)->delete();
+        // the diamond ledger is the agencies' table: a run without them has none
+        if (\Illuminate\Support\Facades\Schema::hasTable('user_diamond_logs')) {
+            DB::table('user_diamond_logs')->whereIn('user_id', $this->users)->delete();
+        }
         DB::table('user_coin_logs')->whereIn('user_id', $this->users)->delete();
         DB::table('users')->whereIn('id', $this->users)->delete();
         DB::table('gifts')->whereIn('id', $this->gifts)->delete();
@@ -83,7 +91,6 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
             'uid'                      => $owner->id,
             'room_name'                => 'QA-SENDGIFT-MONEYGUARD-ROOM',
             'type'                     => 'audio',
-            'target_lifetime_diamonds' => 0,
             'created_at'               => now(),
             'updated_at'               => now(),
         ]);
@@ -119,7 +126,7 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
         $this->pinSettings();
         $sender = $this->user(['coin_balance' => 9500]);
         $owner = $this->user();
-        $receiver = $this->user(['agency_id' => 0]);
+        $receiver = $this->user([]);
         $luckyGift = $this->gift(500, type: 6);
         $roomId = $this->roomOwnedBy($owner);
 
@@ -139,6 +146,7 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
      * The PK score dispatched for a gift carries price x number x RECEIVERS - the value on the live PK bar -
      * not one receiver's share.
      */
+    #[Group('needs:LivePk')]
     public function test_pk_battle_score_carries_the_full_total_price_across_every_receiver(): void
     {
         $this->pinSettings();
@@ -149,7 +157,7 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
 
         $sender = $this->user(['coin_balance' => 9500]);
         $owner = $this->user();
-        $receivers = [$this->user(['agency_id' => 0]), $this->user(['agency_id' => 0])];
+        $receivers = [$this->user([]), $this->user([])];
         $gift = $this->gift(500);
         $roomId = $this->roomOwnedBy($owner);
 
@@ -166,7 +174,8 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
         $this->assertSame(1000, $points, 'price(500) x number(1) x 2 receivers; a single receiver\'s 500 must NOT be what lands on the PK bar.');
     }
 
-    /** A null key scores completely unprotected against queue redelivery - the exact gap the key closed (#392). */
+    /** A null key scores completely unprotected against queue redelivery - the exact gap the key closed. */
+    #[Group('needs:RoomPk')]
     public function test_pk_score_idempotency_key_is_always_a_real_value_never_null(): void
     {
         $this->pinSettings();
@@ -177,10 +186,11 @@ class GiftLogServiceSendGiftMoneyGuardsTest extends TestCase
 
         $sender = $this->user(['coin_balance' => 9500]);
         $owner = $this->user();
-        $receiver = $this->user(['agency_id' => 0]);
+        $receiver = $this->user([]);
         $gift = $this->gift(500);
         $roomId = $this->roomOwnedBy($owner);
 
+        $this->armedARoomPk = true;
         DB::table('pks')->insert(['room_id' => $roomId, 'status' => 1, 'start_at' => now()->subMinute(), 'end_at' => now()->addHour(), 'created_at' => now(), 'updated_at' => now()]);
 
         app(GiftLogService::class)->sendGift($this->sendRequest($roomId, $gift, $sender, [$receiver->id]), new UpdateUserWhenSendGift());

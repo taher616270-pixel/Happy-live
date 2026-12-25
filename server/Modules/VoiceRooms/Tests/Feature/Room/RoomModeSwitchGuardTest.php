@@ -27,6 +27,7 @@ use Tests\TestCase;
 class RoomModeSwitchGuardTest extends TestCase
 {
     use DatabaseTransactions;
+    use \Modules\VoiceRooms\Tests\Support\RegistersRoomModes;
     use FakesRoomCoverUpload;
 
     protected function setUp(): void
@@ -34,11 +35,11 @@ class RoomModeSwitchGuardTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the meow_qa_test MySQL database');
+            $this->fail('requires a MySQL test database');
         }
         foreach (['users', 'rooms', 'settings', 'room_microphones'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -108,7 +109,7 @@ class RoomModeSwitchGuardTest extends TestCase
         $this->assertEquals(9, DB::table('rooms')->where('id', $room->id)->value('mode'));
     }
 
-    // ── a falsy mode is a mode, not a missing param (#90) ───────────────────
+    // ── a falsy mode is a mode, not a missing param ───────────────────
 
     /**
      * Both routes checked `$request->mode == null`, so a JSON 0 or false
@@ -152,7 +153,7 @@ class RoomModeSwitchGuardTest extends TestCase
         $this->postJson('api/rooms/change-mic-mode', ['mode' => '', 'owner_id' => $owner->id])->assertStatus(422);
     }
 
-    // ── path 2: change-mic-mode (the writer that had no gate at all) ────────
+    // ── path 2: change-mic-mode ───────────────────────────────────────────
 
     public function test_change_mic_mode_is_refused_when_the_mode_is_switched_off(): void
     {
@@ -194,7 +195,7 @@ class RoomModeSwitchGuardTest extends TestCase
         $this->assertEquals(0, DB::table('rooms')->where('uid', $owner->id)->count());
     }
 
-    // ── the default layouts are switchable too (owner, 2026-09-16) ──────────
+    // ── the default layouts are switchable too ──────────
 
     public function test_a_default_layout_is_an_ordinary_mode_now(): void
     {
@@ -261,7 +262,7 @@ class RoomModeSwitchGuardTest extends TestCase
         $this->assertSame(9, RoomModeService::seats(RoomModeService::DEFAULT_AUDIO));
     }
 
-    // ── a mode outside the catalogue (owner, 2026-09-16: Game is gone) ──────
+    // ── a mode outside the catalogue (Game is gone) ──────
 
     /**
      * Mode 4 (Game) was removed from the catalogue. enabled() reports any id
@@ -273,7 +274,7 @@ class RoomModeSwitchGuardTest extends TestCase
     private function unknownModes(): array
     {
         // the rooms never read the games' table: a real game row exists only where the games feature is installed. The column that picks the
-        // screen of a game is screen_mode now (the games' migration of 11-06 added it and the code reads it); a database that still has only the old
+        // screen of a game is screen_mode now (the games' migration added it and the code reads it); a database that still has only the old
         // in_room column gets the row through that one.
         $screen = \Illuminate\Support\Facades\Schema::hasColumn('all_games', 'screen_mode') ? 'screen_mode' : 'in_room';
         $gameId = \Illuminate\Support\Facades\Schema::hasTable('all_games')

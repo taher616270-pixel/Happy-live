@@ -16,30 +16,13 @@ use Illuminate\Support\Facades\Queue;
 use Modules\VoiceRooms\Tests\Concerns\GiftFrameOutboxRows;
 
 /**
- * THE GIFT LINE IN THE COMMENTS IS THE SERVER'S TOO — AND ITS NUMBER IS THE
- * ONE THAT LEFT THE WALLET.
+ * THE GIFT LINE IN THE COMMENTS IS THE SERVER'S TOO, AND ITS NUMBER IS THE ONE THAT LEFT THE WALLET.
  *
- * The line ("N x ارسل هدية قيمتها P الى X") used to be published by the CLIENT
- * on the ordinary chat wire. Three things followed:
+ * The server builds the sentence ("N x ارسل هدية قيمتها P الى X") from the same `$numberOfGift` / `$totalPrice` it charged, receivers included,
+ * and ships it on the after-commit frame job next to the animation.
  *
- *   * any client could publish one without paying anything — the text is the
- *     whole protocol, and the chat wire is peer-to-peer (the kit itself calls
- *     `text` "UNTRUSTED, peer-supplied input relayed verbatim");
- *   * the live room composed its own numbers as `count` and
- *     `unitPrice x count`, dropping the receiver multiplier the backend
- *     charges: 100 coins x2 to 3 guests debited 600 and announced "2 x ... 200"
- *     (live_gift_transport.dart, GiftSendRequest.totalCost);
- *   * a sender whose app died between the 200 and the chat publish paid for a
- *     gift the room never read about.
- *
- * All three close the same way: the server builds the sentence from the same
- * `$numberOfGift` / `$totalPrice` it charged, and ships it on the after-commit
- * frame job next to the animation.
- *
- * The rollout is what the first test guards. A backend that writes the line
- * for a client that ALSO writes it shows two lines per gift, so the line is
- * published only for a send that asked for it (`server_gift_line`) — one send,
- * one author, in any mix of app versions.
+ * The first test guards the mix of app versions: the line is published only for a send that asked for it (`server_gift_line`), so one send has
+ * one author of its line and never shows two.
  *
  * @see Modules/Gifts/Services/GiftChatLine.php
  * @see Modules/Gifts/Services/GiftLogService.php
@@ -196,9 +179,9 @@ class GiftLineIsWrittenByTheServerTest extends RegressionTestCase
         Queue::fake();
 
         $sender = $this->makeUser(['coin_balance' => 9000]);
-        $a      = $this->makeUser(['name' => 'Aya']);
-        $b      = $this->makeUser(['name' => 'Bara']);
-        $c      = $this->makeUser(['name' => 'Cala']);
+        $a      = $this->makeUser(['name' => 'Guest A']);
+        $b      = $this->makeUser(['name' => 'Guest B']);
+        $c      = $this->makeUser(['name' => 'Guest C']);
         $gift   = $this->gift(100);
         $roomId = $this->roomOwnedBy($this->makeUser(), type: 'live');
 
@@ -227,7 +210,7 @@ class GiftLineIsWrittenByTheServerTest extends RegressionTestCase
         preg_match($pattern, $text, $m);
         $this->assertSame(6, (int) $m[1], 'units x receivers — the client announced 2');
         $this->assertSame($debited, (int) $m[2], 'the announced value IS the debit — the client announced 200');
-        $this->assertSame('Aya , Bara , Cala', $m[3]);
+        $this->assertSame('Guest A , Guest B , Guest C', $m[3]);
     }
 
     /**
@@ -241,7 +224,7 @@ class GiftLineIsWrittenByTheServerTest extends RegressionTestCase
         Queue::fake();
 
         $sender   = $this->makeUser(['coin_balance' => 9000]);
-        $receiver = $this->makeUser(['name' => 'Sara']);
+        $receiver = $this->makeUser(['name' => 'Guest 8']);
         $gift     = $this->gift(100);
         $roomId   = $this->roomOwnedBy($this->makeUser(), type: 'live');
 
@@ -253,7 +236,7 @@ class GiftLineIsWrittenByTheServerTest extends RegressionTestCase
         $frame = $this->giftFrame();
         $chat  = $this->chatFrames()[0]['roomChat'];
 
-        $this->assertSame('3 x ارسل هدية قيمتها 300 الى Sara', $frame['chat_line']);
+        $this->assertSame('3 x ارسل هدية قيمتها 300 الى Guest 8', $frame['chat_line']);
         $this->assertSame($chat['text'], $frame['chat_line']);
         $this->assertSame($chat['messageID'], $frame['chat_message_id']);
         $this->assertSame((string) $sender->id, $chat['senderUserId']);
@@ -275,7 +258,7 @@ class GiftLineIsWrittenByTheServerTest extends RegressionTestCase
             App::setLocale($locale);
 
             $sender   = $this->makeUser(['coin_balance' => 9000]);
-            $receiver = $this->makeUser(['name' => 'Sara']);
+            $receiver = $this->makeUser(['name' => 'Guest 8']);
             $gift     = $this->gift(100);
             $roomId   = $this->roomOwnedBy($this->makeUser(), type: 'live');
 

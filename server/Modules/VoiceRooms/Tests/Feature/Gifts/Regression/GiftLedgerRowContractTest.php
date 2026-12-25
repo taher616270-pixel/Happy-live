@@ -17,6 +17,7 @@ use Modules\Ranking\Services\RankingScoreService;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\Group;
 use Modules\Moment\Http\Controllers\MomentUserGiftsController;
 
 /**
@@ -41,6 +42,9 @@ use Modules\Moment\Http\Controllers\MomentUserGiftsController;
  *      so moment gifts are absent from agency revenue, family ranks, the
  *      leaderboards and the total_diamond_send reconciliation.
  */
+#[Group('needs:Ranking')]
+#[Group('needs:AgencyApp')]
+#[Group('needs:Moment')]
 class GiftLedgerRowContractTest extends AgencyRegressionTestCase
 {
     /** @var array<int, array<string, array<int|string, float>>> */
@@ -163,7 +167,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
             $this->assertSame(1, (int) $row['is_play']);
             $this->assertSame(2, (int) $row['type']);
             $this->assertSame('300.00', (string) $row['receiver_obtain']);
-            $this->assertNoValue($row['roomowner_obtain'], 'Owner 2026-09-04: the 3% owner cut was never paid to anyone (no wallet/diamond/transaction read it) — the column is left NULL rather than promising money that never moves.');
+            $this->assertNoValue($row['roomowner_obtain'], 'the 3% owner cut was never paid to anyone (no wallet/diamond/transaction read it) — the column is left NULL rather than promising money that never moves.');
             $this->assertSame($agencyId, (int) $row['agency_id'], 'the RECEIVER agency owns the row.');
             $this->assertSame((int) $receiver->family_id, (int) $row['receiver_family_id']);
             $this->assertSame(11, (int) $row['sender_family_id']);
@@ -284,11 +288,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
 
     // ───────────── the list-price clamp: room YES, lucky NO ─────────────
 
-    /**
-     * MONEY GUARD. A caller that hands the room path a total that does not match
-     * gift->price * number is not trusted: the row is rewritten to the list
-     * price. Without this, a drifted or tampered price is paid out verbatim.
-     */
+    /** MONEY GUARD. The ledger row holds the list price, gift->price * number, whatever total the caller hands over. */
     public function test_room_path_clamps_an_inflated_total_back_to_the_list_price(): void
     {
         $owner    = $this->makeUser();
@@ -307,7 +307,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
         $rows = $this->rowsFor($sender->id);
         $this->assertSame('200.00', (string) $rows[0]['giftPrice'], 'An inflated total must be clamped to 2 x 100.');
         $this->assertSame('200.00', (string) $rows[0]['receiver_obtain'], 'The receiver is credited the clamped total.');
-        $this->assertNoValue($rows[0]['roomowner_obtain'], 'Owner 2026-09-04: the owner cut is no longer computed for anyone.');
+        $this->assertNoValue($rows[0]['roomowner_obtain'], 'the owner cut is no longer computed for anyone.');
     }
 
     /**
@@ -337,7 +337,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
         $this->assertCount(1, $rows);
         $this->assertSame('100.00', (string) $rows[0]['giftPrice'], 'The host-percentage payout must survive verbatim (NOT 1000).');
         $this->assertSame('100.00', (string) $rows[0]['receiver_obtain']);
-        $this->assertNoValue($rows[0]['roomowner_obtain'], 'Owner 2026-09-04: the owner cut is no longer computed for anyone.');
+        $this->assertNoValue($rows[0]['roomowner_obtain'], 'the owner cut is no longer computed for anyone.');
 
         // The lucky payout still books diamonds like any other room gift, for the
         // PAYOUT amount and in the room's bucket.
@@ -376,7 +376,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
     }
 
     /**
-     * Owner decision, recorded in SendGiftService::recordGiftRankings: lucky
+     * Recorded in SendGiftService::recordGiftRankings: lucky
      * spending lives in its own ranking section and must never move wealth or
      * charm through the normal-gift feed.
      */
@@ -463,17 +463,8 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
     /**
      * What a moment send takes from the sender is what the ledger books.
      *
-     * The endpoint used to price the send at gift->price * num *
-     * count(explode(',', toUid)) while the recipient stayed what it has always
-     * been: $moment->user, the one author. toUid is not how this surface finds
-     * its receiver, so every extra id in it multiplied what the sender paid
-     * without adding anybody to pay it to. The difference was not credited, not
-     * logged and not owed to anyone - it left the balance and stopped existing.
-     *
-     * The room does multiply by the receiver count, and is right to: there the
-     * count and the receivers are the same list, so every multiple is somebody's
-     * credit. This is that same invariant read on a surface whose list has one
-     * name in it.
+     * A moment has one receiver, its author, so the price is the gift's price times the number sent, whatever else the request carries. In a room
+     * the receivers are a list, and the price is multiplied by that same list. Here the invariant is read where the list has one name in it.
      */
     public function test_a_moment_send_debits_exactly_what_it_credits(): void
     {
@@ -485,9 +476,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
         $gift   = $this->gift(100, ['vip_level' => 0]);
         $momentId = $this->momentOwnedBy($owner);
 
-        // Three ids, one of them not even on this moment. The shipped app sends
-        // no toUid at all - this is the hand-written request the field was
-        // reachable by.
+        // Three ids in `toUid`: a moment does not use the field, and the price stays the same.
         $request = Request::create('/', 'POST', [
             'gift_id' => $gift->id,
             'num'     => 2,
@@ -528,14 +517,7 @@ class GiftLedgerRowContractTest extends AgencyRegressionTestCase
         );
     }
 
-    /**
-     * The same count, on the same line, is how many units a bag send consumes.
-     *
-     * Once the moment learned to pay out of the bag, the multiplied count went
-     * straight to GiftPayment::charge() as `units` - so the ids in toUid
-     * destroyed owned gifts at the same rate they used to burn coins, and the
-     * gift_logs row still said giftNum = num.
-     */
+    /** A gift of a moment paid out of the bag takes as many units as the gift_logs row says. */
     public function test_a_moment_bag_send_consumes_only_the_units_it_books(): void
     {
         $this->mock(\Modules\Moment\Services\MomentNotifier::class)->shouldReceive('gift')->once();

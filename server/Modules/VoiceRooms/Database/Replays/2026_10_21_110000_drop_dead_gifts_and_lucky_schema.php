@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * The tables, columns and the view of the gifts and the lucky gifts that nothing reads or writes (clean-separation 2026-10-21, the
- * owner's "any dead table and any dead column goes"). A feature's own migrations never drop (the feature contract), so this is the
+ * The tables, columns and the view of the gifts and the lucky gifts that nothing reads or writes.
+ * A feature's own migrations never drop (the feature contract), so this is the
  * base's, like 2026_10_09_130000_drop_dead_tables_729: every step is guarded by hasTable/hasColumn, so a server without the gifts
  * features skips it, and a server that has them loses only what is listed here.
  *
@@ -24,8 +24,8 @@ use Illuminate\Support\Facades\Schema;
  *   - user_luck_profiles.medium_wallet_wins, user_luck_profiles.jackpot_wallet_wins   counters of the retired medium/jackpot wallets
  *  (fairluck_loss_pool_totals was the same case and is gone with 2026_10_09_130000.)
  *
- * Deliberately NOT here: gift_logs.roomowner_obtain. It is never read either, but the owner decided on 2026-09-04 to keep that
- * column and its history ("keep the column and its historical data untouched"); that decision stands.
+ * Deliberately NOT here: gift_logs.roomowner_obtain. It is never read either, but the column and its
+ * history are kept on purpose.
  *
  * Before a table goes, ALL its rows are copied to <table>_backup_20261021 (an empty table gets no backup). Before columns go, the rows
  * that carry a value in them are copied (id + those columns) to <table>_dropped_columns_backup_20261021. down() puts the structures back

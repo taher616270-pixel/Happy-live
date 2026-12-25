@@ -1,11 +1,9 @@
-import 'package:general/main.dart' show navKey;
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/routes/routes.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart' show UTDBanNotice, UTDBanSource, UTDRoomController;
 
-/// What the room tells a person the engine put out of it (`_banned`, owner rule 11-29): a KICK (طرد) names its minutes, a BAN (حظر) says he
+/// What the room tells a person the engine put out of it (`_banned`): a KICK (طرد) names its minutes, a BAN (حظر) says he
 /// is banned. The kit's own dialog says «banned until <time>» for both, in its own two languages; the room says it in the user's language.
 ///
 /// The engine sends the end of a timed ban as `expires_at` and sends none for a ban without an end, so the minutes are what is left of it.

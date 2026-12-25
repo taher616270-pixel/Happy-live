@@ -10,9 +10,13 @@ class CloseEffectModel extends CloseEffectEntity {
 
   factory CloseEffectModel.fromJson(Map<String, dynamic> json) {
     return CloseEffectModel(
-      showGift: parseValue<bool>(json['show_git'], false),
-      showEntring: parseValue<bool>(json['show_entrance'], false),
-      showAnnouncement: parseValue<bool>(json['show_announcement'], false),
+      showGift: _switch(json['show_git']),
+      showEntring: _switch(json['show_entrance']),
+      showAnnouncement: _switch(json['show_announcement']),
     );
   }
+
+  /// A switch the answer does not carry stays null (ViewerEffects reads null as on): the answer holds only the switches of the features
+  /// installed on the server, and a missing one read as off hid the gift banner of a viewer who never switched it.
+  static bool? _switch(dynamic raw) => raw == null ? null : parseValue<bool>(raw, false);
 }

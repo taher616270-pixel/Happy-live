@@ -24,6 +24,7 @@ class RoomHandlerBloc extends Bloc<RoomHandlerEvents, RoomHandlerStates> {
             emit(
               EnterRoomErrorMessageState(
                 errorMessage: NetworkExceptions.getErrorMessage(left),
+                needsPassword: left is Conflict,
               ),
             );
           },

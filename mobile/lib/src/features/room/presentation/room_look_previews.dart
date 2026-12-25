@@ -1,5 +1,4 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:flutter/widgets.dart';
 import 'package:general/src/core/index.dart' show AppRadius, AppSpace, ColorManager, ImageViewWidget;
 import 'package:flutter_screenutil/flutter_screenutil.dart';

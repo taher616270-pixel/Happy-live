@@ -15,12 +15,14 @@ use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Providers\VoiceRoomsServiceProvider;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Clean separation (2026-10-21): the rooms cards of the dashboards (rooms activity, distribution, room stats, most gifted rooms) are
+ * Clean separation: the rooms cards of the dashboards (rooms activity, distribution, room stats, most gifted rooms) are
  * registered as 'dashboard.card' slots by the voice rooms provider. A dashboard without the voice rooms has no such card and its URL
  * answers 404; the base no longer reads `rooms` for them.
  */
+#[Group('needs:Gifts')]
 class RoomDashboardCardsTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

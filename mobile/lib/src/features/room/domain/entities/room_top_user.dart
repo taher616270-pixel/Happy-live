@@ -2,7 +2,6 @@ import 'package:general/src/components/utd_stream/my_room_entity.dart';
 import 'package:general/src/features/room/room_top_standing.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/user_fields.dart';
-import 'package:general/src/core/entities/my_data_entity.dart';
 
 
 class RoomTopUser extends Equatable {

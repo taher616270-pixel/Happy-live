@@ -11,9 +11,8 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * POST /api/change-room-effect flips ONE column of the caller's user_settings row, named by `key`. The key used to be taken as it came:
- * `user_id`, `id`, `hide_chat` or `show_invite_code` (the panel's switches) flipped too, and an unknown name was a 500. Only the three
- * room-effect switches may be flipped by the person.
+ * POST /api/change-room-effect flips ONE column of the caller's user_settings row, named by `key`: one of the three room-effect switches, and
+ * no other name.
  */
 final class RoomEffectSwitchTakesOnlyItsOwnKeysTest extends TestCase
 {

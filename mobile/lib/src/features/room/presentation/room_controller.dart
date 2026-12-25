@@ -1,25 +1,14 @@
 import 'package:general/src/components/user_tiers/user_tiers.dart';
 import 'package:general/src/components/utd_stream/room_hive.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
-import 'package:general/src/components/utd_stream/room_user_fields.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_colors.dart';
 import 'dart:async';
-import 'package:general/src/features/room/engine/room_admin_permissions.dart';
 import 'package:general/src/features/room/engine/stream_bearer_refresher.dart';
-import 'package:general/src/features/room/engine/equality_value_notifier.dart';
-import 'package:general/src/components/utd_stream/users_cache.dart';
-import 'package:general/src/features/room/engine/users_directory.dart';
-import 'package:general/src/features/room/engine/room_entered.dart';
-import 'package:general/src/features/room/engine/room_session.dart';
 import 'package:general/src/core/index.dart';
-// TEMP — تشخيص تكرار التسليم، يُزال بعد الحسم
-import 'package:general/src/components/utd_stream/duplicate_log.dart';
 import 'package:general/src/components/utd_stream/user_in_room_model.dart';
 import 'package:general/src/features/room/presentation/component/games/paid_games/games_images_bloc.dart';
-import 'package:general/src/features/room/room_media_sync.dart';
 import 'package:general/src/features/room/engine/rtm_handler.dart';
-import 'package:general/src/features/room/engine/room_wire_keys.dart';
 import 'package:general/src/components/utd_stream/live_session.dart';
 import 'package:general/src/components/utd_stream/user_entry_effect.dart';
 import 'package:general/src/features/room/presentation/owner_join_local.dart';
@@ -189,6 +178,7 @@ class RoomData {
   RtmHandler? rtmHandler;
   bool _rtmActive = false;
   VoidCallback? _modeIdListener;
+  String? _rtmRoomId;
 
   /// Set while [initRtm] ran before the kit's controller was handed to [utdController]: the subscriptions finish the moment it arrives.
   VoidCallback? _rtmControllerWait;
@@ -207,6 +197,7 @@ class RoomData {
     required TickerProvider tickerProvider,
   }) {
     if (_rtmActive || _rtmControllerWait != null) return;
+    _rtmRoomId = roomId;
 
     rtmHandler = RtmHandler(
       roomId: roomId,
@@ -245,6 +236,9 @@ class RoomData {
     {
       // The frame stream, not dataStream: same frames, plus the sender
       // identity (null = server API) the processor needs to trust a frame.
+      // roomManager stays (deprecated in kit 4.x): its frame stream refuses the engine's reserved `_` frames from anyone but the server, a
+      // second guard the session's own `dataFrames` does not have and the kit does not export; it moves when the kit (5.0) offers both.
+      // ignore: deprecated_member_use
       _rtmSubs.add(utdController!.roomManager.dataFrameStream.listen((frame) {
         final ctx = navKey.currentState?.context;
         if (ctx == null) return;
@@ -255,16 +249,6 @@ class RoomData {
           ctx,
           senderIdentity: frame.senderIdentity,
         );
-      }));
-
-      // TEMP — تشخيص تكرار التسليم، يُزال بعد الحسم
-      // The audio kit's frame stream (with the engine's per-send id) lives on
-      // its room manager, which utd_audio_room_kit 3.4.0 keeps private and does
-      // not export — unlike utd_live_room_kit 2.3.0. Until it is exposed this
-      // surface can only log type + microsecond arrival, which still decides
-      // the repeated-send and ~6.15s retry rows; the id rows need the getter.
-      _rtmSubs.add(utdController!.dataStream.listen((data) {
-        logDuplicate(surface: 'room', payload: data);
       }));
 
       // Subscribe to participant join events (replaces the legacy engine's user-join stream)
@@ -302,6 +286,7 @@ class RoomData {
         }
       };
       utdController!.seatController.modeId.addListener(_modeIdListener!);
+      watchSeatChanges(utdController!.seatController.seats, _rtmRoomId!);
     }
   }
 
@@ -314,6 +299,7 @@ class RoomData {
       utdController?.seatController.modeId.removeListener(_modeIdListener!);
       _modeIdListener = null;
     }
+    unwatchSeatChanges();
     for (final sub in _rtmSubs) {
       sub.cancel();
     }
@@ -321,6 +307,43 @@ class RoomData {
     rtmHandler?.dispose();
     rtmHandler = null;
     _rtmActive = false;
+  }
+
+  // ========== Seat changes (roomSeatChangeListeners) ==========
+
+  /// The seats [watchSeatChanges] listens to, so [unwatchSeatChanges] detaches from the SAME list even if [utdController] was reassigned.
+  ValueListenable<List<SeatState>>? _watchedSeats;
+  VoidCallback? _seatChangeListener;
+
+  static Map<int, String> _occupants(List<SeatState> seats) => {
+        for (final s in seats)
+          if (s.occupantUserId != null && s.occupantUserId!.isNotEmpty) s.index: s.occupantUserId!,
+      };
+
+  /// Tells the seat-change listeners each time somebody sits on one of [seats] of room [roomId] or leaves it. The seats as they are when this
+  /// starts are not told: a listener reads who already sits from `RoomSeatMaps`.
+  @visibleForTesting
+  void watchSeatChanges(ValueListenable<List<SeatState>> seats, String roomId) {
+    unwatchSeatChanges();
+    var known = _occupants(seats.value);
+    void onSeats() {
+      final now = _occupants(seats.value);
+      final before = known;
+      known = now;
+      notifyRoomSeatChanges(roomId, before, now);
+    }
+
+    _watchedSeats = seats;
+    _seatChangeListener = onSeats;
+    seats.addListener(onSeats);
+  }
+
+  @visibleForTesting
+  void unwatchSeatChanges() {
+    final listener = _seatChangeListener;
+    if (listener != null) _watchedSeats?.removeListener(listener);
+    _watchedSeats = null;
+    _seatChangeListener = null;
   }
 
   // ========== Engine role sync ==========
@@ -760,7 +783,7 @@ void onEnterRoomSuccess() {
         "joinRoom",
         userData: {
           "img": MyDataModel.getInstance().profile?.image ?? "",
-          "bu": MyDataModel.getInstance().extras.text('bubble') ?? "",
+          "bu": MyDataModel.getInstance().extras.text('bubble'),
           "buId": MyDataModel.getInstance().extras.integer('bubble_id').toString(),
           "sender_level_img": UserTiers.of(MyDataModel.getInstance().extras).senderPlate ?? "",
           "receiver_level_img": UserTiers.of(MyDataModel.getInstance().extras).receiverPlate ?? "",

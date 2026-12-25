@@ -13,34 +13,15 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * The engine enforces one live session per (project, identity) by comparing the
- * device a token was minted for. Without a device_id it cannot tell a reconnect
- * from a takeover, so sessionManager::decideClaim returns 'overwrite' — the new
- * token takes the session row and the OLD DEVICE IS NEVER KICKED off the media.
- * That is a documented degradation (engine config.js "Transitional: when false
- * ... degrades to identity-only enforcement"), not a silent failure.
+ * The engine keeps one live session per (project, identity), and knows a reconnect from a second phone by the device a token was minted for, so
+ * every mint carries the device.
  *
- * Our own CheckLatestToken already answers 505 to the superseded token, so the
- * old phone is locked out of the API while still publishing audio and video in
- * the room. The gap is in the media, not in the account.
+ * The identifier is the one the app already sends on every request as the X-Device-Token header, the same value login stores as
+ * users.device_token and user_devices_histories.device_token: one store of the truth for one device. It is read from the header, never from the
+ * body.
  *
- * The identifier is the one the app ALREADY sends on every request as the
- * X-Device-Token header — the same value login stores as users.device_token and
- * user_devices_histories.device_token, which the device-ban and the
- * three-accounts-per-device limit are both keyed on. A second identifier would
- * be a second store of the truth for one device.
- *
- * READ FROM THE HEADER, NEVER FROM THE BODY. A body field would let one caller
- * send a device id in the body that differs from the header, and the engine's
- * cross-device claim KICKS the prior session — so an attacker who could name
- * any device could evict a chosen victim at will.
- *
- * THE MARKER MUST NOT TRAVEL. When the platform cannot read the device id the
- * app still sends a marker string in its place (dio_factory.dart
- * _deviceIdMarkers). Every phone that fails the same way sends the same string,
- * so forwarding it would make all of them one device in the engine's eyes and
- * they would kick each other in a loop — worse than sending nothing at all.
- * App\Support\DeviceIds::isReal is the existing answer to that question.
+ * THE MARKER MUST NOT TRAVEL. When the platform cannot read the device id the app sends a marker string in its place (dio_factory.dart
+ * _deviceIdMarkers). Every phone that fails the same way sends the same string, so it is not forwarded: App\Support\DeviceIds::isReal tells.
  */
 class StreamTokenDeviceIdTest extends TestCase
 {
@@ -189,11 +170,7 @@ class StreamTokenDeviceIdTest extends TestCase
                 && ($context['header_present'] ?? null) === true);
     }
 
-    /**
-     * The id a device ban and the accounts-per-device limit are keyed on must
-     * never reach a log line: anyone who can read logs could then get a chosen
-     * user locked out of their own phone.
-     */
+    /** The device id never reaches a log line. */
     public function test_the_device_id_is_never_written_to_the_log(): void
     {
         Log::spy();

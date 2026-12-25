@@ -31,7 +31,7 @@ final class RoomModulesArabicSpellingTest extends TestCase
         'انت' => 'أنت', 'اختار' => 'اختر', 'الاعدادات' => 'الإعدادات', 'الاسبوع' => 'الأسبوع', 'الاشعارات' => 'الإشعارات', 'الغاء' => 'إلغاء',
     ];
 
-    /** colloquial words (the owner's rule: product texts are plain standard Arabic, no dialect); each is matched as a whole word */
+    /** colloquial words (product texts are plain standard Arabic, no dialect); each is matched as a whole word */
     private const COLLOQUIAL_WORDS = [
         'مش', 'اللي', 'عشان', 'دلوقتي', 'كده', 'إزاي', 'ازاي', 'إيه', 'ايه', 'عايز', 'عاوز', 'لازم', 'هيتم', 'مفيش', 'ينفعش', 'ده', 'دول', 'دي',
         'فين', 'ليه', 'لسه', 'برضه', 'شوية', 'يوزر', 'شات', 'بتاع', 'بتاعت', 'كمان',

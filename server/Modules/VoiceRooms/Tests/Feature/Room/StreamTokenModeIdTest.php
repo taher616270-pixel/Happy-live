@@ -50,11 +50,11 @@ class StreamTokenModeIdTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'settings', 'configs', 'room_microphones'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -149,7 +149,7 @@ class StreamTokenModeIdTest extends TestCase
     public function test_an_open_catalogue_id_is_passed_through(): void
     {
         if ($this->openMode === null) {
-            $this->markTestSkipped('this server has no seat layout besides the default one to pass through');
+            $this->fail('this server has no seat layout besides the default one to pass through');
         }
         $this->assertTrue(RoomModeService::enabled($this->openMode), "precondition: mode {$this->openMode} is open");
         $this->assertSame($this->openMode, $this->mintedModeId($this->openMode));
@@ -158,7 +158,7 @@ class StreamTokenModeIdTest extends TestCase
     private function needsClosedMode(): void
     {
         if ($this->closedMode === null) {
-            $this->markTestSkipped('this server has no mode besides the default one that can be switched off');
+            $this->fail('this server has no mode besides the default one that can be switched off');
         }
     }
 

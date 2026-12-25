@@ -35,7 +35,7 @@ use App\Admin\Controllers\Concerns\PortalScopedReads;
  * meant to differ between the two portals - if it needs to, that is a fourth
  * hook, not a copy of this trait.
  *
- * Owner decision 2026-09-29 (#344): a region manager only writes its OWN
+ * A region manager only writes its OWN
  * accounts now - rooms are view-only for region. roomsPortalIsReadOnly()
  * (false by default) is the minimal additive hook, same shape as
  * BdPortalTrait::bdPortalIsReadOnly(). Shared with LiveRoomsPortalTrait,
@@ -151,7 +151,7 @@ trait RoomsPortalTrait
 
     public function destroy($id)
     {
-        // #461: the vendor gets the canonical batch, never the raw string.
+        // The vendor gets the canonical batch, never the raw string.
         $id = \App\Support\BatchIds::normalize($id);
 
         $this->denyRoomsPortalWriteWhenReadOnly();

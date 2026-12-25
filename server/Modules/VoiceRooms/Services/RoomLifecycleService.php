@@ -119,7 +119,7 @@ class RoomLifecycleService
 
     private static function handleCharismaStatusOnLogout($room, $users, $ownerId)
     {
-        // Charisma is fully client-side (owner decision): no backend storage to
+        // Charisma is fully client-side: no backend storage to
         // clear. Emit only a reset cue so every client zeroes the seat charisma
         // when the whole room is kicked.
         $ms = [

@@ -15,7 +15,7 @@ use Modules\WordFilter\Support\TextFields;
 use Tests\TestCase;
 
 /**
- * Owner decision 11-21: the room is filtered, the chat is not. The room's name and announcement (create, edit) and a private comment tell the word
+ * The room is filtered, the chat is not. The room's name and announcement (create, edit) and a private comment tell the word
  * filter where a person types (slot `text.fields`); with the filter installed a listed word there is refused 422 `word_filter.banned_word`, and
  * without it the same text goes through, because the room only declares the fields and never calls the filter.
  */

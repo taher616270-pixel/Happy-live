@@ -9,11 +9,13 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * backend#713 / app#186: rooms.chat_tabs_enabled, an owner-only room setting (default off), modelled on is_comment_closed
+ * rooms.chat_tabs_enabled, an owner-only room setting (default off), modelled on is_comment_closed
  * but writing false explicitly. The change reaches viewers through the app's own RTM message (like isCommentsClosed).
  */
+#[Group('needs:Chat')]
 class RoomChatTabsSettingTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

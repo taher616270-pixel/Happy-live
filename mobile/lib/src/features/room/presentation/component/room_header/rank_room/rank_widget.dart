@@ -2,7 +2,6 @@ import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/room_rank.dart';
-import 'package:flutter/foundation.dart';
 
 class RankWidget extends StatelessWidget {
   final EnterRoomModel roomEntity;

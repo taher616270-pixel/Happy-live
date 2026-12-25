@@ -13,18 +13,19 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Gifts\Entities\Gift;
 use Modules\VoiceRooms\Jobs\SendRoomDataJob;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The sender draws its own gift at the tap, under the Idempotency-Key of the send. The frame of that same send, and the answer, carry the key
  * back as `client_nonce`, so the sender does not draw it a second time. A header that is not a plain key is not echoed.
  */
+#[Group('needs:VoiceRooms')]
 class GiftFrameCarriesTheSendKeyTest extends TestCase
 {
     use GiftFrameOutboxRows;
 
     use \Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
-    use \Modules\Gifts\Tests\Support\RequiresFeatures;
-    use \Modules\Gifts\Tests\Support\FakesLevelsAward;
+    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
     /** @var array<string, mixed> */
     private array $calls = [];
@@ -39,7 +40,7 @@ class GiftFrameCarriesTheSendKeyTest extends TestCase
         $this->requireFeatures('VoiceRooms');
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The send commits for real: it needs a real DB connection.');
+            $this->fail('The send commits for real: it needs a real DB connection.');
         }
 
         $this->calls = (new \ReflectionProperty(FeatureCalls::class, 'calls'))->getValue();
@@ -63,7 +64,7 @@ class GiftFrameCarriesTheSendKeyTest extends TestCase
     {
         $sender = User::factory()->create(['notification_id' => null, 'coin_balance' => 5000]);
         $owner = User::factory()->create(['notification_id' => null]);
-        $receiver = User::factory()->create(['notification_id' => null, 'agency_id' => 0]);
+        $receiver = User::factory()->create(['notification_id' => null]);
         $gift = Gift::factory()->create([
             'name' => 'NONCE-' . uniqid(), 'price' => 500, 'type' => 1, 'vip_level' => 0,
             'img' => 'files/gift.png', 'show_img' => 'files/gift.svga', 'image_type' => 'svga',

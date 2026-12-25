@@ -16,9 +16,10 @@ use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Entities\Room;
 use Modules\VoiceRooms\Http\Resources\Api\V1\NowRoomResource;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Clean separation (owner 2026-10-21): the base's User and Country name no room class, and the base's user resources ask the voice rooms
+ * Clean separation: the base's User and Country name no room class, and the base's user resources ask the voice rooms
  * where a user is (user payload keys now_room / current_room_id) instead of reading a room table or resource themselves.
  *
  * The rooms ON half proves the feature gives the same answers the base used to compute itself; the rooms OFF half (the keys and the
@@ -173,6 +174,7 @@ class BaseAsksTheRoomsWhereAUserIsTest extends TestCase
         $this->assertSame(0, (int) User::query()->whereKey($user->id)->withCount('qa_none_rooms')->first()->qa_none_rooms_count);
     }
 
+    #[Group('needs:Achievement')]
     public function test_a_dotted_nested_relation_is_judged_by_its_first_segment_and_dropped_when_the_relation_is_only_a_null_twin(): void
     {
         $this->requireFeatures('Achievement');

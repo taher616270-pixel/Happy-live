@@ -8,7 +8,7 @@ use Modules\VoiceRooms\Entities\Room;
 use Tests\Feature\Regression\RegressionTestCase;
 
 /**
- * Owner's rule (11-16): an amount holds 9e15. A buyer who sets $1 = 50,000,000 coins passes an int with one gift, so a room's exp, its game
+ * An amount holds 9e15. A buyer who sets $1 = 50,000,000 coins passes an int with one gift, so a room's exp, its game
  * coins and the price of a private message are BIGINT (the settings limit is held by RoomAmountsBackupAndSettingsTest through the panel).
  */
 final class RoomAmountsHoldBigNumbersTest extends RegressionTestCase

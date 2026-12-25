@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/component/seat_config/empty_seat_widget.dart';
 import 'package:general/src/features/room/presentation/component/widgets/room_background.dart';
@@ -87,11 +86,12 @@ class RoomEngineOverlay extends StatelessWidget {
     final size = m.computeSeatSize(MediaQuery.sizeOf(context).width);
     Widget seat(int i) => EmptySeat(index: i, size: size);
     final seats = [for (var i = 0; i < m.seatCount; i++) SeatState(index: i)];
-    if (m.containerBuilder != null)
+    if (m.containerBuilder != null) {
       return m.containerBuilder!(
         seats,
         (i) => SizedBox(width: size, height: size, child: seat(i)),
       );
+    }
     return Column(
       children: [
         for (final row in m.rows)
@@ -120,8 +120,8 @@ class _Notice extends StatelessWidget {
   /// cover ink in both looks (the kit's empty panel reads the look's text colour, which is dark on the light look and vanished on the purple).
   @override
   Widget build(BuildContext context) {
-    // Fixed ink, the same in both looks: white for the title, white at 80% for the line under it and the mic (Khaled, v31).
-    final ink = ColorManager.white;
+    // Fixed ink, the same in both looks: white for the title, white at 80% for the line under it and the mic.
+    const ink = ColorManager.white;
     final soft = ColorManager.white.withValues(alpha: 0.8);
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: AppSpace.lg.w),

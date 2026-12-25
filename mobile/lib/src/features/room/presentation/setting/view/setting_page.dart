@@ -9,7 +9,6 @@ import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/component/room_header/room_information/user_row_widget.dart';
 import 'package:general/src/features/room/presentation/setting/view/component/type_image_pick_dialog.dart';

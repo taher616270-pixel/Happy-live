@@ -1,9 +1,7 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'dart:io';
 
-import 'package:general/src/core/entities/my_data_entity.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/model/my_data_model.dart';
 
 class ParameterUpdate extends Equatable {
   final String ownerId;

@@ -9,15 +9,15 @@ use Illuminate\Support\Facades\Schema;
 use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Services\RoomEarningsToCoins;
 use Tests\Feature\Regression\RegressionTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * Turning a room's earnings into coins:
- *  - the amount is a whole number of dollars. room_target_earnings.cut_amount is INT(11), so a fraction (0.49) minted coins at the full rate while
- *    the cut rounded to zero: 20 calls on a $1 salary gave 80 coins and cut nothing. The guard lives in the service (the controller repeats it).
- *  - the charge row names the room owner as a `user` sender. Written as `host_agency` its charger_id (a user id) was read as an agency number, so
- *    the agency whose number equalled the user's id saw the transfer in its own portal.
+ *  - the amount is a whole number of dollars, as room_target_earnings.cut_amount is. The guard lives in the service (the controller repeats it).
+ *  - the charge row names the room owner as a `user` sender, so it shows in his history and in no agency's.
  *  - the eager list of a user's room carries only relations that exist on Room.
  */
+#[Group('needs:RoomTarget')]
 class RoomEarningsToCoinsWholeDollarsTest extends RegressionTestCase
 {
     protected function setUp(): void
@@ -26,7 +26,7 @@ class RoomEarningsToCoinsWholeDollarsTest extends RegressionTestCase
 
         foreach (['rooms', 'room_target_earnings', 'charges'] as $t) {
             if (! Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing in the test DB.");
+                $this->fail("required table `{$t}` missing in the test DB.");
             }
         }
     }

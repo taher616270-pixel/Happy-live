@@ -25,7 +25,7 @@ class NewProfileBody extends StatefulWidget {
   final String userId;
 
   /// Non-null when the card previews a store/bag frame: that frame is applied
-  /// instead of the one the user wears (app#203).
+  /// instead of the one the user wears.
   final ProfileFramePreview? preview;
 
   const NewProfileBody({

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show listEquals;
 import 'package:general/src/core/base/place_actions.dart';
 import 'package:general/src/features/room/presentation/home_rooms/room_list_warm_gate.dart';
 import 'package:general/src/features/room/home_looks/header_looks.dart';
@@ -22,9 +21,9 @@ import 'package:general/src/features/room/home_looks/shared/themed_home_tabs.dar
 /// for every skin and are written once, here. A skin describes only its chrome,
 /// its games button, its backdrop and its four bodies.
 ///
-/// adb34ee45 is what the copy cost: it had to go back and hand each skin six
+/// The copy had a cost: each skin was handed six
 /// fixes the other already had, one of which had asri's profile wired to the
-/// wrong flag, so the customer saw the DEFAULT profile inside a asri shell.
+/// wrong flag, so the user saw the DEFAULT profile inside an asri shell.
 class ThemedHomePage extends StatefulWidget {
   const ThemedHomePage({
     super.key,

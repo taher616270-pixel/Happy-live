@@ -12,7 +12,7 @@ use Modules\VoiceRooms\Gifts\Support\RoomRank;
 use Tests\TestCase;
 
 /**
- * Owner, 2026-11-13: a voice room is listed in Most Popular even when nobody is in it (a live stream is the one that disappears
+ * A voice room is listed in Most Popular even when nobody is in it (a live stream is the one that disappears
  * when empty). The old `make_rooms_top` setting decided it: off (the default) hid every room without a visitor, so the list the
  * owner opened on the test server read "no rooms" with his own room in the database. The setting is gone; this holds the rule.
  */

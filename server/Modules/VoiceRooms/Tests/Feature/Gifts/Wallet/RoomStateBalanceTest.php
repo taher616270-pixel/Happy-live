@@ -17,36 +17,16 @@ use Modules\CP\Http\Services\CpserviceCo;
 use Modules\LuckyBox\Entities\Box;
 use Modules\LuckyBox\Services\BoxService;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * "The balance is still read from room state."
+ * A coin balance is decided by the `users` row, never by the room's state or by a value read earlier in the request.
  *
- * The board item claims a room path decides whether a user can afford
- * something by reading the balance out of the room - a cached room object, a
- * room payload, Redis. The audit found no such read: nothing in the room hot
- * path resolves a coin balance from anything other than the `users` row. The
- * first three tests are the proof that the ONE number the room does ship
- * (showGifts.coins, GiftLogService.php:339) is display and not a gate: the
- * gate is a conditional UPDATE, and it refuses on the row even when the model
- * it was handed says the user is rich.
+ * The first three tests show that the one number the room ships (showGifts.coins) is display and not a gate: the gate is a conditional UPDATE,
+ * and it refuses on the row whatever the model it was handed says.
  *
- * The rest of the file is what the same question turned up instead: two paths
- * where the decision really is a stale PHP read, and one of them mints coins.
- *
- * Both were red here before they were fixed, and both are measured:
- *
- *   test_the_cp_purchase_erases_a_gift_that_committed_mid_request
- *       900 where 400 is correct -> 500 coins created. CpserviceCo read
- *       $user->coin_balance and save()d the subtraction back, an absolute write.
- *   test_two_concurrent_lucky_box_sends_both_pass_one_balance
- *       -1000 from a 1000 balance -> two 1000-coin boxes paid out of one,
- *       because BoxService decremented with no WHERE coin_balance >= coins and the
- *       only gate was BoxController's read of a stale model.
- *
- * Both are now one conditional UPDATE whose affected-row count IS the balance
- * check, the same shape as UpdateUserWhenSendGift::send(). The legitimate
- * flows are pinned alongside them: this is a live path on five clients, and a
- * refusal that fires when it should not costs as much as one that never fires.
+ * The rest covers the CP purchase and the lucky box: each is one conditional UPDATE whose affected-row count IS the balance check, the same
+ * shape as UpdateUserWhenSendGift::send(), so two requests at the same moment are charged right. The legitimate flows are pinned alongside.
  */
 class RoomStateBalanceTest extends TestCase
 {
@@ -72,8 +52,6 @@ class RoomStateBalanceTest extends TestCase
     {
         return User::factory()->create([
             'type_user' => 0,
-            'agency_id' => 0,
-            'is_host'   => 0,
             'coin_balance'        => $balance,
         ]);
     }
@@ -179,12 +157,12 @@ class RoomStateBalanceTest extends TestCase
     private function cpRelation(int $price): CpRelation
     {
         return CpRelation::create([
-            'title'            => 'adam-roomstate-audit',
+            'title'            => 'probe-roomstate-audit',
             'price'            => $price,
             'cp_one'           => 0,
             'type'             => 'friend',
             'relations_number' => 5,
-            'description'      => 'adam-roomstate-audit',
+            'description'      => 'probe-roomstate-audit',
         ]);
     }
 
@@ -216,6 +194,8 @@ class RoomStateBalanceTest extends TestCase
         return (int) DB::table('user_relation_avilables')->where(['user_id' => $user->id, 'cp_relation_id' => $relation->id])->sum('count');
     }
 
+    #[Group('needs:CP')]
+
     public function test_the_cp_request_does_not_erase_a_gift_that_committed_mid_request(): void
     {
         $buyer    = $this->holder(1000);
@@ -239,6 +219,8 @@ class RoomStateBalanceTest extends TestCase
         $this->assertSame(1, (int) DB::table('cps')->where('user_one_id', $buyer->id)->count(), 'the request went through');
     }
 
+    #[Group('needs:CP')]
+
     public function test_the_cp_request_takes_exactly_one_card_and_no_coins_on_the_quiet_path(): void
     {
         $buyer    = $this->holder(1000);
@@ -252,6 +234,8 @@ class RoomStateBalanceTest extends TestCase
         $this->assertSame(1, $this->cards($buyer, $relation), 'two cards minus exactly one');
         $this->assertSame(1, (int) DB::table('cps')->where('user_one_id', $buyer->id)->count());
     }
+
+    #[Group('needs:CP')]
 
     public function test_the_cp_purchase_is_refused_on_the_row_and_takes_nothing(): void
     {
@@ -282,7 +266,7 @@ class RoomStateBalanceTest extends TestCase
         $id = DB::table('rooms')->insertGetId([
             'numid'       => (string) random_int(100000, 999999),
             'uid'         => $owner->id,
-            'room_name'   => 'adam-roomstate-audit',
+            'room_name'   => 'probe-roomstate-audit',
             'type'        => 'audio',
             'room_status' => 1,
             'created_at'  => now(),
@@ -346,12 +330,12 @@ class RoomStateBalanceTest extends TestCase
         $this->assertSame(
             0,
             $this->balance($user->id),
-            'measured -1000 before the fix: two 1000-coin boxes paid out of one 1000-coin balance'
+            'one 1000-coin balance pays for one 1000-coin box'
         );
         $this->assertSame(
             1,
             (int) DB::table('box_uses')->where('user_id', $user->id)->count(),
-            'a refused send creates no box; the second one used to be live in the room and paying out'
+            'a refused send creates no box'
         );
     }
 

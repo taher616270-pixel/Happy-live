@@ -3,7 +3,7 @@ import 'package:general/src/features/room/presentation/room_controller.dart' sho
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart' show UTDSeatContainerBuilder;
 
 /// Seat rows laid out one under the other and PAINTED from the bottom row up: a worn frame rises into the row above, and the name and the charisma capsule of that
-/// row are drawn over it, never under it (owner order 11-29; the kit's own grid and a plain Column paint the top row first, which put the next row's frame over
+/// row are drawn over it, never under it (the kit's own grid and a plain Column paint the top row first, which put the next row's frame over
 /// the labels). Every row is [rowHeight] tall, [gap] apart; what hangs under a seat overflows its row.
 class SeatRows extends StatelessWidget {
   const SeatRows({super.key, required this.rows, required this.rowHeight, required this.gap, this.reservedAbove = 0});

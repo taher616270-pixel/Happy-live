@@ -14,21 +14,11 @@ use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 /**
- * A banned user re-entering a room was let all the way in and left there.
+ * A banned user who asks for a room's token is told so, and gets no token.
  *
- * The engine refuses the mint with a 403, but streamRequest returns the decoded
- * body for any status and the controller only checked `!$result` — a refusal
- * body is a non-empty array, so the 403 was answered to the app as
- * `200 {"success":true,"data":{"message":"User is banned"}}`. The app saw a
- * response with no token, fell back to the kit's own app_key mint, the engine
- * refused THAT for an unrelated reason, and the user sat on an empty room
- * screen with no message and no way out.
- *
- * The engine now names every /token refusal: a 403 carries a machine-readable
- * `code`. Only `user_banned` is a verdict on this person; room_type_disabled,
- * streaming_disabled and appkey_identity_mint_disabled are project
- * configuration and stay the generic failure — as does a 403 with no code at
- * all, because the message text is never matched on.
+ * The engine names every /token refusal: a 403 carries a machine-readable `code`. Only `user_banned` is a verdict on this person;
+ * room_type_disabled, streaming_disabled and appkey_identity_mint_disabled are project configuration and stay the generic failure, as does a
+ * 403 with no code at all, because the message text is never matched on.
  */
 class StreamTokenBanRefusalTest extends TestCase
 {
@@ -41,11 +31,11 @@ class StreamTokenBanRefusalTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'configs'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 

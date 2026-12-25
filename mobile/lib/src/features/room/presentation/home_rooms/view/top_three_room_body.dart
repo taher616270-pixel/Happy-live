@@ -1,12 +1,10 @@
 import 'package:general/src/features/animated_media/animated_kind.dart';
 import 'package:general/src/components/utd_stream/room_cover_placeholder.dart';
-import 'package:general/src/features/auth/auth.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/core/base/animated_asset_renderers.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_rules.dart';
-import 'package:general/src/features/room/room_slots.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_medals.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_scrim.dart';
 import 'package:general/src/features/room/presentation/room_card/visitors_count.dart';

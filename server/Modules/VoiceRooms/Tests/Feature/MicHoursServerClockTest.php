@@ -14,6 +14,7 @@ use Modules\VoiceRooms\Services\MicDayTimer;
 use Modules\VoiceRooms\Tests\Concerns\BuildsRoomsAndStreams;
 use Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The mic hours decide a host's achieved day and his target salary, so only the server's clock writes them: the time between the moment the
@@ -32,7 +33,7 @@ class MicHoursServerClockTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         $this->withoutMiddleware([
@@ -409,6 +410,7 @@ class MicHoursServerClockTest extends TestCase
         $this->assertSame(1, DB::table('live_times')->where('uid', $uid)->whereNull('end_time')->count(), 'and there is still one open timer, not two');
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_the_day_is_achieved_at_the_setting_not_at_a_fixed_hour_and_not_by_a_cut_hour(): void
     {
         $this->requireFeatures('AgencyApp');
@@ -427,6 +429,7 @@ class MicHoursServerClockTest extends TestCase
         $this->assertSame(0, (int) DB::table('users')->where('id', $short)->value('today_days'), 'one hour does not');
     }
 
+    #[Group('needs:AgencyApp')]
     public function test_one_hour_does_not_make_a_day_when_the_setting_asks_for_two(): void
     {
         $this->requireFeatures('AgencyApp');

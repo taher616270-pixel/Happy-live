@@ -6,7 +6,7 @@ use Modules\VoiceRooms\Domain\Services\SeatMirrorProbe;
 use PHPUnit\Framework\TestCase;
 
 /**
- * #196 / engine reply — MEASURE THE SEAT MIRROR BEFORE WRITING TO IT.
+ * MEASURE THE SEAT MIRROR BEFORE WRITING TO IT.
  *
  * The engine team confirmed `room_seats` is the source of truth and that our
  * `room_microphones` is not supposed to answer "who is on which seat right
@@ -254,11 +254,10 @@ class SeatMirrorProbeTest extends TestCase
 
     // ── The REAL live seat store ─────────────────────────────────────────
     //
-    // Measured 2026-09-23 on all five deployments: room_microphones holds ZERO
+    // Measured on every install: room_microphones holds ZERO
     // rows and its auto-increment has NEVER been used (MAX(id)=0) — the table
     // has never been written to once. The live seat state is the legacy
-    // `rooms.microphone` column, populated on 100% of rooms (on every client
-    // measured).
+    // `rooms.microphone` column, which every room fills.
     //
     // So the mirror side of this comparison has to read that column. Comparing
     // the engine against room_microphones would report every occupied engine

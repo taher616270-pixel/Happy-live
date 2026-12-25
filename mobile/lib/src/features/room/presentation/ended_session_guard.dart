@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart'
-    show UTDConnectionState, UTDReconnectSchedule, UTDRoomController, UTDTokenDeniedException;
+    show UTDConnectionState, UTDReconnectSchedule, UTDRoomController;
 
 /// How long after leaving a room the app keeps checking that the old session
 /// did not come back to life. The old screen is unmounted (and its controller
@@ -17,8 +17,8 @@ const Duration kEndedSessionWatch = Duration(seconds: 15);
 /// token request and its dial, `leave()` finds no connection to close, and the
 /// dial then completes (re-arming the kit's own recovery as it does). The user
 /// is by then in another room, so the engine sees the same identity twice and
-/// evicts one of the two with DUPLICATE_IDENTITY. Measured on NUO Live user 60
-/// (10-19 11:01 UTC): a new entry began 2.4s, 4s and 9.9s after the previous
+/// evicts one of the two with DUPLICATE_IDENTITY. Measured on a phone:
+/// a new entry began 2.4s, 4s and 9.9s after the previous
 /// one, whose connect had not yet become active.
 ///
 /// So: stop recovery first (it would re-dial a session nobody is looking at),

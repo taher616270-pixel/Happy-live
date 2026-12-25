@@ -50,8 +50,8 @@ final class StreamClientHints
             // warning is not written in production, so a warning here would be
             // the same silence with extra steps.
             //
-            // Steady state is zero: measured read-only on all five installs
-            // 2026-09-23, 0 of 882 stored device ids were the failure marker.
+            // Steady state is zero: measured,
+            // 0 of 882 stored device ids were the failure marker.
             // Anything above zero is a real regression - a client that stopped
             // sending the header, or the header being dropped in front of us.
             //

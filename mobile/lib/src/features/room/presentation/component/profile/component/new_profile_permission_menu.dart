@@ -222,7 +222,7 @@ class _ProfilePermissionOptionsSheet extends StatelessWidget {
       optionsWithDividers.add(options[i]);
       if (i < options.length - 1) {
         optionsWithDividers.add(
-          AppDivider(color: ColorManager.lightGray1),
+          const AppDivider(color: ColorManager.lightGray1),
         );
       }
     }

@@ -2,19 +2,12 @@
 
 namespace Modules\VoiceRooms\Tests\Feature;
 
+use App\Support\VersionPayload;
 use Tests\TestCase;
 
 /**
- * The engine server secret must never leave this backend.
- *
- * `utd_stream_server_secret` is what UtdStreamTrait::streamRequest sends as
- * X-App-Secret. Whoever holds it can mint tokens, kick, ban, manage rooms and
- * spend the account's quota while presenting as us. It used to be included in
- * the public settings payload as `utd_stream_app_secret`, which every logged-in
- * user of every install receives.
- *
- * The kits need the app key, not the secret; the app only ever read the secret
- * as a fallback for a missing key.
+ * The cold-start answer is public: the engine's part of it carries the app id and the host, never a key or a secret. The room's kit takes no app key
+ * (room_sends_no_app_key_test); its token comes from POST /stream/token, signed on the server.
  */
 class StreamSecretIsNotShippedToClientsTest extends TestCase
 {
@@ -38,15 +31,17 @@ class StreamSecretIsNotShippedToClientsTest extends TestCase
         );
     }
 
-    public function test_the_app_key_is_still_delivered(): void
+    public function test_the_engine_part_of_the_cold_start_answer_is_the_app_id_and_the_host_only(): void
     {
-        $source = file_get_contents(base_path('Modules/VoiceRooms/Providers/VoiceRoomsServiceProvider.php'));
+        // what the provider registered when the app booted (VoiceRoomsServiceProvider::boot)
+        $parts = new \ReflectionProperty(VersionPayload::class, 'parts');
+        $parts->setAccessible(true);
+        $registered = $parts->getValue();
 
-        $this->assertStringContainsString(
-            "'utd_stream_app_key' => (string) (" . chr(92) . "Modules" . chr(92) . "VoiceRooms" . chr(92) . "Services" . chr(92) . "StreamSettings::get('app_key')",
-            $source,
-            'Removing the secret must not take the app key with it - the kits need the key (the rooms register it in the app-check payload).'
-        );
-        $this->assertStringNotContainsString('server_secret', substr($source, (int) strpos($source, "'utd_stream_app_id' =>"), 900), 'the secret is never part of that payload');
+        $this->assertSame(['utd_stream_app_id', 'utd_stream_host'], array_keys(($registered['voice_rooms']['fn'])()), 'the rooms register no key and no secret under voice_rooms');
+        foreach (['utd_stream_app_id', 'utd_stream_host'] as $flat) {
+            $this->assertArrayHasKey($flat, $registered, "older apps still read the flat {$flat}");
+        }
+        $this->assertArrayNotHasKey('utd_stream_app_key', $registered, 'the rooms do not register the flat app key');
     }
 }

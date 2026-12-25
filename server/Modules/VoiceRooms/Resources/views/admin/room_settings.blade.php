@@ -7,6 +7,7 @@
         'admin_settings' => __('Admin settings'),
         'show_room' => __('show rooms'),
         'microphone_settings' => __('Microphone settings'),
+        'room_background' => __('Room background'),
         'room_modes' => __('Room Modes'),
         'utd_stream' => __('Engine (UTD Stream)'),
     ];
@@ -120,6 +121,29 @@
         <form id="reset-close_mic_image" action="{{ route('admin.room-settings.reset-mic-image') }}" method="POST" hidden>@csrf<input type="hidden" name="field" value="close_mic_image"></form>
     </div>
 
+    {{-- ═════════════ Room background (the default one: no add-on needed) ═════════════ --}}
+    <div id="room_background" role="tabpanel" @if ($firstTab !== 'room_background') hidden @endif>
+        <form action="{{ $store }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            <x-panel.form-section :title="__('Room background')" :description="__('The picture behind a room that has no background of its own. It is also what the room opens with when the store is not installed.')" :columns="1">
+                <div class="pnl-imgslots">
+                    @include('voice_rooms::admin.partials.mic-image', [
+                        'label' => __('Default room background'),
+                        'srLabel' => __('Default room background'),
+                        'inputName' => 'default_room_background',
+                        'previewKey' => 'default_room_background',
+                        'current' => $settings['default_room_background'] ?? null,
+                        'defaultUrl' => \Modules\VoiceRooms\Support\DefaultRoomBackground::shipped(),
+                        'resetFormId' => 'reset-default_room_background',
+                        'hint' => __('Upload a picture (JPG, PNG or WEBP, up to 8 MB).'),
+                    ])
+                </div>
+                <x-slot:foot><button type="submit" class="pnl-btn pnl-btn--primary">{{ __('save') }}</button></x-slot:foot>
+            </x-panel.form-section>
+        </form>
+        <form id="reset-default_room_background" action="{{ route('admin.room-settings.reset-mic-image') }}" method="POST" hidden>@csrf<input type="hidden" name="field" value="default_room_background"></form>
+    </div>
+
     {{-- ═════════════ Engine ═════════════ --}}
     <div id="utd_stream" role="tabpanel" @if ($firstTab !== 'utd_stream') hidden @endif>
         <form action="{{ route('admin.room-settings.stream') }}" method="POST">
@@ -190,7 +214,7 @@
                             </x-panel.image-slot>
                         </div>
 
-                        {{-- The mode's own mic pictures (#759/#767): default of the mode = the global picture (Microphone settings tab), default of that = the app's bundled one --}}
+                        {{-- The mode's own mic pictures: default of the mode = the global picture (Microphone settings tab), default of that = the app's bundled one --}}
                         <div class="pnl-imgslots">
                             @foreach (['open' => 'Open mic image', 'close' => 'Closed mic image'] as $which => $micLabel)
                                 @php($globalKey = $which . '_mic_image')

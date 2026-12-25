@@ -7,7 +7,7 @@ namespace Modules\VoiceRooms\Support;
 use Carbon\CarbonInterface;
 
 /**
- * The week of the rooms' figures (owner decision 11-26: the week always runs Sunday to Saturday). Its bucket key is `YYYY-Www` of the Sunday that opens the week, counted
+ * The week of the rooms' figures (the week always runs Sunday to Saturday). Its bucket key is `YYYY-Www` of the Sunday that opens the week, counted
  * the way MySQL's YEARWEEK(x, 0) counts it (the first Sunday of the year opens week 1; the days before it are the last week of the year before), so the SQL that groups
  * by YEARWEEK(x, 0) and the labels the PHP draws are the same string.
  */

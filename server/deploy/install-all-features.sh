@@ -20,6 +20,44 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
+# The voice rooms 1.5.251 binary assets (default room background, mic/level
+# pictures, special-message SVGA) travel base64 in deploy/voice-rooms-binaries
+# because the push route is text-only. Materialize them byte for byte (SHA-256
+# verified) before any artisan command reads the signed module folder: without
+# them the module fingerprint fails and the rooms stay closed.
+php -r '
+foreach (json_decode(file_get_contents("deploy/voice-rooms-binaries/manifest.json"), true) as $e) {
+    $data = base64_decode(file_get_contents($e["data"]));
+    if (hash("sha256", $data) !== $e["sha256"]) { fwrite(STDERR, "voice-rooms binary sha mismatch: {$e["path"]}\n"); continue; }
+    if (!is_dir(dirname($e["path"]))) mkdir(dirname($e["path"]), 0775, true);
+    file_put_contents($e["path"], $data);
+}
+// Files the 1.5.251 package no longer ships (sim commands, retired tests):
+// the signed folder must match the package exactly, and the push route
+// cannot delete, so they are removed here at boot instead.
+foreach ([
+    "Modules/VoiceRooms/Console/Commands/SimEngine.php",
+    "Modules/VoiceRooms/Console/Commands/SimulateActivity.php",
+    "Modules/VoiceRooms/Tests/Feature/Admin/RoomBoomWinnersPageTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Gifts/Regression/YoussefRankingFeedCallersTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomBoomAfterCommitGuardTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomBoomVoiceRoomOnlyTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Gifts/RoomLuckyPlaceRoomBoomGuardTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Pk/PKWorkEndedBattleTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Pk/PkMicsSnapshotReadsRawMicrophoneColumnTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomCoverImagePathXssTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Regression/AdamRoomsPortalScopeGuardTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Regression/Issue380ModulesExceptionLeakTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Room/CinemaSavedLayoutGapTest.php",
+    "Modules/VoiceRooms/Tests/Feature/RoomBoomRewardMissingTargetTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Youtube/YoutubeApiTest.php",
+    "Modules/VoiceRooms/Tests/Feature/Youtube/YoutubeStatusModeGuardTest.php",
+] as $gone) {
+    if (is_file($gone)) unlink($gone);
+}
+echo "=== voice rooms binaries materialized\n";
+' || echo "--- voice rooms binaries failed"
+
 # Once per deploy: the marker lives on the container disk, which a new
 # deploy replaces, so a restart does not reinstall and a deploy does.
 # The rooms table on this server is missing its type column although the
@@ -55,8 +93,16 @@ for dep in animated_media profile wallet; do
 done
 
 # The rooms pattern exactly: install, open, reload (dependencies opened above).
-echo "=== voice_rooms: php artisan feature:install voice_rooms --apply --backup-done"
-php artisan feature:install voice_rooms --apply --backup-done --force || echo "--- voice_rooms: install failed"
+# The module on disk is 1.5.251 over an installed 1.5.201, so the package's
+# own update command runs first (feature:upgrade: migrations, panel rows,
+# upgrade tasks); install stays as the fallback and publishes the assets
+# (the shipped default room background and mic pictures) either way.
+echo "=== voice_rooms: php artisan feature:upgrade voice_rooms --apply"
+if ! php artisan feature:upgrade voice_rooms --apply; then
+    echo "=== voice_rooms: upgrade failed, php artisan feature:install voice_rooms --apply --backup-done"
+    php artisan feature:install voice_rooms --apply --backup-done --force || echo "--- voice_rooms: install failed"
+fi
+php artisan feature:assets || echo "--- feature assets failed"
 echo "=== voice_rooms: php artisan feature:open voice_rooms"
 php artisan feature:open voice_rooms || echo "--- voice_rooms: open failed"
 echo "=== voice_rooms: php artisan octane:reload"

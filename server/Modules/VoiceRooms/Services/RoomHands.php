@@ -134,8 +134,10 @@ final class RoomHands
         return $result;
     }
 
-    public static function goMicrophoneHand2($uid,$user_id){
-        $room = Room::withoutProfileAppends()->where('type', 'audio')->where('uid', $uid)->select(['id', 'uid', 'microphone'])->first();
+    public static function goMicrophoneHand2($uid,$user_id, ?int $roomId = null){
+        $room = Room::withoutProfileAppends()->where('type', 'audio')->where('uid', $uid)
+            ->when($roomId !== null, fn ($q) => $q->where('id', $roomId))
+            ->select(['id', 'uid', 'microphone'])->first();
 
         if (!$room) {
             // Log::warning("Room not found for UID: {$uid}");

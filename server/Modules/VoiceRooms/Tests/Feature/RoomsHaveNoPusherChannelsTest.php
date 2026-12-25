@@ -8,14 +8,14 @@ use Nwidart\Modules\Facades\Module;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The rooms and their add-ons talk to the app over UTD Stream only. Pusher carries the app-wide big gift banner (the gifts' feature) and
- * nothing of a room: the channels that used to answer true for any name (and returned a whole user row on a presence channel), and the
- * public channel that leaked the data of any room (hidden ones too), are gone with the events that named them.
+ * nothing of a room.
  *
- * Two ways in are closed here: a channel registered with the broadcaster (the allow-list below is every channel that exists, and each of
- * them belongs to another feature), and a room event that names a channel in code (scanned in the sources of every room module).
+ * Two things are checked: every channel registered with the broadcaster is in the allow-list below, and belongs to another feature; and no room
+ * event names a channel in code (scanned in the sources of every room module).
  */
 class RoomsHaveNoPusherChannelsTest extends TestCase
 {
@@ -41,10 +41,16 @@ class RoomsHaveNoPusherChannelsTest extends TestCase
 
     public function test_the_room_modules_are_switched_on_here(): void
     {
-        foreach (['VoiceRooms', 'RoomBoom', 'RoomPk'] as $module) {
+        $rooms = Module::find('VoiceRooms');
+        $this->assertNotNull($rooms, 'VoiceRooms is not on disk');
+        $this->assertTrue($rooms->isEnabled(), 'VoiceRooms is off in this run (modules_statuses.json): the channel check below would pass with nothing registered');
+
+        // the add-ons are not in the rooms' requires: an install without them is a valid one, so only an add-on that is on disk must be on
+        foreach (['RoomBoom', 'RoomPk'] as $module) {
             $found = Module::find($module);
-            $this->assertNotNull($found, "{$module} is not on disk");
-            $this->assertTrue($found->isEnabled(), "{$module} is off in this run (modules_statuses.json): the channel check below would pass with nothing registered");
+            if ($found !== null) {
+                $this->assertTrue($found->isEnabled(), "{$module} is off in this run (modules_statuses.json): the channel check below would pass with nothing registered");
+            }
         }
     }
 
@@ -87,7 +93,7 @@ class RoomsHaveNoPusherChannelsTest extends TestCase
                 $source = (string) file_get_contents($path);
                 $relative = substr($path, strlen(str_replace('\\', '/', base_path())) + 1);
                 // a winner's own prize on his own private channel is the one thing a room may push: user.{id}, in the one event that does it
-                // and the boom banner (owner decision 11-02): one public channel, for a public room, carrying EndRoomBoomEvent::KEYS only
+                // and the boom banner: one public channel, for a public room, carrying EndRoomBoomEvent::KEYS only
                 if ($relative === self::BANNER_EVENT) {
                     $this->assertSame(1, preg_match_all('/new\s+Channel\s*\(\s*\'end\.room\.boom\'\s*\)/', $source), "{$relative} opens only end.room.boom");
                     $this->assertSame(1, preg_match_all('/new\s+\w*Channel\s*\(/', $source));
@@ -95,7 +101,7 @@ class RoomsHaveNoPusherChannelsTest extends TestCase
 
                     continue;
                 }
-                // and the gift banner (owner decision: Pusher carries the app-wide gift banner): the public ticker channel, nothing else
+                // and the gift banner (Pusher carries the app-wide gift banner): the public ticker channel, nothing else
                 if ($relative === self::GIFT_TICKER_EVENT) {
                     $this->assertSame(1, preg_match_all('/new\s+Channel\s*\(\s*\'ticker\'\s*\)/', $source), "{$relative} opens only the ticker");
                     $this->assertSame(1, preg_match_all('/new\s+\w*Channel\s*\(/', $source));
@@ -147,6 +153,7 @@ class RoomsHaveNoPusherChannelsTest extends TestCase
         $this->assertSame([], $bare, 'a public announcement is fired without asking PublicRoomAnnouncement (hidden and password rooms would be named)');
     }
 
+    #[Group('needs:RoomBoom')]
     public function test_the_public_banners_cut_their_payload_to_the_keys_the_app_draws(): void
     {
         $leaky = array_fill_keys(['room_session', 'owner_id', 'from_name', 'to_name', 'sender_id', 'receiver_id', 'room_pass', 'password', 'coins', 'secret'], 'x')

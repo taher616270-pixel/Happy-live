@@ -5,8 +5,8 @@ import 'package:general/src/components/utd_stream/start_live_port.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room_card_looks.dart';
 
-/// zujaji (NEXO)'s look of a list tab of the home (today the Live tab's): the tab's body at 16pt side
-/// padding, with the NEXO card and empty state. [tabId] is the tab the home hands in; it defaults to the one this look was made for.
+/// zujaji's look of a list tab of the home (today the Live tab's): the tab's body at 16pt side
+/// padding, with the zujaji card and empty state. [tabId] is the tab the home hands in; it defaults to the one this look was made for.
 class ChipFiltersLivesBody extends StatelessWidget {
   const ChipFiltersLivesBody({super.key, this.tabId = 'live'});
 
@@ -40,7 +40,7 @@ class ChipFiltersLivesBody extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              8.hBox,
+              AppSpace.sm.hBox,
               Text(
                 HomeLooksStrings.noLiveBroadcastsSubtitle.tr(),
                 style: TextStyle(
@@ -58,7 +58,7 @@ class ChipFiltersLivesBody extends StatelessWidget {
 }
 
 /// "Go live now" call-to-action for the empty lives list. Behaviour is the
-/// same as [HeaderTabsLivesBody]'s CTA (owner spec 2026-06-11) — which Zujaji was
+/// same as [HeaderTabsLivesBody]'s CTA — which Zujaji was
 /// missing, leaving its empty state a dead end — rendered in the Zujaji
 /// gradient-pill idiom instead of Asri's [AppButton.styled].
 class _GoLiveCta extends StatelessWidget {
@@ -93,7 +93,7 @@ class _GoLiveCta extends StatelessWidget {
           children: [
             Icon(Icons.videocam_rounded,
                 color: ColorManager.white, size: 20.sp),
-            8.wBox,
+            AppSpace.sm.wBox,
             Text(
               HomeLooksStrings.goLiveNowLabel.tr(),
               style: TextStyle(

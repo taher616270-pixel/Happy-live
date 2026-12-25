@@ -12,7 +12,7 @@ use Modules\VoiceRooms\Support\NewRooms;
 use Tests\TestCase;
 
 /**
- * Owner, 2026-11-27: "new rooms" are the rooms created in the last week, in every theme. `GET /api/rooms?filter=last_create` answers that list; the
+ * "new rooms" are the rooms created in the last week, in every theme. `GET /api/rooms?filter=last_create` answers that list; the
  * number of days is one setting (`new_room_days`, 7 when empty).
  */
 class NewRoomsWeekTest extends TestCase

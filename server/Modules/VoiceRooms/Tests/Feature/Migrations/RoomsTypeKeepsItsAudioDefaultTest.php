@@ -27,7 +27,7 @@ class RoomsTypeKeepsItsAudioDefaultTest extends TestCase
     public function test_a_rooms_table_without_the_default_gets_audio_back_and_a_second_run_changes_nothing(): void
     {
         if (DB::connection()->getDriverName() !== 'mysql' || ! Schema::hasTable('rooms')) {
-            $this->markTestSkipped('needs the MySQL rooms table');
+            $this->fail('needs the MySQL rooms table');
         }
         // the shape 2025_09_07_120332 left: VARCHAR(20), NOT NULL, no default
         DB::statement('ALTER TABLE `rooms` MODIFY `type` VARCHAR(20) COLLATE utf8mb4_unicode_ci NOT NULL');

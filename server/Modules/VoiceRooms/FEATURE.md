@@ -1,156 +1,160 @@
-# الغرف الصوتية (VoiceRooms)
+# Voice Rooms
 
-## بتعمل إيه
-- الغرفة الصوتية: صاحب الغرفة بيفتحها، والناس بتدخل وتقعد على مقاعد (مايك)، والغرفة ليها مستوى وتصنيف وإعدادات وحظر.
-- الأدوار والإشراف: صاحب الغرفة ومشرفين بصلاحيات دقيقة (`RoomHelper::can()`: طرد، حظر، كتم، شيل من المايك، قفل مقاعد، موسيقى، طلبات المايك، الشات، دعوة للمايك)، وقائمة حظر للغرفة.
-- حظر الغرف (`bans_rooms`)، تصنيفات الغرف (`room_categories`)، إعدادات الغرفة (صور المايك، كتالوج الأوضاع، رسوم الغرفة المدفوعة)، مستويات الغرفة (`RoomLevelTier`، سلم النوع 4 في `level_tiers`).
-- تخزين حضور الغرفة (`entered_rooms`, `room_visitors`, `room_top_users`) ومزامنة الإشغال مع المحرّك (UTD Stream، فريق Stream بيملك الواجهة والغرفة بتستهلكها).
+A user opens a voice room, people come in, sit on the mics, talk, chat and send gifts. The admin sees every room, sets the rules and the prices, and rewards the room levels.
 
-## إضافاتها (كلها `of: voice_rooms`)
-| الإضافة | slug | الحالة |
-|---|---|---|
-| الموسيقى | `music` | مقفولة (سيرفر وتطبيق) |
-| الإيموجي | `emoji` | مقفولة (سيرفر وتطبيق `room_emoji`) |
-| انفجار الغرفة (Room Boom) | `room_boom` | مقفولة (سيرفر وتطبيق `room_boom`) |
-| الكاريزما | `charizma` | مقفولة (سيرفر وتطبيق `charizma`) |
-| تارجت الغرفة | `room_target` | مقفولة (سيرفر وتطبيق `room_target`) |
-| وضع السينما | `room_cinema` | مقفولة (سيرفر، وتطبيق `room_cinema`: التخطيط وتحكمات يوتيوب والمزامنة) |
-| PK الغرفة | `pk_room` | مقفولة (سيرفر، وتطبيق `room_pk`) |
-| الرسالة المميزة (مدفوعة، ومعاها الرسالة الطايرة) | `special_message` | مقفولة (سيرفر، وتطبيق `special_message`) |
-| أوضاع المقاعد (كل وضع إضافة) | `room_mode_party` و`room_mode_12` و`room_mode_date` و`room_mode_22` و`room_mode_8` و`room_mode_cp` و`room_mode_star20` و`room_mode_star30` و`room_mode_star40` | سيرفر وتطبيق مقفولين (تسجيل الوضع في كتالوج الأوضاع، وتخطيطه في `roomSeatModeSlot`) |
-| خلفيات الغرفة (رفع وشراء وإدارة) | `room_backgrounds` | إضافة موجودة (`of: voice_rooms`) ومعاها `room_data` و`animated_media` و`mall` و`wallet`؛ عند لينا |
+Slug `voice_rooms` · server `Modules/VoiceRooms` · app `lib/src/features/room` · needs `base:users@1`, `base:stream_engine@1` (base 1.1.4 or newer), `wallet@^1`, `profile@^2`, `animated_media@^1` · works better with `gifts`, `lucky_box`, `vip`
 
-الألعاب السريعة جوّه الغرفة (نرد وحجر ورقة مقص ورقم الحظ) **جزء من الغرفة مش إضافة**: سطر السوق `quick-games` اتشال في 1.5.120 واسم الزرار مفتاح ترجمة `voice_rooms.interactions.title`.
+## What it does
+- Each user may own one voice room: name, cover, announcement, category, password, seats on the mic, and a level that grows.
+- The owner names room admins and picks what each may do: kick, ban, mute, take off the mic, lock seats, music, mic requests, the chat, invite to the mic.
+- The home has the rooms by tab (popular, new, followed, mine) and by country, with search and banners.
+- Charisma: what each member received on the mic, shown on the seat. The room can switch it off and reset it.
+- Special message: a paid line that flies over every room. In a room with a password, or one its owner hides, it stays inside that room.
+- Quick games in the chat: dice, rock paper scissors, lucky number.
+- The admin gives rewards for room levels: coins, a VIP level, a store item or a medal, once for each level.
+- Music, emoji, room boom, cinema, PK, room target, store backgrounds and the extra seat modes are add-ons, each with its own guide.
 
-## بتعتمد على إيه
-المستخدمين (`base:users@1`)، المحفظة (`wallet@^1`: رسوم الغرفة المدفوعة والتارجت بتمر بواجهة المحفظة)، والبروفايل (`profile@^2`)، ومحرّك الصوت UTD Stream (`UtdStreamController`: الغرفة بتستهلكه).
+## Settings
+**Open or close it:** panel > App Features > Voice Rooms, or `php artisan feature:open voice_rooms` / `feature:close voice_rooms`. While it is closed its routes answer 404, its menu rows and app screens disappear, its jobs and schedules do not run, and its data stays. Charisma (`charizma`) and the special message (`special_message`) have a switch of their own on the same page and in Room Settings; closed, their requests answer 403.
 
-## الربط بالبيس
-- **أوضاع الغرفة**: كتالوج الأوضاع (`RoomModeService::modes()`) فيه الوضع الافتراضي (3) بس؛ كل وضع تاني بيتسجّل من إضافته (`RoomModeService::register`) فيظهر في الكتالوج وصفحة الإعدادات ويتقبل في كاتبي `rooms.mode`.
-- **كروت الداشبورد** (`dashboard.card` من `RoomDashboardCards`): `rooms-activity` و`distribution-rooms` و`room-stats` و`top-room-gifts` في داشبورد الأدمن والبلد والمنطقة. من غير الغرف الـURLs دي بترجع 404 والبيس مابيقراش `rooms` لها.
-- **راوتات (`Routes/api.php`)**: `check-room`، `rooms/*` (القايمة، الإنشاء، التعديل، الدخول `enter_room`، الخروج `quit_room`، المقاعد `up-microphone`/`leave-microphone`/`kick_microphone`/`mute_microphone`/`lock_microphone_place`…، الإدارة، الحظر، التعليق، الـchat_tabs)، `change_room_mode`، `rooms/change-mic-mode`، `room-countries`، `room_category/*`، `room_settings`، `rooms/level-badges`. كلها تحت `appFeatureEnable:voice_rooms`. نفس الـuri والـmiddleware والترتيب اللي كانت في `routes/api.php`.
-- **الواجهات اللي البيس بيسأل عنها (والبيس بيربط Null من غيرها)**: `Modules\VoiceRooms\Support\Rooms\RoomPresence` (مين فين لطرد المحظور)، `Modules\VoiceRooms\Support\Rooms\RoomDirectory` (الغرف المفتوحة والبحث وصورة المشاركة)، `Modules\VoiceRooms\Repositories\RoomRepoInterface` (`NullRoomRepo`)، و`FeatureCalls`: `rooms.room_users_2` و`rooms.audio_room_id`، و`UserPayload`: `owner_room_pk` و`room_card`، و`UserInfoSections`: `followed-rooms`، و`VersionPayload`: `room_modes`.
-- **اللوحة (`feature.json`)**: شاشات `rooms` و`categories` و`bans-rooms` و`room-settings` (أدمن وpreview)، وعناصر القايمة تحت قسم «Rooms & Live»، وصلاحيات legacy (`browse/show/edit/delete/actions-switch/pin-switch/close-switch-rooms`، `*-categories`، `browse/edit-room-settings`، `create-ban-rooms`، `browse/create/delete-close-room`). الأقسام والشاشات التانية اللي في نفس القسم (البث `live-rooms` والخلفيات ومستويات الغرفة) مش بتاعتها.
-- **ميجريشن**: 111 ميجريشن (ومعاها 17 ملف replay في `Database/Replays`) بتنشئ وتعدّل جداول الغرفة؛ أغلبها اتنقل هنا من البيس بنفس الاسم ونفس البايتات. `2026_10_20_100000` بتسجّل صفوف اللوحة الموجودة، و`2026_10_20_110000` بتفتح صف المفتاح `voice_rooms` على سيرفر شغّال (وبتسيبه لـ`feature:install` على قاعدة جديدة).
-- **جوّه بوابتي الدولة والمنطقة (فصل 10-21):** شاشة الغرف اللي بتتعرض جوّه البوابتين (`CountryPortalRoomController` و`RegionPortalRoomController` والأصل `PortalRoomsController`) بقت ملك الميزة دي ومعلنة في `feature.json`. عدد غرف الدولة وأنشط الغرف بيتسجّلوا في `AreaFigures` و`AreaBoards` (`RoomsAreaSources`) فصفحة الدولة بتعرضهم من غير ما المناصب تقرا جدول الغرف.
+**The charisma ladder** (the Charisma Level page and `GET charisma-levels`) follows the setting `charisma_badge`, not that switch. The install sets it to `1`, and an update never changes the value a server has. It has no field in the panel.
 
-## الملفات
-- `Modules/VoiceRooms/**`: Provider، `Routes/api.php`، مستوى الغرفة (`RoomLevelTier`, `RoomLevels`, `RoomLevelBadgesController`)، أوامر `Console/*`، `EloquentRoomPresence` و`EloquentRoomDirectory`.
-- **كل كلاسات الغرفة وإضافاتها اتنقلت من `app/` للموديولات** (136 كلاس: الكنترولرات والخدمات والنماذج والجوبات والأوامر وكنترولرات اللوحة) مع `class_alias` بالاسم القديم (`Modules\VoiceRooms\Support\MovedClasses`: autoloader كسول بيرجّع الكلاس الجديد لو حد طلب الاسم القديم، فجوبات الكيو اللي مخزّنة بالاسم القديم بتفضل شغّالة). ملاحظة نشر: الأحسن يتنشر والكيو فاضي، والـalias بيغطي لو مش فاضي. الـmap بتاعة الأسماء القديمة والجديدة في `MovedClasses::map()`. (`Modules\RoomTarget\Entities\RoomTarget` مش بتاعنا: جدول تحويل كوينز/دولار بتستخدمه الألعاب.)
-- التطبيق: `lib/src/features/room/**` (الغرفة نفسها)، وإضافاتها كل واحدة في فولدر: `room_mode_*` و`room_cinema` و`room_pk` و`charizma` و`room_emoji` و`room_boom` و`room_target` و`music`، وبتسجّل نفسها في أماكن الغرفة (`lib/src/features/room/api.dart`: `roomSeatModeSlot` و`roomSeatOverlaySlot` و`roomSeatBadgeSlot` و`roomBarButtonSlot` و`roomModeCardSlot` و`roomActivitySlot` و`roomGiftScorerSlot` و`roomBackdropSlot` و`roomSeatTopSlot` و`roomForegroundSlot` و`roomEmptySeatFaceSlot` و`roomEnteredSlot` و`roomParticipantJoinedSlot`).
-
-## إزاي تتشال
-1. `php artisan feature:remove voice_rooms --apply` (بيرفض لو إضافة متركّبة، `--cascade` بيقفل الإضافات الأول).
-2. الراوتات والقوايم والشاشات بتختفي، والجداول والصفوف بتفضل زي ما هي.
-3. البيس بيكمّل بـ`NullRoomPresence`/`NullRoomDirectory`/`NullRoomRepo`: مفيش حد في أي غرفة، ومفيش غرفة مفتوحة.
-
-## للمطورين: إزاي تستخدم الميزة دي من ميزتك
-**الخلاصة بصراحة:** الغرف بتقدّم لميزتك **ports للقراية بس** (مين في الغرفة، الغرف المفتوحة)، و**أماكن في شاشة الغرفة** في التطبيق (overlay، أداة، هيدر، سطر شات، مستمع جلسة)، و**3 أحداث**. مفيش كتابة في جداول الغرفة من برّه.
-
-### التثبيت والإزالة
-- **تثبيت:** `php artisan feature:install voice_rooms --apply` (من غير `--apply` dry-run). بيعمل صف المفتاح `app_features.voice_rooms` مقفول؛ افتحه بـ`php artisan feature:open voice_rooms`. على السيرفر اللي فيه غرف أصلًا الصف بيتفتح لوحده بالميجريشن.
-- **إزالة:** `php artisan feature:remove voice_rooms --apply`. الداتا بتفضل.
-- **اعتماداتها:** `base:users@1` و`wallet@^1` و`profile@^2`. قناة بيانات الغرفة (`Modules\VoiceRooms\Support\RoomData`) جوّاها من 1.5.200 (كانت ميزة `room_data` لوحدها).
-
-### الـports (سيرفر)
-| الواجهة | الدالة | بترجّع إيه | من غير الميزة |
+| Panel page | Address | Permission | What you do there |
 |---|---|---|---|
-| `Modules\VoiceRooms\Support\Rooms\RoomPresence` | `roomIdsOf`, `seatRoomIds`, `visitingRoomIds`, `currentRoomId`, `userIdsIn` | ids الغرف أو الناس | `[]` / `0` |
-| `Modules\VoiceRooms\Support\Rooms\RoomDirectory` | `openRoomOwnerIds`, `shareCard`, `activePkStatus`, `searchRooms` | الغرف المفتوحة وكرت المشاركة والبحث | فاضي |
-| `Modules\VoiceRooms\Repositories\Room\RoomRepoInterface` | قراية الغرفة | الغرفة | `NullRoomRepo` |
-| `Modules\VoiceRooms\Contracts\RoomPks` | `runningStatus`, `enterPayload`, `syncMics`, `dispatchScore`, `endRunning` | الـPK الشغّال في الغرفة (إضافة `pk_room` بتربط الحقيقي، والغرف من غيرها بتاخد `NullRoomPks`: 0 وكتلة `pk` فاضية وماتلمسش جدول `pks`) | `NullRoomPks` |
-- جيبهم من الـcontainer: `app(RoomPresence::class)`؛ دايمًا متربطين. **ماتربطش تنفيذ تاني**، وماتقراش جداول الغرفة مباشرة.
-- **أيدي بس بتعدّي الخط**: ماتاخدش نموذج `Room` من الـport.
+| Rooms | `rooms` | `browse-rooms` | see, edit, pin or close a room |
+| Room Categories | `categories` | `browse-categories` | the categories a room is filed under |
+| Room Settings | `room-settings` | `browse-room-settings` | the settings below |
+| Room Levels | `room-levels` | `browse-room-vip` | the level ladder of the rooms |
+| Room Level Gifts | `room-level-intervals` | `voice_rooms.browse-level-intervals` | ranges of levels and the rewards of each |
+| Room Level History | `room-level-winners` | `voice_rooms.browse-level-winners` | who won what |
+| Banned Rooms | `bans-rooms` | `browse-close-room` | the rooms that are closed by a ban |
+| Room Reports | `room-reports` | `voice_rooms.browse-room-reports` | what users reported |
+| Charisma Level | `charisma-levels` | `browse-charisma-levels` | the charisma ladder and its pictures |
 
-### الأحداث
-- **اللي الميزة بتطلّعه:** حدث نصي `rooms.level_up` (`int $entityId` رقم الغرفة، `int $ownerId` صاحبها، `int $level`) لما غرفة تعدّي مستوى (المستويات بتسمعه وبتدفع جايزة صاحب الغرفة)، وحدث نصي `level_tiers.changed` بعد أي كتابة على سلم مستويات الغرفة، وحدث البث `RoomEvent` على قناة `room-{id}`. وأحداث نصية للمايكات، متزامنة وبمدخلات مرتّبة: `voice_rooms.mic.seated` (`User $user`, `int $roomId`, `int $position`, `Closure $neighbourSeatUsers` بترجّع `[مقعد => userId|null]` ومش لازم تتنادى) لما حد يقعد على مايك، و`voice_rooms.mic.seat_left` (`int $userId`) لما يسيب المقعد، و`voice_rooms.mic.left` (`User`, `int $roomId`) لما ينزل من المايك، و`voice_rooms.room.left` (`User`, `bool $queued`) لما يخرج من الغرفة. من غير مستمع الأحداث دي مابتعمل حاجة.
-- **اللي بتسمعه:** مفيش.
+| Room Settings | What it is |
+|---|---|
+| `paid_room`, `paid_room_amount` | opening a room costs coins, and how many |
+| `room_rule` | the rules text every room shows. Other languages: panel > Translations |
+| `private_comment_price` | price of a private comment, 1 or more |
+| `special_message_coin` | price of a special message. Empty is 50, 0 is free |
+| `new_room_days` | how many days a room counts as new, 1 to 30. Empty is 7 |
+| `max_room_admin` | admins a room may have, 1 to 100 |
+| `show_room` | the home shows the rooms as a grid |
+| Microphone settings | the pictures of an open and a closed seat. Reset brings back the shipped ones |
+| Room background | the picture behind a room that has none of its own |
+| Engine (UTD Stream) | the address, the app id and the keys of the voice engine, and the Webhook URL to copy into the engine's panel |
+| Room Modes | open or close each seat layout, its name and picture. One layout always stays open |
 
-### الداتا اللي تقدر تقراها
-- جداول `rooms` و`entered_rooms` و`room_visitors` للقراية بس (اقرا بالـport لو تقدر). الكتابة في `rooms.mode` و`rooms.mic*` من خدمات الغرفة بس.
+## Server
+**API** (under `api/`, for a signed-in user)
 
-### Slots (التطبيق)
-- أماكن الغرفة في `lib/src/core/base/room_scene.dart`: `roomOverlays` و`roomTools` و`roomHeaderItems` و`roomChatLines` و`roomSessionListeners` و`roomWireHandlers` (مقفولة بـ`feature:` على مفتاح الإضافة).
-- `lib/src/features/room/api.dart`: `roomOverlaySlot` و`roomToolSlot` و`roomRtmHandlerSlot` و`roomSessionSlot` و`roomHeaderSlot`.
+| Route | What it does |
+|---|---|
+| `GET rooms`, `rooms/{id}`, `rooms/mine`, `rooms/user/{id}`, `room-countries`, `room_category/types` | lists and one room |
+| `POST rooms/create`, `rooms/{id}/edit`, `rooms/remove_pass`, `change_room_mode`, `rooms/change-mic-mode`, `change-room-effect` | open and change a room |
+| `POST rooms/enter_room`, `rooms/quit_room`, `rooms/getRoomUsers`, `stream/token` | enter, leave, who is inside, the voice token |
+| `POST rooms/up-microphone`, `leave-microphone`, `kick_microphone`, `mute_microphone`, `unmute_microphone`, `lock_microphone_place`, `unlock_microphone_place` | the seats |
+| `POST rooms/add_admin_to_room`, `remove_admin`, `update_admin_permissions`, `admins` | room admins |
+| `POST rooms/kick_out_of_room`, `add-block`, `remove-block`, `black-list`, `rooms/{Room}/comment_status`, `rooms/{Room}/chat_tabs` | moderation |
+| `POST rooms/report-user` | a report, 10 a minute |
+| `POST rooms/{owner_id}/send-private-comment`, `special-message` | paid lines. `special-message` takes an optional `Idempotency-Key` header: the same key is charged once |
+| `POST charisma/change-status`, `charisma/reset`, `GET charisma-levels` | charisma |
+| `POST gifts/send` | a gift inside a room |
+| `POST utd-stream-webhook` | the voice engine calls it; the signature is checked |
 
-### مثال: إضافة بتحط زرار في قايمة أدوات الغرفة
+**Tables:** `rooms`, `entered_rooms`, `room_visitors`, `room_administrators`, `room_blacklist`, `bans_rooms`, `room_categories`, `live_times`, `charisma_levels`, `f_voice_rooms__reports`, `f_voice_rooms__room_rules`, `f_voice_rooms__level_intervals`, `f_voice_rooms__level_rewards`, `f_voice_rooms__level_winners`. The full list is in `feature.json` under `slots.data`. The level ladder is in the shared table `level_tiers`.
+**Schedules:** `rooms:sync-occupancy` (every minute), `update-room-ban` and `rooms:probe-seat-mirror` (every 5 minutes), `voice_rooms:room-rank-reconcile` (hourly), `app:reset-top-room-rank` (midnight).
+**Queues:** `room_frames` (what the room shows live) and `room_level_rewards` (the level rewards). Each has a worker file in `deploy/supervisor/jobs/`, and `stream-handling.conf` runs `app:handling-room-stream-requests`. The news to the followers goes on the base's `notification_heavy`. **Notifications:** `voice_rooms.owner_opened` tells the followers of an owner that he opened his audio room (a push, no inbox row), at most once an hour for each room (`ROOMS_OWNER_OPENED_QUIET_MINUTES`, 15 at least).
+**Commands:** `room:backfill-administrators`, `room:backfill-blacklist`, `room:cleanup-expired-bans`, `voice-rooms:end-stale-mic-timers`, `rooms:optimize-image`, `rooms:letter-avatar-backfill`.
+
+## App
+| Screen | Route | File |
+|---|---|---|
+| The room | `/room_screen` (`RoomParameter`) | `presentation/room_screen.dart` |
+| Open a room by its id | `/room_handler_screen` (the id) | `presentation/room_handler/room_handler_screen.dart` |
+| Create a room | `/create_room_page` | `presentation/create_room/view/create_room_page.dart` |
+| Room settings | `/settingScreen` (`EnterRoomModel`) | `presentation/setting/view/setting_page.dart` |
+| Share with friends | `/shareRoomScreenInternal` (`EnterRoomModel`) | `presentation/share/share_room_internal_screen.dart` |
+| Rooms home | a tab of the main page | `presentation/home/view/home_page.dart` |
+
+**Shows inside other screens:** the rooms tab of the home, rooms in the search, a shared room in the chat, and where a user is now on his profile.
+**Places others can fill:** import `package:general/src/features/room/api.dart` only. Each entry takes `id`, `order` and `feature` (its switch). A feature that imports nothing of the room registers the same through `Places` under the `room.scene.*` key written beside it (the names and values are listed above `_sceneMap` in `room_scene.dart`).
+
+| Place | Where it shows |
+|---|---|
+| `roomOverlays`, `roomSceneModes` (`room.scene.mode`) | over the room screen, and a mode of the room another feature brings: the owner or an admin starts it, and the room draws its seats (1 to N, seat 0 stays the owner's) and its view |
+| `roomTools` | a button in the bar or in the tools sheet |
+| `roomHeaderItems` | the header of the room |
+| `roomChatLines`, `roomMessageHandlers`, `roomWireHandlers`, `roomOutgoingMessageListeners` (`room.scene.outgoing_message`) | a line of your own in the chat, the messages that bring it, and a text the user sent, as it was sent |
+| `roomSessionListeners`, `roomEnterListeners` | when the user enters and leaves |
+| `roomSeatDecorations`, `roomSeatOverlaySlot`, `roomSeatBadgeSlot`, `roomEmptySeatFaceSlot`, `roomSeatChangeListeners` (`room.scene.seat_change`) | around a seat, and a mic seat somebody took or left (the room, the seat, who sat there, who sits now) |
+| `roomSeatModeSlot` | a seat layout |
+| `roomBackdropSlot`, `roomForegroundSlot`, `roomSeatTopSlot` | behind and above the seats |
+| `homeRoomsHeaderCards`, `roomCardBadges`, `roomSettingsSections` | the rooms home, a room card, the room settings |
+
+**Pictures and icons:** `lib/src/features/room/assets/`, and the three icons below.
+**Words:** `room_strings.dart`, `charisma/charizma_strings.dart`, `interactions/room_interactions_strings.dart`. The English text is the key; translations come from the server (`Modules/VoiceRooms/Resources/i18n/app/ar.json`).
+
+## Change the look
+Files under `Modules/VoiceRooms` are signed: if you edit one, the server stops loading the feature. You do not need to edit them.
+
+| You want | Do this |
+|---|---|
+| Colours of the home and the cards | Settings > App colors. Inside the room the colours are fixed, because the picture behind it is the owner's choice |
+| Icon | Settings > App icons, keys `voice_rooms.card.visitors`, `voice_rooms.bar.games`, `voice_rooms.home.open_room` (192 px, webp or png, up to 64 KB) |
+| Words, any language | panel > Translations. Your edits survive updates |
+| The seats and the room background | Room Settings > Microphone settings and Room background |
+| Another home, card, header, controls, visitors, room layout or header picture | with the Themes feature: pick a look for `voice_rooms.home`, `voice_rooms.card`, `voice_rooms.header`, `voice_rooms.controls`, `voice_rooms.visitors`, `voice_rooms.room_layout`, `voice_rooms.header_image` |
+| Another top bar, comments or bottom bar in the room | they come with a ready theme: `voice_rooms.top_bar`, `voice_rooms.comments`, `voice_rooms.bottom_bar` |
+| A button, an overlay or a seat layout of your own | register it in one of the places above, from your own app feature folder |
+| A whole screen of your own | your own app feature folder with a `FeatureModule` that answers the same route and an `order` lower than 520 in its `feature.yaml`. The first module that answers a route wins |
+
+Keep your code in a folder of your own (`lib/src/features/<yours>/`), never inside this feature's folder: an update replaces it.
+
 ```dart
-// في module الإضافة (of: room في tools/features.yaml)
+// in registerDependencies() of your own FeatureModule
 roomTools.register(RoomTool(
   id: 'my_tool', order: 40, feature: 'my_addon', placement: RoomToolPlacement.sheet,
   builder: (context, room) => room.isHost ? MyToolTile(roomId: room.roomId) : const SizedBox.shrink(),
 ));
 ```
 
-### مثال سيرفر: ميزة بتسأل مين في الغرفة
+## Common problems
+| What you see | Why, and what to do |
+|---|---|
+| A room opens and nobody hears anybody | the app id or a key in Room Settings > Engine is wrong, or the engine account is closed |
+| People are counted in a room they left | the Webhook URL is not in the engine's panel, or the schedules do not run |
+| A level reward is not paid | no worker listens to `room_level_rewards`. Restart the jobs container after the install |
+| A seat layout is missing from the list | its add-on is not installed, or it is closed in Room Settings > Room Modes |
+| `feature:install` or `feature:upgrade` refuses the rooms | the base is older than 1.1.4: update the base first |
+| The app does not build and names `charizma` or `special_message` twice | delete the old folders `features/charizma` and `features/special_message`: both are inside the rooms now |
+| The charisma levels page left the panel menu | somebody tried to install the old Charizma add-on: the install is refused, but it hides the page. The schedules bring it back within the hour |
+| `feature:validate` says the charisma page is declared twice | the old Charizma add-on is still on. The rooms' upgrade switches it off; run `php artisan feature:upgrade voice_rooms --apply` |
+
+## For developers
+Never write in the rooms' tables from outside. Ask the container; without the rooms every answer is empty:
+
+| Interface | Methods | Answer |
+|---|---|---|
+| `Modules\VoiceRooms\Support\Rooms\RoomPresence` | `roomIdsOf`, `seatRoomIds`, `visitingRoomIds`, `currentRoomId`, `userIdsIn` | who is where |
+| `Modules\VoiceRooms\Support\Rooms\RoomDirectory` | `openRoomOwnerIds`, `shareCard`, `activePkStatus`, `searchRooms` | open rooms, the share card, search |
+| `Modules\VoiceRooms\Contracts\RoomSeatSource` | `current`, `currentMany` | the seat pictures of a room; bind your own to sell seats |
+| `Modules\VoiceRooms\Ports\RoomSeats` | `seated`, `isInRoom`, `isManager` | who sits on the mic seats of a room (id, name, picture, seat), whether a user is inside it, and whether he is its owner or an admin; check `app()->bound()` first |
+
+Calls other features make with `FeatureCalls::call`: `rooms.audio_room_id`, `rooms.member_room`, `rooms.set_room_status`, `rooms.banner_room_cards`, `rooms.send_share_push`, `rooms.earnings_open`, `rooms.earnings_cut`, `rooms.gift_totals`, `special_message.price`.
+
+**User payload keys it answers** (`UserPayload`; the asker keeps its own default without the rooms): `owner_room_pk`, `owner_room_locked`, `owners_rooms`, `room_pk_status`, `room_share_card`, `chat_room_header`, `open_room_owner_ids`, `user_room_eager`. It also adds `room` and `now_room` to the user answers.
+**Events:** `rooms.level_up` (room id, owner id, level), `voice_rooms.mic.seated` (user, room id, seat, neighbours), `voice_rooms.mic.seat_left` (user id), `voice_rooms.mic.left` (user, room id), `voice_rooms.room.left` (user, queued).
+**Moderation:** every check goes through `RoomHelper::can($roomId, '<power>')` for the signed-in user: `kick_from_room`, `ban_users`, `mute_users`, `remove_from_mic`, `lock_seats`, `music`, `manage_requests`, `manage_chat`, `invite_to_mic`.
+**An add-on of the rooms:** in its `feature.json` put `"kind": "addon"`, `"parent": "voice_rooms"` and `"voice_rooms@^1"` in `requires`; in the app's `feature.yaml` put `of: room`. Put its routes behind `appFeatureEnable:voice_rooms` and its own switch. A seat layout calls `RoomModeService::register('<id>')` in its provider; a tab in Room Settings is a `PanelSlots` entry of `room_settings.section`.
+
 ```php
 use Modules\VoiceRooms\Support\Rooms\RoomPresence;
-
-$ids = app(RoomPresence::class)->userIdsIn($roomId); // [] لو الغرف مش متركّبة
+$ids = app(RoomPresence::class)->userIdsIn($roomId);
 ```
 
-### اعمل إضافة جوّه الغرف (`kind: addon`)
-- **`feature.json`** (الأمثلة الحقيقية: `Modules/Music` و`Modules/RoomBoom` و`Modules/RoomModeCp`): `"kind": "addon"` و`"parent": "voice_rooms"` و`"requires": ["base:users@1", "voice_rooms@^1"]` (زوّد `base:wallet@1` لو بتدفع أو بتصرف كوينز)، و`"app_switch": "<slug>"` لو ليها مفتاح تطبيق، و`namespace` و`slots` (`routes` و`data` و`panel_screens` و`panel_menu` و`panel_permissions`).
-- **الملفات:** `Modules/<X>/module.json` و`Providers/<X>ServiceProvider.php` و`feature.json` و`FEATURE.md` و`CHANGELOG.md`، وبعدها `Routes/api.php` والميجريشن والكنترولرات لو عندك راوتات أو جداول. راوتاتك تحت `appFeatureEnable:voice_rooms` **و**`appFeatureEnable:<slug>` (زي `Modules/RoomPk/Routes/api.php`).
-- **بتسجّل نفسها فين (سيرفر)، من `boot()` بتاع الـProvider:**
-  - **وضع مقاعد جديد:** `RoomModeService::register('<id>')`. الوضع نفسه (الرقم والاسم وعدد المقاعد) متعرّف في `RoomModeService::MODES`، ومالكه في `RoomModeService::ADDON` (`'9' => 'room_mode_cp'`)؛ يعني وضع جديد = سطر في الجدولين دول في الغرف، وProvider فيه سطر `register` (راجع `Modules/RoomModeCp/Providers/RoomModeCpServiceProvider.php`). من غير الإضافة الوضع خارج كتالوج `room_modes` ومرفوض في كل كاتبي `rooms.mode` (`RoomModeService::isBlocked`).
-  - **شاشات لوحة بتتنفّذ عليها أفعال/حذف:** `\App\Admin\Support\HandleActionRegistry::register('rooms', ['deletePermissions' => [Entity::class => 'permission-suffix'], 'actions' => [...]])` (زي `MusicServiceProvider` و`EmojiServiceProvider` و`RoomTargetServiceProvider`).
-  - **صور/فيديو بتتراجع:** `\App\Support\Media\MediaAuditTargets::register(...)` (زي `EmojiServiceProvider`).
-  - **جزء في ردّ الكولد-ستارت:** `\App\Support\VersionPayload::register('<key>', '<slug>', fn () => [...])` (زي `room_modes` في `VoiceRoomsServiceProvider`).
-- **مثال صغير (إضافة بوضع مقاعد):**
-```php
-namespace Modules\RoomModeCp\Providers;
-
-use Illuminate\Support\ServiceProvider;
-use Modules\VoiceRooms\Services\RoomModeService;
-
-class RoomModeCpServiceProvider extends ServiceProvider
-{
-    public function boot(): void
-    {
-        RoomModeService::register('9');
-    }
-}
-```
-- **التطبيق:** فولدر `lib/src/features/<slug>` وسطر في `tools/features.yaml` بالشكل: `room_boom: {enabled: true, paths: [features/room_boom], components: [animation_player, realtime, room_core], of: room}`. الإضافة ممكن تستورد الغرف (`features/room/api.dart` و`core/base/room_scene.dart`) والغرف مش بتستورد الإضافة؛ بتسجّل نفسها في الـslots اللي فوق (مثال في «مثال: إضافة بتحط زرار…»)، وكل تسجيل بـ`feature: '<slug>'`.
-- **تركيب وشيل:** `php artisan feature:validate <slug>` الأول، بعدها `php artisan feature:install <slug> --apply` ثم `php artisan feature:open <slug>`، والشيل `php artisan feature:remove <slug> --apply`. الغرف نفسها بتفضل شغّالة من غيرها. التطبيق: `python3 tools/apply_features.py --base-only` يتأكد إن البيس بيبني من غير ميزة، والـ`enabled: false` في `tools/features.yaml` بيشيل الإضافة من البيلد (وبالتالي شاشة الغرفة بتتشال معاها).
-
-### الإعدادات والصلاحيات والمنيو
-- **إعدادات الغرف** (جدول `configs`، شاشة «Room Settings»، المفاتيح بس هي اللي في `RoomSettingsController::OWNED_KEYS`، أي مفتاح غيرها بيتـرفض 422):
-  - `paid_room` و`paid_room_amount`: الغرفة المدفوعة وسعرها.
-  - (سعر رفع الخلفية ومدتها بقوا في إضافة الخلفيات، شاشتها وراوتها؛ الغرف ما بتحفظهمش.)
-  - `room_rule` و`room_rule_en`: نص قواعد الغرفة. `pk_background`: خلفية الـPK.
-  - `private_comment_price` (1 فأكتر): سعر التعليق الخاص. `total_gift_price` (الافتراضي 2000): حد سعر الهدية اللي من عنده بتظهر بانر «هدية غالية» في الغرفة (`GiftLogService`). `special_message_coin`: سعر الرسالة المميزة (إضافة `special_message`، `SpecialMessageService`، 0 = مجاني).
-  - `max_room_admin` (1 إلى 100): أقصى عدد مشرفين. `show_room`: عرض الغرف كشبكة (`is_show_grid_view` في `VersionController`).
-  - الملفين `open_mic_image` و`close_mic_image` (صور المايك العامة) بيتخزنوا في نفس الجدول.
-- **فتحة `room_settings.section`** (`PanelSlots`): أي إضافة تحط قسم (تاب بفورم وراوت بتوعها) في شاشة إعدادات الغرف من غير ما الشاشة تعرف اسمها. الإدخال: `label` (مفتاح ترجمة)، `view`، `view_data?`، `order?`، `visible?`؛ بيتساب بره التاب اللي بيحمل id تاب من تابات الشاشة أو id مش `a-z0-9_`. **`default_room_background`** (UserPayload، تسجله إضافة الخلفيات): الغرفة اللي مالهاش خلفية بتاخد الافتراضية منه وقت الطلب، ولو null الغرفة تتفتح من غير خلفية (مفيش بديل بيترسم).
-- **مقعد الغرفة** (port `Contracts\RoomSeatSource`): `current(roomId): ?{open, close}` و`currentMany(roomIds): array` (مفهرس بالآيدي، الغرفة اللي مالهاش مقعد مش في الإجابة)؛ الـNull الافتراضي (`NullRoomSeatSource`) بيرجّع null وفاضي، والميزة اللي بتبيع المقاعد بتربط الحقيقي بـ`bind` (يكسب أياً كان ترتيب الـboot). الغرفة بتعرض المفتاح **`mic_images`** (`{open, close}` أو null) في `EnterRoomCollection` و`RoomResource` من مكان واحد (`Support\RoomMicImages`)؛ قايمة غرف (`RoomResource::collection`) بتقرا مقاعد الصفحة كلها بقراية واحدة (`currentMany`) مش واحدة لكل كارت، والإجابة بتتحفظ على الـrequest مش في static. null = التطبيق بيرسم الصورتين العامتين (app-check وإعدادات الغرف) زي ما كان.
-- **إعدادات الأوضاع** (جدول `settings`): لكل وضع `room_mode_<id>` (تشغيل/إيقاف) و`room_mode_name_<id>` و`room_mode_image_<id>` و`room_mode_mic_open_<id>` و`room_mode_mic_close_<id>` (من `RoomModeService::settingKey/nameKey/imageKey/micKey`).
-- **مفتاح التطبيق:** `app_features.voice_rooms` (`app_switch` في `feature.json`): بيقفل كل راوتات الغرف (`appFeatureEnable:voice_rooms`). كل إضافة ليها مفتاحها لو عندها `app_switch` (وأوضاع المقاعد التسعة اللي بإضافات مالهاش مفتاح، تشغيلها من «Room Settings»).
-- **صلاحيات اللوحة** (`panel_permissions`، `legacy: true`): `browse/show/edit/delete-rooms` و`actions-switch-rooms` و`pin-switch-rooms` و`close-switch-rooms` و`browse/create/edit/delete/show-categories` و`browse-room-settings` و`edit-room-settings` و`browse-close-room` و`create-close-room` و`delete-close-room`.
-- **صلاحيات الإشراف جوّه الغرفة** (مش صلاحيات لوحة): `RoomHelper::can($roomId, $userId, '<power>')` بـ9 صلاحيات: `kick_from_room` و`ban_users` و`mute_users` و`remove_from_mic` و`lock_seats` و`music` و`manage_requests` و`manage_chat` و`invite_to_mic`. أي بوابة إشراف جديدة تعدّي منها.
-- **المنيو** (تحت «Rooms & Live»): `Rooms` (`rooms`) و`Room Categories` (`categories`) و`Room Settings` (`room-settings`) و`Banned Rooms` (`bans-rooms`). الإضافة بتضيف صفوفها بـ`panel_menu` في `feature.json`، ومعاها `after` (مثلًا `Room Boom` بعد `Emojis`، و`Room Target` بعد `Room Boom`)، والصلاحيات في `panel_permissions` (راجع إضافة كل واحدة في `FEATURE.md` بتاعتها).
-
-### UserPayload keys
-
-مفاتيح `App\Support\UserPayload` اللي الميزة دي بتسجّلها أو بتجاوب عليها (الأساس ما بيعرفش أسماء الميزات؛ الشرح هنا). الافتراضي بيكتبه اللي بيسأل في مكانه.
-
-- **مفاتيح بتضيفها للرد (`UserPayload::extend`، من غير الغرف مش موجودة في الرد):** `my_data`: has_room وroom (+pass_status). `user_v1`: room (غرفته إلا لو مخبّيها، وإلا `{}`) وnow_room وcurrent_room_id. `user_v2`: room (UserRoomResource بتغلّف الريسورس نفسه) وnow_room. `user_search_v1`: now_room. المفتاحين `owner_room_card` و`room_card` اتشالوا (الأساس ما بقاش بيسألهم).
-- `owner_room_pk` (MyData room.is_pk)، `owner_room_locked` (كارت مستخدم الريلز: غرفته عليها باسورد؟)
-- مفاتيح الاعتماد الاختياري اللي ميزات تانية بتسأل بيها من غير `requires`: `owners_rooms` (ctx request؛ Family)، `room_pk_status`، `room_share_card`، `chat_room_header`، `open_room_owner_ids`، `user_room_eager`
-- نقاط الـPK: `pk_battle_for_gift`، `pk_should_recover`، `pk_active_battle`، `pk_battle_by_id`، `pk_dispatch_score` (الهدايا بتسجّل نقاط في PK الغرفة)
-
-### FeatureCalls المسجّلة
-
-أسئلة صغيرة بيسألها غيرها بـ`FeatureCalls::call` (الاسم، ومين بيسأل، وإيه الإجابة؛ الافتراضي عند السائل لو الميزة مش متركّبة):
-
-- `rooms.earnings_open` (ChargeAgency: عند مالك الغرفة أرباح غير مدفوعة؟ افتراضي false)، `rooms.earnings_cut` (ChargeAgency: خصم مبلغ من أرباح الغرفة)
-- `rooms.demo_room` (سيدر اقتصاد الديمو في AgencyApp: غرفة المضيف أو غرفة ديمو تتعمل له؛ افتراضي null = مفيش غرفة فمفيش هدية غرفة)
-- `rooms.send_share_push` (ChatWorld: إشعار مشاركة غرفة بصورتها؛ افتراضي false)
-- `rooms.set_room_status` و`rooms.audio_room_id` و`rooms.banner_room_cards` و`rooms.member_room` (راجع القائمة فوق)
-- `rooms.audio_room_id` (UserService::roomRanking, the banners' owner picker (does this owner have a room?))
-- `rooms.banner_room_cards` (Banners (HomeCarouselController: owner ids => the card of each one's audio room; the banners feature serves no room banner without it))
-- `rooms.member_room` (the VIP wabble pop-up (WapelService): the room an owner runs and whether the asking user is in it; null without the feature)
-
-## سجل التغييرات
-راجع `CHANGELOG.md` (الإصدار الحالي في `feature.json`).
+## Install, update, remove
+- Install: `php artisan feature:install voice_rooms` shows the plan, `--apply` installs it closed, then `feature:open voice_rooms`. Fill Room Settings > Engine before the first room.
+- Update: replace the module and the app folder, then `php artisan feature:upgrade voice_rooms` (shows the plan) and again with `--apply`. From a version before 1.5.245 it also switches off the old Charizma and Special Message add-ons and keeps their data, prices and switches.
+- Remove: `php artisan feature:remove voice_rooms --apply`. It is refused while an add-on of the rooms is installed; `--cascade` closes the add-ons first. Rooms, levels and reports stay in the database.
+- App: run `python3 tools/apply_features.py` after adding or removing the app folder, then build a new version.

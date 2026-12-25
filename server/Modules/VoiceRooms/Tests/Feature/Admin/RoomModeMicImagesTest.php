@@ -12,14 +12,22 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#759. Every room mode has its own open / closed mic picture.
+ * Every room mode has its own open / closed mic picture.
  * App-check publishes room_modes[].mic_images.{open,close} = the mode's own picture, else the global one
  * (configs open_mic_image / close_mic_image), else '' (the app keeps its bundled seat picture).
  */
 class RoomModeMicImagesTest extends TestCase
 {
     use DatabaseTransactions;
+    use \Modules\VoiceRooms\Tests\Support\RegistersRoomModes;
     use ProvisionsAdminRbac;
+
+    /** the media disk of this process only: on the real one, a test process beside this one deletes or lists the same pictures */
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake(\App\Services\Media\MediaFileService::webDisk());
+    }
 
     private function limitedAdmin(): Admin
     {
@@ -50,7 +58,7 @@ class RoomModeMicImagesTest extends TestCase
     private function admin(): Admin
     {
         $id = DB::table('admin_users')->insertGetId([
-            'email' => 'i759_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'issue 759',
+            'email' => 'i759_' . uniqid(), 'password' => bcrypt('x'), 'name' => 'test admin',
             'type' => 'employee', 'created_at' => now(), 'updated_at' => now(),
         ]);
         DB::table('admin_role_users')->insert([

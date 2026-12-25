@@ -29,7 +29,7 @@ class BarGamesHeaderBar extends StatelessWidget {
               color: ColorManager.iconColor,
               size: 30.h,
               glyphs: {
-                // the plus opens the user's own room; the live camera is the broadcast page's (owner 11-29: two icons, two pages)
+                // the plus opens the user's own room; the live camera is the broadcast page's (two icons, two pages)
                 'start_live': (color, size) => Padding(
                       padding: context.paddingSymmetric(horizontal: 4),
                       child: Icon(Icons.add_circle_outline, color: color, size: size),

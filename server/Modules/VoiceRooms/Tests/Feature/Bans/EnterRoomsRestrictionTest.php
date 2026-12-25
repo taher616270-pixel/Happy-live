@@ -11,9 +11,9 @@ use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
 
 /**
- * #123: "no entering rooms". The kit joins with the token we mint, so the token
+ * "no entering rooms". The kit joins with the token we mint, so the token
  * is the gate that holds; enter_room refuses too. A user already in a room when
- * the ban is applied is removed at once (owner decision). The user's own room is
+ * the ban is applied is removed at once. The user's own room is
  * governed by "no opening a room", not by this.
  */
 class EnterRoomsRestrictionTest extends TestCase
@@ -28,7 +28,7 @@ class EnterRoomsRestrictionTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         Queue::fake();
@@ -106,20 +106,23 @@ class EnterRoomsRestrictionTest extends TestCase
         $this->assertSame(0, (int) DB::table('users')->where('id', $user->id)->value('now_room_uid'));
     }
 
-    public function test_a_viewer_of_a_live_is_removed_from_that_live_not_from_the_owners_voice_room(): void
+    /**
+     * enter_room takes audio rooms only: a live broadcast is the live feature's, which takes a banned viewer out of it on its own tables and engine
+     * keys (feature-live LiveBanKicksFromTheEngineTest). The rooms' part: the room marker names the one room he is in, so he is removed from it
+     * and from no other room.
+     */
+    public function test_a_visitor_known_by_the_room_marker_is_removed_from_that_room_and_from_no_other(): void
     {
-        $this->requireFeatures('Live');
-        $owner = $this->appUser();
-        $voiceRoom = $this->roomOwnedBy($owner, ['type' => 'audio']);
-        $liveRoom = $this->roomOwnedBy($owner, ['type' => 'live']);
+        $roomId = $this->roomOwnedBy($this->appUser(), ['type' => 'audio']);
+        $otherRoom = $this->roomOwnedBy($this->appUser(), ['type' => 'audio']);
         $user = $this->appUser();
-        $this->enterAndForgetVisitorRow($user, $liveRoom);
+        $this->enterAndForgetVisitorRow($user, $roomId);
         Http::fake(['*' => Http::response(['ok' => true], 200)]);
 
         $this->applyPanelBan($user, ['duration' => '1d', 'restrictions' => ['enter_rooms']]);
 
-        $this->assertKickedFrom($liveRoom, $user);
-        $this->assertNotKickedFrom($voiceRoom, $user);
+        $this->assertKickedFrom($roomId, $user);
+        $this->assertNotKickedFrom($otherRoom, $user);
         $this->assertSame(0, (int) DB::table('users')->where('id', $user->id)->value('now_room_uid'));
     }
 

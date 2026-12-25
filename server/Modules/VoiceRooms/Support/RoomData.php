@@ -6,7 +6,7 @@ use App\Support\FeatureCalls;
 use Illuminate\Support\Facades\Log;
 
 /**
- * In-room realtime data channel of the voice rooms (owner 12-01: it was the room_data feature; it is part of the rooms now). The public method
+ * In-room realtime data channel of the voice rooms (it was the room_data feature; it is part of the rooms now). The public method
  * surface (sendToStream, sendToStream_2/_4) is the one the call sites of the rooms, gifts, mics, boxes and bans use; every call goes to the
  * stream engine through the rooms' own `rooms.push_stream_data` place.
  *
@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Log;
  * errors and returns a null-safe value, exactly like the old provider path did, and
  * the HTTP hop itself runs on a queue worker (PushStreamDataJob): a degraded
  * engine held Octane workers for the full send-data timeout per frame before
- * (139 cURL timeouts/24h, 2026-06-12).
+ * (139 cURL timeouts/24h).
  */
 final class RoomData
 {

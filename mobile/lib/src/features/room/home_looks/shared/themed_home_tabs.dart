@@ -50,12 +50,12 @@ abstract final class ThemedHomeTab {
 class ThemedHomeLayout {
   const ThemedHomeLayout({this.discoverBefore = const {}, this.hide = const {}, this.ownDiscover = false});
 
-  /// The skin draws the last tab itself (the Naddy Star Country tab, its own list of countries with open rooms): it is carried whether or not the Discover feature is open.
+  /// The skin draws the last tab itself (the Naddy Star theme's Country tab, its own list of countries with open rooms): it is carried whether or not the Discover feature is open.
   final bool ownDiscover;
 
   final Set<String> discoverBefore;
 
-  /// The ids of tabs this skin does not carry at all (the mico home has no Live and no Explore tab: owner decision 11-27). `live` and every other registered
+  /// The ids of tabs this skin does not carry at all (the mico home has no Live and no Explore tab). `live` and every other registered
   /// tab id is dropped from the strip; `discover` drops the Explore tab. The index maths below all read the strip from [ids], so nothing else changes.
   final Set<String> hide;
 

@@ -1,12 +1,10 @@
 import 'dart:async';
-import 'package:general/src/components/utd_stream/room_cover_placeholder.dart';
 import 'package:general/src/features/room/room_routes.dart';
 import 'package:general/src/features/room/room_trace.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/features/room/room_scene.dart';
 import 'package:general/src/features/animated_media/entro_signal.dart';
 import 'package:general/src/core/widgets/body_theme_background.dart';
 import 'package:general/src/core/widgets/multi_tap_card.dart';
@@ -46,7 +44,7 @@ enum ExitPanelAction {
 /// Colours follow the app palette, not the pinned room gold. The "a ROOM is
 /// theme-independent" rule still holds for the room itself, but this panel is
 /// not the room: it overlays it on the way OUT and lists the home page's rooms
-/// (owner override 2026-09-14, same call as [goLiveFromHeader]'s chooser).
+/// (the same rule as [goLiveFromHeader]'s chooser).
 class ExitPanel extends StatefulWidget {
   const ExitPanel({super.key});
 
@@ -117,7 +115,7 @@ class _ExitPanelState extends State<ExitPanel> {
     // the way. The kit records the restore target as the route of whatever
     // context it is given: this panel is a `showGeneralDialog` route with no
     // `settings.name`, so minimizing from here recorded `null` and the floating
-    // window became a one-way door (2026-09-21 report). `ExitSidePanelOverlay`
+    // window became a one-way door. `ExitSidePanelOverlay`
     // owns the minimize now and runs it against the room screen's context.
     Navigator.pop(context, ExitPanelAction.minimize);
   }
@@ -195,7 +193,7 @@ class _ExitPanelState extends State<ExitPanel> {
 
   Widget _roomsView(BuildContext context, List<RoomEntity> all, RequestState reqState, VoidCallback onRetry) {
         // Full home list, current room INCLUDED, same order as outside — the
-        // user wants to see where their room ranks (owner report 2026-06-11).
+        // user wants to see where their room ranks.
         final rooms = all.where((r) => r.id != null).toList(growable: false);
 
         if (rooms.isEmpty) {
@@ -433,7 +431,7 @@ Future<bool> closeRoomRoutes(BuildContext navContext, {void Function(BuildContex
     navContext,
     (route) {
       // The lives page is told by the live feature: without it (a client build that does not carry live) it is null, and a route with no name (the
-      // exit panel itself, a dialog) would equal it and stop the pop on the first route: nothing closed (Tego, 11-20).
+      // exit panel itself, a dialog) would equal it and stop the pop on the first route: nothing closed.
       final name = route.settings.name;
       final stop = (name != null && name == streamsPage) || name == Routes.layout || route.isFirst;
       if (stop) {
@@ -447,7 +445,7 @@ Future<bool> closeRoomRoutes(BuildContext navContext, {void Function(BuildContex
   roomTrace('ROOM_EXIT', 'closeRoomRoutes popped=$popped stoppedAt=$stoppedAt livesPage=$streamsPage active=${di<RoomStateManager>().isActive}');
   // The room's own route is closed here, not by the leave. popUntil stops at the first route of the stack, and a room that IS the first route (the
   // app opened into it, or the stack was replaced on the way in) used to be left on screen, waiting for the engine's leave to close it: a room whose
-  // join never finished has no leave to answer, and the user could not get out (Tego, 11-20).
+  // join never finished has no leave to answer, and the user could not get out.
   final stack = di<RoomStateManager>();
   final stoppedAtLivesPage = stoppedAt != null && stoppedAt == streamsPage;
   if ((stack.isActive || RoomRoutes.isStageRoute(stoppedAt)) && stoppedAt != Routes.layout && !stoppedAtLivesPage) {
@@ -485,7 +483,7 @@ bool _roomRoutesGone(BuildContext navContext) {
 }
 
 /// The navigator context an exit works on: the navigator the panel itself sits in (it holds the panel and the room the user is looking at), not
-/// the app's navKey, which on a device did not close anything (Tego, 11-20). The app's one is only the fallback when the panel has none.
+/// the app's navKey, which on a device did not close anything. The app's one is only the fallback when the panel has none.
 BuildContext exitNavContext(BuildContext panelContext) {
   final app = SafeNavigator.context;
   final own = Navigator.maybeOf(panelContext);

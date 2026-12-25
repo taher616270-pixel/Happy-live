@@ -13,7 +13,6 @@ import 'package:general/src/features/room/domain/entities/room_top_board.dart';
 import 'package:general/src/features/room/domain/entities/room_top_user.dart';
 import 'package:general/src/features/room/presentation/manager/manager_top_inroom/topin_room_states.dart';
 import 'package:general/src/features/room/room.dart';
-import 'package:general/src/features/animated_media/widgets/cache_svga_widget.dart';
 
 part 'components/header_tab_bar_body.dart';
 

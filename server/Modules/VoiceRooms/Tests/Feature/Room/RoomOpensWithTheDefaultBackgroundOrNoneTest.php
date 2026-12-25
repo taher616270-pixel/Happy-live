@@ -2,43 +2,29 @@
 
 namespace Modules\VoiceRooms\Tests\Feature\Room;
 
-use App\Support\UserPayload;
+use App\Models\Config;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Entities\Room;
 use Modules\VoiceRooms\Http\Resources\Api\V1\EnterRoomCollection;
+use Modules\VoiceRooms\Support\DefaultRoomBackground;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The background of a room that has none of its own is what the backgrounds feature answers for `default_room_background`, read at the time of the
- * request. The rooms read no catalogue of their own: no default means no background, the room still opens, and nothing is drawn in its place.
+ * The background of a room that has none of its own is the rooms' own default: the picture the admin set in the rooms' settings,
+ * else the one that ships with the rooms; the rooms read no catalogue and ask no add-on, so a room always opens with a picture.
  */
 class RoomOpensWithTheDefaultBackgroundOrNoneTest extends TestCase
 {
     use DatabaseTransactions;
 
-    /** the part the backgrounds feature registered for the key, kept to be put back: the rooms name no class of that feature */
-    private mixed $originalPart = null;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $parts = new \ReflectionProperty(UserPayload::class, 'parts');
-        $parts->setAccessible(true);
-        $this->originalPart = $parts->getValue()['default_room_background'] ?? null;
-        // the backgrounds feature is on (its key is answered), as the rooms ask it
-        DB::table('app_features')->updateOrInsert(['slug' => 'room_backgrounds'], ['name' => 'Room Backgrounds', 'name_ar' => 'x', 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
         Cache::flush();
-    }
-
-    protected function tearDown(): void
-    {
-        // the backgrounds feature's own answer again, for whatever runs next in this process
-        if ($this->originalPart !== null) {
-            UserPayload::register('default_room_background', $this->originalPart['owner'], $this->originalPart['fn'], $this->originalPart['preload'] ?? null);
-        }
-        parent::tearDown();
+        DefaultRoomBackground::forget();
     }
 
     private function background(): ?string
@@ -50,7 +36,13 @@ class RoomOpensWithTheDefaultBackgroundOrNoneTest extends TestCase
 
     private function answer(?string $image): void
     {
-        UserPayload::register('default_room_background', 'room_backgrounds', fn () => $image);
+        if ($image === null) {
+            Config::where('name', 'default_room_background')->get()->each->delete();
+        } else {
+            Config::updateOrCreate(['name' => 'default_room_background'], ['value' => $image]);
+        }
+        Cache::forget('all_configs');
+        DefaultRoomBackground::forget();
     }
 
     public function test_the_room_takes_the_default_the_feature_answers(): void
@@ -60,20 +52,22 @@ class RoomOpensWithTheDefaultBackgroundOrNoneTest extends TestCase
         $this->assertSame('images/zz-default-background.png', $this->background());
     }
 
-    public function test_no_default_means_no_background_even_when_an_old_catalogue_row_is_enabled(): void
+    #[Group('needs:RoomBackgrounds')]
+    public function test_no_default_set_means_the_picture_that_ships_with_the_rooms_even_when_an_old_catalogue_row_is_enabled(): void
     {
         DB::table('backgrounds')->insert(['img' => 'images/zz-old-catalogue-row.png', 'enable' => 1, 'created_at' => now(), 'updated_at' => now()]);
         $this->answer(null);
 
-        $this->assertNull($this->background(), 'the rooms do not pick the first enabled catalogue row any more');
+        $this->assertSame(DefaultRoomBackground::shipped(), $this->background(), 'the rooms do not pick the first enabled catalogue row');
     }
 
-    public function test_an_empty_catalogue_and_no_default_still_answers_without_failing(): void
+    #[Group('needs:RoomBackgrounds')]
+    public function test_an_empty_catalogue_and_no_default_still_answers_the_shipped_picture(): void
     {
         DB::table('backgrounds')->delete();
         $this->answer(null);
 
-        $this->assertNull($this->background());
+        $this->assertSame(DefaultRoomBackground::shipped(), $this->background());
     }
 
     private function backgroundOfMode(int $mode, array $attributes = []): ?string

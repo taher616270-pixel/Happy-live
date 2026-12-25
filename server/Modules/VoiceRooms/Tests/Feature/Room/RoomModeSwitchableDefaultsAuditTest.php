@@ -19,7 +19,7 @@ use Tests\Concerns\ProvisionsAdminRbac;
 use Tests\TestCase;
 
 /**
- * QA audit of the 2026-09-16 change that unpinned modes 0 and 3.
+ * Checks of the change that unpinned modes 0 and 3.
  *
  * The pin used to be load-bearing in places that do NOT go through
  * RoomModeService. Every test here is about what happens the moment a default
@@ -35,11 +35,11 @@ class RoomModeSwitchableDefaultsAuditTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the meow_refresh_suite MySQL database');
+            $this->fail('requires a MySQL test database');
         }
         foreach (['settings', 'rooms', 'users', 'room_microphones', 'admin_users'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -299,7 +299,7 @@ class RoomModeSwitchableDefaultsAuditTest extends TestCase
 
     /**
      * The app reads an empty active_mode as "no restriction", so an empty list
-     * would publish the OPPOSITE of what the owner asked for.
+     * would publish the OPPOSITE of what the admin chose.
      *
      * Brute force over every single-mode-open state reachable from the panel:
      * from each one, ask the panel to close everything. The guard must refuse,

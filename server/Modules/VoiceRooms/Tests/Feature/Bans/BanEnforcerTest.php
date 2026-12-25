@@ -12,13 +12,16 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Tests\Concerns\AppliesPanelBans;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * A client, 2026-10-04 (owner): a ban must take effect the same second. Someone on a
+ * A ban must take effect the same second. Someone on a
  * mic or in a room used to stay there until he left the app himself. The engine
  * is faked (Http::fake) and so is the realtime publish (Event::fake), and every
  * ban goes through the real panel action so the test measures what the panel does.
  */
+#[Group('needs:Chat')]
+#[Group('needs:Events')]
 class BanEnforcerTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -32,7 +35,7 @@ class BanEnforcerTest extends TestCase
         parent::setUp();
         $this->requireFeatures('Chat', 'Events');
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('needs the MySQL schema');
+            $this->fail('needs the MySQL schema');
         }
         Cache::flush();
         Queue::fake();
@@ -91,19 +94,25 @@ class BanEnforcerTest extends TestCase
         $this->assertFalse($payload['ban']['permanent']);
     }
 
-    public function test_a_live_viewer_found_only_through_the_owner_id_marker_is_kicked(): void
+    /**
+     * The rooms' enter_room takes audio rooms only (a live broadcast is the live feature's, with its own viewers and its own ban hooks: feature-live
+     * LiveBanKicksFromTheEngineTest). What stays the rooms': a visitor known only by the room marker enter_room wrote, before the engine's webhook
+     * wrote his visitor row, is still kicked from that room, and only from it.
+     */
+    public function test_a_room_visitor_found_only_through_the_room_marker_is_kicked(): void
     {
         $owner = $this->appUser();
-        $this->roomOwnedBy($owner, ['type' => 'audio']);
-        $liveRoom = $this->roomOwnedBy($owner, ['type' => 'live']);
+        $roomId = $this->roomOwnedBy($owner, ['type' => 'audio']);
+        $otherRoom = $this->roomOwnedBy($this->appUser(), ['type' => 'audio']);
         $user = $this->appUser();
-        $this->enterRoom($user, $liveRoom)->assertOk();
+        $this->enterRoom($user, $roomId)->assertOk();
         DB::table('room_visitors')->where('user_id', $user->id)->delete();
         $this->assertNotSame(0, (int) DB::table('users')->where('id', $user->id)->value('now_room_uid'));
 
         $this->applyPanelBan($user, ['duration' => '1d', 'type' => ['normal']]);
 
-        $this->assertKicked($liveRoom, $user);
+        $this->assertKicked($roomId, $user);
+        Http::assertNotSent(fn ($r) => $r->method() === 'DELETE' && str_ends_with($r->url(), '/rooms/' . $otherRoom . '/participants/' . $user->id));
         $this->assertSame(0, (int) DB::table('users')->where('id', $user->id)->value('now_room_uid'));
     }
 
@@ -319,8 +328,11 @@ class BanEnforcerTest extends TestCase
         $this->assertSame(0, DB::table('room_visitors')->where('room_id', $roomId)->count(), 'guests of an absent owner are removed');
         $this->assertKicked($roomId, $guest);
     }
+    /** The phone and its password are the phone login's (the `phone` column of users and the `phone_pass` method): the test runs where it is installed. */
+    #[Group('needs:LoginPhone')]
     public function test_a_banned_account_logging_in_gets_the_unified_403_shape(): void
     {
+        $this->requireFeatures('LoginPhone');
         $user = $this->appUser(['phone' => '+2010' . random_int(10000000, 99999999), 'password' => 'qa-secret-123', 'status' => 1]);
         $this->applyPanelBan($user, ['duration' => 'permanent', 'type' => ['normal'], 'description' => 'Abusing']);
 

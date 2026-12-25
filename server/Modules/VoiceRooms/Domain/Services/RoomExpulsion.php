@@ -14,7 +14,7 @@ use Modules\VoiceRooms\Services\MicDayTimer;
 use Modules\VoiceRooms\Services\RoomHands;
 
 /**
- * Putting a person out of a room, on the owner's rule: a KICK (طرد) takes him out at once and he cannot come back for N minutes (N goes
+ * Putting a person out of a room: a KICK (طرد) takes him out at once and he cannot come back for N minutes (N goes
  * to the engine with the order); a BAN (حظر) takes him out at once and he cannot come back until somebody lifts it.
  *
  * Both are the engine's room-scoped ban (POST /rooms/ban, with `duration` for a kick). The engine's "remove participant" is not a kick:
@@ -58,6 +58,7 @@ final class RoomExpulsion
         }
 
         User::whereKey($userId)->update(['now_room_uid' => 0]);
+        \Modules\VoiceRooms\Support\RoomDoor::putOut((int) $room->id, $userId);
 
         RoomData::sendToStream_4('SendCustomCommand', $room->id, $room->uid, $userId, json_encode([
             'messageContent' => [

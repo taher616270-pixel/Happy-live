@@ -8,17 +8,17 @@ use Modules\VoiceRooms\Database\Factories\RoomFactory;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Route;
 use Modules\RoomBoom\Entities\TotalRoomGift;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Phase 1 ground-clearing: the one-off repair/backfill/migration endpoints that
+ * The one-off repair/backfill/migration endpoints that
  * lived as closures in routes/web.php, app/Admin/routes.php and
  * app/Admin/preview-routes.php.
  *
  * Why they had to go rather than stay "just in case"
  * -------------------------------------------------
- * They were pinned to events that ended (2026-03-19 bag-gift bug, the
- * 2026-04-05/06 RoomCup days, the 2026-05-01 gift-price window, country id 488,
- * user uid 1406, "Apr 19, 4:27 PM"), or they backfilled a column that the live
+ * They were pinned to events that ended (a bag-gift bug, two RoomCup days, a gift-price window, one country, one
+ * user), or they backfilled a column that the live
  * write path has since populated on every insert. They were also unmaintained,
  * so the schema moved underneath them:
  *
@@ -33,6 +33,12 @@ use Modules\RoomBoom\Entities\TotalRoomGift;
  * `/fix-gift-logs/run`), under a different HTTP verb, or nested behind an admin
  * prefix still fails here.
  */
+#[Group('needs:Gifts')]
+#[Group('needs:Levels')]
+#[Group('needs:LuckyGifts')]
+#[Group('needs:Mall')]
+#[Group('needs:RoomBoom')]
+#[Group('needs:Vip')]
 class OneOffRepairRoutesPurgeTest extends RegressionTestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -92,7 +98,7 @@ class OneOffRepairRoutesPurgeTest extends RegressionTestCase
         'convert-is_gold',              // users.image_color_id backfill ending in dD("goold")
 
         // ---------------------------------------------------------------
-        // Phase 1, second pass (2026-09-02): the endpoints that were not
+        // The endpoints that were not
         // pinned to a date, so they read as "still useful". They are not.
         // ---------------------------------------------------------------
 
@@ -124,12 +130,12 @@ class OneOffRepairRoutesPurgeTest extends RegressionTestCase
 
         // Ran CleanupDuplicateOrdersJob->handle() inline in the web request
         // (DELETE from coin_game_users_archive + coin_balance increments). The job and its only
-        // dispatcher (CoinGameArchiveReportController::triggerCleanup) were deleted in #629:
+        // dispatcher (CoinGameArchiveReportController::triggerCleanup) were deleted:
         // nothing reached either. The URI stays here as the guard against the route coming back.
         'duplicate-cleanup',
 
         // Artisan::call wrapper around the Room Cup rewards command. Room Cup
-        // was deleted (2026-09-06) and Room Target replaced it; neither the
+        // was deleted and Room Target replaced it; neither the
         // route nor the command may come back.
         'run-roomcup-rewards',
 
@@ -150,7 +156,7 @@ class OneOffRepairRoutesPurgeTest extends RegressionTestCase
         // handover; the route only swept up after it.
         'delete_reward_target',
 
-        // Room Cup catch-up settlement. The feature was deleted (2026-09-06);
+        // Room Cup catch-up settlement. The feature was deleted;
         // Room Target distributes manually and has no scheduled settlement.
         'backfill-roomcup-weekly-rewards',
 
@@ -168,8 +174,7 @@ class OneOffRepairRoutesPurgeTest extends RegressionTestCase
         'agency_home',                  // HomeController::agencyInfoBox
 
         // Encore resource over `user_online_histories`, a table with no
-        // migration anywhere in the repo — broken on the demo, on all three
-        // client servers, and on every fresh install.
+        // migration anywhere in the repo — broken on every install.
         'user-online-history',
     ];
 
@@ -338,8 +343,10 @@ class OneOffRepairRoutesPurgeTest extends RegressionTestCase
      * is otherwise only ever moved incrementally by \App\Services\MiscHelperService::backgroundCount(),
      * and BackgroundRepository orders the in-app list by it.
      */
+    #[Group('needs:RoomBackgrounds')]
     public function test_backgrounds_recount_rebuilds_use_count_like_the_removed_route_did(): void
     {
+        $this->requireFeatures('RoomBackgrounds');
         // the command is the room backgrounds add-on's: it answers only while that feature is open
         \Illuminate\Support\Facades\DB::table('app_features')->updateOrInsert(['slug' => 'room_backgrounds'], ['name' => 'Room Backgrounds', 'name_ar' => 'خلفيات الغرف', 'status' => 1, 'created_at' => now(), 'updated_at' => now()]);
         $drifted = Background::create(['img' => 'qa/bg-drifted.png', 'enable' => 1, 'sort' => 0, 'use_count' => 99]);
@@ -416,7 +423,7 @@ Use getTimezone() (the server setting) - the room total must not change with who
         );
     }
     /**
-     * The bug that was live on all three client servers.
+     * The settlement bug this guards against.
      *
      * The scheduled Room Cup settlement (deleted with the feature) located
      * the period row with

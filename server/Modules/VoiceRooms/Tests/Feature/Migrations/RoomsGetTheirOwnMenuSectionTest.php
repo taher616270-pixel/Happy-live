@@ -6,9 +6,10 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Owner 2026-11-10: the rooms and the live broadcast are separate features with a section each. The rooms' screens that sit under the root
+ * The rooms and the live broadcast are separate features with a section each. The rooms' screens that sit under the root
  * "Rooms & Live" move, by uri, to a root "Rooms"; the live broadcast's screens and the old root stay where they are.
  */
 class RoomsGetTheirOwnMenuSectionTest extends TestCase
@@ -94,6 +95,7 @@ class RoomsGetTheirOwnMenuSectionTest extends TestCase
         $this->assertSame($before, DB::table('admin_menu')->count());
     }
 
+    #[Group('needs:RoomBackgrounds')]
     public function test_the_manifests_name_the_rooms_root_and_no_rooms_and_live(): void
     {
         foreach (['VoiceRooms', 'RoomBackgrounds'] as $module) {

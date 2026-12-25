@@ -11,14 +11,14 @@ final class UtdStreamEngine implements \Modules\VoiceRooms\Contracts\StreamEngin
 {
     // Direct backend endpoint (bypasses the CDN/proxy layer that was dropping
     // ~0.75-2% of concurrent connections → cURL error 28 with 0 bytes).
-    // Verified 2026-06-11: 2000 reqs x50 concurrent from the jo VM = 0 failures
+    // Verified: 2000 reqs x50 concurrent = 0 failures
     // vs 15 on the proxied apex domain.
     //
     // Resolution order (highest → lowest):
     //   1. runtime DB override  `utd_stream_base_url`
     //   2. config/env           `voice_rooms.stream.base_url` (UTD_STREAM_BASE_URL)
-    // The config default IS the production url, so prod is unchanged; a clone
-    // (test / Meow Live) points elsewhere via env without touching code.
+    // The config default IS the production url, so prod is unchanged; a test
+    // server points elsewhere via env without touching code.
 
     private const STREAM_CB_FAILURES_KEY = 'utd_stream_cb_failures';
     private const STREAM_CB_OPEN_KEY = 'utd_stream_cb_open';
@@ -227,7 +227,7 @@ final class UtdStreamEngine implements \Modules\VoiceRooms\Contracts\StreamEngin
         // newest first). A single unpaged call therefore returned only the 20
         // NEWEST active rooms — the occupancy sync treated every older
         // occupied room as stale and deactivated it (occupied rooms vanished
-        // from the home list and their visitor counts zeroed, 2026-06-11).
+        // from the home list and their visitor counts zeroed).
         // Walk every page and hand callers the FULL flat list.
         $all = [];
         $page = 1;
@@ -238,7 +238,7 @@ final class UtdStreamEngine implements \Modules\VoiceRooms\Contracts\StreamEngin
             // HTTP client's query option, and Guzzle's `query` REPLACES any
             // query string already in the URL — an inline ?per_page=&page=
             // was silently stripped (page 1 fetched twice, oldest rooms never
-            // seen, room 311 wrongly deactivated — 2026-06-11).
+            // seen, room 311 wrongly deactivated).
             $resp = $this->streamRequest('GET', '/rooms', [
                 'per_page' => 100,
                 'page' => $page,

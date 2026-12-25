@@ -15,12 +15,25 @@ class RoomEarningsRepository extends AbstractRepository
      */
     public function __construct()
     {
-        parent::__construct(new RoomTargetEarning());
+        if (self::present()) {
+            parent::__construct(new RoomTargetEarning());
+        }
+    }
+
+    /** The room-target add-on keeps the earnings: without it (not installed) there are none, and nothing here may ask for its class. */
+    public static function present(): bool
+    {
+        return class_exists(RoomTargetEarning::class)
+            && \Nwidart\Modules\Facades\Module::has('RoomTarget') && \Nwidart\Modules\Facades\Module::isEnabled('RoomTarget');
     }
 
 
     public function searchRoomSalary($RoomId)
     {
+        if (! self::present()) {
+            return null;
+        }
+
         return $this->model->query()->where('room_id', $RoomId)->where('is_paid', 0)->orderByDesc('id')->first();
     }
 
@@ -33,7 +46,7 @@ class RoomEarningsRepository extends AbstractRepository
     }
 
     /**
-     * MEDIUM-3 fix (2026-08-31): atomic cut against a room's salary. Must run
+     * MEDIUM-3 fix: atomic cut against a room's salary. Must run
      * inside a DB::transaction. Locks every unpaid room-salary row (stable id
      * order), re-checks the spendable total under the lock, then cuts. The blind
      * increment had no lock/re-check, so concurrent charges double-spent the same
@@ -41,6 +54,10 @@ class RoomEarningsRepository extends AbstractRepository
      */
     public function lockAndIncrementCutAmount($RoomId, $amount)
     {
+        if (! self::present()) {
+            throw new \Exception('Low Balance');
+        }
+
         $rows = $this->model->query()
             ->where('room_id', $RoomId)
             ->where('is_paid', 0)

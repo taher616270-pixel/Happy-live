@@ -29,7 +29,7 @@ class InlineIdempotencyCommitsForRealTest extends TestCase
     {
         parent::setUp();
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The commit is real: it needs a real DB connection.');
+            $this->fail('The commit is real: it needs a real DB connection.');
         }
         Cache::flush();
         $this->user = User::factory()->create(['notification_id' => null, 'coin_balance' => 1000]);

@@ -11,7 +11,7 @@ import 'package:general/src/features/room/room_assets.dart';
 /// The two lists of the Party tab: the rooms as the list comes (popular) and the rooms created in the last week (new, the server's `last_create`).
 enum NuoPartyOrder { popular, fresh }
 
-/// The Party tab of the Nuo home (Naddy Star): under the banner the three ranking cards and the two filter chips (Popular with its flame, New), then the rooms as rows, the first three of them
+/// The Party tab of the Naddy Star theme's home: under the banner the three ranking cards and the two filter chips (Popular with its flame, New), then the rooms as rows, the first three of them
 /// wearing the gold, blue and bronze frames. The rooms, the request state, the country filter and the refresh are the other homes' ([MicoTrendingBody]); the chip is the page's own choice of order.
 class NuoPartyTab extends StatefulWidget {
   const NuoPartyTab({super.key, required this.bloc});
@@ -47,6 +47,8 @@ class _NuoPartyTabState extends State<NuoPartyTab> {
   @override
   Widget build(BuildContext context) => MicoTrendingBody(
         bloc: widget.bloc,
+        // the banner as wide as the rows (the banner the same size as the cards)
+        bannerSide: NuoRoomRow.side,
         extraTop: Column(
           children: [
             const NuoRankCards(),

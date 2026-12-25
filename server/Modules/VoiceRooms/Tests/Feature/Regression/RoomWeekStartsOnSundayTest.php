@@ -12,7 +12,7 @@ use Modules\VoiceRooms\Support\SundayWeek;
 use Tests\Feature\Regression\RegressionTestCase;
 
 /**
- * Owner decision 11-26: the week always starts on Sunday and ends on Saturday. The room's week (the rank sheet's "this week" tab, the dashboard's weekly rooms and
+ * The week always starts on Sunday and ends on Saturday. The room's week (the rank sheet's "this week" tab, the dashboard's weekly rooms and
  * hosting figures) follows it in PHP (an explicit Carbon::SUNDAY / SATURDAY) AND in SQL (YEARWEEK(x, 0) starts on Sunday where WEEK(x, 1) started on Monday), so the
  * window and the buckets can never disagree.
  */
@@ -55,7 +55,7 @@ class RoomWeekStartsOnSundayTest extends RegressionTestCase
     public function test_the_hosting_figures_of_a_saturday_and_the_next_sunday_are_two_weeks_in_the_sql_and_the_labels(): void
     {
         if (! Schema::hasTable('live_times') || ! Schema::hasTable('users')) {
-            $this->markTestSkipped('required tables missing in the test DB.');
+            $this->fail('required tables missing in the test DB.');
         }
         Carbon::setTestNow('2026-12-02 12:00:00');
         $a = $this->makeUser();

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Gifts\Services\GiftLogService;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The place a gift is sent to is named place_id on the wire (request body, gift banner, lucky win banner); room_id is
@@ -46,13 +47,14 @@ class GiftWireNamesPlaceIdTest extends TestCase
         $this->assertArrayNotHasKey('room_id', (array) ($answer->json('data') ?? []), $answer->getContent());
     }
 
+    #[Group('needs:LuckyGifts')]
     public function test_lucky_send_with_only_the_old_room_id_key_is_refused_and_charges_nothing(): void
     {
         $user = $this->sender();
         try {
             \Illuminate\Support\Facades\Redis::connection()->ping();
         } catch (\Throwable $e) {
-            $this->markTestSkipped('redis is not reachable (the lucky controller\'s abuse guard needs it)');
+            $this->fail('redis is not reachable (the lucky controller\'s abuse guard needs it)');
         }
 
         // everything a send needs EXCEPT the place's wire name: the gift exists and is lucky, the sender can pay, the room is real

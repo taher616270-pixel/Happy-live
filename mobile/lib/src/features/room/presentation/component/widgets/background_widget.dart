@@ -13,7 +13,7 @@ void handleRoomGiftSent(Map<String, Object?> e) {
     '${e['message']}',
     userData: {
       "img": MyDataModel.getInstance().profile?.image ?? "",
-      "bu": MyDataModel.getInstance().extras.text('bubble') ?? "",
+      "bu": MyDataModel.getInstance().extras.text('bubble'),
       "buId": MyDataModel.getInstance().extras.integer('bubble_id').toString(),
       "sender_level_img": UserTiers.of(MyDataModel.getInstance().extras).senderPlate ?? "",
       "receiver_level_img": UserTiers.of(MyDataModel.getInstance().extras).receiverPlate ?? "",

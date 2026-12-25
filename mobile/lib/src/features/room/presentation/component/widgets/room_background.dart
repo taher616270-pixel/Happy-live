@@ -2,8 +2,8 @@ import 'package:general/src/features/room/room_panel.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
 
-/// The room's picture behind everything: the room's own, else the one the admin chose as the default. There is no picture of the app's own
-/// (owner decision 11-12): with no address, or a picture that fails to load, the room draws without one (the scaffold's colour) and the
+/// The room's picture behind everything: the room's own, else the one the admin chose as the default. There is no picture of the app's
+/// own: with no address, or a picture that fails to load, the room draws without one (the scaffold's colour) and the
 /// admin sees it is missing and sets one. A person placeholder is never a background.
 class RoomBackground extends StatelessWidget {
   const RoomBackground({super.key});

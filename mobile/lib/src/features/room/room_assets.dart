@@ -1,4 +1,3 @@
-import 'package:general/src/core/index.dart';
 
 /// Assets owned by the room feature (moved out of the base constants).
 abstract final class RoomAssets {
@@ -9,7 +8,7 @@ abstract final class RoomAssets {
   static String get emptyRooms => "lib/src/features/room/assets/icons/empty_rooms.svg";
   static String get snapyRegion => "lib/src/features/room/assets/icons/snapy_region.png";
   static String get snapyRank => "lib/src/features/room/assets/icons/snapy_rank.png";
-  /// Naddy Star's own files (the customer's, as sent): the header picture of the home (a crop of their sign-in background, until they send the home's own) and the search glass.
+  /// The Naddy Star theme's own files: the header picture of the home and the search glass.
   static String get naddyHeaderCrop => "lib/src/features/room/assets/icons/naddy_header_crop.webp";
   static String get naddySearch => "lib/src/features/room/assets/icons/naddy_search.webp";
   static String get naddyCardWealth => "lib/src/features/room/assets/icons/naddy_card_wealth.webp";

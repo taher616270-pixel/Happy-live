@@ -2,7 +2,7 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/shared/palette_home_colors.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
 
-/// The Naqi room (ROOMS.md item 3: the shape of the reference Yalla, the colours of the Naqi palette): no capsule on top, a gift button that stands out, boxes for the comments.
+/// The Naqi room (the colours of the Naqi palette): no capsule on top, a gift button that stands out, boxes for the comments.
 ///
 /// The top bar: no capsule (the picture, name and ID straight on the room) and the share and exit buttons as white line icons with NO circle behind them.
 const RoomTopBarStyle naqiTopBarStyle = RoomTopBarStyle(capsuleFill: null, circleFill: null, circleSize: 44);

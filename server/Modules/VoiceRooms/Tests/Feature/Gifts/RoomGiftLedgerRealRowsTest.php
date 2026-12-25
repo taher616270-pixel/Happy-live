@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * #1270 (W6 U1): the room board (RoomGiftLedger::senders) and "gifts.supporters" (a
+ * The room board (RoomGiftLedger::senders) and "gifts.supporters" (a
  * receiver top senders) through FeatureCalls. These run the REAL registrations of GiftsServiceProvider (no fakes, no flush)
  * on real gift_logs rows and compare with what UserService::roomRanking / supporter used to compute inline.
  */

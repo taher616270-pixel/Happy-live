@@ -7,7 +7,7 @@ import 'package:general/src/features/room/presentation/home_rooms/enter_audio_ro
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 import 'package:general/src/features/room/presentation/room_card/room_stream_type_badge.dart';
 
-/// The room grid of the Snapy home: two columns, a square tile with 10 dp corners, 8 dp between the tiles and at the edges (DESIGN.md 2.2).
+/// The room grid of the V-One theme's home: two columns, a square tile with 10 dp corners, 8 dp between the tiles and at the edges.
 abstract final class SnapyGrid {
   static const double side = 8;
   static const double gap = 8;
@@ -23,10 +23,10 @@ abstract final class SnapyGrid {
   static EdgeInsets get sidePadding => EdgeInsets.symmetric(horizontal: side.w);
 }
 
-/// The Snapy room card (DESIGN.md 2.2): the whole tile is the cover; at the top-start a dark translucent capsule with the kind of the room (live or party), at the top-end the room's
+/// The V-One theme's room card: the whole tile is the cover; at the top-start a dark translucent capsule with the kind of the room (live or party), at the top-end the room's
 /// lock and level badges; at the bottom, on a scrim, the name with the country flag at the start and the viewers (a bars mark and the number) at the end. The ink over a cover is the
 /// cover ink of the panel's roles (a photo's brightness is unknowable) and the scrim is the one the other cards use, so the name holds its contrast on any photo.
-/// Whether a badge shows is the other cards' rule ([RoomCardRules] through the shared widgets); only placement and shape are Snapy's. The tap is the other cards': the audio room.
+/// Whether a badge shows is the other cards' rule ([RoomCardRules] through the shared widgets); only placement and shape are the V-One theme's. The tap is the other cards': the audio room.
 class SnapyRoomCard extends StatelessWidget {
   const SnapyRoomCard({super.key, required this.roomEntity, this.onTap});
 

@@ -1,10 +1,10 @@
-import 'package:general/src/features/room/engine/room_layout_save.dart';
 import 'package:general/src/features/room/room_mode_meta.dart';
 import 'package:general/src/features/room/room_panel.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_constants.dart';
 import 'package:general/src/features/room/room_colors.dart';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:general/src/core/cache/asset_cache_base.dart';
@@ -19,7 +19,7 @@ import 'package:general/src/features/room/room.dart';
 /// وبتنزل على محرّك البث مباشرة من غير ما تعدّي على الباك‌إند، فالسيرفر مش
 /// قادر يرفضها.
 ///
-/// 🔴 قرار المالك: **الوضع المقفول ما يظهرش حتى لو الغرفة شغالة عليه** — وضع
+/// **الوضع المقفول ما يظهرش حتى لو الغرفة شغالة عليه** — وضع
 /// اتقفل من اللوحة يختفي من المنتقي فورًا. الغرفة نفسها ما بتتحوّلش ولا حد
 /// بينزل من المايك: هي تكمل على وضعها لحد ما حد جوّاها يختار من المنتقي أو
 /// تفضى. والمنتقي في الحالة دي بيفتح والمختار فيه هو الافتراضي
@@ -62,9 +62,13 @@ class ChooseModeRoom extends StatelessWidget {
     final controller = RoomData.instance.utdController;
     if (controller == null) return const SizedBox.shrink();
 
-    final allModes = visibleRoomModes(
-      controller.registeredModes.where((m) => roomModeCardSlot.entryFor(m.id) == null).toList(),
-    );
+    // An admin (not the owner) changes only a scene mode: the seat layouts and the addons' cards are the owner's.
+    final owner = RoomSession.instance.roomOrNull?.ownerId?.toString() == MyDataModel.getInstance().id?.toString();
+    final allModes = !owner
+        ? const <UTDRoomMode>[]
+        : visibleRoomModes(
+            controller.registeredModes.where((m) => roomModeCardSlot.entryFor(m.id) == null).toList(),
+          );
     final selectedId = effectiveModeId(allModes, modeRoom);
 
     return Container(
@@ -110,6 +114,9 @@ class ChooseModeRoom extends StatelessWidget {
                         mode: mode,
                         isSelected: isSelected,
                         onTap: () {
+                          // a seat layout picked while a scene mode runs ends it
+                          final running = runningSceneMode(roomId);
+                          if (running != null) _quietly(running.mode.stop(roomId));
                           // The engine changes the layout; the room keeps it for its next session once that worked (RoomLayoutSave).
                           RoomLayoutSave.afterSetup(
                             controller.seatController.setupSeats(
@@ -124,7 +131,28 @@ class ChooseModeRoom extends StatelessWidget {
                         },
                       );
                     }),
+                    // The modes a feature outside the room brings (room.scene.mode): picking one starts it, its card again stops it.
+                    for (final mode in roomSceneModes.visible())
+                      if (mode.available(roomId))
+                        RoomSpecialModeCard(
+                          key: ValueKey('sceneModeCard_${mode.id}'),
+                          label: mode.name(),
+                          icon: Icons.extension_rounded,
+                          meta: (mode.image ?? '').isEmpty ? null : RoomModeMeta(id: mode.id, image: mode.image!),
+                          isSelected: runningSceneMode(roomId)?.mode.id == mode.id,
+                          onTap: () {
+                            final running = runningSceneMode(roomId)?.mode.id == mode.id;
+                            Navigator.pop(context);
+                            final ctx = navKey.currentContext;
+                            if (running) {
+                              _quietly(mode.stop(roomId));
+                            } else if (ctx != null) {
+                              _quietly(mode.pick(ctx, roomId));
+                            }
+                          },
+                        ),
                     // The cards addons put here (the cinema), after the seat layouts.
+                    if (owner)
                     for (final entry in roomModeCardSlot.visible())
                       if (entry.builder(
                               context,
@@ -142,6 +170,14 @@ class ChooseModeRoom extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A scene mode's start or stop runs on its own: a failure is reported, never thrown into the sheet that is already closed.
+void _quietly(Future<Object?> work) {
+  unawaited(work.then<void>((_) {}, onError: (Object error, StackTrace stack) {
+    debugPrint('scene mode: $error');
+    debugPrintStack(stackTrace: stack, maxFrames: 5);
+  }));
 }
 
 /// كارت وضع واحد. الوش (صورة/اسم) بييجي من اللوحة لو المالك حطّه، وإلا الكراسي
@@ -231,6 +267,7 @@ class RoomSpecialModeCard extends StatelessWidget {
   final VoidCallback onTap;
 
   const RoomSpecialModeCard({
+    super.key,
     required this.label,
     required this.icon,
     required this.isSelected,

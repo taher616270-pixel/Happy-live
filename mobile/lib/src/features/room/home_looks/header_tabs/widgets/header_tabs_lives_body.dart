@@ -59,7 +59,7 @@ class _NoLivesNow extends StatelessWidget {
                 .size(17),
             textAlign: TextAlign.center,
           ),
-          8.hBox,
+          AppSpace.sm.hBox,
           TextWidget(
             HomeLooksStrings.noLiveBroadcastsSubtitle.tr(),
             style: context.bodyMedium
@@ -75,7 +75,7 @@ class _NoLivesNow extends StatelessWidget {
                 children: [
                   Icon(Icons.videocam_rounded,
                       color: ColorManager.buttonTextColor, size: 20.sp),
-                  8.wBox,
+                  AppSpace.sm.wBox,
                   TextWidget(
                     HomeLooksStrings.goLiveNowLabel.tr(),
                     style: context.bodyMedium.w700

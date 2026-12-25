@@ -22,4 +22,7 @@ return [
 
     'shared_cache_enabled' => env('ROOMS_SHARED_CACHE_ENABLED', true),
 
+    // After the followers of an owner were told that his room is open, how many minutes pass before they can be told again (15 at least).
+    'owner_opened_quiet_minutes' => env('ROOMS_OWNER_OPENED_QUIET_MINUTES', 60),
+
 ];

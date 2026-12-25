@@ -4,9 +4,10 @@ import 'package:general/src/core/base/place_view.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 import 'package:general/src/features/room/home_looks/mico/mico_explore_body.dart';
+import 'package:general/src/features/room/home_looks/shared/countries_wait.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 
-/// "Global" of the V-One home opens this sheet from the top (the owner's reference, 2026-11-27): the countries, and the page that is open stays the page: a pick filters its rooms in place
+/// "Global" of the V-One theme's home opens this sheet from the top: the countries, and the page that is open stays the page: a pick filters its rooms in place
 /// (the `country.picker` selection the rooms list already reads) and "Global" clears it. There is no second page. The countries are the profile feature's list, as the Explore tab's grid.
 /// The reference also has a "Popular" group and a "Language" group; the server has no list for either, so the sheet carries the countries only.
 Future<void> showSnapyGlobalSheet(BuildContext context, {HomeBloc? bloc}) => showGeneralDialog<void>(
@@ -81,7 +82,7 @@ class _SnapyGlobalSheetState extends State<SnapyGlobalSheet> {
                     SizedBox(height: AppSpace.lg.h),
                     _Title(HomeLooksStrings.globalCountryRegion.tr()),
                     if (countries.isEmpty)
-                      Padding(padding: EdgeInsets.symmetric(vertical: AppSpace.lg.h), child: const Center(child: AppLoading.inline()))
+                      Padding(padding: EdgeInsets.symmetric(vertical: AppSpace.lg.h), child: const CountriesWait())
                     else
                       Wrap(spacing: HomeLooksSpace.eight.w, runSpacing: HomeLooksSpace.eight.h, children: [
                         for (final c in countries)

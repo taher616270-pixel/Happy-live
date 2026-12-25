@@ -7,11 +7,13 @@ use Illuminate\Support\Facades\DB;
 use Modules\VoiceRooms\Entities\Room;
 use Modules\VoiceRooms\Entities\RoomTopUser;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The owner's rule (2026-10-10): never `+=` and save() a counter column of a model loaded earlier (a second writer's gift is lost).
+ * The rule: never `+=` and save() a counter column of a model loaded earlier (a second writer's gift is lost).
  * The room's `session` (the diamonds of the session, in every gift frame) and the top user's `coins` are incremented by one atomic UPDATE.
  */
+#[Group('needs:Gifts')]
 class RoomCountersAreIncrementedAtomicallyTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;

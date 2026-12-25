@@ -107,7 +107,7 @@ class _AdminsRoomPageState extends State<AdminsRoomPage> {
           )
         : AppScaffold(
             backgroundColor: ColorManager.white,
-            appBar: AppBarWidget(
+            appBar: const AppBarWidget(
               title: RoomStrings.roomManager,
             ),
             // Demote refreshes the list itself (UserRowWidget re-dispatches

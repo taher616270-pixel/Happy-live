@@ -16,14 +16,16 @@ use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Modules\VoiceRooms\Tests\Support\FakesRoomCoverUpload;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * Owner, 2026-09-17: live streams have no room or seat modes - only their
+ * Live streams have no room or seat modes - only their
  * normal view plus PK. Room modes belong to audio rooms. So no switch on the
  * Room Modes page may stop a live stream from being created, edited or joined,
  * whatever state the switches are in - including a stale "room_mode_0 = off"
  * row left from when mode 0 was the live copy of the 9-seat layout.
  */
+#[Group('needs:Live')]
 class LiveStreamHasNoRoomModesTest extends TestCase
 {
     use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
@@ -37,11 +39,11 @@ class LiveStreamHasNoRoomModesTest extends TestCase
         $this->requireFeatures('Live');
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms', 'settings', 'configs', 'room_microphones'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -72,7 +74,7 @@ class LiveStreamHasNoRoomModesTest extends TestCase
         $this->assertSame([], RoomModeService::enabledSwitchableIds(), 'precondition: every mode is closed');
     }
 
-    /** The rooms make no live stream any more (live split, 10-26): with every mode off the create still answers the type rule, not a mode rule. */
+    /** The rooms make no live stream any more (live split): with every mode off the create still answers the type rule, not a mode rule. */
     public function test_rooms_create_refuses_a_live_type_whatever_the_mode_switches_say(): void
     {
         $this->closeEveryMode();

@@ -9,9 +9,9 @@ use Modules\VoiceRooms\Support\Rooms\RoomPresence;
 /**
  * a base without the voice rooms feature: nobody is in a room, so there is nobody to take out of one.
  *
- * KNOWN LIMIT (#360): the live broadcast still shares rooms/room_visitors with the voice rooms (the rooms' stream controller),
+ * KNOWN LIMIT: the live broadcast still shares rooms/room_visitors with the voice rooms (the rooms' stream controller),
  * so a build that runs live WITHOUT VoiceRooms is answered "nobody is anywhere" and a ban will not throw anyone out of
- * a live room. It goes away when the live broadcast is cut apart from the rooms (owner decision 2026-10-12).
+ * a live room. It goes away when the live broadcast is cut apart from the rooms.
  */
 final class NullRoomPresence implements RoomPresence
 {

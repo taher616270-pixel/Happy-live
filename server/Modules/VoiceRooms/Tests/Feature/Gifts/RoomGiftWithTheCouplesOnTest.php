@@ -10,9 +10,10 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Gifts\Entities\Gift;
 use Modules\Gifts\Entities\GiftCategory;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * appgo-test 11-15: every send of POST /api/gifts/send answered 500 once the couples were installed. The app sends the gift id as text (a form),
+ * Every send of POST /api/gifts/send answered 500 once the couples were installed. The app sends the gift id as text (a form),
  * the couples' port takes an int, and the TypeError that PHP raises is not an Exception: the send's catch did not see it, nothing reached the log,
  * the owner read "something went wrong" on a gift of a plain category (the romance one, type normal). The send now hands the port a number, a
  * fault of the couples never stops a paid gift (and credits no receiver at all: one savepoint for the call), a fault that killed the transaction
@@ -21,15 +22,16 @@ use Tests\TestCase;
  * No DatabaseTransactions: the send commits for real; the trait puts back what it wrote.
  */
 #[\PHPUnit\Framework\Attributes\Group('needs:CP')]
+#[Group('needs:VoiceRooms')]
 class RoomGiftWithTheCouplesOnTest extends TestCase
 {
     use \Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
-    use \Modules\Gifts\Tests\Support\RequiresFeatures;
+    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
     use \Modules\Gifts\Tests\Support\FakesLevelsAward;
 
     private const PRICE = 300;
 
-    private const MARKER = 'nabil_cp_marker';
+    private const MARKER = 'room_gift_cp_marker';
 
     /** @var array<string, mixed> */
     private array $calls = [];
@@ -42,7 +44,7 @@ class RoomGiftWithTheCouplesOnTest extends TestCase
         parent::setUp();
         $this->requireFeatures('VoiceRooms', 'CP');
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The send commits for real: it needs a real DB connection.');
+            $this->fail('The send commits for real: it needs a real DB connection.');
         }
         $this->calls = (new \ReflectionProperty(FeatureCalls::class, 'calls'))->getValue();
         $this->parts = (new \ReflectionProperty(UserPayload::class, 'parts'))->getValue();

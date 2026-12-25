@@ -92,6 +92,8 @@ class _AllViewBodyState extends State<AllViewBody>
         final total = popular.length;
         // An empty list is not RequestState.loaded: handleLoadedResponse answers RequestState.empty for it, which is the state the server's empty page ends in
         final showEmpty = total == 0 && _answeredWithNoRooms(hasCountryFilter ? homeState.reqStateFilter : homeState.reqStatePopular);
+        // The request failed and there is nothing to show: a blank page reads as "the feature is gone", so say it and offer the retry.
+        final showFailed = total == 0 && (hasCountryFilter ? homeState.reqStateFilter : homeState.reqStatePopular).isError;
 
         // Pre-calculate top rooms count
         final topCount = ListLayout.isGrid ? 4 : 3;
@@ -173,12 +175,25 @@ class _AllViewBodyState extends State<AllViewBody>
                       // with no room the podium would only be a blank 32% of the screen, which pushed the empty block down: the block takes its place
                       child: showEmpty ? const SizedBox.shrink() : TopThreeRoomBody(rooms: topThreeRooms),
                     ),
-              if (!kIsWeb && Platform.isIOS) SliverToBoxAdapter(child: AppSpace.md.hBox),
+              if (Platform.isIOS) SliverToBoxAdapter(child: AppSpace.md.hBox),
               const SliverToBoxAdapter(child: CountriesBody()),
               SliverToBoxAdapter(
                 child: AppSpace.md.hBox,
               ),
               // The server answered and there is not a room to show: the kit's empty state (as the bag's), the texts the translation's, in the space under the banner
+              if (showFailed)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: context.paddingSymmetric(horizontal: 12, vertical: 20),
+                    child: AppAsyncView(
+                      reqState: hasCountryFilter ? homeState.reqStateFilter : homeState.reqStatePopular,
+                      title: RoomStrings.noRooms.tr(),
+                      subTitle: RoomStrings.noRoomsMsg.tr(),
+                      onTap: () => widget.bloc.add(const FetchPopularRoomsEvent(isPopularLoading: true, isFirstPage: true)),
+                      child: const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               if (showEmpty)
                 // straight under the ranking with the kit's section gap over it, as the empty broadcasts list does (not centred in what is left, which sent it to the bottom)
                 SliverToBoxAdapter(

@@ -13,6 +13,7 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Gifts\Entities\Gift;
 use Modules\VoiceRooms\Jobs\SendRoomDataJob;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * A gift sent in a room reaches the room: the `showGifts` frame (the animation, the gift line) is published once the send has committed.
@@ -21,13 +22,13 @@ use Tests\TestCase;
  * around it logged 'in-room gift effect dispatch failed' and went on, and no frame was ever published while the gift was paid for. A real
  * send over HTTP, committed for real (the closure runs after the commit): the frame is queued, and nothing is logged as failed.
  */
+#[Group('needs:VoiceRooms')]
 class GiftFrameIsPublishedAfterCommitTest extends TestCase
 {
     use GiftFrameOutboxRows;
 
     use \Modules\Gifts\Tests\Support\CleansCommittedGiftRows;
-    use \Modules\Gifts\Tests\Support\RequiresFeatures;
-    use \Modules\Gifts\Tests\Support\FakesLevelsAward;
+    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
     /** @var array<string, mixed> */
     private array $calls = [];
@@ -42,7 +43,7 @@ class GiftFrameIsPublishedAfterCommitTest extends TestCase
         $this->requireFeatures('VoiceRooms');
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('The send commits for real: it needs a real DB connection.');
+            $this->fail('The send commits for real: it needs a real DB connection.');
         }
 
         $this->calls = (new \ReflectionProperty(FeatureCalls::class, 'calls'))->getValue();
@@ -71,7 +72,7 @@ class GiftFrameIsPublishedAfterCommitTest extends TestCase
 
         $sender = User::factory()->create(['notification_id' => null, 'coin_balance' => 5000]);
         $owner = User::factory()->create(['notification_id' => null]);
-        $receiver = User::factory()->create(['notification_id' => null, 'agency_id' => 0]);
+        $receiver = User::factory()->create(['notification_id' => null]);
         $gift = Gift::factory()->create([
             'name' => 'FRAME-' . uniqid(), 'price' => 500, 'type' => 1, 'vip_level' => 0,
             'img' => 'files/gift.png', 'show_img' => 'files/gift.svga', 'image_type' => 'svga',

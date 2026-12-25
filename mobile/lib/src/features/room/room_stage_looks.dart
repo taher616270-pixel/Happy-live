@@ -11,7 +11,7 @@ import 'package:general/src/features/room/home_looks/naqi/naqi_stage_styles.dart
 import 'package:general/src/features/room/home_looks/zujaji/zujaji_stage_styles.dart';
 import 'package:general/src/features/room/home_looks/nuo/nuo_stage_styles.dart';
 
-/// The two parts of the voice room that the THEME draws (owner decision 2026-11-24: the seats are the mode's, the bars, the comments and the gift box are the theme's): the top bar (`voice_rooms.top_bar`:
+/// The two parts of the voice room that the THEME draws (the seats are the mode's, the bars, the comments and the gift box are the theme's): the top bar (`voice_rooms.top_bar`:
 /// what the room's name and the buttons beside it sit on) and the comments (`voice_rooms.comments`: the strip of tabs and the boxes of the lines). The rooms own the points and the styles; `Modules/VoiceRooms/feature.json`
 /// declares the same text with the ways each can look (slot `theme_looks`), and the themes feature only picks one by name. `classic` is the default and is never registered: the room draws as it always did.
 ///
@@ -33,7 +33,7 @@ const String roomsStageSnapy = 'snapy';
 /// reads on ANY room background, with or without the blur behind it.
 const double roomTextScrim = 0.7;
 
-/// A glass surface: a see-through fill, a 1 dp line and a blur of what is behind it (ROOMS.md 3b). The blur is heavy on weak phones: a look can leave [blur] at 0 and keep the fill and the line.
+/// A glass surface: a see-through fill, a 1 dp line and a blur of what is behind it. The blur is heavy on weak phones: a look can leave [blur] at 0 and keep the fill and the line.
 @immutable
 class RoomGlass {
   const RoomGlass({required this.fill, required this.border, this.blur = 14});
@@ -321,7 +321,7 @@ void registerRoomStageLooks() {
     ..register(const LookRegistration<RoomTopBarStyle>(point: roomsTopBarPoint, look: roomsStageMico, value: micoTopBarStyle))
     ..register(const LookRegistration<RoomCommentsStyle>(point: roomsCommentsPoint, look: roomsStageMico, value: micoCommentsStyle))
     ..register(const LookRegistration<RoomBottomBarStyle>(point: roomsBottomBarPoint, look: roomsStageMico, value: micoBottomBarStyle))
-    // the Snapy room has no reference (its screens cannot be captured): by the owner's decision it is made like the Naqi room, and the Naqi styles read their colours from the palette in force, which is the Snapy one
+    // The V-One room has no reference (its screens cannot be captured): it is made like the Naqi room, and the Naqi styles read their colours from the palette in force, which is the V-One one
     ..register(const LookRegistration<RoomTopBarStyle>(point: roomsTopBarPoint, look: roomsStageSnapy, value: naqiTopBarStyle))
     ..register(const LookRegistration<RoomCommentsStyle>(point: roomsCommentsPoint, look: roomsStageSnapy, value: naqiCommentsStyle))
     ..register(const LookRegistration<RoomBottomBarStyle>(point: roomsBottomBarPoint, look: roomsStageSnapy, value: naqiBottomBarStyle));

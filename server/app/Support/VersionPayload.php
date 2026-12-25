@@ -42,6 +42,19 @@ final class VersionPayload
         self::$parts[$key] = ['owner' => $owner, 'fn' => $fn];
     }
 
+    /**
+     * Take over a key another feature registered first (the rooms' default
+     * background over an older add-on's): the new owner answers from now on,
+     * whatever the old owner's switch says.
+     */
+    public static function takeOver(string $key, string $owner, Closure $fn): void
+    {
+        if (! preg_match('/^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$/D', $key)) {
+            throw new \InvalidArgumentException("not a version payload key: {$key}");
+        }
+        self::$parts[$key] = ['owner' => $owner, 'fn' => $fn];
+    }
+
     public static function value(string $key, mixed $default = null): mixed
     {
         $part = self::has($key) ? self::$parts[$key] : null;

@@ -5,7 +5,7 @@ import 'package:general/src/features/room/home_looks/shared/theme_image_layer.da
 import 'package:general/src/features/room/home_looks/shared/palette_home_colors.dart';
 import 'package:general/src/features/room/room_assets.dart';
 
-/// What the Nuo home (Naddy Star) sits on: the page colour of the palette, and over its top the header: in the light look Naddy Star's own picture (the arch, ornament and lanterns of their
+/// What the Naddy Star home sits on: the page colour of the palette, and over its top the header: in the light look the theme's own picture (the arch, ornament and lanterns of their
 /// sign-in background, a crop until they send the home's own), melting into the page along the palette's wash; in the dark look only the wash. The scaffold above paints nothing.
 class NuoBackdrop extends StatelessWidget {
   const NuoBackdrop({super.key, required this.child});

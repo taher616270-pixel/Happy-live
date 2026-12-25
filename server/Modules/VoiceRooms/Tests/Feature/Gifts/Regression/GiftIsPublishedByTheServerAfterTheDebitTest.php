@@ -18,35 +18,15 @@ use Modules\VoiceRooms\Tests\Concerns\GiftFrameOutboxRows;
 /**
  * THE GIFT FRAME IS THE SERVER'S, AND IT COMES AFTER THE MONEY.
  *
- * The room used to see a gift because the SENDER'S PHONE said so. On a
- * successful send the app animated the gift locally and published its own
- * `showGifts` frame on the room data channel, and every client rendered that
- * one; the backend published a frame of its own for the same send and every
- * client threw it away. One paid event, two paths, and the path the room
- * actually watched belonged to a client.
+ * The room renders ONE frame for a gift. This service builds it after the debit and dispatches it only after the transaction commits, and it
+ * is complete enough that a client draws the whole gift from it and nothing else:
  *
- * Owner, 2026-09-04: «المرسِل يشوف هديته فورًا — ده غلط، ده مرفوض. حتى المرسِل
- * ما ينفعش يشوف هديته غير لما تتخصم.»
- *
- * The client no longer publishes anything. What is asserted here is the other
- * half of that: the ONE frame the room now renders is built by this service
- * after the debit, dispatched only after the transaction commits, and complete
- * enough that a client can draw the whole gift from it and nothing else.
- *
- * Every assertion below fails on the code before the change:
- *
- *   * the frame had no `frame_id`, so a client could not de-duplicate it, the
- *     sender could not tell it from the charisma-only `showGifts` frames, and
- *     nothing tied a lost render in `failed_jobs` back to the send;
- *   * it had no `receiver_id` and no `userGiftTP`, so the PK bars and the live
- *     per-guest counter had nothing to credit;
- *   * `coins` was `coins_string` — "9.5K" — which the app parses with
- *     int.tryParse and reads as ZERO, locking the sender out of every further
- *     send;
- *   * `gift_price` was this gift's price rather than the room's running total,
- *     which is what the same key means on every other path;
- *   * and the endpoint answered with no frame id at all, so the sender had
- *     nothing to wait on and no way to tell that its gift never arrived.
+ *   * `frame_id`: the app draws a frame once, the sender tells it from the charisma-only `showGifts` frames, and a lost render in
+ *     `failed_jobs` is tied back to the send;
+ *   * `receiver_id` and `userGiftTP`: what the PK bars and the live per-guest counter credit;
+ *   * `coins`: a plain number the app parses, not the short text ("9.5K");
+ *   * `gift_price`: the room's running total, which is what the key means on every other path;
+ *   * the endpoint answers with the frame id, so the sender knows what to wait for.
  *
  * @see Modules/Gifts/Services/GiftLogService.php
  * @see app/lib/src/features/gift/presentation/send/gift_send_bloc.dart

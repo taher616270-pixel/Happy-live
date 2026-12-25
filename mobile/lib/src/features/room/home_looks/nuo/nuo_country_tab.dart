@@ -11,9 +11,9 @@ import 'package:general/src/features/room/home_looks/shared/palette_home_colors.
 import 'package:general/src/features/room/presentation/home_rooms/enter_audio_room.dart';
 import 'package:general/src/features/room/room_params.dart';
 
-/// The Country tab of the Naddy Star home: a strip of the countries that have an open room now (the user's own first, chosen when it is there), an arrow that opens the whole list as a
+/// The Country tab of the Naddy Star theme's home: a strip of the countries that have an open room now (the user's own first, chosen when it is there), an arrow that opens the whole list as a
 /// three-column panel over the page («البلد الموصى به»), and under the strip the rooms of the chosen country as square cards, two to a row. The countries are the server's active list
-/// (`room-countries?with_rooms=1`: Arabic names, biggest first, never Israel); the rooms are the server's own country filter on the rooms list, paged as the home pages them.
+/// (`room-countries?with_rooms=1`: Arabic names, biggest first, without the excluded region); the rooms are the server's own country filter on the rooms list, paged as the home pages them.
 class NuoCountryTab extends StatefulWidget {
   const NuoCountryTab({super.key, this.countries, this.loadRooms});
 

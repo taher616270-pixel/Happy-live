@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * users.name is nullable and users.uid is NOT a uid string — UserObserver
@@ -19,7 +20,7 @@ use Tests\TestCase;
  * handed the engine a bare number for any user without a name, and the kit
  * painted that number as the display name in every room they entered.
  *
- * The engine team's own policy, confirmed in writing on #193: a missing name is
+ * The engine's own policy: a missing name is
  * sent as null on BOTH user_name and name, never the identity — the kit draws
  * an icon where the name would be. UtdStreamTrait::generateStreamToken already
  * drops a falsy name from the payload, so removing the fallbacks is all it
@@ -27,7 +28,6 @@ use Tests\TestCase;
  */
 class StreamTokenNamelessUserTest extends TestCase
 {
-    use \Modules\VoiceRooms\Tests\Support\RequiresFeatures;
 
     use DatabaseTransactions;
 
@@ -90,7 +90,6 @@ class StreamTokenNamelessUserTest extends TestCase
 
     public function test_a_user_without_a_name_sends_no_name_at_all(): void
     {
-        $this->requireFeatures('Profile');
         $this->actingAsUserWith(['name' => null]);
         $uid = (string) DB::table('users')->where('id', $this->user->id)->value('uid');
 
@@ -114,7 +113,6 @@ class StreamTokenNamelessUserTest extends TestCase
      */
     public function test_a_user_with_neither_a_name_nor_a_uid_sends_no_name(): void
     {
-        $this->requireFeatures('Profile');
         $this->actingAsUserWith(['name' => null, 'uid' => null]);
 
         // User::getUidAttribute shows the account's id when it has no uid (the public-number add-on's column is empty): a bare number, as ever, and still never the name

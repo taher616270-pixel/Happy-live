@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 /// Keeps the UTD-Stream per-user bearer alive for as long as the room session
 /// lasts.
 ///
-/// The engine mints `user_token` with a 60-minute TTL (measured 2026-09-06:
+/// The engine mints `user_token` with a 60-minute TTL (measured:
 /// `exp - iat == 3600` on every mint) and the room kits adopt it exactly once,
 /// on the join path, with no renewal anywhere. From minute 61 every in-room
 /// engine call made by that session — seat take/move/kick, mic mute, ban,
@@ -16,8 +16,8 @@ import 'package:flutter/foundation.dart';
 /// is loud: the kit's helpers return `false` and the quality reporter drops the
 /// sample, so a long room simply stops being moderatable.
 ///
-/// Re-minting is side-effect free — all three verified against the production
-/// engine on 2026-09-06:
+/// Re-minting is side-effect free — all three verified against the
+/// engine:
 ///   * the previously issued bearer keeps working (no session takeover),
 ///   * the RTC connection is never touched (only the REST bearer is replaced),
 ///   * a mint that carries no host seat parameters does not rewrite the room's

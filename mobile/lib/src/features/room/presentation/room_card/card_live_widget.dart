@@ -2,7 +2,6 @@ import 'package:general/src/components/id_look/decorated_id_view.dart';
 import 'package:general/src/components/id_look/id_look_of_user.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/base/place_view.dart';
-import 'package:general/src/core/widgets/public_id/public_id_view.dart';
 import 'package:general/src/components/utd_stream/reversible_auto_scroll_list_widget.dart';
 import 'package:general/src/features/room/presentation/room_card/room_card_badges.dart';
 import 'package:general/src/features/room/presentation/room_card/visitors_count.dart';

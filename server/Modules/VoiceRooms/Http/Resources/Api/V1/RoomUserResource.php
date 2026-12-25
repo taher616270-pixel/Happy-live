@@ -48,7 +48,7 @@ class RoomUserResource extends JsonResource
 
             'profile_image' => \App\Support\Avatar::of($this) ?? '', // both //
             'uid'                 => @$this->uid, // both
-            // #735: the app hides its kick / ban buttons for a protected user (the engine kicks without asking the server)
+            // The app hides its kick / ban buttons for a protected user (the engine kicks without asking the server)
             'kick_protected'       => \Modules\VoiceRooms\Support\VipRoomPrivileges::kickProtected(@$this->id),
             'ban_protected'        => \Modules\VoiceRooms\Support\VipRoomPrivileges::banProtected(@$this->id),
             ...\App\Support\UserIdFields::fields($this),

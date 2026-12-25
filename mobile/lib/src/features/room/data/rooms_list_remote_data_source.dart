@@ -1,7 +1,6 @@
 import 'package:general/src/features/room/room_end_points.dart';
 import 'package:general/src/features/room/room_params.dart';
 import 'dart:io';
-import 'package:general/src/features/room/room_params.dart';
 
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/data/model/create_room_model.dart';
@@ -66,7 +65,7 @@ class RoomsListRemoteDataSourceImp extends BaseRoomsListRemoteDataSource {
       formData = FormData.fromMap({
         'room_name': creatRoomParameter.roomName,
         'room_description': creatRoomParameter.roomIntero,
-        // Category is optional (owner decision, 2026-09-20): send an empty
+        // Category is optional: send an empty
         // string instead of null/omitting the key so the server's truthy
         // check (`$request->room_type`) reliably skips category assignment.
         'room_type': creatRoomParameter.roomType ?? '',

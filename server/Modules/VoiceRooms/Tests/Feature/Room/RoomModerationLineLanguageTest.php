@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * voice-room/meow-live-backend#121.
- *
  * The room line announcing a kick or a ban was built with
  * __('voicerooms::api.blockRoom' | 'api.permanentBanRoom', ..., 'ar'): Arabic on every
  * client, whatever language the room speaks. It now follows the language of
@@ -48,14 +46,14 @@ class RoomModerationLineLanguageTest extends TestCase
     {
         Bus::fake([PushStreamDataJob::class]);
 
-        $owner = $this->user('karim-owner');
-        $target = $this->user('karim-target');
+        $owner = $this->user('line-owner');
+        $target = $this->user('line-target');
         $roomId = (int) DB::table('rooms')->insertGetId([
-            'numid' => random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'karim-room-' . uniqid(),
+            'numid' => random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'line-room-' . uniqid(),
             'type' => 'audio', 'created_at' => now(), 'updated_at' => now(),
         ]);
 
-        $token = $owner->createToken('karim')->plainTextToken;
+        $token = $owner->createToken('line')->plainTextToken;
         Cache::forget('latest_token_id_' . $owner->id);
 
         $this->withHeaders(['Authorization' => 'Bearer ' . $token, 'X-localization' => $language])

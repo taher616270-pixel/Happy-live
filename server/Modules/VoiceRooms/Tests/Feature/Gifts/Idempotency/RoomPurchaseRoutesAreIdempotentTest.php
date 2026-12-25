@@ -15,25 +15,20 @@ use Laravel\Sanctum\Sanctum;
 use Modules\CP\Entities\CpRelation;
 use Modules\LuckyBox\Entities\Box;
 use Tests\Feature\Regression\RegressionTestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
- * #209 — every coin-charging route runs the idempotency guard: the two routes that need a voice room (the room's gift and the lucky box sent in
+ * Every coin-charging route runs the idempotency guard: the two routes that need a voice room (the room's gift and the lucky box sent in
  * it). The other routes are asked in the gifts' PurchaseRoutesAreIdempotentTest, with the same engine.
  *
- * THE BROKEN SHAPE, measured on production: the same purchase arriving twice
- * (four times, smallest gap 3s; elsewhere a VIP, 300,000 coins, twice in 4 seconds,
- * the second charge landing on the balance the first had already reduced).
- * Each test below sends that shape through the REAL route — full middleware
- * stack, real controller, real wallet — and measures the buyer's balance and
- * the delivered rows, not a flag.
+ * Each test below sends the same purchase twice through the REAL route (full
+ * middleware stack, real controller, real wallet) and measures the buyer's
+ * balance and the delivered rows, not a flag.
  *
  * With the header: a retry with the same key is replayed (one charge, one
  * delivery, byte-identical body); the same key with a different body is 409;
  * a duplicate arriving while the first still holds the key is 409.
- * Without the header: one request behaves exactly as before; repeats are only
- * refused on the routes that opted into the header-less window (VIP, mall buy,
- * special id) and still charge twice on gifts / boxes / sends, which are
- * repeated on purpose.
+ * Without the header: one request behaves exactly as before.
  *
  * Concurrency note: DatabaseTransactions wraps each test in one connection, so
  * two truly simultaneous requests are not reproduced here. The in-flight case
@@ -79,7 +74,7 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
 
         $this->withoutMiddleware([CheckLatestToken::class, UpdateLastSeen::class]);
 
-        $this->buyer = $this->makeUser(['coin_balance' => self::START_BALANCE, 'type_user' => 0, 'agency_id' => 0, 'is_host' => 0]);
+        $this->buyer = $this->makeUser(['coin_balance' => self::START_BALANCE, 'type_user' => 0]);
         Sanctum::actingAs($this->buyer);
     }
 
@@ -109,7 +104,7 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
         switch ($endpoint) {
             case 'vip.buy':
                 $vipId = (int) DB::table('o_vips')->insertGetId([
-                    'name' => 'QA-209-VIP', 'level' => $this->nextVipLevel++, 'price' => 5000, 'expire' => 30,
+                    'name' => 'QA-ONCE-VIP', 'level' => $this->nextVipLevel++, 'price' => 5000, 'expire' => 30,
                     'img' => 'qa/vip.png', 'created_at' => now(), 'updated_at' => now(),
                 ]);
 
@@ -137,7 +132,7 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
             case 'moment.gift':
                 $author = $this->makeUser();
                 $momentId = (int) DB::table('moment')->insertGetId([
-                    'user_id' => $author->id, 'description' => 'QA-209',
+                    'user_id' => $author->id, 'description' => 'QA-ONCE',
                     'created_at' => now(), 'updated_at' => now(),
                 ]);
 
@@ -194,10 +189,10 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
                 ];
 
             case 'cp.relation_request':
-                $target = $this->makeUser(['type_user' => 0, 'agency_id' => 0, 'is_host' => 0]);
+                $target = $this->makeUser(['type_user' => 0]);
                 $relation = CpRelation::create([
-                    'title' => 'QA-209', 'price' => 100, 'cp_one' => 0, 'type' => 'friend',
-                    'relations_number' => 5, 'description' => 'QA-209',
+                    'title' => 'QA-ONCE', 'price' => 100, 'cp_one' => 0, 'type' => 'friend',
+                    'relations_number' => 5, 'description' => 'QA-ONCE',
                 ]);
 
                 return [
@@ -239,13 +234,13 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
 
     private function gift(int $price, int $type): Gift
     {
-        return Gift::factory()->create(['name' => 'QA-209-GIFT', 'price' => $price, 'type' => $type, 'vip_level' => 0]);
+        return Gift::factory()->create(['name' => 'QA-ONCE-GIFT', 'price' => $price, 'type' => $type, 'vip_level' => 0]);
     }
 
     private function room(User $owner): int
     {
         return (int) DB::table('rooms')->insertGetId([
-            'numid' => (string) random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'QA-209',
+            'numid' => (string) random_int(100000, 999999), 'uid' => $owner->id, 'room_name' => 'QA-ONCE',
             'type' => 'audio', 'room_status' => 1, 'created_at' => now(), 'updated_at' => now(),
         ]);
     }
@@ -253,7 +248,7 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
     private function ware(array $attrs): int
     {
         return (int) DB::table('wares')->insertGetId(array_merge([
-            'name' => 'QA-209-WARE', 'enable' => 1, 'level' => 0, 'exp' => 0,
+            'name' => 'QA-ONCE-WARE', 'enable' => 1, 'level' => 0, 'exp' => 0,
             'created_at' => now(), 'updated_at' => now(),
         ], $attrs));
     }
@@ -405,6 +400,7 @@ class RoomPurchaseRoutesAreIdempotentTest extends RegressionTestCase
         }
     }
 
+    #[Group('needs:Vip')]
     public function test_without_the_header_a_different_vip_inside_the_window_is_still_sold(): void
     {
         $first = $this->scenario('vip.buy');

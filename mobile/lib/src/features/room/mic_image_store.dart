@@ -1,7 +1,6 @@
 import 'package:general/src/features/room/room_keys.dart';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
 
 import 'package:general/src/core/utils/asset_origin.dart';
@@ -13,7 +12,7 @@ enum MicSide { open, close }
 
 /// The picture an empty (open) or locked (close) seat draws, delivered by the
 /// config as a stored path: the global pair (`mic_images`) and, per room mode,
-/// its own pair (`room_modes[].mic_images`, backend#759).
+/// its own pair (`room_modes[].mic_images`).
 ///
 /// The server already resolves each side as mode, else global, else '' and
 /// '' means "draw the bundled picture". The app keeps that chain too (mode
@@ -21,7 +20,7 @@ enum MicSide { open, close }
 /// download still shows the global one rather than nothing.
 ///
 /// Every slot is synced to what the config says NOW: an empty value clears its
-/// Hive keys and its file at once (app#204), so going back to the default
+/// Hive keys and its file at once, so going back to the default
 /// needs no reinstall; a changed URL downloads again; an unchanged one whose
 /// file is still on disk does not. A link that is not on our own asset host is
 /// never downloaded.

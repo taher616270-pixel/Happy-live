@@ -10,7 +10,7 @@ use Modules\VoiceRooms\Services\RoomEarningsToCoins;
 use Tests\Feature\Regression\RegressionTestCase;
 
 /**
- * #380: RoomOwnerChargeController::charge_co_for_owner() answers the text of the bare \Exception the service throws ON PURPOSE (its refusals are for the owner who
+ * RoomOwnerChargeController::charge_co_for_owner() answers the text of the bare \Exception the service throws ON PURPOSE (its refusals are for the owner who
  * pressed charge), and nothing else: any other class (a database failure, a wrapped internal one) is logged with the exception and answered with the generic
  * translated line. The status stays 422 for both. The service is a mock that throws what each case names.
  */

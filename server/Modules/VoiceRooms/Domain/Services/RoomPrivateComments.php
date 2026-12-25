@@ -34,7 +34,7 @@ class RoomPrivateComments
         // request. That absolute write erased anything that committed in
         // between: measured, a 500-coin gift arriving mid-request left 900
         // where 1400 was correct.
-        // voice-room/meow-live-backend#42: this used to pass no ledger type
+        // This used to pass no ledger type
         // at all, so the 100-coin charge moved the balance but left no
         // user_coin_logs row explaining why.
         $this->charge->chargeCoins($fromUser, (int) $price, UserCoinLogType::PRIVATE_COMMENT, __('not enough coins'));

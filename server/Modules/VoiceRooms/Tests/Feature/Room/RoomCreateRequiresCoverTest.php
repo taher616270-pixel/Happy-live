@@ -15,11 +15,11 @@ use Modules\VoiceRooms\Tests\Support\FakesRoomCoverUpload;
 use Tests\TestCase;
 
 /**
- * #322 (owner decision, 2026-09-29): the paid custom-background-upload
+ * The paid custom-background-upload
  * feature is removed, so room_cover is no longer optional at creation
  * (routes/api.php's rooms/create validator: 'nullable' -> 'required'). The
  * app already refuses to submit without one (form_add_info_body.dart:227,
- * verified separately for #322's app-side half, fix/app-room-batch), this
+ * verified separately), this
  * pins the backend half of the same contract directly, independent of the
  * app ever reaching it.
  */
@@ -35,11 +35,11 @@ class RoomCreateRequiresCoverTest extends TestCase
         parent::setUp();
 
         if (DB::connection()->getDriverName() !== 'mysql') {
-            $this->markTestSkipped('requires the MySQL test database');
+            $this->fail('requires the MySQL test database');
         }
         foreach (['users', 'rooms'] as $t) {
             if (!Schema::hasTable($t)) {
-                $this->markTestSkipped("required table `{$t}` missing");
+                $this->fail("required table `{$t}` missing");
             }
         }
 
@@ -101,7 +101,7 @@ class RoomCreateRequiresCoverTest extends TestCase
         \Modules\Profile\Entities\Profile::updateOrCreate(['user_id' => $user->id], ['avatar' => $avatar]);
     }
 
-    /** The rooms are audio only since the live split (10-26): a live stream is made by the Live feature, not by rooms/create. */
+    /** The rooms are audio only since the live split: a live stream is made by the Live feature, not by rooms/create. */
     public function test_rooms_create_does_not_make_a_live_stream_with_or_without_a_cover(): void
     {
         $owner = $this->buyer();

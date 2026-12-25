@@ -6,7 +6,7 @@ import 'package:general/src/features/room/home_looks/home_looks_names.dart';
 /// INSIDE the cover and needs no caption strip.
 abstract final class MicoGrid {
   /// The card decodes its cover at (screen - 2 * side - gap) / 2.
-  /// Side padding of the grid (the same the banner above it keeps) and the gap between the columns, measured on the real MICO Live home (1080 px wide:
+  /// Side padding of the grid (the same the banner above it keeps) and the gap between the columns (on a screen 1080 px wide:
   /// 12 px at the edges, 11 between the tiles) so the tile is as wide as the screen allows, and a SQUARE (the name sits inside the cover).
   static const double side = HomeLooksSpace.four;
   static const double gap = HomeLooksSpace.four;

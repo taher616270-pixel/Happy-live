@@ -13,11 +13,13 @@ use Modules\LuckyGifts\Support\LuckyTarget;
 use Modules\VoiceRooms\Gifts\Lucky\RoomLuckyPlace;
 use Modules\VoiceRooms\Gifts\Support\GiftRoom;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\Group;
 
 /**
  * The result of a lucky win in a room or a live is told to the people in it BY THE SERVER, with the numbers the lucky engine worked out:
  * the win frame and, for a win big enough, the sound frame. They go to the stream (the people inside), never to the app-wide ticker.
  */
+#[Group('needs:LuckyGifts')]
 class RoomLuckyPlaceTellsResultTest extends TestCase
 {
     use DatabaseTransactions;
@@ -58,9 +60,9 @@ class RoomLuckyPlaceTellsResultTest extends TestCase
 
     private function tell(array $over = []): User
     {
-        $sender = User::factory()->create(['name' => 'Sara']);
+        $sender = User::factory()->create(['name' => 'Guest 8']);
         $gift = new Gift(['name' => 'Rose']);
-        $result = $over + ['win_id' => 'lr_1', 'gift' => $gift, 'win_times' => 60, 'win_coins' => 12345, 'announce' => 2000, 'sound' => true, 'reject_client_frames' => false, 'receiver_name' => 'Lina', 'receivers_ids' => [5, 6]];
+        $result = $over + ['win_id' => 'lr_1', 'gift' => $gift, 'win_times' => 60, 'win_coins' => 12345, 'announce' => 2000, 'sound' => true, 'reject_client_frames' => false, 'receiver_name' => 'Guest 3', 'receivers_ids' => [5, 6]];
         (new RoomLuckyPlace('audio'))->tellResult(new LuckyTarget(id: 4711, handle: $this->room()), $sender, $result);
 
         return $sender;
@@ -87,9 +89,9 @@ class RoomLuckyPlaceTellsResultTest extends TestCase
         $this->assertSame(['lucky_gift_result', 'lucky_gift_winner', 'play_lucky_gift_winner_sound'], array_keys($frames));
         foreach (['lucky_gift_result', 'lucky_gift_winner'] as $type) {
             $win = $frames[$type];
-            $this->assertSame([(string) $sender->id, 'lr_1', 60, 12345, 'Sara', 'Rose', false], [$win['senderId'], $win['win_id'], $win['winTimes'], $win['winCoins'], $win['senderName'], $win['giftName'], $win['rejectClientFrames']], $type);
+            $this->assertSame([(string) $sender->id, 'lr_1', 60, 12345, 'Guest 8', 'Rose', false], [$win['senderId'], $win['win_id'], $win['winTimes'], $win['winCoins'], $win['senderName'], $win['giftName'], $win['rejectClientFrames']], $type);
         }
-        $this->assertSame(['Lina', ['5', '6']], [$frames['lucky_gift_result']['receiverName'], $frames['lucky_gift_result']['receiversId']]);
+        $this->assertSame(['Guest 3', ['5', '6']], [$frames['lucky_gift_result']['receiverName'], $frames['lucky_gift_result']['receiversId']]);
         $this->assertSame((string) $sender->id, $frames['play_lucky_gift_winner_sound']['senderId']);
         Event::assertNotDispatched(Ticker::class);
     }

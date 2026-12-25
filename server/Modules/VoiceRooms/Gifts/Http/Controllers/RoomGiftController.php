@@ -43,7 +43,7 @@ class RoomGiftController extends Controller
         try {
             $sent = $this->giftLogService->sendGift($request, $updateUserWhenSendGift);
         } catch (\Modules\Wallet\Exceptions\NotInfMoneyException $e) {
-            // The empty-message bug this used to answer with (#277 item 2):
+            // The empty-message bug this used to answer with:
             // GiftPayment/UpdateUserWhenSendGift throw with no room to carry a
             // status, so this generic catch echoed getMessage() from a
             // `throw new NotInfMoneyException()` straight into the response -
@@ -56,7 +56,7 @@ class RoomGiftController extends Controller
             if (\DB::transactionLevel() > 0 && \App\Support\DeadlockError::is($e)) {
                 throw $e;
             }
-            // #380: sendGift()'s own refusals are a bare Exception or
+            // sendGift()'s own refusals are a bare Exception or
             // GiftNotSendableException with a fixed, safe message. Anything
             // else (a QueryException, a TypeError, ...) is internal: written to the log and answered with the fixed message, never a bare 500.
             if (get_class($e) !== \Exception::class && !($e instanceof \Modules\Gifts\Exceptions\GiftNotSendableException)) {
