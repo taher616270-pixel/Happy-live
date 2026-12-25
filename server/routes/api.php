@@ -56,7 +56,7 @@ Route::get('/health', function () {
         'environment' => app()->environment(),
         'exec_available' => function_exists('exec'),
         'features_install_log_tail' => $logTail,
-        'laravel_log_tail' => (function () { $out = []; foreach (glob(storage_path('logs/*.log')) ?: [] as $f) { $out[basename($f)] = substr((string) file_get_contents($f), -2500); } return $out; })(),
+        'laravel_log_tail' => (function () { $out = []; foreach (glob(storage_path('logs/*.log')) ?: [] as $f) { $lines = preg_grep('/SQLSTATE|production\\.ERROR|production\\.CRITICAL|exception|doesn.t exist|Unknown column|Base table/', explode("\n", (string) file_get_contents($f))) ?: []; $out[basename($f)] = array_slice(array_values($lines), -25); } return $out; })(),
         'registry_failed' => (function () { try { return \App\Features\FeatureRegistry::make()->failed(); } catch (\Throwable $e) { return ['error' => $e->getMessage()]; } })(),
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
