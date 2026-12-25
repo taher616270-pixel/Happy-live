@@ -144,6 +144,11 @@ class _CacheImageWidgetState extends State<CacheImageWidget> {
   @override
   void initState() {
     super.initState();
+    // Web has no dart:io file cache: File.existsSync throws there, which
+    // left every network picture (the room background first) stuck on the
+    // loading shimmer for ever. The web branch in build() draws the picture
+    // straight from its address instead.
+    if (kIsWeb) return;
     // Synchronous disk-cache hit: if the file is already on disk, set the path
     // and start NOT in the loading state so the success widget paints on the
     // first frame (no shimmer flash). This is the core of "served from cache":
@@ -195,7 +200,7 @@ class _CacheImageWidgetState extends State<CacheImageWidget> {
   @override
   void didUpdateWidget(covariant CacheImageWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.url != oldWidget.url) {
+    if (!kIsWeb && widget.url != oldWidget.url) {
       // New url => abandon any pending retry/backoff for the old one and start
       // a fresh attempt cycle.
       _resetRetryState();
@@ -369,8 +374,61 @@ class _CacheImageWidgetState extends State<CacheImageWidget> {
     }
   }
 
+  /// Web: the same picture, size, fit and fallbacks, drawn from its address
+  /// with an <img> element (no file cache, and no CORS wall on the server's
+  /// static pictures).
+  Widget _buildWebImage() {
+    final raw = widget.url.trim();
+    if (raw.isEmpty) {
+      return widget.hideStates || (widget.oneShot ?? false)
+          ? const SizedBox.shrink()
+          : _buildErrorWidget();
+    }
+    final url = EndPoints.getImage(raw);
+    final picture = Image.network(
+      url,
+      width: widget.width,
+      height: widget.height,
+      fit: widget.boxFit ?? BoxFit.cover,
+      webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        if (frame != null) _reportLoaded();
+        return child;
+      },
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        if (widget.skipLoadingPlaceholder ?? false) return child;
+        return widget.isStopLoadingAndError && !widget.hideStates
+            ? _buildShimmer()
+            : const SizedBox();
+      },
+      errorBuilder: (context, error, stack) {
+        widget.detectError?.call();
+        return widget.hideStates || (widget.oneShot ?? false)
+            ? const SizedBox.shrink()
+            : _buildErrorWidget();
+      },
+    );
+    final clipped = ClipRRect(
+      borderRadius: widget.shape == BoxShape.circle
+          ? BorderRadius.circular(1000)
+          : BorderRadius.circular(widget.radius ?? 0),
+      child: picture,
+    );
+    return Container(
+      width: widget.width,
+      height: widget.height,
+      margin: widget.margin,
+      padding: widget.padding,
+      child: widget.child == null
+          ? clipped
+          : Stack(fit: StackFit.expand, children: [clipped, widget.child!]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) return _buildWebImage();
     return ValueListenableBuilder<bool>(
       valueListenable: _isLoading,
       builder: (_, isLoading, __) {
