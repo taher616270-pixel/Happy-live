@@ -37,6 +37,10 @@ class SyncingMigrateCommand extends MigrateCommand
         try {
             $exit = $this->migrate();
         } catch (\Throwable $e) {
+            // A stuck migration must not also stop the feature installs: the
+            // rooms feature install is what repairs/opens voice_rooms, and
+            // gating it on migrate success left the rooms pages 404.
+            $this->installFeaturesInBackground();
             Log::critical('database.migrate.failed', ['exception' => $e]);
             $this->components->error('Migration failed; Octane will not start. Full exception follows:');
             $this->line($e->__toString());
