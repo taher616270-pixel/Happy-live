@@ -54,7 +54,15 @@ for dep in animated_media profile wallet; do
     php artisan feature:open "$dep" || echo "--- $dep: open failed"
 done
 
-FEATURES="voice_rooms events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
+# The rooms pattern exactly: install, open, reload (dependencies opened above).
+echo "=== voice_rooms: php artisan feature:install voice_rooms --apply --backup-done"
+php artisan feature:install voice_rooms --apply --backup-done --force || echo "--- voice_rooms: install failed"
+echo "=== voice_rooms: php artisan feature:open voice_rooms"
+php artisan feature:open voice_rooms || echo "--- voice_rooms: open failed"
+echo "=== voice_rooms: php artisan octane:reload"
+php artisan octane:reload || echo "--- voice_rooms: octane reload failed"
+
+FEATURES="events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are

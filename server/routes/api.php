@@ -27,6 +27,23 @@ Route::get('/health', function () {
         $admin = null;
     }
 
+    // The background feature install is spawned from migrate; when a stuck
+    // migration or the start command never reaches it, the rooms pages stay
+    // 404. The health check is called constantly, so let it start the install
+    // once per deploy (lock file on the container disk) if it never ran.
+    $marker = storage_path('app/features-installed.marker');
+    $lock = storage_path('app/features-install.lock');
+    if (! is_file($marker) && ! is_file($lock) && app()->environment('production')) {
+        @mkdir(dirname($lock), 0777, true);
+        @touch($lock);
+        $script = base_path('deploy/install-all-features.sh');
+        if (is_file($script)) {
+            $log = storage_path('logs/features-install.log');
+            @mkdir(dirname($log), 0777, true);
+            exec('nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &');
+        }
+    }
+
     $installLog = storage_path('logs/features-install.log');
     $logTail = is_file($installLog) ? substr((string) file_get_contents($installLog), -4000) : '';
 
