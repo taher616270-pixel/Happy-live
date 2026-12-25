@@ -52,6 +52,9 @@ Route::get('/health', function () {
         'admin_exists' => $admin !== null,
         'admin_email' => $admin?->email,
         'features_marker' => is_file(storage_path('app/features-installed.marker')),
+        'features_lock' => is_file(storage_path('app/features-install.lock')),
+        'environment' => app()->environment(),
+        'exec_available' => function_exists('exec'),
         'features_install_log_tail' => $logTail,
     ], 200);
 })->withoutMiddleware(['throttle:api', 'throttle']);
