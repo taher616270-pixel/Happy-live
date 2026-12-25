@@ -34,7 +34,6 @@ if [ -f "$MARKER" ]; then
     echo "=== features already installed on this deploy, skipping"
     exit 0
 fi
-touch "$MARKER"
 
 
 # voice_rooms and events first (the pages that failed to load), then the
@@ -45,10 +44,10 @@ for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are
     # installed over themselves (idempotent) so a boot never closes a page
     # that was working.
-    if [ "$slug" = "voice_rooms" ] || [ "$slug" = "events" ]; then
-        echo "=== $slug: feature:remove $slug --apply --force"
-        php artisan feature:remove "$slug" --apply --force || echo "--- $slug: remove refused, installing over it"
-    fi
+    # Never remove a working feature on boot: removing voice_rooms took the
+    # rooms pages down (404) for the whole reinstall, and when its install
+    # then failed on a migration the rooms stayed gone. Install over itself
+    # is idempotent and keeps every page up.
     echo "=== $slug: feature:install $slug --apply --force --backup-done"
     if php artisan feature:install "$slug" --apply --force --backup-done; then
         echo "=== $slug: feature:open $slug"
@@ -58,4 +57,5 @@ for slug in $FEATURES; do
     fi
 done
 
+touch "$MARKER"
 echo "=== all features done"
