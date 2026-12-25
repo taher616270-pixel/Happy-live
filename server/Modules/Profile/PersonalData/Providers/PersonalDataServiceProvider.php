@@ -78,7 +78,7 @@ class PersonalDataServiceProvider extends ServiceProvider
                 'country_id' => 'nullable|numeric|exists:countries,id',
                 // the sign-up call (the first profile update of an account) cannot skip the date of birth: the 18+ gate has to ask once.
                 // A date already stored (the panel writes it too) is that answer, and the details screen then draws no field for it
-                'birthday' => [(bool) $me->is_first_login && trim((string) ($me->profile?->birthday ?? '')) === '' ? 'required' : 'nullable', 'string', 'max:30', 'date_format:Y-m-d', new AtLeast18()],
+                'birthday' => [(bool) $me->is_first_login && trim((string) ($me->profile?->birthday ?? '')) === '' ? 'required' : 'nullable', 'string', 'max:30', 'date_format:Y-m-d,d-m-Y,d/m/Y', new AtLeast18()],
             ],
         ];
     }

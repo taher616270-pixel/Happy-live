@@ -38,6 +38,12 @@ final class AtLeast18 implements ValidationRule
     public static function date(string $value): ?Carbon
     {
         $ascii = str_replace(['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'], ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'], $value);
+        // The web form shows the picked day first (25-12-2001) and some builds send it
+        // exactly as shown; read that order too and store Y-m-d, instead of refusing
+        // the first-info submit with a validation error.
+        if (preg_match('/\A(\d{2})[-\/](\d{2})[-\/](\d{4})\z/D', $ascii, $m) === 1) {
+            $ascii = $m[3].'-'.$m[2].'-'.$m[1];
+        }
         if (preg_match('/\A(\d{4})-(\d{2})-(\d{2})\z/D', $ascii, $m) !== 1 || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1]) || (int) $m[1] < 1900) {
             return null;
         }
