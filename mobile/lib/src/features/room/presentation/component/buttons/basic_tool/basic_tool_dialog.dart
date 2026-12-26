@@ -83,6 +83,13 @@ class BasicToolDialog extends StatefulWidget {
 class _BasicToolDialogState extends State<BasicToolDialog> {
   late bool isAudio;
 
+  /// The owner, by either identity the sheet was handed: ownerId is captured
+  /// when the bottom bar builds, before enter_room lands, while roomData
+  /// carries the same owner from the entry response.
+  bool get _isOwner =>
+      widget.ownerId == widget.userId ||
+      widget.roomData.ownerId?.toString() == widget.userId;
+
   @override
   void initState() {
     super.initState();
@@ -95,7 +102,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
               ? RoomStrings.unlockRoom.tr()
               : RoomStrings.lockRoom.tr(),
           image: RoomAssets.lockRoomIcon,
-          isVisible: (context, widget) => widget.ownerId == widget.userId,
+          isVisible: (context, widget) => _isOwner,
           onTap: () {
             Navigator.pop(context);
             if (LockRoomDialog.roomIsLoked) {
@@ -134,9 +141,9 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           // the picker is the room-backgrounds addon's: no addon, no tool
           isVisible: (context, widget) =>
               roomBackgroundsSlot.visible().isNotEmpty &&
-              (widget.ownerId == widget.userId ||
+              (_isOwner ||
                   (widget.isAdmin &&
-                      (widget.ownerId == widget.userId || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.background)))),
+                      (_isOwner || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.background)))),
           onTap: () {
             final picker = roomBackgroundsSlot.visible().firstOrNull;
             if (picker == null) return;
@@ -151,9 +158,9 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           // the seat shapes the owner bought (his bag) are the room-backgrounds addon's picker: no addon, no tool
           isVisible: (context, widget) =>
               roomSeatsSlot.visible().isNotEmpty &&
-              (widget.ownerId == widget.userId ||
+              (_isOwner ||
                   (widget.isAdmin &&
-                      (widget.ownerId == widget.userId || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.background)))),
+                      (_isOwner || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.background)))),
           onTap: () {
             final picker = roomSeatsSlot.visible().firstOrNull;
             if (picker == null) return;
@@ -172,8 +179,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           // enter_room lands; roomData carries the same owner from the
           // entry response, so either match shows the owner's tool.
           isVisible: (context, widget) =>
-              widget.ownerId == widget.userId ||
-              widget.roomData.ownerId?.toString() == widget.userId ||
+              _isOwner ||
               (RoomSession.instance.adminsInRoom.containsKey(widget.userId) &&
                   roomSceneModes.visible().any((m) => m.available(widget.roomData.id.toString()))),
           onTap: () {
@@ -215,7 +221,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           title: RoomStrings.cleanComments.tr(),
           image: RoomAssets.clearChat,
           height: 35.h,
-          isVisible: (context, widget) => (widget.ownerId == widget.userId || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.manageChat)),
+          isVisible: (context, widget) => (_isOwner || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.manageChat)),
           onTap: () {
             Navigator.pop(context);
             di<CheckAdminOwnerBloc>().add(CheckAdminOwnerEvent(
@@ -256,7 +262,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           title: RoomStrings.adminsTool.tr(),
           image: RoomAssets.admins,
           // appointing admins is the owner's alone
-          isVisible: (context, widget) => widget.ownerId == widget.userId,
+          isVisible: (context, widget) => _isOwner,
           onTap: () {
             Navigator.pop(context);
             showAppBottomSheet(context, bare: true, child: MediaQuery(
@@ -274,7 +280,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           image: RoomAssets.userBlock,
           // the page reads the engine's controller
           needsEngine: true,
-          isVisible: (context, widget) => (widget.ownerId == widget.userId || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.banUsers)),
+          isVisible: (context, widget) => (_isOwner || RoomAdminPermissions.adminCan(widget.userId, RoomAdminPermissions.banUsers)),
           onTap: () {
             context.popRoute();
             showAppBottomSheet(context, bare: true, child: MediaQuery(
@@ -293,7 +299,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           image: RoomAssets.closeComments,
           height: 25.h,
           // locking the comments is the owner's and any admin's
-          isVisible: (context, widget) => widget.ownerId == widget.userId || widget.isAdmin,
+          isVisible: (context, widget) => _isOwner || widget.isAdmin,
           onTap: () {
             if (RoomData.instance.isCommentsClosed.value) {
               RoomData.instance.isCommentsClosed.value = false;
@@ -347,7 +353,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
     final sceneRoom = RoomSceneContext(
       roomId: widget.roomData.id.toString(),
       ownerId: widget.ownerId.toString(),
-      isHost: widget.ownerId == widget.userId,
+      isHost: _isOwner,
     );
     final extraTools = roomTools
         .visible()
@@ -356,7 +362,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
     // The compact bottom bar (the mico room) keeps only the field, the chat, the microphone, the tools and the gift: the buttons addons put in the bar
     // (games, dice, emoji, PK...) are tiles here, after the tools. Any other bar puts here the buttons it has no room for: the ones that keep
     // their place in the bar (the games) are the first tiles, with a mark, the others are after the tools.
-    final viewer = RoomBarContext(isOwner: widget.ownerId == widget.userId, isOnSeat: (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) ? AgoraRoomController.instance.isUserOnSeat(MyDataModel.getInstance().id.toString()) : (RoomData.instance.utdController?.seatController.isUserOnSeat(MyDataModel.getInstance().id.toString()) ?? false));
+    final viewer = RoomBarContext(isOwner: _isOwner, isOnSeat: (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) ? AgoraRoomController.instance.isUserOnSeat(MyDataModel.getInstance().id.toString()) : (RoomData.instance.utdController?.seatController.isUserOnSeat(MyDataModel.getInstance().id.toString()) ?? false));
     final compact = roomBottomBarStyle?.compact == true;
     final moved = compact ? const <InternalSlot<RoomBarButton>>[] : roomBarMovedToSheet();
     final leadTiles = <Widget>[

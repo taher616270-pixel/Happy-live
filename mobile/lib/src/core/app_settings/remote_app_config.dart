@@ -42,11 +42,21 @@ class RemoteAppConfig {
   /// realtime keys are not set. A failed request never turns this to `false`.
   static ValueListenable<bool?> get realtimeListenable => _realtime;
 
+  /// The key and cluster a connection opens with now, '' while not ready.
+  static String get realtimeKeys => realtimeReady ? '$pusherKey\n$pusherCluster' : '';
+
+  static final ValueNotifier<String> _realtimeKeys = ValueNotifier<String>('');
+
+  /// The last ready keys: changes when the panel's Key or Cluster changes (not when realtime turns off and on again with
+  /// the same ones), so a connection opened with the cached keys of the last run moves to the new ones.
+  static ValueListenable<String> get realtimeKeysListenable => _realtimeKeys;
+
   /// True once a `/config/settings` answer (not the cache) has been applied.
   static bool settingsAnswered = false;
 
   static void _publishRealtime() {
     _realtime.value = realtimeReady;
+    if (realtimeReady) _realtimeKeys.value = realtimeKeys;
   }
 
   /// Restore the last realtime keys at boot (after the Hive boxes open), so a
@@ -72,6 +82,7 @@ class RemoteAppConfig {
     realtimeEnabled = false;
     settingsAnswered = false;
     _realtime.value = null;
+    _realtimeKeys.value = '';
   }
 
   /// In-app About Us content (bilingual), set from the server's `about_us_ar` /

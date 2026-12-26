@@ -160,7 +160,7 @@ their own events through the same connection and declare them in their manifest.
 
 Private channels are authorized by the application against live data: `POST /api/broadcasting/auth` answers only the channel's own
 user and refuses a banned one with `403 {"error":"user_banned"}` (`routes/channels.php`, `RealtimeGate`). The keys (app id, key,
-secret, cluster) are the panel's Settings → General Settings → Realtime tab; the app is given the key and the cluster only.
+secret, cluster) are the panel's Settings → Third Party Settings → Pusher tab; the app is given the key and the cluster only.
 
 Media streaming is not here. It runs through a separate service, which the app reaches with credentials served from
 the panel via `/api/config/settings`. This backend never sees the media path.

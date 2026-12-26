@@ -60,6 +60,17 @@ class WebPusherPort implements PusherPort {
     required void Function(String channel, String id, dynamic info)
         onMemberRemoved,
   }) async {
+    // A rekey (the panel's Key/Cluster changed) hands init() new keys while a
+    // socket is up: drop the old connection so connect() opens with the new
+    // ones, the same contract the native plugin's init has.
+    if (_socket != null && (apiKey != _apiKey || cluster != _cluster)) {
+      _pingTimer?.cancel();
+      final socket = _socket;
+      _socket = null;
+      _socketId = null;
+      socket?.close();
+      _setState('DISCONNECTED');
+    }
     _apiKey = apiKey;
     _cluster = cluster;
     _onConnectionState = onConnectionState;

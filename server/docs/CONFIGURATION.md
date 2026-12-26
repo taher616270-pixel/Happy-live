@@ -83,7 +83,7 @@ Two ways, the panel wins:
 
 ## Realtime (Pusher)
 
-The keys are the panel's Settings → General Settings → Realtime tab; `.env` is only the fallback while a row is blank.
+The keys are the panel's Settings → Third Party Settings → Pusher tab; `.env` is only the fallback while a row is blank.
 
 | Key | Notes |
 |---|---|

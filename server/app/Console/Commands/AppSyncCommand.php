@@ -19,9 +19,12 @@ class AppSyncCommand extends Command
 
     public function handle(): int
     {
-        $result = (new AppSync())->run(fn (string $line) => $this->line($line), (bool) $this->option('force'));
+        $result = $this->runSync(fn (string $line) => $this->line($line), (bool) $this->option('force'));
         foreach ($result['warnings'] as $warning) {
             $this->warn($warning);
+        }
+        foreach ($result['skipped'] as $skipped) {
+            $this->warn($skipped);
         }
         if (! $result['ok']) {
             $this->error('Failed: ' . implode(', ', $result['failed']));
@@ -31,5 +34,11 @@ class AppSyncCommand extends Command
         $this->info('Synced.');
 
         return self::SUCCESS;
+    }
+
+    /** @return array{ok:bool,failed:list<string>,warnings:list<string>,reasons:list<string>,skipped:list<string>} */
+    protected function runSync(callable $say, bool $force): array
+    {
+        return (new AppSync())->run($say, $force);
     }
 }

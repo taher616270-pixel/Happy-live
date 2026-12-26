@@ -97,8 +97,8 @@ public class SwiftPusherChannelsFlutterPlugin: NSObject, FlutterPlugin, PusherDe
     }
     pusher.connection.delegate = self
     pusher.bind(eventCallback: onEvent)
-    // UNVERIFIED, written from the PusherSwift 10.1.x user-authentication docs and never compiled (no Mac at hand):
-    // the three calls marked USER-AUTH below must be checked against the SDK's real names in a Mac build.
+    // Not built or tested on iOS yet: written from the PusherSwift 10.1.x user-authentication documentation.
+    // Check the three calls marked USER-AUTH below against the SDK's real names in a Mac build (docs/realtime_pusher_native.md).
     if args["userAuthenticator"] is Bool {
       pusher.userAuthenticator = self // USER-AUTH 1: how the SDK asks the app to sign the user in
     }

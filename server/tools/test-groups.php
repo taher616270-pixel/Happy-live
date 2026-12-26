@@ -6,7 +6,7 @@ declare(strict_types=1);
  * The phpunit groups to leave out of a run, from the features that are really there.
  *
  * A test that needs another feature carries #[Group('needs:<Module>')] (tools/lib/test-needs.php says how a file is read). needs:browser (a test that
- * measures the panel in a real Chrome) is left out where node or Chrome/Chromium is missing. Where the module is not
+ * measures the panel in a real Chrome) is left out where node or Chrome/Chromium is missing, and needs:ffmpeg where ffmpeg is not on the PATH. Where the module is not
  * installed, is switched off, or is refused by the feature registry (a broken manifest, a requirement that is not there, a bad signature), the group
  * is excluded BEFORE the run, so the test is neither run nor counted as a skip (phpunit.xml has failOnSkipped on).
  *
@@ -76,7 +76,13 @@ $excluded = [];
 foreach (array_keys($asked) as $module) {
     // needs:browser names no module: it is there when node and Chrome/Chromium are (tools/lib/test-needs.php)
     // (REQUIRE_BROWSER_TESTS=1 keeps it in: a run that must measure fails loudly instead of leaving the tests out)
-    $present = $module === TEST_NEEDS_BROWSER ? (getenv('REQUIRE_BROWSER_TESTS') === '1' || test_needs_browser() !== null) : $there((string) $module);
+    // needs:ffmpeg and needs:flutter name no module either: each is there when its program is on the PATH
+    $present = match ($module) {
+        TEST_NEEDS_BROWSER => getenv('REQUIRE_BROWSER_TESTS') === '1' || test_needs_browser() !== null,
+        TEST_NEEDS_FFMPEG => test_needs_ffmpeg() !== null,
+        TEST_NEEDS_FLUTTER => test_needs_flutter() !== null,
+        default => $there((string) $module),
+    };
     $present ? $installed[] = $module : $excluded[] = "needs:{$module}";
 }
 

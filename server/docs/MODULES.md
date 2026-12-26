@@ -2,7 +2,8 @@
 
 A feature is a folder under `Modules/<Name>/` (`nwidart/laravel-modules`) that is installed into the base and removed from it. The
 base never names it, imports it or asks whether it is installed; the feature reaches into the base through the places the base
-leaves open (see `ARCHITECTURE.md`, "Places the base leaves empty"). This page is the checklist for making one.
+leaves open (see `ARCHITECTURE.md`, "Places the base leaves empty"). This page is the checklist for making one. The Arabic version is
+[MODULES.ar.md](MODULES.ar.md).
 
 ## 1. The folder
 

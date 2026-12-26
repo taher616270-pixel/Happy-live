@@ -1,0 +1,13 @@
+{
+    "note": "The requires-with-a-version violations that existed on int/final-srv the day RequiresVersions was added: the feature asks for mall@^1 and mall is 2.x on disk (they work on mall 2.1.x in production). A violation on this list is a warning; any other is an error in feature:install, feature:upgrade and feature:validate. The list only shrinks: when an owner fixes the constraint (mall@^1 || ^2) the entry is deleted in the same commit (RequiresVersionsBaselineTest fails for a listed entry that is no longer a violation). Nothing is ever added.",
+    "violations": [
+        {"feature": "badges", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "events", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "host_level", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "milestones", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "pk_event", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "role_rewards", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "room_backgrounds", "requires": "mall@^1", "found": "2.1.130"},
+        {"feature": "room_boom", "requires": "mall@^1", "found": "2.1.130"}
+    ]
+}

@@ -20,12 +20,24 @@ implementation `PusherTransport`; no feature names appear there.
 - The existing `POST /broadcasting/auth` for channels.
 - The watchlist set per user is the server's to maintain (`user_data.watchlist`).
 
-## iOS needs a build on a Mac before it can be trusted
-The Android side compiles against pusher-java-client 2.4.5 (checked: the classes and method names exist in the jar). The iOS
-side (`SwiftPusherChannelsFlutterPlugin.swift`) was written from the PusherSwift 10.1.x documentation on a Windows machine and
-has never been compiled. Three call sites are marked `USER-AUTH` and must be verified against the SDK:
+## iOS: not built or tested yet
+The Android side builds against pusher-java-client 2.4.5. The iOS side (`SwiftPusherChannelsFlutterPlugin.swift`) follows the
+PusherSwift 10.1.x documentation, but it has not been built or tested on iOS yet. Before you release an iOS version, build it
+on a Mac and check the three calls marked `USER-AUTH` against the PusherSwift SDK:
 1. `pusher.userAuthenticator = self` and the `UserAuthenticator.fetchUserAuthValue(socketID:completionHandler:)` method
    (and the `PusherUserAuth` type): how PusherSwift 10.1.9 asks the app to sign the user in.
 2. `pusher.user.bind(eventCallback:)`: how the signed-in user's events are bound.
 3. `pusher.signin()`.
-If a name differs the change is local to that file. Until a Mac build passes, treat iOS realtime user events as unverified.
+If a name differs, the change stays inside that file. Until an iOS build passes, treat the realtime user events on iOS (the
+user sign-in and the watchlist) as untested.
+
+## iOS: لم تُبنَ ولم تُختبر بعد
+يُبنى جانب Android مع pusher-java-client 2.4.5. أما جانب iOS (`SwiftPusherChannelsFlutterPlugin.swift`) فمكتوب وفق توثيق
+PusherSwift 10.1.x، لكنه لم يُبنَ ولم يُختبر على iOS بعد. قبل إصدار نسخة iOS، ابنِه على جهاز Mac وتحقّق من الاستدعاءات
+الثلاثة التي عليها العلامة `USER-AUTH` مقابل PusherSwift:
+1. `pusher.userAuthenticator = self` والدالة `UserAuthenticator.fetchUserAuthValue(socketID:completionHandler:)`
+   (والنوع `PusherUserAuth`): الطريقة التي يطلب بها PusherSwift 10.1.9 من التطبيق تسجيل دخول المستخدم.
+2. `pusher.user.bind(eventCallback:)`: ربط أحداث المستخدم المسجّل دخوله.
+3. `pusher.signin()`.
+إذا اختلف اسم منها، فالتعديل داخل هذا الملف وحده. وإلى أن ينجح بناء iOS، اعتبر أحداث المستخدم الفورية على iOS (تسجيل دخول
+المستخدم وقائمة المتابعة) غير مختبرة.

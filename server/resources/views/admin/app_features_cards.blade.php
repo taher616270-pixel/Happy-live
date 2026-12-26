@@ -38,8 +38,8 @@
                         $title = __($card['label']);
                         $desc = null;
                     } else {
-                        // the name and the description in the reader's language (the stored copies are English in `name`, with an Arabic one beside it)
-                        $title = (string) \App\Support\LocalizedText::of($feature, 'name', null, 'en');
+                        // the name from the feature's own lang files; the stored row (English `name`, Arabic `name_ar`) only when the feature has none
+                        $title = $card['name'] ?? (string) \App\Support\LocalizedText::of($feature, 'name', null, 'en');
                         $desc = (string) \App\Support\LocalizedText::of($feature, 'description', null, 'en');
                     }
 

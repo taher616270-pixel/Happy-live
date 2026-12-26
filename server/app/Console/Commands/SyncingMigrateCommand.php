@@ -122,7 +122,7 @@ class SyncingMigrateCommand extends MigrateCommand
         return (int) parent::handle();
     }
 
-    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>} */
+    /** @return array{ok:bool,failed:array<int,string>,warnings:array<int,string>,reasons?:array<int,string>,skipped?:array<int,string>} */
     protected function runSync(callable $say): array
     {
         return (new AppSync())->run($say);
@@ -154,6 +154,9 @@ class SyncingMigrateCommand extends MigrateCommand
         }
         foreach ($result['warnings'] as $warning) {
             $this->components->warn($warning);
+        }
+        foreach ($result['skipped'] ?? [] as $skipped) {
+            $this->warn($skipped);
         }
         if (! $result['ok']) {
             $this->components->error('The sync after migrate failed at: ' . implode(', ', $result['failed']) . '. The migrations ARE applied; run `php artisan appgo:sync` and read its output.');

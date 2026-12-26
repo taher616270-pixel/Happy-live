@@ -23,7 +23,8 @@ use Illuminate\Console\Command;
  *    edited is never touched);
  *  - the migrations of the module that have not run yet are run (the same scan and guard as the install), before the rows;
  *  - no seeder or backfill runs (those stay with feature:install); the feature's slots.data.upgrade_tasks run once, after the migrations and the rows (a failing one stops that feature only: its version and the task are not recorded, the others go on and the command fails at the end);
- *  - a recorded row the manifest no longer names is only reported.
+ *  - a recorded row the manifest no longer names is only reported;
+ *  - a feature that needs one that is not on disk is not touched: named alone it is refused, with --all it is skipped with a warning that says what to do, and the skip alone does not fail the run.
  * One feature that cannot be upgraded does not stop the others: the command goes on and exits with FAILURE at the end, naming
  * the ones that failed. Dry-run unless --apply.
  */
@@ -33,6 +34,9 @@ class FeatureUpgrade extends Command
         {--all : every installed feature}
         {--apply : actually plant the missing rows (default is a dry-run report)}
         {--allow-downgrade : accept a module older than the version recorded as installed here (refused otherwise)}';
+
+    /** opens the last lines of a run that left features behind (the names, then why for each); AppSync hands them on from here */
+    public const NOT_UPGRADED = 'Not upgraded: ';
 
     protected $description = 'Plant the panel rows (menu, permissions, settings) an installed feature gained since its install; never changes data (dry-run unless --apply)';
 
@@ -83,7 +87,9 @@ class FeatureUpgrade extends Command
         $applier = new PanelSlotsApplier();
         $planted = 0;
         $failed = [];
+        $reasons = [];
         $baseChanged = [];
+        $skipped = [];
         $others = null;
         foreach ($installed as $slug => $manifest) {
             try {
@@ -96,6 +102,18 @@ class FeatureUpgrade extends Command
                 }
                 if (($why = $installer->baseProblem($slug, $manifest)) !== null) {
                     throw new FeatureInstallRefused($why);
+                }
+                // it needs a feature that is not on disk, so it does not load: none of its migrations or rows
+                if (($why = $installer->missingRequirement($slug)) !== null) {
+                    if ($wanted !== null) {
+                        throw new FeatureInstallRefused($why);
+                    }
+                    $skipped[] = $why;
+                    continue;
+                }
+                if ($requires['errors'] !== []) {
+                    throw new FeatureInstallRefused(implode("
+", $requires['errors']));
                 }
                 // the migrations first: the rows and the code that follow may need the columns they add
                 foreach ($installer->migrateInstalled($slug, $manifest, $apply) as $name) {
@@ -147,15 +165,15 @@ class FeatureUpgrade extends Command
             } catch (\App\Features\UpgradeTaskFailed $e) {
                 // this feature only: its version and the task are not recorded; the others go on, and the command fails at the end naming it
                 $failed[] = $slug;
-                $this->error($e->getMessage());
+                $this->error($reasons[] = $e->getMessage());
             } catch (\App\Features\BaseTableChanged $e) {
                 // the feature's migration changed base structure: it is not upgraded, and the columns are not "ensured" after it (see below)
                 $failed[] = $slug;
                 $baseChanged[] = $slug;
-                $this->error($e->getMessage());
+                $this->error($reasons[] = $e->getMessage());
             } catch (\Throwable $e) {
                 $failed[] = $slug;
-                $this->error("{$slug}: " . ($e instanceof FeatureInstallRefused ? $e->getMessage() : get_class($e) . ' - ' . mb_substr($e->getMessage(), 0, 200)));
+                $this->error($reasons[] = "{$slug}: " . ($e instanceof FeatureInstallRefused ? $e->getMessage() : get_class($e) . ' - ' . mb_substr($e->getMessage(), 0, 200)));
             }
         }
 
@@ -172,16 +190,23 @@ class FeatureUpgrade extends Command
                 }
                 foreach ($installer->ownedColumnFailures() as $column => $why) {
                     $failed[] = $column;
-                    $this->error("{$column}: {$why}");
+                    $this->error($reasons[] = "{$column}: {$why}");
                 }
             }
         } catch (\Throwable $e) {
             \Illuminate\Support\Facades\Log::error('feature:upgrade: the owned user_settings columns step failed', ['exception' => $e]);
             $failed[] = 'owned user_settings columns';
-            $this->error('owned user_settings columns: ' . get_class($e) . ' (the message is in the log)');
+            $this->error($reasons[] = 'owned user_settings columns: ' . get_class($e) . ' (the message is in the log)');
+        }
+        foreach ($skipped as $why) {
+            $this->warn('Skipped: ' . $why);
         }
         if ($failed !== []) {
-            $this->error('Not upgraded: ' . implode(', ', $failed) . '. The other features were handled.');
+            // said again after everything else: the first time may be hundreds of lines up
+            $this->error(self::NOT_UPGRADED . implode(', ', $failed) . '. The other features were handled.');
+            foreach ($reasons as $reason) {
+                $this->error($reason);
+            }
 
             return self::FAILURE;
         }

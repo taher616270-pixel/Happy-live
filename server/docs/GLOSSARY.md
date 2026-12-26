@@ -58,7 +58,7 @@ Only a feature may own a ban other than the account and device ban (reels, chat 
 1. «تم تقييد حسابك» / «Your account is restricted» (notification `restriction_applied`): a feature ban shown by the base engine; waits for the decision on the restriction engine.
 
 
-## Decisions of 11-08 / قرارات 11-08
+## Fixed terms / مصطلحات ثابتة
 
 - **Special ID** (owner, 11-08: «اي دي كلمة انجليزية»): in Arabic it is «المعرّف المميز», not «الآيدي المميز». This is the ONE place «المعرّف» is allowed: `ID` alone stays in `KEEP` and «المعرّف / المعرف / معرّف» alone stays retired. In code: the lookahead `(?! المميز)` in `Glossary::RETIRED` / `RETIRED_IN_BASE`, and `Glossary::termsLost` drops the phrase `Special ID(s)` from the source when the text holds «المعرّف المميز» (so `TranslationGuard` accepts it); an `ID` elsewhere in the same source is still required.
 - **Coins** (owner, 11-08: coins are not «نقاط»): Arabic is «الكوينز». «العملات المعدنية / عملات معدنية / عملة معدنية» are retired everywhere (`Glossary::RETIRED`, so `feature:contract` item `terminology` holds every feature). A text whose key holds `coin` and whose Arabic says «نقاط / نقطة» is retired too. Not caught: keys that are Points / XP / experience, «نقطة/نقاط خبرة» (experience points are points), and the counted form «:amount عملة».

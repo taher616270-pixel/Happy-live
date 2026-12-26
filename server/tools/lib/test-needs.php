@@ -381,3 +381,48 @@ function test_needs_browser(): ?string
 
     return null;
 }
+
+/**
+ * `needs:ffmpeg` names no module either: a test that runs the ffmpeg program (a video frame cut) carries it, and tools/test-groups.php leaves it out
+ * of a run on a machine where `ffmpeg` is not on the PATH, as it does for needs:browser. Answers the path of ffmpeg, or null when it is missing.
+ */
+const TEST_NEEDS_FFMPEG = 'ffmpeg';
+
+function test_needs_ffmpeg(): ?string
+{
+    $found = (string) @shell_exec(DIRECTORY_SEPARATOR === '/' ? 'command -v ffmpeg 2>/dev/null' : 'where ffmpeg 2>NUL');
+    $path = trim((string) strtok($found, "\r\n"));
+
+    return $path !== '' && is_file($path) ? $path : null;
+}
+
+/**
+ * `needs:flutter` names no module either: a test that runs `flutter test` itself (that a tag of ci-app-needs.py is one package:test loads) carries
+ * it, and tools/test-groups.php leaves it out of a run on a machine with no flutter. The runners of this repo (ghci on Jeddah) have no flutter on
+ * the PATH but one in ~/flutter, so: FLUTTER_BIN, the PATH, ~/flutter/bin/flutter, /opt/flutter/bin/flutter. Answers its path, or null.
+ */
+const TEST_NEEDS_FLUTTER = 'flutter';
+
+function test_needs_flutter(): ?string
+{
+    $env = getenv('FLUTTER_BIN');
+    if (is_string($env) && $env !== '') {
+        return is_file($env) ? $env : null;
+    }
+    $found = (string) @shell_exec(DIRECTORY_SEPARATOR === '/' ? 'command -v flutter 2>/dev/null' : 'where flutter 2>NUL');
+    $path = trim((string) strtok($found, "\r\n"));
+    if ($path !== '' && is_file($path)) {
+        return $path;
+    }
+    $home = getenv('HOME');
+    foreach ([is_string($home) && $home !== '' ? $home . '/flutter/bin/flutter' : null, '/opt/flutter/bin/flutter'] as $candidate) {
+        if ($candidate !== null && is_file($candidate) && is_executable($candidate)) {
+            return $candidate;
+        }
+    }
+
+    return null;
+}
+
+/** the needs: groups that name a program of the host, not a feature: never a feature to install, never a feature left out */
+const TEST_NEEDS_HOST_TOOLS = [TEST_NEEDS_BROWSER, TEST_NEEDS_FFMPEG, TEST_NEEDS_FLUTTER];

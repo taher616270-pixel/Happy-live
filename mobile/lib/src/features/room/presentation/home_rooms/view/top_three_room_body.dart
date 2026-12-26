@@ -20,7 +20,7 @@ class TopThreeRoomBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = ScreenUtil().screenHeight;
+    final screenHeight = MediaQuery.sizeOf(context).height;
 
     // Early return if no rooms
     if (rooms.isEmpty) {
@@ -46,8 +46,11 @@ class TopThreeLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = ScreenUtil().screenHeight;
-    final screenWidth = ScreenUtil().screenWidth;
+    // MediaQuery carries the portrait column on a wide web window; ScreenUtil's
+    // screen size can be reconfigured to the full window by ScreenUtilInit,
+    // which blew the podium cards past the column and clipped the section.
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final room1 = rooms.length > 1 ? rooms[1] : null;
     final room2 = rooms.length > 2 ? rooms[2] : null;
 
@@ -102,7 +105,7 @@ class TopThreeRoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = ScreenUtil().screenWidth;
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final inset = _big ? 22.w : 12.w;
     final achievements = room.achievementImages;
 

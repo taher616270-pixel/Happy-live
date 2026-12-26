@@ -6,8 +6,8 @@ the app is for) is a feature added on top. Android and iOS from one codebase.
 
 Nothing about a brand is compiled in: the name, logo, colors, endpoints and Firebase
 project arrive at runtime from the backend panel, or are injected at build time as a
-bootstrap for the first launch. It talks to the Laravel backend in the `backend`
-repository and does not work without it.
+bootstrap for the first launch. It talks to the Laravel backend in the `server/` folder
+of the same download and does not work without it.
 
 | I want to | Read |
 |---|---|
@@ -117,3 +117,7 @@ language is picked its bundle is downloaded and kept on the device (`LanguageBun
 after that only what changed is. The key is the English text, so there is no English file and
 a missing key renders correct English. Adding a language means switching it on in the admin
 panel, with its texts; the app lists it by itself. Nothing to add in this repository.
+
+## License
+
+The base is free and open source, under the [MIT License](LICENSE). The paid features of the market are not part of it: each one has its own terms.

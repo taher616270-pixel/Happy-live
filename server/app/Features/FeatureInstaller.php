@@ -232,6 +232,56 @@ final class FeatureInstaller
     }
 
     /**
+     * signatureProblem() for the owner of the server: the feature, its folder, why it was refused and what to do about it; null when the build is
+     * the signed one. The name is the slug: the shown name is in the module's own files, and nothing of a refused module is read as code.
+     */
+    public function signatureRefusal(string $slug): ?string
+    {
+        if (($why = $this->signatureProblem($slug)) === null) {
+            return null;
+        }
+        $folder = 'Modules/' . ($this->disk()[$slug]['dir'] ?? $slug);
+
+        return "the signature of {$slug} ({$folder}) was refused, so it was not updated and stays off; its data was not touched.\n"
+            . "  Why: {$why}\n"
+            . "  What to do: download {$slug} again from the market, delete the folder {$folder} and put the one of the download in its place (do not copy over the old one)."
+            . " If the server runs in Docker, build the image again. Then run `php artisan feature:validate {$slug}`, and when it answers OK, `php artisan appgo:sync`.";
+    }
+
+    /**
+     * For the owner of the server: which feature $slug needs is not on disk, and what to do; null when nothing is missing. feature:upgrade leaves such a
+     * feature as it is. The order matters: the install, the upgrade (its migrations), then the sync (its seeders, which an update left out and the upgrade does
+     * not run). The way to take it out is the switch file: feature:remove does not see a feature that does not load.
+     */
+    public function missingRequirement(string $slug): ?string
+    {
+        $missing = MissingRequirements::of($slug, array_map(static fn (array $d): array => $d['manifest'], $this->disk()));
+        if ($missing === []) {
+            return null;
+        }
+        $dir = $this->disk()[$slug]['dir'];
+        $installs = implode(', then ', array_map(static fn (string $m): string => "`php artisan feature:install {$m} --apply`", $missing));
+
+        return "{$slug} needs " . implode(', ', $missing) . ", which is not on this server, so {$slug} does not run and was not updated; its data was not touched.\n"
+            . '  What to do, in this order and before the next update: put ' . implode(', ', $missing) . " in Modules/ (download it from the market), run {$installs}"
+            . " (in production take a backup first and add --backup-done), then `php artisan feature:upgrade {$slug} --apply`, then `php artisan appgo:sync`."
+            . " If you do not want {$slug}, set \"{$dir}\": false in {$this->statusesFile}.";
+    }
+
+    /** @return array<string,string> slug => missingRequirement() of every installed feature that has one */
+    public function missingRequirements(): array
+    {
+        $out = [];
+        foreach (array_keys($this->installed()) as $slug) {
+            if (($why = $this->missingRequirement((string) $slug)) !== null) {
+                $out[$slug] = $why;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
      * The sentence for what an installed feature's manifest asks of the base that this base does not offer (a newer build of the feature dropped
      * onto an older base), or null. feature:upgrade asks before it plants anything.
      */
@@ -486,7 +536,8 @@ final class FeatureInstaller
         foreach ($slugs ?? array_keys($this->installed()) as $slug) {
             $dir = $this->disk()[$slug]['dir'] ?? null;
             // a build that is not the signed one (changed, forged, copied) neither plans nor plants, and does not get its columns added either
-            if ($dir === null || $this->signatureProblem($slug) !== null) {
+            // and a feature that cannot load (one it needs is not on disk) is left as it is
+            if ($dir === null || $this->signatureProblem($slug) !== null || $this->missingRequirement((string) $slug) !== null) {
                 continue;
             }
             $columns = (array) (json_decode((string) @file_get_contents($this->modulesPath . '/' . $dir . '/Database/user-settings-columns.json'), true)['columns'] ?? []);

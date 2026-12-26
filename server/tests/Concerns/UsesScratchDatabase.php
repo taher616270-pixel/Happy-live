@@ -22,6 +22,11 @@ use Illuminate\Support\Facades\DB;
  * fresh per test, dropped whole in tearDown, so nothing it builds or drops
  * can ever be the real table of the same name. This mirrors the existing
  * pattern in a feature's scratch-database migration test.
+ *
+ * The scratch database is named after the test database it replaces
+ * (`<test database>_scratch_<hex>`), as BridgeTheOldInstallToTheBaselineTest
+ * names its own: the CI's MySQL users may create only databases that start
+ * with the name of their test database, so any other name is refused.
  */
 trait UsesScratchDatabase
 {
@@ -34,10 +39,10 @@ trait UsesScratchDatabase
     protected function createScratchDatabase(string $prefix): void
     {
         $this->scratchDatabaseConnection = $prefix . '_scratch';
-        $this->scratchDatabaseName = 'appgo_' . $prefix . '_scratch_' . bin2hex(random_bytes(4));
         $this->scratchDatabasePreviousDefault = config('database.default');
 
         $base = config('database.connections.' . $this->scratchDatabasePreviousDefault);
+        $this->scratchDatabaseName = $base['database'] . '_scratch_' . bin2hex(random_bytes(4));
 
         DB::statement('CREATE DATABASE `' . $this->scratchDatabaseName . '` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 

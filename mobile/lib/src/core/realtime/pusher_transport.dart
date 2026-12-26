@@ -11,12 +11,12 @@ import 'package:general/src/core/app_settings/remote_app_config.dart';
 import 'package:general/src/core/constants/end_points.dart';
 import 'package:general/src/core/network/dio_factory.dart';
 import 'package:general/src/core/network/network_exceptions.dart';
+import 'package:general/src/core/realtime/pusher_web_port.dart';
 import 'package:general/src/core/realtime/realtime_link.dart';
 import 'package:general/src/core/services/ban_service.dart';
 import 'package:general/src/core/utils/methods.dart';
 import 'package:pusher_channels_flutter/pusher_channels_flutter.dart';
 import 'package:general/src/core/network/swallowed.dart';
-import 'package:general/src/core/realtime/pusher_web_port.dart';
 
 /// What the server answers for a private channel: `{"auth": "<key>:<signature>"}`.
 typedef RealtimeAuthorizer = Future<Map<String, dynamic>> Function(
@@ -174,6 +174,17 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
   DateTime? _authPausedUntil;
 
   bool _started = false;
+
+  /// The key and cluster the native side was last handed: when the panel changes them, connect() moves the connection.
+  String _keyInUse = '';
+  String _clusterInUse = '';
+
+  bool get _keysChanged =>
+      RemoteAppConfig.realtimeReady &&
+      (RemoteAppConfig.pusherKey != _keyInUse || RemoteAppConfig.pusherCluster != _clusterInUse);
+
+  /// True once the native plugin was handed its key: before that it holds no Pusher object, and every call on it ends in a NullPointerException on its side.
+  bool _initialized = false;
   bool _signedIn = false;
   bool _connected = false;
   bool _releasedByLifecycle = false;
@@ -336,6 +347,11 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
 
   @override
   Future<void> connect() async {
+    if (_started && !BanService.realtimeStopped && _keysChanged) {
+      // Released by the background: the return to the foreground moves it (didChangeAppLifecycleState).
+      if (!_releasedByLifecycle) await _rekey();
+      return;
+    }
     if (_started && _gaveUp && !BanService.realtimeStopped) {
       _resumeReconnects();
       return;
@@ -348,20 +364,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
       _lifecycleBound = true;
     }
     try {
-      await _port.init(
-        apiKey: RemoteAppConfig.pusherKey,
-        cluster: RemoteAppConfig.pusherCluster,
-        onConnectionState: _onConnectionState,
-        onError: _onError,
-        onEvent: _onEvent,
-        onSubscriptionError: (message, error) =>
-            Methods.logBreadcrumb('[Realtime] subscription failed: $message'),
-        onAuthorizer: _onAuthorize,
-        onUserAuthentication: _onUserAuthenticate,
-        onUserEvent: _onUserEvent,
-        onMemberAdded: (channel, id, info) => _onMember('pusher:member_added', channel, id, info),
-        onMemberRemoved: (channel, id, info) => _onMember('pusher:member_removed', channel, id, info),
-      );
+      await _initPort();
       await _port.connect();
       for (final channel in List.of(_channels.keys)) {
         unawaited(_subscribeNow(channel));
@@ -371,6 +374,55 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
       _report('connect', e, st);
       await disconnect();
       rethrow;
+    }
+  }
+
+  Future<void> _initPort() {
+    _initialized = true;
+    _keyInUse = RemoteAppConfig.pusherKey;
+    _clusterInUse = RemoteAppConfig.pusherCluster;
+    return _port.init(
+      apiKey: _keyInUse,
+      cluster: _clusterInUse,
+      onConnectionState: _onConnectionState,
+      onError: _onError,
+      onEvent: _onEvent,
+      onSubscriptionError: (message, error) =>
+          Methods.logBreadcrumb('[Realtime] subscription failed: $message'),
+      onAuthorizer: _onAuthorize,
+      onUserAuthentication: _onUserAuthenticate,
+      onUserEvent: _onUserEvent,
+      onMemberAdded: (channel, id, info) => _onMember('pusher:member_added', channel, id, info),
+      onMemberRemoved: (channel, id, info) => _onMember('pusher:member_removed', channel, id, info),
+    );
+  }
+
+  /// The panel's Key or Cluster changed while this connection was started (it opened with the cached keys of the last run):
+  /// the native side is handed the new ones (its init drops the old connection), and every channel is joined again on the
+  /// new connection. The followers keep their streams, and the user signs in again once it is up.
+  Future<void> _rekey() async {
+    _signedIn = false;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = null;
+    _reconnects = 0;
+    _gaveUp = false;
+    _signInRetry?.cancel();
+    _signInRetry = null;
+    _signInFailures = 0;
+    _readyUserAuth = null;
+    _forgetAuthFailures();
+    _authStamps.clear();
+    _authPausedUntil = null;
+    _setConnected(false);
+    try {
+      await _initPort();
+      await _port.connect();
+      for (final channel in List.of(_channels.keys)) {
+        unawaited(_subscribeNow(channel));
+      }
+    } catch (e, st) {
+      _report('rekey', e, st);
+      _scheduleReconnect();
     }
   }
 
@@ -401,12 +453,12 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
     _refused.clear();
     for (final entry in open) {
       try {
-        await _port.unsubscribe(entry.key);
+        if (_initialized) await _port.unsubscribe(entry.key);
       } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'PusherTransport.disconnect.unsubscribe'); }
       await entry.value.close();
     }
     try {
-      await _port.disconnect();
+      if (_initialized) await _port.disconnect();
     } catch (swallowedError, swallowedStack) { logSwallowed(swallowedError, swallowedStack, 'PusherTransport.disconnect.port'); }
     _setConnected(false);
   }
@@ -850,7 +902,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
           _releasedByLifecycle = false;
           _gaveUp = false;
           _reconnects = 0;
-          unawaited(_reopen());
+          unawaited(_keysChanged ? _rekey() : _reopen());
         } else if (_gaveUp) {
           _resumeReconnects();
         }
@@ -885,7 +937,7 @@ class PusherTransport with WidgetsBindingObserver implements RealtimeLink {
     _authPump = null;
     _cancelJoinWatches();
     _joined.clear();
-    unawaited(_port.disconnect().catchError((Object _) {}));
+    if (_initialized) unawaited(_port.disconnect().catchError((Object _) {}));
   }
 
   Future<void> _reopen() async {

@@ -115,10 +115,18 @@ class TransactionLeakGuard
 
             // One rollBack() call only ever undoes one level (a real ROLLBACK
             // at level 1, a ROLLBACK TO SAVEPOINT at every level above that) -
-            // loop until back at baseline. Guarded against a rollback itself
-            // throwing (the connection may already be dead), in which case
-            // there is nothing left to do but stop and have already logged
-            // the critical above.
+            // loop until back at baseline. A rollback that itself throws means the
+            // counter and the server disagree: a deadlock ends the whole
+            // transaction and its savepoints on the server, ROLLBACK TO SAVEPOINT
+            // then fails (1305), and Laravel lowers the counter only after a
+            // rollback that worked. Left like that, every later job on this worker
+            // would start above level 0: no START TRANSACTION, each write committed
+            // on its own, a rollback that undoes nothing. So the connection is
+            // dropped: the counter is 0 again and the next query opens a new one.
+            // disconnect(), not DB::purge(): whoever holds this connection object
+            // keeps the one the manager hands out. A turn that started inside
+            // somebody else's transaction (baseline above 0) does not drop it: that
+            // transaction's own turn, which started at 0, does it when it ends.
             while ($connection->transactionLevel() > $baseline) {
                 try {
                     $connection->rollBack();
@@ -127,6 +135,9 @@ class TransactionLeakGuard
                         "Transaction leak: rollback itself failed on connection [{$name}] while closing {$context}: {$e->getMessage()}",
                         ['connection' => $name, 'context' => $context]
                     );
+                    if ($baseline === 0) {
+                        $connection->disconnect();
+                    }
                     break;
                 }
             }

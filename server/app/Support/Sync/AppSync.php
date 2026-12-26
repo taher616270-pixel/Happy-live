@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Support\Sync;
 
+use App\Console\Commands\FeatureUpgrade;
+use App\Features\FeatureInstaller;
 use App\Features\FeatureRegistry;
+use App\Features\FeaturesNotUpgraded;
+use App\Features\ModulesPath;
 use App\Support\I18n\TranslatableRegistry;
 use App\Support\I18n\TranslationImporter;
 use App\Support\I18n\TranslationStats;
@@ -12,6 +16,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * What an update has to bring into the database besides its migrations: the rows and texts that live in code (the sidebar, the
@@ -33,15 +38,23 @@ final class AppSync
     /** @var list<string> */
     private array $failed = [];
 
+    /** @var list<string> why a feature was not upgraded and what to do, in full, for the operator */
+    private array $reasons = [];
+
+    /** @var list<string> a feature the update left as it is because one it needs is not on disk, and what to do: told to the operator, not a failure */
+    private array $skipped = [];
+
     /**
      * @param  callable(string):void|null  $say  one line per step
-     * @return array{ok: bool, failed: list<string>, warnings: list<string>}
+     * @return array{ok: bool, failed: list<string>, warnings: list<string>, reasons: list<string>, skipped: list<string>}
      */
     public function run(?callable $say = null, bool $force = false): array
     {
         $say ??= static function (string $line): void {};
         $this->warnings = [];
         $this->failed = [];
+        $this->reasons = [];
+        $this->skipped = [];
 
         $this->step('seeders (menu, permissions, defaults, enabled features)', $say, function (): void {
             $exit = Artisan::call('db:seed', ['--class' => \Database\Seeders\UpdateSyncSeeder::class, '--force' => true]);
@@ -50,12 +63,7 @@ final class AppSync
             }
         });
 
-        $this->step('panel rows of the installed features', $say, function (): void {
-            $exit = Artisan::call('feature:upgrade', ['--all' => true, '--apply' => true]);
-            if ($exit !== 0) {
-                throw new \RuntimeException(trim(Artisan::output()));
-            }
-        });
+        $this->step('panel rows of the installed features', $say, $this->panelRows(...));
 
         $this->step('translation keys', $say, function () use ($force): void {
             $this->translations($force);
@@ -66,7 +74,25 @@ final class AppSync
             \App\Admin\Support\BasePermissions::forgetOwners();
         });
 
-        return ['ok' => $this->failed === [], 'failed' => $this->failed, 'warnings' => $this->warnings];
+        return ['ok' => $this->failed === [], 'failed' => $this->failed, 'warnings' => $this->warnings, 'reasons' => $this->reasons, 'skipped' => $this->skipped];
+    }
+
+    private function panelRows(): void
+    {
+        $exit = Artisan::call('feature:upgrade', ['--all' => true, '--apply' => true], $out = new BufferedOutput());
+        foreach (app(FeatureInstaller::class, [
+            'modulesPath' => ModulesPath::get(),
+            'statusesFile' => (string) config('modules.activators.file.statuses-file', base_path('modules_statuses.json')),
+        ])->missingRequirements() as $slug => $why) {
+            $this->skipped[] = 'Skipped: ' . $why;
+            Log::warning('appgo.sync.feature_skipped', ['feature' => $slug, 'why' => $why]);
+        }
+        if ($exit !== 0) {
+            $text = trim($out->fetch());
+            $from = strrpos($text, FeatureUpgrade::NOT_UPGRADED);
+
+            throw new FeaturesNotUpgraded($from === false ? $text : substr($text, $from));
+        }
     }
 
     /** Insert what is new, rewrite a value that still follows its file, retire the key that left the code; an admin's text stays. */
@@ -104,6 +130,11 @@ final class AppSync
         $say("sync: {$name}");
         try {
             $do();
+        } catch (FeaturesNotUpgraded $e) {
+            $this->failed[] = $name;
+            $this->reasons[] = $e->getMessage();
+            Log::critical('appgo.sync.step_failed', ['step' => $name, 'error' => $e->getMessage()]);
+            $say("sync: FAILED {$name} (the reason is at the end)");
         } catch (\Throwable $e) {
             $this->failed[] = $name;
             Log::critical('appgo.sync.step_failed', ['step' => $name, 'error' => get_class($e) . ': ' . mb_substr($e->getMessage(), 0, 500)]);

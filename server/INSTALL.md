@@ -216,7 +216,7 @@ The full stack (Caddy, Octane app, jobs container, MySQL, Redis) is documented o
 
 Realtime is the hosted Pusher Channels service: there is nothing to run. Without it the app runs and the realtime events (account
 events, the public ticker) do not arrive. Create a Pusher Channels app, then enter its App ID, Key, Secret and Cluster in the panel
-under Settings → General Settings → Realtime tab (or as `PUSHER_APP_*` in `.env`, used while those rows are blank). The app is given the key and the cluster
+under Settings → Third Party Settings → Pusher tab (or as `PUSHER_APP_*` in `.env`, used while those rows are blank). The app is given the key and the cluster
 only; the secret stays on the server.
 
 ---

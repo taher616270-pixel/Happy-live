@@ -214,11 +214,14 @@ abstract final class RealtimeLinks {
       return;
     }
     _opening = true;
+    final keys = RemoteAppConfig.realtimeKeys;
     try {
       await _current.connect();
       BanSubscription.attach(_current, userId);
       TickerSubscription.attach(_current);
       _up = true;
+      // Other keys came while it was opening (the cached ones were old): connect() moves the connection to them.
+      if (RemoteAppConfig.realtimeKeys != keys) unawaited(_current.connect().catchError((Object _) {}));
     } catch (_) {
       if (_failures >= _maxRetries) return;
       _failures++;
@@ -250,6 +253,12 @@ abstract final class RealtimeLinks {
       _retry?.cancel();
       _retries = 0;
       unawaited(_open());
+    });
+    // The panel's Key or Cluster changed while the connection is open (it opened with the cached keys of the last run):
+    // connect() closes it and opens it again with the new ones; the channels stay.
+    RemoteAppConfig.realtimeKeysListenable.addListener(() {
+      if (!_wanted || !_up || _opening || RemoteAppConfig.realtimeKeys.isEmpty) return;
+      unawaited(_current.connect().catchError((Object _) {}));
     });
   }
 

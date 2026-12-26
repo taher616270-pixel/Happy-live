@@ -23,7 +23,7 @@ Android (`PusherChannelsFlutterPlugin.kt`) - compiled against pusher-java-client
   `onUserEvent(eventName, data)`. The watchlist arrives there as `pusher_internal:watchlist_events`.
 - New method `signin`.
 
-iOS (`SwiftPusherChannelsFlutterPlugin.swift`) - NOT COMPILED, see `docs/realtime_pusher_native.md`
+iOS (`SwiftPusherChannelsFlutterPlugin.swift`) - not built or tested on iOS yet, see `docs/realtime_pusher_native.md`
 - The same three additions (`UserAuthenticator`, `pusher.user.bind`, `signin`), written from the PusherSwift 10.1.x
   documentation. Every call marked `USER-AUTH` must be checked against the SDK's real names on a Mac build.
 

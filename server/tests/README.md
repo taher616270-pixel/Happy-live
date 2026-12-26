@@ -46,7 +46,7 @@ Expect 2933 tests (Unit + Feature) and 4 (ApiContract) as of 2026-11-14, 0 failu
 
 The published tree has no `Modules/` and no feature. A test that opens a file of a feature, loads its class, or counts what the features declare is red there, so every such test carries a PHPUnit group (the list is `tests/baselines/base-export-excluded-groups.json`; `tools/export-base.php` applies it and prints how many files it dropped):
 
-- `monorepo`: a check across the whole repository (the ratchets over every module's files, the changelog and signature checks, the baselines of the features). It runs here, in the full repository, and is not shipped.
+- the group of the checks across every feature at once (the ratchets over every module's files, the changelog and signature checks, the baselines of the features). It needs the features, so it is not shipped.
 - `needs-features`: a test of the base that uses a real feature as its fixture (the notification types of `customer_service`, the permission types a position of `bd` brings, ...). It belongs with that feature's own tests or on a fixture module; it runs here and is not shipped.
 
 The tests of the feature commands (install, upgrade, remove, verify, open) do not need a real feature: `tests/Concerns/UsesAFixtureFeature.php` writes a fixture feature into a throw-away folder and points `features.modules_path` and the statuses file at it.

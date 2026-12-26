@@ -113,6 +113,7 @@ class AppFeatureController extends MainController
         }
 
         $services = $this->servicesBySwitch();
+        $names = $this->namesBySwitch();
         $notes = \App\Support\FeatureRegistrations::cardNotes();
         foreach ($features as $feature) {
             $cards[] = [
@@ -121,6 +122,7 @@ class AppFeatureController extends MainController
                 'toggle'    => 'feature',
                 'key'       => $feature->id,
                 'label'     => null,
+                'name'      => $names[$feature->slug] ?? null,
                 'icon'      => null,
                 'slug'      => $feature->slug,
                 'image_url' => self::resolveImageUrl($feature->image ?: (\App\Support\FeatureRegistrations::cardImages()[$feature->slug] ?? null)),
@@ -150,6 +152,26 @@ class AppFeatureController extends MainController
             $services = \App\Support\ExternalServices::forManifest($manifest);
             if ($services !== []) {
                 $out[(string) ($manifest['app_switch'] ?? $slug)] = $services;
+            }
+        }
+
+        return $out;
+    }
+
+    /**
+     * The card title of each installed feature, by its app switch: the feature's own name (feature.json name.key, its lang files, in the
+     * reader's language). The app_features row keeps whatever an old install wrote there (the slug, "Targets Feature") and is not rewritten;
+     * a feature whose key its files do not answer is left out, and its card falls back to the row.
+     *
+     * @return array<string,string>
+     */
+    private function namesBySwitch(?\App\Features\FeatureRegistry $registry = null): array
+    {
+        $out = [];
+        foreach (($registry ?? \App\Features\FeatureRegistry::make())->all() as $slug => $manifest) {
+            $key = $manifest['name']['key'] ?? null;
+            if (is_string($key) && ($text = trans($key)) !== $key && is_string($text) && $text !== '') {
+                $out[(string) ($manifest['app_switch'] ?? $slug)] = $text;
             }
         }
 
