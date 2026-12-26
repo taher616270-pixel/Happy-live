@@ -10,6 +10,8 @@ import 'package:general/src/features/room/presentation/component/room_header/exi
 import 'package:general/src/features/room/presentation/component/room_header/exit_room/exit_side_panel_overlay.dart';
 import 'package:general/src/features/room/presentation/component/room_header/room_intro_bubble.dart';
 import 'package:general/src/features/room/presentation/component/room_header/room_share_action.dart';
+import 'package:general/src/features/room/presentation/room_minimizer.dart';
+import 'package:general/src/features/room/api.dart' show roomCantKeepMessage;
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/core/services/connectivity_service.dart';
 
@@ -124,6 +126,29 @@ class RoomHeader extends StatelessWidget {
                             ),
                             AppSpace.md.wBox,
                           ],
+                          // Minimize (تصغير) beside exit, the exit panel's own
+                          // action and gate: shrink into the floating window
+                          // and stay connected, as on the UTD layer.
+                          RoomTopCircle(
+                            style: style,
+                            child: MultiTapCard(
+                              onTap: () {
+                                final cantKeep = roomCantKeepMessage();
+                                if (cantKeep != null) {
+                                  AppToast.error(context, cantKeep);
+                                  return;
+                                }
+                                RoomMinimizer.minimize(context);
+                              },
+                              child: Image.asset(
+                                RoomAssets.miniRoomIcon,
+                                width: 22.w,
+                                height: 22.w,
+                                color: style?.ink?.call() ?? ColorManager.onDark,
+                              ),
+                            ),
+                          ),
+                          AppSpace.md.wBox,
                           RoomTopCircle(
                             style: style,
                             child: InkWell(

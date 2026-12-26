@@ -30,10 +30,7 @@ class ItemRankTopThree extends StatelessWidget {
         GestureDetector(
           onTap: () {
             if (userEntity != null && userEntity?.userId != 0) {
-              Methods().userProfileNavigator(
-                context: context,
-                userId: '${userEntity?.userId}',
-              );
+              showRoomProfileCard(context, '${userEntity?.userId}');
             }
           },
           child: Stack(

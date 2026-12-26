@@ -69,11 +69,7 @@ class UserRowWidget extends StatelessWidget {
           GestureDetector(
             onTap: () {
               if (id != '-1' && (canClick ?? true)) {
-                Methods().userProfileNavigator(
-                  context: context,
-                  userId: id,
-                  extras: const {'from_room': true},
-                );
+                showRoomProfileCard(context, id);
               }
             },
             child: UserImage(
@@ -94,10 +90,7 @@ class UserRowWidget extends StatelessWidget {
                   GestureDetector(
                     onTap: () {
                       if (id != '-1' && (canClick ?? true)) {
-                        Methods().userProfileNavigator(
-                          context: context,
-                          userId: id,
-                        );
+                        showRoomProfileCard(context, id);
                       }
                     },
                     child: GradientNameText(

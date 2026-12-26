@@ -26,10 +26,7 @@ class UserInfoRankWidget extends StatelessWidget {
       borderRadius: 5.radius,
       onTap: onTap ??
           () {
-            Methods().userProfileNavigator(
-              context: context,
-              userId: '${userTopEntity?.userId}',
-            );
+            showRoomProfileCard(context, '${userTopEntity?.userId}');
           },
       child: Container(
         padding: context.paddingSymmetric(horizontal: 5, vertical: 5),

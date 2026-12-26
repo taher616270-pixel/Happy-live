@@ -9,6 +9,21 @@ import 'package:general/src/features/room/presentation/component/profile/new_pro
 import 'package:general/src/features/room/presentation/component/profile/profile_body.dart';
 import 'package:general/src/features/room/room.dart';
 
+/// The room's profile card as a popup sheet — the same card a seat tap
+/// opens. Every user tap inside the room (seat, message, rank, room info)
+/// lands here, not on the full profile page; the card's own identity strip
+/// is the way on to the full profile, as on the UTD layer.
+void showRoomProfileCard(BuildContext context, String userId) {
+  final id = int.tryParse(userId) ?? 0;
+  if (id <= 0) return;
+  final navCtx = navKey.currentContext ?? context;
+  showAppBottomSheet(navCtx, bare: true, child: UserRoomProfile(
+      userId: userId,
+      roomData: RoomData.instance.room,
+    ),
+  );
+}
+
 class UserRoomProfile extends StatefulWidget {
   final EnterRoomModel roomData;
   final String userId;

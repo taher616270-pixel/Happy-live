@@ -96,7 +96,9 @@ class _AllViewBodyState extends State<AllViewBody>
         final showFailed = total == 0 && (hasCountryFilter ? homeState.reqStateFilter : homeState.reqStatePopular).isError;
 
         // Pre-calculate top rooms count
-        final topCount = ListLayout.isGrid ? 4 : 3;
+        // The TOP podium is its own section in the design, not part of the
+        // grid/rows choice: the toggle only lays out the rooms under it.
+        const topCount = 3;
         final topThreeRooms =
             total <= topCount ? popular : popular.take(topCount).toList();
 
@@ -137,41 +139,7 @@ class _AllViewBodyState extends State<AllViewBody>
                 child: HomeActionsRow(placement: HomeActionPlacement.body),
               ),
 
-              ListLayout.isGrid
-                  ? BlocBuilder<FetchUserDataBloc, FetchUserDataState>(
-                      bloc: di<FetchUserDataBloc>(),
-                      buildWhen: (previous, current) =>
-                          previous.reqState != current.reqState,
-                      builder: (context, userState) {
-                        final isLoaded =
-                            userState.reqState == RequestState.loaded;
-                        return SliverPadding(
-                          padding: context.paddingOnly(
-                            bottom: 10.h,
-                            end: 8.w,
-                            top: 10.h,
-                            start: 8.w,
-                          ),
-                          sliver: SliverGrid.builder(
-                            itemCount: topThreeRooms.length,
-                            gridDelegate: _gridDelegate,
-                            itemBuilder: (context, index) => RepaintBoundary(
-                              child: RoomsCard(
-                                onTap: () {
-                                  if (isLoaded) {
-                                    Places.call('room.enter', {'context': context, 'room': topThreeRooms[index], 'isLive': false});
-                                  }
-                                },
-                                roomEntity: topThreeRooms[index],
-                                isShowSVGA: true,
-                                rank: index + 1,
-                              ),
-                            ),
-                          ),
-                        );
-                      },
-                    )
-                  : SliverToBoxAdapter(
+              SliverToBoxAdapter(
                       // with no room the podium would only be a blank 32% of the screen, which pushed the empty block down: the block takes its place
                       child: showEmpty ? const SizedBox.shrink() : TopThreeRoomBody(rooms: topThreeRooms),
                     ),
