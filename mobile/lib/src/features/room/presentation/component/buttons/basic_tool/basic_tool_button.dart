@@ -27,7 +27,7 @@ class BasicToolButton extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: () {
         if (ConnectivityService().isConnected == true) {
-          showAppBottomSheet(navKey.currentContext ?? context, bare: true, child: BasicToolDialog(
+          showAppBottomSheet(navKey.currentContext ?? context, bare: true, enableDrag: false, child: BasicToolDialog(
               ownerId: ownerId,
               userId: myDataModel.id.toString(),
               isOnMic: isOnMic,

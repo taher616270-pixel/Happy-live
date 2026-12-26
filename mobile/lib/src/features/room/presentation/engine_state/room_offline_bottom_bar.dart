@@ -20,6 +20,7 @@ class RoomOfflineBottomBar extends StatelessWidget {
     showAppBottomSheet(
       context,
       bare: true,
+      enableDrag: false,
       child: BasicToolDialog(
         ownerId: room.ownerId.toString(),
         userId: my.id.toString(),

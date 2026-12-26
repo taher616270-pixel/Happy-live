@@ -380,7 +380,9 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * 0.62,
       ),
-      padding: context.paddingSymmetric(horizontal: 10),
+      // Bottom inset too: without it the last row sat flush on the screen
+      // edge (under the browser chrome / safe area) and read as clipped.
+      padding: EdgeInsets.fromLTRB(10, 0, 10, MediaQuery.paddingOf(context).bottom + 12),
       decoration: BoxDecoration(
         // Translucent black, not the themed card surface: the sheet sits over
         // the owner's room background and a white slab hid it.
@@ -391,6 +393,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
         ),
       ),
       child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

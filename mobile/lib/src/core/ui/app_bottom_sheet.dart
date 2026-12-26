@@ -14,6 +14,12 @@ Future<T?> showAppBottomSheet<T>(
   double? height,
   bool dismissible = true,
   bool bare = false,
+
+  /// False for a sheet whose own content scrolls: the sheet's drag recogniser
+  /// otherwise wins the gesture arena over the inner scrollable (mouse drag on
+  /// web especially), so the content can neither scroll nor be reached.
+  /// Barrier tap still dismisses.
+  bool enableDrag = true,
   Color? barrierColor,
 }) {
   // Over a scene (a call screen, a broadcast screen, a reel) the sheet is the scene's dark one, whatever look the user is in; over a page it is the page's.
@@ -24,7 +30,7 @@ Future<T?> showAppBottomSheet<T>(
     isScrollControlled: true,
     useSafeArea: bare,
     isDismissible: dismissible,
-    enableDrag: dismissible,
+    enableDrag: dismissible && enableDrag,
     backgroundColor: ColorManager.transparent,
     barrierColor: barrierColor ?? spec?.barrier,
     builder: (sheetContext) {
