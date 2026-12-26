@@ -181,6 +181,11 @@ class AppServiceProvider extends ServiceProvider
             [\App\Support\Agora\AgoraGiftFrame::class, 'onGiftSent']
         );
 
+        // Gift diamonds with no agencies feature installed: bridge the
+        // gifts' diamonds.credit_gift to the wallet's user diamonds, or a
+        // paid gift credits the receiver nothing (see GiftDiamondBridge).
+        \App\Support\GiftDiamondBridge::register();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {

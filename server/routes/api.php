@@ -116,6 +116,25 @@ Route::get('/health', function () {
                 $body['materialize'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 3) {
+            // Recorded gifts that never reached the wallet (no diamond
+            // owner answered): pay each once at its recorded price, then
+            // report the test account's balances and gift rows.
+            try {
+                $body['gift_diamonds_reconciled'] = \App\Support\GiftDiamondBridge::reconcile();
+                $test = \Illuminate\Support\Facades\DB::table('users')->where('uid', 6165801)
+                    ->first(['id', 'coin_balance', 'exchange_diamonds', 'total_diamond_received', 'agency_id']);
+                $body['test_wallet'] = $test;
+                if ($test !== null) {
+                    $body['test_gifts'] = \Illuminate\Support\Facades\DB::table('gift_logs')
+                        ->where('receiver_id', $test->id)
+                        ->selectRaw('COUNT(*) as rows_count, COALESCE(SUM(giftPrice),0) as total_price, MAX(created_at) as latest')
+                        ->first();
+                }
+            } catch (\Throwable $e) {
+                $body['gift_diamonds_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
