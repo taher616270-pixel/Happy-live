@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/components/user_tiers/user_tiers.dart';
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
@@ -86,7 +88,12 @@ Future<void> changeUserRole({
   final isLive = di<RoomStateManager>().isInVideoRoom;
   final audioController = RoomData.instance.utdController;
   final ctx = navKey.currentContext;
-  if ((isLive ? !LiveSessions.current.isActive : audioController == null) ||
+  final agoraActive = !isLive &&
+      AgoraConfig.isConfigured &&
+      AgoraRoomController.instance.isActive;
+  if ((isLive
+          ? !LiveSessions.current.isActive
+          : (audioController == null && !agoraActive)) ||
       id.isEmpty) {
     return;
   }
@@ -135,6 +142,10 @@ Future<void> changeUserRole({
   try {
     if (isLive) {
       await LiveSessions.current.changeRole(id, role);
+    } else if (agoraActive) {
+      // No engine role on the Agora layer: the durable backend grant above
+      // IS the role; every client's admin map follows the room state.
+      await AgoraRoomController.instance.refreshSeats();
     } else {
       await audioController!.changeRole(targetIdentity: id, role: role);
     }
@@ -181,6 +192,8 @@ Future<void> changeUserRole({
   };
   if (isLive) {
     LiveSessions.current.sendChatMessage(message, userData: userData);
+  } else if (agoraActive) {
+    AgoraRoomController.instance.sendChat(message, userData: userData);
   } else {
     RoomData.instance.chatController?.sendMessage(message, userData: userData);
   }

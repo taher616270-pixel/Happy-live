@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_mode_meta.dart';
 import 'package:general/src/features/room/room_panel.dart';
 import 'package:general/src/features/room/room_assets.dart';
@@ -60,14 +62,20 @@ class ChooseModeRoom extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = RoomData.instance.utdController;
-    if (controller == null) return const SizedBox.shrink();
+    final agoraActive =
+        AgoraConfig.isConfigured && AgoraRoomController.instance.isActive;
+    if (controller == null && !agoraActive) return const SizedBox.shrink();
 
     // An admin (not the owner) changes only a scene mode: the seat layouts and the addons' cards are the owner's.
     final owner = RoomSession.instance.roomOrNull?.ownerId?.toString() == MyDataModel.getInstance().id?.toString();
     final allModes = !owner
         ? const <UTDRoomMode>[]
         : visibleRoomModes(
-            controller.registeredModes.where((m) => roomModeCardSlot.entryFor(m.id) == null).toList(),
+            (agoraActive
+                    ? RoomScreenState.buildRoomModes()
+                    : controller!.registeredModes)
+                .where((m) => roomModeCardSlot.entryFor(m.id) == null)
+                .toList(),
           );
     final selectedId = effectiveModeId(allModes, modeRoom);
 
@@ -119,12 +127,20 @@ class ChooseModeRoom extends StatelessWidget {
                           if (running != null) _quietly(running.mode.stop(roomId));
                           // The engine changes the layout; the room keeps it for its next session once that worked (RoomLayoutSave).
                           RoomLayoutSave.afterSetup(
-                            controller.seatController.setupSeats(
-                              identity: MyDataModel.getInstance().id.toString(),
-                              seatCount: mode.seatCount,
-                              seatMode: controller.seatController.seatMode.value,
-                              modeId: mode.id,
-                            ),
+                            agoraActive
+                                ? () async {
+                                    AgoraRoomController.instance.modeId.value =
+                                        mode.id;
+                                    return true;
+                                  }()
+                                : controller!.seatController.setupSeats(
+                                    identity:
+                                        MyDataModel.getInstance().id.toString(),
+                                    seatCount: mode.seatCount,
+                                    seatMode:
+                                        controller.seatController.seatMode.value,
+                                    modeId: mode.id,
+                                  ),
                             modeId: mode.id,
                           );
                           Navigator.pop(context);

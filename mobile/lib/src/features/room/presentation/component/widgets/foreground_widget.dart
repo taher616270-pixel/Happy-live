@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/components/id_look/id_look_entity.dart';
 import 'package:general/src/components/utd_stream/room_hive.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
@@ -66,7 +68,9 @@ class _ForegroundWidgetState extends State<ForegroundWidget>
       // skip onEnterRoomSuccess to avoid re-triggering enter_room, take_seat,
       // and extra-data API calls.
       final isRestoreFromMinimize =
-          RoomData.instance.utdController?.isConnected ?? false;
+          (RoomData.instance.utdController?.isConnected ?? false) ||
+              (AgoraConfig.isConfigured &&
+                  AgoraRoomController.instance.minimized);
       if (isRestoreFromMinimize) {
         _isAlreadyHandledMismatch = true;
       } else {
@@ -75,6 +79,31 @@ class _ForegroundWidgetState extends State<ForegroundWidget>
     }
 
     RoomData.instance.rtmHandler?.updateTickerProvider(this);
+
+    if (AgoraConfig.isConfigured) {
+      _agoraConnectionListener = _handleAgoraConnectionChange;
+      AgoraRoomController.instance.connectionState
+          .addListener(_agoraConnectionListener!);
+      _handleAgoraConnectionChange();
+    }
+  }
+
+  VoidCallback? _agoraConnectionListener;
+
+  void _handleAgoraConnectionChange() {
+    if (!AgoraRoomController.instance.isConnected) return;
+    if (_cachedRoomState == null || _isAlreadyHandledMismatch) return;
+    _isAlreadyHandledMismatch = true;
+    loadSecondaryData(
+      roomId: RoomData.instance.room.id.toString(),
+      userCoins: '${MyDataModel.getInstance().myStore?.coinsNew}',
+    );
+    onEnterRoomSuccess();
+    if (_agoraConnectionListener != null) {
+      AgoraRoomController.instance.connectionState
+          .removeListener(_agoraConnectionListener!);
+      _agoraConnectionListener = null;
+    }
   }
 
   void _onUtdControllerChanged() {
@@ -118,6 +147,11 @@ class _ForegroundWidgetState extends State<ForegroundWidget>
 
   @override
   void dispose() {
+    if (_agoraConnectionListener != null) {
+      AgoraRoomController.instance.connectionState
+          .removeListener(_agoraConnectionListener!);
+      _agoraConnectionListener = null;
+    }
     _roomRevision.dispose();
     RoomData.instance.utdControllerNotifier.removeListener(_onUtdControllerChanged);
     if (_connectionStateListener != null) {
@@ -140,6 +174,7 @@ class _ForegroundWidgetState extends State<ForegroundWidget>
               _cachedRoomState = state;
               _isAlreadyHandledMismatch = false;
               _handleConnectionStateChange();
+              _handleAgoraConnectionChange();
 
               RoomBackground.imgBackground.value =
                   state.room.roomBackground ?? "";

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:general/src/core/index.dart';
-import 'package:general/src/core/utils/permission_request.dart';
+import 'package:general/src/features/room/presentation/room_controller.dart' show RoomData, showSpeakerInvitationDialog;
+import 'package:general/src/features/room/room_state_manager.dart';
+import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/presentation/component/buttom_bar/buttom_bar_widget.dart';
 import 'package:general/src/features/room/presentation/component/messages/tabbed_messages_view.dart';
@@ -19,6 +21,7 @@ class AgoraRoomBody extends StatefulWidget {
   final String roomId;
   final String ownerId;
   final UTDRoomMode? mode;
+  final List<UTDRoomMode> modes;
   final Widget header;
   final VoidCallback? giftButtonCallBack;
   final String? specialIdImage;
@@ -29,6 +32,7 @@ class AgoraRoomBody extends StatefulWidget {
     required this.roomId,
     required this.ownerId,
     required this.mode,
+    this.modes = const [],
     required this.header,
     this.giftButtonCallBack,
     this.specialIdImage,
@@ -45,6 +49,8 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
   @override
   void initState() {
     super.initState();
+    _agora.lastModeration.addListener(_onModeration);
+    _agora.modeId.addListener(_onMode);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _agora.join(
         roomId: widget.roomId,
@@ -52,6 +58,74 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
         myUid: MyDataModel.getInstance().id ?? 0,
       );
     });
+  }
+
+  void _onMode() {
+    if (mounted) setState(() {});
+  }
+
+  /// The kit's callbacks, answered the same way on this layer: an invitation
+  /// to me opens the same dialog (accepting takes the seat myself), a kick
+  /// names its minutes, a ban says so — out of the room first, told after.
+  Future<void> _onModeration() async {
+    final act = _agora.lastModeration.value;
+    if (act == null || !mounted) return;
+    final myId = MyDataModel.getInstance().id.toString();
+    if (act['user_id']?.toString() != myId) return;
+    switch (act['action']) {
+      case 'invite':
+        final accepted = await showSpeakerInvitationDialog({
+          'inviter_identity': act['actor_id']?.toString(),
+          'seat_index': act['position'],
+        });
+        if (accepted && mounted) {
+          final position = (act['position'] as num?)?.toInt();
+          if (position != null) {
+            await _agora.takeSeat(position);
+          }
+        }
+      case 'kick':
+      case 'ban':
+        final minutes = (act['duration_minutes'] as num?)?.toInt();
+        final text = act['action'] == 'kick' && minutes != null
+            ? RoomStrings.kickedForMinutes.tr(namedArgs: {'minutes': '$minutes'})
+            : RoomStrings.bannedFromRoom.tr();
+        await _agora.leave();
+        final ctx = navKey.currentContext;
+        if (ctx != null && ctx.mounted) {
+          await di<RoomStateManager>().exitRoomBounded(
+            ctx,
+            callback: () {
+              final popCtx = navKey.currentContext;
+              if (popCtx != null) {
+                Navigator.popUntil(
+                    popCtx, (route) => route.settings.name == Routes.layout);
+              }
+            },
+          );
+        }
+        final tellCtx = navKey.currentContext;
+        if (tellCtx != null && tellCtx.mounted) {
+          AppToast.error(tellCtx, text);
+        }
+    }
+  }
+
+  @override
+  void dispose() {
+    _agora.lastModeration.removeListener(_onModeration);
+    _agora.modeId.removeListener(_onMode);
+    super.dispose();
+  }
+
+  UTDRoomMode? get _mode {
+    final id = _agora.modeId.value;
+    if (id != null) {
+      for (final m in widget.modes) {
+        if (m.id == id) return m;
+      }
+    }
+    return widget.mode;
   }
 
   @override
@@ -65,7 +139,7 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
           child: Column(
             children: [
               widget.header,
-              if (widget.mode != null) _seats(context, widget.mode!),
+              if (_mode != null) _seats(context, _mode!),
               const Expanded(child: TabbedMessagesView()),
               const ButtomBarWidget(),
             ],
@@ -193,42 +267,23 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
     );
   }
 
-  Future<void> _onSeatTap(
+  void _onSeatTap(
     BuildContext context,
     int index,
     AgoraSeat? seat,
     String myId,
-  ) async {
-    final occupant = seat?.userId;
-    if (occupant != null && occupant != myId) {
-      // Someone else's seat: the room profile, as the kit's tap opens it.
-      showSeatOptionsSheet(
-        context,
-        index,
-        UTDParticipant(id: occupant, name: seat?.userName ?? ''),
-      );
+  ) {
+    // The kit's onSeatTap, word for word: the host seat empty is not offered
+    // to anyone else; every other tap opens the room's own seat sheet, whose
+    // options are gated by role exactly as on the UTD layer.
+    if (index == 0 && widget.ownerId != myId && seat?.userId == null) {
       return;
     }
-    if (occupant == myId) {
-      await _agora.leaveSeat();
-      return;
-    }
-    if (seat?.locked == true) return;
-    if (index == 0 && widget.ownerId != myId) return;
-    // Ask for the microphone inside the tap itself: on iOS Safari the
-    // getUserMedia prompt only opens from a user gesture, and takeSeat
-    // awaits two REST calls before publishing, by which time the gesture
-    // is gone and the publish fails with the mic muted.
-    final status = await PermissionRequest.ask(Permission.microphone);
-    if (!status.isGranted) {
-      if (context.mounted) {
-        AppToast.error(context, StringManager.someThingWentWrong.tr());
-      }
-      return;
-    }
-    final ok = await _agora.takeSeat(index);
-    if (!ok && context.mounted) {
-      AppToast.error(context, StringManager.someThingWentWrong.tr());
-    }
+    final user = seat?.userId != null
+        ? UTDParticipant(id: seat!.userId!, name: seat.userName ?? '')
+        : null;
+    final navContext = SafeNavigator.context;
+    if (navContext == null) return;
+    showSeatOptionsSheet(navContext, index, user);
   }
 }

@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'package:general/src/features/room/room.dart';
@@ -25,12 +27,32 @@ class RoomGiftTransport {
       int.tryParse(RoomData.instance.room.luckyGiftCoins ?? '');
 
   Listenable? get recipientsListenable =>
-      RoomData.instance.utdController?.seatController.seats;
+      (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive)
+          ? AgoraRoomController.instance.seats
+          : RoomData.instance.utdController?.seatController.seats;
 
   /// The occupied mic seats, in seat order. The kit's seat controller is the
   /// source of truth — not a participant snapshot passed down from the screen,
   /// which went stale the moment someone took or left a mic.
   List<Map<String, Object?>> currentRecipients() {
+    if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+      final occupied = AgoraRoomController.instance.seats.value
+          .where((s) => s.isOccupied)
+          .toList()
+        ..sort((a, b) => a.index.compareTo(b.index));
+      return occupied.map((s) {
+        final avatar = (s.userImage ?? '').isNotEmpty
+            ? s.userImage!
+            : participantAvatar(const {}, s.userId!);
+        return <String, Object?>{
+          'id': s.userId!,
+          'name': s.userName ??
+              RoomData.instance.users[int.tryParse(s.userId!) ?? 0]?.name ??
+              '',
+          'avatar': avatar.isEmpty ? null : avatar,
+        };
+      }).toList();
+    }
     final seats = RoomData.instance.utdController?.seatController.seats.value;
     if (seats == null) return const [];
     final occupied = seats.where((s) => s.isOccupied).toList()
@@ -52,6 +74,10 @@ class RoomGiftTransport {
   /// says no seat is null — the old `(... ?? -1) + 1` turned them into seat 0,
   /// and the badge printed it under every listener in the audience.
   int? seatNumberFor(String userId) {
+    if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+      final index = AgoraRoomController.instance.seatIndexOf(userId);
+      return index < 0 ? null : index + 1;
+    }
     final index = RoomData.instance.utdController?.seatController
         .getSeatIndexByUserId(userId);
     if (index == null || index < 0) return null;

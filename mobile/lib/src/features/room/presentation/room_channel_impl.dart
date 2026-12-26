@@ -6,6 +6,9 @@ import 'package:general/src/features/room/engine/room_message_processor.dart';
 import 'package:general/src/components/utd_stream/system_lines.dart';
 import 'package:general/src/features/room/room.dart' show UTDChatMessage;
 import 'package:general/src/features/room/presentation/room_controller.dart' as rc;
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+
 
 /// What other features say to the current room (audio or live) without naming
 /// either: a chat line, a line only this viewer sees, a broadcast to the room.
@@ -16,6 +19,8 @@ class RoomChannelImpl implements RoomChannel {
   void sendChat(String message, {Map<String, dynamic>? userData}) {
     if (di<RoomStateManager>().isInVideoRoom) {
       LiveSessions.current.sendChatMessage(message, userData: userData);
+    } else if (AgoraConfig.isConfigured) {
+      AgoraRoomController.instance.sendChat(message, userData: userData);
     } else {
       rc.RoomData.instance.chatController?.sendMessage(message, userData: userData);
     }
@@ -25,6 +30,8 @@ class RoomChannelImpl implements RoomChannel {
   void showSystemLine(String text) {
     if (di<RoomStateManager>().isInVideoRoom) {
       LiveSessions.current.showSystemLine(text);
+    } else if (AgoraConfig.isConfigured) {
+      AgoraRoomController.instance.addDisplayMessage(audioSystemLine(text));
     } else {
       rc.RoomData.instance.chatController
           ?.addDisplayMessage(audioSystemLine(text));

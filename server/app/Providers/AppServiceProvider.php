@@ -173,6 +173,14 @@ class AppServiceProvider extends ServiceProvider
         // the week is Sunday to Saturday everywhere (#1314): the one place that says so
         \App\Support\FixedWeek::install();
 
+        // A paid room gift's frame on the Agora layer: the module publishes it
+        // through the UTD stream engine; the base mirrors the same committed
+        // send onto the room's Agora channel (see AgoraGiftFrame).
+        \Illuminate\Support\Facades\Event::listen(
+            'Modules\\Gifts\\Events\\GiftSent',
+            [\App\Support\Agora\AgoraGiftFrame::class, 'onGiftSent']
+        );
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {

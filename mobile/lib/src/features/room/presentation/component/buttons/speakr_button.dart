@@ -2,6 +2,9 @@ import 'package:general/src/features/room/room_controls_looks.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+
 import '../../../../../core/index.dart';
 
 class SpeakerButton extends StatelessWidget {
@@ -10,14 +13,22 @@ class SpeakerButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = RoomData.instance.utdController;
-    if (controller == null) return const SizedBox();
+    if (!AgoraConfig.isConfigured && controller == null) {
+      return const SizedBox();
+    }
 
     return ValueListenableBuilder<bool>(
-      valueListenable: controller.mediaController.isAllRemoteAudioMuted,
+      valueListenable: AgoraConfig.isConfigured
+          ? AgoraRoomController.instance.isAllRemoteAudioMuted
+          : controller!.mediaController.isAllRemoteAudioMuted,
       builder: (context, isMuted, _) {
         return GestureDetector(
           onTap: () {
-            controller.mediaController.muteAllRemoteAudio(!isMuted);
+            if (AgoraConfig.isConfigured) {
+              AgoraRoomController.instance.muteAllRemoteAudio(!isMuted);
+            } else {
+              controller!.mediaController.muteAllRemoteAudio(!isMuted);
+            }
           },
           child: roomPictureIcons
               ? Image.asset(

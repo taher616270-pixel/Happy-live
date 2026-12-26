@@ -217,6 +217,11 @@ Route::prefix(config('app.api_prefix'))->group(function () {
             Route::prefix('agora')->group(function () {
                 Route::post('token', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'token']);
                 Route::get('room-state', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'state']);
+                Route::post('moderate', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'moderate']);
+                Route::get('bans', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'bans']);
+                Route::post('message', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'message']);
+                Route::post('data', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'data']);
+                Route::post('leave', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'leave']);
             });
 
             Route::post('auth/logout', [UserController::class, 'logout']);

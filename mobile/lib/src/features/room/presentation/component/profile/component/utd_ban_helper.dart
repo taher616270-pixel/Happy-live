@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/core/index.dart';
@@ -52,6 +54,13 @@ Future<void> _ban({
       if (!LiveSessions.current.isActive) return;
       ok = await LiveSessions.current
           .banUser(id, durationSeconds: durationSeconds);
+    } else if (AgoraConfig.isConfigured &&
+        AgoraRoomController.instance.isActive) {
+      // Same timed kick, enforced by the base on the room blacklist: the
+      // target is told over the room channel and leaves; re-entry is
+      // refused at the token until it expires.
+      ok = await AgoraRoomController.instance
+          .kickUser(id, durationSeconds ~/ 60);
     } else {
       final c = RoomData.instance.utdController;
       if (c == null) return;

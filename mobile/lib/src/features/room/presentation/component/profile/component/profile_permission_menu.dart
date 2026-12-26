@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/core/index.dart';
@@ -41,7 +43,10 @@ class ProfilePermissionMenu extends StatelessWidget {
         // fail. Only require the engine role when it is known (non-null) so we
         // never hide buttons just because the role metadata hasn't propagated.
         if (iAmAdmin && !iAmOwner) {
-          final myRole = controller?.localRole;
+          final myRole = AgoraConfig.isConfigured &&
+                  AgoraRoomController.instance.isActive
+              ? AgoraRoomController.instance.myRole.value
+              : controller?.localRole;
           if (myRole != null && myRole != 'admin' && myRole != 'host') {
             iAmAdmin = false;
           }
@@ -50,10 +55,15 @@ class ProfilePermissionMenu extends StatelessWidget {
           userData.id.toString(),
         );
         final targetId = userData.id.toString();
-        final onSeat =
-            controller?.seatController.isUserOnSeat(targetId) ?? false;
-        final isTargetMuted =
-            controller?.mutedParticipants.value.contains(targetId) ?? false;
+        final agora = AgoraRoomController.instance;
+        final agoraActive = AgoraConfig.isConfigured && agora.isActive;
+        final onSeat = agoraActive
+            ? agora.isUserOnSeat(targetId)
+            : (controller?.seatController.isUserOnSeat(targetId) ?? false);
+        final isTargetMuted = agoraActive
+            ? agora.mutedParticipants.value.contains(targetId)
+            : (controller?.mutedParticipants.value.contains(targetId) ??
+                false);
         return PopupMenuButton<int>(
           icon: Icon(
             Icons.more_horiz,

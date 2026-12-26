@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_colors.dart';
 import 'package:general/src/core/index.dart';
@@ -17,6 +19,9 @@ class BannedUsersPage extends StatefulWidget {
 
 class _BannedUsersPageState extends State<BannedUsersPage> {
   final List<UTDBannedUser> _items = [];
+  final List<Map<String, dynamic>> _agoraItems = [];
+  bool get _agora =>
+      AgoraConfig.isConfigured && AgoraRoomController.instance.isActive;
   bool _loading = true;
   bool _error = false;
 
@@ -27,6 +32,23 @@ class _BannedUsersPageState extends State<BannedUsersPage> {
   }
 
   Future<void> _load() async {
+    if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+      if (mounted) {
+        setState(() {
+          _loading = true;
+          _error = false;
+        });
+      }
+      final bans = await AgoraRoomController.instance.listBans();
+      if (!mounted) return;
+      setState(() {
+        _agoraItems
+          ..clear()
+          ..addAll(bans);
+        _loading = false;
+      });
+      return;
+    }
     final controller = RoomData.instance.utdController;
     if (controller == null) {
       if (mounted) {
@@ -61,6 +83,19 @@ class _BannedUsersPageState extends State<BannedUsersPage> {
             (b) => b.isGlobal || b.roomName == roomName));
       _loading = false;
     });
+  }
+
+  Future<void> _unbanAgora(Map<String, dynamic> user) async {
+    AppToast.show(context, '', tone: AppToastTone.success, loading: true);
+    final ok = await AgoraRoomController.instance
+        .unbanUser(user['user_id']?.toString() ?? '');
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _agoraItems.remove(user));
+      AppToast.success(context, RoomStrings.userUnbanned.tr());
+    } else {
+      AppToast.error(context, StringManager.somethingWrong.tr());
+    }
   }
 
   Future<void> _unban(UTDBannedUser user) async {
@@ -139,7 +174,7 @@ class _BannedUsersPageState extends State<BannedUsersPage> {
         child: const Center(child: AppLoading()),
       );
     }
-    if (_items.isEmpty) {
+    if (_agora ? _agoraItems.isEmpty : _items.isEmpty) {
       return ListView(
         shrinkWrap: true,
         children: [
@@ -157,6 +192,56 @@ class _BannedUsersPageState extends State<BannedUsersPage> {
             ),
           ),
         ],
+      );
+    }
+    if (_agora) {
+      return ListView.builder(
+        shrinkWrap: true,
+        itemCount: _agoraItems.length,
+        itemBuilder: (context, index) {
+          final user = _agoraItems[index];
+          final expires = user['expires_at']?.toString();
+          return Padding(
+            padding: context.paddingSymmetric(vertical: 6.h),
+            child: Row(
+              children: [
+                UserImage(
+                  image: user['user_image']?.toString() ?? "",
+                  displayName: user['user_name']?.toString() ??
+                      user['user_id']?.toString() ??
+                      "",
+                  imageSize: 45.sp,
+                ),
+                AppSpace.md.wBox,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextWidget(
+                          user['user_name']?.toString() ??
+                              user['user_id']?.toString() ??
+                              "",
+                          style: context.bodyLarge.w600
+                              .colorExt(RoomColors.roomSheetText)),
+                      AppSpace.xs.hBox,
+                      TextWidget(
+                          expires == null || expires.isEmpty
+                              ? RoomStrings.permanent.tr()
+                              : expires,
+                          style: context.bodySmall
+                              .colorExt(PinnedColors.sheetTextSecondary)),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => _unbanAgora(user),
+                  icon: const Icon(Icons.delete_outline,
+                      color: ColorManager.redAccount),
+                ),
+              ],
+            ),
+          );
+        },
       );
     }
     return ListView.builder(

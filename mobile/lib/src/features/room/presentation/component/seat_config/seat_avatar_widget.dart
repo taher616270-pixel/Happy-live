@@ -1,4 +1,7 @@
 import 'package:general/src/features/room/room_assets.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+
 import 'package:general/src/features/room/engine/participant_avatar.dart';
 import 'dart:math' as math;
 
@@ -402,8 +405,19 @@ class _SpeakingGlow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (userId.isEmpty) return child;
+    if (AgoraConfig.isConfigured) {
+      return SeatSpeakingGlow(
+        userId: userId,
+        attributes: attributes,
+        avatarSize: avatarSize,
+        speakers: AgoraRoomController.instance.activeSpeakers,
+        muted: AgoraRoomController.instance.mutedParticipants,
+        child: child,
+      );
+    }
     final controller = RoomData.instance.utdController;
-    if (controller == null || userId.isEmpty) {
+    if (controller == null) {
       return child;
     }
     return SeatSpeakingGlow(
@@ -484,13 +498,15 @@ class _MicState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = RoomData.instance.utdController;
-    if (controller == null) return const SizedBox();
+    final mutedListenable = AgoraConfig.isConfigured
+        ? AgoraRoomController.instance.mutedParticipants
+        : RoomData.instance.utdController?.mutedParticipants;
+    if (mutedListenable == null) return const SizedBox();
 
     final m = SeatMetrics.forAvatar(imageSize);
     final disc = party ? m.partyMicCircle : m.micCircle;
     return ValueListenableBuilder<Set<String>>(
-      valueListenable: controller.mutedParticipants,
+      valueListenable: mutedListenable,
       builder: (context, muted, _) {
         final isMuted = muted.contains(userId);
         if (!isMuted) return const SizedBox();

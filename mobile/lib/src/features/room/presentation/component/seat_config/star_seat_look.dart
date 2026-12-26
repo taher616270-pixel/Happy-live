@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -364,10 +366,16 @@ class _StarMicBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = RoomData.instance.utdController;
-    if (controller == null || userId.isEmpty) return const SizedBox.shrink();
+    final agoraActive =
+        AgoraConfig.isConfigured && AgoraRoomController.instance.isActive;
+    if ((controller == null && !agoraActive) || userId.isEmpty) {
+      return const SizedBox.shrink();
+    }
     final d = sizeFor(face);
     return ValueListenableBuilder<Set<String>>(
-      valueListenable: controller.mutedParticipants,
+      valueListenable: agoraActive
+          ? AgoraRoomController.instance.mutedParticipants
+          : controller!.mutedParticipants,
       builder: (context, muted, _) {
         final isMuted = muted.contains(userId);
         return Container(
@@ -442,12 +450,18 @@ class _SpeakingRingsState extends State<_SpeakingRings> with SingleTickerProvide
   @override
   Widget build(BuildContext context) {
     final controller = RoomData.instance.utdController;
-    if (controller == null || widget.userId.isEmpty) return widget.child;
+    final agoraActive =
+        AgoraConfig.isConfigured && AgoraRoomController.instance.isActive;
+    if ((controller == null && !agoraActive) || widget.userId.isEmpty) return widget.child;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return ValueListenableBuilder<Set<String>>(
-      valueListenable: controller.activeSpeakers,
+      valueListenable: agoraActive
+          ? AgoraRoomController.instance.activeSpeakers
+          : controller!.activeSpeakers,
       builder: (context, speaking, _) => ValueListenableBuilder<Set<String>>(
-        valueListenable: controller.mutedParticipants,
+        valueListenable: agoraActive
+            ? AgoraRoomController.instance.mutedParticipants
+            : controller!.mutedParticipants,
         builder: (context, muted, _) {
           final on = speaking.contains(widget.userId) && !muted.contains(widget.userId);
           if (on && !still && !_clock.isAnimating) _clock.repeat();

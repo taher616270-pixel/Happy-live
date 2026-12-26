@@ -1,4 +1,7 @@
 import 'package:general/src/features/room/api.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+
 import 'package:general/src/features/room/presentation/component/messages/room_chat_line_place.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'dart:async';
@@ -113,12 +116,17 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
         });
       }
     };
-    RoomData.instance.chatController?.messages.addListener(_messageListener!);
+    if (AgoraConfig.isConfigured) {
+      AgoraRoomController.instance.messages.addListener(_messageListener!);
+    } else {
+      RoomData.instance.chatController?.messages.addListener(_messageListener!);
+    }
   }
 
   @override
   void dispose() {
     if (_messageListener != null) {
+      AgoraRoomController.instance.messages.removeListener(_messageListener!);
       RoomData.instance.chatController?.messages
           .removeListener(_messageListener!);
     }
@@ -310,7 +318,9 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
       valueListenable: _rebuildNotifier,
       builder: (context, _, __) {
         final allMessages =
-            RoomData.instance.chatController?.messages.value ?? [];
+            AgoraConfig.isConfigured
+                ? AgoraRoomController.instance.messages.value
+                : RoomData.instance.chatController?.messages.value ?? [];
         final lastId =
             allMessages.isNotEmpty ? allMessages.last.messageID : null;
         if (allMessages.length != _cachedLen ||

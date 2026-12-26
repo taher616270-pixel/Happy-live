@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_routes.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
@@ -72,6 +74,9 @@ class RoomMinimizer {
       return true;
     }
 
+    if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+      return _minimizeAgora(roomContext, routeName!);
+    }
     final controller = RoomData.instance.utdController;
     if (controller == null) return false;
     if (!controller.minimize.startMinimize(roomContext)) return false;
@@ -81,6 +86,121 @@ class RoomMinimizer {
       isRestoring: (s) => s == audio.UTDMiniOverlayState.inAudioRoom,
       close: () => controller.minimize.close(),
     );
+    return true;
+  }
+
+  static OverlayEntry? _agoraEntry;
+
+  /// The Agora layer's mini-window, the kit's behaviour in the base: the
+  /// session (and seat) stays connected, the floating card restores the
+  /// room route, and its close ends the session through the app's own exit.
+  static bool _minimizeAgora(BuildContext roomContext, String routeName) {
+    final overlay = Overlay.of(roomContext, rootOverlay: true);
+    final arguments = ModalRoute.of(roomContext)?.settings.arguments;
+    final room = RoomData.instance.room;
+    AgoraRoomController.instance.minimized = true;
+    var offset = const Offset(16, 120);
+    late OverlayEntry entry;
+    void restore() {
+      entry.remove();
+      _agoraEntry = null;
+      AgoraRoomController.instance.minimized = false;
+      navKey.currentState?.pushNamed(routeName, arguments: arguments);
+      Future<void>.delayed(const Duration(milliseconds: 600), () {
+        if (anyRoomScreenMounted) return;
+        log('[RoomMinimizer] Agora restore left no room screen — closing',
+            name: 'room_nav');
+        AgoraRoomController.instance.leave();
+      });
+    }
+
+    void close() {
+      entry.remove();
+      _agoraEntry = null;
+      AgoraRoomController.instance.minimized = false;
+      final ctx = navKey.currentContext;
+      AgoraRoomController.instance.leave();
+      if (ctx != null) {
+        di<RoomStateManager>().exitRoomBounded(ctx);
+      }
+    }
+
+    entry = OverlayEntry(
+      builder: (context) => Positioned(
+        left: offset.dx,
+        bottom: offset.dy,
+        child: GestureDetector(
+          onPanUpdate: (details) {
+            offset = Offset(
+              offset.dx + details.delta.dx,
+              offset.dy - details.delta.dy,
+            );
+            entry.markNeedsBuild();
+          },
+          onTap: restore,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 96,
+              height: 128,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: ColorManager.black.withValues(alpha: 0.75),
+                border: Border.all(
+                    color: ColorManager.white.withValues(alpha: 0.25)),
+              ),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: (room.roomCover ?? '').isEmpty
+                          ? const SizedBox.shrink()
+                          : Image.network(room.roomCover!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink()),
+                    ),
+                  ),
+                  Positioned(
+                    left: 6,
+                    right: 6,
+                    bottom: 6,
+                    child: Text(
+                      room.roomName ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 11),
+                    ),
+                  ),
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: GestureDetector(
+                      onTap: close,
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: ColorManager.black.withValues(alpha: 0.55),
+                        ),
+                        child: const Icon(Icons.close,
+                            size: 14, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    _agoraEntry?.remove();
+    _agoraEntry = entry;
+    overlay.insert(entry);
+    Navigator.of(roomContext).pop();
     return true;
   }
 

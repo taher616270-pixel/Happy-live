@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/core/base/places.dart';
 import 'package:general/src/features/room/room_strings.dart';
@@ -99,9 +101,13 @@ class _ProfileBodyState extends State<ProfileBody> {
         widget.userData.profileFrameId != "" &&
         widget.userData.profileFrameId != "0"));
     final screenWidth = ScreenUtil().screenWidth;
-    bool isOnSeat = RoomData.instance.utdController?.seatController
-            .isUserOnSeat(widget.userData.id.toString()) ??
-        false;
+    bool isOnSeat = (AgoraConfig.isConfigured &&
+                AgoraRoomController.instance.isActive)
+            ? AgoraRoomController.instance
+                .isUserOnSeat(widget.userData.id.toString())
+            : (RoomData.instance.utdController?.seatController
+                    .isUserOnSeat(widget.userData.id.toString()) ??
+                false);
     backgroundColor.value = vipImage.isEmpty
         ? ColorManager.whiteGrey
         : halfImageProfile == true
@@ -362,7 +368,10 @@ ownerId: widget.roomData.ownerId.toString(),
                                                   MyDataModel.getInstance()
                                                       .id) {
                                                 final controller = RoomData.instance.utdController;
-                                                if (controller != null) {
+                                                if (AgoraConfig.isConfigured &&
+                                                    AgoraRoomController.instance.isActive) {
+                                                  await AgoraRoomController.instance.leaveSeat();
+                                                } else if (controller != null) {
                                                   // Best-effort leave; leaveSeat
                                                   // returns false on rejection
                                                   // (no longer throws).
@@ -379,7 +388,11 @@ ownerId: widget.roomData.ownerId.toString(),
                                                   // moderator). Discarding it closed the sheet on
                                                   // a target still sitting on the seat.
                                                   var removed = true;
-                                                  if (controller != null) {
+                                                  if (AgoraConfig.isConfigured &&
+                                                      AgoraRoomController.instance.isActive) {
+                                                    removed = await AgoraRoomController.instance
+                                                        .removeFromMic(widget.userData.id.toString());
+                                                  } else if (controller != null) {
                                                     final userId = widget.userData.id.toString();
                                                     final seatIndex = controller.seatController.getSeatIndexByUserId(userId);
                                                     if (seatIndex >= 0) {

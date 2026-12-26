@@ -18,6 +18,8 @@ import 'package:general/src/features/room/room.dart';
 import 'package:utd_media_client/utd_media_client.dart';
 import 'package:general/src/features/room/engine/room_chat_tabs.dart';
 import 'package:general/src/features/profile/profile_reads.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
 
 export 'package:general/src/features/room/engine/equality_value_notifier.dart';
 export 'package:general/src/components/utd_stream/users_cache.dart';
@@ -198,6 +200,20 @@ class RoomData {
   }) {
     if (_rtmActive || _rtmControllerWait != null) return;
     _rtmRoomId = roomId;
+    if (AgoraConfig.isConfigured) {
+      rtmHandler = RtmHandler(
+        roomId: roomId,
+        userModelId: userModelId,
+        isHost: isHost,
+        tickerProvider: tickerProvider,
+      );
+      final navState = SafeNavigator.state;
+      if (navState != null) {
+        rtmHandler!.contextSupplier = () => navState.context;
+      }
+      _attachAgoraRtm(roomId);
+      return;
+    }
 
     rtmHandler = RtmHandler(
       roomId: roomId,
@@ -290,6 +306,92 @@ class RoomData {
     }
   }
 
+  /// The Agora layer's equivalent of [_attachRtm]: data frames from the
+  /// room channel into the same processor (server frames trusted as the
+  /// engine's were), presence into the same join/leave handling, seat and
+  /// mode and admin state into the same listeners the kit fed.
+  void _attachAgoraRtm(String roomId) {
+    final agora = AgoraRoomController.instance;
+    agora.onDataFrame = (frame, senderId, server) {
+      final ctx = navKey.currentState?.context;
+      if (ctx == null) return;
+      rtmHandler?.onDataReceived(
+        frame,
+        ctx,
+        senderIdentity: server ? null : senderId,
+      );
+    };
+    var knownVisitors = <String>{
+      for (final v in agora.visitors.value) v.id,
+    };
+    void onVisitors() {
+      final now = <String>{for (final v in agora.visitors.value) v.id};
+      for (final id in now.difference(knownVisitors)) {
+        if (id.isNotEmpty) onUserJoinedId(id);
+      }
+      for (final id in knownVisitors.difference(now)) {
+        if (id.isNotEmpty) onUserLeftId(id);
+      }
+      knownVisitors = now;
+    }
+
+    agora.visitors.addListener(onVisitors);
+    _agoraVisitorsListener = onVisitors;
+    var knownSeats = <int, String>{
+      for (final s in agora.seats.value)
+        if (s.userId != null) s.index: s.userId!,
+    };
+    void onSeats() {
+      final now = <int, String>{
+        for (final s in agora.seats.value)
+          if (s.userId != null) s.index: s.userId!,
+      };
+      final before = knownSeats;
+      knownSeats = now;
+      notifyRoomSeatChanges(roomId, before, now);
+    }
+
+    agora.seats.addListener(onSeats);
+    _agoraSeatsListener = onSeats;
+    void onMode() {
+      final mode = agora.modeId.value;
+      if (mode != null && mode.isNotEmpty) {
+        handleRoomModeChangeNew(mode_id: mode);
+      }
+    }
+
+    agora.modeId.addListener(onMode);
+    _agoraModeListener = onMode;
+    void onAdmins() {
+      adminsInRoom
+        ..clear()
+        ..addEntries(agora.admins.value.map((id) => MapEntry(id, id)));
+      trustedAdmins
+        ..clear()
+        ..addAll(agora.admins.value);
+      bumpRoleVersion();
+    }
+
+    agora.admins.addListener(onAdmins);
+    _agoraAdminsListener = onAdmins;
+    void onComments() {
+      isCommentsClosed.value = agora.commentsClosed.value;
+    }
+
+    agora.commentsClosed.addListener(onComments);
+    _agoraCommentsListener = onComments;
+    onComments();
+    seedAdminsFromEnterRoom();
+    onAdmins();
+    _rtmActive = true;
+  }
+
+  VoidCallback? _agoraVisitorsListener;
+  VoidCallback? _agoraSeatsListener;
+  VoidCallback? _agoraModeListener;
+  VoidCallback? _agoraAdminsListener;
+  VoidCallback? _agoraCommentsListener;
+
   void disposeRtm() {
     if (_rtmControllerWait != null) {
       _utdControllerNotifier.removeListener(_rtmControllerWait!);
@@ -300,6 +402,28 @@ class RoomData {
       _modeIdListener = null;
     }
     unwatchSeatChanges();
+    final agora = AgoraRoomController.instance;
+    if (_agoraVisitorsListener != null) {
+      agora.visitors.removeListener(_agoraVisitorsListener!);
+      _agoraVisitorsListener = null;
+    }
+    if (_agoraSeatsListener != null) {
+      agora.seats.removeListener(_agoraSeatsListener!);
+      _agoraSeatsListener = null;
+    }
+    if (_agoraModeListener != null) {
+      agora.modeId.removeListener(_agoraModeListener!);
+      _agoraModeListener = null;
+    }
+    if (_agoraAdminsListener != null) {
+      agora.admins.removeListener(_agoraAdminsListener!);
+      _agoraAdminsListener = null;
+    }
+    if (_agoraCommentsListener != null) {
+      agora.commentsClosed.removeListener(_agoraCommentsListener!);
+      _agoraCommentsListener = null;
+    }
+    agora.onDataFrame = null;
     for (final sub in _rtmSubs) {
       sub.cancel();
     }
@@ -421,6 +545,10 @@ class RoomData {
           utdController?.getParticipantRole(localId) == 'admin') {
         admins.add(localId);
       }
+      if (AgoraConfig.isConfigured &&
+          AgoraRoomController.instance.myRole.value == 'admin') {
+        admins.add(MyDataModel.getInstance().id.toString());
+      }
       if (!merge) adminsInRoom.clear();
       adminsInRoom.addEntries(admins.map((id) => MapEntry(id, id)));
       bumpRoleVersion();
@@ -520,6 +648,11 @@ void sendRoomData({required Map<String, dynamic> data, String? userId}) {
   // LiveSession.sendRoomData.
   if (di<RoomStateManager>().isInVideoRoom) {
     LiveSessions.current.sendRoomData(payload, userId: userId);
+    return;
+  }
+  if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+    AgoraRoomController.instance
+        .sendRoomDataFrame(payload, targetUserId: userId);
     return;
   }
   final controller = RoomData.instance.utdController;
@@ -779,9 +912,7 @@ void onEnterRoomSuccess() {
 
     if (!MyDataModel.getInstance().isAnonymous) {
       // Send join message via data channel
-      RoomData.instance.chatController?.sendMessage(
-        "joinRoom",
-        userData: {
+      final joinUserData = {
           "img": MyDataModel.getInstance().profile?.image ?? "",
           "bu": MyDataModel.getInstance().extras.text('bubble'),
           "buId": MyDataModel.getInstance().extras.integer('bubble_id').toString(),
@@ -792,8 +923,14 @@ void onEnterRoomSuccess() {
           "senderId": MyDataModel.getInstance().id?.toString() ?? "",
           "senderName": MyDataModel.getInstance().name ?? "",
           'type': 'message',
-        },
-      );
+      };
+      if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+        AgoraRoomController.instance
+            .sendChat("joinRoom", userData: joinUserData);
+      } else {
+        RoomData.instance.chatController
+            ?.sendMessage("joinRoom", userData: joinUserData);
+      }
 
       // Send user entro via data channel
       final entroData = OwnerJoinLocal.ownEntroData();
@@ -819,6 +956,21 @@ Future<void> _takeOwnerSeat() async {
 
   // The microphone is asked by the kit inside takeSeat (4.0.3: through the app queue, and a refusal means no seat); asking here too showed the dialog twice.
   // Take seat 0 via UTD Kit seat controller
+  if (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) {
+    try {
+      await OwnerJoinLocal.takeSeatThenMic(
+        () => AgoraRoomController.instance.takeSeat(0),
+        () async {
+          await AgoraRoomController.instance
+              .setMicrophoneEnabled(RoomData.instance.cachedMicState);
+        },
+      );
+    } catch (e) {
+      Methods.printLog('Owner seat (Agora) failed: $e');
+      OwnerJoinLocal.pendingSeat.value = false;
+    }
+    return;
+  }
   final controller = RoomData.instance.utdController;
   if (controller != null) {
     try {
@@ -879,8 +1031,10 @@ void clearPendingUserFetches() {
 
 /// Called when a participant joins the room.
 /// Accepts the engine's [Participant] (replaces old `List<UTDParticipant>`).
-void onUserJoined(Participant participant) async {
-  final participantId = participant.identity;
+void onUserJoined(Participant participant) =>
+    onUserJoinedId(participant.identity);
+
+void onUserJoinedId(String participantId) async {
 
   // The addons that hold state of the room (the cinema's video position) bring the new member up to date.
   for (final entry in roomParticipantJoinedSlot.visible()) {
@@ -945,8 +1099,9 @@ void onUserJoined(Participant participant) async {
 /// sends nothing — without this every other client keeps [musicControllerUserId]
 /// pinned to the departed DJ, so `canStartMusic()` stays false and nobody can
 /// start a new music session.
-void onUserLeft(Participant participant) {
-  final leftId = participant.identity;
+void onUserLeft(Participant participant) => onUserLeftId(participant.identity);
+
+void onUserLeftId(String leftId) {
   if (RoomData.instance.musicControllerUserId != leftId) return;
 
   Methods.printLog('🎵 [music] active DJ $leftId left — releasing music lock');
@@ -978,7 +1133,10 @@ void setupRoomAndUser({
   // On first entry utdController is null (set later by onControllerReady),
   // so this only triggers on minimize restore where the controller persists.
   final stateManager = di<RoomStateManager>();
-  final isMinimizeRestore = RoomData.instance.utdController != null &&
+  final isMinimizeRestore = (RoomData.instance.utdController != null ||
+          (AgoraConfig.isConfigured &&
+              AgoraRoomController.instance.isActive &&
+              AgoraRoomController.instance.roomId == roomId)) &&
       stateManager.isInRoom &&
       stateManager.currentRoomId?.toString() == roomId;
 

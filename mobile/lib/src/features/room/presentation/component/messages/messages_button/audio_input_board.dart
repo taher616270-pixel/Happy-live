@@ -5,6 +5,9 @@ import 'package:general/src/features/room/engine/input_board.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
 import 'package:general/src/features/room/room_scene.dart' show notifyRoomOutgoingMessage;
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+
 
 /// The audio room's in-room message board: the shared [InRoomMessageInputBoard]
 /// bound to the AUDIO room's session, chat channel, ban switch and people.
@@ -20,6 +23,13 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
   static String _roomId() => RoomSession.instance.room.id.toString();
 
   static void _send(String message, Map<String, dynamic> userData) {
+    if (AgoraConfig.isConfigured) {
+      final sent = AgoraRoomController.instance
+          .sendChat(message, userData: userData);
+      unawaited(tellWhenSent(
+          sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
+      return;
+    }
     final sent = RoomData.instance.chatController?.sendMessage(message, userData: userData);
     if (sent != null) unawaited(tellWhenSent(sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
   }
@@ -31,10 +41,18 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
     if (await sent && roomId != null) notifyRoomOutgoingMessage(roomId, message.trim());
   }
 
-  static ValueListenable<bool>? _chatBanned() =>
-      RoomData.instance.utdController?.chatBanned;
+  static ValueListenable<bool>? _chatBanned() => AgoraConfig.isConfigured
+      ? AgoraRoomController.instance.chatBanned
+      : RoomData.instance.utdController?.chatBanned;
 
   static Stream<List<int>> _participantIds() {
+    if (AgoraConfig.isConfigured) {
+      return AgoraRoomController.instance.participantsStream.map(
+          (participants) => [
+                for (final p in participants)
+                  if (int.tryParse(p.id) != null) int.parse(p.id),
+              ]);
+    }
     final controller = RoomData.instance.utdController;
     if (controller == null) return Stream.value(const <int>[]);
     return controller.participantsStream.map((participants) => [

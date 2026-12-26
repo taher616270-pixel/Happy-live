@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_controls_looks.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
@@ -227,9 +229,16 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
                     description: RoomStrings.areYouSureDeleteChat.tr(),
                     conText: StringManager.confirm.tr(),
                     onTap: () {
-                      RoomData.instance.chatController?.clearMessages();
-                      // the server checks the power and sends the frame to the room: no client can clear another's chat by sending it
-                      RoomClearChat.run(widget.roomData.id.toString());
+                      if (AgoraConfig.isConfigured &&
+                          AgoraRoomController.instance.isActive) {
+                        AgoraRoomController.instance.clearMessages();
+                        // same server-checked power, broadcast on the Agora channel
+                        AgoraRoomController.instance.clearChat();
+                      } else {
+                        RoomData.instance.chatController?.clearMessages();
+                        // the server checks the power and sends the frame to the room: no client can clear another's chat by sending it
+                        RoomClearChat.run(widget.roomData.id.toString());
+                      }
                       Navigator.pop(context);
                     },
                   ));
@@ -321,7 +330,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
     // The compact bottom bar (the mico room) keeps only the field, the chat, the microphone, the tools and the gift: the buttons addons put in the bar
     // (games, dice, emoji, PK...) are tiles here, after the tools. Any other bar puts here the buttons it has no room for: the ones that keep
     // their place in the bar (the games) are the first tiles, with a mark, the others are after the tools.
-    final viewer = RoomBarContext(isOwner: widget.ownerId == widget.userId, isOnSeat: RoomData.instance.utdController?.seatController.isUserOnSeat(MyDataModel.getInstance().id.toString()) ?? false);
+    final viewer = RoomBarContext(isOwner: widget.ownerId == widget.userId, isOnSeat: (AgoraConfig.isConfigured && AgoraRoomController.instance.isActive) ? AgoraRoomController.instance.isUserOnSeat(MyDataModel.getInstance().id.toString()) : (RoomData.instance.utdController?.seatController.isUserOnSeat(MyDataModel.getInstance().id.toString()) ?? false));
     final compact = roomBottomBarStyle?.compact == true;
     final moved = compact ? const <InternalSlot<RoomBarButton>>[] : roomBarMovedToSheet();
     final leadTiles = <Widget>[

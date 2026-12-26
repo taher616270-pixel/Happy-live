@@ -416,7 +416,10 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     _unwatchSeatGrid();
     _engine.dispose();
     AgoraConfig.configured.removeListener(_onAgoraConfigured);
-    if (AgoraConfig.isConfigured) AgoraRoomController.instance.leave();
+    if (AgoraConfig.isConfigured &&
+        !AgoraRoomController.instance.minimized) {
+      AgoraRoomController.instance.leave();
+    }
     _audioDevicesSub?.cancel();
     runRoomSessionListeners((hook) => hook.onScreenClosed?.call());
     RoomMediaSyncs.current.refreshNowPlaying();
@@ -514,6 +517,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
                             ? widget.ownerId
                             : RoomData.instance.room.ownerId.toString(),
                         mode: _entryMode(),
+                        modes: buildRoomModes(),
                         header: KeyedSubtree(
                           key: _headerKey,
                           child: RoomHeader(

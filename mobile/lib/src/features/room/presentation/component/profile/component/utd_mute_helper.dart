@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_state_manager.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/core/index.dart';
@@ -28,6 +30,15 @@ Future<void> toggleUtdMute(UserInRoomModel userData) async {
     if (toggle == null) return;
     ok = toggle.ok;
     isMuted = toggle.ok ? !toggle.nowMuted : toggle.nowMuted;
+  } else if (AgoraConfig.isConfigured &&
+      AgoraRoomController.instance.isActive) {
+    final agora = AgoraRoomController.instance;
+    final seatIndex = agora.seatIndexOf(userId);
+    if (seatIndex < 0) return;
+    isMuted = agora.mutedParticipants.value.contains(userId);
+    ok = isMuted
+        ? await agora.unmuteSeat(seatIndex)
+        : await agora.muteSeat(seatIndex);
   } else {
     final c = RoomData.instance.utdController;
     if (c == null) return;

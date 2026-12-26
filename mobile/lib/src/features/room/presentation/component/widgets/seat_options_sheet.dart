@@ -7,6 +7,10 @@ import 'package:general/src/features/room/presentation/engine_state/room_seat_gr
 import 'package:general/src/features/room/presentation/seat_take_flow.dart';
 import 'package:general/src/features/room/room.dart';
 import 'package:general/src/features/room/engine/room_admin_permissions.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+import 'package:general/src/core/utils/permission_request.dart';
+
 
 /// Shows seat options bottom sheet based on seat state and user role.
 ///
@@ -28,7 +32,7 @@ void showSeatOptionsSheet(
   // updates adminsInRoom immediately, but the engine still enforces the
   // token-baked permissions from join time, so a freshly-promoted admin's
   // lock/unlock would 403. Only require the engine role when it is known.
-  if (isAdmin && !isHost) {
+  if (isAdmin && !isHost && !AgoraConfig.isConfigured) {
     final myRole = controller?.localRole;
     if (myRole != null && myRole != 'admin' && myRole != 'host') {
       isAdmin = false;
@@ -37,12 +41,15 @@ void showSeatOptionsSheet(
   final myUserId = MyDataModel.getInstance().id.toString();
   final isSeatEmpty = user == null || user.id.isEmpty;
 
-  // Read seat state from the package (source of truth from backend)
-  final isLocked = seatController?.isSeatLocked(index) ?? false;
+  // Read seat state from the active layer (source of truth from backend)
+  final isLocked = AgoraConfig.isConfigured
+      ? AgoraRoomController.instance.isSeatLocked(index)
+      : seatController?.isSeatLocked(index) ?? false;
 
   // Check if current user is on any seat
-  final mySeatIndex =
-      seatController?.getSeatIndexByUserId(myUserId) ?? -1;
+  final mySeatIndex = AgoraConfig.isConfigured
+      ? AgoraRoomController.instance.seatIndexOf(myUserId)
+      : seatController?.getSeatIndexByUserId(myUserId) ?? -1;
   final isOnSeat = mySeatIndex >= 0;
 
   // Check if clicked seat is the user's own seat
@@ -92,6 +99,16 @@ void showSeatOptionsSheet(
                     : RoomStrings.lockSeat.tr(),
                 onTap: () async {
                   Navigator.pop(ctx);
+                  if (AgoraConfig.isConfigured) {
+                    final ok = isLocked
+                        ? await AgoraRoomController.instance.unlockSeat(index)
+                        : await AgoraRoomController.instance.lockSeat(index);
+                    if (!ok && context.mounted) {
+                      AppToast.error(
+                          context, StringManager.someThingWentWrong.tr());
+                    }
+                    return;
+                  }
                   final controller = RoomData.instance.utdController;
                   if (controller == null) return;
                   // These return false (never throw) when the backend rejects
@@ -164,6 +181,15 @@ void showSeatOptionsSheet(
                 title: RoomStrings.leaveSeat.tr(),
                 onTap: () async {
                   Navigator.pop(ctx);
+                  if (AgoraConfig.isConfigured) {
+                    final ok =
+                        await AgoraRoomController.instance.leaveSeat();
+                    if (!ok && context.mounted) {
+                      AppToast.error(
+                          context, StringManager.someThingWentWrong.tr());
+                    }
+                    return;
+                  }
                   final controller = RoomData.instance.utdController;
                   if (controller == null) return;
                   // leaveSeat returns false on rejection (the published kit no
@@ -206,6 +232,22 @@ void showSeatOptionsSheet(
 }
 
 Future<void> _takeSeat(int index, String userId, BuildContext context) async {
+  if (AgoraConfig.isConfigured) {
+    // Microphone permission inside the tap (iOS Safari gesture rule), then
+    // the same order as the kit: seat on the server, publisher token, mic.
+    final status = await PermissionRequest.ask(Permission.microphone);
+    if (!status.isGranted) {
+      if (context.mounted) {
+        AppToast.error(context, StringManager.someThingWentWrong.tr());
+      }
+      return;
+    }
+    final ok = await AgoraRoomController.instance.takeSeat(index);
+    if (!ok && context.mounted) {
+      AppToast.error(context, RoomStrings.couldNotTakeSeat.tr());
+    }
+    return;
+  }
   final controller = RoomData.instance.utdController;
   if (controller == null) return;
 

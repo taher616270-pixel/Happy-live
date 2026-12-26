@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_colors.dart';
 import 'package:general/src/components/person_look/plate_image.dart';
@@ -32,9 +34,12 @@ class _SelectUserToMicDialogState extends State<SelectUserToMicDialog> {
   void _initUsers() {
     final allUsers = RoomService.instance.getAllUsers();
     for (var user in allUsers) {
-      if (!(RoomData.instance.utdController?.seatController
-                  .isUserOnSeat(user.id) ??
-              false) &&
+      if (!((AgoraConfig.isConfigured &&
+                  AgoraRoomController.instance.isActive)
+              ? AgoraRoomController.instance.isUserOnSeat(user.id)
+              : (RoomData.instance.utdController?.seatController
+                      .isUserOnSeat(user.id) ??
+                  false)) &&
           MyDataModel.getInstance().id.toString() != user.id) {
         users_.add(user);
       }
@@ -203,12 +208,21 @@ class _UserRowBody extends StatelessWidget {
                 Navigator.pop(context);
                 // Use package API to invite user to speak
                 final controller = RoomData.instance.utdController;
-                if (controller == null) return;
+                final agoraActive = AgoraConfig.isConfigured &&
+                    AgoraRoomController.instance.isActive;
+                if (controller == null && !agoraActive) return;
                 try {
-                  final result = await controller.inviteToSpeak(
-                    userData.id.toString(),
-                    seatIndex: int.tryParse(seatIndex),
-                  );
+                  final result = agoraActive
+                      ? (await AgoraRoomController.instance.inviteToSpeak(
+                            userData.id.toString(),
+                            seatIndex: int.tryParse(seatIndex),
+                          )
+                          ? Object()
+                          : null)
+                      : await controller!.inviteToSpeak(
+                          userData.id.toString(),
+                          seatIndex: int.tryParse(seatIndex),
+                        );
                   if (result == null) {
                     final ctx = navKey.currentContext;
                     if (ctx != null && ctx.mounted) {
