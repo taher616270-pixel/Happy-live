@@ -101,8 +101,21 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
       ensureScreenSize: true,
       useInheritedMediaQuery: true,
       enableScaleText: () => true,
-      builder:
-          (context, _) => AppLook(
+      builder: (context, _) {
+        // flutter_screenutil 5.9.3 ignores useInheritedMediaQuery: its _newData() always reads
+        // MediaQueryData.fromView, so the configure inside ScreenUtilInit just used the full wide
+        // window (scaleWidth ~4.8 on desktop) while layout was constrained to the portrait column:
+        // one giant room card, clipped action cards, broken room header, message box pushed out.
+        // Re-configure with the constrained size here, after ScreenUtilInit's own configure and
+        // before anything below builds, so .w/.h/.sp and layout agree on the portrait size.
+        ScreenUtil.configure(
+          data: mediaQuery,
+          designSize: const Size(400, 900),
+          splitScreenMode: true,
+          minTextAdapt: true,
+          fontSizeResolver: FontSizeResolvers.radius,
+        );
+        return AppLook(
             builder:
                 (context, look) => AnnotatedRegion<SystemUiOverlayStyle>(
                   value: look.overlay,
@@ -135,8 +148,13 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
                         PointerDeviceKind.stylus,
                       },
                     ),
-                    builder:
-                        (_, child) => wrapAppRoot(
+                    builder: (context, child) => MediaQuery(
+                          // WidgetsApp re-injects the real window size inside MaterialApp; without
+                          // this, pages reading MediaQuery.size see the wide window while layout
+                          // and ScreenUtil see the portrait column.
+                          data: MediaQuery.of(context)
+                              .copyWith(size: Size(appWidth, maxHeight)),
+                          child: wrapAppRoot(
                           Overlay(
                             initialEntries: [
                               OverlayEntry(
@@ -144,10 +162,12 @@ class _AppGoAppState extends State<AppGoApp> with WidgetsBindingObserver {
                               ),
                             ],
                           ),
+                          ),
                         ),
                   ),
                 ),
-                ),
+        );
+      },
               ),
             ),
           ),
