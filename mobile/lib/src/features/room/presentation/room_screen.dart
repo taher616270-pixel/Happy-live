@@ -25,6 +25,7 @@ import 'package:general/src/core/utils/permission_request.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/engine/stream_config.dart';
 import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/core/app_settings/settings_fetcher.dart';
 import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/presentation/agora_room_body.dart';
 import 'package:general/src/features/room/engine/stream_bearer_refresher.dart';
@@ -351,6 +352,14 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     RoomMinimizer.screenMounted();
     _engine.startConnecting();
 
+    // The Agora layer turns on from /config/settings. A session opened
+    // before the keys were set on the server never re-asks, and a room
+    // entered before the settings fetch lands would stay on the UTD engine
+    // (grey seats, voice-not-available) for the whole visit. Ask again on
+    // entry, and rebuild onto the Agora body the moment it configures.
+    if (!AgoraConfig.isConfigured) SettingsFetcher.request();
+    AgoraConfig.configured.addListener(_onAgoraConfigured);
+
     loadCachedMicState();
 
     // The owner's entrance and own face on seat 0 are drawn from local data from the first frame, not after the connection.
@@ -372,6 +381,10 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
       roomId: widget.roomId,
       context: context,
     );
+  }
+
+  void _onAgoraConfigured() {
+    if (mounted) setState(() {});
   }
 
   void _deferRtmStart() {
@@ -402,6 +415,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     _connTrace?.dispose();
     _unwatchSeatGrid();
     _engine.dispose();
+    AgoraConfig.configured.removeListener(_onAgoraConfigured);
     if (AgoraConfig.isConfigured) AgoraRoomController.instance.leave();
     _audioDevicesSub?.cancel();
     runRoomSessionListeners((hook) => hook.onScreenClosed?.call());

@@ -50,6 +50,7 @@ import 'package:general/src/core/base/feature_module.dart';
 import 'package:general/src/features/room/room_runtime.dart';
 import 'package:general/src/core/base/remote_settings_listeners.dart';
 import 'package:general/src/features/room/engine/stream_config.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
 import 'package:general/src/features/room/engine/room_seat_map.dart';
 import 'package:general/src/components/utd_stream/user_avatars.dart';
 import 'package:general/src/features/room/presentation/room_ports_impl.dart';
@@ -150,6 +151,10 @@ class RoomModule
     // First, so core's room state manager and root layout can reach the room
     // even if a registration below were to fail.
     RemoteSettings.listen(StreamConfig.applyFromSettings);
+    // The last server-given Agora project id, so the first room of a
+    // returning session opens on the Agora layer instead of racing the
+    // settings fetch onto the UTD engine.
+    AgoraConfig.restoreCached();
     RoomRuntime.instance = const RoomRuntimeImpl();
     di.registerLazySingleton<RoomStateManager>(() => RoomStateManager());
     registerRoomStagePlaces();

@@ -68,6 +68,12 @@ class KeysManager {
   static const String STORAGE_BASE_URL_KEY = "storage_base_url";
   static const String REALTIME_CONFIG_KEY = "realtime_config";
 
+  /// Last server-given Agora project id (`agora_app_id` from /config/settings),
+  /// restored at feature registration so rooms open on the Agora voice layer
+  /// without racing the settings fetch. Public identifier only; the
+  /// certificate never reaches the app.
+  static const String AGORA_APP_ID_KEY = "agora_app_id";
+
   //* [Login Background Video Keys]
   static const String LOGIN_VIDEO_KEY = "login_background_video";
   static const String LOGIN_VIDEO_URL_KEY = "login_background_video_url";
