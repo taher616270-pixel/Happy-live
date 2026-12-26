@@ -135,6 +135,43 @@ Route::get('/health', function () {
                 $body['gift_diamonds_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 4) {
+            // The gift catalog's asset binding, read only: each gift's icon
+            // (img), animation (show_img/show_img2) and animation type as the
+            // row holds them, and whether the named file is on the default
+            // disk. A gift whose img is empty (or whose file is gone) draws
+            // the client's grey person placeholder in the gift sheet, and a
+            // gift with no show_img plays no animation when sent; this says
+            // which of those the row is, without shell or panel access.
+            try {
+                $db = \Illuminate\Support\Facades\DB::class;
+                $schema = \Illuminate\Support\Facades\Schema::class;
+                $body['gift_categories'] = $schema::hasTable('gift_categories')
+                    ? $db::table('gift_categories')->orderBy('id')->get(['id', 'title', 'type'])
+                    : [];
+                $columns = ['id', 'name', 'price', 'img', 'show_img', 'enable'];
+                foreach (['gift_category_id', 'show_img2', 'image_type', 'e_name'] as $extra) {
+                    if ($schema::hasColumn('gifts', $extra)) {
+                        $columns[] = $extra;
+                    }
+                }
+                $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
+                $body['storage_driver'] = config('filesystems.default');
+                $body['gifts_catalog'] = $db::table('gifts')->orderBy('id')->get($columns)
+                    ->map(function ($gift) use ($disk) {
+                        foreach (['img', 'show_img', 'show_img2'] as $field) {
+                            $path = $gift->$field ?? null;
+                            $gift->{$field . '_file'} = ($path === null || trim((string) $path) === '')
+                                ? null
+                                : (str_starts_with((string) $path, 'http') ? 'url' : $disk->exists((string) $path));
+                        }
+
+                        return $gift;
+                    });
+            } catch (\Throwable $e) {
+                $body['gifts_catalog_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
