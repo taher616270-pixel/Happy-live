@@ -24,7 +24,16 @@ class ItemRankTopThree extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
+    // The whole column is the tap target: the name/standing under the
+    // frame sit outside the picture stack, and tapping them did nothing.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (userEntity != null && userEntity?.userId != 0) {
+          showRoomProfileCard(context, '${userEntity?.userId}');
+        }
+      },
+      child: Stack(
       alignment: Alignment.topCenter,
       children: [
         GestureDetector(
@@ -109,6 +118,7 @@ class ItemRankTopThree extends StatelessWidget {
           ),
         ),
       ],
+      ),
     );
   }
 }

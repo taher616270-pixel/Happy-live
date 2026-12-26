@@ -13,6 +13,7 @@ import 'package:general/src/core/widgets/home_actions_row.dart';
 import 'package:general/src/core/user_data/user_data_bloc.dart';
 import 'package:general/src/features/room/presentation/home_rooms/bloc/home_bloc.dart';
 import 'package:general/src/features/room/presentation/home_rooms/view/room_card_body.dart';
+import 'package:general/src/features/room/presentation/home_rooms/view/top_three_room_body.dart';
 import 'package:general/src/features/room/presentation/home_rooms/view/room_country_sheet.dart';
 import 'package:general/src/features/room/room_colors.dart';
 
@@ -412,6 +413,7 @@ class _PopularBody extends StatelessWidget {
                               prev.isPaginatingPopular != curr.isPaginatingPopular,
                           builder: (context, state) => RoomsWithCarouselGrid(
                             key: const ValueKey("recommend-key"),
+                            podium: true,
                             rooms: state.popular,
                             reqState: state.reqStatePopular,
                             scrollable: true,
@@ -813,6 +815,10 @@ class RoomsWithCarouselGrid extends StatelessWidget {
   final String? type;
   final bool isPaginating;
 
+  /// Popular only: the TOP podium is its own section above the grid,
+  /// as in the classic body; Friends/Multi-PK keep their grid as drawn.
+  final bool podium;
+
   const RoomsWithCarouselGrid({
     super.key,
     required this.rooms,
@@ -822,6 +828,7 @@ class RoomsWithCarouselGrid extends StatelessWidget {
     this.controller,
     this.type,
     this.isPaginating = false,
+    this.podium = false,
   });
 
   // Cache grid delegates to avoid recreation
@@ -842,9 +849,11 @@ class RoomsWithCarouselGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final count = rooms.length;
+    final podiumCount = podium ? (count < 3 ? count : 3) : 0;
+    final rest = count - podiumCount;
     const firstGridCount = RoomHomeLayout.middleAfter;
-    final firstItemCount = count >= firstGridCount ? firstGridCount : count;
-    final secondItemCount = count > firstGridCount ? count - firstGridCount : 0;
+    final firstItemCount = rest >= firstGridCount ? firstGridCount : rest;
+    final secondItemCount = rest > firstGridCount ? rest - firstGridCount : 0;
 
     // Use single BlocBuilder wrapping all room cards instead of per-item
     return BlocBuilder<FetchUserDataBloc, FetchUserDataState>(
@@ -882,7 +891,13 @@ class RoomsWithCarouselGrid extends StatelessWidget {
                 ),
               ),
 
-            // First grid (top 4 rooms with SVGA)
+            if (podiumCount > 0 && reqState.isLoaded)
+              SliverToBoxAdapter(
+                child: TopThreeRoomBody(
+                    rooms: rooms.take(podiumCount).toList()),
+              ),
+
+            // First grid (the rooms under the podium, SVGA frames)
             if (firstItemCount > 0 && reqState.isLoaded)
               SliverPadding(
                 padding: context.paddingSymmetric(horizontal: 10),
@@ -890,14 +905,14 @@ class RoomsWithCarouselGrid extends StatelessWidget {
                   itemCount: firstItemCount,
                   gridDelegate: _firstGridDelegate,
                   itemBuilder: (context, index) {
-                    final room = rooms[index];
+                    final room = rooms[index + podiumCount];
                     return RepaintBoundary(
                       child: RoomCardBody(
                         key: ValueKey('audio_room_${room.id}'),
                         data: room,
                         isLoading: isLoaded,
                         isShowSVGA: true,
-                        rank: index + 1,
+                        rank: index + 1 + podiumCount,
                       ),
                     );
                   },
@@ -914,7 +929,7 @@ class RoomsWithCarouselGrid extends StatelessWidget {
                   itemCount: secondItemCount,
                   gridDelegate: _secondGridDelegate,
                   itemBuilder: (context, index) {
-                    final room = rooms[index + firstGridCount];
+                    final room = rooms[index + firstGridCount + podiumCount];
                     return RepaintBoundary(
                       child: RoomCardBody(
                         key: ValueKey('audio_room_${room.id}'),

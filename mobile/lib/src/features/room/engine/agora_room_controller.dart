@@ -253,9 +253,13 @@ class AgoraRoomController {
       );
     } catch (e) {
       debugPrint('[AgoraRoom] leave-microphone failed: $e');
-      return false;
+      // The seat row may already be gone server-side before a later error;
+      // fall through to the forced refresh instead of reporting failure
+      // while still drawn seated.
     }
-    await refreshSeats();
+    // Forced: an in-flight poll started before the leave would otherwise
+    // be joined and redraw the seat occupied.
+    await refreshSeats(force: true);
     try {
       await _engine?.muteLocalAudioStream(true);
       await _engine?.updateChannelMediaOptions(const ChannelMediaOptions(
@@ -269,7 +273,9 @@ class AgoraRoomController {
     isMicEnabled.value = false;
     canPublish.value = false;
     _publisher = false;
-    return true;
+    // Server truth, not optimism: still seated after a forced refresh
+    // means the leave really was refused and the sheet says so.
+    return _myUid == null || seatIndexOf(_myUid!.toString()) < 0;
   }
 
   Future<void> setMicrophoneEnabled(bool enabled) async {
@@ -278,13 +284,14 @@ class AgoraRoomController {
     isMicEnabled.value = enabled;
   }
 
-  Future<void> refreshSeats() async {
+  Future<void> refreshSeats({bool force = false}) async {
     final roomId = _roomId;
     if (roomId == null) return;
     try {
       final response = await di<DioFactory>().get(
         '${EndPoints.baseURL}/agora/room-state',
         queryParameters: {'room_id': roomId},
+        forceRefresh: force,
       );
       final body = response.data;
       final data = body is Map ? body['data'] : null;

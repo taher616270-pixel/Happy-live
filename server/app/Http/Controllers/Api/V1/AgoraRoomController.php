@@ -321,8 +321,11 @@ class AgoraRoomController extends Controller
 
     private function room(int $roomId)
     {
-        $columns = ['id'];
-        foreach (['owner_id', 'mode', 'writing_disabled', 'is_comments_closed'] as $column) {
+        // The signed module's owner column is rooms.uid (owner() belongsTo
+        // on uid); there is no maintained owner_id, so reading it made
+        // every owner an audience with no powers in this layer.
+        $columns = ['id', 'uid as owner_id'];
+        foreach (['mode', 'writing_disabled', 'is_comments_closed'] as $column) {
             if (Schema::hasColumn('rooms', $column)) {
                 $columns[] = $column;
             }

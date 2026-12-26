@@ -168,8 +168,12 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
           image: RoomAssets.micMode,
           needsEngine: true,
           // the owner; an admin too when a scene mode can run here (it is the only mode an admin changes)
+          // ownerId is captured when the bottom bar builds, before
+          // enter_room lands; roomData carries the same owner from the
+          // entry response, so either match shows the owner's tool.
           isVisible: (context, widget) =>
               widget.ownerId == widget.userId ||
+              widget.roomData.ownerId?.toString() == widget.userId ||
               (RoomSession.instance.adminsInRoom.containsKey(widget.userId) &&
                   roomSceneModes.visible().any((m) => m.available(widget.roomData.id.toString()))),
           onTap: () {
@@ -180,7 +184,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
             showAppBottomSheet(ctx, bare: true, child: ChooseModeRoom(
                 roomId: roomId,
                 modeRoom: widget.roomData.mode.toString(),
-                ownerId: widget.ownerId,
+                ownerId: widget.roomData.ownerId?.toString() ?? widget.ownerId,
                 userId: widget.userId,
               ),
             );

@@ -151,6 +151,7 @@ class _RankingTabBody extends StatelessWidget {
                   standing:
                       usersRank?.userEntity.standing ?? const RoomTopStanding(),
                   index: index,
+                  userId: usersRank?.userEntity.userId,
                 ),
               ),
             ],

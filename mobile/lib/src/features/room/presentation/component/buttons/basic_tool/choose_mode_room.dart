@@ -27,7 +27,13 @@ import 'package:general/src/features/room/room.dart';
 /// تفضى. والمنتقي في الحالة دي بيفتح والمختار فيه هو الافتراضي
 /// ([effectiveModeId])، مش وضع مش موجود في القائمة.
 List<UTDRoomMode> visibleRoomModes(List<UTDRoomMode> modes) {
-  return modes.where((m) => RoomPanel.isModeEnabled(m.id)).toList();
+  final visible = modes.where((m) => RoomPanel.isModeEnabled(m.id)).toList();
+  // The classic layout is the room's own shape and the panel cannot lock
+  // it; a stale cached active-modes list must not empty the picker.
+  if (visible.isEmpty) {
+    return modes.where((m) => m.id == '3').toList();
+  }
+  return visible;
 }
 
 /// الوضع اللي المنتقي يعلّمه كمختار.

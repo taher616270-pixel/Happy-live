@@ -8,12 +8,22 @@ part of 'package:general/src/features/room/presentation/component/room_header/ra
 class _UserProfileBody extends StatelessWidget {
   final RoomTopStanding standing;
   final int index;
-  const _UserProfileBody({required this.standing, required this.index});
+  final int? userId;
+  const _UserProfileBody(
+      {required this.standing, required this.index, this.userId});
 
   @override
   Widget build(BuildContext context) {
 
-    return Container(
+    // Same profile card as every other row on this board; the bar had
+    // no tap handler at all, so tapping yourself did nothing.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        final id = userId ?? MyDataModel.getInstance().id ?? 0;
+        if (id > 0) showRoomProfileCard(context, '$id');
+      },
+      child: Container(
       height: 80.h,
       padding: context.paddingSymmetric(horizontal: 20),
       decoration:  BoxDecoration(
@@ -68,6 +78,7 @@ class _UserProfileBody extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }
