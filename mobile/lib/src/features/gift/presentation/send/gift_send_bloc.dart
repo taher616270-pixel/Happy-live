@@ -149,7 +149,7 @@ class GiftSendBloc extends Bloc<GiftSendEvent, GiftSendState> {
   /// frame of this same send does not draw it a second time ([GiftSelfHeal.markDrawnLocally]).
   static void drawForSender(GiftsEntity? gift, String nonce) {
     GiftSelfHeal.instance.markDrawnLocally(nonce);
-    GiftController().playLocal(pathGift: gift?.showImg ?? '', giftType: gift?.giftType ?? '', nonce: nonce);
+    GiftController().playLocal(pathGift: (gift?.showImg?.isNotEmpty ?? false) ? gift!.showImg! : (gift?.showImg2 ?? ''), giftType: gift?.giftType ?? '', nonce: nonce);
   }
 
   /// Draw the gift from what the sender itself knows.
@@ -160,7 +160,7 @@ class GiftSendBloc extends Bloc<GiftSendEvent, GiftSendState> {
   void _render(GiftSendRequest request, String? placeTotal) {
     final gift = request.gift;
     GiftController().playLocal(
-      pathGift: gift?.showImg ?? '',
+      pathGift: (gift?.showImg?.isNotEmpty ?? false) ? gift!.showImg! : (gift?.showImg2 ?? ''),
       giftType: gift?.giftType ?? '',
       accumulatedPrice: placeTotal ?? '',
     );

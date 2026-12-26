@@ -116,7 +116,19 @@ class GiftQueueItem {
 
   /// Resolved [ShowGiftType] for bloc events.
   ShowGiftType get showGiftType {
-    switch (giftType) {
+    // The server's type is authoritative when it names a player; a missing
+    // or unknown type (null arrives as "null") falls back to the file's own
+    // extension instead of silently drawing an SVGA as a still picture.
+    var type = giftType.trim().toLowerCase();
+    if (!const {'mp4', 'svga', 'zz', 'zzz', 'vap', 'alpha'}.contains(type)) {
+      final path = pathGift.split('?').first.toLowerCase();
+      if (path.endsWith('.svga') || path.endsWith('.zz') || path.endsWith('.zzz')) {
+        type = 'svga';
+      } else if (path.endsWith('.mp4')) {
+        type = 'mp4';
+      }
+    }
+    switch (type) {
       case 'mp4':
         return ShowGiftType.mp4;
       case 'svga':

@@ -40,3 +40,11 @@ span.pnl-pi > .svga-player {
     opacity: .75;
     font-size: 12px;
 }
+
+/* the poster a product picture shows in its stage until it holds one of the places to play */
+.pnl-anim__poster {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+}

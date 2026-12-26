@@ -86,7 +86,14 @@ Route::get('/health', function () {
     // this deploy's install marker/lock exist, and the install log tail.
     if (request()->boolean('diag')) {
         try {
-            $body['voice_rooms_refusal'] = \App\Features\FeatureRegistry::make()->failed()['VoiceRooms'] ?? null;
+            $failed = \App\Features\FeatureRegistry::make()->failed();
+            $body['voice_rooms_refusal'] = $failed['VoiceRooms'] ?? null;
+            $body['animated_media_refusal'] = $failed['AnimatedMedia'] ?? null;
+            $body['animated_media_assets'] = [
+                'js' => is_file(public_path('js/animated-media.js')),
+                'css' => is_file(public_path('css/animated-media.css')),
+                'svga_player' => is_file(public_path('vendor/svgaplayerweb/svga.min.js')),
+            ];
         } catch (\Throwable $e) {
             $body['voice_rooms_refusal'] = get_class($e) . ': ' . $e->getMessage();
         }

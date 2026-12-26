@@ -39,6 +39,15 @@ final class AgoraGiftFrame
             $room = DB::table('rooms')->where('id', $roomId)->first();
             $session = $room !== null && isset($room->session) ? $room->session : 0;
             $total = $sent->total;
+            // Normalize the animation type the way the app's player reads
+            // it: lower-case, and from the file extension when the row's
+            // type is missing or unknown (an SVGA typed null drew still).
+            $showGift = ($gift->show_img ?? null) ?: ($gift->show_img2 ?? null);
+            $giftType = strtolower(trim((string) ($gift->image_type ?? '')));
+            if (! in_array($giftType, ['mp4', 'svga', 'zz', 'zzz', 'vap', 'alpha'], true)) {
+                $ext = strtolower(pathinfo(parse_url((string) $showGift, PHP_URL_PATH) ?? '', PATHINFO_EXTENSION));
+                $giftType = in_array($ext, ['svga', 'zz', 'zzz', 'mp4'], true) ? $ext : $giftType;
+            }
             $frame = [
                 'messageContent' => [
                     'message' => 'showGifts',
@@ -48,8 +57,8 @@ final class AgoraGiftFrame
                     'send_id' => $senderId,
                     'receiver_id' => array_values(array_map('strval', $sent->receiverIds ?? [])),
                     'coins' => (string) ($sender->coin_balance ?? ''),
-                    'type' => $gift->image_type ?? null,
-                    'showGift' => ($gift->show_img ?? null) ?: ($gift->show_img2 ?? null),
+                    'type' => $giftType !== '' ? $giftType : null,
+                    'showGift' => $showGift,
                     'gift_price' => function_exists('numToString') ? numToString($session) : (string) $session,
                     'room_rank' => function_exists('numToString') ? numToString($session) : (string) $session,
                     'userGiftTP' => (int) $total,
