@@ -155,8 +155,11 @@ Route::get('/health', function () {
                         $columns[] = $extra;
                     }
                 }
-                $disk = \Illuminate\Support\Facades\Storage::disk(config('filesystems.default'));
+                // panel uploads land on the admin disk (storage/app/public, served at /storage), not the default local disk
+                $disk = \Illuminate\Support\Facades\Storage::disk('admin');
                 $body['storage_driver'] = config('filesystems.default');
+                $body['storage_symlink'] = is_link(public_path('storage'));
+                $body['storage_files'] = $disk->exists('files') ? array_slice($disk->files('files'), 0, 50) : [];
                 $body['gifts_catalog'] = $db::table('gifts')->orderBy('id')->get($columns)
                     ->map(function ($gift) use ($disk) {
                         foreach (['img', 'show_img', 'show_img2'] as $field) {
