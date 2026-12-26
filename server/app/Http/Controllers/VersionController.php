@@ -317,6 +317,10 @@ class VersionController extends Controller
             'terms_of_service_en' => \App\Support\LegalDocuments::textFor('terms_of_service', 'en'),
             // developer switch (panel: For Developers > App Kit Library): the app shows its kit library row in the Me page while true
             'app_kit_library' => \App\Admin\Controllers\AppKitLibraryController::enabled(),
+            // The Agora voice layer's public project id (empty = the layer is
+            // off and rooms keep the UTD engine). The App Certificate is a
+            // server secret and is never sent.
+            'agora_app_id' => (string) config('agora.app_id', ''),
             // {language code: version of that language's app texts}: the app fetches /api/i18n/delta/{code}?since=<its version> when one differs
             'i18n_versions' => (object) \App\Support\I18n\AppBundle::versions(),
             // the icons the admin uploaded in place of the app's own {key: link} (the others are the pictures bundled in the app) and their version

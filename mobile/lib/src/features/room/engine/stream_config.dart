@@ -1,3 +1,5 @@
+import 'package:general/src/features/room/engine/agora_config.dart';
+
 /// UTD Stream room project id and host. They come only from the backend
 /// (admin panel -> DB -> `/config/settings`); the dart-define default is an
 /// optional test-build injection. There is no app key: the room's token comes
@@ -21,5 +23,7 @@ class StreamConfig {
     if (id is String && id.isNotEmpty) appId = id;
     final streamHost = json['utd_stream_host'];
     if (streamHost is String && streamHost.isNotEmpty) host = streamHost;
+    // The same settings answer carries the Agora layer's public project id.
+    AgoraConfig.applyFromSettings(json);
   }
 }

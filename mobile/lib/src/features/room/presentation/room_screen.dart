@@ -24,6 +24,9 @@ import 'package:audio_session/audio_session.dart';
 import 'package:general/src/core/utils/permission_request.dart';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/engine/stream_config.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
+import 'package:general/src/features/room/presentation/agora_room_body.dart';
 import 'package:general/src/features/room/engine/stream_bearer_refresher.dart';
 import 'package:general/src/features/room/engine/stream_token_service.dart';
 import 'package:general/src/features/room/presentation/room_minimizer.dart';
@@ -399,6 +402,7 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
     _connTrace?.dispose();
     _unwatchSeatGrid();
     _engine.dispose();
+    if (AgoraConfig.isConfigured) AgoraRoomController.instance.leave();
     _audioDevicesSub?.cancel();
     runRoomSessionListeners((hook) => hook.onScreenClosed?.call());
     RoomMediaSyncs.current.refreshNowPlaying();
@@ -489,7 +493,34 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
           child: Stack(
             children: [
               Positioned.fill(
-                child: UTDAudioRoom(
+                child: AgoraConfig.isConfigured
+                    ? AgoraRoomBody(
+                        roomId: widget.roomId,
+                        ownerId: (widget.ownerId.isNotEmpty && widget.ownerId != '0')
+                            ? widget.ownerId
+                            : RoomData.instance.room.ownerId.toString(),
+                        mode: _entryMode(),
+                        header: KeyedSubtree(
+                          key: _headerKey,
+                          child: RoomHeader(
+                            imageColorEntity: RoomData.instance.room.ownerImageColor,
+                            specialIdImage: RoomData.instance.room.ownerSpecialId ?? "",
+                          ),
+                        ),
+                        specialIdImage: widget.specialIdImage,
+                        imageColorEntity: widget.imageColorEntity,
+                        giftButtonCallBack: () {
+                          Places.call('gift.open', {
+                            'context': mainContext,
+                            'target': {'userId': ''},
+                            'transport': RoomGiftTransport(
+                              placeId: RoomData.instance.room.id.toString(),
+                              ownerId: RoomData.instance.room.ownerId.toString(),
+                            ).values,
+                          });
+                        },
+                      )
+                    : UTDAudioRoom(
                   key: ValueKey('room-engine-${_engine.attempt}'),
             // UTD Stream project id (a public identifier). The kit (4.0) holds no
             // app key and mints nothing: the token comes from tokenProvider
@@ -880,14 +911,14 @@ class RoomScreenState extends State<RoomScreen> with TickerProviderStateMixin {
             modes: buildRoomModes(),
                 ),
               ),
-              RoomEngineOverlay(
+              if (!AgoraConfig.isConfigured) RoomEngineOverlay(
                 state: _engine,
                 mode: _entryMode(),
                 topOffset: _headerBottom,
                 onRetry: _retryEngine,
                 bottomBar: const RoomOfflineBottomBar(),
               ),
-              RoomReconnectingBanner(controller: RoomData.instance.utdControllerNotifier, topOffset: _headerBottom),
+              if (!AgoraConfig.isConfigured) RoomReconnectingBanner(controller: RoomData.instance.utdControllerNotifier, topOffset: _headerBottom),
             ],
           ),
         ),

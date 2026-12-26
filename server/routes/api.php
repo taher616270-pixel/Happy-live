@@ -211,6 +211,14 @@ Route::prefix(config('app.api_prefix'))->group(function () {
             });
             Route::get('user-app-setting', [UserController::class, 'appSetting'])->middleware('http.cache');
 
+            // The Agora voice layer (base, beside the signed VoiceRooms module):
+            // the room's RTC token, signed with the App Certificate from the
+            // environment, and its seat state from the microphones table.
+            Route::prefix('agora')->group(function () {
+                Route::post('token', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'token']);
+                Route::get('room-state', [\App\Http\Controllers\Api\V1\AgoraRoomController::class, 'state']);
+            });
+
             Route::post('auth/logout', [UserController::class, 'logout']);
             // the app went to the background / was closed: not connected any more, at once
             Route::post('auth/offline', [UserController::class, 'offline']);

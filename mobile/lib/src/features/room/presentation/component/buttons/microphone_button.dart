@@ -1,6 +1,8 @@
 import 'package:general/src/features/room/room_controls_looks.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/room.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/core/utils/permission_request.dart';
 import '../../../../../core/index.dart';
 
@@ -9,6 +11,7 @@ class MicrophoneButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AgoraConfig.isConfigured) return _agoraButton(context);
     final media = RoomData.instance.utdController?.mediaController;
     // No controller yet (pre-connect / teardown): render a static muted icon
     // rather than subscribing to throwaway notifiers allocated per build.
@@ -54,6 +57,45 @@ class MicrophoneButton extends StatelessWidget {
                 } catch (e, s) {
                   Methods.recordNonFatal(e, s,
                       reason: 'MicrophoneButton.setMicrophoneEnabled');
+                  if (context.mounted) {
+                    AppToast.error(context, StringManager.someThingWentWrong.tr());
+                  }
+                }
+              },
+              child: _icon(isOn),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  /// The same button on the Agora layer: canPublish/isMicEnabled/setMicrophoneEnabled
+  /// mirror the kit media controller's surface.
+  Widget _agoraButton(BuildContext context) {
+    final agora = AgoraRoomController.instance;
+    return ValueListenableBuilder<bool>(
+      valueListenable: agora.canPublish,
+      builder: (context, canPublish, __) {
+        return ValueListenableBuilder<bool>(
+          valueListenable: agora.isMicEnabled,
+          builder: (context, micOn, __) {
+            final isOn = canPublish && micOn;
+            return InkWell(
+              onTap: () async {
+                if (!canPublish) return;
+                final targetState = !isOn;
+                if (targetState) {
+                  final status =
+                      await PermissionRequest.ask(Permission.microphone);
+                  if (!status.isGranted) return;
+                }
+                try {
+                  await agora.setMicrophoneEnabled(targetState);
+                  saveMicState(targetState);
+                } catch (e, s) {
+                  Methods.recordNonFatal(e, s,
+                      reason: 'MicrophoneButton.agoraSetMicrophoneEnabled');
                   if (context.mounted) {
                     AppToast.error(context, StringManager.someThingWentWrong.tr());
                   }

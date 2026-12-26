@@ -211,6 +211,9 @@ dependencies:
   # utd_media_client (the RTC engine of UTD Stream) resolves transitively from pub.dev.
   # Imported directly by the room; the live kit (its own feature) is imported `as live`.
   utd_audio_room_kit: ^4.2.1
+  # Agora RTC engine: the voice layer behind the room seats when the server
+  # configures it (agora_app_id); the UTD kit stays the fallback.
+  agora_rtc_engine: ^6.5.0
   utd_live_room_kit: ^4.0.4
   # Cut the length of a video in the preview (native trimmer, no ffmpeg) and take its first frame
   video_trimmer: ^5.0.0

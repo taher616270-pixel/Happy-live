@@ -9,6 +9,8 @@ import 'package:general/src/features/room/presentation/component/buttom_bar/room
 import 'package:general/src/features/room/presentation/gifts/transport/room_gift_transport.dart';
 import 'package:general/src/features/room/api.dart';
 import 'package:general/src/features/room/room.dart';
+import 'package:general/src/features/room/engine/agora_config.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 
 class ButtomBarWidget extends StatelessWidget {
   const ButtomBarWidget({super.key});
@@ -18,10 +20,11 @@ class ButtomBarWidget extends StatelessWidget {
   EnterRoomModel get _room => RoomData.instance.room;
   bool get _isOwner => _myData.id == _room.ownerId;
 
-  bool get _isOnSeat =>
-      RoomData.instance.utdController?.seatController
-          .isUserOnSeat(_myData.id.toString()) ??
-      false;
+  bool get _isOnSeat => AgoraConfig.isConfigured
+      ? AgoraRoomController.instance.isUserOnSeat(_myData.id.toString())
+      : RoomData.instance.utdController?.seatController
+              .isUserOnSeat(_myData.id.toString()) ??
+          false;
 
   @override
   Widget build(BuildContext context) {
@@ -33,11 +36,12 @@ class ButtomBarWidget extends StatelessWidget {
   }
 
   Widget _bar(BuildContext context) {
-    return ValueListenableBuilder<List<SeatState>>(
-      valueListenable:
-          RoomData.instance.utdController?.seatController.seats ??
-              ValueNotifier([]),
-      builder: (context, _, __) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        RoomData.instance.utdController?.seatController.seats,
+        AgoraRoomController.instance.seats,
+      ].whereType<Listenable>()),
+      builder: (context, _) {
         return RoomControlsLooked(
           builder: (context, pictureIcons) => ListenableBuilder(
             listenable: Look.changes,
