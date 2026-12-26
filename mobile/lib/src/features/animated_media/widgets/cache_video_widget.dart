@@ -142,12 +142,23 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
     File? videoFile;
 
     try {
+      // The web has no disk cache: dart:io File operations throw
+      // UnsupportedError there, so every mp4 gift silently failed to load
+      // and drew nothing. On the web the player streams the clip from its
+      // address instead, as CacheImageWidget already does for pictures.
+      if (kIsWeb) {
+        await _initializeVideoPlayer(
+          VideoPlayerController.networkUrl(Uri.parse(url)),
+        );
+        return;
+      }
+
       videoFile = await (CacheVideoWidget.fileResolver ?? _videoCacheManager.getCachedAsset)(url);
 
       if (_isDisposed) return;
 
       if (videoFile != null) {
-        await _initializeVideoPlayer(videoFile);
+        await _initializeVideoPlayer(VideoPlayerController.file(videoFile));
       } else {
         // The end-of-clip path below has always been gated; the two failure
         // paths were not, so an emoji or a profile background that could not be
@@ -173,7 +184,7 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
     }
   }
 
-  Future<void> _initializeVideoPlayer(File videoFile) async {
+  Future<void> _initializeVideoPlayer(VideoPlayerController controller) async {
     // Replacing (emoji swap / url change): dispose the previous controller
     // BEFORE creating the new one so native players never accumulate.
     final old = _controller;
@@ -184,7 +195,6 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
       await old.dispose();
     }
 
-    final controller = VideoPlayerController.file(videoFile);
     try {
       await controller.initialize();
     } catch (_) {
@@ -198,7 +208,7 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
       return;
     }
 
-    CacheVideoWidget.applyPlaybackSettings(controller, isReels: widget.isReels, loop: widget.loop, playOnce: widget.playOnce, muted: widget.muted);
+    CacheVideoWidget.applyPlaybackSettings(controller, isReels: widget.isReels, loop: widget.loop, playOnce: widget.playOnce, muted: widget.muted || kIsWeb);
 
     _videoEnded = false;
     _controller = controller;

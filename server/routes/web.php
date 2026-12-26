@@ -72,7 +72,28 @@ Route::get('/images/gifts/{file}', function (string $file) {
     $data = base64_decode((string) @file_get_contents(base_path('app/Support/OwnerGiftFiles/' . $file . '.b64')));
     abort_if($data === '', 404);
 
-    return response($data, 200, ['Content-Type' => $types[$file], 'Cache-Control' => 'public, max-age=86400']);
+    // The web player streams the clip and asks for byte ranges; without a
+    // length and range answers it can stall before the first frame.
+    $size = strlen($data);
+    $headers = [
+        'Content-Type' => $types[$file],
+        'Cache-Control' => 'public, max-age=86400',
+        'Accept-Ranges' => 'bytes',
+    ];
+    $range = (string) request()->header('Range', '');
+    if (preg_match('/^bytes=(\d*)-(\d*)$/', trim($range), $m) && ($m[1] !== '' || $m[2] !== '')) {
+        $start = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
+        $end = $m[1] === '' || $m[2] === '' ? $size - 1 : min($size - 1, (int) $m[2]);
+        abort_if($start >= $size || $start > $end, 416, '', ['Content-Range' => 'bytes */' . $size]);
+        $slice = substr($data, $start, $end - $start + 1);
+        $headers['Content-Range'] = "bytes {$start}-{$end}/{$size}";
+        $headers['Content-Length'] = (string) strlen($slice);
+
+        return response($slice, 206, $headers);
+    }
+    $headers['Content-Length'] = (string) $size;
+
+    return response($data, 200, $headers);
 })->where('file', '[A-Za-z0-9._-]+')->withoutMiddleware('web')->name('owner-gift.file');
 
 Route::get('/images/special_message.svga', function () {
