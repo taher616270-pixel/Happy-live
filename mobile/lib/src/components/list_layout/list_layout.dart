@@ -9,7 +9,10 @@ abstract final class ListLayout {
   const ListLayout._();
 
   static const String _serverKey = 'is_show_grid_view';
-  static const String _boxKey = 'is_show_grid_view';
+  // Only an explicit toggle is a user choice. The server seed used to be saved under the old key,
+  // so a browser seeded while the panel said grid kept hiding the podium forever after the panel
+  // switched back to rows; that seeded value is ignored now.
+  static const String _boxKey = 'is_show_grid_view_user';
 
   static bool _isGrid = false;
 
@@ -21,7 +24,6 @@ abstract final class ListLayout {
   static void _apply(dynamic raw) {
     final saved = HiveManager().getData<bool>(KeysManager.USER_BOX, _boxKey);
     final server = parseValue<bool>(raw, false);
-    if (saved == null) HiveManager().saveData(KeysManager.USER_BOX, _boxKey, server);
     _isGrid = saved ?? server;
   }
 
