@@ -84,7 +84,7 @@ Route::get('/health', function () {
     // ?diag=1: why the rooms tab is gone, without shell access to the host:
     // the registry refusal for VoiceRooms (null when it registered), whether
     // this deploy's install marker/lock exist, and the install log tail.
-    if (request()->boolean('diag')) {
+    if (request()->integer('diag') >= 1) {
         try {
             $failed = \App\Features\FeatureRegistry::make()->failed();
             $body['voice_rooms_refusal'] = $failed['VoiceRooms'] ?? null;
