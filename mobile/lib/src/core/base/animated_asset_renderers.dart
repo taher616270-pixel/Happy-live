@@ -30,6 +30,7 @@ class AnimatedAssetRequest {
     this.onFinished,
     this.muted = false,
     this.soundOnce = false,
+    this.hideGridKeys = false,
     this.type,
     this.bytes,
   });
@@ -61,6 +62,10 @@ class AnimatedAssetRequest {
   /// Sound for the first pass only: a looping clip goes silent once it has
   /// played through and keeps moving. Ignored when [muted] or one-shot.
   final bool soundOnce;
+
+  /// Hide the grid frame's inner keys (room card ring only; the TOP
+  /// podium frame keeps every key whatever the layout toggle says).
+  final bool hideGridKeys;
 
   /// The name the backend gave the asset (`anim_type` / `image_type`), when it said.
   final String? type;

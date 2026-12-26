@@ -55,6 +55,7 @@ class RoomCardSvgaRing extends StatelessWidget {
             assetPath: asset,
             fit: BoxFit.fill,
             pauseWhenHidden: true,
+            hideGridKeys: true,
           )),
         ),
       ),

@@ -23,10 +23,11 @@ class BasicToolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         if (ConnectivityService().isConnected == true) {
-          showAppBottomSheet(context, bare: true, child: BasicToolDialog(
+          showAppBottomSheet(navKey.currentContext ?? context, bare: true, child: BasicToolDialog(
               ownerId: ownerId,
               userId: myDataModel.id.toString(),
               isOnMic: isOnMic,

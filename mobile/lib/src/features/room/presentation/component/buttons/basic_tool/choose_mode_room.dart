@@ -52,22 +52,30 @@ String effectiveModeId(List<UTDRoomMode> visible, String currentModeId) {
 class ChooseModeRoom extends StatelessWidget {
   final String roomId;
   final String modeRoom;
+  final String? ownerId;
+  final String? userId;
   // The cinema and the PK are presented here as extra "modes": each addon draws its own card through the room's mode-card place.
   const ChooseModeRoom({
     required this.modeRoom,
     required this.roomId,
+    this.ownerId,
+    this.userId,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final controller = RoomData.instance.utdController;
-    final agoraActive =
-        AgoraConfig.isConfigured && AgoraRoomController.instance.isActive;
+    final agoraActive = AgoraConfig.isConfigured;
     if (controller == null && !agoraActive) return const SizedBox.shrink();
 
     // An admin (not the owner) changes only a scene mode: the seat layouts and the addons' cards are the owner's.
-    final owner = RoomSession.instance.roomOrNull?.ownerId?.toString() == MyDataModel.getInstance().id?.toString();
+    // The identity the tools sheet already gated on, not a session stub
+    // that may still hold the previous room under Agora.
+    final owner = ownerId != null && userId != null
+        ? ownerId == userId
+        : RoomSession.instance.roomOrNull?.ownerId?.toString() ==
+            MyDataModel.getInstance().id?.toString();
     final allModes = !owner
         ? const <UTDRoomMode>[]
         : visibleRoomModes(

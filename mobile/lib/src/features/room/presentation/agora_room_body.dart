@@ -11,6 +11,7 @@ import 'package:general/src/features/room/presentation/component/seat_config/loc
 import 'package:general/src/features/room/presentation/component/seat_config/seat_avatar_widget.dart';
 import 'package:general/src/features/room/presentation/component/widgets/seat_options_sheet.dart';
 import 'package:general/src/features/room/room.dart';
+import 'package:general/src/features/room/room_stage_looks.dart';
 import 'package:utd_audio_room_kit/utd_audio_room_kit.dart';
 
 /// The room body on the Agora voice layer: the room's own widgets in the
@@ -141,7 +142,11 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
               widget.header,
               if (_mode != null) _seats(context, _mode!),
               const Expanded(child: TabbedMessagesView()),
-              const ButtomBarWidget(),
+              // Reserve the bar's place; the bar itself is drawn last,
+              // above the foreground, as the kit composes its slots —
+              // the foreground side column otherwise swallows the taps
+              // at the bar's end (mail / tools).
+              SizedBox(height: (roomBottomBarStyle?.occupied ?? 52).h),
             ],
           ),
         ),
@@ -150,6 +155,15 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
           specialIdImage: widget.specialIdImage,
           isAudioRoom: true,
           giftButtonCallBack: widget.giftButtonCallBack,
+        ),
+        const Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: Material(
+            type: MaterialType.transparency,
+            child: ButtomBarWidget(),
+          ),
         ),
         _connectionBanner(context),
       ],

@@ -234,7 +234,10 @@ class AgoraRoomController {
     }
     await refreshSeats();
     // The publisher token rides inside the media options (see _publishFromSeat).
-    return _publishFromSeat();
+    await _publishFromSeat();
+    // Seated is the server's truth: a slow publish must not report
+    // "could not take the seat" to someone already on it.
+    return _myUid != null && seatIndexOf(_myUid!.toString()) >= 0;
   }
 
   Future<bool> leaveSeat() async {

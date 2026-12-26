@@ -33,6 +33,9 @@ class ShowSVGA extends StatefulWidget {
   /// Ignored when [muted].
   final bool soundOnce;
 
+  /// Hide the grid frame's inner keys; only the room card ring asks.
+  final bool hideGridKeys;
+
   const ShowSVGA({
     super.key,
     this.width,
@@ -48,6 +51,7 @@ class ShowSVGA extends StatefulWidget {
     this.pauseWhenHidden = false,
     this.muted = false,
     this.soundOnce = false,
+    this.hideGridKeys = false,
   });
 
   @override
@@ -231,7 +235,7 @@ class ShowSVGAState extends State<ShowSVGA> with TickerProviderStateMixin {
   }
 
   void _hiddenSomeKeys() {
-    if (ListLayout.isGrid) {
+    if (widget.hideGridKeys && ListLayout.isGrid) {
       animationController.videoItem?.dynamicItem
           .setHidden(true, "img_2103121722");
       animationController.videoItem?.dynamicItem.setHidden(true, "img_19");

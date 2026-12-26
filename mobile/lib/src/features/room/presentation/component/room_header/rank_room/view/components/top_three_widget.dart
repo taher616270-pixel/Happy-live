@@ -44,7 +44,7 @@ class TopThreeWidget extends StatelessWidget {
             left: -15.h,
             bottom: 10.h,
             child: ItemRankTopThree(
-              userEntity: usersEntity.length > 2 ? usersEntity[1] : null,
+              userEntity: usersEntity.length > 1 ? usersEntity[1] : null,
               frameImage: RoomAssets.helRoomRank2,
               isRoom: true,
               isRoomRank: isRoomank,

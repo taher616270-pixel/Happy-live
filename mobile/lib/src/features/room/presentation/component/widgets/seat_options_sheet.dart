@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/room_colors.dart';
 import 'package:general/src/core/index.dart';
@@ -235,12 +236,16 @@ Future<void> _takeSeat(int index, String userId, BuildContext context) async {
   if (AgoraConfig.isConfigured) {
     // Microphone permission inside the tap (iOS Safari gesture rule), then
     // the same order as the kit: seat on the server, publisher token, mic.
-    final status = await PermissionRequest.ask(Permission.microphone);
-    if (!status.isGranted) {
-      if (context.mounted) {
-        AppToast.error(context, StringManager.someThingWentWrong.tr());
+    // On web permission_handler cannot grant the microphone and its
+    // failure reads as a refusal; Agora's publish asks the browser itself.
+    if (!kIsWeb) {
+      final status = await PermissionRequest.ask(Permission.microphone);
+      if (!status.isGranted) {
+        if (context.mounted) {
+          AppToast.error(context, StringManager.someThingWentWrong.tr());
+        }
+        return;
       }
-      return;
     }
     final ok = await AgoraRoomController.instance.takeSeat(index);
     if (!ok && context.mounted) {

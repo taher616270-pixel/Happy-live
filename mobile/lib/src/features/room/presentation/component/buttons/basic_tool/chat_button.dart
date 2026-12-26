@@ -15,10 +15,17 @@ class ChatButton extends StatelessWidget {
     final chat = Places.entry('chats.open', 'chats');
     final unreadCount = chat?.get<ValueListenable<int>>('unreadCount');
     if (unreadCount == null) return const SizedBox.shrink();
-    return InkWell(
-      onTap: () => chat
-          ?.get<Future<void> Function(BuildContext, bool)>('openInbox')
-          ?.call(context, true),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        final open = chat
+            ?.get<Future<void> Function(BuildContext, bool)>('openInbox');
+        if (open == null) {
+          AppToast.error(context, StringManager.someThingWentWrong.tr());
+          return;
+        }
+        open(navKey.currentContext ?? context, true);
+      },
       child: ValueListenableBuilder<int>(
         valueListenable: unreadCount,
         builder: (context, unread, _) {

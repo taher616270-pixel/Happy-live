@@ -180,6 +180,8 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
             showAppBottomSheet(ctx, bare: true, child: ChooseModeRoom(
                 roomId: roomId,
                 modeRoom: widget.roomData.mode.toString(),
+                ownerId: widget.ownerId,
+                userId: widget.userId,
               ),
             );
           },
@@ -314,8 +316,28 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
         !roomPictureIcons &&
         !widget.engineOffline;
 
+    // One addon tile that assumes the UTD controller must never blank
+    // the whole sheet on the Agora layer.
+    bool safeVisible(bool Function() check) {
+      try {
+        return check();
+      } catch (e) {
+        debugPrint('[BasicTools] visibility failed: $e');
+        return false;
+      }
+    }
+
+    Widget? safeBuild(Widget? Function() build) {
+      try {
+        return build();
+      } catch (e) {
+        debugPrint('[BasicTools] tile build failed: $e');
+        return null;
+      }
+    }
+
     final tools = _getAudioToolConfigs()
-        .where((tool) => tool.isVisible(context, widget))
+        .where((tool) => safeVisible(() => tool.isVisible(context, widget)))
         .toList();
     // Tools other features put in this sheet (games, lucky box...), after ours.
     final sceneRoom = RoomSceneContext(
@@ -325,7 +347,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
     );
     final extraTools = roomTools
         .visible()
-        .where((t) => t.placement == RoomToolPlacement.sheet && (t.visibleWhen?.call(context, sceneRoom) ?? true))
+        .where((t) => t.placement == RoomToolPlacement.sheet && safeVisible(() => t.visibleWhen?.call(context, sceneRoom) ?? true))
         .toList();
     // The compact bottom bar (the mico room) keeps only the field, the chat, the microphone, the tools and the gift: the buttons addons put in the bar
     // (games, dice, emoji, PK...) are tiles here, after the tools. Any other bar puts here the buttons it has no room for: the ones that keep
@@ -335,11 +357,11 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
     final moved = compact ? const <InternalSlot<RoomBarButton>>[] : roomBarMovedToSheet();
     final leadTiles = <Widget>[
       for (final e in moved.where((e) => e.builder.keepsBarPlace))
-        if (e.builder.build(context, viewer) case final w?) RoomBarMovedTile(child: w),
+        if (safeBuild(() => e.builder.build(context, viewer)) case final w?) RoomBarMovedTile(child: w),
     ];
     final barButtons = <Widget>[
       for (final e in compact ? roomBarButtonSlot.visible().where((e) => !e.builder.staysInCompactBar) : moved.where((e) => !e.builder.keepsBarPlace))
-        if (e.builder.build(context, viewer) case final w?) w,
+        if (safeBuild(() => e.builder.build(context, viewer)) case final w?) w,
     ];
 
     return Container(
@@ -403,7 +425,7 @@ class _BasicToolDialogState extends State<BasicToolDialog> {
                     } else if (index >= tools.length + (hasSpeaker ? 1 : 0)) {
                       final extra = extraTools[
                           index - tools.length - (hasSpeaker ? 1 : 0)];
-                      final built = extra.builder(context, sceneRoom);
+                      final built = safeBuild(() => extra.builder(context, sceneRoom)) ?? const SizedBox.shrink();
                       if (!widget.engineOffline || !extra.needsEngine) return built;
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,

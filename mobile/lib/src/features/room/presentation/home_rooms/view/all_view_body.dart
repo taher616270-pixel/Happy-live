@@ -57,12 +57,15 @@ class _AllViewBodyState extends State<AllViewBody>
     // Country selection drives an in-place filter: when a country is selected
     // the body shows the filtered rooms + country banners, otherwise it shows
     // the popular rooms + home banners (same layout, switched data source).
-    return ValueListenableBuilder<Map<String, Object?>?>(
-      valueListenable: PlaceValue.listenable<Map<String, Object?>>('country.picker', 'selected'),
-      builder: (context, selectedCountry, _) {
-        final hasCountryFilter = selectedCountry != null;
-        return _buildBody(context, hasCountryFilter, selectedCountry);
-      },
+    return ValueListenableBuilder<bool>(
+      valueListenable: ListLayout.isGridListenable,
+      builder: (context, _, __) => ValueListenableBuilder<Map<String, Object?>?>(
+        valueListenable: PlaceValue.listenable<Map<String, Object?>>('country.picker', 'selected'),
+        builder: (context, selectedCountry, _) {
+          final hasCountryFilter = selectedCountry != null;
+          return _buildBody(context, hasCountryFilter, selectedCountry);
+        },
+      ),
     );
   }
 

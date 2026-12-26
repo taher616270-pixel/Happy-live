@@ -28,6 +28,7 @@ class ItemRankTopThree extends StatelessWidget {
       alignment: Alignment.topCenter,
       children: [
         GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: () {
             if (userEntity != null && userEntity?.userId != 0) {
               showRoomProfileCard(context, '${userEntity?.userId}');
@@ -46,16 +47,19 @@ class ItemRankTopThree extends StatelessWidget {
                 isAsset: true,
                 boxFit: BoxFit.cover,
               ),
-              ShowSVGA(
+              IgnorePointer(
+                child: ShowSVGA(
                 svgaAssetPath: frameImage,
                 height: isUpper ? 160.h : 100,
                 width: isUpper ? 320.w : 130.w,
                 fit: BoxFit.fill,
+                ),
               ),
             ],
           ),
         ),
-        Container(
+        IgnorePointer(
+          child: Container(
           width: 170.w,
           margin: context.paddingSymmetric(horizontal: 3),
           padding: context.paddingSymmetric(horizontal: 7),
@@ -101,6 +105,7 @@ class ItemRankTopThree extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         ),
       ],

@@ -81,6 +81,7 @@ class AnimationPlayerModule implements FeatureModule {
           pauseWhenHidden: r.pauseWhenHidden,
           muted: r.muted,
           soundOnce: r.soundOnce,
+          hideGridKeys: r.hideGridKeys,
         ),
       ))
       ..register(AnimatedAssetRenderer(

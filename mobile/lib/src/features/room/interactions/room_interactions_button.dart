@@ -79,6 +79,7 @@ class RoomInteractionsButton extends StatelessWidget {
         // Stacked vertically (newest game styles on top), aligned above the bar.
         return Align(
           alignment: Alignment.bottomCenter,
+          heightFactor: 1,
           child: Padding(
             padding: EdgeInsets.only(bottom: AppSpace.lg.h, right: AppSpace.md.w, left: AppSpace.md.w),
             child: Column(

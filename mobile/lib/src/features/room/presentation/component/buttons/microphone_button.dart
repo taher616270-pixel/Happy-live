@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:general/src/features/room/room_controls_looks.dart';
 import 'package:general/src/features/room/room_assets.dart';
 import 'package:general/src/features/room/room.dart';
@@ -85,7 +86,7 @@ class MicrophoneButton extends StatelessWidget {
               onTap: () async {
                 if (!canPublish) return;
                 final targetState = !isOn;
-                if (targetState) {
+                if (targetState && !kIsWeb) {
                   final status =
                       await PermissionRequest.ask(Permission.microphone);
                   if (!status.isGranted) return;

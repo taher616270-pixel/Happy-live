@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show ValueNotifier;
 import 'package:general/src/core/base/payload_keys.dart';
 import 'package:general/src/core/utils/cache/hive_manager.dart';
 import 'package:general/src/core/utils/cache/keys_manager.dart';
@@ -18,22 +19,31 @@ abstract final class ListLayout {
 
   static bool get isGrid => _isGrid;
 
+  /// The same value, listenable: the app-check answer can land after the
+  /// list first built, and the layout must follow it without a reload.
+  static final ValueNotifier<bool> isGridListenable = ValueNotifier(false);
+
+  static void _set(bool value) {
+    _isGrid = value;
+    isGridListenable.value = value;
+  }
+
   /// The feature that offers the choice calls this once from its module.
   static void listen() => PayloadKeys.listen(_serverKey, _apply, restore: _restore, owner: 'list_layout');
 
   static void _apply(dynamic raw) {
     final saved = HiveManager().getData<bool>(KeysManager.USER_BOX, _boxKey);
     final server = parseValue<bool>(raw, false);
-    _isGrid = saved ?? server;
+    _set(saved ?? server);
   }
 
   static void _restore() {
-    _isGrid = HiveManager().getData<bool>(KeysManager.USER_BOX, _boxKey) ?? false;
+    _set(HiveManager().getData<bool>(KeysManager.USER_BOX, _boxKey) ?? false);
   }
 
   /// The user picks the other layout.
   static void toggle() {
-    _isGrid = !_isGrid;
+    _set(!_isGrid);
     HiveManager().saveData(KeysManager.USER_BOX, _boxKey, _isGrid);
   }
 }
