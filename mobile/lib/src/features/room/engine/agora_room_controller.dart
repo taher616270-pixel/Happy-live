@@ -187,11 +187,18 @@ class AgoraRoomController {
     final token = await _fetchToken();
     if (token == null || !_publisher) return false;
     try {
-      await _engine?.renewToken(token);
-      await _engine?.updateChannelMediaOptions(const ChannelMediaOptions(
+      // The publisher token rides inside the media options: that is the
+      // documented way a role switch takes its new token (renewToken alone
+      // keeps the audience privileges the channel was joined with, and the
+      // publish then fails). Mute first, switch, then unmute — Agora's own
+      // seat-switch order.
+      await _engine?.muteLocalAudioStream(true);
+      await _engine?.updateChannelMediaOptions(ChannelMediaOptions(
         autoSubscribeAudio: true,
         publishMicrophoneTrack: true,
+        enableAudioRecordingOrPlayout: true,
         clientRoleType: ClientRoleType.clientRoleBroadcaster,
+        token: token,
       ));
       await _engine?.muteLocalAudioStream(false);
       isMicEnabled.value = true;

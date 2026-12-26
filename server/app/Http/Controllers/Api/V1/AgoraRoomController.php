@@ -34,13 +34,20 @@ class AgoraRoomController extends Controller
             return Common::apiResponse(false, 'Agora is not configured on this server', ['code' => 'agora_not_configured'], 503);
         }
 
-        $room = DB::table('rooms')->where('id', $roomId)->first(['id', 'uid']);
+        // rooms.uid is the room's public number, not its owner; the owner
+        // is owner_id (what enter_room answers). Comparing uid to the user
+        // id never matched, so the owner only published via a seat row.
+        $columns = ['id'];
+        if (Schema::hasColumn('rooms', 'owner_id')) {
+            $columns[] = 'owner_id';
+        }
+        $room = DB::table('rooms')->where('id', $roomId)->first($columns);
         if (!$room) {
             return Common::apiResponse(false, 'room does not exist', null, 404);
         }
 
         $user = $request->user();
-        $publisher = (int) $room->uid === (int) $user->id || $this->isOnMicrophone($roomId, (int) $user->id);
+        $publisher = (isset($room->owner_id) && (int) $room->owner_id === (int) $user->id) || $this->isOnMicrophone($roomId, (int) $user->id);
         $ttl = (int) config('agora.token_ttl', 3600);
         $token = AgoraRtcToken::build($appId, $certificate, (string) $roomId, (int) $user->id, $publisher, $ttl);
         if ($token === '') {

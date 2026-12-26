@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:general/src/core/index.dart';
+import 'package:general/src/core/utils/permission_request.dart';
 import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/presentation/component/buttom_bar/buttom_bar_widget.dart';
 import 'package:general/src/features/room/presentation/component/messages/tabbed_messages_view.dart';
@@ -214,6 +215,17 @@ class _AgoraRoomBodyState extends State<AgoraRoomBody> {
     }
     if (seat?.locked == true) return;
     if (index == 0 && widget.ownerId != myId) return;
+    // Ask for the microphone inside the tap itself: on iOS Safari the
+    // getUserMedia prompt only opens from a user gesture, and takeSeat
+    // awaits two REST calls before publishing, by which time the gesture
+    // is gone and the publish fails with the mic muted.
+    final status = await PermissionRequest.ask(Permission.microphone);
+    if (!status.isGranted) {
+      if (context.mounted) {
+        AppToast.error(context, StringManager.someThingWentWrong.tr());
+      }
+      return;
+    }
     final ok = await _agora.takeSeat(index);
     if (!ok && context.mounted) {
       AppToast.error(context, StringManager.someThingWentWrong.tr());
