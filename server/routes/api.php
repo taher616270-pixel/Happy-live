@@ -175,6 +175,35 @@ Route::get('/health', function () {
                 $body['gifts_catalog_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 5) {
+            // The level/charisma/wealth badges, read only: the plates are
+            // panel catalog rows (level_tiers sender=wealth, receiver=charm;
+            // charisma_levels in the room), seeded by no package. This says
+            // whether those rows exist at all, whether the charisma_badge
+            // switch row exists, and the test account's own level numbers.
+            try {
+                $db = \Illuminate\Support\Facades\DB::class;
+                $schema = \Illuminate\Support\Facades\Schema::class;
+                $body['charisma_badge_setting'] = $schema::hasTable('settings')
+                    ? $db::table('settings')->where('key', 'charisma_badge')->value('value')
+                    : null;
+                $body['level_tiers'] = $schema::hasTable('level_tiers')
+                    ? $db::table('level_tiers')->selectRaw('type, COUNT(*) as rows_count, SUM(CASE WHEN img IS NOT NULL AND img <> \'\' THEN 1 ELSE 0 END) as with_img')->groupBy('type')->get()
+                    : [];
+                $body['charisma_levels_rows'] = $schema::hasTable('charisma_levels')
+                    ? $db::table('charisma_levels')->count()
+                    : null;
+                $cols = ['id', 'uid'];
+                foreach (['sender_level', 'received_level', 'total_sender_level', 'total_received_level'] as $extra) {
+                    if ($schema::hasColumn('users', $extra)) {
+                        $cols[] = $extra;
+                    }
+                }
+                $body['test_levels'] = $db::table('users')->where('uid', 6165801)->first($cols);
+            } catch (\Throwable $e) {
+                $body['badges_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)

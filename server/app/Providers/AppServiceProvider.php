@@ -186,6 +186,12 @@ class AppServiceProvider extends ServiceProvider
         // paid gift credits the receiver nothing (see GiftDiamondBridge).
         \App\Support\GiftDiamondBridge::register();
 
+        // The charisma badge switch's declared default ('1'), planted when
+        // the row is missing: the installer that plants declared defaults
+        // never runs on this host, so charisma-levels answered 403 and no
+        // charisma badge could load (see CharismaBadgeDefault).
+        \App\Support\CharismaBadgeDefault::plant();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {
