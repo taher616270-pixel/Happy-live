@@ -63,6 +63,18 @@ Route::get('/images/{dir}/{file}', function (string $dir, string $file) {
     return response()->file($plain, ['Cache-Control' => 'public, max-age=86400']);
 })->where(['dir' => 'room-defaults|mic-defaults', 'file' => '[A-Za-z0-9._-]+'])->withoutMiddleware('web')->name('voice-rooms.shipped-picture');
 
+// Owner-sent gift files ship base64 in app/Support/OwnerGiftFiles (the
+// text-only push route; panel uploads die with the container disk) and are
+// served at the catalog addresses. See OwnerGiftCatalog.
+Route::get('/images/gifts/{file}', function (string $file) {
+    $types = ['neon-city-ride.mp4' => 'video/mp4', 'neon-city-ride.png' => 'image/png'];
+    abort_unless(isset($types[$file]), 404);
+    $data = base64_decode((string) @file_get_contents(base_path('app/Support/OwnerGiftFiles/' . $file . '.b64')));
+    abort_if($data === '', 404);
+
+    return response($data, 200, ['Content-Type' => $types[$file], 'Cache-Control' => 'public, max-age=86400']);
+})->where('file', '[A-Za-z0-9._-]+')->withoutMiddleware('web')->name('owner-gift.file');
+
 Route::get('/images/special_message.svga', function () {
     $manifest = json_decode((string) @file_get_contents(base_path('app/Support/VoiceRoomsBinaries/manifest.json')), true);
     foreach (is_array($manifest) ? $manifest : [] as $entry) {

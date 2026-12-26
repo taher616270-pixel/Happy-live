@@ -192,6 +192,11 @@ class AppServiceProvider extends ServiceProvider
         // charisma badge could load (see CharismaBadgeDefault).
         \App\Support\CharismaBadgeDefault::plant();
 
+        // Gifts the owner sent as files, planted once into the catalog with
+        // their files shipped in the image (panel uploads die with the
+        // container disk; see OwnerGiftCatalog).
+        \App\Support\OwnerGiftCatalog::plant();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {
