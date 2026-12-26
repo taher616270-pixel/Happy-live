@@ -123,7 +123,7 @@ Route::get('/health', function () {
             try {
                 $body['gift_diamonds_reconciled'] = \App\Support\GiftDiamondBridge::reconcile();
                 $test = \Illuminate\Support\Facades\DB::table('users')->where('uid', 6165801)
-                    ->first(['id', 'coin_balance', 'exchange_diamonds', 'total_diamond_received', 'agency_id']);
+                    ->first(['id', 'coin_balance', 'exchange_diamonds', 'total_diamond_received']);
                 $body['test_wallet'] = $test;
                 if ($test !== null) {
                     $body['test_gifts'] = \Illuminate\Support\Facades\DB::table('gift_logs')

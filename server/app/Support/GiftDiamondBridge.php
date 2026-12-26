@@ -76,7 +76,8 @@ final class GiftDiamondBridge
         }
         $rows = DB::table('gift_logs as g')
             ->join('users as u', 'u.id', '=', 'g.receiver_id')
-            ->where(fn ($q) => $q->whereNull('u.agency_id')->orWhere('u.agency_id', 0))
+            ->when(SchemaProbe::hasColumn('users', 'agency_id'),
+                fn ($q) => $q->where(fn ($w) => $w->whereNull('u.agency_id')->orWhere('u.agency_id', 0)))
             ->where('g.giftPrice', '>=', 1)
             ->whereNotExists(fn ($q) => $q->select(DB::raw(1))
                 ->from('f_wallet__diamond_logs as d')
