@@ -359,6 +359,14 @@ class AppServiceProvider extends ServiceProvider
                 return htmlspecialchars_decode($value, ENT_QUOTES);
             });
         }
+        // base:boundaries@1: a scheduled command that counts a UTC day
+        // (App\Support\Boundaries) runs on the UTC day, whatever timezone
+        // the panel runs in.
+        if (!\Illuminate\Console\Scheduling\Event::hasMacro('atUtcDay')) {
+            \Illuminate\Console\Scheduling\Event::macro('atUtcDay', function () {
+                return $this->timezone('UTC');
+            });
+        }
     }
 
     protected function defineCarbonMacros(): void

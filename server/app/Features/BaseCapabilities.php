@@ -38,6 +38,10 @@ final class BaseCapabilities
         // 1.5.245+ ask for (UTD stream token/webhook wiring in the module,
         // EnsureIdempotentRequest, VersionPayload::takeOver in this base).
         'stream_engine' => 1,
+        // boundaries 1: App\Support\Boundaries, the one UTC calendar
+        // boundary (day, Sunday week with its week_cutover, fifteen days,
+        // month) the agencies 1.8.52 ask for, and the schedule's atUtcDay.
+        'boundaries' => 1,
     ];
 
     /** @param array<string,int> $levels component => level; a test passes an older base here */
