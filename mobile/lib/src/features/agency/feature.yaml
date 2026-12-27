@@ -1,0 +1,10 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: agency
+enabled: true
+paths: [features/agency]
+components: [agency_kit, board_standing, id_look, idempotency_key, paged_log, payload_flag, ranking_kit, value_format, web_view]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: agency ~ agenc(?:y|ies)
+modules:
+  - {class: AgencyModule, path: features/agency/agency_module.dart, order: 490}

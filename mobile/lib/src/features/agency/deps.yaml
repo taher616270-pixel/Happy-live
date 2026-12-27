@@ -1,0 +1,7 @@
+pubspec_dependencies: |
+  # Persian (Shamsi) date
+  shamsi_date: ^1.0.2
+  # Charts and graphs
+  fl_chart: ^0.70.2
+  # Syncfusion DataGrid
+  syncfusion_flutter_datagrid: ^25.1.4
