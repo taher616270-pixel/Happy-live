@@ -422,14 +422,19 @@ class _GiftCardState extends State<GiftCard>
   }
 
   Widget _buildName(BuildContext context) {
-    return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: 5.w, maxWidth: 76.w),
-      child: AutoScrollText(
-        text: widget.gift.name ?? '',
-        style: context.bodyMedium.size(11).w600.colorExt(AppRole.onDark),
-        textAlign: TextAlign.center,
-        velocity: 30.0,
-        pauseDuration: const Duration(milliseconds: 1500),
+    // The full name stays visible in the cell: a long name shrinks to fit
+    // the card width instead of scrolling/clipping mid-word.
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpace.xs.w),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          widget.gift.name ?? '',
+          style: context.bodyMedium.size(11).w600.colorExt(AppRole.onDark),
+          textAlign: TextAlign.center,
+          maxLines: 1,
+          softWrap: false,
+        ),
       ),
     );
   }
