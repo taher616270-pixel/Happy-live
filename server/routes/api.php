@@ -254,30 +254,6 @@ Route::get('/health', function () {
                 $body['host_agencies_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
-        if (request()->integer('diag') === 8) {
-            // Rooms list 500, read only: run the same repository+resource
-            // the index runs and name the exception instead of the generic
-            // server_error the app gets. No names or numbers returned.
-            try {
-                $req = \Illuminate\Http\Request::create('/api/rooms', 'GET', ['page' => 1, 'filter' => 'popular']);
-                $rooms = app(\Modules\VoiceRooms\Domain\Services\RoomReads::class)->getAllRooms($req, true);
-                $payload = \Modules\VoiceRooms\Http\Resources\Api\V1\RoomResource::collection($rooms)->resolve($req);
-                $body['rooms_list'] = ['count' => count($payload), 'ids' => array_column($payload, 'id')];
-            } catch (\Throwable $e) {
-                $body['rooms_list_error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
-                $body['rooms_list_trace'] = array_slice(array_map(fn ($f) => basename($f['file'] ?? '?') . ':' . ($f['line'] ?? '?') . ' ' . ($f['function'] ?? ''), $e->getTrace()), 0, 12);
-                $body['rooms_disk'] = [
-                    'default' => config('filesystems.default'),
-                    'web_disk' => \App\Services\Media\MediaFileService::webDisk(),
-                    'default_config' => config('filesystems.disks.' . config('filesystems.default')),
-                    'adapter' => get_class(\Illuminate\Support\Facades\Storage::disk(\App\Services\Media\MediaFileService::webDisk())->getAdapter()),
-                ];
-                $prev = $e->getPrevious();
-                if ($prev) {
-                    $body['rooms_list_error'] .= ' <- ' . get_class($prev) . ': ' . $prev->getMessage() . ' @ ' . basename($prev->getFile()) . ':' . $prev->getLine();
-                }
-            }
-        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
