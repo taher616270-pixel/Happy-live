@@ -381,6 +381,31 @@ final class FirstPartyCatalogue
                 }
             }
         }
+        // Agencies 1.8.52 overlay: same text-only push route and unwritable
+        // live filesystem as voice rooms above. Four module images travel
+        // base64 in app/Support/AgencyBinaries (manifest paths are
+        // repo-relative, payloads beside the manifest); hash the folder as
+        // the shipped package with the missing images read from their
+        // SHA-256-verified payloads. A changed or missing payload still
+        // breaks the hash exactly as a changed file would.
+        $agencyDir = dirname($root, 2) . '/app/Support/AgencyBinaries';
+        if (basename($root) === 'AgencyApp' && is_file($agencyDir . '/manifest.json')) {
+            $manifest = json_decode((string) @file_get_contents($agencyDir . '/manifest.json'), true);
+            foreach (is_array($manifest) ? $manifest : [] as $entry) {
+                $path = is_array($entry) ? (string) ($entry['path'] ?? '') : '';
+                if (! str_starts_with($path, 'server/Modules/AgencyApp/')) {
+                    continue;
+                }
+                $rel = substr($path, strlen('server/Modules/AgencyApp/'));
+                if (isset($files[$rel])) {
+                    continue;
+                }
+                $data = base64_decode((string) @file_get_contents($agencyDir . '/' . (string) ($entry['b64'] ?? '')));
+                if (hash('sha256', $data) === ($entry['sha256'] ?? null)) {
+                    $virtual[$rel] = $data;
+                }
+            }
+        }
         $ctx = hash_init('sha256');
         $all = array_merge(array_fill_keys(array_keys($files), null), $virtual);
         ksort($all, SORT_STRING);

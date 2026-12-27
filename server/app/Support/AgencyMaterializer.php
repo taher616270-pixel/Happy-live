@@ -18,5 +18,15 @@ final class AgencyMaterializer
             @mkdir(dirname($target), 0777, true);
             file_put_contents($target, $data);
         }
+        // Drop the frozen registry and cached routes: either can hold the
+        // agencies refusal from before the folder hashed as the shipped
+        // package, and both are trusted without a rescan while they exist
+        // (same repair as VoiceRoomsMaterializer).
+        foreach (glob(base_path('bootstrap/cache/features.php')) ?: [] as $cache) {
+            @unlink($cache);
+        }
+        foreach (glob(base_path('bootstrap/cache/routes-*.php')) ?: [] as $cache) {
+            @unlink($cache);
+        }
     }
 }
