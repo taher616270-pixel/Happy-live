@@ -29,6 +29,7 @@ cd "$(dirname "$0")/.." || exit 1
 # SyncingMigrateCommand already ran this before Octane booted; running it
 # again here is idempotent and covers the health-triggered path.
 php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
+php deploy/materialize-agency.php || echo "--- agency binaries failed"
 
 # Once per install-script/package state: the container disk survives a
 # redeploy on this host, so a plain marker from an older deploy skipped
@@ -93,7 +94,7 @@ php artisan feature:cache || echo "--- feature cache failed"
 echo "=== voice_rooms: php artisan octane:reload"
 php artisan octane:reload || echo "--- voice_rooms: octane reload failed"
 
-FEATURES="events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
+FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are

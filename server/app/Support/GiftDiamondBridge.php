@@ -26,7 +26,7 @@ final class GiftDiamondBridge
 {
     public static function register(): void
     {
-        if (is_dir(base_path('Modules/Agencies')) || FeatureCalls::has('diamonds.credit_gift')) {
+        if (is_dir(base_path('Modules/Agencies')) || is_dir(base_path('Modules/AgencyApp')) || FeatureCalls::has('diamonds.credit_gift')) {
             return;
         }
         FeatureCalls::register('diamonds.credit_gift', 'base', function (mixed $userIds, mixed $coins): void {
