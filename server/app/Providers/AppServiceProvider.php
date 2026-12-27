@@ -218,7 +218,7 @@ class AppServiceProvider extends ServiceProvider
             }
             $adapter = new \App\Support\DatabaseFilesystemAdapter((string) ($config['prefix'] ?? ''));
 
-            return new \Illuminate\Filesystem\FilesystemAdapter(
+            return new \App\Support\DurableFilesystemAdapter(
                 new \League\Flysystem\Filesystem($adapter, $config),
                 $adapter,
                 $config
