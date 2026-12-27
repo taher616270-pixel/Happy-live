@@ -212,7 +212,6 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
 
     _videoEnded = false;
     _controller = controller;
-    controller.play();
 
     if (widget.playOnce) {
       controller.addListener(_handleVideoPlayback);
@@ -221,7 +220,31 @@ class CacheVideoWidgetState extends State<CacheVideoWidget> {
       _lastPosition = Duration.zero;
       controller.addListener(_handleSoundOnce);
     }
+    // Mount the player first, then play: iOS Safari refuses play() for a
+    // video element that is not on screen yet, and for one whose mute has
+    // not landed (this clip carries an audio track). Desktop Chrome allows
+    // both, which is why the gift animated there and never on iPhone.
     setState(() {});
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (_isDisposed || !mounted || !identical(_controller, controller)) return;
+      if (kIsWeb || widget.muted) {
+        try {
+          await controller.setVolume(0);
+        } catch (_) {}
+      }
+      try {
+        await controller.play();
+      } catch (_) {
+        // One muted retry: a rejected first play must not leave the gift
+        // parked invisible until the queue stall watchdog drops it.
+        try {
+          await controller.setVolume(0);
+          await controller.play();
+        } catch (error) {
+          Methods.printLog("error_playing_video: $error");
+        }
+      }
+    });
   }
 
   Duration _lastPosition = Duration.zero;
