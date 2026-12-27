@@ -54,6 +54,12 @@ final class DatabaseFilesystemAdapter implements FilesystemAdapter, PublicUrlGen
         return $base . '/' . $this->key($path);
     }
 
+    /** Laravel's FilesystemAdapter::url() asks the adapter for getUrl() when the disk config carries no url. */
+    public function getUrl(string $path): string
+    {
+        return url('/storage/' . $this->key($path));
+    }
+
     private function relative(string $key): string
     {
         $prefix = DurableUploads::normalize($this->prefix);

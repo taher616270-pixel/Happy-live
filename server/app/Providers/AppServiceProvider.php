@@ -211,6 +211,11 @@ class AppServiceProvider extends ServiceProvider
         // write to the database (the container disk is replaced on every
         // deploy), served back at /storage/... (see DurableUploads).
         \Illuminate\Support\Facades\Storage::extend('durable', function ($app, array $config) {
+            // FilesystemAdapter::url() needs the disk's url base; without it
+            // it throws and every room card (cover url) 500s the rooms list.
+            if (empty($config['url'])) {
+                $config['url'] = rtrim((string) config('app.url'), '/') . '/storage';
+            }
             $adapter = new \App\Support\DatabaseFilesystemAdapter((string) ($config['prefix'] ?? ''));
 
             return new \Illuminate\Filesystem\FilesystemAdapter(
