@@ -17,6 +17,7 @@ use League\Flysystem\UnableToReadFile;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToSetVisibility;
 use League\Flysystem\UnableToWriteFile;
+use League\Flysystem\UrlGeneration\PublicUrlGenerator;
 use League\Flysystem\Visibility;
 
 /**
@@ -24,7 +25,7 @@ use League\Flysystem\Visibility;
  * used (storage/app/public/...), kept in the database so a redeploy on the
  * ephemeral container disk cannot take panel/app uploads with it.
  */
-final class DatabaseFilesystemAdapter implements FilesystemAdapter
+final class DatabaseFilesystemAdapter implements FilesystemAdapter, PublicUrlGenerator
 {
     public function __construct(private readonly string $prefix = '')
     {
@@ -36,6 +37,21 @@ final class DatabaseFilesystemAdapter implements FilesystemAdapter
         $prefix = DurableUploads::normalize($this->prefix);
 
         return $prefix === '' ? $path : ($path === '' ? $prefix : $prefix . '/' . $path);
+    }
+
+    /**
+     * The public address of a stored file: the disk's configured url base
+     * (…/storage) plus the durable key, which is exactly the path the
+     * /storage/{path} route serves. Without this, Laravel's
+     * FilesystemAdapter::url() throws "This driver does not support
+     * retrieving URLs" — which is what emptied the rooms list: rendering a
+     * room card asks the disk for its cover url.
+     */
+    public function publicUrl(string $path, Config $config): string
+    {
+        $base = rtrim((string) ($config->get('url') ?: '/storage'), '/');
+
+        return $base . '/' . $this->key($path);
     }
 
     private function relative(string $key): string
