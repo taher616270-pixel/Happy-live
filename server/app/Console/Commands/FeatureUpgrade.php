@@ -111,6 +111,10 @@ class FeatureUpgrade extends Command
                     $skipped[] = $why;
                     continue;
                 }
+                $requires = $installer->requiresProblems($slug, $manifest);
+                foreach ($requires['warnings'] as $warning) {
+                    $this->warn($warning);
+                }
                 if ($requires['errors'] !== []) {
                     throw new FeatureInstallRefused(implode("
 ", $requires['errors']));

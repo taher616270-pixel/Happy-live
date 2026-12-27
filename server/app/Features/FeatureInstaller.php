@@ -291,6 +291,32 @@ final class FeatureInstaller
     }
 
     /**
+     * The version half of `requires` (and of a versioned `conflicts`) against
+     * the features on disk: a known violation is a warning, any other is an
+     * error. feature:upgrade asks before it plants anything.
+     *
+     * @return array{errors:list<string>,warnings:list<string>}
+     */
+    public function requiresProblems(string $slug, array $manifest): array
+    {
+        $versions = RequiresVersions::versionsOf(array_map(
+            static fn (array $d): array => $d['manifest'],
+            $this->disk()
+        ));
+        $problems = RequiresVersions::problems($slug, $manifest, $versions);
+        $installedVersions = array_filter(
+            $versions,
+            fn (string $dep): bool => $this->isInstalled($dep),
+            ARRAY_FILTER_USE_KEY
+        );
+        foreach (RequiresVersions::conflicting($slug, $manifest, $installedVersions) as $conflict) {
+            $problems['errors'][] = $conflict['sentence'];
+        }
+
+        return $problems;
+    }
+
+    /**
      * The migrations an installed feature gained since its install (a new version of the module ships new files in
      * Database/Migrations). feature:upgrade is the update path of a buyer, so it runs them the way the install does: the same
      * destructive scan and the same guard on the base's tables. With $run false nothing runs and the names are only returned.
