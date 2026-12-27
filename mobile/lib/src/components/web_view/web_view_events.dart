@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:general/src/components/web_view/open_event_page.dart';
+import 'package:general/src/components/web_view/web_iframe.dart';
 import 'package:general/src/components/web_view/web_view_bridge.dart';
 import 'package:general/src/components/web_view/web_view_load.dart';
 import 'package:general/src/core/index.dart';
@@ -36,7 +37,10 @@ class WebViewEventsState extends State<WebViewEvents>
   @override
   void initState() {
     super.initState();
-    if (widget.preloadedController != null) {
+    if (kIsWeb) {
+      // webview_flutter has no web implementation; the page is an iframe.
+      _load.started();
+    } else if (widget.preloadedController != null) {
       _controller = widget.preloadedController;
       _controller
         ?..addJavaScriptChannel('AppChannel', onMessageReceived: (message) => _onAppMessage(message.message))
@@ -143,8 +147,19 @@ class WebViewEventsState extends State<WebViewEvents>
     _controller!.loadRequest(Uri.parse(withAppLook(widget.url)));
   }
 
+  int _iframeReload = 0;
+
+  /// The iframe's messages are origin-checked by the browser itself
+  /// (WebIframe only forwards its own origin); wrapping them in this
+  /// load's nonce keeps the same bridge guards as the native channel.
+  final String _iframeNonce = WebViewBridge.newNonce();
+
   void _retry() {
     _load.started();
+    if (kIsWeb) {
+      setState(() => _iframeReload++);
+      return;
+    }
     _controller?.loadRequest(Uri.parse(withAppLook(widget.url)));
   }
 
@@ -195,8 +210,22 @@ class WebViewEventsState extends State<WebViewEvents>
       body: SafeArea(
         child: Stack(
           children: [
-            WebViewWidget(
-              controller: _controller!,
+            if (kIsWeb)
+              WebIframe(
+                url: withAppLook(widget.url),
+                reloadToken: _iframeReload,
+                onLoaded: _load.finished,
+                onMessage: (message) => WebViewBridge.handleAppMessage(
+                  '$_iframeNonce|$message',
+                  nonce: _iframeNonce,
+                  pageUrl: widget.url,
+                  openProfile: _openUserProfile,
+                  closePage: _close,
+                ),
+              )
+            else
+              WebViewWidget(
+                controller: _controller!,
               // Claim gestures eagerly so the page scrolls even when this
               // webview sits inside scrollables (bottom sheet / TabBarView) —
               // without this the ancestors win the arena and vertical

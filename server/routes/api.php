@@ -233,6 +233,27 @@ Route::get('/health', function () {
                 $body['themes_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 7) {
+            // Host agencies as the app list and the panel grid each see
+            // them, read only: id/status/type and the application row's
+            // status. A pending application (additional status 0) belongs
+            // to Request Agencies only; anything else is a live agency in
+            // both lists. No names or phone numbers.
+            try {
+                $db = \Illuminate\Support\Facades\DB::class;
+                $schema = \Illuminate\Support\Facades\Schema::class;
+                $body['host_agencies'] = $schema::hasTable('agencies')
+                    ? $db::table('agencies')
+                        ->leftJoin('additional_infos', 'additional_infos.agency_id', '=', 'agencies.id')
+                        ->where('agencies.type', 1)
+                        ->orderBy('agencies.id')
+                        ->limit(50)
+                        ->get(['agencies.id', 'agencies.status', 'agencies.country_id', 'additional_infos.status as application_status'])
+                    : [];
+            } catch (\Throwable $e) {
+                $body['host_agencies_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)

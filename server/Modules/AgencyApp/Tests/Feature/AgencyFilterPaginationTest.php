@@ -229,4 +229,26 @@ class AgencyFilterPaginationTest extends TestCase
             $this->assertGreaterThanOrEqual(1, $body['paginates']['meta']['last_page']);
         }
     }
+
+    /**
+     * The app list and the panel's Host Agencies grid are the same list:
+     * an application still waiting in Request Agencies
+     * (additional_infos.status = 0) appears in neither, and once accepted
+     * (status = 1) it appears in both.
+     */
+    public function test_a_pending_application_is_not_listed_until_accepted(): void
+    {
+        $this->actor();
+        $pending = $this->makeAgency('QA Pending Agency');
+        $accepted = $this->makeAgency('QA Accepted Agency');
+        DB::table('additional_infos')->insert([
+            ['agency_id' => $pending, 'status' => 0, 'created_at' => now(), 'updated_at' => now()],
+            ['agency_id' => $accepted, 'status' => 1, 'created_at' => now(), 'updated_at' => now()],
+        ]);
+
+        $ids = $this->idsOf($this->fetchPage(1, 50));
+
+        $this->assertNotContains($pending, $ids);
+        $this->assertContains($accepted, $ids);
+    }
 }

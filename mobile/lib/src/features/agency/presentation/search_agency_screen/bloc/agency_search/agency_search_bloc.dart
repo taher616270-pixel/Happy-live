@@ -51,7 +51,13 @@ class AgencySearchBloc extends Bloc<BaseAgencySearchEvent, AgencySearchState> {
         showCustomLoadingDialog(event.context);
         emit(state.copyWith(formListState: RequestState.loading));
 
-        final result = await fetchFormUc(event.type);
+        // The dialog is not dismissible: whatever happens below, it comes
+        // down. A form-list that never answers (or a preload that throws)
+        // used to leave the loading dialog up for good.
+        final result = await fetchFormUc(event.type).timeout(
+          loadTimeout,
+          onTimeout: () => const Left(RequestTimeout()),
+        );
 
         if (result.isLeft()) {
           result.fold(
@@ -89,9 +95,22 @@ class AgencySearchBloc extends Bloc<BaseAgencySearchEvent, AgencySearchState> {
 
             Methods.printLog("final_uri ------> ${uri.toString()}");
 
-            // Preload WebView before navigation
-            final preloadedController =
-                await WebViewPreloader.preload(uri.toString());
+            // Preload WebView before navigation. On web there is no
+            // webview_flutter implementation: creating its controller
+            // throws, the await never returned, and the loading dialog
+            // stayed up although form-list had answered 200. The web
+            // page itself is an iframe (WebViewEvents), so nothing to
+            // preload there; a native preload failure just opens the
+            // page unpreloaded instead of hanging the button.
+            Object? preloadedController;
+            if (!kIsWeb) {
+              try {
+                preloadedController =
+                    await WebViewPreloader.preload(uri.toString());
+              } catch (_) {
+                preloadedController = null;
+              }
+            }
 
             // event.context may be stale after the preload await — guard it.
             if (event.context.mounted) {
@@ -102,7 +121,7 @@ class AgencySearchBloc extends Bloc<BaseAgencySearchEvent, AgencySearchState> {
                 arguments: {
                   'url': uri.toString(),
                   'type': 'events',
-                  'needLoading': false,
+                  'needLoading': kIsWeb,
                   'preloadedController': preloadedController,
                 },
               );

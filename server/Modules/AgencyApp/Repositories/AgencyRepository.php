@@ -166,6 +166,12 @@ class AgencyRepository extends AbstractRepository
         [$year, $month] = \Modules\AgencyApp\Support\TargetMonth::ofRequestOrNow();
 
         return  $this->model
+            // The same predicate as the panel's Host Agencies grid
+            // (Agency::scopeAvailable): an application still waiting in
+            // Request Agencies (additional_infos.status = 0) is not a
+            // live agency yet. Without it the app listed pending
+            // agencies the panel's Host Agencies did not show.
+            ->available()
             ->with(['giftLogs' => function ($q) use ($year, $month){
                 $q->whereYear('created_at', $year)
                     ->whereMonth('created_at', $month)
