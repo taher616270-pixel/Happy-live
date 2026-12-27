@@ -89,6 +89,11 @@ Route::get('/health', function () {
             $failed = \App\Features\FeatureRegistry::make()->failed();
             $body['voice_rooms_refusal'] = $failed['VoiceRooms'] ?? null;
             $body['animated_media_refusal'] = $failed['AnimatedMedia'] ?? null;
+            $body['agencies_refusal'] = $failed['AgencyApp'] ?? null;
+            $body['agencies_trait_exists'] = trait_exists(\Modules\AdminPositions\Traits\CreatedByTrait::class);
+            $body['agencies_switch'] = \Illuminate\Support\Facades\Schema::hasTable('app_features')
+                ? \Illuminate\Support\Facades\DB::table('app_features')->where('slug', 'agencies')->first(['slug', 'status'])
+                : null;
             $body['animated_media_assets'] = [
                 'js' => is_file(public_path('js/animated-media.js')),
                 'css' => is_file(public_path('css/animated-media.css')),
