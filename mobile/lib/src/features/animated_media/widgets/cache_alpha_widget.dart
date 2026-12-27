@@ -5,6 +5,7 @@ import 'package:general/src/features/animated_media/cache/alpha_cache_manager.da
 import 'package:general/src/core/index.dart';
 import 'package:general/src/core/utils/app_lifecycle_signal.dart';
 import 'package:general/src/features/animated_media/clip_outcome_signal.dart';
+import 'package:general/src/features/animated_media/widgets/alpha_web_view.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class CacheAlphaWidget extends StatefulWidget {
@@ -134,7 +135,10 @@ class _CacheAlphaWidgetState extends State<CacheAlphaWidget> {
     if (_gateEnabled) {
       AppLifecycleSignal.isForeground.addListener(_applyGate);
     }
-    if (widget.url.isNotEmpty) {
+    if (kIsWeb) {
+      // No native alpha player or disk cache on the web: AlphaWebView
+      // streams and composites the clip in build.
+    } else if (widget.url.isNotEmpty) {
       _loadFile();
     } else {
       widget.detectError?.call();
@@ -225,6 +229,19 @@ class _CacheAlphaWidgetState extends State<CacheAlphaWidget> {
 
   @override
   Widget build(BuildContext context) {
+    if (kIsWeb) {
+      final url = widget.url.contains('https')
+          ? widget.url
+          : EndPoints.getImage(widget.url);
+      return AlphaWebView(
+        url: url,
+        width: widget.width,
+        height: widget.height,
+        loop: _loops && !_firstPassWithSound,
+        onCompleted: onPassCompleted,
+        detectError: widget.detectError,
+      );
+    }
     return ValueListenableBuilder<bool>(
       valueListenable: _isLoading,
       builder: (_, isLoading, __) {

@@ -39,7 +39,20 @@ final class OwnerGiftCatalog
                 return;
             }
             foreach (self::GIFTS as $gift) {
-                if (DB::table('gifts')->where('e_name', $gift['e_name'])->exists()) {
+                $existing = DB::table('gifts')->where('e_name', $gift['e_name'])->first();
+                if ($existing !== null) {
+                    // The owner's clip packs colour + alpha mask side by
+                    // side; planted as plain mp4 it drew both shapes.
+                    // Correct our own planting to alpha (panel price/name
+                    // edits stay untouched).
+                    if (($existing->image_type ?? null) === 'mp4') {
+                        DB::table('gifts')->where('id', $existing->id)
+                            ->update(['image_type' => 'alpha']);
+                        try {
+                            Cache::tags(['gifts'])->flush();
+                        } catch (\Throwable) {
+                        }
+                    }
                     continue;
                 }
                 $categoryId = self::categoryId($gift['category_ar'], $gift['category_en']);
@@ -55,7 +68,7 @@ final class OwnerGiftCatalog
                     'price' => $price,
                     'img' => $base . '/images/gifts/' . $gift['file'] . '.png',
                     'show_img' => $base . '/images/gifts/' . $gift['file'] . '.mp4',
-                    'image_type' => 'mp4',
+                    'image_type' => 'alpha',
                     'gift_category_id' => $categoryId,
                     'enable' => 1,
                     'created_at' => now(),
