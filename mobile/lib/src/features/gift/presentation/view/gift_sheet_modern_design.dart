@@ -106,8 +106,8 @@ class GiftSheetModernDesign extends StatelessWidget {
               GiftTabBarWithSearch(
                 giftController: giftController,
                 selectedLabelColor: AppRole.gold,
-                unselectedLabelColor: AppRole.onDark.withAlpha(150),
-                labelColorWhenBagActive: AppRole.onDark.withAlpha(150),
+                unselectedLabelColor: AppRole.onDark,
+                labelColorWhenBagActive: AppRole.onDark,
                 showSearchIcon: true,
                 briefcaseIconColor: AppRole.onDark,
                 tabs: [

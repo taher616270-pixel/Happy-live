@@ -75,8 +75,8 @@ class GiftTabBarWithSearchState extends State<GiftTabBarWithSearch>
                                 indicatorHeight: 0,
                                 radius: AppRadius.full,
                               ),
-                              activeStyle: context.bodyMedium.size(12.5),
-                              inactiveStyle: context.bodyMedium.size(12.5),
+                              activeStyle: context.bodyMedium.size(14).w700,
+                              inactiveStyle: context.bodyMedium.size(14).w600,
                               activeColor: showBagGiftNotifier.value == true
                                   ? widget.labelColorWhenBagActive
                                   : widget.selectedLabelColor,

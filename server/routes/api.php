@@ -204,6 +204,20 @@ Route::get('/health', function () {
                 $body['badges_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 6) {
+            try {
+                $db = \Illuminate\Support\Facades\DB::class;
+                $schema = \Illuminate\Support\Facades\Schema::class;
+                $body['themes_rows'] = $schema::hasTable('f_themes__themes')
+                    ? $db::table('f_themes__themes')->orderBy('id')->get(['id', 'name'])
+                    : [];
+                $body['active_theme_id'] = $schema::hasTable('settings')
+                    ? $db::table('settings')->where('key', 'active_theme_id')->value('value')
+                    : null;
+            } catch (\Throwable $e) {
+                $body['themes_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)

@@ -423,10 +423,10 @@ class _GiftCardState extends State<GiftCard>
 
   Widget _buildName(BuildContext context) {
     return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: 5.w, maxWidth: 60.w),
+      constraints: BoxConstraints(minWidth: 5.w, maxWidth: 76.w),
       child: AutoScrollText(
         text: widget.gift.name ?? '',
-        style: context.bodyMedium.size(10).w400.colorExt(AppRole.onDark),
+        style: context.bodyMedium.size(11).w600.colorExt(AppRole.onDark),
         textAlign: TextAlign.center,
         velocity: 30.0,
         pauseDuration: const Duration(milliseconds: 1500),

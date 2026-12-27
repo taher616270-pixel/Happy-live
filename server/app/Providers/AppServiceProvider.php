@@ -197,6 +197,11 @@ class AppServiceProvider extends ServiceProvider
         // container disk; see OwnerGiftCatalog).
         \App\Support\OwnerGiftCatalog::plant();
 
+        // The seven preset themes as rows, classic active when none is:
+        // the presets only made a theme from the panel, so none showed
+        // (see PresetThemes).
+        \App\Support\PresetThemes::plant();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {
