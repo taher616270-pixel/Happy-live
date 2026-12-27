@@ -25,7 +25,10 @@ final class FeatureRegistry
 
     // 2: a registry frozen while voice_rooms was refused for its
     // un-materialized binaries must be rescanned, not trusted.
-    private const CACHE_VERSION = 2;
+    // 3: a registry frozen before base:boundaries@1 (and the agencies
+    // catalogue overlay) refused agencies for a base component the base
+    // now offers; the frozen refusal must be rescanned, not trusted.
+    private const CACHE_VERSION = 3;
 
     /** contract 4.4 item 1: names a feature may never take (the base owns them, or they are structural prefixes) */
     public const RESERVED_SLUGS = [

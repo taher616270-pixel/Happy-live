@@ -37,7 +37,7 @@ Route::get('/health', function () {
     // script no longer writes and the old plain marker blocks every spawn.
     // The lock is only a spawn guard, not a tombstone: a lock older than the
     // longest install run means that run died, so spawn again.
-    $keyFiles = ['deploy/install-all-features.sh', 'deploy/materialize-voice-rooms.php', 'deploy/materialize-agency.php', 'app/Support/VoiceRoomsBinaries/manifest.json', 'app/Support/VoiceRoomsBinaries/files.json', 'app/Support/AgencyBinaries/manifest.json', 'Modules/AdminPositions/Traits/CreatedByTrait.php'];
+    $keyFiles = ['deploy/install-all-features.sh', 'deploy/materialize-voice-rooms.php', 'deploy/materialize-agency.php', 'app/Support/VoiceRoomsBinaries/manifest.json', 'app/Support/VoiceRoomsBinaries/files.json', 'app/Support/AgencyBinaries/manifest.json', 'Modules/AdminPositions/Traits/CreatedByTrait.php', 'app/Support/Boundaries.php', 'app/Features/BaseCapabilities.php', 'app/Features/FirstPartyCatalogue.php', 'app/Features/FeatureRegistry.php'];
     $keyHash = hash_init('sha256');
     foreach ($keyFiles as $keyFile) {
         hash_update($keyHash, (string) @file_get_contents(base_path($keyFile)));

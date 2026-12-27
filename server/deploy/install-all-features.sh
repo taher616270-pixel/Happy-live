@@ -43,7 +43,7 @@ php deploy/materialize-agency.php || echo "--- agency binaries failed"
 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 php artisan migrate --force || echo "--- migrate failed"
 
-KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/materialize-agency.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json app/Support/AgencyBinaries/manifest.json Modules/AdminPositions/Traits/CreatedByTrait.php 2>/dev/null | sha256sum | cut -c1-16)
+KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/materialize-agency.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json app/Support/AgencyBinaries/manifest.json Modules/AdminPositions/Traits/CreatedByTrait.php app/Support/Boundaries.php app/Features/BaseCapabilities.php app/Features/FirstPartyCatalogue.php app/Features/FeatureRegistry.php 2>/dev/null | sha256sum | cut -c1-16)
 MARKER="storage/app/features-installed-$KEY.marker"
 mkdir -p storage/app storage/logs
 if [ -f "$MARKER" ]; then
