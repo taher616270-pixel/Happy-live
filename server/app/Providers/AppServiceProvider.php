@@ -207,6 +207,25 @@ class AppServiceProvider extends ServiceProvider
         // (see LevelsChargeBridge).
         \App\Support\LevelsChargeBridge::register();
 
+        // Uploads survive a redeploy: the public/admin/image/video disks
+        // write to the database (the container disk is replaced on every
+        // deploy), served back at /storage/... (see DurableUploads).
+        \Illuminate\Support\Facades\Storage::extend('durable', function ($app, array $config) {
+            $adapter = new \App\Support\DatabaseFilesystemAdapter((string) ($config['prefix'] ?? ''));
+
+            return new \Illuminate\Filesystem\FilesystemAdapter(
+                new \League\Flysystem\Filesystem($adapter, $config),
+                $adapter,
+                $config
+            );
+        });
+
+        // Create Agency + the Agencies panel section while the
+        // application_forms add-on is not installed (see
+        // AgencyApplicationBridge): the form-list route answered 404 and
+        // the panel section was never planted.
+        \App\Support\AgencyApplicationBridge::plantPanelMenu();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {

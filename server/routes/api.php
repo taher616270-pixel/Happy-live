@@ -16,6 +16,15 @@ use Illuminate\Support\Facades\Route;
 
 // HAProxy health check endpoint. Keep HTTP liveness successful even if the admin table
 // cannot be queried; expose only the boolean existence state, never account details.
+// Create Agency asks for its application form here; with no
+// application_forms add-on installed this answered 404 and the button
+// stayed on the same screen (see AgencyApplicationBridge).
+Route::get('/form-list', function (\Illuminate\Http\Request $request) {
+    abort_unless(\App\Support\AgencyApplicationBridge::active(), 404);
+
+    return response()->json(\App\Support\AgencyApplicationBridge::formList($request));
+});
+
 Route::get('/health', function () {
     try {
         $admin = \Illuminate\Support\Facades\DB::table('admin_users')

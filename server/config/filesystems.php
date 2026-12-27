@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'local'),
+    'default' => env('FILESYSTEM_DRIVER', 'durable'),
 
     // Optional absolute base for media URLs; when unset the active disk's URL
     // is used (a feature's admin controller).
@@ -39,9 +39,19 @@ return [
             'root' => storage_path('app'),
         ],
 
+        // Uploads kept in the database: the container disk is replaced on
+        // every redeploy, so panel/app uploads written to it disappeared
+        // from the panel and the app (see App\Support\DurableUploads).
+        'durable' => [
+            'driver' => 'durable',
+            'prefix' => '',
+            'url' => env('APP_URL').'/storage',
+            'visibility' => 'public',
+        ],
+
         'public' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'driver' => 'durable',
+            'prefix' => '',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => ''
@@ -49,16 +59,16 @@ return [
 
 
         'conversation' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/conversation'),
+            'driver' => 'durable',
+            'prefix' => 'conversation',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => 'conversation',
         ],
 
         'admin' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public'),
+            'driver' => 'durable',
+            'prefix' => '',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => '',
@@ -66,31 +76,31 @@ return [
 
 
         'custom' => [
-            'driver' => 'local',
-            'root' => public_path(''),
+            'driver' => 'durable',
+            'prefix' => '',
             'url' => env('APP_URL').'/public',
             'visibility' => 'public',
         ],
 
         'unions' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/unions'),
+            'driver' => 'durable',
+            'prefix' => 'unions',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => 'unions'
         ],
 
         'images' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/images'),
+            'driver' => 'durable',
+            'prefix' => 'images',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => 'images'
         ],
 
         'videos' => [
-            'driver' => 'local',
-            'root' => storage_path('app/public/videos'),
+            'driver' => 'durable',
+            'prefix' => 'videos',
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
             'path' => 'videos'

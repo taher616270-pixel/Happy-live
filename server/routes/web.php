@@ -120,6 +120,88 @@ Route::get('/build/panel/{file}', function (string $file) {
 // the panels' private realtime channels (the notification bells): the staff session, not an app token
 Route::post('/panel-broadcasting/auth', [\App\Http\Controllers\PanelRealtimeAuthController::class, 'auth'])->middleware('throttle:120,1')->name('panel.broadcasting.auth');
 
+// Panel/app uploads kept in the database (the container disk is replaced
+// on every redeploy): served at the same /storage/... addresses the
+// disks always used; a real published file still wins before Laravel.
+Route::get('/storage/{path}', function (string $path) {
+    $file = \App\Support\DurableUploads::get($path);
+    abort_if($file === null, 404);
+    $size = strlen($file['data']);
+    $headers = [
+        'Content-Type' => $file['mime'] ?: 'application/octet-stream',
+        'Cache-Control' => 'public, max-age=86400',
+        'Accept-Ranges' => 'bytes',
+    ];
+    $range = (string) request()->header('Range', '');
+    if (preg_match('/^bytes=(\d*)-(\d*)$/', trim($range), $m) && ($m[1] !== '' || $m[2] !== '')) {
+        $start = $m[1] === '' ? max(0, $size - (int) $m[2]) : (int) $m[1];
+        $end = $m[1] === '' || $m[2] === '' ? $size - 1 : min($size - 1, (int) $m[2]);
+        abort_if($start >= $size || $start > $end, 416, '', ['Content-Range' => 'bytes */' . $size]);
+        $slice = substr($file['data'], $start, $end - $start + 1);
+        $headers['Content-Range'] = "bytes {$start}-{$end}/{$size}";
+        $headers['Content-Length'] = (string) strlen($slice);
+
+        return response($slice, 206, $headers);
+    }
+    $headers['Content-Length'] = (string) $size;
+
+    return response($file['data'], 200, $headers);
+})->where('path', '.*')->withoutMiddleware('web')->name('durable-upload.file');
+
+// The agency application form the app opens in a web view (Create Agency),
+// while the application_forms add-on is not installed. It writes the same
+// pending rows the panel's Request Agencies screen decides on.
+Route::get('/agency-application', function (\Illuminate\Http\Request $request) {
+    abort_unless(\App\Support\AgencyApplicationBridge::active(), 404);
+    $user = \App\Support\AgencyApplicationBridge::userFromToken($request);
+    $token = e((string) $request->query('token', ''));
+    $lang = (string) $request->query('lang', 'ar');
+    $ar = str_starts_with($lang, 'ar');
+    $t = fn (string $en, string $arText) => $ar ? $arText : $en;
+    if ($user === null) {
+        return response('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font-family:sans-serif;padding:24px">'
+            . e($t('Please sign in again in the app, then tap Create Agency.', 'سجّل الدخول من جديد في التطبيق ثم اضغط إنشاء وكالة.')) . '</p>', 401);
+    }
+    $fields = [
+        ['name', $t('Agency name', 'اسم الوكالة'), 'text', true],
+        ['phone', $t('WhatsApp phone', 'رقم واتساب'), 'tel', true],
+        ['gmail', $t('Email', 'البريد الإلكتروني'), 'email', false],
+        ['history_app_info', $t('The platform you worked on', 'المنصة التي عملت عليها'), 'text', false],
+        ['host', $t('Number of hosts', 'عدد المضيفين'), 'number', false],
+        ['salary', $t('Earnings', 'الأرباح'), 'number', false],
+        ['contents', $t('About the agency', 'نبذة عن الوكالة'), 'text', false],
+    ];
+    $html = '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        . '<form method="post" enctype="multipart/form-data" style="font-family:sans-serif;max-width:520px;margin:auto;padding:20px;display:grid;gap:12px">'
+        . '<h2>' . e($t('Create Agency', 'إنشاء وكالة')) . '</h2>'
+        . '<input type="hidden" name="token" value="' . $token . '">';
+    foreach ($fields as [$field, $label, $type, $required]) {
+        $html .= '<label>' . e($label) . '<br><input name="' . $field . '" type="' . $type . '"'
+            . ($required ? ' required' : '') . ' style="width:100%;padding:10px;box-sizing:border-box"></label>';
+    }
+    foreach ([
+        ['img', $t('Agency picture', 'صورة الوكالة')],
+        ['face_image_nationalId', $t('National ID (front)', 'الهوية (الوجه)')],
+        ['back_image_nationalId', $t('National ID (back)', 'الهوية (الظهر)')],
+        ['video', $t('Video', 'فيديو')],
+    ] as [$field, $label]) {
+        $html .= '<label>' . e($label) . '<br><input name="' . $field . '" type="file" style="width:100%"></label>';
+    }
+    $html .= '<button type="submit" style="padding:12px">' . e($t('Send application', 'إرسال الطلب')) . '</button></form>';
+
+    return response($html);
+})->withoutMiddleware('web')->name('agency-application.form');
+
+Route::post('/agency-application', function (\Illuminate\Http\Request $request) {
+    abort_unless(\App\Support\AgencyApplicationBridge::active(), 404);
+    $user = \App\Support\AgencyApplicationBridge::userFromToken($request);
+    abort_if($user === null, 401);
+    $result = \App\Support\AgencyApplicationBridge::submit($request, $user);
+
+    return response('<meta name="viewport" content="width=device-width,initial-scale=1"><p style="font-family:sans-serif;padding:24px">'
+        . e($result['message']) . '</p>', $result['ok'] ? 200 : 422);
+})->withoutMiddleware('web')->name('agency-application.submit');
+
 Route::get('/page/{name}', [\App\Http\Controllers\PublicPageController::class, 'show'])->middleware(['localization', \App\Http\Middleware\PublicPageHeaders::class])->name('public.page');
 
 // The five fixed public pages live in `pages` (Settings > Pages) and are served by one controller, the same one as /page/{name}; the
