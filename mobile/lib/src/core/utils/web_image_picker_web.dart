@@ -16,16 +16,40 @@ Future<XFile?> pickWebImage({required bool camera}) {
   final input = web.HTMLInputElement()
     ..type = 'file'
     ..accept = 'image/*'
-    ..style.display = 'none';
+    // Not display:none: iOS Safari drops a programmatic click on an input
+    // that is not rendered, so the chooser never opens. Keep it rendered
+    // but invisible and untappable instead.
+    ..style.position = 'fixed'
+    ..style.left = '0'
+    ..style.top = '0'
+    ..style.width = '1px'
+    ..style.height = '1px'
+    ..style.opacity = '0'
+    ..style.pointerEvents = 'none';
   if (camera) input.setAttribute('capture', 'environment');
   web.document.body?.append(input);
 
   final done = Completer<XFile?>();
+  late final JSFunction onFocus;
   void finish(XFile? file) {
     if (done.isCompleted) return;
+    web.window.removeEventListener('focus', onFocus);
     input.remove();
     done.complete(file);
   }
+
+  // Older Safari fires neither change nor cancel when the chooser is
+  // dismissed, which left this future (and the picker's active guard)
+  // pending forever: every later tap returned null and no chooser opened.
+  // The window regaining focus is the dismissal signal there; wait a beat
+  // so a real pick's change event lands first.
+  onFocus = ((web.Event _) {
+    Future<void>.delayed(const Duration(milliseconds: 400), () {
+      final files = input.files;
+      if (files == null || files.length == 0) finish(null);
+    });
+  }).toJS;
+  web.window.addEventListener('focus', onFocus);
 
   input.addEventListener(
     'change',

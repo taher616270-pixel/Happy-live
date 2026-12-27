@@ -11,9 +11,17 @@ class PickImageBody extends StatelessWidget {
       buildWhen: (prev, curr) => prev.image != curr.image,
       builder: (context, state) {
         return GestureDetector(
-          onTap: () => di<CreateRoomBloc>().add(
-            PickRoomImage(state.image),
-          ),
+          // Open the picker synchronously from the tap itself: sending the
+          // tap through the bloc first lands the browser file-input click
+          // outside the tap's user activation, and Safari drops it, so the
+          // chooser never opened. The bloc only validates the result.
+          onTap: () async {
+            final picked = await Methods.pickImageSafely(
+              ImagePicker(),
+              source: ImageSource.gallery,
+            );
+            di<CreateRoomBloc>().add(RoomImagePicked(picked));
+          },
           child: state.image != null
               ? Stack(
                   clipBehavior: Clip.none,

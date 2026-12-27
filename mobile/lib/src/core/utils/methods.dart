@@ -202,6 +202,7 @@ class Methods {
   }
 
   static bool _isPickerActive = false;
+  static DateTime? _pickerActiveSince;
 
   /// Guarded image picker. The native image_picker plugin throws
   /// PlatformException(already_active) when [pickImage] is invoked while a
@@ -212,8 +213,18 @@ class Methods {
     required ImageSource source,
     int? imageQuality,
   }) async {
-    if (_isPickerActive) return null;
+    // A pick whose chooser never reported back (dropped click, dismissal
+    // with no change/cancel) must not lock picking for the whole session:
+    // a chooser still open is modal, so a tap reaching here minutes later
+    // means the earlier pick is dead, not in flight.
+    if (_isPickerActive &&
+        _pickerActiveSince != null &&
+        DateTime.now().difference(_pickerActiveSince!) <
+            const Duration(minutes: 2)) {
+      return null;
+    }
     _isPickerActive = true;
+    _pickerActiveSince = DateTime.now();
     try {
       // On the web the plugin's own input is clicked after the options sheet
       // closes and the browser drops it: pick through a page input instead.
@@ -226,6 +237,7 @@ class Methods {
       rethrow;
     } finally {
       _isPickerActive = false;
+      _pickerActiveSince = null;
     }
   }
 

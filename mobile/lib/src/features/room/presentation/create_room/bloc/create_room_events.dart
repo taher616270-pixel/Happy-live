@@ -51,6 +51,18 @@ class PickRoomImage extends CreateRoomEvents {
   List<Object?> get props => [image];
 }
 
+/// The cover the tap already picked (the picker opens synchronously from
+/// the tap on the web; routing the tap through the bloc first loses the
+/// browser's user activation and the chooser never opens).
+class RoomImagePicked extends CreateRoomEvents {
+  final XFile? image;
+
+  RoomImagePicked(this.image);
+
+  @override
+  List<Object?> get props => [image];
+}
+
 class RemoveRoomImage extends CreateRoomEvents {
 
   @override

@@ -28,6 +28,8 @@ class CreateRoomBloc extends Bloc<CreateRoomEvents, CreateRoomStates> {
     on<CreateAudioRoomEvent>(_createRoom);
     on<GetTypesRoomEvent>(_getTypeRooms);
     on<PickRoomImage>(_pickFileEvent);
+    on<RoomImagePicked>(
+        (event, emit) => _applyPickedFile(event.image, emit));
     on<RemoveRoomImage>(_removeFileEvent);
     on<SelectRoomTypeEvent>(_selectRoomTypeEvent);
     on<DisposeEvent>(_disposeEvent);
@@ -127,7 +129,20 @@ class CreateRoomBloc extends Bloc<CreateRoomEvents, CreateRoomStates> {
     try {
       final XFile? pickedFile =
           await Methods.pickImageSafely(picker, source: ImageSource.gallery);
+      await _applyPickedFile(pickedFile, emit);
+    } catch (error) {
+      emit(state.copyWith(
+        isImageNull: true,
+        reqState: RequestState.idle,
+      ));
+    }
+  }
 
+  Future<void> _applyPickedFile(
+    XFile? pickedFile,
+    Emitter<CreateRoomStates> emit,
+  ) async {
+    try {
       if (pickedFile != null) {
         final String extension = pickedFile.name.split('.').last.toLowerCase();
         if (extension == 'gif' || extension == 'webp') {

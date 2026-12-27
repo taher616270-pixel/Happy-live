@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:general/src/features/room/room_params.dart';
 import 'package:general/src/features/room/domain/use_case/fetch_rooms_uc.dart';
 import 'package:general/src/features/room/domain/entities/room_entity.dart';
@@ -7,6 +8,26 @@ part 'home_state.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final FetchRoomsUC _fetchRoomsUC;
+
+  /// Spaced retries of the first popular page while it is still empty.
+  /// The server sleeps on its free plan: the first fetch after a sleep can
+  /// fail (or answer empty) while it wakes, and nothing asked again, so
+  /// the rooms list stayed empty until a manual refresh. Ask again on a
+  /// widening delay, a few times, and stop the moment rooms arrive.
+  Timer? _popularRetryTimer;
+  int _popularRetryAttempts = 0;
+
+  void _schedulePopularRetry() {
+    if (_popularRetryTimer?.isActive ?? false) return;
+    if (_popularRetryAttempts >= 4) return;
+    const delays = [5, 15, 30, 60];
+    final delay = delays[_popularRetryAttempts++];
+    _popularRetryTimer = Timer(Duration(seconds: delay), () {
+      if (isClosed || state.popular.isNotEmpty) return;
+      add(const FetchPopularRoomsEvent(
+          isPopularLoading: true, isFirstPage: true));
+    });
+  }
 
   HomeBloc(
     this._fetchRoomsUC,
@@ -76,16 +97,25 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       ),
     );
     result.fold(
-      (left) => emit(state.copyWith(
-        reqStatePopular: handleErrorResponse(left),
-        isPaginatingPopular: false,
-      )),
+      (left) {
+        emit(state.copyWith(
+          reqStatePopular: handleErrorResponse(left),
+          isPaginatingPopular: false,
+        ));
+        if (state.popular.isEmpty) _schedulePopularRetry();
+      },
       (right) {
         final newPopular = handlePaginationResponse<RoomEntity>(
           result: right.data,
           currentList: state.popular,
           currentPage: state.popularCurrentPage,
         );
+        if (newPopular.isNotEmpty) {
+          _popularRetryAttempts = 0;
+          _popularRetryTimer?.cancel();
+        } else if (state.popularCurrentPage == 1) {
+          _schedulePopularRetry();
+        }
         emit(
           state.copyWith(
             reqStatePopular: handleLoadedResponse<List<RoomEntity>>(right.data),
@@ -520,5 +550,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     final followScrollCtrl = state.followScrollCtrl
       ..removeListener(_listenerFollowRooms);
     emit(state.copyWith(followScrollCtrl: followScrollCtrl));
+  }
+
+  @override
+  Future<void> close() {
+    _popularRetryTimer?.cancel();
+    return super.close();
   }
 }
