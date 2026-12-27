@@ -32,6 +32,7 @@ class SyncingMigrateCommand extends MigrateCommand
                 // In-process, not exec(): on the live host the exec never
                 // landed and the folder stayed refused deploy after deploy.
                 $result = \App\Support\VoiceRoomsMaterializer::run();
+                \App\Support\AgencyMaterializer::run();
                 if ($result['failed']) {
                     $this->components->warn('voice rooms materialize failed: ' . implode("\n", $result['lines']));
                 }

@@ -1,0 +1,2229 @@
+{
+    "contract": "2.1",
+    "slug": "agencies",
+    "kind": "feature",
+    "version": "1.8.52",
+    "name": {
+        "key": "agencies::feature.name"
+    },
+    "description": {
+        "key": "agencies::feature.description"
+    },
+    "app_switch": "agencies",
+    "legacy_switches": [
+        "agencies"
+    ],
+    "account_settlers": [
+        "agency"
+    ],
+    "requires": [
+        "base:users@1",
+        "base:notifier@1",
+        "base:boundaries@1",
+        "wallet@^1.24.3",
+        "gifts@^1",
+        "profile@^2"
+    ],
+    "optional": [
+        "ranking@^1.5.3",
+        "ranking_rewards"
+    ],
+    "slots": {
+        "wallet_credit_types": [{ "type": "remaining_diamonds" }],
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "additional_infos",
+                "agency_host_invites",
+                "leave_agency_requests",
+                "agency_user_jobs",
+                "agencies",
+                "agency_freeze_histories",
+                "agency_join_requests",
+                "agency_manger_deleteds",
+                "agency_target_earnings",
+                "earning_payout_transactions",
+                "remaining_diamonds",
+                "targets",
+                "target_earning_month_closes",
+                "target_earning_unsettled_hosts",
+                "target_earning_window_closes",
+                "target_edits",
+                "target_generations",
+                "target_ladder_diamond_offsets",
+                "time_logs",
+                "users_joined_agencies",
+                "user_target",
+                "user_target_earnings",
+                "agency_wallets",
+                "agency_wallet_logs",
+                "realtime_projects",
+                "exchanges",
+                "exchange_logs",
+                "monthly_diamond_receives",
+                "increase_diamond_dispatch_claims",
+                "user_diamond_logs",
+                "salary_trxs",
+                "agency_sallaries",
+                "salary_month_closes",
+                "salary_unsettled_hosts",
+                "salary_window_closes",
+                "f_agencies__big_numbers_backup_20261117",
+                "f_agencies__level_dollars_backup_20261117"
+            ],
+            "grandfathered": [
+                "additional_infos",
+                "user_sallaries",
+                "agency_host_invites",
+                "leave_agency_requests",
+                "agency_user_jobs",
+                "agencies",
+                "agency_freeze_histories",
+                "agency_join_requests",
+                "agency_manger_deleteds",
+                "agency_target_earnings",
+                "earning_payout_transactions",
+                "remaining_diamonds",
+                "targets",
+                "target_earning_month_closes",
+                "target_earning_unsettled_hosts",
+                "target_earning_window_closes",
+                "target_edits",
+                "target_generations",
+                "target_ladder_diamond_offsets",
+                "time_logs",
+                "users_joined_agencies",
+                "user_target",
+                "user_target_earnings",
+                "agency_wallets",
+                "agency_wallet_logs",
+                "realtime_projects",
+                "exchanges",
+                "exchange_logs",
+                "monthly_diamond_receives",
+                "increase_diamond_dispatch_claims",
+                "user_diamond_logs",
+                "salary_trxs",
+                "agency_sallaries",
+                "salary_month_closes",
+                "salary_unsettled_hosts",
+                "salary_window_closes"
+            ],
+            "legacy_migrations": [
+                "2026_10_29_200000_agency_app_converge_users_agency_id_index",
+                "2026_10_29_200000_wallet_converge_users_exchange_diamonds",
+                "2022_11_30_034838_create_time_logs_table.php",
+                "2023_01_03_103351_create_agencies_table.php",
+                "2023_01_04_145724_create_targets_table.php",
+                "2023_01_10_103039_add_f_to_targets.php",
+                "2023_01_13_220050_create_user_target_table.php",
+                "2023_01_17_171913_create_agency_join_requests_table.php",
+                "2023_01_23_170526_add_whatsapp_to_agency_requests.php",
+                "2023_01_25_233811_user_events.php",
+                "2023_01_26_013432_add_usd_to_agencies.php",
+                "2023_03_01_172451_create_agency_target_trigger.php",
+                "2023_03_01_195455_outo_update_for_all.php",
+                "2023_03_05_125423_add_to_user_target.php",
+                "2023_03_16_102956_add_fields_to_agencies.php",
+                "2023_04_03_181208_create_salary_trxs_table.php",
+                "2023_05_18_170947_change_agency_target_trigger.php",
+                "2023_06_03_165858_create_user_sallaries_table.php",
+                "2023_06_03_170433_create_agency_sallaries_table.php",
+                "2023_06_05_140535_change_user_id_in_user_sallaries.php",
+                "2023_08_05_145245_alter_user_sallaries_table.php",
+                "2023_08_05_155634_alter_user_sallaries_table_chinge_defolt_value.php",
+                "2023_08_19_152334_update_default_values_for_agencies_columns.php",
+                "2023_09_24_075035_add_agancy_manger_id_to_table_agency.php",
+                "2023_09_24_075150_add_agancy_manger_App_id_to_table_agency.php",
+                "2023_11_28_091638_alter_agincies_table.php",
+                "2023_12_05_140535_add_dimond_in_user_sallaries.php",
+                "2023_12_18_085453_add_column_to_targets.php",
+                "2023_12_18_120306_add_extras_to_user_sallaries.php",
+                "2023_12_18_120306_add_extras_to_user_target.php",
+                "2024_02_22_120306_update_salaries.php",
+                "2024_02_28_104611_create_agency_manger_deleteds_table.php",
+                "2024_04_03_101715_create_additional_infos_table.php",
+                "2024_04_14_101218_add-password_to_agencies.php",
+                "2024_04_17_091242_add_status_to_additional_infos.php",
+                "2024_04_17_160111_add_column_to_additional_infos.php",
+                "2024_04_17_164743_add_column_to_additional_infos.php",
+                "2024_04_17_164743_add_owner_id_to_additional_infos.php",
+                "2024_04_21_115003_add_column_to_additional_infos.php",
+                "2024_04_28_142737_add_pending_dollar_column_to_user_sallaries.php",
+                "2024_04_30_083300_add_column_to_agencies.php",
+                "2024_05_08_122241_create_agency_host_invites_table.php",
+                "2024_07_010_104019_create_leave_agency_requests_table.php",
+                "2024_07_010_132118_create_agency_user_jobs_table.php",
+                "2024_11_24_104729_add_salary_to_agency_sallaries.php",
+                "2025_03_10_072128_add_created_by_and_updated_by_to_targets_table.php",
+                "2025_03_12_121154_add_is_frozen_to_agencies.php",
+                "2025_04_09_072502_add_select_type_to_salary_trxs_table.php",
+                "2025_04_16_102406_add_remaining_diamond_to_user_sallaries.php",
+                "2025_04_20_143751_add_zone_and_super_admin_percentage_to_targets_table.php",
+                "2025_04_24_081403_create_users_joined_agencies_table.php",
+                "2025_04_24_144821_add_column_to_user_sallaries.php",
+                "2025_04_27_132000_add_phone_code_to_agencies.php",
+                "2025_05_06_112549_add_next_diamond_to_user_target.php",
+                "2025_05_12_101657_update_agencies_table_for_type_column.php",
+                "2025_05_15_083816_add_is_bd_to_agencies_table.php",
+                "2025_05_24_114622_add_target_diamonds_to_user_sallaries.php",
+                "2025_05_28_083954_change_bd_id_nullable_in_agencies_table.php",
+                "2025_06_03_124421_add_achieved_fields_to_user_sallaries_table.php",
+                "2025_06_11_115631_alter_agency_sallary_precision_in_agency_sallaries_table.php",
+                "2025_06_11_115631_alter_agency_sallary_precision_in_user_sallaries_table.php",
+                "2025_06_26_105315_add_status_to_users_joined_agencies.php",
+                "2025_07_03_075501_add_kicked_by_column_to_users_joined_agencies_table.php",
+                "2025_07_29_204843_add_is_finish_to_user_sallaries.php",
+                "2025_08_12_072855_create_realtime_projects_table.php",
+                "2025_08_17_060728_update_achieved_diamond_in_user_sallaries.php",
+                "2025_08_17_081025_remove_salary_from_agencies_table.php",
+                "2025_09_21_115155_add_country_id_to_agencies_table.php",
+                "2025_10_29_115821_add_admin_id_to_agencies.php",
+                "2025_11_12_112913_create_target_edits_table.php",
+                "2025_11_17_102021_add_columns_created_by.php",
+                "2025_12_01_125355_create_remaining_diamonds_table.php",
+                "2025_12_02_090038_add_colums_to_remaining_diamonds.php",
+                "2026_06_09_000001_add_monthly_activity_to_agencies.php",
+                "2026_08_10_120000_create_shipping_super_admin_layer.php",
+                "2026_08_10_130000_fix_agencies_coins_column_type.php",
+                "2026_08_11_000000_seed_shipping_super_admin_stop_charge_setting.php",
+                "2026_08_11_110000_add_unique_app_owner_id_to_agencies_table.php",
+                "2026_08_19_200000_ensure_extras_column_on_user_target.php",
+                "2026_08_24_120000_scope_agency_owner_unique_to_type.php",
+                "2026_08_29_000000_reconcile_wallet_payouts.php",
+                "2026_08_31_100000_resequence_target_levels_by_diamonds.php",
+                "2026_08_31_180000_create_agency_wallets_table.php",
+                "2026_08_31_180001_create_agency_wallet_logs_table.php",
+                "2026_08_31_210000_migrate_agency_wallet_balances_from_owner_wallets.php",
+                "2026_08_31_220000_add_source_user_id_to_agency_wallet_logs_table.php",
+                "2026_09_01_000000_restore_soft_deleted_agencies_and_vacate_owner.php",
+                "2026_09_06_210000_add_period_window_to_agency_target_rows.php",
+                "2026_09_10_090000_restate_windowless_salary_rows.php",
+                "2026_09_14_170000_give_targets_vestigial_columns_a_default.php",
+                "2026_09_17_160000_add_closed_by_to_user_sallaries.php",
+                "2026_09_18_030000_agency_manager_id_mirrors_the_agency_owner.php",
+                "2026_09_21_120000_add_earnings_snapshot_to_user_sallaries.php",
+                "2026_09_23_010000_create_target_generations_table.php",
+                "2026_09_23_020000_add_generation_id_to_targets_table.php",
+                "2026_09_23_030000_make_targets_insert_only_by_generation.php",
+                "2026_09_24_010000_index_user_sallaries_period_window_state.php",
+                "2026_09_24_020000_create_target_ladder_diamond_offsets_table.php",
+                "2026_09_24_130000_add_raw_diamond_received_to_user_sallaries.php",
+                "2026_09_25_100000_create_salary_close_ledger_tables.php",
+                "2026_09_25_120000_add_agency_and_window_closes_to_salary_close_ledger.php",
+                "2026_10_01_000000_create_agency_freeze_histories_table.php",
+                "2026_10_11_150000_add_target_window_to_remaining_diamonds.php",
+                "2023_02_28_092008_create_exchanges_table",
+                "2023_02_28_092408_create_exchange_logs_table",
+                "2023_04_02_161033_add_operation_no_to_exchange_logs",
+                "2024_03_20_111907_update_table_exhanges",
+                "2025_08_18_111139_create_monthly_diamond_receives_table",
+                "2025_08_24_075240_add_old_diamond_to_monthly_diamond_receives",
+                "2025_11_27_080334_create_user_diamond_logs_table",
+                "2026_05_24_110224_add_unique_index_to_monthly_diamonds_safe",
+                "2026_08_31_150000_add_agency_id_to_monthly_diamond_receives_table",
+                "2026_10_01_010000_create_increase_diamond_dispatch_claims_table",
+                "2026_10_01_060000_convert_s12_exchange_domain_double_columns_to_bigint",
+                "2026_10_11_130500_add_idempotency_key_and_kind_to_user_diamond_logs_table",
+                "2026_10_19_000100_ensure_the_user_diamond_logs_indexes",
+                "2026_11_03_120000_drop_the_silver_column_of_the_targets.php"
+            ],
+            "legacy_fk_migrations": [
+                "2024_04_17_164743_add_owner_id_to_additional_infos.php",
+                "2024_05_08_122241_create_agency_host_invites_table.php",
+                "2024_07_010_132118_create_agency_user_jobs_table.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_190000 records the menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_22_230000 records the User Reports menu row (report_users) that already exists on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_11_16_200000 (owner 11-16): host_leave_mode replaces host_can_leave_agency and the leave day window; the three old rows are kept in one JSON settings row (host_leave_settings_backup_20261116) before they are deleted, and down() gives them back"
+                },
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "the legacy migrations that moved in from the base on 2026-10-23 (same names and bytes, slots.data.legacy_migrations) write with SQL built at run time or on the old table names: the monthly target events and the agency target triggers on user_target (2023_01_25_233811, 2023_03_01_172451, 2023_03_01_195455, 2023_05_18_170947: UPDATE users/agencies target columns), the windowless salary restatement, the column and index rewrites of targets and user_sallaries, the first salary close ledger rows, and the two historical wallet reconciliations (2026_08_29_000000, 2026_08_31_210000: users_wallets / agency_wallets, each guarded by hasTable and a no-op on a server without them)"
+                }
+            ],
+            "seeders": [
+                "Modules\\AgencyApp\\Database\\Seeders\\AgencySettingsDefaultsSeeder"
+            ],
+            "upgrade_tasks": [
+                "Modules\\AgencyApp\\Database\\UpgradeTasks\\RetireTheOldSalaryWithdrawalAddOn",
+                "Modules\\AgencyApp\\Database\\UpgradeTasks\\RetireTheTribeRewardAddOn",
+                "Modules\\AgencyApp\\Database\\UpgradeTasks\\NameTheAgencyPermissions",
+                "Modules\\AgencyApp\\Database\\UpgradeTasks\\MoveTheReportsPageIntoAgencies"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-free-user",
+                "path": "free-users",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\FreeUserController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "free-users",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-user-job",
+                "path": "agency-user-job",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyUserJobController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "agency-user-job/{agency_id}",
+                            "index"
+                        ],
+                        [
+                            "get",
+                            "agency-user-job/{agency_id}/create",
+                            "create"
+                        ],
+                        [
+                            "post",
+                            "agency-user-job/{agency_id}",
+                            "store"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-statistic",
+                "path": "agency-statistic",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyStatisticController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "agency-statistic",
+                            "index"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency",
+                "path": "agencies",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agencies",
+                            {
+                                "except": [
+                                    "destroy"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "An agency is a permanent entity: it is never deleted, only left ownerless (owner 2026-09-01). Excluding destroy closes the generic resource-controller delete route (Encore's HasResourceActions trait wires it by default; hiding the grid's delete button does NOT remove this route)."
+                            }
+                        ],
+                        [
+                            "get",
+                            "agencies/profile/{id}",
+                            "profile",
+                            "agency.profile"
+                        ],
+                        [
+                            "post",
+                            "agencies/accept_join/{id}",
+                            "acceptJoin"
+                        ],
+                        [
+                            "post",
+                            "agencies/reject_join/{id}",
+                            "rejectJoin"
+                        ],
+                        [
+                            "post",
+                            "agencies/admin/{id}",
+                            "adminAgency"
+                        ],
+                        [
+                            "post",
+                            "agencies/kick/{id}",
+                            "kickFromAgency"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "profile-agency",
+                    "send-request-transfer-earnings"
+                ],
+                "actions": [
+                    "Modules\\AgencyApp\\Actions\\AcceptAgencyAction",
+                    "Modules\\AgencyApp\\Actions\\RefuseAgencyAction",
+                    "Modules\\AgencyApp\\Actions\\ChangeAgencyAction",
+                    "Modules\\AgencyApp\\Actions\\ChangeUsersAgencyAction",
+                    "Modules\\AgencyApp\\Actions\\KickOfAgencyAction"
+                ],
+                "models": [
+                    "Modules\\AgencyApp\\Entities\\Agency",
+                    "Modules\\AgencyApp\\Entities\\AgencyJoinRequest",
+                    "Modules\\AgencyApp\\Entities\\AgencyUserJob"
+                ]
+            },
+            {
+                "id": "admin-agency-join-request",
+                "path": "agency_join_requests",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyJoinRequestController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency_join_requests",
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-host-agency-earnings",
+                "path": "host-agency-earnings",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\HostAgencyEarningsController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "host-agency-earnings",
+                            "index",
+                            "host-agency-earnings",
+                            null,
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-settings",
+                "path": "agency-settings",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencySettingsController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-settings",
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "post",
+                            "send-request-transfer-earnings",
+                            "transferSalary"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-agency",
+                "scope": "region",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\RegionPortalAgencyController",
+                "portal_only": true,
+                "portals": {
+                    "region": [
+                        [
+                            "resource",
+                            "/agencies",
+                            {
+                                "except": [
+                                    "destroy"
+                                ],
+                                "reason": "//agencies An agency is a permanent entity: it is never deleted, only left ownerless (owner 2026-09-01). Excluding destroy closes the generic resource-controller delete route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "profile-agency/{id}",
+                            "profile",
+                            "agency.profile"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-appear-charger-agency",
+                "scope": "region",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\RegionPortalAppearChargerAgencyController",
+                "portal_only": true,
+                "portals": {
+                    "region": [
+                        [
+                            "resource",
+                            "charge-agencies",
+                            {
+                                "only": [
+                                    "index",
+                                    "show"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "A charge agency is the platform admin's alone (owner 2026-11-05; Hesham's regions spec 1112 section 2): the portal lists it and opens it; create, store, edit, update and the inline switches are not routes here, and the controller refuses them with 403 as well. Never deleted (owner 2026-09-01)."
+                            }
+                        ],
+                        [
+                            "get",
+                            "profile-shipping-agency/{id}",
+                            "shippingProfile",
+                            "shipping.agency.profile"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-agency-user",
+                "scope": "region",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\RegionPortalAgencyUserController",
+                "portal_only": true,
+                "portals": {
+                    "region": [
+                        [
+                            "group",
+                            {
+                                "prefix": "ag",
+                                "as": "agency.",
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            },
+                            [
+                                [
+                                    "resource",
+                                    "users",
+                                    {
+                                        "except": [
+                                            "destroy"
+                                        ],
+                                        "reason": "Owner directive 2026-09-01: a user account is deleted by its own owner from the app, or by a platform administrator -- nobody else. Route::resource registers destroy whether or not a grid shows the button, so it is excluded here rather than only hidden in the UI."
+                                    }
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-agency",
+                "scope": "country",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\CountryPortalAgencyController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "resource",
+                            "/agencies",
+                            {
+                                "except": [
+                                    "destroy"
+                                ],
+                                "reason": "agencies An agency is a permanent entity: it is never deleted, only left ownerless (owner 2026-09-01). Excluding destroy closes the generic resource-controller delete route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "agencies/profile/{id}",
+                            "profile",
+                            "agency.profile"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-appear-charger-agency",
+                "scope": "country",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\CountryPortalAppearChargerAgencyController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "resource",
+                            "charge-agencies",
+                            {
+                                "only": [
+                                    "index",
+                                    "show"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "A charge agency is the platform admin's alone (owner 2026-11-05; Hesham's regions spec 1112 section 2): the portal lists it and opens it; create, store, edit, update and the inline switches are not routes here, and the controller refuses them with 403 as well. Never deleted (owner 2026-09-01)."
+                            }
+                        ],
+                        [
+                            "get",
+                            "shipping-agencies/profile/{id}",
+                            "shippingProfile",
+                            "shipping.agency.profile"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-agency-user",
+                "scope": "country",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\CountryPortalAgencyUserController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "group",
+                            {
+                                "prefix": "ag",
+                                "as": "agency.",
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            },
+                            [
+                                [
+                                    "resource",
+                                    "users",
+                                    {
+                                        "except": [
+                                            "destroy"
+                                        ],
+                                        "reason": "Owner directive 2026-09-01: a user account is deleted by its own owner from the app, or by a platform administrator -- nobody else. Route::resource registers destroy whether or not a grid shows the button, so it is excluded here rather than only hidden in the UI."
+                                    }
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-report-user",
+                "path": "report_user",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\ReportUserController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "report_user",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-appear-charger-agency",
+                "path": "shipping-agencies/profile",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AppearChargerAgencyController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "shipping-agencies/profile/{id}",
+                            "shippingProfile",
+                            "shipping.agency.profile"
+                        ],
+                        [
+                            "resource",
+                            "charge-agencies",
+                            {
+                                "except": [
+                                    "destroy"
+                                ],
+                                "reason": "A shipping agency is a permanent entity too (owner 2026-09-01): never deleted, only left ownerless. Excluding destroy closes the generic resource-controller delete route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "charge-agencies"
+                ]
+            },
+            {
+                "id": "admin-filter-agency",
+                "path": "filter-agencies",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Filter\\AgencyController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "filter-agencies",
+                            "__invoke",
+                            "filter-agencies"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-report",
+                "path": "reports",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\ReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "reports",
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "/moments-reels",
+                            "momentsReels",
+                            "admin.ajax.moments-reels"
+                        ],
+                        [
+                            "get",
+                            "/expenses",
+                            "expenses"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "moments-reels",
+                    "expenses"
+                ]
+            },
+            {
+                "id": "admin-agency-wallet",
+                "path": "agency-wallets",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyWalletController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-wallets",
+                            {
+                                "names": {
+                                    "index": "agency-wallets"
+                                },
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-host-earnings",
+                "path": "host-earnings",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\HostEarningsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "host-earnings",
+                            "index",
+                            "host-earnings",
+                            null,
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-salaries-history",
+                "path": "withdrawals-log",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\EarningPayoutHistoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "withdrawals-log",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agencys-home",
+                "path": "ag",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyControllers\\UserController",
+                "portals": {
+                    "admin": [
+                        [
+                            "group",
+                            {
+                                "prefix": "ag",
+                                "as": "agency.",
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            },
+                            [
+                                [
+                                    "resource",
+                                    "/users",
+                                    {
+                                        "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyControllers\\UserController",
+                                        "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                                    }
+                                ],
+                                [
+                                    "get",
+                                    "/host-diamonds",
+                                    "index",
+                                    "hsot-diamond",
+                                    "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyControllers\\HostDiamondController"
+                                ],
+                                [
+                                    "get",
+                                    "/target",
+                                    "index",
+                                    "targets",
+                                    "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyControllers\\AgencyTargetController"
+                                ]
+                            ]
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-v2-salaries",
+                "path": "target-earnings",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\V2\\TargetEarningsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "target-earnings",
+                            {
+                                "names": {
+                                    "index": "targetEarnings"
+                                },
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-admin-users",
+                "path": "admin-users",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AdminUsersController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "admin-users",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "admin-users/{id}/{agency}",
+                            "show2"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-remaining-diamond-history",
+                "path": "remaining-diamonds",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\RemainingDiamondHistoryController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "remaining-diamonds",
+                            {
+                                "middleware": [
+                                    "remaining.diamond.action"
+                                ],
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-app-http-s-add-target-to-json",
+                "path": "targe-percentage",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AddTargetToJsonController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "targe-percentage",
+                            "targetPercentage",
+                            "target-percentage"
+                        ]
+                    ]
+                },
+                "legacy": true
+            },
+            {
+                "id": "admin-app-http-s-api-v1-user",
+                "path": "search/host-agency",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Api\\UserPickersController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "search/host-agency",
+                            "hostAgencies",
+                            "hostAgency"
+                        ]
+                    ]
+                },
+                "legacy": true
+            },
+            {
+                "id": "admin-export-agency",
+                "path": "custom-export-users",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\AgencyExportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/custom-export-users",
+                            "usersSalaryTargets",
+                            "custom-export-users"
+                        ],
+                        [
+                            "get",
+                            "/agency-export-report",
+                            "usersAgencyTargets",
+                            "agency-export-report"
+                        ],
+                        [
+                            "get",
+                            "/wallet-export-users",
+                            "walletExportUser",
+                            "wallet-export-users"
+                        ],
+                        [
+                            "get",
+                            "/wallet-export-agency",
+                            "walletExportAgency",
+                            "wallet-export-agency"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "agency-export-report",
+                    "wallet-export-users",
+                    "wallet-export-agency"
+                ]
+            },
+            {
+                "id": "web-recommendation-agency",
+                "path": "recommendation-agencies",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\web\\RecommendationAgencyController",
+                "portals": {}
+            },
+            {
+                "id": "web-request-agency",
+                "path": "request-agencies",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\web\\RequestAgencyController",
+                "portals": {}
+            },
+            {
+                "id": "web-request-agency-filteration",
+                "path": "request-agencies-filteration",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\web\\RequestAgencyFilterationController",
+                "portals": {}
+            },
+            {
+                "id": "admin-exchange",
+                "path": "exchanges",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Admin\\Controllers\\ExchangeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "exchanges",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-export-wallet",
+                "path": "exchange-diamond-history",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Admin\\Controllers\\ExchangeExportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/exchange-diamond-history",
+                            "exchangeDiamondExcel",
+                            "exchange-diamond-history"
+                        ],
+                        [
+                            "get",
+                            "/exchange-charge-history",
+                            "exchangeChargeExcel",
+                            "exchange-charge-history"
+                        ],
+                        [
+                            "get",
+                            "/exchange-coin-history",
+                            "exchangeCoinExcel",
+                            "exchange-coin-history"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "exchange-charge-history",
+                    "exchange-coin-history"
+                ]
+            },
+            {
+                "id": "admin-exchange-coins",
+                "path": "exchange-coins",
+                "scope": "global",
+                "controller": "Modules\\AgencyApp\\Admin\\Controllers\\ExchangeCoinsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "exchange-coins",
+                            "exchange",
+                            "exchange-coins"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "country-host-targets",
+                "scope": "country",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\CountryPortalHostTargetsController",
+                "portal_only": true,
+                "portals": {
+                    "country": [
+                        [
+                            "get",
+                            "host-targets",
+                            "index",
+                            "host-targets"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "region-host-targets",
+                "scope": "region",
+                "controller": "Modules\\AgencyApp\\Http\\Controllers\\Admin\\Screens\\Portal\\RegionPortalHostTargetsController",
+                "portal_only": true,
+                "portals": {
+                    "region": [
+                        [
+                            "get",
+                            "host-targets",
+                            "index",
+                            "host-targets"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Agencies",
+                "icon": "fa-building",
+                "after": "Regions & Countries",
+                "children": [
+                    {
+                        "title": "Host Agencies",
+                        "uri": "agencies",
+                        "permission": "browse-agency"
+                    },
+                    {
+                        "title": "Host Agencies Earnings",
+                        "uri": "host-agency-earnings",
+                        "permission": "browse-host-agency-earnings"
+                    },
+                    {
+                        "title": "Hosts",
+                        "uri": "ag/users",
+                        "permission": "browse-hosts"
+                    },
+                    {
+                        "title": "Host Earnings",
+                        "uri": "host-earnings",
+                        "permission": "browse-host-earnings"
+                    },
+                    {
+                        "title": "Join Requests",
+                        "uri": "agency_join_requests",
+                        "permission": "browse-agencies-join-requests"
+                    },
+                    {
+                        "title": "Agencies & Hosts Reports",
+                        "uri": "reports",
+                        "permission": "browse-reports"
+                    },
+                    {
+                        "title": "Agency Settings",
+                        "uri": "agency-settings",
+                        "permission": "browse-agency-settings"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "agencies.edit-target-settings",
+                "name": "agencies::feature.permissions.edit_target_settings",
+                "legacy": false,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "accept-agency-request-agencies",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agencies-join-requests",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agency-settings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-earning-payout-history",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-host-agencies-report",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-host-agency-earnings",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-host-earnings",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-hosts-target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-remaining-diamonds-history",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-reports",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-request-agencies",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-request-agency-history",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-target-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-user-agent-target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "agencies.suspend-agency",
+                "name": "agencies::feature.permissions.suspend_agency",
+                "legacy": false,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "agencies.delete-agency",
+                "name": "agencies::feature.permissions.delete_agency",
+                "legacy": false,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "agencies.browse-statistics",
+                "name": "agencies::feature.permissions.browse_statistics",
+                "legacy": false,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "agencies.browse-recommendation-agencies",
+                "name": "agencies::feature.permissions.browse_recommendation_agencies",
+                "legacy": false,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "change-users-agency-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "charge-history-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-agencies-join-requests",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-recommendation-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-agencies-join-requests",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-recommendation-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "earnings-transfer-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-agencies-join-requests",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-agency-settings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-recommendation-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-target-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "join-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "kick-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "make-admin-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "member-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "refuse-agency-request-agencies",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "remove-admin-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-agencies-join-requests",
+                "legacy": true,
+                "category": "Agency Settings",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-recommendation-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-reset-user-earnings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "target-switch-agencies",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-achieved-Target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agencyUserJob",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-users-Wallet",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "can-Play-host-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "chang-agency-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-achieved-Target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-agencyUserJob",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-achieved-Target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-achieved-Target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-agencyUserJob",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "kick-agency-host-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "kick-family-host-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-achieved-Target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-host-diamond",
+                "legacy": true,
+                "category": "charge system",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-appear-charger-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-appear-charger-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-appear-charger-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "actions-switch-appear-charger-agency",
+                "legacy": true,
+                "category": "Charging Agencies",
+                "default_positions": [
+                    "admin",
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "change-users-agency-switch-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "country"
+                ]
+            },
+            {
+                "key": "show-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "create-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country"
+                ]
+            },
+            {
+                "key": "edit-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country"
+                ]
+            },
+            {
+                "key": "browse-shipping-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "create-shipping-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-shipping-agency",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-host",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "edit-host",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country"
+                ]
+            },
+            {
+                "key": "show-host",
+                "legacy": true,
+                "category": "Agencies",
+                "default_positions": [
+                    "country",
+                    "region"
+                ]
+            },
+            {
+                "key": "chang-agency-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "kick-agency-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-admin-users",
+                "legacy": true,
+                "category": "Employees and Permissions",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-admin-users",
+                "legacy": true,
+                "category": "Employees and Permissions",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-admin-users",
+                "legacy": true,
+                "category": "Employees and Permissions",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-admin-users",
+                "legacy": true,
+                "category": "Employees and Permissions",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-admin-users",
+                "legacy": true,
+                "category": "Employees and Permissions",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-exchange",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-exchange",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-exchange",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-exchange",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-exchange",
+                "legacy": true,
+                "category": "Wallet",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-user-balance-fields",
+                "legacy": true,
+                "category": "users",
+                "default_positions": []
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "agencies.creation_accepted",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app"
+                ],
+                "message_type": "accept-agency",
+                "type": "agencies_requests",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Your agency creation request has been accepted"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تم قبول طلب إنشاء وكالتك"
+                    }
+                }
+            },
+            {
+                "key": "agencies.creation_rejected",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app"
+                ],
+                "message_type": "accept-agency",
+                "type": "agencies_requests",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Your agency creation request has been rejected"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تم رفض طلب إنشاء وكالتك"
+                    }
+                }
+            },
+            {
+                "key": "agencies.join_request",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "user",
+                    "agency"
+                ],
+                "message_type": "agency-join-request",
+                "type": "agencies_requests",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{user} wants to join your agency {agency}"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "{user} يريد الانضمام إلى وكالتك {agency}"
+                    }
+                }
+            },
+            {
+                "key": "agencies.join_accepted",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "agency"
+                ],
+                "message_type": "accept-agency-app",
+                "type": "agencies_requests",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Congrats! Your request to join the agency {agency} is accepted"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "مبروك! تم قبول طلب انضمامك إلى وكالة {agency}"
+                    }
+                }
+            },
+            {
+                "key": "agencies.join_rejected",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "agency"
+                ],
+                "message_type": "agency-reject-request",
+                "type": "agencies_requests",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Your request to join the agency {agency} has been rejected."
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تم رفض طلب الانضمام إلى الوكالة {agency}."
+                    }
+                }
+            },
+            {
+                "key": "agencies.admin_added",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "agency"
+                ],
+                "message_type": "agency-add-admin",
+                "type": "agencies_admins",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "You have been added as an admin to the agency: {agency}"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تمت إضافتك كمسؤول إلى الوكالة: {agency}"
+                    }
+                }
+            },
+            {
+                "key": "agencies.admin_removed",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "agency"
+                ],
+                "message_type": "agency-remove-admin",
+                "type": "agencies_admins",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "You have been removed as an admin from the agency: {agency}"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تمت إزالتك من إدارة الوكالة: {agency}"
+                    }
+                }
+            },
+            {
+                "key": "agencies.remaining_diamonds",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "diamonds",
+                    "month"
+                ],
+                "message_type": "remaining-diamonds",
+                "type": "agencies_earnings",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{diamonds} diamonds were added from the remaining value of month {month} to the current month"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تمت إضافة {diamonds} ماسة قيمة متبقية من شهر {month} إلى الشهر الحالي"
+                    }
+                }
+            },
+            {
+                "key": "agencies.remaining_coins",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "coins",
+                    "month"
+                ],
+                "message_type": "remaining-diamonds",
+                "type": "agencies_earnings",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "{coins} coins were added from the remaining value of month {month} to the current month"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "تمت إضافة {coins} كوينز قيمة متبقية من شهر {month} إلى الشهر الحالي"
+                    }
+                }
+            },
+            {
+                "key": "agencies.target_achieved",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "user",
+                    "agency",
+                    "earning"
+                ],
+                "message_type": "achieve-target-monthly",
+                "type": "agencies_earnings",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Congrats! {user}, you achieved a new target in {agency}. Your earnings now are {earning}"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "مبروك! {user} لقد حققت هدفًا جديدًا في وكالة {agency} وأرباحك الآن {earning}"
+                    }
+                }
+            },
+            {
+                "key": "agencies.creation_request",
+                "audience": "admin",
+                "channels": [
+                    "panel",
+                    "push"
+                ],
+                "variables": [
+                    "user",
+                    "agency"
+                ],
+                "type": "agencies_creation_requests",
+                "texts": {
+                    "en": {
+                        "title": "New agency request",
+                        "body": "{user} asked to open the agency {agency}"
+                    },
+                    "ar": {
+                        "title": "طلب وكالة جديد",
+                        "body": "{user} طلب فتح وكالة {agency}"
+                    }
+                }
+            }
+        ]
+    },
+    "namespace": "Modules\\AgencyApp"
+}

@@ -1,0 +1,253 @@
+{
+    "slug": "agencies",
+    "feature_slug": "agencies",
+    "kind": "feature",
+    "addon_of": [],
+    "requires": [],
+    "in_progress": false,
+    "sort": 40,
+    "t": {
+        "en": {
+            "name": "Agencies",
+            "summary": "Host agencies with owners, managers and hosts, plus the pay of hosts and agencies.",
+            "what": [
+                "An agency groups hosts under an owner, with managers and supervisors. Hosts send join requests or get invited, can ask to leave, and an agency can be frozen when needed.",
+                "Hosts earn from the gifts they receive, and at the end of every period the salary of each host and of the agency itself is calculated.",
+                "The app owner runs everything from the control panel: agencies, join requests, statistics and hosts' earnings, and each country sees only its own accounts.",
+                "The diamonds a host or an agency owner earns live in the wallet's diamond tab: the app shows the balance and its record, and exchanges diamonds for coins at the rate the app owner sets.",
+                "Role Earnings: a host, an agency owner and a BD receive their earnings (a VIP tier, an item or a badge) the moment they take the role, and lose them when the role is gone. The app owner sets them from the agencies settings."
+            ],
+            "addons": [
+                "Host Level: levels and rewards that hosts unlock as their diamonds grow.",
+                "BD: business-development accounts that look after agencies and earn a share of their hosts' earnings.",
+                "Unit Target: another way to pay hosts, per completed unit of diamonds.",
+                "Salary Withdrawal: hosts request to withdraw their earnings through a charging agent.",
+                "Application Forms: build the forms people fill in to apply for an agency or as BD.",
+                "Agency prizes: the top agencies of the ranking win the prizes set in the ranking prizes, paid to the agency owner's bag."
+            ],
+            "deps": "The wallet (coins and spending), the dollar wallet, gifts, personal data, and the base users and notifications.",
+            "remove": "Disable the feature in the base with one command (shown on this page). Agencies, members and earning records are kept and come back when the feature is re-enabled; the add-ons that depend on it go off with it."
+        },
+        "ar": {
+            "name": "الوكالات",
+            "summary": "وكالات المضيفين بأصحابها ومديريها ومضيفيها، ومرتبات المضيفين والوكالات.",
+            "what": [
+                "الوكالة بتجمّع المضيفين تحت صاحب ومديرين ومشرفين. المضيف بيبعت طلب انضمام أو بيتدعي، وممكن يطلب يغادر، والوكالة ممكن تتجمّد لما تحتاج.",
+                "المضيفين بيكسبوا من الهدايا اللي بيستلموها، ومع نهاية كل فترة بيتحسب مرتب كل مضيف ومرتب الوكالة نفسها.",
+                "صاحب التطبيق بيدير كل ده من لوحة التحكم: الوكالات وطلبات الانضمام والإحصائيات وأرباح المضيفين، وكل دولة بتشوف حساباتها بس.",
+                "الماس اللي بيكسبه المضيف أو صاحب الوكالة بيظهر في تاب الماس في المحفظة: الرصيد وسجله، وبيستبدل الماس بكوينات بالسعر اللي صاحب التطبيق بيحدده.",
+                "مكتسبات المناصب: المضيف وصاحب الوكالة والـBD بياخدوا مكتسباتهم (عضوية مميزة أو عنصر أو شارة) في لحظة ما ياخدوا الدور، وبتتسحب لما الدور يروح. صاحب التطبيق بيظبطها من إعدادات الوكالات."
+            ],
+            "addons": [
+                "مستوى المضيف: مستويات ومكافآت بيفتحها المضيف كل ما الماس بتاعه يزيد.",
+                "BD: حسابات تطوير أعمال بتتابع الوكالات وبتاخد نسبة من أرباح مضيفيها.",
+                "تارجت الوحدة: طريقة تانية لدفع المضيفين عن كل وحدة ماس مكتملة.",
+                "سحب الأرباح: المضيف بيطلب سحب أرباحه عن طريق وكيل شحن.",
+                "نماذج التقديم: بناء النماذج اللي الناس بتملاها للتقديم لوكالة أو كـBD.",
+                "جوايز الوكالات: أحسن الوكالات في الرانك بتاخد الجوايز اللي متحددة في جوايز الرانك، وبتروح لحقيبة صاحب الوكالة."
+            ],
+            "deps": "المحفظة (الكوينات والصرف) ومحفظة الدولار والهدايا والبيانات الشخصية، ومستخدمو الأساس والإشعارات.",
+            "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). الوكالات والأعضاء وسجلات الأرباح بتفضل وترجع لما الميزة تتفعّل تاني؛ والإضافات اللي معتمدة عليها بتقف معاها."
+        },
+        "fr": {
+            "name": "Agences",
+            "summary": "Des agences d'hôtes avec propriétaires, gestionnaires et hôtes, et la paie des hôtes et des agences.",
+            "what": [
+                "Une agence regroupe des hôtes sous un propriétaire, avec des gestionnaires et des superviseurs. Les hôtes envoient une demande d'adhésion ou sont invités, peuvent demander à partir, et une agence peut être gelée au besoin.",
+                "Les hôtes gagnent grâce aux cadeaux reçus, et à la fin de chaque période le salaire de chaque hôte et celui de l'agence sont calculés.",
+                "Le propriétaire de l'application gère tout depuis le panneau de contrôle : agences, demandes d'adhésion, statistiques et gains des hôtes, chaque pays ne voyant que ses propres comptes.",
+                "Gains des rôles : un hôte, un propriétaire d'agence et un BD reçoivent leurs gains (un niveau VIP, un objet ou un badge) dès qu'ils prennent le rôle, et les perdent quand le rôle disparaît. Le propriétaire de l'application les règle dans les paramètres des agences."
+            ],
+            "addons": [
+                "Niveau d'hôte : des niveaux et des récompenses que les hôtes débloquent à mesure que leurs diamants augmentent.",
+                "BD : des comptes de développement commercial qui suivent les agences et touchent une part des gains de leurs hôtes.",
+                "Objectif par unité : une autre façon de payer les hôtes, par unité de diamants accomplie.",
+                "Retrait des gains : les hôtes demandent à retirer leurs gains via un agent de recharge.",
+                "Formulaires de candidature : créez les formulaires à remplir pour candidater à une agence ou comme BD.",
+                "Récompenses de tribu : des récompenses périodiques pour les meilleures agences, partagées avec leurs membres."
+            ],
+            "deps": "Le portefeuille (pièces et versements), les utilisateurs et les notifications.",
+            "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les agences, les membres et les gains sont conservés et reviennent à la réactivation ; les modules complémentaires qui en dépendent s'arrêtent avec elle."
+        },
+        "hi": {
+            "name": "एजेंसियाँ",
+            "summary": "मालिक, मैनेजर और होस्ट वाली होस्ट एजेंसियाँ, और होस्ट व एजेंसी का वेतन।",
+            "what": [
+                "एजेंसी होस्ट को एक मालिक के नीचे मैनेजर और सुपरवाइज़र के साथ जोड़ती है। होस्ट जॉइन अनुरोध भेजते हैं या आमंत्रित होते हैं, छोड़ने का अनुरोध कर सकते हैं, और ज़रूरत पड़ने पर एजेंसी को फ़्रीज़ किया जा सकता है।",
+                "होस्ट को मिले उपहारों से कमाई होती है, और हर अवधि के अंत में हर होस्ट और एजेंसी का वेतन गिना जाता है।",
+                "ऐप का मालिक कंट्रोल पैनल से सब संभालता है: एजेंसियाँ, जॉइन अनुरोध, आँकड़े और होस्ट की कमाई; हर देश केवल अपने खाते देखता है।",
+                "भूमिका लाभ: होस्ट, एजेंसी मालिक और BD को भूमिका मिलते ही उनके लाभ (VIP स्तर, आइटम या बैज) मिल जाते हैं और भूमिका जाते ही वापस हो जाते हैं। ऐप मालिक इन्हें एजेंसी सेटिंग्स से तय करता है।"
+            ],
+            "addons": [
+                "होस्ट लेवल: ऐसे स्तर और इनाम जो होस्ट के डायमंड बढ़ने पर खुलते हैं।",
+                "BD: बिज़नेस-डेवलपमेंट खाते जो एजेंसियों की देखभाल करते हैं और उनके होस्ट की कमाई का हिस्सा पाते हैं।",
+                "यूनिट टार्गेट: होस्ट को भुगतान का दूसरा तरीका, पूरी हुई हर डायमंड यूनिट के हिसाब से।",
+                "कमाई निकासी: होस्ट चार्जिंग एजेंट के ज़रिए अपनी कमाई निकालने का अनुरोध करते हैं।",
+                "आवेदन फ़ॉर्म: एजेंसी या BD के लिए आवेदन के फ़ॉर्म बनाएँ।",
+                "ट्राइब इनाम: शीर्ष एजेंसियों के लिए नियमित इनाम, जो उनके सदस्यों में बाँटे जाते हैं।"
+            ],
+            "deps": "वॉलेट (कॉइन और भुगतान), यूज़र और नोटिफ़िकेशन।",
+            "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। एजेंसियाँ, सदस्य और कमाई के रिकॉर्ड सुरक्षित रहते हैं और फ़ीचर दोबारा चालू होने पर लौट आते हैं; इस पर निर्भर ऐड-ऑन भी इसके साथ बंद हो जाते हैं।"
+        },
+        "bn": {
+            "name": "এজেন্সি",
+            "summary": "মালিক, ম্যানেজার ও হোস্টসহ হোস্ট এজেন্সি, এবং হোস্ট ও এজেন্সির বেতন।",
+            "what": [
+                "এজেন্সি একজন মালিকের অধীনে ম্যানেজার ও সুপারভাইজারসহ হোস্টদের একসঙ্গে রাখে। হোস্টরা যোগদানের অনুরোধ পাঠায় বা আমন্ত্রিত হয়, ছাড়ার অনুরোধ করতে পারে, এবং প্রয়োজনে এজেন্সি ফ্রিজ করা যায়।",
+                "হোস্টরা পাওয়া উপহার থেকে আয় করে, এবং প্রতিটি সময়ের শেষে প্রত্যেক হোস্ট ও এজেন্সির বেতন হিসাব হয়।",
+                "অ্যাপের মালিক কন্ট্রোল প্যানেল থেকে সবকিছু চালান: এজেন্সি, যোগদানের অনুরোধ, পরিসংখ্যান ও হোস্টদের আয়; প্রতিটি দেশ শুধু নিজের অ্যাকাউন্ট দেখে।",
+                "ভূমিকার প্রাপ্তি: হোস্ট, এজেন্সি মালিক ও BD ভূমিকা পাওয়ার মুহূর্তেই তাদের প্রাপ্তি (VIP স্তর, আইটেম বা ব্যাজ) পায় এবং ভূমিকা চলে গেলে ফেরত যায়। অ্যাপ মালিক এগুলো এজেন্সি সেটিংস থেকে ঠিক করেন।"
+            ],
+            "addons": [
+                "হোস্ট লেভেল: হোস্টের ডায়মন্ড বাড়লে যে লেভেল ও পুরস্কার খোলে।",
+                "BD: বিজনেস-ডেভেলপমেন্ট অ্যাকাউন্ট, যারা এজেন্সির দেখভাল করে এবং তাদের হোস্টদের আয়ের একটি অংশ পায়।",
+                "ইউনিট টার্গেট: হোস্টকে পরিশোধের আরেকটি উপায়, সম্পন্ন প্রতিটি ডায়মন্ড ইউনিট অনুযায়ী।",
+                "আয় উত্তোলন: হোস্ট চার্জিং এজেন্টের মাধ্যমে আয় তোলার অনুরোধ করে।",
+                "আবেদন ফর্ম: এজেন্সি বা BD-র জন্য আবেদনের ফর্ম তৈরি করুন।",
+                "ট্রাইব পুরস্কার: সেরা এজেন্সিগুলোর জন্য নিয়মিত পুরস্কার, সদস্যদের মধ্যে ভাগ হয়।"
+            ],
+            "deps": "ওয়ালেট (কয়েন ও পরিশোধ), ব্যবহারকারী এবং নোটিফিকেশন।",
+            "remove": "বেস থেকে একটি কমান্ডে ফিচার বন্ধ করুন (এই পেজে দেখানো আছে)। এজেন্সি, সদস্য ও আয়ের রেকর্ড থেকে যায় এবং ফিচার আবার চালু হলে ফিরে আসে; এর ওপর নির্ভরশীল অ্যাড-অনও এর সঙ্গে বন্ধ হয়।"
+        },
+        "ur": {
+            "name": "ایجنسیاں",
+            "summary": "مالکان، منیجرز اور ہوسٹس والی ہوسٹ ایجنسیاں، اور ہوسٹس و ایجنسی کی تنخواہ۔",
+            "what": [
+                "ایجنسی ہوسٹس کو ایک مالک کے تحت منیجرز اور سپروائزرز کے ساتھ جمع کرتی ہے۔ ہوسٹس شمولیت کی درخواست بھیجتے ہیں یا مدعو کیے جاتے ہیں، چھوڑنے کی درخواست کر سکتے ہیں، اور ضرورت پر ایجنسی کو فریز کیا جا سکتا ہے۔",
+                "ہوسٹس موصول ہونے والے تحفوں سے کماتے ہیں، اور ہر مدت کے اختتام پر ہر ہوسٹ اور ایجنسی کی تنخواہ کا حساب ہوتا ہے۔",
+                "ایپ کا مالک کنٹرول پینل سے سب کچھ چلاتا ہے: ایجنسیاں، شمولیت کی درخواستیں، اعداد و شمار اور ہوسٹس کی کمائی؛ ہر ملک صرف اپنے اکاؤنٹس دیکھتا ہے۔",
+                "کردار کے فوائد: ہوسٹ، ایجنسی مالک اور BD کو کردار ملتے ہی ان کے فوائد (VIP درجہ، آئٹم یا بیج) مل جاتے ہیں اور کردار ختم ہوتے ہی واپس ہو جاتے ہیں۔ ایپ مالک انہیں ایجنسی سیٹنگز سے طے کرتا ہے۔"
+            ],
+            "addons": [
+                "ہوسٹ لیول: ایسے درجے اور انعامات جو ہوسٹ کے ڈائمنڈز بڑھنے پر کھلتے ہیں۔",
+                "BD: بزنس ڈویلپمنٹ اکاؤنٹس جو ایجنسیوں کی دیکھ بھال کرتے ہیں اور ان کے ہوسٹس کی کمائی کا حصہ پاتے ہیں۔",
+                "یونٹ ٹارگٹ: ہوسٹس کو ادائیگی کا دوسرا طریقہ، مکمل ہونے والی ہر ڈائمنڈ یونٹ کے حساب سے۔",
+                "کمائی کی نکاسی: ہوسٹ چارجنگ ایجنٹ کے ذریعے اپنی کمائی نکالنے کی درخواست کرتا ہے۔",
+                "درخواست فارم: ایجنسی یا BD کے لیے درخواست کے فارم بنائیں۔",
+                "ٹرائب انعامات: سرفہرست ایجنسیوں کے لیے وقفے وقفے سے انعامات جو ان کے ممبران میں بانٹے جاتے ہیں۔"
+            ],
+            "deps": "والٹ (کوائنز اور ادائیگی)، صارفین اور نوٹیفکیشنز۔",
+            "remove": "بیس سے ایک کمانڈ کے ذریعے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ ایجنسیاں، ممبرز اور کمائی کے ریکارڈ محفوظ رہتے ہیں اور فیچر دوبارہ چالو ہونے پر واپس آ جاتے ہیں؛ اس پر منحصر ایڈ آنز بھی اس کے ساتھ بند ہو جاتے ہیں۔"
+        },
+        "tr": {
+            "name": "Ajanslar",
+            "summary": "Sahipleri, yöneticileri ve yayıncılarıyla yayıncı ajansları; yayıncıların ve ajansların maaşları.",
+            "what": [
+                "Ajans, yayıncıları bir sahibin altında yöneticiler ve süpervizörlerle toplar. Yayıncılar katılma isteği gönderir veya davet edilir, ayrılmak için talepte bulunabilir; gerektiğinde ajans dondurulabilir.",
+                "Yayıncılar aldıkları hediyelerden kazanır; her dönem sonunda her yayıncının ve ajansın maaşı hesaplanır.",
+                "Uygulama sahibi her şeyi kontrol panelinden yönetir: ajanslar, katılma istekleri, istatistikler ve yayıncı kazançları; her ülke yalnızca kendi hesaplarını görür.",
+                "Rol Kazanımları: yayıncı, ajans sahibi ve BD, rolü aldıkları anda kazanımlarını (VIP seviyesi, eşya veya rozet) alır, rol gidince kaybeder. Uygulama sahibi bunları ajans ayarlarından belirler."
+            ],
+            "addons": [
+                "Yayıncı Seviyesi: elmasları arttıkça yayıncıların açtığı seviyeler ve ödüller.",
+                "BD: ajansları takip eden ve yayıncılarının kazancından pay alan iş geliştirme hesapları.",
+                "Birim Hedefi: yayıncılara ödemenin başka bir yolu, tamamlanan her elmas birimi için.",
+                "Maaş Çekimi: yayıncılar kazançlarını bir yükleme temsilcisi üzerinden çekmeyi talep eder.",
+                "Başvuru Formları: bir ajansa veya BD olarak başvurmak için doldurulan formları oluşturun.",
+                "Kabile Ödülleri: en iyi ajanslar için üyeleriyle paylaşılan dönemsel ödüller."
+            ],
+            "deps": "Cüzdan (jeton ve ödemeler), kullanıcılar ve bildirimler.",
+            "remove": "Özelliği temelden tek komutla kapatın (bu sayfada gösterilir). Ajanslar, üyeler ve kazanç kayıtları saklanır, özellik yeniden açılınca geri gelir; ona bağlı eklentiler de onunla birlikte kapanır."
+        },
+        "fa": {
+            "name": "آژانس‌ها",
+            "summary": "آژانس‌های میزبان با مالک، مدیر و میزبان، و حقوق میزبان‌ها و آژانس‌ها.",
+            "what": [
+                "آژانس میزبان‌ها را زیر نظر یک مالک، همراه با مدیران و سرپرست‌ها گرد هم می‌آورد. میزبان‌ها درخواست عضویت می‌فرستند یا دعوت می‌شوند، می‌توانند درخواست ترک بدهند و در صورت نیاز آژانس می‌تواند مسدود شود.",
+                "میزبان‌ها از هدیه‌هایی که دریافت می‌کنند درآمد دارند و در پایان هر دوره حقوق هر میزبان و خود آژانس محاسبه می‌شود.",
+                "مالک برنامه همه‌چیز را از پنل کنترل اداره می‌کند: آژانس‌ها، درخواست‌های عضویت، آمار و درآمد میزبان‌ها؛ هر کشور فقط حساب‌های خودش را می‌بیند.",
+                "مزایای نقش‌ها: هاست، مالک آژانس و BD همان لحظه گرفتن نقش مزایای خود (سطح VIP، آیتم یا نشان) را می‌گیرند و با رفتن نقش از دست می‌دهند. مالک برنامه آن‌ها را از تنظیمات آژانس‌ها تعیین می‌کند."
+            ],
+            "addons": [
+                "سطح میزبان: سطح‌ها و پاداش‌هایی که با افزایش الماس میزبان باز می‌شوند.",
+                "BD: حساب‌های توسعه کسب‌وکار که آژانس‌ها را پیگیری می‌کنند و سهمی از درآمد میزبان‌هایشان می‌گیرند.",
+                "هدف واحدی: روشی دیگر برای پرداخت به میزبان‌ها، به‌ازای هر واحد کامل‌شده الماس.",
+                "برداشت درآمد: میزبان از طریق نماینده شارژ درخواست برداشت درآمدش را می‌دهد.",
+                "فرم‌های درخواست: فرم‌هایی بسازید که افراد برای درخواست به آژانس یا به‌عنوان BD پر می‌کنند.",
+                "پاداش قبیله‌ها: پاداش‌های دوره‌ای برای آژانس‌های برتر که میان اعضایشان تقسیم می‌شود."
+            ],
+            "deps": "کیف پول (سکه و پرداخت)، کاربران و اعلان‌ها.",
+            "remove": "ویژگی را با یک دستور از پایه غیرفعال کنید (در همین صفحه نشان داده شده است). آژانس‌ها، اعضا و سوابق درآمد نگه داشته می‌شوند و با فعال‌سازی دوباره برمی‌گردند؛ افزونه‌های وابسته به آن نیز همراهش خاموش می‌شوند."
+        },
+        "de": {
+            "name": "Agenturen",
+            "summary": "Host-Agenturen mit Inhabern, Managern und Hosts sowie die Bezahlung von Hosts und Agenturen.",
+            "what": [
+                "Eine Agentur fasst Hosts unter einem Inhaber zusammen, mit Managern und Supervisoren. Hosts senden Beitrittsanfragen oder werden eingeladen, können den Austritt beantragen, und eine Agentur lässt sich bei Bedarf einfrieren.",
+                "Hosts verdienen an den erhaltenen Geschenken, und am Ende jeder Periode wird das Gehalt jedes Hosts und der Agentur selbst berechnet.",
+                "Der App-Inhaber steuert alles im Kontrollpanel: Agenturen, Beitrittsanfragen, Statistiken und Host-Einnahmen; jedes Land sieht nur seine eigenen Konten.",
+                "Rollenvorteile: Host, Agenturinhaber und BD erhalten ihre Vorteile (eine VIP-Stufe, einen Gegenstand oder ein Abzeichen), sobald sie die Rolle übernehmen, und verlieren sie, wenn die Rolle endet. Der App-Inhaber legt sie in den Agentureinstellungen fest."
+            ],
+            "addons": [
+                "Host-Level: Stufen und Belohnungen, die Hosts mit wachsenden Diamanten freischalten.",
+                "BD: Business-Development-Konten, die Agenturen betreuen und einen Anteil an den Einnahmen ihrer Hosts erhalten.",
+                "Einheitsziel: eine andere Art, Hosts zu bezahlen, je abgeschlossener Diamanten-Einheit.",
+                "Gehaltsauszahlung: Hosts beantragen die Auszahlung ihrer Einnahmen über einen Aufladeagenten.",
+                "Bewerbungsformulare: Erstellen Sie die Formulare für die Bewerbung bei einer Agentur oder als BD.",
+                "Stammesbelohnungen: regelmäßige Belohnungen für die besten Agenturen, geteilt mit ihren Mitgliedern."
+            ],
+            "deps": "Die Wallet (Münzen und Auszahlungen), Benutzer und Benachrichtigungen.",
+            "remove": "Deaktivieren Sie die Funktion in der Basis mit einem Befehl (auf dieser Seite angezeigt). Agenturen, Mitglieder und Einnahmedaten bleiben erhalten und kehren bei erneuter Aktivierung zurück; davon abhängige Add-ons werden mit abgeschaltet."
+        },
+        "ru": {
+            "name": "Агентства",
+            "summary": "Агентства ведущих с владельцами, менеджерами и ведущими, а также зарплата ведущих и агентств.",
+            "what": [
+                "Агентство объединяет ведущих под владельцем, с менеджерами и супервайзерами. Ведущие отправляют заявки на вступление или получают приглашения, могут попросить выйти, а агентство при необходимости можно заморозить.",
+                "Ведущие зарабатывают на полученных подарках, а в конце каждого периода рассчитывается зарплата каждого ведущего и самого агентства.",
+                "Владелец приложения управляет всем из панели управления: агентства, заявки на вступление, статистика и заработок ведущих; каждая страна видит только свои аккаунты.",
+                "Бонусы за роли: хост, владелец агентства и BD получают свои бонусы (уровень VIP, предмет или значок) в момент получения роли и теряют их, когда роль исчезает. Владелец приложения настраивает их в настройках агентств."
+            ],
+            "addons": [
+                "Уровень ведущего: уровни и награды, которые ведущие открывают по мере роста алмазов.",
+                "BD: аккаунты по развитию бизнеса, которые курируют агентства и получают долю от заработка их ведущих.",
+                "Цель по единицам: другой способ оплаты ведущих, за каждую завершённую единицу алмазов.",
+                "Вывод заработка: ведущие запрашивают вывод заработка через агента пополнения.",
+                "Анкеты заявок: создавайте анкеты, которые заполняют для подачи заявки в агентство или как BD.",
+                "Награды племён: периодические награды для лучших агентств, делятся между их участниками."
+            ],
+            "deps": "Кошелёк (монеты и выплаты), пользователи и уведомления.",
+            "remove": "Отключите функцию в основе одной командой (она показана на этой странице). Агентства, участники и записи о заработке сохраняются и возвращаются при повторном включении; зависящие от неё дополнения отключаются вместе с ней."
+        },
+        "zh": {
+            "name": "经纪公会",
+            "summary": "由所有者、管理员和主播组成的主播公会，以及主播和公会的薪资。",
+            "what": [
+                "公会把主播归在一位所有者名下，配有管理员和主管。主播可提交加入申请或被邀请，也可申请退出，必要时公会可以被冻结。",
+                "主播通过收到的礼物赚取收入，每个周期结束时会计算每位主播和公会本身的薪资。",
+                "应用所有者在控制面板中管理一切：公会、加入申请、统计数据和主播收入，每个国家只能看到自己的账号。",
+                "角色收益：主播、代理所有者和 BD 在获得角色的瞬间获得收益（VIP 等级、道具或徽章），失去角色时收回。应用所有者在代理设置中配置。"
+            ],
+            "addons": [
+                "主播等级：主播钻石增长后解锁的等级和奖励。",
+                "BD：负责照看公会的商务拓展账号，可获得其主播收入的一定分成。",
+                "单位目标：另一种支付主播的方式，按每完成一个钻石单位计算。",
+                "收入提现：主播通过充值代理申请提现收入。",
+                "申请表单：创建用于申请加入公会或成为 BD 的表单。",
+                "部落奖励：为顶级代理发放、由其成员共享的周期性奖励。"
+            ],
+            "deps": "钱包（金币与支付）、用户和通知。",
+            "remove": "在基础版中用一条命令关闭该功能（本页已列出）。公会、成员和收入记录会保留，重新启用后恢复；依赖它的附加组件也会随之关闭。"
+        },
+        "ko": {
+            "name": "에이전시",
+            "summary": "소유자, 매니저, 호스트로 이루어진 호스트 에이전시와 호스트·에이전시의 급여.",
+            "what": [
+                "에이전시는 한 명의 소유자 아래에 매니저와 감독자와 함께 호스트를 묶습니다. 호스트는 가입 요청을 보내거나 초대를 받고, 탈퇴를 요청할 수 있으며, 필요하면 에이전시를 동결할 수 있습니다.",
+                "호스트는 받은 선물로 수익을 얻고, 매 기간이 끝날 때 각 호스트와 에이전시 자체의 급여가 계산됩니다.",
+                "앱 소유자는 관리 패널에서 모든 것을 운영합니다. 에이전시, 가입 요청, 통계, 호스트 수익을 관리하며 각 국가는 자기 계정만 볼 수 있습니다.",
+                "역할 혜택: 호스트, 에이전시 소유자, BD는 역할을 맡는 순간 혜택(VIP 등급, 아이템 또는 배지)을 받고 역할을 잃으면 잃습니다. 앱 소유자가 에이전시 설정에서 정합니다."
+            ],
+            "addons": [
+                "호스트 레벨: 호스트의 다이아몬드가 늘수록 열리는 레벨과 보상.",
+                "BD: 에이전시를 관리하고 소속 호스트 수익의 일부를 받는 비즈니스 개발 계정.",
+                "유닛 타깃: 완료된 다이아몬드 단위별로 호스트에게 지급하는 또 다른 방식.",
+                "수익 출금: 호스트가 충전 에이전트를 통해 수익 출금을 요청합니다.",
+                "신청 양식: 에이전시나 BD에 지원할 때 작성하는 양식을 만듭니다.",
+                "부족 보상: 상위 에이전시를 위한, 구성원과 나누는 주기적 보상."
+            ],
+            "deps": "지갑(코인과 지급), 사용자, 알림.",
+            "remove": "베이스에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 에이전시, 멤버, 수익 기록은 보존되며 기능을 다시 켜면 돌아오고, 이 기능에 의존하는 애드온도 함께 꺼집니다."
+        }
+    }
+}

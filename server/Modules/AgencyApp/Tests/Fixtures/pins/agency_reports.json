@@ -1,0 +1,88 @@
+{
+    "agency_total_reports": {
+        "success": true,
+        "message": "",
+        "data": {
+            "diamonds": 360000,
+            "hours": 0,
+            "days": 0,
+            "visitors": 0,
+            "friends": 0,
+            "follows": 0
+        },
+        "paginates": null
+    },
+    "agency_data": {
+        "success": true,
+        "message": "",
+        "data": {
+            "id": "{agency.id}",
+            "name": "QA-WORLD-AGENCY-974331",
+            "notice": "notice",
+            "status": 1,
+            "phone": "3000974331",
+            "url": "",
+            "img": null,
+            "contents": "",
+            "diamonds": 360000,
+            "hours": 0,
+            "days": 0,
+            "visitors": 0,
+            "friends": 0,
+            "follows": 0,
+            "total_profit": 22,
+            "total_target_earning": 58.75,
+            "last_month_target_earning": "7.0000",
+            "current_target_earning": "20.5000",
+            "host_target_earning": 0,
+            "total_salary": 58.75,
+            "last_salary": "7.0000",
+            "current_salary": "20.5000",
+            "host_sallary": 0,
+            "host_percentage": 0,
+            "hosts": [
+                {
+                    "id": "{owner.id}",
+                    "uid": "{owner.uid}",
+                    "name": "QA Pinned Owner",
+                    "image": "{avatar.owner}",
+                    "monthly_diamond": 0,
+                    "last_month_diamond": 0,
+                    "date_of_join": null,
+                    "visitors": 0,
+                    "followers": 0,
+                    "friends": 0,
+                    "last_active": "2026-10-15 12:00:00"
+                },
+                {
+                    "id": "{hostA.id}",
+                    "uid": "{hostA.uid}",
+                    "name": "QA Pinned Host A",
+                    "image": "{avatar.hostA}",
+                    "monthly_diamond": "150000",
+                    "last_month_diamond": 0,
+                    "date_of_join": null,
+                    "visitors": 0,
+                    "followers": 0,
+                    "friends": 0,
+                    "last_active": "2026-10-15 12:00:00"
+                },
+                {
+                    "id": "{hostB.id}",
+                    "uid": "{hostB.uid}",
+                    "name": "QA Pinned Host B",
+                    "image": "{avatar.hostB}",
+                    "monthly_diamond": "210000",
+                    "last_month_diamond": 0,
+                    "date_of_join": null,
+                    "visitors": 0,
+                    "followers": 0,
+                    "friends": 0,
+                    "last_active": "2026-10-15 12:00:00"
+                }
+            ],
+            "monthly_hosts": []
+        },
+        "paginates": null
+    }
+}
