@@ -265,6 +265,13 @@ Route::get('/health', function () {
                 $body['rooms_list'] = ['count' => count($payload), 'ids' => array_column($payload, 'id')];
             } catch (\Throwable $e) {
                 $body['rooms_list_error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+                $body['rooms_list_trace'] = array_slice(array_map(fn ($f) => basename($f['file'] ?? '?') . ':' . ($f['line'] ?? '?') . ' ' . ($f['function'] ?? ''), $e->getTrace()), 0, 12);
+                $body['rooms_disk'] = [
+                    'default' => config('filesystems.default'),
+                    'web_disk' => \App\Services\Media\MediaFileService::webDisk(),
+                    'default_config' => config('filesystems.disks.' . config('filesystems.default')),
+                    'adapter' => get_class(\Illuminate\Support\Facades\Storage::disk(\App\Services\Media\MediaFileService::webDisk())->getAdapter()),
+                ];
                 $prev = $e->getPrevious();
                 if ($prev) {
                     $body['rooms_list_error'] .= ' <- ' . get_class($prev) . ': ' . $prev->getMessage() . ' @ ' . basename($prev->getFile()) . ':' . $prev->getLine();
