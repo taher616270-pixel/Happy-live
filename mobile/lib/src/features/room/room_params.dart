@@ -1,5 +1,4 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
-import 'dart:io';
 
 import 'package:general/src/core/index.dart';
 
@@ -8,7 +7,7 @@ class ParameterUpdate extends Equatable {
   final String? roomId;
   final String? roomName;
   final String? freeMic;
-  final File? roomCover;
+  final XFile? roomCover;
   final String? roomBackgroundId;
   final String? roomDescription;
   final String? roomPass;
@@ -146,7 +145,7 @@ class RoomsParameterUC extends Equatable {
 
 class CreateRoomParameter extends Equatable {
   final String? roomIntero;
-  final File? roomCover;
+  final XFile? roomCover;
   final String? roomType;
   final String? roomName;
   final String? roomPassword;

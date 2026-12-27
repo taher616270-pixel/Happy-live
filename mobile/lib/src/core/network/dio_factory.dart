@@ -154,7 +154,7 @@ class DioFactory {
   /// Retry decision used by every [RetryInterceptor] in this factory.
   /// Never retries non-idempotent methods; for idempotent reads it falls back
   /// to the package's default (timeouts, connection errors, retryable 5xx/429).
-  static FutureOr<bool> _retryEvaluator(DioException error, int attempt) => _evaluate(error, attempt, retryReceiveTimeout: false);
+  static FutureOr<bool> _retryEvaluator(DioException error, int attempt) => _evaluate(error, attempt, retryReceiveTimeout: true);
 
   /// The image/asset download client keeps retrying a slow read: its timeouts are generous on purpose.
   static FutureOr<bool> _downloadRetryEvaluator(DioException error, int attempt) => _evaluate(error, attempt, retryReceiveTimeout: true);
@@ -184,7 +184,7 @@ class DioFactory {
   @visibleForTesting
   static const Duration getConnectTimeout = Duration(seconds: 10);
   @visibleForTesting
-  static const Duration getReceiveTimeout = Duration(seconds: 15);
+  static const Duration getReceiveTimeout = Duration(seconds: 45);
 
   /// The longest `Retry-After` a read waits for before its one retry.
   @visibleForTesting

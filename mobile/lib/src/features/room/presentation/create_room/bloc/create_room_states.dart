@@ -7,7 +7,7 @@ class CreateRoomStates extends Equatable {
   final CreateRoomModel? createRoomData;
   final String createRoomMsg;
   final RequestState reqState;
-  final File? image;
+  final XFile? image;
   final bool isImageNull;
   final TextEditingController name, bio;
   final GlobalKey<FormState> formKey;
@@ -42,7 +42,7 @@ class CreateRoomStates extends Equatable {
     String? createRoomMsg,
     CreateRoomModel? createRoomData,
     RequestState? reqState,
-    File? image,
+    XFile? image,
     bool clearImage = false,
     bool? isImageNull,
     String? name,

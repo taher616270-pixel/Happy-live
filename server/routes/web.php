@@ -123,7 +123,7 @@ Route::post('/panel-broadcasting/auth', [\App\Http\Controllers\PanelRealtimeAuth
 // Panel/app uploads kept in the database (the container disk is replaced
 // on every redeploy): served at the same /storage/... addresses the
 // disks always used; a real published file still wins before Laravel.
-Route::get('/storage/{path}', function (string $path) {
+Route::get('/{durablePrefix}/{path}', function (string $durablePrefix, string $path) {
     $file = \App\Support\DurableUploads::get($path);
     abort_if($file === null, 404);
     $size = strlen($file['data']);
@@ -146,7 +146,7 @@ Route::get('/storage/{path}', function (string $path) {
     $headers['Content-Length'] = (string) $size;
 
     return response($file['data'], 200, $headers);
-})->where('path', '.*')->withoutMiddleware('web')->name('durable-upload.file');
+})->where('durablePrefix', 'storage|public')->where('path', '.*')->withoutMiddleware('web')->name('durable-upload.file');
 
 // The agency application form the app opens in a web view (Create Agency),
 // while the application_forms add-on is not installed. It writes the same

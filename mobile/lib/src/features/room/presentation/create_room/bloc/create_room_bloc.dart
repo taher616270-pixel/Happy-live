@@ -1,6 +1,5 @@
 import 'package:general/src/features/room/room_params.dart';
 import 'dart:async';
-import 'dart:io';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/data/model/create_room_model.dart';
 import 'package:general/src/features/room/domain/entities/room_types_entity.dart';
@@ -130,7 +129,7 @@ class CreateRoomBloc extends Bloc<CreateRoomEvents, CreateRoomStates> {
           await Methods.pickImageSafely(picker, source: ImageSource.gallery);
 
       if (pickedFile != null) {
-        final String extension = pickedFile.path.split('.').last.toLowerCase();
+        final String extension = pickedFile.name.split('.').last.toLowerCase();
         if (extension == 'gif' || extension == 'webp') {
           AppToast.error(navKey.currentContext, StringManager.warningGif.tr());
           emit(state.copyWith(
@@ -140,11 +139,10 @@ class CreateRoomBloc extends Bloc<CreateRoomEvents, CreateRoomStates> {
           return;
         }
 
-        File imageFile = File(pickedFile.path);
-        final fileSizeInBytes = await imageFile.length();
+        final fileSizeInBytes = await pickedFile.length();
         final fileSizeInMB = fileSizeInBytes / (1024 * 1024);
 
-        if (fileSizeInMB > 2) {
+        if (fileSizeInMB > 25) {
           AppToast.error(navKey.currentContext, StringManager.picSize.tr());
           emit(state.copyWith(
             isImageNull: true,
@@ -154,7 +152,7 @@ class CreateRoomBloc extends Bloc<CreateRoomEvents, CreateRoomStates> {
         }
 
         emit(state.copyWith(
-          image: imageFile,
+          image: pickedFile,
           reqState: RequestState.idle,
         ));
       } else {

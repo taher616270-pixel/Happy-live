@@ -21,7 +21,7 @@ class UpdateRoomEvent extends UpdateRoomEvents {
   final String roomId;
   final String? roomName;
   final String? freeMic;
-  final File? roomCover;
+  final XFile? roomCover;
   final String? roomBackgroundId;
   final String? roomDescription;
   final String? roomPass;

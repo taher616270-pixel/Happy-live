@@ -19,17 +19,15 @@ class PickImageBody extends StatelessWidget {
                   clipBehavior: Clip.none,
                   alignment: Alignment.bottomRight,
                   children: [
-                    Container(
-                      height: 100.h,
-                      width: 100.w,
-                      decoration: BoxDecoration(
-                        color: ColorManager.white.withValues(alpha: (0.3)),
-                        borderRadius: BorderRadius.circular(100.w * AppRadius.entityRatio),
-                        image: DecorationImage(
-                          fit: BoxFit.cover,
-                          image: FileImage(
-                            state.image ?? File(''),
-                          ),
+                    FutureBuilder(
+                      future: state.image!.readAsBytes(),
+                      builder: (context, snapshot) => Container(
+                        height: 100.h,
+                        width: 100.w,
+                        decoration: BoxDecoration(
+                          color: ColorManager.white.withValues(alpha: (0.3)),
+                          borderRadius: BorderRadius.circular(100.w * AppRadius.entityRatio),
+                          image: snapshot.hasData ? DecorationImage(fit: BoxFit.cover, image: MemoryImage(snapshot.data!)) : null,
                         ),
                       ),
                     ),

@@ -35,8 +35,10 @@ return [
     'disks' => [
 
         'local' => [
-            'driver' => 'local',
-            'root' => storage_path('app'),
+            'driver' => 'durable',
+            'prefix' => '',
+            'url' => env('APP_URL').'/storage',
+            'visibility' => 'public',
         ],
 
         // Uploads kept in the database: the container disk is replaced on
@@ -78,7 +80,7 @@ return [
         'custom' => [
             'driver' => 'durable',
             'prefix' => '',
-            'url' => env('APP_URL').'/public',
+            'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
         ],
 

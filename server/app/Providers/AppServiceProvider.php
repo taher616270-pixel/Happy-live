@@ -210,6 +210,24 @@ class AppServiceProvider extends ServiceProvider
         // Uploads survive a redeploy: the public/admin/image/video disks
         // write to the database (the container disk is replaced on every
         // deploy), served back at /storage/... (see DurableUploads).
+        // Every upload disk is database-backed, including disks a feature
+        // merges in as local (rooms) and a default pointed at an unconfigured
+        // cloud disk: the container disk dies on sleep/redeploy, so anything
+        // written there vanished from the app and the panel.
+        foreach ((array) config('filesystems.disks', []) as $diskName => $diskConfig) {
+            $driver = (string) ($diskConfig['driver'] ?? '');
+            if ($driver === 'local' || ($driver === 's3' && empty($diskConfig['bucket']))) {
+                config([
+                    "filesystems.disks.{$diskName}.driver" => 'durable',
+                    "filesystems.disks.{$diskName}.prefix" => $diskName === 'rooms' ? 'rooms' : (string) ($diskConfig['prefix'] ?? ''),
+                    "filesystems.disks.{$diskName}.url" => rtrim((string) config('app.url'), '/') . '/storage',
+                ]);
+            }
+        }
+        if (in_array((string) config('filesystems.default'), ['local', 's3'], true)) {
+            config(['filesystems.default' => 'durable']);
+        }
+
         \Illuminate\Support\Facades\Storage::extend('durable', function ($app, array $config) {
             // FilesystemAdapter::url() needs the disk's url base; without it
             // it throws and every room card (cover url) 500s the rooms list.

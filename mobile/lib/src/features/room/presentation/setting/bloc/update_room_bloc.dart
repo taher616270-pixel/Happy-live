@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/presentation/my_rooms/bloc/fetch_my_room_data_bloc.dart';
 import 'package:general/src/features/room/presentation/my_rooms/bloc/fetch_my_room_data_event.dart';
@@ -71,17 +70,14 @@ class UpdateRoomBloc extends Bloc<UpdateRoomEvents, UpdateRoomStates> {
           await Methods.pickImageSafely(_imagePicker, source: event.source);
 
       if (pickedFile != null) {
-        final filePath = pickedFile.path;
-        final file = File(filePath);
-
-        if (filePath.toLowerCase().endsWith('.gif') ||
-            filePath.toLowerCase().endsWith('webp')) {
+        if (pickedFile.name.toLowerCase().endsWith('.gif') ||
+            pickedFile.name.toLowerCase().endsWith('webp')) {
           AppToast.error(event.context, StringManager.warningGif.tr());
           return;
         }
-        final fileSizeInBytes = await file.length();
+        final fileSizeInBytes = await pickedFile.length();
         final fileSizeInMB = fileSizeInBytes / (1024 * 1024);
-        if (fileSizeInMB > 2) {
+        if (fileSizeInMB > 25) {
           AppToast.error(event.context, StringManager.picSize.tr());
           return;
         }
@@ -95,7 +91,7 @@ class UpdateRoomBloc extends Bloc<UpdateRoomEvents, UpdateRoomStates> {
 
         di<UpdateRoomBloc>().add(
           UpdateRoomEvent(
-            roomCover: File(result.path),
+            roomCover: result,
             ownerId: event.ownerId,
             roomId: RoomData.instance.room.id.toString(),
             roomVideoType: RoomData.instance.room.streamType.toString(),

@@ -201,11 +201,9 @@ class RoomRemoteDataSourceImp implements BaseRoomRemoteDataSource {
         'type': parameterUpdate.roomVideoType,
       });
     } else {
-      File file = parameterUpdate.roomCover!;
-      String fileName = file.path.split('/').last;
+      final file = parameterUpdate.roomCover!;
       formData = FormData.fromMap({
-        "room_cover":
-            await MultipartFile.fromFile(file.path, filename: fileName),
+        "room_cover": MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name.isEmpty ? 'room_cover.jpg' : file.name),
         'room_name': parameterUpdate.roomName,
         'free_mic': parameterUpdate.freeMic,
         'room_background': parameterUpdate.roomBackgroundId,

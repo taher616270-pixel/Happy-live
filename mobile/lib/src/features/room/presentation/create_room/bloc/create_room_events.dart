@@ -5,7 +5,7 @@ abstract class CreateRoomEvents extends Equatable {}
 class CreateAudioRoomEvent extends CreateRoomEvents {
   final String roomIntero;
   final String? roomType;
-  final File? roomCover;
+  final XFile? roomCover;
   final String roomName;
   final String password;
   final String type;
@@ -43,7 +43,7 @@ class DisposeEvent extends CreateRoomEvents {
 }
 
 class PickRoomImage extends CreateRoomEvents {
-  final File? image;
+  final XFile? image;
 
   PickRoomImage(this.image);
 

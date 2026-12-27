@@ -1,6 +1,5 @@
 import 'package:general/src/features/room/room_end_points.dart';
 import 'package:general/src/features/room/room_params.dart';
-import 'dart:io';
 
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/data/model/create_room_model.dart';
@@ -73,10 +72,9 @@ class RoomsListRemoteDataSourceImp extends BaseRoomsListRemoteDataSource {
         'type': creatRoomParameter.type,
       });
     } else {
-      File file = creatRoomParameter.roomCover!;
-      String fileName = file.path.split('/').last;
+      final file = creatRoomParameter.roomCover!;
       formData = FormData.fromMap({
-        "room_cover": await MultipartFile.fromFile(file.path, filename: fileName),
+        "room_cover": MultipartFile.fromBytes(await file.readAsBytes(), filename: file.name.isEmpty ? 'room_cover.jpg' : file.name),
         'room_description': creatRoomParameter.roomIntero,
         'room_type': creatRoomParameter.roomType ?? '',
         'room_pass': creatRoomParameter.roomPassword,
