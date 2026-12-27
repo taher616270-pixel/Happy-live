@@ -5,13 +5,15 @@ class UpdateHostAgencyDataState extends Equatable {
   final InformationAgencyEntity? data;
   final RequestState requestState;
   final String pathImg;
-  final File? imageFile;
+  final XFile? imageFile;
+  final Uint8List? imageBytes;
 
   const UpdateHostAgencyDataState({
     this.message = '',
     this.pathImg = '',
     this.data,
     this.imageFile,
+    this.imageBytes,
     this.requestState = RequestState.idle,
   });
 
@@ -21,16 +23,18 @@ class UpdateHostAgencyDataState extends Equatable {
       String? pathImg,
       InformationAgencyEntity? data,
       RequestState? requestState,
-      File? imageFile}) {
+      XFile? imageFile,
+      Uint8List? imageBytes}) {
     return UpdateHostAgencyDataState(
       message: message ?? this.message,
       pathImg: pathImg ?? this.pathImg,
       data: data ?? this.data,
       requestState: requestState ?? this.requestState,
       imageFile: imageFile ?? this.imageFile,
+      imageBytes: imageBytes ?? this.imageBytes,
     );
   }
 
   @override
-  List<Object?> get props => [message, pathImg, imageFile, data, requestState];
+  List<Object?> get props => [message, pathImg, imageFile, imageBytes, data, requestState];
 }

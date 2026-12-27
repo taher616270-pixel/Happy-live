@@ -1,6 +1,5 @@
 import 'package:general/src/features/agency/agency_params.dart';
 import 'package:general/src/features/agency/agency_strings.dart';
-import 'dart:io';
 import 'package:general/src/features/agency/domain/entity/information_agency_entity.dart';
 import 'package:general/src/features/agency/presentation/host_agency/bloc/update_host_agency_data/update_host_agency_data_bloc.dart';
 
@@ -49,7 +48,7 @@ class _UpdateHostAgencyScreenState extends State<UpdateHostAgencyScreen> {
             }
           },
           buildWhen: (prev, curr) =>
-              prev.pathImg != curr.pathImg || prev.imageFile != curr.imageFile,
+              prev.pathImg != curr.pathImg || prev.imageFile != curr.imageFile || prev.imageBytes != curr.imageBytes,
           builder: (context, state) {
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -72,12 +71,12 @@ class _UpdateHostAgencyScreenState extends State<UpdateHostAgencyScreen> {
                               color:
                                   AppRole.border,
                             ),
-                            image: DecorationImage(
-                              fit: BoxFit.cover,
-                              image: FileImage(
-                                File(state.pathImg),
-                              ),
-                            ),
+                            image: state.imageBytes != null
+                                ? DecorationImage(
+                                    fit: BoxFit.cover,
+                                    image: MemoryImage(state.imageBytes!),
+                                  )
+                                : null,
                           ),
                         )
                       : (widget.data.img ?? '').isNotEmpty

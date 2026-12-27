@@ -376,10 +376,14 @@ class AgencyRemotelyDataSource extends BaseAgencyRemoteDataSource {
       formData.files.add(
         MapEntry(
           'img',
-          await MultipartFile.fromFile(
-            params.image!.path, // Ensure you pass the file path
-            filename:
-                params.image!.path.split('/').last, // Extract the filename
+          // Bytes, not fromFile: on the web the picked photo is a blob /
+          // in-memory XFile with no path, and MultipartFile.fromFile throws
+          // there, so saving agency data failed with a generic error.
+          MultipartFile.fromBytes(
+            await params.image!.readAsBytes(),
+            filename: params.image!.name.isNotEmpty
+                ? params.image!.name
+                : 'agency.jpg',
           ),
         ),
       );

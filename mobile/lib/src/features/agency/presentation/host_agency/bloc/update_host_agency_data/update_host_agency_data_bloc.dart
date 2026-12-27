@@ -1,5 +1,5 @@
 import 'package:general/src/features/agency/agency_params.dart';
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/agency/domain/entity/information_agency_entity.dart';
@@ -44,12 +44,15 @@ class UpdateHostAgencyDataBloc
 
              final XFile compressedXFile = await Methods().compressFile(xFile: pickedFile);
 
-            final File theFile = File(compressedXFile.path);
-
+            // On the web a picked photo has no file-system path (blob URL /
+            // in-memory XFile): keep the XFile and its bytes for the preview
+            // and the upload instead of wrapping it in dart:io File, which
+            // rendered blank and made MultipartFile.fromFile throw on save.
             emit(
               state.copyWith(
-                pathImg: theFile.path,
-                imageFile: theFile,
+                pathImg: compressedXFile.path,
+                imageFile: compressedXFile,
+                imageBytes: await compressedXFile.readAsBytes(),
               ),
             );
           }

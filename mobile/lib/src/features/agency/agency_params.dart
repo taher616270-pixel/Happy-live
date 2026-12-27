@@ -1,5 +1,4 @@
 import 'package:general/src/components/id_look/id_look_entity.dart';
-import 'dart:io';
 
 import 'package:equatable/equatable.dart';
 import 'package:general/src/core/index.dart';
@@ -7,7 +6,7 @@ import 'package:general/src/core/index.dart';
 class UpdateAgencyParam extends Equatable {
   final String? agencyId;
   final String? bio;
-  final File? image;
+  final XFile? image;
   final String? imagePath;
   final String? name;
 

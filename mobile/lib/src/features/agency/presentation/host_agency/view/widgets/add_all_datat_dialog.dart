@@ -1,6 +1,5 @@
 import 'package:general/src/features/agency/agency_params.dart';
 import 'package:general/src/features/agency/agency_strings.dart';
-import 'dart:io';
 
 import 'package:general/src/core/index.dart';
 import 'package:general/src/features/agency/domain/entity/information_agency_entity.dart';
@@ -88,12 +87,12 @@ class _AddAllDataDialogState extends State<AddAllDataDialog> {
                                 color:
                                     AppRole.border,
                               ),
-                              image: DecorationImage(
-                                fit: BoxFit.cover,
-                                image: FileImage(
-                                  File(state.pathImg),
-                                ),
-                              ),
+                              image: state.imageBytes != null
+                                  ? DecorationImage(
+                                      fit: BoxFit.cover,
+                                      image: MemoryImage(state.imageBytes!),
+                                    )
+                                  : null,
                             ),
                           )
                         : (widget.data.img ?? '').isNotEmpty
