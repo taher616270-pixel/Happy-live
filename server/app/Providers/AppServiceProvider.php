@@ -202,6 +202,11 @@ class AppServiceProvider extends ServiceProvider
         // (see PresetThemes).
         \App\Support\PresetThemes::plant();
 
+        // The charge ladder's add-on (levels_charge) is not installed, so
+        // its panel tab, app tab and user-levels section were all missing
+        // (see LevelsChargeBridge).
+        \App\Support\LevelsChargeBridge::register();
+
         // A feature's words come with the feature: the JSON texts (Modules/<X>/Resources/lang/<code>.json) of every enabled module are a
         // source of __() beside resources/lang, so a base installed alone carries none of them and installing a feature brings its own.
         foreach (\Nwidart\Modules\Facades\Module::allEnabled() as $module) {

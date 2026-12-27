@@ -1,4 +1,7 @@
 import 'package:general/src/features/levels/levels_routes.dart';
+import 'package:general/src/core/base/internal_slot.dart';
+import 'package:general/src/features/levels/api.dart';
+import 'package:general/src/core/index.dart';
 import 'package:general/src/features/levels/levels_strings.dart';
 import 'package:general/src/features/levels/levels_assets.dart';
 import 'package:flutter/material.dart';
@@ -68,6 +71,26 @@ class LevelsModule implements FeatureModule {
         ));
     di.registerLazySingleton(() => GetMyLevelBloc(getMyLevelDataUseCase: di()));
     profileMenuEntries.register(levelsMenuEntry);
+    // The charge ladder's tab: its add-on (levels_charge) is not
+    // installed, so nobody registered it and the screen showed two tabs.
+    // The ladder view and its data (badges.charge, charge_level) are
+    // already the levels feature's own; this only puts the tab back.
+    levelTabSlot.register(InternalSlot<LevelTab>(
+      id: 'charge',
+      order: 30,
+      feature: 'levels',
+      requires: const ['levels'],
+      builder: LevelTab(
+        titleKey: LevelsStrings.charge,
+        build: (context, badges) => LevelLadderView(
+          type: 'charge',
+          titleKey: LevelsStrings.chargeCardTitle,
+          descriptionKey: LevelsStrings.chargeDescription,
+          body: LevelsStrings.chargeDescriptionBody.tr(),
+          rows: levelRangeRows(badges.charge),
+        ),
+      ),
+    ));
     Places.register('levels.badge', levelsBadgeEntry);
     identityMarks.register(levelMarksEntry);
     identityDataSources.register(levelsIdentityDataSource);

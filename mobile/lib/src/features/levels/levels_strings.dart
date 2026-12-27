@@ -22,6 +22,7 @@ abstract final class LevelsStrings {
   /// The title of each card: the ladder and the level the user holds on it.
   static const String wealthCardTitle = "Wealth level {level}";
   static const String charmCardTitle = "Charm level {level}";
+  static const String chargeCardTitle = "Charge level {level}";
 
   /// The gift sheet's bar: what is left to the next level.
   static const String needToUpgrade =
@@ -35,9 +36,13 @@ abstract final class LevelsStrings {
       "Sending gifts raises your wealth experience. As your level upgrade, the color of your level icon will change accordingly.";
   static const String charmDescriptionBody =
       "Receiving gifts raises your charm experience. As your level upgrade, the color of your level icon will change accordingly.";
+  static const String chargeDescription = "Charge level description";
+  static const String chargeDescriptionBody =
+      "Charging coins raises your charge experience. As your level upgrade, the color of your level icon will change accordingly.";
 
   /// The tabs of the page.
   static const String wealth = "Wealth level";
   static const String charm = "Charm level";
+  static const String charge = "Charge level";
   static const String theLevel = "Level";
 }

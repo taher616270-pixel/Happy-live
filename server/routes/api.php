@@ -190,6 +190,7 @@ Route::get('/health', function () {
                 $body['level_tiers'] = $schema::hasTable('level_tiers')
                     ? $db::table('level_tiers')->selectRaw('type, COUNT(*) as rows_count, SUM(CASE WHEN img IS NOT NULL AND img <> \'\' THEN 1 ELSE 0 END) as with_img')->groupBy('type')->get()
                     : [];
+                $body['charge_tab_registered'] = \App\Support\FeatureCalls::has('levels_charge.users_level');
                 $body['charisma_levels_rows'] = $schema::hasTable('charisma_levels')
                     ? $db::table('charisma_levels')->count()
                     : null;
