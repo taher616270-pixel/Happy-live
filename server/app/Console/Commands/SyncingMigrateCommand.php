@@ -16,6 +16,16 @@ use Illuminate\Support\Facades\Log;
  * table is empty before it; the install steps run `db:seed`), not inside `migrate:fresh` (same: the tables are gone first), not for a
  * feature's own `migrate --path` (feature:install does its own), not on `--pretend`, `--seed` or `--database`, not under tests, and
  * not when APPGO_SYNC_AFTER_MIGRATE=false. A sync that fails is printed and logged and does not undo the migrations, but the command exits with FAILURE so a deploy gate stops: run `appgo:sync`.
+ *
+ * In production the sync runs detached behind the web server instead of in
+ * front of it: seeders + feature:upgrade --all (panel rows) + translation
+ * import over every installed feature outgrew the deploy health window
+ * (30s on EthioDeploy) once agencies landed, so the whole deploy failed
+ * its health check and the previous version kept serving. Serving first
+ * and syncing behind it is the same pattern as the feature installs
+ * below; the sync is idempotent and single-flight (flock), and a failure
+ * lands in the log (appgo.sync.step_failed) instead of the exit code.
+ * APPGO_SYNC_IN_BACKGROUND=false restores the inline deploy gate.
  */
 class SyncingMigrateCommand extends MigrateCommand
 {
@@ -76,7 +86,7 @@ class SyncingMigrateCommand extends MigrateCommand
             // and the rooms tab stayed gone deploy after deploy. The script
             // is what repairs that state (dependencies first, then
             // install/upgrade, open, reload), so it must start either way.
-            $synced = ! $existing || $this->syncRows();
+            $synced = ! $existing || $this->syncInBackground() || $this->syncRows();
             $this->installFeaturesInBackground();
             if (! $synced) {
                 return self::FAILURE;
@@ -111,6 +121,36 @@ class SyncingMigrateCommand extends MigrateCommand
         $command = 'nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
         exec($command);
         $this->components->info('Feature installs started in the background (deploy/install-all-features.sh).');
+    }
+
+    /**
+     * Spawn `appgo:sync` detached (production only) so the deploy health
+     * check sees the web server inside its window; the panel rows and
+     * translations finish behind it. Single-flight via flock on /tmp
+     * (storage is not writable by the web user on this host, and a second
+     * migrate from the background install script must not run a second
+     * sync over the first). Workers reload after it so they re-read the
+     * registry/panel rows it planted. Returns false when it did not spawn
+     * (not production, turned off, no exec), and the caller then syncs
+     * inline exactly as before.
+     */
+    protected function syncInBackground(): bool
+    {
+        if (! app()->environment('production')
+            || filter_var(env('APPGO_SYNC_IN_BACKGROUND', true), FILTER_VALIDATE_BOOLEAN) === false
+            || ! function_exists('exec')) {
+            return false;
+        }
+        $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
+        $inner = escapeshellarg($php) . ' artisan appgo:sync; '
+            . escapeshellarg($php) . ' artisan octane:reload';
+        $command = 'cd ' . escapeshellarg(base_path())
+            . ' && nohup flock -n /tmp/happy-live-appgo-sync.lock sh -c ' . escapeshellarg($inner)
+            . ' >> /tmp/happy-live-appgo-sync.log 2>&1 &';
+        exec($command);
+        $this->components->info('Sync started in the background (appgo:sync); the web server starts first.');
+
+        return true;
     }
 
     protected function shouldSync(): bool
