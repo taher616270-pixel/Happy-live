@@ -309,6 +309,12 @@ Route::get('/health', function () {
                     ? \Illuminate\Support\Facades\DB::table($grantTable)->count()
                     : null;
             }
+            $body['grant_pivot_columns'] = \Illuminate\Support\Facades\Schema::hasTable('admin_role_permissions')
+                ? \Illuminate\Support\Facades\Schema::getColumnListing('admin_role_permissions')
+                : null;
+            $body['last_migrations'] = \Illuminate\Support\Facades\Schema::hasTable('migrations')
+                ? \Illuminate\Support\Facades\DB::table('migrations')->orderByDesc('id')->limit(5)->pluck('migration')
+                : null;
             $body['worker_peak_mb'] = round(memory_get_peak_usage(true) / 1048576, 1);
             $meminfo = @file_get_contents('/proc/meminfo');
             $body['meminfo'] = $meminfo === false ? null : array_slice(array_filter(array_map('trim', explode("\n", $meminfo))), 0, 3);
