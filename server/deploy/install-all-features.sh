@@ -50,6 +50,19 @@ if [ -f "$MARKER" ]; then
     exit 0
 fi
 
+# State check before any heavy work: the file marker dies with /tmp and
+# the script-hash key below changes whenever this script is edited, so
+# both re-ran the full twenty-feature install on ordinary deploys and
+# wakes, starving the single Octane worker into panel 502s for ~20
+# minutes. The database state is the truth: same feature manifests as
+# the recorded install and every boot feature open means nothing to do.
+if php artisan features:install-marker --state >/dev/null 2>&1; then
+    echo "=== features already installed and open (database state), skipping"
+    touch "$MARKER"
+    rm -f /tmp/happy-live-features-install.lock
+    exit 0
+fi
+
 # The voice rooms 1.5.251 binary assets (default room background, mic/level
 # pictures, special-message SVGA) travel base64 in deploy/voice-rooms-binaries
 # because the push route is text-only. Materialize them byte for byte (SHA-256

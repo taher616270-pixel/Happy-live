@@ -86,10 +86,21 @@ Route::get('/health', function () {
     $dbMarker = false;
     if (! is_file($marker)) {
         try {
-            $dbMarker = \Illuminate\Support\Facades\Schema::hasTable('settings')
-                && \Illuminate\Support\Facades\DB::table('settings')
-                    ->where('key', 'features_installed_key')
-                    ->value('value') === $installKey;
+            // State, not the script-hash key: that key changes whenever
+            // the boot script is edited, and comparing it here spawned a
+            // full twenty-feature reinstall behind the panel on ordinary
+            // deploys. Same manifests as the recorded install and every
+            // boot feature open means there is nothing to spawn. The
+            // legacy key row alone (recorded by a finished install)
+            // counts too while the manifest key is first recorded.
+            $recordedManifest = \Illuminate\Support\Facades\Schema::hasTable('settings')
+                ? \Illuminate\Support\Facades\DB::table('settings')
+                    ->where('key', 'features_installed_manifest_key')
+                    ->value('value')
+                : null;
+            $dbMarker = $recordedManifest !== null
+                ? $recordedManifest === \App\Console\Commands\FeaturesInstallMarkerCommand::manifestKey()
+                : \App\Console\Commands\FeaturesInstallMarkerCommand::allBootFeaturesOpen();
         } catch (\Throwable $e) {
             $dbMarker = false;
         }

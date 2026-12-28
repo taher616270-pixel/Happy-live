@@ -28,6 +28,15 @@ $installer = app(\App\Features\FeatureInstaller::class, [
 ]);
 
 try {
+    // Already open is the normal boot: reinstalling profile and reloading
+    // Octane on every wake starved the panel into 502. The supervisor
+    // reloads only when this flag says an install actually happened.
+    @unlink('/tmp/happy-live-profile-installed-now');
+    if (\Illuminate\Support\Facades\Schema::hasTable('app_features')
+        && \Illuminate\Support\Facades\DB::table('app_features')->where('slug', 'profile')->where('status', 1)->exists()) {
+        fwrite(STDOUT, "[startup] Profile feature already enabled, skipping reinstall.\n");
+        exit(0);
+    }
     // This runs in a non-interactive container. Use the supported Artisan
     // installer with --force so it never attempts to prompt on stdin.
     $exit = \Illuminate\Support\Facades\Artisan::call('feature:install', [
@@ -51,6 +60,7 @@ try {
     \App\Features\FeatureRegistry::make()->refresh();
     \App\Features\PanelMenuGate::forget();
 
+    @touch('/tmp/happy-live-profile-installed-now');
     \Illuminate\Support\Facades\Log::notice('feature.profile.auto_enabled');
     fwrite(STDOUT, "[startup] Profile feature is enabled and its admin-panel registrations are ready.\\n");
 } catch (Throwable $e) {

@@ -142,8 +142,12 @@ class SyncingMigrateCommand extends MigrateCommand
             return false;
         }
         $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
-        $inner = escapeshellarg($php) . ' artisan appgo:sync; '
-            . escapeshellarg($php) . ' artisan octane:reload';
+        // Reload only when the sync actually ran (it skips by fingerprint
+        // when nothing changed): a reload of the single Octane worker is
+        // a 502 window for the panel, so a no-op boot must not cause one.
+        $inner = 'rm -f /tmp/happy-live-sync-ran; '
+            . escapeshellarg($php) . ' artisan appgo:sync; '
+            . 'if [ -f /tmp/happy-live-sync-ran ]; then ' . escapeshellarg($php) . ' artisan octane:reload; fi';
         // Same flock the feature install takes: sync and install running
         // side by side starved Octane on the small container (panel 502).
         // flock -n here: if the install already holds it, this sync is

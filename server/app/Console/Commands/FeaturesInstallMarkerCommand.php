@@ -19,16 +19,68 @@ use Illuminate\Support\Facades\Schema;
  * settings table survives all of that, so a boot whose install key is
  * already recorded here skips the heavy work entirely.
  *
- * Exit code is the answer: 0 when the recorded key matches, 1 when not.
- * --set records the key after a finished install.
+ * The key the script passes hashes the script itself, so any edit to the
+ * boot script changed the key and the next deploy reinstalled all twenty
+ * features again (~20 minutes of artisan boots beside the single Octane
+ * worker, panel 502 through it). --state keys on what actually decides
+ * whether an install is needed: the feature manifests on disk
+ * (Modules/*\/feature.json) and every boot feature already open in
+ * app_features. Same manifests + all open = nothing to install, whatever
+ * the script's own bytes are. A package update changes its manifest, the
+ * recorded key stops matching, and the install runs again.
+ *
+ * Exit code is the answer: 0 when installed, 1 when not.
+ * --set records the keys after a finished install.
  */
 class FeaturesInstallMarkerCommand extends Command
 {
-    protected $signature = 'features:install-marker {key} {--set : record this key as installed}';
+    protected $signature = 'features:install-marker {key?} {--set : record this key as installed} {--state : succeed when the manifests match the recorded install and every boot feature is open}';
 
     protected $description = 'Check or record the boot feature-install marker in the database';
 
     public const SETTING_KEY = 'features_installed_key';
+
+    public const MANIFEST_KEY = 'features_installed_manifest_key';
+
+    /** Every slug deploy/install-all-features.sh installs and opens. */
+    public const BOOT_SLUGS = [
+        'animated_media', 'profile', 'wallet', 'voice_rooms',
+        'agencies', 'events', 'advanced_login', 'banners_splash', 'chat',
+        'daily_prize', 'emoji', 'games_utd', 'gifts', 'levels', 'mall',
+        'moments', 'music', 'payment_gateways', 'ranking', 'rewards',
+        'account_switch', 'themes', 'word_filter',
+    ];
+
+    public static function manifestKey(): string
+    {
+        $hash = hash_init('sha256');
+        $files = glob(base_path('Modules/*/feature.json')) ?: [];
+        sort($files);
+        foreach ($files as $file) {
+            hash_update($hash, basename(dirname($file)) . "\0" . (string) @file_get_contents($file) . "\0");
+        }
+
+        return substr(hash_final($hash), 0, 32);
+    }
+
+    /** True when every boot feature already has an open app_features row. */
+    public static function allBootFeaturesOpen(): bool
+    {
+        try {
+            if (! Schema::hasTable('app_features')) {
+                return false;
+            }
+            $open = DB::table('app_features')
+                ->whereIn('slug', self::BOOT_SLUGS)
+                ->where('status', 1)
+                ->pluck('slug')
+                ->all();
+
+            return array_diff(self::BOOT_SLUGS, $open) === [];
+        } catch (\Throwable) {
+            return false;
+        }
+    }
 
     public function handle(): int
     {
@@ -38,17 +90,44 @@ class FeaturesInstallMarkerCommand extends Command
                 return self::FAILURE;
             }
             if ($this->option('set')) {
-                DB::table('settings')->updateOrInsert(
-                    ['key' => self::SETTING_KEY],
-                    ['value' => $key, 'updated_at' => now(), 'created_at' => now()],
-                );
+                foreach ([self::SETTING_KEY => $key, self::MANIFEST_KEY => self::manifestKey()] as $name => $value) {
+                    if ($value === '') {
+                        continue;
+                    }
+                    DB::table('settings')->updateOrInsert(
+                        ['key' => $name],
+                        ['value' => $value, 'updated_at' => now(), 'created_at' => now()],
+                    );
+                }
                 $this->info('features install marker recorded');
+
+                return self::SUCCESS;
+            }
+            if ($this->option('state')) {
+                $recorded = DB::table('settings')->where('key', self::MANIFEST_KEY)->value('value');
+                if ($recorded !== null) {
+                    // Same manifests as the recorded install: nothing to
+                    // install, even if an admin later closed a feature --
+                    // a boot must not reopen what the panel closed.
+                    return $recorded === self::manifestKey() ? self::SUCCESS : self::FAILURE;
+                }
+                if (! self::allBootFeaturesOpen()) {
+                    return self::FAILURE;
+                }
+                // Legacy state from before the manifest key existed:
+                // every boot feature is open, so the install this
+                // marker guards has already happened. Record the
+                // manifest key so a later package update is seen.
+                DB::table('settings')->updateOrInsert(
+                    ['key' => self::MANIFEST_KEY],
+                    ['value' => self::manifestKey(), 'updated_at' => now(), 'created_at' => now()],
+                );
 
                 return self::SUCCESS;
             }
             $recorded = DB::table('settings')->where('key', self::SETTING_KEY)->value('value');
 
-            return $recorded === $key ? self::SUCCESS : self::FAILURE;
+            return $key !== '' && $recorded === $key ? self::SUCCESS : self::FAILURE;
         } catch (\Throwable $e) {
             $this->warn('features install marker unavailable: ' . $e->getMessage());
 
