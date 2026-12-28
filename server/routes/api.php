@@ -254,46 +254,6 @@ Route::get('/health', function () {
                 $body['host_agencies_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
-        if (request()->integer('diag') === 9) {
-            // Level badge pictures vs the durable store, read only: the
-            // wealth icons draw grey in the app while 60 rows carry an img.
-            // This says what path each sampled row holds, whether that exact
-            // key is in durable_uploads, what prefixes the store holds, and
-            // which base URL the app is handed for relative paths.
-            try {
-                $db = \Illuminate\Support\Facades\DB::class;
-                $schema = \Illuminate\Support\Facades\Schema::class;
-                $body['app_url'] = config('app.url');
-                $body['fs_default'] = config('filesystems.default');
-                $body['driver_url'] = function_exists('getDriverUrl') ? getDriverUrl() : null;
-                $body['durable_by_prefix'] = $schema::hasTable('durable_uploads')
-                    ? $db::table('durable_uploads')
-                        ->selectRaw("SUBSTRING_INDEX(path, '/', 1) as prefix, COUNT(*) as n, SUM(size) as bytes")
-                        ->groupBy('prefix')->orderByDesc('n')->limit(30)->get()
-                    : null;
-                $body['level_img_sample'] = $schema::hasTable('level_tiers')
-                    ? $db::table('level_tiers')->whereNotNull('img')->where('img', '<>', '')
-                        ->orderBy('type')->orderBy('level')->limit(400)
-                        ->get(['type', 'level', 'img'])
-                        ->map(fn ($r) => [
-                            'type' => $r->type,
-                            'level' => $r->level,
-                            'img' => $r->img,
-                            'durable' => \App\Support\DurableUploads::exists((string) $r->img),
-                            'durable_storage_prefixed' => \App\Support\DurableUploads::exists('storage/' . ltrim((string) $r->img, '/')),
-                        ])
-                        ->groupBy('type')
-                        ->map(fn ($rows) => [
-                            'with_img' => $rows->count(),
-                            'durable_hits' => $rows->where('durable', true)->count(),
-                            'sample' => $rows->take(4)->values(),
-                            'last' => $rows->last(),
-                        ])
-                    : null;
-            } catch (\Throwable $e) {
-                $body['level_img_error'] = get_class($e) . ': ' . $e->getMessage();
-            }
-        }
         $logFile = storage_path('logs/features-install.log');
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
