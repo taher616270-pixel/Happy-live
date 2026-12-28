@@ -341,7 +341,11 @@ class AgoraRoomController extends Controller
         // on uid); there is no maintained owner_id, so reading it made
         // every owner an audience with no powers in this layer.
         $columns = ['id', 'uid as owner_id'];
-        foreach (['mode', 'writing_disabled', 'is_comments_closed'] as $column) {
+        // The module's lock-comments column is is_comment_closed
+        // (singular, its migration and EnterRoomCollection agree);
+        // is_comments_closed never existed, so the guard below never
+        // selected it and a locked room read as open here.
+        foreach (['mode', 'writing_disabled', 'is_comment_closed', 'is_comments_closed'] as $column) {
             if (Schema::hasColumn('rooms', $column)) {
                 $columns[] = $column;
             }
@@ -650,7 +654,9 @@ class AgoraRoomController extends Controller
 
     private function commentsClosed($room): bool
     {
-        return !empty($room->is_comments_closed) || !empty($room->writing_disabled);
+        return !empty($room->is_comment_closed)
+            || !empty($room->is_comments_closed)
+            || !empty($room->writing_disabled);
     }
 
     private function ensurePresenceTable(): void

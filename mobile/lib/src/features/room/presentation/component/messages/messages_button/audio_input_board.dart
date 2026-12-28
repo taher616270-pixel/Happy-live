@@ -1,7 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:general/src/core/index.dart'
+    show AppToast, StringManager, navKey;
+import 'package:easy_localization/easy_localization.dart'
+    show StringTranslateExtension;
 import 'package:general/src/features/room/engine/input_board.dart';
+import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/engine/room_session.dart';
 import 'package:general/src/features/room/presentation/room_controller.dart';
 import 'package:general/src/features/room/room_scene.dart' show notifyRoomOutgoingMessage;
@@ -28,6 +33,7 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
           .sendChat(message, userData: userData);
       unawaited(tellWhenSent(
           sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
+      unawaited(_tellWhenRefused(sent));
       return;
     }
     final sent = RoomData.instance.chatController?.sendMessage(message, userData: userData);
@@ -39,6 +45,20 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
   @visibleForTesting
   static Future<void> tellWhenSent(Future<bool> sent, String? roomId, String message) async {
     if (await sent && roomId != null) notifyRoomOutgoingMessage(roomId, message.trim());
+  }
+
+  /// A refused line is told, with the server's reason: the field is
+  /// already cleared and the board closed by the time the answer
+  /// lands, so silence here reads as the chat eating the message.
+  static Future<void> _tellWhenRefused(Future<bool> sent) async {
+    if (await sent) return;
+    final code = AgoraRoomController.instance.lastChatRejection.value;
+    final text = switch (code) {
+      'comments_closed' => RoomStrings.lockComments.tr(),
+      'chat_muted' || 'banned' => RoomStrings.bannedFromWriting.tr(),
+      _ => StringManager.someThingWentWrong.tr(),
+    };
+    AppToast.error(navKey.currentContext, text);
   }
 
   static ValueListenable<bool>? _chatBanned() => AgoraConfig.isConfigured

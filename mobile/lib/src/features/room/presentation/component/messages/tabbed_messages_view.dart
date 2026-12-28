@@ -116,11 +116,13 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
         });
       }
     };
-    if (AgoraConfig.isConfigured) {
-      AgoraRoomController.instance.messages.addListener(_messageListener!);
-    } else {
-      RoomData.instance.chatController?.messages.addListener(_messageListener!);
-    }
+    // Both sources, not the one configured at init: the list below
+    // reads whichever layer is configured when it builds, so a view
+    // created before the settings answer landed (or kept across the
+    // layer flipping) must still hear the Agora lines arrive, or
+    // they sit in the controller unseen. Dispose already unbinds both.
+    AgoraRoomController.instance.messages.addListener(_messageListener!);
+    RoomData.instance.chatController?.messages.addListener(_messageListener!);
   }
 
   @override

@@ -67,6 +67,14 @@ class AgoraRoomController {
   final ValueNotifier<bool> chatBanned = ValueNotifier(false);
   final ValueNotifier<bool> commentsClosed = ValueNotifier(false);
 
+  /// Why the last chat line was refused, as the server's code
+  /// (comments_closed / chat_muted / banned) or 'not_connected' /
+  /// 'send_failed' when it never reached the server. The input board
+  /// reads it to tell the sender; a refused line used to vanish with
+  /// the field already cleared and nothing said, which read as the
+  /// chat itself being broken.
+  final ValueNotifier<String?> lastChatRejection = ValueNotifier(null);
+
   /// host / admin / audience, and the granular powers the server says are
   /// mine — the same reading RoomAdminPermissions makes, never wider.
   final ValueNotifier<String> myRole = ValueNotifier('audience');
@@ -496,7 +504,12 @@ class AgoraRoomController {
 
   Future<bool> sendChat(String text, {Map<String, dynamic>? userData}) async {
     final roomId = _roomId;
-    if (roomId == null || chatBanned.value) return false;
+    if (roomId == null || chatBanned.value) {
+      lastChatRejection.value =
+          chatBanned.value ? 'chat_muted' : 'not_connected';
+      return false;
+    }
+    lastChatRejection.value = null;
     final messageId =
         '${_myUid ?? 0}-${DateTime.now().microsecondsSinceEpoch}';
     // The sender sees his own line at once, the way the kit's echo drew it:
@@ -541,6 +554,7 @@ class AgoraRoomController {
               if (m.messageID != messageId) m,
           ];
         }
+        lastChatRejection.value = _rejectionCode(body);
         return false;
       }
       return true;
@@ -551,8 +565,36 @@ class AgoraRoomController {
             if (m.messageID != messageId) m,
         ];
       }
+      // A refusal (403 comments_closed / chat_muted / banned) arrives
+      // here, not in the success:false branch: Dio throws on it.
+      lastChatRejection.value = _rejectionCode(_errorBody(e));
       debugPrint('[AgoraRoom] chat failed: $e');
       return false;
+    }
+  }
+
+  /// The refusal code inside an apiResponse body (`data.code`, falling
+  /// back to the message the server sent), or 'send_failed' when the
+  /// body carries neither — a network or server failure, still told.
+  static String _rejectionCode(Object? body) {
+    if (body is Map) {
+      final data = body['data'];
+      if (data is Map && data['code'] != null) {
+        return data['code'].toString();
+      }
+      final message = body['message']?.toString() ?? '';
+      if (message.isNotEmpty) return message;
+    }
+    return 'send_failed';
+  }
+
+  /// The response body a Dio failure carries, read dynamically so this
+  /// layer needs no Dio import of its own.
+  static Object? _errorBody(Object error) {
+    try {
+      return (error as dynamic).response?.data;
+    } catch (_) {
+      return null;
     }
   }
 
