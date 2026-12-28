@@ -37,7 +37,16 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
       return;
     }
     final sent = RoomData.instance.chatController?.sendMessage(message, userData: userData);
-    if (sent != null) unawaited(tellWhenSent(sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
+    if (sent == null) {
+      // No chat channel at all (the Agora layer never configured and the
+      // UTD controller is absent): the field is already cleared, so say
+      // the line did not go instead of eating it silently.
+      AppToast.error(
+          navKey.currentContext, StringManager.someThingWentWrong.tr());
+      return;
+    }
+    unawaited(tellWhenSent(sent, RoomSession.instance.roomOrNull?.id?.toString(), message));
+    unawaited(_tellWhenKitDropped(sent));
   }
 
   /// When [sent] says the text went out, the outgoing-message listeners hear it once. A send the kit dropped (banned, too long, not connected) is
@@ -59,6 +68,14 @@ class AudioInRoomMessageInputBoard extends InRoomMessageInputBoard {
       _ => StringManager.someThingWentWrong.tr(),
     };
     AppToast.error(navKey.currentContext, text);
+  }
+
+  /// The kit channel dropped the line (banned, too long, not connected):
+  /// told the same way a refused Agora line is, never silently.
+  static Future<void> _tellWhenKitDropped(Future<bool> sent) async {
+    if (await sent) return;
+    AppToast.error(
+        navKey.currentContext, StringManager.someThingWentWrong.tr());
   }
 
   static ValueListenable<bool>? _chatBanned() => AgoraConfig.isConfigured

@@ -140,6 +140,12 @@ Route::get('/health', function () {
                 'css' => is_file(public_path('css/animated-media.css')),
                 'svga_player' => is_file(public_path('vendor/svgaplayerweb/svga.min.js')),
             ];
+            // Whether the Agora voice layer is set up on this server, as
+            // booleans only: the app id is what /config/settings hands the
+            // client (empty there drops rooms onto the dead UTD chat path),
+            // the certificate signs RTC tokens. Neither value is ever shown.
+            $body['agora_configured'] = trim((string) config('agora.app_id', '')) !== '';
+            $body['agora_certificate_configured'] = trim((string) config('agora.app_certificate', '')) !== '';
         } catch (\Throwable $e) {
             $body['voice_rooms_refusal'] = get_class($e) . ': ' . $e->getMessage();
         }
