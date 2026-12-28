@@ -17,6 +17,12 @@ class OctaneReloader
     /** @return bool false when the running workers were NOT refreshed and someone has to run octane:reload by hand; true when reloaded or nothing runs */
     public function afterChange(Command $command): bool
     {
+        // Batch installs (the boot script) reload once at the end; reloading
+        // after every feature:open rebooted the workers ~40 times and the
+        // panel answered 502 through the whole install.
+        if (filter_var(getenv('FEATURES_DEFER_REFRESH') ?: false, FILTER_VALIDATE_BOOLEAN)) {
+            return true;
+        }
         if (! $this->running()) {
             if ($pid = $this->unreachableMasterPid()) {
                 $command->warn("Octane is running (pid {$pid}) but this user cannot signal it, so it was NOT reloaded: its workers still hold the old modules and routes (a new feature answers 404). Run as the user that started Octane (usually root): php artisan octane:reload");

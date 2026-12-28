@@ -144,8 +144,12 @@ class SyncingMigrateCommand extends MigrateCommand
         $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
         $inner = escapeshellarg($php) . ' artisan appgo:sync; '
             . escapeshellarg($php) . ' artisan octane:reload';
+        // Same flock the feature install takes: sync and install running
+        // side by side starved Octane on the small container (panel 502).
+        // flock -n here: if the install already holds it, this sync is
+        // skipped and the serialized supervisor sync still runs.
         $command = 'cd ' . escapeshellarg(base_path())
-            . ' && nohup flock -n /tmp/happy-live-appgo-sync.lock sh -c ' . escapeshellarg($inner)
+            . ' && nohup flock -n /tmp/happy-live-heavy-boot.lock nice -n 10 sh -c ' . escapeshellarg($inner)
             . ' >> /tmp/happy-live-appgo-sync.log 2>&1 &';
         exec($command);
         $this->components->info('Sync started in the background (appgo:sync); the web server starts first.');

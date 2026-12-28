@@ -29,11 +29,21 @@ cd "$(dirname "$0")/.." || exit 1
 # there; duplicates exit at once and a finished run is not repeated.
 KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/materialize-agency.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json app/Support/AgencyBinaries/manifest.json Modules/AdminPositions/Traits/CreatedByTrait.php app/Support/Boundaries.php app/Features/BaseCapabilities.php app/Features/FirstPartyCatalogue.php app/Features/FeatureRegistry.php 2>/dev/null | sha256sum | cut -c1-16)
 MARKER="/tmp/happy-live-features-installed-$KEY.marker"
-exec 9>/tmp/happy-live-features-install.flock
-if ! flock -n 9; then
-    echo "=== feature install already running, skipping"
+# One heavy boot job at a time: appgo:sync (seeders, panel rows,
+# translations) and this install used to run side by side on the small
+# free container and starve Octane until the panel answered 502. Both
+# take this same flock; the sync spawns with flock -n, this script waits
+# its turn (a duplicate install then sees the marker and exits).
+exec 9>/tmp/happy-live-heavy-boot.lock
+if ! flock -w 900 9; then
+    echo "=== another heavy boot job held the lock for 15m, skipping"
     exit 0
 fi
+# Yield CPU to the web workers while installing behind them.
+renice 10 -p $$ >/dev/null 2>&1 || true
+# Every install/open below would otherwise reload Octane (~40 worker
+# reboots, panel 502 through the whole run); refresh once at the end.
+export FEATURES_DEFER_REFRESH=1
 if [ -f "$MARKER" ]; then
     echo "=== features already installed on this deploy, skipping"
     rm -f /tmp/happy-live-features-install.lock
@@ -51,13 +61,26 @@ fi
 php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 php deploy/materialize-agency.php || echo "--- agency binaries failed"
 
+# /tmp is wiped when the container is recreated, so the file marker alone
+# re-ran this whole install on every deploy and every wake from sleep.
+# The database marker survives both: same key recorded there means the
+# features are already installed and opened, skip the heavy work.
+if php artisan features:install-marker "$KEY" >/dev/null 2>&1; then
+    echo "=== features already installed (database marker), skipping"
+    touch "$MARKER"
+    rm -f /tmp/happy-live-features-install.lock
+    exit 0
+fi
+
 # The rooms table on this server is missing its type column although the
 # migration that adds it is recorded as run; the room list and the profile
 # both fail on it. Repair it directly, idempotently, before installing.
 # FEATURES_INSTALL_ON_BOOT=false: this migrate must not spawn another copy
 # of this script behind itself.
 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
-FEATURES_INSTALL_ON_BOOT=false php artisan migrate --force || echo "--- migrate failed"
+# APPGO_SYNC_AFTER_MIGRATE=false: the sync already runs serialized
+# beside this script; this migrate must not spawn a second one.
+FEATURES_INSTALL_ON_BOOT=false APPGO_SYNC_AFTER_MIGRATE=false php artisan migrate --force || echo "--- migrate failed"
 
 
 # voice_rooms and events first (the pages that failed to load), then the
@@ -94,8 +117,8 @@ php artisan feature:open voice_rooms || echo "--- voice_rooms: open failed"
 # Freeze the registry from the repaired folder (materialize dropped the
 # old frozen refusal) so workers boot with voice_rooms registered.
 php artisan feature:cache || echo "--- feature cache failed"
-echo "=== voice_rooms: php artisan octane:reload"
-php artisan octane:reload || echo "--- voice_rooms: octane reload failed"
+# No octane:reload here: FEATURES_DEFER_REFRESH is on and the single
+# reload at the end of the script picks every feature up at once.
 
 FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
 
@@ -117,8 +140,10 @@ for slug in $FEATURES; do
     fi
 done
 
+php artisan feature:cache || echo "--- feature cache failed"
 php artisan octane:reload || echo "--- octane reload failed"
 touch "$MARKER"
+php artisan features:install-marker "$KEY" --set || echo "--- database marker failed"
 # The health check spawns this script behind a lock file; the lock must not
 # outlive the run, or a later deploy on the surviving disk never spawns it.
 rm -f /tmp/happy-live-features-install.lock

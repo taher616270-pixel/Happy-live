@@ -19,6 +19,15 @@ class PostChangeRefresh
 {
     public function afterChange(Command $command): void
     {
+        // The boot install runs install/open for every feature back to back;
+        // refreshing after each one reloaded Octane ~40 times, and the panel
+        // answered 502 while the workers kept rebooting. The script sets
+        // FEATURES_DEFER_REFRESH=1 and refreshes once at the end instead.
+        if (filter_var(getenv('FEATURES_DEFER_REFRESH') ?: false, FILTER_VALIDATE_BOOLEAN)) {
+            $command->info('refresh deferred to the end of the batch (FEATURES_DEFER_REFRESH)');
+
+            return;
+        }
         $manual = [];
 
         if ($this->featuresFrozen()) {

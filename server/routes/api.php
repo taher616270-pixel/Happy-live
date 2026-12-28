@@ -56,7 +56,8 @@ Route::get('/health', function () {
     // full feature install behind the server until the small container
     // ran out of memory and the panel answered 502. /tmp is writable
     // (the appgo sync flock already lives there), so keep them there.
-    $marker = sys_get_temp_dir() . '/happy-live-features-installed-' . substr(hash_final($keyHash), 0, 16) . '.marker';
+    $installKey = substr(hash_final($keyHash), 0, 16);
+    $marker = sys_get_temp_dir() . '/happy-live-features-installed-' . $installKey . '.marker';
     $lock = sys_get_temp_dir() . '/happy-live-features-install.lock';
     $lockStale = is_file($lock) && filemtime($lock) < time() - 1800;
     // The signed voice-rooms folder must match its package or the registry
@@ -79,7 +80,24 @@ Route::get('/health', function () {
             \Illuminate\Support\Facades\Log::critical('voice_rooms.materialize_failed', ['error' => $e->getMessage()]);
         }
     }
-    if (! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
+    // The database marker survives container recreation (/tmp does not):
+    // when it already holds this key the features are installed, so do
+    // not spawn the install script on every health call after a wake.
+    $dbMarker = false;
+    if (! is_file($marker)) {
+        try {
+            $dbMarker = \Illuminate\Support\Facades\Schema::hasTable('settings')
+                && \Illuminate\Support\Facades\DB::table('settings')
+                    ->where('key', 'features_installed_key')
+                    ->value('value') === $installKey;
+        } catch (\Throwable $e) {
+            $dbMarker = false;
+        }
+        if ($dbMarker) {
+            @touch($marker);
+        }
+    }
+    if (! $dbMarker && ! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
         @touch($lock);
         $script = base_path('deploy/install-all-features.sh');
         if (is_file($script)) {
@@ -114,7 +132,7 @@ Route::get('/health', function () {
         } catch (\Throwable $e) {
             $body['voice_rooms_refusal'] = get_class($e) . ': ' . $e->getMessage();
         }
-        $body['install_marker'] = is_file($marker);
+        $body['install_marker'] = is_file($marker) || $dbMarker;
         $body['install_lock_age'] = is_file($lock) ? time() - (int) filemtime($lock) : null;
         $body['host'] = gethostname();
         $body['environment'] = app()->environment();
@@ -257,7 +275,7 @@ Route::get('/health', function () {
                 $body['host_agencies_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
-        $logFile = storage_path('logs/features-install.log');
+        $logFile = sys_get_temp_dir() . '/happy-live-features-install.log';
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
             : [];
