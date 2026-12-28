@@ -144,6 +144,7 @@ Route::get('/health', function () {
             $body['voice_rooms_refusal'] = get_class($e) . ': ' . $e->getMessage();
         }
         $body['install_marker'] = is_file($marker) || $dbMarker;
+        $body['features_cache_exists'] = is_file(base_path('bootstrap/cache/features.php'));
         $body['install_lock_age'] = is_file($lock) ? time() - (int) filemtime($lock) : null;
         $body['host'] = gethostname();
         $body['environment'] = app()->environment();

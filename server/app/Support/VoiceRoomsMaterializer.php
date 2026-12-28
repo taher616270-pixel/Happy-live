@@ -41,6 +41,7 @@ final class VoiceRoomsMaterializer
         $binariesDir = $serverRoot . '/app/Support/VoiceRoomsBinaries';
         $moduleDir = $serverRoot . '/Modules/VoiceRooms';
         $failed = false;
+        $changed = false;
         $lines = [];
 
         $manifest = json_decode((string) @file_get_contents($binariesDir . '/manifest.json'), true);
@@ -63,6 +64,7 @@ final class VoiceRoomsMaterializer
                     mkdir(dirname($target), 0775, true);
                 }
                 if (! is_file($target) || file_get_contents($target) !== $data) {
+                    $changed = true;
                     if (file_put_contents($target, $data) === false) {
                         $lines[] = "voice-rooms binary write failed: {$target}";
                         $failed = true;
@@ -100,22 +102,30 @@ final class VoiceRoomsMaterializer
                     continue;
                 }
                 if (! isset($keep[$rel])) {
+                    $changed = true;
                     unlink($entry->getPathname());
                     $lines[] = "voice-rooms prune: {$rel}";
                 }
             }
         }
 
-        // Drop the frozen registry and cached routes: either can hold the
-        // rooms refusal from before the folder was repaired, and both are
-        // trusted without a rescan while they exist.
-        foreach (glob($serverRoot . '/bootstrap/cache/features.php') ?: [] as $cache) {
-            @unlink($cache);
-            $lines[] = "voice-rooms dropped frozen registry: {$cache}";
-        }
-        foreach (glob($serverRoot . '/bootstrap/cache/routes-*.php') ?: [] as $cache) {
-            @unlink($cache);
-            $lines[] = "voice-rooms dropped cached routes: {$cache}";
+        // Drop the frozen registry and cached routes only when this run
+        // actually repaired the folder: either can hold the rooms refusal
+        // from before the repair, and both are trusted without a rescan
+        // while they exist. Dropping them on every migrate (this runs at
+        // every boot) left no frozen registry at all once the install
+        // script started skipping by database state, so every request on
+        // the single Octane worker rescanned and rehashed every module
+        // folder and the panel queued into 502.
+        if ($changed) {
+            foreach (glob($serverRoot . '/bootstrap/cache/features.php') ?: [] as $cache) {
+                @unlink($cache);
+                $lines[] = "voice-rooms dropped frozen registry: {$cache}";
+            }
+            foreach (glob($serverRoot . '/bootstrap/cache/routes-*.php') ?: [] as $cache) {
+                @unlink($cache);
+                $lines[] = "voice-rooms dropped cached routes: {$cache}";
+            }
         }
 
         $lines[] = '=== voice rooms binaries materialized';

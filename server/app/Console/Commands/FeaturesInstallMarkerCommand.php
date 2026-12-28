@@ -82,6 +82,36 @@ class FeaturesInstallMarkerCommand extends Command
         }
     }
 
+    /**
+     * The --state answer for in-process boot callers, so migrate can skip
+     * spawning the install script (an artisan boot beside the single
+     * Octane worker) when the database already proves the install.
+     * Records the manifest key on the legacy all-open state, like --state.
+     */
+    public static function installedState(): bool
+    {
+        try {
+            if (! Schema::hasTable('settings')) {
+                return false;
+            }
+            $recorded = DB::table('settings')->where('key', self::MANIFEST_KEY)->value('value');
+            if ($recorded !== null) {
+                return $recorded === self::manifestKey();
+            }
+            if (! self::allBootFeaturesOpen()) {
+                return false;
+            }
+            DB::table('settings')->updateOrInsert(
+                ['key' => self::MANIFEST_KEY],
+                ['value' => self::manifestKey(), 'updated_at' => now(), 'created_at' => now()],
+            );
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     public function handle(): int
     {
         $key = (string) $this->argument('key');

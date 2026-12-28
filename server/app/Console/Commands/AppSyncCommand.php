@@ -88,6 +88,14 @@ class AppSyncCommand extends Command
         return substr(hash_final($hash), 0, 32);
     }
 
+    /** True when a sync would skip: inputs unchanged since the last successful sync. Lets boot callers avoid spawning an artisan boot just to learn that. */
+    public static function isCurrent(): bool
+    {
+        $fingerprint = self::fingerprint();
+
+        return $fingerprint !== null && self::recordedFingerprint() === $fingerprint;
+    }
+
     private static function recordedFingerprint(): ?string
     {
         try {

@@ -43,6 +43,15 @@ class SyncingMigrateCommand extends MigrateCommand
                 // landed and the folder stayed refused deploy after deploy.
                 $result = \App\Support\VoiceRoomsMaterializer::run();
                 \App\Support\AgencyMaterializer::run();
+                // A materialize that repaired a folder drops the frozen
+                // registry; a fresh container may never have had one.
+                // Freeze it here, once, in this process: without the
+                // frozen file every request and every artisan boot
+                // rescans and rehashes every module folder, which on
+                // the single Octane worker queues the panel into 502.
+                if (! is_file(base_path('bootstrap/cache/features.php'))) {
+                    \App\Features\FeatureRegistry::make()->cache();
+                }
                 if ($result['failed']) {
                     $this->components->warn('voice rooms materialize failed: ' . implode("\n", $result['lines']));
                 }
@@ -112,6 +121,15 @@ class SyncingMigrateCommand extends MigrateCommand
             || ! empty($this->options()['path'])) {
             return;
         }
+        // Database state already proves the install: do not even spawn
+        // the script. Its --state check is a full artisan boot beside
+        // the single Octane worker at every wake, for a no-op answer
+        // this process can read itself.
+        if (FeaturesInstallMarkerCommand::installedState()) {
+            $this->components->info('Features already installed (database state); install script not spawned.');
+
+            return;
+        }
         $script = base_path('deploy/install-all-features.sh');
         if (! is_file($script)) {
             return;
@@ -141,6 +159,16 @@ class SyncingMigrateCommand extends MigrateCommand
             || ! function_exists('exec')) {
             return false;
         }
+        // Nothing to sync: answer here instead of spawning an artisan
+        // boot beside the single Octane worker just to skip. The flag
+        // tells the supervisor its own sync run is likewise a no-op.
+        if (AppSyncCommand::isCurrent()) {
+            @touch('/tmp/happy-live-sync-current');
+            $this->components->info('Sync already current (fingerprint); background sync not spawned.');
+
+            return true;
+        }
+        @unlink('/tmp/happy-live-sync-current');
         $php = PHP_BINARY !== '' ? PHP_BINARY : 'php';
         // Reload only when the sync actually ran (it skips by fingerprint
         // when nothing changed): a reload of the single Octane worker is

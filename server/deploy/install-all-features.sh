@@ -58,6 +58,11 @@ fi
 # the recorded install and every boot feature open means nothing to do.
 if php artisan features:install-marker --state >/dev/null 2>&1; then
     echo "=== features already installed and open (database state), skipping"
+    # Skipping must not skip the frozen registry: without it every
+    # request rescans every module folder (panel 502). Freeze once.
+    if [ ! -f bootstrap/cache/features.php ]; then
+        php artisan feature:cache || echo "--- feature cache failed"
+    fi
     touch "$MARKER"
     rm -f /tmp/happy-live-features-install.lock
     exit 0
