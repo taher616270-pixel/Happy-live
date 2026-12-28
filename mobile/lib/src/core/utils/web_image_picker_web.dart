@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:web/web.dart' as web;
@@ -10,9 +11,43 @@ import 'package:web/web.dart' as web;
 /// after the options sheet has closed; in this app that click lands outside
 /// the tap that asked for it, the browser drops it, and the sheet closes
 /// with nothing chosen and no preview. An input that already sits in the
-/// document, clicked synchronously from the tap, opens the chooser every
-/// time and stays attachable while it is open.
+/// document, clicked synchronously from the tap, opens the chooser and
+/// stays attachable while it is open.
+///
+/// A click can still be dropped (no chooser, no change, no cancel, no
+/// focus change), which used to leave the future pending and every later
+/// tap silently refused by the caller's active guard, so the cover image
+/// looked dead. A repeat call while a pick is pending therefore re-clicks
+/// the same input instead of being turned away: the user's second tap is
+/// a fresh user activation and opens the chooser the first one missed.
+web.HTMLInputElement? _pendingInput;
+Completer<XFile?>? _pendingDone;
+
+void _openChooser(web.HTMLInputElement input) {
+  // Clearing the value lets picking the same file again fire change.
+  input.value = '';
+  // showPicker() is the explicit chooser API where the browser has it;
+  // older Safari only has the programmatic click.
+  try {
+    if (input.hasProperty('showPicker'.toJS).toDart) {
+      input.callMethod('showPicker'.toJS);
+      return;
+    }
+  } catch (_) {
+    // No user activation or an already-open chooser: fall through to the
+    // click, which the browser may still honour.
+  }
+  input.click();
+}
+
 Future<XFile?> pickWebImage({required bool camera}) {
+  final pending = _pendingDone;
+  final pendingInput = _pendingInput;
+  if (pending != null && !pending.isCompleted && pendingInput != null) {
+    _openChooser(pendingInput);
+    return pending.future;
+  }
+
   final input = web.HTMLInputElement()
     ..type = 'file'
     ..accept = 'image/*'
@@ -30,11 +65,17 @@ Future<XFile?> pickWebImage({required bool camera}) {
   web.document.body?.append(input);
 
   final done = Completer<XFile?>();
+  _pendingInput = input;
+  _pendingDone = done;
   late final JSFunction onFocus;
   void finish(XFile? file) {
     if (done.isCompleted) return;
     web.window.removeEventListener('focus', onFocus);
     input.remove();
+    if (identical(_pendingDone, done)) {
+      _pendingInput = null;
+      _pendingDone = null;
+    }
     done.complete(file);
   }
 
@@ -71,6 +112,6 @@ Future<XFile?> pickWebImage({required bool camera}) {
     }.toJS,
   );
   input.addEventListener('cancel', ((web.Event _) => finish(null)).toJS);
-  input.click();
+  _openChooser(input);
   return done.future;
 }

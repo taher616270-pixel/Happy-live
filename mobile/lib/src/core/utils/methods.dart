@@ -217,7 +217,11 @@ class Methods {
     // with no change/cancel) must not lock picking for the whole session:
     // a chooser still open is modal, so a tap reaching here minutes later
     // means the earlier pick is dead, not in flight.
-    if (_isPickerActive &&
+    // On the web a repeat tap must reach pickWebImage, which re-clicks
+    // the pending input: turning it away here is what made a dropped
+    // first click look like a dead cover image for two minutes.
+    if (!kIsWeb &&
+        _isPickerActive &&
         _pickerActiveSince != null &&
         DateTime.now().difference(_pickerActiveSince!) <
             const Duration(minutes: 2)) {

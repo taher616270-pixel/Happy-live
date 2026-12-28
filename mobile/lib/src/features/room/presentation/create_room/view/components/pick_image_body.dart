@@ -11,6 +11,10 @@ class PickImageBody extends StatelessWidget {
       buildWhen: (prev, curr) => prev.image != curr.image,
       builder: (context, state) {
         return GestureDetector(
+          // Whole cover area tappable, camera badge included: with the
+          // default deferToChild the badge overhanging the image and any
+          // transparent part of the stack swallowed the tap.
+          behavior: HitTestBehavior.opaque,
           // Open the picker synchronously from the tap itself: sending the
           // tap through the bloc first lands the browser file-input click
           // outside the tap's user activation, and Safari drops it, so the
