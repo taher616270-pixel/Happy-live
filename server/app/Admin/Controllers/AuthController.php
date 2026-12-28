@@ -76,7 +76,9 @@ class AuthController extends BaseAuthController
             ]);
         }
 
+        \App\Http\Middleware\AdminPageProbe::mark('login_password_ok');
         Auth::guard('admin')->loginUsingId($admin->id, $request->boolean('remember'));
+        \App\Http\Middleware\AdminPageProbe::mark('login_logged_in');
         return $this->sendLoginResponse($request);
     }
 
@@ -84,8 +86,10 @@ class AuthController extends BaseAuthController
     {
         admin_toastr(trans('admin.login_successful'));
         $request->session()->regenerate();
+        \App\Http\Middleware\AdminPageProbe::mark('login_session_regenerated');
         $user = Auth::guard('admin')->user();
         $url = $this->getFirstUrl($user);
+        \App\Http\Middleware\AdminPageProbe::mark('login_first_url_ready');
         return redirect()->intended($this->safeRedirectTarget($request->input('url'), '/admin', $url));
     }
 

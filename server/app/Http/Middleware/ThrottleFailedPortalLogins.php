@@ -87,6 +87,7 @@ class ThrottleFailedPortalLogins
         $sessionBefore = $request->hasSession() ? $request->session()->getId() : null;
 
         $response = $next($request);
+        AdminPageProbe::mark('login_throttle_after');
 
         $signedIn = Auth::guard('admin')->check()
             && $request->hasSession()
@@ -102,6 +103,8 @@ class ThrottleFailedPortalLogins
                 }
             }
         }
+
+        AdminPageProbe::mark('login_throttle_cleared');
 
         return $response;
     }

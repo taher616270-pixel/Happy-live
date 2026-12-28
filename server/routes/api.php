@@ -293,9 +293,15 @@ Route::get('/health', function () {
             // buffer the worker booted with, and container memory.
             $probe = \App\Http\Middleware\AdminPageProbe::FILE;
             $body['admin_pages'] = is_file($probe)
-                ? array_slice(array_filter(array_map('trim', (array) @file($probe))), -20)
+                ? array_slice(array_filter(array_map('trim', (array) @file($probe))), -40)
                 : [];
             $body['swoole_output_buffer'] = config('octane.swoole.options.buffer_output_size');
+            $body['session_driver'] = config('session.driver');
+            $body['cache_driver'] = config('cache.default');
+            $body['session_path_writable'] = is_writable(storage_path('framework/sessions'));
+            $body['cache_path_writable'] = is_writable(storage_path('framework/cache/data'));
+            $body['sessions_table'] = \Illuminate\Support\Facades\Schema::hasTable('sessions');
+            $body['octane_workers'] = config('octane.workers');
             $body['worker_peak_mb'] = round(memory_get_peak_usage(true) / 1048576, 1);
             $meminfo = @file_get_contents('/proc/meminfo');
             $body['meminfo'] = $meminfo === false ? null : array_slice(array_filter(array_map('trim', explode("\n", $meminfo))), 0, 3);

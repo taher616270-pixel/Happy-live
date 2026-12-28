@@ -28,6 +28,7 @@ class AdminPageProbe
         $started = microtime(true);
         $this->record([
             'event' => 'start',
+            'method' => $request->method(),
             'path' => '/' . $request->path(),
             'pjax' => $request->headers->has('X-PJAX'),
             'at' => date('H:i:s'),
@@ -38,6 +39,7 @@ class AdminPageProbe
         } catch (\Throwable $e) {
             $this->record([
                 'event' => 'error',
+                'method' => $request->method(),
                 'path' => '/' . $request->path(),
                 'error' => get_class($e),
                 'ms' => (int) round((microtime(true) - $started) * 1000),
@@ -49,6 +51,7 @@ class AdminPageProbe
         $content = $response->getContent();
         $this->record([
             'event' => 'finish',
+            'method' => $request->method(),
             'path' => '/' . $request->path(),
             'status' => $response->getStatusCode(),
             'bytes' => is_string($content) ? strlen($content) : null,
@@ -57,6 +60,22 @@ class AdminPageProbe
         ]);
 
         return $response;
+    }
+
+    /**
+     * A phase marker inside a panel request (login success path): the last
+     * phase line before a missing finish names the step that hung.
+     */
+    public static function mark(string $phase): void
+    {
+        $request = request();
+        (new self)->record([
+            'event' => 'phase',
+            'phase' => $phase,
+            'method' => $request?->method(),
+            'path' => $request ? '/' . $request->path() : null,
+            'at' => date('H:i:s'),
+        ]);
     }
 
     /** @param array<string, mixed> $row */
