@@ -95,23 +95,43 @@ class AuthController extends BaseAuthController
 
     public function getFirstUrl($user)
     {
-        $permissionSlugs = $user->roles->flatMap->permissions->unique('id')->pluck('slug');
-        if ($permissionSlugs->isEmpty()) {
+        // One bounded SQL join fetching a single row. The old path lazy-loaded
+        // every role and every permission model into memory on the login
+        // request (diag=8: login died right after login_session_regenerated,
+        // before login_first_url_ready, and the panel answered 502), and a
+        // missing role_categories table or a metadata lock held by a boot
+        // migration could stall or break the sign-in itself. Login must never
+        // depend on this cosmetic first-page choice: any failure falls back
+        // to the panel home.
+        try {
+            try {
+                DB::statement('SET SESSION lock_wait_timeout = 3');
+            } catch (\Throwable) {
+                // Not MySQL, or the session refuses it: the join below still runs.
+            }
+
+            $menuUrl = DB::table('admin_role_users as ru')
+                ->join('admin_role_permissions as rp', 'rp.role_id', '=', 'ru.role_id')
+                ->join('admin_permissions as p', 'p.id', '=', 'rp.permission_id')
+                ->leftJoin('role_categories as rc', 'rc.slug', '=', 'p.category')
+                ->join('admin_menu as m', 'm.permission', '=', 'p.slug')
+                ->where('ru.user_id', $user->id)
+                ->where('p.slug', 'like', 'browse-%')
+                ->whereNotNull('m.uri')
+                ->where('m.uri', '!=', '')
+                ->orderByRaw('COALESCE(rc.sort, 999999) asc')
+                ->orderBy('p.id')
+                ->value('m.uri');
+
+            return $menuUrl ? admin_url($menuUrl) : admin_url();
+        } catch (\Throwable $e) {
+            Log::warning('ADMIN LOGIN FIRST URL FALLBACK', [
+                'user_id' => $user->id ?? null,
+                'error' => get_class($e) . ': ' . $e->getMessage(),
+            ]);
+
             return admin_url();
         }
-
-        $firstPermission = DB::table('admin_permissions')
-            ->join('role_categories', 'admin_permissions.category', '=', 'role_categories.slug')
-            ->whereIn('admin_permissions.slug', $permissionSlugs)
-            ->where('admin_permissions.slug', 'like', 'browse-%')
-            ->orderBy('role_categories.sort', 'asc')
-            ->orderBy('admin_permissions.id', 'asc')
-            ->select('admin_permissions.slug')
-            ->first();
-
-        $permissionSlug = $firstPermission->slug ?? 'browse-dashboard';
-        $menuUrl = DB::table('admin_menu')->where('permission', $permissionSlug)->whereNotNull('uri')->where('uri', '!=', '')->value('uri');
-        return $menuUrl ? admin_url($menuUrl) : admin_url();
     }
 
     public function getSetting(Content $content)

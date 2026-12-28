@@ -302,6 +302,13 @@ Route::get('/health', function () {
             $body['cache_path_writable'] = is_writable(storage_path('framework/cache/data'));
             $body['sessions_table'] = \Illuminate\Support\Facades\Schema::hasTable('sessions');
             $body['octane_workers'] = config('octane.workers');
+            // Grant-table sizes behind the login first-url choice: the old
+            // Eloquent path loaded all of these models on sign-in.
+            foreach (['admin_role_users', 'admin_role_permissions', 'admin_permissions', 'admin_menu', 'role_categories'] as $grantTable) {
+                $body['rows_' . $grantTable] = \Illuminate\Support\Facades\Schema::hasTable($grantTable)
+                    ? \Illuminate\Support\Facades\DB::table($grantTable)->count()
+                    : null;
+            }
             $body['worker_peak_mb'] = round(memory_get_peak_usage(true) / 1048576, 1);
             $meminfo = @file_get_contents('/proc/meminfo');
             $body['meminfo'] = $meminfo === false ? null : array_slice(array_filter(array_map('trim', explode("\n", $meminfo))), 0, 3);
