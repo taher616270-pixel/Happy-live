@@ -207,7 +207,34 @@
         const form = document.getElementById('loginForm');
         if (form) {
             const submitBtn = form.querySelector('.login-btn');
-            form.addEventListener('submit', function () {
+            let tokenRefreshed = false;
+            form.addEventListener('submit', function (event) {
+                if (!tokenRefreshed) {
+                    // The page may have sat open on a phone while its session
+                    // expired or the server slept/redeployed; its token then
+                    // meets a dead 419. Fetch a fresh login page first (it
+                    // sets the matching session cookie), swap in its token,
+                    // and only then post — the typed credentials stay put.
+                    event.preventDefault();
+                    tokenRefreshed = true;
+                    const submitNow = function () { form.requestSubmit ? form.requestSubmit(submitBtn) : form.submit(); };
+                    const controller = ('AbortController' in window) ? new AbortController() : null;
+                    const timer = controller ? setTimeout(function () { controller.abort(); }, 20000) : null;
+                    fetch(window.location.href, {
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: { 'Accept': 'text/html' },
+                        signal: controller ? controller.signal : undefined
+                    }).then(function (response) { return response.text(); }).then(function (html) {
+                        const match = html.match(/name="_token" value="([^"]+)"/);
+                        const field = form.querySelector('input[name="_token"]');
+                        if (match && field) field.value = match[1];
+                    }).catch(function () {}).finally(function () {
+                        if (timer) clearTimeout(timer);
+                        submitNow();
+                    });
+                    return;
+                }
                 if (!submitBtn) return;
                 submitBtn.disabled = true;
                 const loadingText = document.body.dataset.loadingText || '{{ $strings['loading'] }}';

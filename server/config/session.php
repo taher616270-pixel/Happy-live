@@ -18,7 +18,15 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'file'),
+    // Panel sessions must survive the host sleeping and every redeploy: a file
+    // session dies with the ephemeral container and a redis session dies with
+    // the free redis, and either death turns the login form already open on
+    // the administrator's phone into a dead 419 Page Expired. The database
+    // is the one store that outlives both, so file/redis from the deployment
+    // environment are mapped onto it (array stays for tests).
+    'driver' => in_array(env('SESSION_DRIVER', 'database'), ['file', 'redis'], true)
+        ? 'database'
+        : env('SESSION_DRIVER', 'database'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,7 +39,9 @@ return [
     |
     */
 
-    'lifetime' => env('SESSION_LIFETIME', 60),
+    // At least a week: a two-hour idle expiry is what met the administrator
+    // reopening the panel on his phone as 419 Page Expired.
+    'lifetime' => max(10080, (int) env('SESSION_LIFETIME', 10080)),
 
     'expire_on_close' => false,
 

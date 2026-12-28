@@ -118,6 +118,27 @@ class Handler extends ExceptionHandler
 
         }
 
+        // A stale panel form (the login page left open on a phone while the
+        // session expired, the host slept or a redeploy replaced the
+        // container) must never meet the framework's dead 419 Page Expired
+        // page: send the administrator to a fresh login form, whose token
+        // matches the new session, with the reason in the panel's language.
+        if ($e instanceof \Illuminate\Session\TokenMismatchException && $this->isPanelRequest($request)) {
+            $prefix = trim((string) config('admin.route.prefix', 'admin'), '/');
+            $login = url($prefix . '/login');
+            $message = (string) __('errors.common.page_expired');
+
+            if ($request->ajax() && ! $request->pjax()) {
+                return \App\Admin\Support\Toast::json($message, 'error', 'common.page_expired', $login, 419);
+            }
+
+            if (! $request->is($prefix . '/login')) {
+                $login .= '?redirect_url=' . urlencode('/' . $request->path());
+            }
+
+            return redirect($login)->with('success', $message);
+        }
+
         // The invariant guards in a portal account model's events
         // throw a plain Exception, which — unlike Encore\Admin\Form::destroy(),
         // which wraps $model->delete() in its own try/catch — is not caught
