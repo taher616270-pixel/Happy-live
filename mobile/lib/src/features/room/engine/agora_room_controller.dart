@@ -499,8 +499,32 @@ class AgoraRoomController {
     if (roomId == null || chatBanned.value) return false;
     final messageId =
         '${_myUid ?? 0}-${DateTime.now().microsecondsSinceEpoch}';
+    // The sender sees his own line at once, the way the kit's echo drew it:
+    // the server only broadcasts and swallows a broadcast failure, so a lost
+    // Pusher echo used to erase the message for its sender despite the 200.
+    // The echo, when it lands, is dropped by the message_id dedupe in
+    // _subscribeRoomChannel. Only real chat lines (type=message: the input
+    // board, the join line, the admin line — all lines the view already
+    // draws) are shown locally; games and any other frame keep waiting for
+    // their echo, so no system line is invented here.
+    final showLocally = userData?['type'] == 'message';
+    if (showLocally) {
+      messages.value = [
+        ...messages.value,
+        UTDChatMessage(
+          senderUserId:
+              userData?['senderId']?.toString() ?? _myUid?.toString() ?? '',
+          senderIdentity: _myUid?.toString(),
+          senderName: userData?['senderName']?.toString() ?? '',
+          text: text,
+          timestamp: DateTime.now(),
+          userData: Map<String, dynamic>.from(userData ?? const {}),
+          messageID: messageId,
+        ),
+      ];
+    }
     try {
-      await di<DioFactory>().post(
+      final response = await di<DioFactory>().post(
         '${EndPoints.baseURL}/agora/message',
         data: {
           'room_id': int.tryParse(roomId) ?? roomId,
@@ -509,8 +533,24 @@ class AgoraRoomController {
           'message_id': messageId,
         },
       );
+      final body = response.data;
+      if (body is Map && body['success'] == false) {
+        if (showLocally) {
+          messages.value = [
+            for (final m in messages.value)
+              if (m.messageID != messageId) m,
+          ];
+        }
+        return false;
+      }
       return true;
     } catch (e) {
+      if (showLocally) {
+        messages.value = [
+          for (final m in messages.value)
+            if (m.messageID != messageId) m,
+        ];
+      }
       debugPrint('[AgoraRoom] chat failed: $e');
       return false;
     }

@@ -6,6 +6,7 @@ use App\Events\AgoraRoomEvent;
 use App\Helpers\Common;
 use App\Http\Controllers\Controller;
 use App\Support\Agora\AgoraRtcToken;
+use App\Support\UserPayload;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -259,12 +260,27 @@ class AgoraRoomController extends Controller
             return Common::apiResponse(false, 'comments_closed', ['code' => 'comments_closed'], 403);
         }
         $userData = $request->input('user_data');
+        $userData = is_array($userData) ? $userData : [];
+        // The bubble the sender actually wears now, from the same chat_decor
+        // payload the gift chat line reads: the client's copy can be stale
+        // after equipping one, and the bubble must arrive right for everyone.
+        // No mall registered = no keys = the client's values stand; a decor
+        // failure never takes the message down with it.
+        try {
+            $worn = UserPayload::value($user, 'chat_decor', $user, []);
+            if (is_array($worn) && array_key_exists('bu', $worn)) {
+                $userData['bu'] = (string) ($worn['bu'] ?? '');
+                $userData['buId'] = (string) ($worn['buId'] ?? '');
+            }
+        } catch (\Throwable $e) {
+            report($e);
+        }
         $payload = [
             'kind' => 'chat',
             'sender_id' => (string) $userId,
             'sender_name' => (string) ($user->name ?? $userId),
             'text' => $text,
-            'user_data' => is_array($userData) ? $userData : [],
+            'user_data' => $userData,
             'message_id' => (string) $request->input('message_id', ''),
             'timestamp' => now()->getTimestampMs(),
         ];
