@@ -22,6 +22,9 @@ class Kernel extends HttpKernel
      * @var array<int, class-string|string>
      */
     protected $middleware = [
+        // First, so a panel request that kills the worker still leaves
+        // its start line behind (see AdminPageProbe).
+        \App\Http\Middleware\AdminPageProbe::class,
         \App\Http\Middleware\ServerTimingHeader::class,
         \App\Http\Middleware\RequestId::class,
         // FIRST real work each request: clear the Octane-sticky

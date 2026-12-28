@@ -301,6 +301,18 @@ return [
             // oversize packet at the server edge. 300 MB leaves headroom above
             // LocalUploadController::MAX_BYTES (256 MB) for headers/framing.
             'package_max_length' => (int) env('SWOOLE_PACKAGE_MAX_LENGTH', 300 * 1024 * 1024),
+
+            // A signed-in panel page is one whole document of 0.8-1.5 MB
+            // (menu, grid, inline scripts; see DisablePjaxForOctane) and
+            // grows with every feature's pages. Swoole's send buffers
+            // default to 2 MB: a document past that is cut off at the
+            // origin, Cloudflare reports the host as erroring, and the
+            // panel answers 502 while the small login page and the JSON
+            // API keep answering 200 -- exactly the split seen live on
+            // /admin/agencies. Give the send side room for the document
+            // the panel actually renders.
+            'buffer_output_size' => (int) env('SWOOLE_OUTPUT_BUFFER_SIZE', 32 * 1024 * 1024),
+            'package_output_buffer_size' => (int) env('SWOOLE_OUTPUT_BUFFER_SIZE', 32 * 1024 * 1024),
         ],
     ],
 

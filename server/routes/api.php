@@ -287,6 +287,19 @@ Route::get('/health', function () {
                 $body['host_agencies_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 8) {
+            // The panel pages probe (AdminPageProbe): the last panel
+            // requests with document bytes and peak memory, the send
+            // buffer the worker booted with, and container memory.
+            $probe = \App\Http\Middleware\AdminPageProbe::FILE;
+            $body['admin_pages'] = is_file($probe)
+                ? array_slice(array_filter(array_map('trim', (array) @file($probe))), -20)
+                : [];
+            $body['swoole_output_buffer'] = config('octane.swoole.options.buffer_output_size');
+            $body['worker_peak_mb'] = round(memory_get_peak_usage(true) / 1048576, 1);
+            $meminfo = @file_get_contents('/proc/meminfo');
+            $body['meminfo'] = $meminfo === false ? null : array_slice(array_filter(array_map('trim', explode("\n", $meminfo))), 0, 3);
+        }
         $logFile = sys_get_temp_dir() . '/happy-live-features-install.log';
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
