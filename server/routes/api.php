@@ -51,8 +51,13 @@ Route::get('/health', function () {
     foreach ($keyFiles as $keyFile) {
         hash_update($keyHash, (string) @file_get_contents(base_path($keyFile)));
     }
-    $marker = storage_path('app/features-installed-' . substr(hash_final($keyHash), 0, 16) . '.marker');
-    $lock = storage_path('app/features-install.lock');
+    // storage/ is not writable by the web user on this host, so a marker
+    // or lock there never lands: every health call then spawned another
+    // full feature install behind the server until the small container
+    // ran out of memory and the panel answered 502. /tmp is writable
+    // (the appgo sync flock already lives there), so keep them there.
+    $marker = sys_get_temp_dir() . '/happy-live-features-installed-' . substr(hash_final($keyHash), 0, 16) . '.marker';
+    $lock = sys_get_temp_dir() . '/happy-live-features-install.lock';
     $lockStale = is_file($lock) && filemtime($lock) < time() - 1800;
     // The signed voice-rooms folder must match its package or the registry
     // refuses the module and the rooms tab vanishes. Materializing it used
@@ -61,7 +66,7 @@ Route::get('/health', function () {
     // default background is missing, then reload the workers so they boot
     // with the module registered. Guarded by its own lock so the constant
     // health calls do not repeat it.
-    $materializeLock = storage_path('app/voice-rooms-materialize.lock');
+    $materializeLock = sys_get_temp_dir() . '/happy-live-voice-rooms-materialize.lock';
     if (! is_file(public_path('images/room-defaults/background.webp'))
         && (! is_file($materializeLock) || filemtime($materializeLock) < time() - 1800)
         && app()->environment('production')) {
@@ -75,12 +80,10 @@ Route::get('/health', function () {
         }
     }
     if (! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
-        @mkdir(dirname($lock), 0777, true);
         @touch($lock);
         $script = base_path('deploy/install-all-features.sh');
         if (is_file($script)) {
-            $log = storage_path('logs/features-install.log');
-            @mkdir(dirname($log), 0777, true);
+            $log = sys_get_temp_dir() . '/happy-live-features-install.log';
             exec('nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &');
         }
     }

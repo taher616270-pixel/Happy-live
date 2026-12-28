@@ -116,8 +116,8 @@ class SyncingMigrateCommand extends MigrateCommand
         if (! is_file($script)) {
             return;
         }
-        $log = storage_path('logs/features-install.log');
-        @mkdir(dirname($log), 0777, true);
+        // storage/ is not writable on this host; log to /tmp like the sync.
+        $log = sys_get_temp_dir() . '/happy-live-features-install.log';
         $command = 'nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
         exec($command);
         $this->components->info('Feature installs started in the background (deploy/install-all-features.sh).');

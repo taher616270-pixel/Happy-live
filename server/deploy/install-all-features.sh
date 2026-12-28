@@ -20,6 +20,26 @@
 
 cd "$(dirname "$0")/.." || exit 1
 
+# Single-flight, before any heavy work. storage/ is not writable by the
+# web user on this host, so the old marker/lock under storage/app never
+# landed: every health check spawned another copy of this script, each
+# copy ran migrate (which spawns this script again) and installed every
+# feature, until the small container ran out of memory and the panel
+# answered 502. /tmp is writable, so the flock, marker and lock live
+# there; duplicates exit at once and a finished run is not repeated.
+KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/materialize-agency.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json app/Support/AgencyBinaries/manifest.json Modules/AdminPositions/Traits/CreatedByTrait.php app/Support/Boundaries.php app/Features/BaseCapabilities.php app/Features/FirstPartyCatalogue.php app/Features/FeatureRegistry.php 2>/dev/null | sha256sum | cut -c1-16)
+MARKER="/tmp/happy-live-features-installed-$KEY.marker"
+exec 9>/tmp/happy-live-features-install.flock
+if ! flock -n 9; then
+    echo "=== feature install already running, skipping"
+    exit 0
+fi
+if [ -f "$MARKER" ]; then
+    echo "=== features already installed on this deploy, skipping"
+    rm -f /tmp/happy-live-features-install.lock
+    exit 0
+fi
+
 # The voice rooms 1.5.251 binary assets (default room background, mic/level
 # pictures, special-message SVGA) travel base64 in deploy/voice-rooms-binaries
 # because the push route is text-only. Materialize them byte for byte (SHA-256
@@ -31,30 +51,13 @@ cd "$(dirname "$0")/.." || exit 1
 php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 php deploy/materialize-agency.php || echo "--- agency binaries failed"
 
-# Once per install-script/package state: the container disk survives a
-# redeploy on this host, so a plain marker from an older deploy skipped
-# install/open entirely and the rooms tab stayed gone after 1.5.251.
-# Key the marker by the hash of this script, the materializer and the
-# voice-rooms package manifest: any of them changing reinstalls, a plain
-# restart of the same deploy still skips.
 # The rooms table on this server is missing its type column although the
 # migration that adds it is recorded as run; the room list and the profile
 # both fail on it. Repair it directly, idempotently, before installing.
+# FEATURES_INSTALL_ON_BOOT=false: this migrate must not spawn another copy
+# of this script behind itself.
 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
-php artisan migrate --force || echo "--- migrate failed"
-
-KEY=$(cat deploy/install-all-features.sh deploy/materialize-voice-rooms.php deploy/materialize-agency.php app/Support/VoiceRoomsBinaries/manifest.json app/Support/VoiceRoomsBinaries/files.json app/Support/AgencyBinaries/manifest.json Modules/AdminPositions/Traits/CreatedByTrait.php app/Support/Boundaries.php app/Features/BaseCapabilities.php app/Features/FirstPartyCatalogue.php app/Features/FeatureRegistry.php 2>/dev/null | sha256sum | cut -c1-16)
-MARKER="storage/app/features-installed-$KEY.marker"
-mkdir -p storage/app storage/logs
-if [ -f "$MARKER" ]; then
-    echo "=== features already installed on this deploy, skipping"
-    # The web workers may have booted before the materialize above (a restart
-    # on the same disk): they hold the registry refusal of the un-materialized
-    # signed folder and the rooms stay 404. Reload so they re-read it.
-    php artisan octane:reload || echo "--- octane reload failed"
-    rm -f storage/app/features-install.lock
-    exit 0
-fi
+FEATURES_INSTALL_ON_BOOT=false php artisan migrate --force || echo "--- migrate failed"
 
 
 # voice_rooms and events first (the pages that failed to load), then the
@@ -118,5 +121,5 @@ php artisan octane:reload || echo "--- octane reload failed"
 touch "$MARKER"
 # The health check spawns this script behind a lock file; the lock must not
 # outlive the run, or a later deploy on the surviving disk never spawns it.
-rm -f storage/app/features-install.lock
+rm -f /tmp/happy-live-features-install.lock
 echo "=== all features done"
