@@ -325,6 +325,18 @@ Route::get('/health', function () {
             $meminfo = @file_get_contents('/proc/meminfo');
             $body['meminfo'] = $meminfo === false ? null : array_slice(array_filter(array_map('trim', explode("\n", $meminfo))), 0, 3);
         }
+        if (request()->integer('diag') === 9) {
+            // Room-chat send trace: last agora/message outcomes recorded
+            // by AgoraRoomController (no message text). Empty means no
+            // send reached the server since the trace landed.
+            try {
+                $body['agora_chat_trace'] = \Illuminate\Support\Facades\Schema::hasTable('settings')
+                    ? json_decode((string) \Illuminate\Support\Facades\DB::table('settings')->where('key', 'agora_chat_trace')->value('value'), true)
+                    : null;
+            } catch (\Throwable $e) {
+                $body['agora_chat_trace_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = sys_get_temp_dir() . '/happy-live-features-install.log';
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)

@@ -246,17 +246,21 @@ class AgoraRoomController extends Controller
         $text = trim((string) $request->input('text', ''));
         $room = $roomId > 0 ? $this->room($roomId) : null;
         if (!$room || $text === '') {
+            $this->traceChat($roomId, (int) ($request->user()?->id ?? 0), 'invalid_room_or_text', (string) $request->input('message_id', ''));
             return Common::apiResponse(false, 'room_id and text are required', null, 422);
         }
         $user = $request->user();
         $userId = (int) $user->id;
         if ($this->isBlacklisted($roomId, $userId)) {
+            $this->traceChat($roomId, $userId, 'banned', (string) $request->input('message_id', ''));
             return Common::apiResponse(false, 'banned', ['code' => 'banned'], 403);
         }
         if ($this->isChatMuted($roomId, $userId)) {
+            $this->traceChat($roomId, $userId, 'chat_muted', (string) $request->input('message_id', ''));
             return Common::apiResponse(false, 'chat_muted', ['code' => 'chat_muted'], 403);
         }
         if ($this->commentsClosed($room) && $this->roleOf($room, $userId) === 'audience') {
+            $this->traceChat($roomId, $userId, 'comments_closed', (string) $request->input('message_id', ''));
             return Common::apiResponse(false, 'comments_closed', ['code' => 'comments_closed'], 403);
         }
         $userData = $request->input('user_data');
@@ -285,6 +289,7 @@ class AgoraRoomController extends Controller
             'timestamp' => now()->getTimestampMs(),
         ];
         $this->broadcast($roomId, $payload);
+        $this->traceChat($roomId, $userId, 'accepted', $payload['message_id']);
 
         return Common::apiResponse(true, '', ['message_id' => $payload['message_id']]);
     }
@@ -715,6 +720,34 @@ class AgoraRoomController extends Controller
                 'user_image' => $row->user_image,
             ])
             ->all();
+    }
+
+    /// Room-chat send trace (temporary, read at ?diag=9): the last twenty
+    /// agora/message outcomes, so a line that vanishes on the sender's
+    /// screen can be told apart — never arrived, refused with a code, or
+    /// accepted and broadcast. No message text is kept.
+    private function traceChat(int $roomId, int $userId, string $outcome, string $messageId): void
+    {
+        try {
+            if (!Schema::hasTable('settings')) {
+                return;
+            }
+            $rows = json_decode((string) DB::table('settings')->where('key', 'agora_chat_trace')->value('value'), true);
+            $rows = is_array($rows) ? $rows : [];
+            $rows[] = [
+                'at' => now()->toIso8601String(),
+                'room_id' => $roomId,
+                'user_id' => $userId,
+                'outcome' => $outcome,
+                'message_id' => $messageId,
+            ];
+            DB::table('settings')->updateOrInsert(
+                ['key' => 'agora_chat_trace'],
+                ['value' => json_encode(array_slice($rows, -20))]
+            );
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     private function broadcast(int $roomId, array $payload): void
