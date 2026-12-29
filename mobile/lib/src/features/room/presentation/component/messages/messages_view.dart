@@ -1,4 +1,5 @@
 import 'package:general/src/features/room/presentation/component/messages/room_chat_line_place.dart';
+import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/presentation/component/messages/messages_button/audio_input_board.dart';
 import 'package:general/src/features/room/room_scene.dart';
@@ -38,6 +39,9 @@ class _MessagesViewState extends State<MessagesView> {
     super.initState();
     _formattedText = formatMessage(widget.message).sanitizedForDisplay;
     if (!RoomMessageProcessor.isSystemLine(widget.message)) JoinTimeline.commentShown();
+    // Temporary trace (?diag=9): a row was built for this line.
+    AgoraRoomController.instance
+        .traceClient('row:${widget.message?.text.length ?? 0}');
   }
 
   @override

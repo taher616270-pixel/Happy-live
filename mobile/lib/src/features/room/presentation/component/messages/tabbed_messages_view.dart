@@ -100,6 +100,7 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
   // in the live room's LiveTabbedMessagesView; the audio room was left
   // recomputing. Invalidation keys are the live room's, unchanged.
   List<UTDChatMessage> _cachedFiltered = const [];
+  static String? _lastViewTrace;
   int _cachedLen = -1;
   String? _cachedLastId;
   MessageTabType? _cachedTab;
@@ -344,6 +345,13 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
           _cachedLastId = lastId;
         }
         final filteredMessages = _cachedFiltered;
+        // Temporary trace (?diag=9): what the list builder actually held,
+        // once per change, beside the sender-side stages.
+        final traceKey = '${allMessages.length}/${filteredMessages.length}';
+        if (traceKey != _lastViewTrace) {
+          _lastViewTrace = traceKey;
+          AgoraRoomController.instance.traceClient('view:$traceKey');
+        }
 
         // The first line is the admin's public message (the panel's room rules); the room's intro is not a chat line (it floats over the room rank).
         final rule = RoomData.instance.room.roomRule.trim();
