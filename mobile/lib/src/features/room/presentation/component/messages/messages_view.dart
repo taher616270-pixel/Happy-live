@@ -1,5 +1,4 @@
 import 'package:general/src/features/room/presentation/component/messages/room_chat_line_place.dart';
-import 'package:general/src/features/room/engine/agora_room_controller.dart';
 import 'package:general/src/features/room/room_strings.dart';
 import 'package:general/src/features/room/presentation/component/messages/messages_button/audio_input_board.dart';
 import 'package:general/src/features/room/room_scene.dart';
@@ -39,9 +38,6 @@ class _MessagesViewState extends State<MessagesView> {
     super.initState();
     _formattedText = formatMessage(widget.message).sanitizedForDisplay;
     if (!RoomMessageProcessor.isSystemLine(widget.message)) JoinTimeline.commentShown();
-    // Temporary trace (?diag=9): a row was built for this line.
-    AgoraRoomController.instance
-        .traceClient('row:${widget.message?.text.length ?? 0}');
   }
 
   @override
@@ -67,21 +63,7 @@ class _MessagesViewState extends State<MessagesView> {
 
   @override
   Widget build(BuildContext context) {
-    // Temporary trace (?diag=9): where this row actually landed.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final box = context.findRenderObject();
-      if (box is RenderBox && box.hasSize) {
-        final pos = box.localToGlobal(Offset.zero);
-        AgoraRoomController.instance.traceClient(
-            'rowbox:${box.size.width.round()}x${box.size.height.round()}@${pos.dx.round()},${pos.dy.round()}');
-      } else {
-        AgoraRoomController.instance.traceClient('rowbox:none');
-      }
-    });
     final attrs = widget.message?.userData ?? {};
-    AgoraRoomController.instance.traceClient(
-        'branch:sys=${RoomMessageProcessor.isSystemLine(widget.message)}:bu=${(attrs['bu']?.toString() ?? '').length}:fmt=${_formattedText.length}:name=${_senderName.length}:feat=${_featureLine(context, AppText.minSize.sp) != null}');
     return _buildCommentBody(
       context,
       attrs,

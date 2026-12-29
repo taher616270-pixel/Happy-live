@@ -8,7 +8,6 @@ import 'package:general/src/core/index.dart';
 import 'package:general/src/features/room/room_stage_looks.dart';
 import 'package:general/src/features/room/engine/chat_sender.dart';
 import 'package:general/src/features/room/room.dart';
-import 'package:general/src/features/room/engine/chat_top_fade_mask.dart';
 import 'package:general/src/features/room/engine/room_chat_tabs.dart';
 import 'package:general/src/features/room/presentation/component/messages/cinema_side_tabs.dart';
 
@@ -100,7 +99,6 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
   // in the live room's LiveTabbedMessagesView; the audio room was left
   // recomputing. Invalidation keys are the live room's, unchanged.
   List<UTDChatMessage> _cachedFiltered = const [];
-  static String? _lastViewTrace;
   int _cachedLen = -1;
   String? _cachedLastId;
   MessageTabType? _cachedTab;
@@ -192,10 +190,7 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
               Expanded(
                 child: _framed(
                   context,
-                  ChatTopFadeMask(
-                    controller: _scrollController,
-                    child: _buildMessagesList(),
-                  ),
+                  _buildMessagesList(),
                 ),
               ),
             ],
@@ -232,10 +227,7 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
         Expanded(
           child: SizedBox(
             width: MediaQuery.sizeOf(context).width * 0.7,
-            child: ChatTopFadeMask(
-              controller: _scrollController,
-              child: _buildMessagesList(),
-            ),
+            child: _buildMessagesList(),
           ),
         ),
       ],
@@ -345,25 +337,6 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
           _cachedLastId = lastId;
         }
         final filteredMessages = _cachedFiltered;
-        // Temporary trace (?diag=9): what the list builder actually held,
-        // once per change, beside the sender-side stages.
-        final traceKey = '${allMessages.length}/${filteredMessages.length}';
-        if (traceKey != _lastViewTrace) {
-          _lastViewTrace = traceKey;
-          AgoraRoomController.instance.traceClient('view:$traceKey');
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            final box = context.findRenderObject();
-            final size = box is RenderBox && box.hasSize
-                ? '${box.size.width.round()}x${box.size.height.round()}@${box.localToGlobal(Offset.zero).dx.round()},${box.localToGlobal(Offset.zero).dy.round()}'
-                : 'none';
-            final scroll = _scrollController.hasClients
-                ? '${_scrollController.offset.round()}/${_scrollController.position.maxScrollExtent.round()}/${_scrollController.position.viewportDimension.round()}'
-                : 'noclient';
-            AgoraRoomController.instance
-                .traceClient('listbox:$size:$scroll');
-          });
-        }
 
         // The first line is the admin's public message (the panel's room rules); the room's intro is not a chat line (it floats over the room rank).
         final rule = RoomData.instance.room.roomRule.trim();
