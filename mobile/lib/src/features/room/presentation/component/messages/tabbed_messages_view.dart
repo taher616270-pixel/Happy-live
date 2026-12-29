@@ -351,6 +351,18 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
         if (traceKey != _lastViewTrace) {
           _lastViewTrace = traceKey;
           AgoraRoomController.instance.traceClient('view:$traceKey');
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted) return;
+            final box = context.findRenderObject();
+            final size = box is RenderBox && box.hasSize
+                ? '${box.size.width.round()}x${box.size.height.round()}@${box.localToGlobal(Offset.zero).dx.round()},${box.localToGlobal(Offset.zero).dy.round()}'
+                : 'none';
+            final scroll = _scrollController.hasClients
+                ? '${_scrollController.offset.round()}/${_scrollController.position.maxScrollExtent.round()}/${_scrollController.position.viewportDimension.round()}'
+                : 'noclient';
+            AgoraRoomController.instance
+                .traceClient('listbox:$size:$scroll');
+          });
         }
 
         // The first line is the admin's public message (the panel's room rules); the room's intro is not a chat line (it floats over the room rank).
