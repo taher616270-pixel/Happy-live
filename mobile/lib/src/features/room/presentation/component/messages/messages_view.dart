@@ -80,6 +80,8 @@ class _MessagesViewState extends State<MessagesView> {
       }
     });
     final attrs = widget.message?.userData ?? {};
+    AgoraRoomController.instance.traceClient(
+        'branch:sys=${RoomMessageProcessor.isSystemLine(widget.message)}:bu=${(attrs['bu']?.toString() ?? '').length}:fmt=${_formattedText.length}:name=${_senderName.length}:feat=${_featureLine(context, AppText.minSize.sp) != null}');
     return _buildCommentBody(
       context,
       attrs,
