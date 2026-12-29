@@ -1,5 +1,4 @@
 import 'package:general/src/features/room/api.dart';
-import 'package:general/src/features/room/engine/agora_config.dart';
 import 'package:general/src/features/room/engine/agora_room_controller.dart';
 
 import 'package:general/src/features/room/presentation/component/messages/room_chat_line_place.dart';
@@ -319,10 +318,21 @@ class _TabbedMessagesViewState extends State<TabbedMessagesView> {
     return ValueListenableBuilder<int>(
       valueListenable: _rebuildNotifier,
       builder: (context, _, __) {
-        final allMessages =
-            AgoraConfig.isConfigured
-                ? AgoraRoomController.instance.messages.value
-                : RoomData.instance.chatController?.messages.value ?? [];
+        // Both sources merged, deduped by message id: which layer is
+        // configured can flip while the room is open (the settings answer
+        // landing, a cached id expiring), and reading only the layer
+        // configured at build time hid lines the other layer had already
+        // accepted — the sender's own line vanished while the server had
+        // it. A line exists once, whichever layer carried it.
+        final byId = <String, UTDChatMessage>{};
+        for (final m in [
+          ...AgoraRoomController.instance.messages.value,
+          ...?RoomData.instance.chatController?.messages.value,
+        ]) {
+          byId[m.messageID] = m;
+        }
+        final allMessages = byId.values.toList()
+          ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
         final lastId =
             allMessages.isNotEmpty ? allMessages.last.messageID : null;
         if (allMessages.length != _cachedLen ||

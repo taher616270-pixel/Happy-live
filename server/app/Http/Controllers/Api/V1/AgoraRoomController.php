@@ -314,6 +314,10 @@ class AgoraRoomController extends Controller
         if (is_string($type) && ($type === 'showGifts' || $type === 'showBanner' || str_starts_with($type, '_'))) {
             return Common::apiResponse(false, 'reserved_frame', ['code' => 'reserved_frame'], 403);
         }
+        if (($frame['trace'] ?? null) === 'room_chat_client') {
+            $this->traceChat($roomId, $userId, 'client:' . (string) ($frame['stage'] ?? ''), '');
+            return Common::apiResponse(true, '', []);
+        }
         $target = $request->input('target_user_id');
         $this->broadcast($roomId, [
             'kind' => 'data',

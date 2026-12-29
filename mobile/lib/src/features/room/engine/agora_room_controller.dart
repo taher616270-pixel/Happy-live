@@ -536,6 +536,9 @@ class AgoraRoomController {
         ),
       ];
     }
+    if (showLocally) {
+      unawaited(traceClient('local_echo:${messages.value.length}'));
+    }
     try {
       final response = await di<DioFactory>().post(
         '${EndPoints.baseURL}/agora/message',
@@ -556,6 +559,9 @@ class AgoraRoomController {
         }
         lastChatRejection.value = _rejectionCode(body);
         return false;
+      }
+      if (showLocally) {
+        unawaited(traceClient('accepted:${messages.value.length}'));
       }
       return true;
     } catch (e) {
@@ -604,6 +610,24 @@ class AgoraRoomController {
 
   void clearMessages() {
     messages.value = const [];
+  }
+
+  /// Temporary room-chat trace (read at ?diag=9 beside the server's own
+  /// outcomes): which stage the sender's line reached on this device and
+  /// how many lines the controller held then. Fire and forget; a trace
+  /// failure never touches the chat.
+  Future<void> traceClient(String stage) async {
+    final roomId = _roomId;
+    if (roomId == null) return;
+    try {
+      await di<DioFactory>().post(
+        '${EndPoints.baseURL}/agora/data',
+        data: {
+          'room_id': int.tryParse(roomId) ?? roomId,
+          'frame': {'trace': 'room_chat_client', 'stage': stage},
+        },
+      );
+    } catch (_) {}
   }
 
   Future<void> sendRoomDataFrame(Map<String, dynamic> frame,
