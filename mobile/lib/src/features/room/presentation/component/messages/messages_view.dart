@@ -67,6 +67,18 @@ class _MessagesViewState extends State<MessagesView> {
 
   @override
   Widget build(BuildContext context) {
+    // Temporary trace (?diag=9): where this row actually landed.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final box = context.findRenderObject();
+      if (box is RenderBox && box.hasSize) {
+        final pos = box.localToGlobal(Offset.zero);
+        AgoraRoomController.instance.traceClient(
+            'rowbox:${box.size.width.round()}x${box.size.height.round()}@${pos.dx.round()},${pos.dy.round()}');
+      } else {
+        AgoraRoomController.instance.traceClient('rowbox:none');
+      }
+    });
     final attrs = widget.message?.userData ?? {};
     return _buildCommentBody(
       context,
