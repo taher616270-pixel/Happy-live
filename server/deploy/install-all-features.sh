@@ -37,6 +37,10 @@ MARKER="/tmp/happy-live-features-installed-$KEY.marker"
 exec 9>/tmp/happy-live-heavy-boot.lock
 if ! flock -w 900 9; then
     echo "=== another heavy boot job held the lock for 15m, skipping"
+    # Remove the health lock so the next health check respawns this
+    # script at once instead of waiting out the 30m stale window with
+    # the new feature never installed.
+    rm -f /tmp/happy-live-features-install.lock
     exit 0
 fi
 # Yield CPU to the web workers while installing behind them.

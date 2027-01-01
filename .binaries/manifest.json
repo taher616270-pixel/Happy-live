@@ -163,5 +163,10 @@
   "path": "mobile/lib/src/features/agency/assets/images/top3_bg.png",
   "data": ".binaries/mobile__lib__src__features__agency__assets__images__top3_bg.png.b64",
   "sha256": "ba0f1891f16535db6e2cd08ade2fc1e7b16b2fd2fa14320da0ead6825c2299aa"
+ },
+ {
+  "path": "mobile/lib/src/features/vip/assets/icons/vip.webp",
+  "data": ".binaries/mobile__lib__src__features__vip__assets__icons__vip.webp.b64",
+  "sha256": "39774ebdec3feb9a19947432021119ded6599e4f58ff514d9402de2862683808"
  }
 ]
