@@ -35,13 +35,14 @@ MARKER="/tmp/happy-live-features-installed-$KEY.marker"
 # take this same flock; the sync spawns with flock -n, this script waits
 # its turn (a duplicate install then sees the marker and exits).
 exec 9>/tmp/happy-live-heavy-boot.lock
-if ! flock -w 900 9; then
-    echo "=== another heavy boot job held the lock for 15m, skipping"
-    # Remove the health lock so the next health check respawns this
-    # script at once instead of waiting out the 30m stale window with
-    # the new feature never installed.
-    rm -f /tmp/happy-live-features-install.lock
-    exit 0
+# appgo:sync after a manifest change runs far longer than 15m on the
+# free container (reniced behind the web worker), so waiting it out
+# starved a newly added feature forever: the flock timed out, the
+# script skipped, and the health lock blocked respawn. Wait briefly
+# for the common case, then proceed: the missing-only install below
+# is one feature, and a hung sync must not veto activation.
+if ! flock -w 180 9; then
+    echo "=== heavy boot lock busy after 3m, proceeding with install anyway"
 fi
 # Yield CPU to the web workers while installing behind them.
 renice 10 -p $$ >/dev/null 2>&1 || true
