@@ -101,7 +101,25 @@ php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 # beside this script; this migrate must not spawn a second one.
 FEATURES_INSTALL_ON_BOOT=false APPGO_SYNC_AFTER_MIGRATE=false php artisan migrate --force || echo "--- migrate failed"
 
+# Adding one new feature changes the manifest key, so the state check
+# above fails and this script used to reinstall all twenty features:
+# over 30 minutes on the free container, past the health lock's stale
+# window, so copies queued behind each other and the new feature (last
+# in the list) never landed. When some boot features are simply not
+# open yet, install only those. An empty answer means a package update
+# of an already-open feature: keep the full install below.
+MISSING=$(php artisan features:install-marker --missing 2>/dev/null | tr '\n' ' ')
+ONLY_MISSING=0
+if [ -n "$MISSING" ]; then
+    ONLY_MISSING=1
+    echo "=== installing only the features not open yet: $MISSING"
+fi
 
+
+# The voice rooms section runs on a full install, or when voice_rooms
+# itself is among the missing; reinstalling it and its dependencies
+# for an unrelated new feature is most of the half hour above.
+if [ "$ONLY_MISSING" = 0 ] || echo " $MISSING " | grep -q " voice_rooms "; then
 # voice_rooms and events first (the pages that failed to load), then the
 # rest. Dependencies are installed by the installer itself, in its order.
 # A previous deploy removed voice_rooms/events and its install then failed,
@@ -139,7 +157,13 @@ php artisan feature:cache || echo "--- feature cache failed"
 # No octane:reload here: FEATURES_DEFER_REFRESH is on and the single
 # reload at the end of the script picks every feature up at once.
 
-FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter vip"
+fi
+
+if [ "$ONLY_MISSING" = 1 ]; then
+    FEATURES="$MISSING"
+else
+    FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter vip"
+fi
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are

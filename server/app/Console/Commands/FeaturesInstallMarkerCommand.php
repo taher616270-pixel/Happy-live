@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Schema;
  */
 class FeaturesInstallMarkerCommand extends Command
 {
-    protected $signature = 'features:install-marker {key?} {--set : record this key as installed} {--state : succeed when the manifests match the recorded install and every boot feature is open}';
+    protected $signature = 'features:install-marker {key?} {--set : record this key as installed} {--state : succeed when the manifests match the recorded install and every boot feature is open} {--missing : print the boot slugs that are not open yet, one per line}';
 
     protected $description = 'Check or record the boot feature-install marker in the database';
 
@@ -130,6 +130,29 @@ class FeaturesInstallMarkerCommand extends Command
                     );
                 }
                 $this->info('features install marker recorded');
+
+                return self::SUCCESS;
+            }
+            if ($this->option('missing')) {
+                // Adding one new feature changed the manifest key, so
+                // --state failed and the boot script reinstalled all
+                // twenty features: over 30 minutes on the free
+                // container, past the health lock's stale window, so
+                // copies queued behind each other and the new feature
+                // (last in the list) never landed. The script asks
+                // here which boot slugs are not open yet and installs
+                // only those; an empty answer (a package update of an
+                // already-open feature) keeps the full install.
+                $open = Schema::hasTable('app_features')
+                    ? DB::table('app_features')
+                        ->whereIn('slug', self::BOOT_SLUGS)
+                        ->where('status', 1)
+                        ->pluck('slug')
+                        ->all()
+                    : [];
+                foreach (array_diff(self::BOOT_SLUGS, $open) as $slug) {
+                    $this->line($slug);
+                }
 
                 return self::SUCCESS;
             }
