@@ -1,0 +1,167 @@
+{
+  "slug": "vip",
+  "feature_slug": "vip",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 20,
+  "t": {
+    "en": {
+      "name": "VIP",
+      "summary": "Paid VIP tiers with store items and privileges, bought for yourself or gifted.",
+      "what": [
+        "Users buy a VIP tier with coins, for themselves or as a gift to someone else, then activate it when they want; its time starts from first use.",
+        "Each tier gives store items (frames, entrances, bubbles and more) and privileges such as hiding the country, hiding visits and a colored name.",
+        "Users can send an unused VIP on to a friend, and switch an individual privilege off or on for themselves.",
+        "The app owner sets the tiers, prices, durations, images and privileges from the admin panel, and can grant or remove VIP for any user."
+      ],
+      "addons": null,
+      "deps": "The wallet (coins are charged and logged) and the store (tier items). The user levels feature is optional.",
+      "remove": "Remove the feature from the base with one command (shown on this page). Existing subscriptions and tiers are kept, but the VIP screens, privileges and purchases stop, and VIP rewards are skipped."
+    },
+    "ar": {
+      "name": "VIP",
+      "summary": "مستويات VIP مدفوعة بعناصر متجر وامتيازات، يشتريها المستخدم لنفسه أو هدية.",
+      "what": [
+        "المستخدم بيشتري مستوى VIP بالكوينات لنفسه أو هدية لحد تاني، وبعدين يفعّله وقت ما يحب، ومدته بتبدأ من أول استخدام.",
+        "كل مستوى بيدّي عناصر متجر (إطارات ودخلات وفقاعات وغيرها) وامتيازات زي إخفاء الدولة وإخفاء الزيارات والاسم الملوّن.",
+        "المستخدم يقدر يبعت VIP لسه ما استخدمهوش لصاحبه، ويقفل أو يفتح أي امتياز يخصّه.",
+        "صاحب التطبيق بيظبط المستويات والأسعار والمدد والصور والامتيازات من اللوحة، ويقدر يمنح أو يشيل VIP لأي مستخدم."
+      ],
+      "addons": null,
+      "deps": "المحفظة (الكوينات بتتخصم وبتتسجّل) والمتجر (عناصر المستوى). ميزة مستويات المستخدم اختيارية.",
+      "remove": "بتشيل الميزة من البيس بأمر واحد (موضّح في الصفحة). الاشتراكات والمستويات الموجودة بتفضل، لكن شاشات الـVIP والامتيازات والشراء بتقف، وجوايز الـVIP بتتخطّى."
+    },
+    "fr": {
+      "name": "VIP",
+      "summary": "Niveaux VIP payants avec objets de boutique et privilèges, achetés pour soi ou offerts.",
+      "what": [
+        "Les utilisateurs achètent un niveau VIP avec des pièces, pour eux-mêmes ou en cadeau, puis l'activent quand ils veulent ; sa durée commence au premier usage.",
+        "Chaque niveau donne des objets de boutique (cadres, entrées, bulles, etc.) et des privilèges comme la protection contre l'expulsion et le bannissement, le masquage du salon et un nom coloré.",
+        "Un utilisateur peut transmettre un VIP non utilisé à un ami, et désactiver ou réactiver un privilège pour lui-même.",
+        "Le propriétaire de l'application règle depuis le panneau d'administration les niveaux, les prix, les durées, les images et les privilèges, et peut accorder ou retirer le VIP à n'importe quel utilisateur."
+      ],
+      "addons": null,
+      "deps": "Le portefeuille (les pièces sont débitées et enregistrées) et la boutique (objets du niveau). La fonctionnalité des niveaux utilisateur est facultative.",
+      "remove": "Retirez la fonctionnalité de la base avec une seule commande (indiquée sur cette page). Les abonnements et niveaux existants sont conservés, mais les écrans VIP, les privilèges et les achats s'arrêtent, et les récompenses VIP sont ignorées."
+    },
+    "hi": {
+      "name": "VIP",
+      "summary": "स्टोर आइटम और विशेषाधिकारों वाले पेड VIP स्तर, अपने लिए खरीदें या उपहार दें।",
+      "what": [
+        "यूज़र कॉइन से VIP स्तर खरीदते हैं, अपने लिए या किसी और को उपहार में, फिर जब चाहें उसे चालू करते हैं; अवधि पहले इस्तेमाल से शुरू होती है।",
+        "हर स्तर स्टोर आइटम (फ़्रेम, एंट्री, बबल आदि) और विशेषाधिकार देता है, जैसे निकाले जाने और बैन से सुरक्षा, रूम छिपाना और रंगीन नाम।",
+        "यूज़र बिना इस्तेमाल किया VIP किसी दोस्त को भेज सकता है, और अपने किसी विशेषाधिकार को बंद या चालू कर सकता है।",
+        "ऐप मालिक एडमिन पैनल से स्तर, कीमतें, अवधि, तस्वीरें और विशेषाधिकार तय करता है, और किसी भी यूज़र को VIP दे या हटा सकता है।"
+      ],
+      "addons": null,
+      "deps": "वॉलेट (कॉइन कटते हैं और दर्ज होते हैं) और स्टोर (स्तर के आइटम)। यूज़र लेवल फ़ीचर वैकल्पिक है।",
+      "remove": "बेस से फ़ीचर को एक कमांड से हटाएँ (इसी पेज पर दिखाई गई है)। मौजूदा सदस्यताएँ और स्तर सुरक्षित रहते हैं, लेकिन VIP स्क्रीन, विशेषाधिकार और खरीदारी बंद हो जाती हैं, और VIP इनाम छोड़ दिए जाते हैं।"
+    },
+    "bn": {
+      "name": "VIP",
+      "summary": "স্টোর আইটেম ও বিশেষ সুবিধাসহ পেইড VIP স্তর, নিজের জন্য কিনুন বা উপহার দিন।",
+      "what": [
+        "ব্যবহারকারী কয়েন দিয়ে VIP স্তর কেনে, নিজের জন্য বা অন্য কাউকে উপহার হিসেবে, তারপর যখন ইচ্ছা চালু করে; মেয়াদ প্রথম ব্যবহার থেকে শুরু হয়।",
+        "প্রতিটি স্তর স্টোর আইটেম (ফ্রেম, এন্ট্রি, বাবল ইত্যাদি) এবং বিশেষ সুবিধা দেয়, যেমন বহিষ্কার ও ব্যান থেকে সুরক্ষা, রুম লুকানো এবং রঙিন নাম।",
+        "ব্যবহারকারী অব্যবহৃত VIP বন্ধুকে পাঠাতে পারে, এবং নিজের কোনো বিশেষ সুবিধা বন্ধ বা চালু করতে পারে।",
+        "অ্যাপের মালিক অ্যাডমিন প্যানেল থেকে স্তর, দাম, মেয়াদ, ছবি ও বিশেষ সুবিধা ঠিক করেন, এবং যেকোনো ব্যবহারকারীকে VIP দিতে বা সরাতে পারেন।"
+      ],
+      "addons": null,
+      "deps": "ওয়ালেট (কয়েন কাটা হয় ও লগ হয়) এবং স্টোর (স্তরের আইটেম)। ইউজার লেভেল ফিচারটি ঐচ্ছিক।",
+      "remove": "বেস থেকে এক কমান্ডে ফিচারটি সরান (এই পেজেই দেখানো আছে)। বিদ্যমান সাবস্ক্রিপশন ও স্তর থেকে যায়, কিন্তু VIP স্ক্রিন, বিশেষ সুবিধা ও কেনাকাটা বন্ধ হয়, এবং VIP পুরস্কার বাদ যায়।"
+    },
+    "ur": {
+      "name": "VIP",
+      "summary": "اسٹور آئٹمز اور مراعات والے پیڈ VIP درجے، اپنے لیے خریدیں یا تحفے میں دیں۔",
+      "what": [
+        "صارف کوائنز سے VIP درجہ خریدتا ہے، اپنے لیے یا کسی اور کو تحفے میں، پھر جب چاہے اسے فعال کرتا ہے؛ مدت پہلے استعمال سے شروع ہوتی ہے۔",
+        "ہر درجہ اسٹور آئٹمز (فریم، انٹری، بلبلے وغیرہ) اور مراعات دیتا ہے، جیسے نکالے جانے اور پابندی سے تحفظ، روم چھپانا اور رنگین نام۔",
+        "صارف غیر استعمال شدہ VIP دوست کو بھیج سکتا ہے، اور اپنی کوئی مراعات بند یا چالو کر سکتا ہے۔",
+        "ایپ کا مالک ایڈمن پینل سے درجے، قیمتیں، مدتیں، تصاویر اور مراعات طے کرتا ہے، اور کسی بھی صارف کو VIP دے یا ہٹا سکتا ہے۔"
+      ],
+      "addons": null,
+      "deps": "والٹ (کوائنز کٹتے اور درج ہوتے ہیں) اور اسٹور (درجے کے آئٹمز)۔ یوزر لیول فیچر اختیاری ہے۔",
+      "remove": "بیس سے فیچر کو ایک کمانڈ سے ہٹائیں (اسی صفحے پر دکھائی گئی ہے)۔ موجودہ سبسکرپشنز اور درجے محفوظ رہتے ہیں، لیکن VIP اسکرینیں، مراعات اور خریداری بند ہو جاتی ہیں، اور VIP انعامات چھوڑ دیے جاتے ہیں۔"
+    },
+    "tr": {
+      "name": "VIP",
+      "summary": "Mağaza öğeleri ve ayrıcalıklar içeren ücretli VIP seviyeleri; kendiniz için alın ya da hediye edin.",
+      "what": [
+        "Kullanıcılar jetonla bir VIP seviyesi satın alır, kendisi için ya da başkasına hediye olarak, sonra istediği zaman etkinleştirir; süre ilk kullanımdan başlar.",
+        "Her seviye mağaza öğeleri (çerçeve, giriş efekti, balon vb.) ve atılma ile yasaktan korunma, odayı gizleme ve renkli isim gibi ayrıcalıklar verir.",
+        "Kullanıcı kullanmadığı bir VIP'i arkadaşına gönderebilir ve kendi ayrıcalıklarından birini kapatıp açabilir.",
+        "Uygulama sahibi seviyeleri, fiyatları, süreleri, görselleri ve ayrıcalıkları yönetim panelinden belirler; herhangi bir kullanıcıya VIP verebilir veya kaldırabilir."
+      ],
+      "addons": null,
+      "deps": "Cüzdan (jetonlar düşülür ve kaydedilir) ve mağaza (seviye öğeleri). Kullanıcı seviyeleri özelliği isteğe bağlıdır.",
+      "remove": "Özelliği tek bir komutla temelden kaldırın (bu sayfada gösterilir). Mevcut abonelikler ve seviyeler korunur, ancak VIP ekranları, ayrıcalıklar ve satın alma durur; VIP ödülleri atlanır."
+    },
+    "fa": {
+      "name": "VIP",
+      "summary": "سطوح VIP پولی با آیتم‌های فروشگاه و امتیازهای ویژه، برای خود بخرید یا هدیه بدهید.",
+      "what": [
+        "کاربر با سکه یک سطح VIP می‌خرد، برای خودش یا به‌عنوان هدیه برای دیگری، و هر وقت خواست آن را فعال می‌کند؛ مدت از اولین استفاده شروع می‌شود.",
+        "هر سطح آیتم‌های فروشگاه (قاب، ورودی، حباب و غیره) و امتیازهایی مانند محافظت در برابر اخراج و مسدودسازی، پنهان کردن اتاق و نام رنگی می‌دهد.",
+        "کاربر می‌تواند VIP استفاده‌نشده را برای دوستش بفرستد و هر امتیاز خودش را خاموش یا روشن کند.",
+        "مالک اپلیکیشن سطوح، قیمت‌ها، مدت‌ها، تصاویر و امتیازها را از پنل مدیریت تنظیم می‌کند و می‌تواند به هر کاربر VIP بدهد یا آن را بردارد."
+      ],
+      "addons": null,
+      "deps": "کیف پول (سکه‌ها کسر و ثبت می‌شوند) و فروشگاه (آیتم‌های سطح). ویژگی سطح کاربران اختیاری است.",
+      "remove": "ویژگی را با یک دستور از پایه حذف کنید (در همین صفحه نشان داده شده). اشتراک‌ها و سطوح موجود باقی می‌مانند، اما صفحه‌های VIP، امتیازها و خرید متوقف می‌شوند و جوایز VIP نادیده گرفته می‌شوند."
+    },
+    "de": {
+      "name": "VIP",
+      "summary": "Kostenpflichtige VIP-Stufen mit Shop-Gegenständen und Privilegien, für sich selbst oder als Geschenk.",
+      "what": [
+        "Nutzer kaufen mit Münzen eine VIP-Stufe, für sich selbst oder als Geschenk, und aktivieren sie, wann sie wollen; die Laufzeit beginnt mit der ersten Nutzung.",
+        "Jede Stufe gibt Shop-Gegenstände (Rahmen, Auftritte, Sprechblasen usw.) und Privilegien wie Schutz vor Rauswurf und Sperre, das Verstecken des Raums und einen farbigen Namen.",
+        "Nutzer können ein ungenutztes VIP an einen Freund weitergeben und einzelne Privilegien für sich aus- oder einschalten.",
+        "Der App-Inhaber legt Stufen, Preise, Laufzeiten, Bilder und Privilegien im Admin-Panel fest und kann jedem Nutzer VIP geben oder entziehen."
+      ],
+      "addons": null,
+      "deps": "Das Wallet (Münzen werden abgebucht und protokolliert) und der Shop (Gegenstände der Stufe). Die Funktion Nutzerstufen ist optional.",
+      "remove": "Entfernen Sie die Funktion mit einem Befehl aus der Basis (auf dieser Seite angezeigt). Bestehende Abos und Stufen bleiben erhalten, aber VIP-Bildschirme, Privilegien und Käufe enden, und VIP-Belohnungen werden übersprungen."
+    },
+    "ru": {
+      "name": "VIP",
+      "summary": "Платные уровни VIP с предметами магазина и привилегиями: для себя или в подарок.",
+      "what": [
+        "Пользователи покупают уровень VIP за монеты, для себя или в подарок другому, и включают его, когда захотят; срок отсчитывается с первого использования.",
+        "Каждый уровень даёт предметы магазина (рамки, выходы, пузыри и другое) и привилегии: защиту от исключения и бана, скрытие комнаты и цветной ник.",
+        "Пользователь может передать неиспользованный VIP другу и выключать или включать отдельные свои привилегии.",
+        "Владелец приложения задаёт уровни, цены, сроки, изображения и привилегии в админ-панели и может выдать или снять VIP у любого пользователя."
+      ],
+      "addons": null,
+      "deps": "Кошелёк (монеты списываются и записываются) и магазин (предметы уровня). Функция уровней пользователей необязательна.",
+      "remove": "Уберите функцию из базы одной командой (показана на этой странице). Существующие подписки и уровни сохраняются, но экраны VIP, привилегии и покупки перестают работать, а награды VIP пропускаются."
+    },
+    "zh": {
+      "name": "VIP",
+      "summary": "付费 VIP 等级，含商店道具和特权，可自用或赠送。",
+      "what": [
+        "用户用金币购买 VIP 等级，可自用也可赠送他人，之后随时激活；有效期从首次使用开始计算。",
+        "每个等级提供商店道具（头像框、进场特效、气泡等）和特权，如防踢出与封禁保护、隐藏房间和彩色昵称。",
+        "用户可以把未使用的 VIP 转送给朋友，也可以为自己单独开关某项特权。",
+        "应用所有者在管理后台设置等级、价格、时长、图片和特权，并可为任意用户发放或撤销 VIP。"
+      ],
+      "addons": null,
+      "deps": "钱包（扣除并记录金币）和商店（等级道具）。用户等级功能为可选。",
+      "remove": "用一条命令即可从基础中移除该功能（本页会显示）。现有订阅和等级会保留，但 VIP 页面、特权和购买会停止，VIP 奖励会被跳过。"
+    },
+    "ko": {
+      "name": "VIP",
+      "summary": "상점 아이템과 특권이 포함된 유료 VIP 등급을 본인이 구매하거나 선물할 수 있습니다.",
+      "what": [
+        "사용자는 코인으로 VIP 등급을 구매해 본인이 쓰거나 다른 사람에게 선물하고, 원할 때 활성화합니다. 기간은 처음 사용할 때부터 시작됩니다.",
+        "각 등급은 상점 아이템(프레임, 입장 효과, 말풍선 등)과 강퇴·차단 방지, 방 숨기기, 컬러 닉네임 같은 특권을 제공합니다.",
+        "사용자는 사용하지 않은 VIP를 친구에게 보낼 수 있고, 자신의 특권을 개별적으로 끄거나 켤 수 있습니다.",
+        "앱 소유자는 관리자 패널에서 등급, 가격, 기간, 이미지, 특권을 설정하고 모든 사용자에게 VIP를 부여하거나 회수할 수 있습니다."
+      ],
+      "addons": null,
+      "deps": "지갑(코인이 차감되고 기록됨)과 상점(등급 아이템). 사용자 레벨 기능은 선택 사항입니다.",
+      "remove": "명령 한 줄로 기반에서 기능을 제거합니다(이 페이지에 표시됨). 기존 구독과 등급은 유지되지만 VIP 화면, 특권, 구매는 중단되고 VIP 보상은 건너뜁니다."
+    }
+  }
+}

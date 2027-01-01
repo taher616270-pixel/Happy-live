@@ -36,6 +36,7 @@ import 'package:general/src/features/room_emoji/room_emoji_module.dart';
 import 'package:general/src/features/setting/setting_module.dart';
 import 'package:general/src/features/themes/themes_module.dart';
 import 'package:general/src/features/user_search/user_search_module.dart';
+import 'package:general/src/features/vip/vip_module.dart';
 import 'package:general/src/features/wallet/wallet_module.dart';
 
 /// The single seam where `core` (DI + router) meets concrete features.
@@ -53,6 +54,7 @@ final List<FeatureModule> appModules = [
   SettingModule(),
   OnboardingModule(),
   AccountSwitchModule(),
+  VipModule(),
   GamesModule(),
   GamesUtdModule(),
   GiftModule(),

@@ -48,7 +48,7 @@ class FeaturesInstallMarkerCommand extends Command
         'agencies', 'events', 'advanced_login', 'banners_splash', 'chat',
         'daily_prize', 'emoji', 'games_utd', 'gifts', 'levels', 'mall',
         'moments', 'music', 'payment_gateways', 'ranking', 'rewards',
-        'account_switch', 'themes', 'word_filter',
+        'account_switch', 'themes', 'word_filter', 'vip',
     ];
 
     public static function manifestKey(): string

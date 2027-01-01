@@ -15,3 +15,17 @@ for row in json.loads((dir_ / 'manifest.json').read_text()):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(data)
 print('agency assets materialized')
+# The web build runs this script; vip 1.1.174's mobile asset travels the
+# same base64 route, so write it here too (see materialize_vip_assets.py).
+vip_dir = root / 'server/app/Support/VipBinaries'
+for row in json.loads((vip_dir / 'manifest.json').read_text()):
+    if not row['path'].startswith('mobile/'):
+        continue
+    target = root / row['path']
+    if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == row['sha256']:
+        continue
+    data = base64.b64decode((vip_dir / row['b64']).read_text())
+    assert hashlib.sha256(data).hexdigest() == row['sha256'], row['path']
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+print('vip assets materialized')

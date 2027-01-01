@@ -1,0 +1,13 @@
+{
+    "name": "Vip",
+    "alias": "vip",
+    "description": "VIP: paid tiers with store items and privileges, bought for yourself or as a gift, used, sent on, and managed from the panel.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Vip\\Providers\\VipServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

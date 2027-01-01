@@ -709,6 +709,7 @@ flutter:
     - lib/src/features/themes/assets/snapy/main_icon_nav_party_select.webp
     - lib/src/features/themes/assets/snapy/main_icon_nav_reels_normal.webp
     - lib/src/features/themes/assets/snapy/main_icon_nav_reels_select.webp
+    - lib/src/features/vip/assets/icons/vip.webp
     - lib/src/features/wallet/assets/icons/coin.png
     - lib/src/features/wallet/assets/icons/diamonds_icon.png
     - lib/src/features/wallet/assets/icons/dimond_icon.png

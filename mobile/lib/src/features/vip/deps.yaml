@@ -1,0 +1,4 @@
+pubspec_dependencies: |
+  bloc_concurrency: ^0.3.0
+  # Client-generated UUID used as the Idempotency-Key (vip_idempotency_key.dart)
+  uuid: ^4.5.1

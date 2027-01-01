@@ -1,0 +1,26 @@
+{
+    "admin": [
+        "ID"
+    ],
+    "api": [
+        "userVips",
+        "phone",
+        "notWare"
+    ],
+    "api_responses": [
+        "vip_not_found",
+        "notSend",
+        "notFound",
+        "vip_already_used"
+    ],
+    "dashboard": [
+        "delete",
+        "successful",
+        "userNotFound",
+        "adminDaysInvalid",
+        "vipHasNoDuration",
+        "adminDaysHelp",
+        "addAchivement",
+        "error"
+    ]
+}

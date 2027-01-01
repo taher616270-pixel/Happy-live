@@ -1,0 +1,37 @@
+[
+  {
+    "path": "mobile/lib/src/features/vip/assets/icons/vip.webp",
+    "b64": "00.b64",
+    "sha256": "39774ebdec3feb9a19947432021119ded6599e4f58ff514d9402de2862683808"
+  },
+  {
+    "path": "server/Modules/Vip/Resources/public/app-icons/vip/menu_icon.webp",
+    "b64": "01.b64",
+    "sha256": "39774ebdec3feb9a19947432021119ded6599e4f58ff514d9402de2862683808"
+  },
+  {
+    "path": "server/Modules/Vip/Resources/public/files/hel_VIP1ma.svga",
+    "b64": "02.b64",
+    "sha256": "c995677cdcee0895b070c4ad73da4e2c80c40a654340f4ccc0cc135ed1804416"
+  },
+  {
+    "path": "server/Modules/Vip/Resources/public/files/vip1.svga",
+    "b64": "03.b64",
+    "sha256": "c995677cdcee0895b070c4ad73da4e2c80c40a654340f4ccc0cc135ed1804416"
+  },
+  {
+    "path": "server/Modules/Vip/Resources/public/files/vip5.svga",
+    "b64": "04.b64",
+    "sha256": "321081f5d8169175623e78ad0b6668f0fa22ca21356d41fc208908a8ac41538d"
+  },
+  {
+    "path": "server/Modules/Vip/Resources/public/images/image.png",
+    "b64": "05.b64",
+    "sha256": "48b21c0bea0826571d0013f2a2de4acc8d7e743aeb77fb642f05a325b3b6996d"
+  },
+  {
+    "path": "server/Modules/Vip/Tests/Support/RegistersLegacyKinds.php",
+    "b64": "06.b64",
+    "sha256": "4d23b328f96805af619913f041907baa44415883816b41afddd7247eda1d02b2"
+  }
+]

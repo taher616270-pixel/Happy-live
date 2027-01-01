@@ -1,0 +1,9 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: vip
+enabled: true
+paths: [features/vip]
+components: []
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: vip ~ [Vv]ip(?![a-z])|VIP
+modules:
+  - {class: VipModule, path: features/vip/vip_module.dart, order: 250}

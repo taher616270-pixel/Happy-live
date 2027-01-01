@@ -23,5 +23,6 @@
     "Themes": true,
     "VoiceRooms": true,
     "Wallet": true,
-    "WordFilter": true
+    "WordFilter": true,
+    "Vip": true
 }

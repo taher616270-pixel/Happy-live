@@ -78,6 +78,7 @@ fi
 # again here is idempotent and covers the health-triggered path.
 php deploy/materialize-voice-rooms.php || echo "--- voice rooms binaries failed"
 php deploy/materialize-agency.php || echo "--- agency binaries failed"
+php deploy/materialize-vip.php || echo "--- vip binaries failed"
 
 # /tmp is wiped when the container is recreated, so the file marker alone
 # re-ran this whole install on every deploy and every wake from sleep.
@@ -138,7 +139,7 @@ php artisan feature:cache || echo "--- feature cache failed"
 # No octane:reload here: FEATURES_DEFER_REFRESH is on and the single
 # reload at the end of the script picks every feature up at once.
 
-FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter"
+FEATURES="agencies events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter vip"
 
 for slug in $FEATURES; do
     # The two pages that failed get the full remove + install; the rest are

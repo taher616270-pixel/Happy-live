@@ -43,6 +43,7 @@ class SyncingMigrateCommand extends MigrateCommand
                 // landed and the folder stayed refused deploy after deploy.
                 $result = \App\Support\VoiceRoomsMaterializer::run();
                 \App\Support\AgencyMaterializer::run();
+                \App\Support\VipMaterializer::run();
                 // A materialize that repaired a folder drops the frozen
                 // registry; a fresh container may never have had one.
                 // Freeze it here, once, in this process: without the

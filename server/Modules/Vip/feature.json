@@ -1,0 +1,620 @@
+{
+    "contract": "2.1",
+    "slug": "vip",
+    "kind": "feature",
+    "version": "1.1.174",
+    "name": {
+        "key": "vip::feature.name"
+    },
+    "description": {
+        "key": "vip::feature.description"
+    },
+    "app_switch": "vip",
+    "legacy_switches": ["vips"],
+    "requires": [
+        "base:users@1"
+    ],
+    "optional": [
+        "mall",
+        "wallet"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "o_vips",
+                "users_vips",
+                "vip_privileges",
+                "vip_prev",
+                "user_privilege_switches",
+                "vip_gift_logs",
+                "f_vip__privileges_language_backup"
+            ],
+            "grandfathered": [
+                "vip_auth",
+                "o_vips",
+                "users_vips",
+                "vip_privileges",
+                "vip_prev",
+                "user_privilege_switches",
+                "vip_gift_logs"
+            ],
+            "legacy_migrations": [
+                "2026_10_29_200000_vip_converge_user_official_messages_indexes",
+                "2026_11_13_100000_fold_vip_privileges_language_columns_into_translations",
+                "2022_11_26_002637_create_vip_auth_table.php",
+                "2023_02_08_225348_create_o_vips_table.php",
+                "2023_02_08_230210_create_vip_privileges_table.php",
+                "2023_02_09_002449_create_vip_prev_table.php",
+                "2023_02_11_140722_add_vip_to_users_expire_to_ovip.php",
+                "2023_02_11_145841_create_users_vips_table.php",
+                "2023_02_12_152119_add_type_to_vip_privileges.php",
+                "2023_03_12_125642_add_level_to_user_vips.php",
+                "2024_02_08_113422_add_en_name_to_vip_privileges.php",
+                "2024_02_29_164259_add_type_table.php",
+                "2024_03_05_164947_update_users_vips_table.php",
+                "2024_03_26_100737_update_table_ovips.php",
+                "2024_06_02_113154_add_is_used_in_users_vips.php",
+                "2024_06_10_142714_add_num_use_to_users_vips.php",
+                "2025_01_12_152009_add_price_to_o_vips.php",
+                "2025_05_20_113448_add_using_to_users_vips.php",
+                "2025_06_11_134301_add_days_to_users_vips.php",
+                "2025_06_17_112806_add_title_en_to_vip_privileges_table.php",
+                "2025_07_29_103545_add_sender_type_to_users_vips_table.php",
+                "2025_08_14_133348_add_columns_to_users_vips.php",
+                "2025_12_16_102351_add_image2_to_o_vips.php",
+                "2026_01_21_092029_add_background_img_to_o_vips.php",
+                "2026_01_22_104345_add_background_img_to_o_vips_table.php",
+                "2026_09_24_110000_unique_o_vips_level.php",
+                "2026_10_09_120000_add_color_to_vip_privileges.php",
+                "2026_10_09_170000_widen_users_vips_expire_to_unsigned.php",
+                "2026_10_16_000000_create_user_privilege_switches_table.php",
+                "2026_11_06_120000_create_vip_gift_logs_table.php",
+                "2025_08_31_122929_add_receive_type_to_packs_and_users_vips_tables",
+                "2026_05_04_075938_add_performance_indexes_to_tables",
+                "2026_05_10_130200_add_missing_indexes",
+                "2024_03_27_123147_add_exp_to_o_vips"
+            ],
+            "alters": [
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "2026_09_24_110000 (original, already Ran everywhere; on legacy_migrations) builds its ALTER at run time, with a constant index name, on o_vips only: the unique level index of the feature's own table"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 renames the 'vips' switch row to 'vip' in place (state kept), or plants it OPEN on a server that had the VIP and has neither row (insert-if-missing; an existing 'vip' row, open or closed, is never touched)"
+                },
+                {
+                    "table": "admin_menu",
+                    "kind": "dml",
+                    "reason": "2026_10_21_120000 deletes the base menu row 'vip privileges' (uri vip_prev) that pointed at the removed vip_auth screen, and its admin_role_menu rows; the real privileges row (vip_privilege) is untouched"
+                },
+                {
+                    "table": "admin_role_menu",
+                    "kind": "dml",
+                    "reason": "2026_10_21_120000 deletes the role links of that one menu row"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000 writes the key (content.vip_privileges.<id>.name / title) the other languages are translated against, then drops en_name / en_title of vip_privileges once every value is a translation (it is on legacy_migrations because of that drop: the values are moved first, never lost)"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000 inserts the old en_name / en_title (or name / title when English is the default language) as the translation of its language; a translation already there is never overwritten (insert-or-ignore)"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_110000 records the VIP menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                }
+            ]
+        },
+        "translatable": [
+            {
+                "table": "vip_privileges",
+                "column": "name",
+                "label": "VIP privilege names",
+                "max_length": 191,
+                "written_by": "admin"
+            },
+            {
+                "table": "vip_privileges",
+                "column": "title",
+                "label": "VIP privilege titles",
+                "max_length": 255,
+                "written_by": "admin"
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-ovip",
+                "path": "ovip",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Http\\Controllers\\web\\OVipController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "ovip",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "ovip-settings",
+                            "vipSettings"
+                        ],
+                        [
+                            "get",
+                            "gift-ovip",
+                            "giftOVip",
+                            "gift.ovip"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "ovip-config",
+                    "ovip-settings",
+                    "ovip-gift",
+                    "gift-ovip"
+                ],
+                "models": [
+                    "Modules\\Vip\\Entities\\OVip",
+                    "Modules\\Vip\\Entities\\UserVip"
+                ],
+                "parameters": [
+                    {
+                        "screen": "rewards",
+                        "param": "type",
+                        "value": "vip",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "rewards-history",
+                        "param": "reward_type",
+                        "value": "vip",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "country-rewards",
+                        "param": "type",
+                        "value": "vip",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "admin-rewards",
+                        "param": "type",
+                        "value": "vip",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    },
+                    {
+                        "screen": "admin-rewards-histories",
+                        "param": "type",
+                        "value": "vip",
+                        "known": [
+                            "vip",
+                            "ware",
+                            "badge",
+                            "achievement",
+                            "coin",
+                            "coins",
+                            "package"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "admin-vip-privilege",
+                "path": "vip_privilege",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Http\\Controllers\\web\\VipPrivilegeController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "vip_privilege",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Vip\\Entities\\VipPrivilege"
+                ]
+            },
+            {
+                "id": "admin-ovip-gift",
+                "path": "ware-gifts",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Http\\Controllers\\web\\OvipGiftTapController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "ovip-gift/{ovip_id}/{type?}",
+                            "index"
+                        ],
+                        [
+                            "group",
+                            {
+                                "prefix": "ware-gift"
+                            },
+                            [
+                                [
+                                    "get",
+                                    "/{level}/{type}",
+                                    "create"
+                                ],
+                                [
+                                    "post",
+                                    "/{level}",
+                                    "store"
+                                ],
+                                [
+                                    "post",
+                                    "/{level}/{type}/link",
+                                    "linkExistingWare"
+                                ]
+                            ]
+                        ],
+                        [
+                            "resource",
+                            "ware-gifts",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "ware-gift"
+                ]
+            },
+            {
+                "id": "admin-user-vip",
+                "path": "delete-user-vip",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Http\\Controllers\\web\\UserVipController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "/delete-user-vip/{id}",
+                            "deleteUserVip"
+                        ]
+                    ]
+                },
+                "actions": [
+                    "Modules\\Vip\\Admin\\Actions\\DeleteUserVipAction"
+                ]
+            },
+            {
+                "id": "admin-ware-vip",
+                "path": "wares-vips",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Admin\\Controllers\\WareVipController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "wares-vips",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-dedicate-vip",
+                "path": "vips_dedicate",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Admin\\Controllers\\DedicateVipController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "/vips_dedicate",
+                            "index"
+                        ]
+                    ]
+                },
+                "actions": [
+                    "Modules\\Vip\\Admin\\Actions\\VipDedicateAction"
+                ]
+            },
+            {
+                "id": "admin-ovip-config",
+                "path": "ovip-config",
+                "scope": "global",
+                "controller": "Modules\\Vip\\Http\\Controllers\\web\\OvipConfigController",
+                "portals": {
+                    "admin": [
+                        [
+                            "post",
+                            "ovip-config",
+                            "ovipConfig",
+                            "ovip-config"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "vip.menu.icon",
+                "label_key": "vip::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/vip/menu_icon.webp",
+                "asset": "lib/src/features/vip/assets/icons/vip.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "VIP",
+                "icon": "fa-diamond",
+                "after": "Banners & Splash",
+                "children": [
+                    {
+                        "title": "VIP Privileges",
+                        "uri": "vip_privilege",
+                        "permission": "browse-vip-privilege"
+                    },
+                    {
+                        "title": "VIP Dedicate",
+                        "uri": "vips_dedicate",
+                        "permission": "browse-gift-VIP"
+                    },
+                    {
+                        "title": "VIP Levels",
+                        "uri": "ovip",
+                        "permission": "browse-VIPs"
+                    },
+                    {
+                        "title": "VIP Wares",
+                        "uri": "wares-vips",
+                        "permission": "browse-wares-vips"
+                    },
+                    {
+                        "title": "VIP Settings",
+                        "uri": "ovip-settings",
+                        "permission": "browse-VIPs"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-VIPs",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-VIPs",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-VIPs",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-VIPs",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-VIPs",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-vip-gift",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-vip-gift",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-vip-gift",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-vip-gift",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-vip-privilege",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-vip-privilege",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-vip-privilege",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-vip-privilege",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-vip-privilege",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-ovip-settings",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-ovip-settings",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-wares-vips",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-wares-vips",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-wares-vips",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-wares-vips",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-wares-vips",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-gift-VIP",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "gift-switch-gift-VIP",
+                "legacy": true,
+                "category": "Vip",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Vip"
+}
