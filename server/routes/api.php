@@ -80,6 +80,40 @@ Route::get('/health', function () {
             \Illuminate\Support\Facades\Log::critical('voice_rooms.materialize_failed', ['error' => $e->getMessage()]);
         }
     }
+    // VIP installed and opened in-process, but its panel slots (menu +
+    // permissions from feature.json) were never planted: only
+    // edit-ovip-settings existed, so VIP Levels had no menu row and no
+    // browse-VIPs permission. Plant them once, idempotently, after the
+    // response; the applier itself skips rows that already exist.
+    $vipSlotsMarker = sys_get_temp_dir() . '/happy-live-vip-panel-slots.marker';
+    if (! is_file($vipSlotsMarker) && app()->environment('production')) {
+        try {
+            $vipOpen = \Illuminate\Support\Facades\Schema::hasTable('app_features')
+                && \Illuminate\Support\Facades\DB::table('app_features')
+                    ->where('slug', 'vip')->where('status', 1)->exists();
+            $vipPanelRows = \Illuminate\Support\Facades\Schema::hasTable('feature_panel_rows')
+                ? \Illuminate\Support\Facades\DB::table('feature_panel_rows')->where('feature_slug', 'vip')->count()
+                : 0;
+            if ($vipOpen && $vipPanelRows < 10) {
+                app()->terminating(function () use ($vipSlotsMarker) {
+                    try {
+                        $manifest = json_decode((string) @file_get_contents(base_path('Modules/Vip/feature.json')), true);
+                        if (is_array($manifest)) {
+                            (new \App\Features\PanelSlotsApplier())->apply($manifest, 'vip');
+                            \App\Features\PanelMenuGate::forget();
+                        }
+                        @touch($vipSlotsMarker);
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::critical('vip.panel_slots_failed', ['error' => $e->getMessage()]);
+                    }
+                });
+            } elseif ($vipOpen) {
+                @touch($vipSlotsMarker);
+            }
+        } catch (\Throwable $e) {
+            // health stays green; the next call retries
+        }
+    }
     // The database marker survives container recreation (/tmp does not):
     // when it already holds this key the features are installed, so do
     // not spawn the install script on every health call after a wake.
