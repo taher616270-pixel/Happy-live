@@ -61,7 +61,8 @@ fi
 # wakes, starving the single Octane worker into panel 502s for ~20
 # minutes. The database state is the truth: same feature manifests as
 # the recorded install and every boot feature open means nothing to do.
-if php artisan features:install-marker --state >/dev/null 2>&1; then
+echo "=== install script start $(date -u +%H:%M:%S)"
+if timeout 180 php artisan features:install-marker --state >/dev/null 2>&1; then
     echo "=== features already installed and open (database state), skipping"
     # Skipping must not skip the frozen registry: without it every
     # request rescans every module folder (panel 502). Freeze once.
@@ -89,7 +90,8 @@ php deploy/materialize-vip.php || echo "--- vip binaries failed"
 # re-ran this whole install on every deploy and every wake from sleep.
 # The database marker survives both: same key recorded there means the
 # features are already installed and opened, skip the heavy work.
-if php artisan features:install-marker "$KEY" >/dev/null 2>&1; then
+echo "=== materialized $(date -u +%H:%M:%S)"
+if timeout 180 php artisan features:install-marker "$KEY" >/dev/null 2>&1; then
     echo "=== features already installed (database marker), skipping"
     touch "$MARKER"
     rm -f /tmp/happy-live-features-install.lock
@@ -101,10 +103,15 @@ fi
 # both fail on it. Repair it directly, idempotently, before installing.
 # FEATURES_INSTALL_ON_BOOT=false: this migrate must not spawn another copy
 # of this script behind itself.
-php artisan rooms:repair-type || echo "--- rooms.type repair failed"
+timeout 180 php artisan rooms:repair-type || echo "--- rooms.type repair failed"
 # APPGO_SYNC_AFTER_MIGRATE=false: the sync already runs serialized
 # beside this script; this migrate must not spawn a second one.
-FEATURES_INSTALL_ON_BOOT=false APPGO_SYNC_AFTER_MIGRATE=false php artisan migrate --force || echo "--- migrate failed"
+# Bounded: a migrate queued behind appgo:sync table locks hung this
+# script silently for 30m+ and the new feature never installed; the
+# feature installer runs its own migrations anyway.
+echo "=== migrate $(date -u +%H:%M:%S)"
+FEATURES_INSTALL_ON_BOOT=false APPGO_SYNC_AFTER_MIGRATE=false timeout 300 php artisan migrate --force || echo "--- migrate failed or timed out, continuing"
+echo "=== migrate done $(date -u +%H:%M:%S)"
 
 # Adding one new feature changes the manifest key, so the state check
 # above fails and this script used to reinstall all twenty features:
@@ -113,7 +120,7 @@ FEATURES_INSTALL_ON_BOOT=false APPGO_SYNC_AFTER_MIGRATE=false php artisan migrat
 # in the list) never landed. When some boot features are simply not
 # open yet, install only those. An empty answer means a package update
 # of an already-open feature: keep the full install below.
-MISSING=$(php artisan features:install-marker --missing 2>/dev/null | tr '\n' ' ')
+MISSING=$(timeout 180 php artisan features:install-marker --missing 2>/dev/null | tr '\n' ' ')
 ONLY_MISSING=0
 if [ -n "$MISSING" ]; then
     ONLY_MISSING=1
