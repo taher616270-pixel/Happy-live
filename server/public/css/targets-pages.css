@@ -1,0 +1,36 @@
+/* The target pages' tables (levels, units): the kit lets a field in an input group shrink to nothing (min-width:0), and the levels
+   table has eight columns. On a wide screen a percentage keeps room for 100.00; diamonds of more than 12 digits (the page marks them
+   is-long) room for 9,000,000,000,000,000, and the table then scrolls in its wrap (pnl-tablewrap). Under 721px the kit stacks the
+   table and its is-block cells put the label over a full-width field, so nothing here applies. Sizes only: the colours are the kit's. */
+/* The % box sits after the field in an LTR group (a number reads left to right on an Arabic page too). The kit's group corners are
+   for a box before the field, and its [dir=rtl] corners follow the page: here the field keeps its left corners, the box its right
+   ones, on every page language. */
+#agency_target_levels_form .pnl-group > .pnl-input,
+#agency_target_units_form .pnl-group > .pnl-input {
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+#agency_target_levels_form .pnl-group > .pnl-addon,
+#agency_target_units_form .pnl-group > .pnl-addon {
+    border: 1px solid var(--input-border);
+    border-left: 0;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+}
+
+@media (min-width: 721px) {
+    #agency_target_levels_form .pnl-group > .pnl-input,
+    #agency_target_units_form .pnl-group > .pnl-input {
+        min-width: 4em;
+        padding-inline: 8px;
+    }
+
+    #agency_target_levels_form .pnl-group > .pnl-addon,
+    #agency_target_units_form .pnl-group > .pnl-addon {
+        padding-inline: 8px;
+    }
+
+    #agency_target_levels_form [data-diamonds].is-long,
+    #agency_target_units_form [data-diamonds].is-long {
+        min-width: 15em;
+    }
+}

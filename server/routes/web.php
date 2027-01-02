@@ -30,6 +30,15 @@ Route::get('/health', fn () => response('OK', 200))
     ->withoutMiddleware('web')
     ->name('health');
 
+// Feature public files on this read-only host: serve the module's own
+// shipped file at its public address (wallet menu icon, targets css).
+Route::get('/app-icons/{slug}/{file}', function (string $slug, string $file) {
+    foreach (glob(base_path('Modules/*/Resources/public/app-icons/' . $slug . '/' . $file)) ?: [] as $path) {
+        return response()->file($path, ['Cache-Control' => 'public, max-age=86400']);
+    }
+    abort(404);
+})->where(['slug' => '[a-z0-9_-]+', 'file' => '[A-Za-z0-9._-]+'])->withoutMiddleware('web')->name('feature.shipped-app-icon');
+
 // Voice rooms 1.5.251 shipped pictures: the binaries travel base64 in
 // deploy/voice-rooms-binaries (text-only push route) and the live host's
 // filesystem is not writable by the web user, so they can never be

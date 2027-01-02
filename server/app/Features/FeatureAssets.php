@@ -42,6 +42,12 @@ final class FeatureAssets
     public static function publish(string $moduleDir, ?string $publicPath = null): int
     {
         $public = rtrim(str_replace('\\', '/', $publicPath ?? public_path()), '/');
+        // This host's public/ is read-only for the web user and feature
+        // installs run in-process there: publishing must not fail the
+        // install. Shipped public copies / module-file routes serve them.
+        if (! is_writable($public)) {
+            return 0;
+        }
         $written = 0;
         foreach (self::files($moduleDir) as $relative => $source) {
             $target = $public . '/' . $relative;
