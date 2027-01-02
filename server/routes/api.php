@@ -193,6 +193,8 @@ Route::get('/health', function () {
             $body['voice_rooms_refusal'] = $failed['VoiceRooms'] ?? null;
             $body['animated_media_refusal'] = $failed['AnimatedMedia'] ?? null;
             $body['agencies_refusal'] = $failed['AgencyApp'] ?? null;
+            $body['vip_refusal'] = $failed['Vip'] ?? null;
+            $body['features_failed'] = array_keys($failed);
             $body['agencies_trait_exists'] = trait_exists(\Modules\AdminPositions\Traits\CreatedByTrait::class);
             $body['agencies_switch'] = \Illuminate\Support\Facades\Schema::hasTable('app_features')
                 ? \Illuminate\Support\Facades\DB::table('app_features')->where('slug', 'agencies')->first(['slug', 'status'])
