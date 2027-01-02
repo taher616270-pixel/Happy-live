@@ -1,0 +1,8 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: targets
+enabled: true
+paths: [features/targets]
+components: []
+of: agency
+modules:
+  - {class: TargetsModule, path: features/targets/targets_module.dart, order: 510}

@@ -80,35 +80,37 @@ Route::get('/health', function () {
             \Illuminate\Support\Facades\Log::critical('voice_rooms.materialize_failed', ['error' => $e->getMessage()]);
         }
     }
-    // VIP installed and opened in-process, but its panel slots (menu +
-    // permissions from feature.json) were never planted: only
-    // edit-ovip-settings existed, so VIP Levels had no menu row and no
-    // browse-VIPs permission. Plant them once, idempotently, after the
-    // response; the applier itself skips rows that already exist.
-    $vipSlotsMarker = sys_get_temp_dir() . '/happy-live-vip-panel-slots.marker';
-    if (! is_file($vipSlotsMarker) && app()->environment('production')) {
+    // A feature installed and opened in-process can miss its panel slots
+    // (menu + permissions from feature.json), as VIP did: its Levels page
+    // had no menu row and no browse permission. Plant VIP/Targets slots
+    // once, idempotently, after the response; applier skips existing rows.
+    foreach ([['vip', 'Vip', 10], ['targets', 'Targets', 7]] as [$slotSlug, $slotDir, $slotMinRows]) {
+        $slotsMarker = sys_get_temp_dir() . '/happy-live-' . $slotSlug . '-panel-slots.marker';
+        if (is_file($slotsMarker) || ! app()->environment('production')) {
+            continue;
+        }
         try {
-            $vipOpen = \Illuminate\Support\Facades\Schema::hasTable('app_features')
+            $slotOpen = \Illuminate\Support\Facades\Schema::hasTable('app_features')
                 && \Illuminate\Support\Facades\DB::table('app_features')
-                    ->where('slug', 'vip')->where('status', 1)->exists();
-            $vipPanelRows = \Illuminate\Support\Facades\Schema::hasTable('feature_panel_rows')
-                ? \Illuminate\Support\Facades\DB::table('feature_panel_rows')->where('feature_slug', 'vip')->count()
+                    ->where('slug', $slotSlug)->where('status', 1)->exists();
+            $slotPanelRows = \Illuminate\Support\Facades\Schema::hasTable('feature_panel_rows')
+                ? \Illuminate\Support\Facades\DB::table('feature_panel_rows')->where('feature_slug', $slotSlug)->count()
                 : 0;
-            if ($vipOpen && $vipPanelRows < 10) {
-                app()->terminating(function () use ($vipSlotsMarker) {
+            if ($slotOpen && $slotPanelRows < $slotMinRows) {
+                app()->terminating(function () use ($slotsMarker, $slotSlug, $slotDir) {
                     try {
-                        $manifest = json_decode((string) @file_get_contents(base_path('Modules/Vip/feature.json')), true);
+                        $manifest = json_decode((string) @file_get_contents(base_path('Modules/' . $slotDir . '/feature.json')), true);
                         if (is_array($manifest)) {
-                            (new \App\Features\PanelSlotsApplier())->apply($manifest, 'vip');
+                            (new \App\Features\PanelSlotsApplier())->apply($manifest, $slotSlug);
                             \App\Features\PanelMenuGate::forget();
                         }
-                        @touch($vipSlotsMarker);
+                        @touch($slotsMarker);
                     } catch (\Throwable $e) {
-                        \Illuminate\Support\Facades\Log::critical('vip.panel_slots_failed', ['error' => $e->getMessage()]);
+                        \Illuminate\Support\Facades\Log::critical($slotSlug . '.panel_slots_failed', ['error' => $e->getMessage()]);
                     }
                 });
-            } elseif ($vipOpen) {
-                @touch($vipSlotsMarker);
+            } elseif ($slotOpen) {
+                @touch($slotsMarker);
             }
         } catch (\Throwable $e) {
             // health stays green; the next call retries
@@ -228,6 +230,7 @@ Route::get('/health', function () {
             $body['animated_media_refusal'] = $failed['AnimatedMedia'] ?? null;
             $body['agencies_refusal'] = $failed['AgencyApp'] ?? null;
             $body['vip_refusal'] = $failed['Vip'] ?? null;
+            $body['targets_refusal'] = $failed['Targets'] ?? null;
             $body['features_failed'] = array_keys($failed);
             $body['agencies_trait_exists'] = trait_exists(\Modules\AdminPositions\Traits\CreatedByTrait::class);
             $body['agencies_switch'] = \Illuminate\Support\Facades\Schema::hasTable('app_features')

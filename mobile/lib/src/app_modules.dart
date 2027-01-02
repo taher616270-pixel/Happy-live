@@ -34,6 +34,7 @@ import 'package:general/src/features/room/room_module.dart';
 import 'package:general/src/features/room/special_message/special_message_module.dart';
 import 'package:general/src/features/room_emoji/room_emoji_module.dart';
 import 'package:general/src/features/setting/setting_module.dart';
+import 'package:general/src/features/targets/targets_module.dart';
 import 'package:general/src/features/themes/themes_module.dart';
 import 'package:general/src/features/user_search/user_search_module.dart';
 import 'package:general/src/features/vip/vip_module.dart';
@@ -67,6 +68,7 @@ final List<FeatureModule> appModules = [
   EventsModule(),
   MallModule(),
   AgencyModule(),
+  TargetsModule(),
   RoomModule(),
   MusicModule(),
   LiveModule(),

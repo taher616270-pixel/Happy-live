@@ -20,6 +20,7 @@
     "Rewards": true,
     "RoomBoom": true,
     "SwitchAccount": true,
+    "Targets": true,
     "Themes": true,
     "VoiceRooms": true,
     "Wallet": true,

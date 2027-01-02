@@ -1,0 +1,43 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2026_09_18_040000_add_the_unit_target_policy_and_its_switch_audit": "d0e42e9321efa464733769e7eb5ac200d584b4a9f4800caa13eeb07341d8078b",
+        "2026_09_18_050000_make_unit_target_policy_versions_immutable_in_the_database": "2981573316b3b0a22619456f51a3b11122619744903d606a6d73527b18b17c4f",
+        "2026_09_18_060000_record_which_policy_was_in_force_at_a_switch": "383316fcd0bf2fbc9e7b3f51e0ebb6151c164a31eba7aaa33412f7e57bccf422",
+        "2026_09_18_100000_add_the_unit_target_counter_and_its_payouts": "79f84058b470cbe15dcdc3fc52deb1607631fe36d3f0a39097cadd9cf8df87f2",
+        "2026_09_18_110000_record_every_unit_target_accrual_once": "b7d1ef59832234cf5e901fdb82163786e54e92e507bef340f35846651911001a",
+        "2026_09_18_120000_the_diamonds_the_unit_engine_has_already_paid_for": "c36ca331da27f848850b6783cdb424a652a72209e79c5f63e575d13242d1fde7",
+        "2026_09_18_130000_the_accrual_key_is_sixteen_bytes_not_sixty_four_characters": "87514b2e9ec7e16b347c3ca719848f1449b431ba69a870cabce6a1d46b73da80",
+        "2026_09_18_140000_finish_the_accrual_digest_conversion_where_it_half_ran": "162a397ef2d000782a5b3f5afc5c3d9043b656af6b4f4dd5cdadd114c34ee7c3",
+        "2026_09_23_090000_add_the_missing_app_share_to_unit_target_policies": "85286af20b54fb3021a58f8b1fbc76c8b73a50bf356f30060b09fd3ee4a0e1e6",
+        "2026_09_23_090100_add_the_app_share_and_rate_snapshot_to_unit_target_payouts": "4188eae017e2b173dfc3c05d3a4a3bbfb7cfd77967999717d1e27a74b893b7bd",
+        "2026_09_24_140000_add_from_period_to_unit_target_system_changes": "b80f7959b28d27ac97efc8d6bab6cbb8c0a57c482f8fd4b97fd83824a1b12e12",
+        "2026_09_24_150000_create_unit_target_returned_carries_table": "bf026953fab906f08b9ef2683e43710a0806698b797c7d86c951fd917abbd0fc",
+        "2026_10_04_000101_targets_replays_phase4_rename_money_tables_and_columns": "5f9d6e4790ec16e4d5ef6b4191efcb4a8975dc47dee9d5d02632df581a76fa08",
+        "2026_10_20_210000_record_the_targets_panel_rows_that_already_exist": "98a076937ee08a6b524a55b31c91e0f1db8981dfad7f4233f783550794d0cada",
+        "2026_10_20_211000_seed_the_targets_switch_row": "1a4608450ac6e423c2c16d3ed4034d4b7892414f0cfd06a0645370e18e871427",
+        "2026_11_11_100000_create_f_targets__switch_hosts_table": "b2d9e38c0b7347a3fb1bed285415cdc32194da4d884758c75307384e28281bb1",
+        "2026_11_11_120000_unit_target_policies_get_agency_and_bd_amounts": "c60e347bef520c41f6444a1548d4a4f2c28ef322fabb75e80dc0607cccfa48c9",
+        "2026_11_18_100000_the_target_settings_page_is_the_targets_features": "1389564937f7ba514b1dc7aea38fa673da9d7308447288c03d00d1a0e58b41f4",
+        "2026_11_18_200000_target_prices_keep_the_coin_price_they_were_split_at": "62d6220d53e3ac68806e2640002857c53d0b195c5f81ac25eeedd080df42f290",
+        "2026_11_18_210000_the_old_target_screens_leave_the_menu": "cefeb09d121609b0f335cdc162369d1ecdd8b327b5c023224365c16c8efa7a74"
+    },
+    "replays": {
+        "2026_10_04_000100_phase4_rename_money_tables_and_columns": "807ede127f2d568a582907af79990a77283fa377a7c650dfecc7539a5ba8b0b6"
+    },
+    "comment_edits": {
+        "Modules/Targets/Database/Migrations/2026_09_18_040000_add_the_unit_target_policy_and_its_switch_audit.php": "79af80d5c586e4462d8e8728a913f28f2117083ab2aca43ffe3c69ea8a66d362",
+        "Modules/Targets/Database/Migrations/2026_09_18_050000_make_unit_target_policy_versions_immutable_in_the_database.php": "4a6e388d17c46a96640dbda21dc49c3cb0e06479e6eb57d0700945d4e830fd9e",
+        "Modules/Targets/Database/Migrations/2026_09_18_060000_record_which_policy_was_in_force_at_a_switch.php": "2d40c3b5bb8869cc5b3b99cfccbd0bf9bc5d7de56a2949039e1713fd4504bfe3",
+        "Modules/Targets/Database/Migrations/2026_09_18_100000_add_the_unit_target_counter_and_its_payouts.php": "9b2a01899ff4bb199683d8f506cc60ac0ecfb3a332418dbfd7639ada5d740971",
+        "Modules/Targets/Database/Migrations/2026_09_18_110000_record_every_unit_target_accrual_once.php": "887e14c28438da6672279f5c30d21e8774e07b31de4ee046ab4a0ca0b9863881",
+        "Modules/Targets/Database/Migrations/2026_09_18_120000_the_diamonds_the_unit_engine_has_already_paid_for.php": "a43a9ea8b287e075b6630ff7fecc54c5e2c620c3b9be6c997e53420ede8d9f66",
+        "Modules/Targets/Database/Migrations/2026_09_18_130000_the_accrual_key_is_sixteen_bytes_not_sixty_four_characters.php": "08bf117f81340fdbcebc4a3fd25208000fd89fabff4710a41b7ab4fef8dab8c2",
+        "Modules/Targets/Database/Migrations/2026_09_18_140000_finish_the_accrual_digest_conversion_where_it_half_ran.php": "c1343d060e512d5a471348f9c24b6a99baa47db3db9aedb9372a161f1245b89d",
+        "Modules/Targets/Database/Migrations/2026_09_23_090000_add_the_missing_app_share_to_unit_target_policies.php": "3c61186bdc62906f4d311069fbcd3e216641042383253e832964c92a528799d3",
+        "Modules/Targets/Database/Migrations/2026_09_23_090100_add_the_app_share_and_rate_snapshot_to_unit_target_payouts.php": "8d03dc6ae7ac0bfa64b93d5583451f73263266ad0787c83ae65c8079c0b3d676",
+        "Modules/Targets/Database/Migrations/2026_09_24_140000_add_from_period_to_unit_target_system_changes.php": "9fcd74db1b46d8ef626bc7481fd3fca50c64c0e03b1e886c8063baa6be7a89b7",
+        "Modules/Targets/Database/Migrations/2026_09_24_150000_create_unit_target_returned_carries_table.php": "d110b389769b1de48993f4186c0e901ad5aa4a1ca9ff77d0333a5123a085a08e",
+        "Modules/Targets/Database/Replays/2026_10_04_000100_phase4_rename_money_tables_and_columns.php": "c23f6143969634b3fc9f94ac39b36879af8c4bcdf1b6cd36b0e403b8840d2ecf"
+    }
+}

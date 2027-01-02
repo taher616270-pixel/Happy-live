@@ -45,7 +45,7 @@ class FeaturesInstallMarkerCommand extends Command
     /** Every slug deploy/install-all-features.sh installs and opens. */
     public const BOOT_SLUGS = [
         'animated_media', 'profile', 'wallet', 'voice_rooms',
-        'agencies', 'events', 'advanced_login', 'banners_splash', 'chat',
+        'agencies', 'targets', 'events', 'advanced_login', 'banners_splash', 'chat',
         'daily_prize', 'emoji', 'games_utd', 'gifts', 'levels', 'mall',
         'moments', 'music', 'payment_gateways', 'ranking', 'rewards',
         'account_switch', 'themes', 'word_filter', 'vip',

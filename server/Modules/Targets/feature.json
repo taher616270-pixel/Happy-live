@@ -1,0 +1,310 @@
+{
+    "contract": "2.1",
+    "slug": "targets",
+    "kind": "addon",
+    "parent": "agencies",
+    "version": "1.4.13",
+    "name": {
+        "key": "targets::feature.name"
+    },
+    "description": {
+        "key": "targets::feature.description"
+    },
+    "app_switch": "targets",
+    "requires": [
+        "base:users@1",
+        "base:boundaries@1",
+        "wallet@^1",
+        "agencies@^1.7.96"
+    ],
+    "slots": {
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "upgrade_tasks": [
+                "Modules\\Targets\\Database\\UpgradeTasks\\ReportTheRolesThatHeldOnlyTheOldUnitPermissions"
+            ],
+            "tables": [
+                "f_targets__switch_hosts",
+                "unit_target_accruals",
+                "unit_target_counters",
+                "unit_target_diamond_offsets",
+                "unit_target_payouts",
+                "unit_target_policies",
+                "unit_target_returned_carries",
+                "unit_target_system_changes"
+            ],
+            "grandfathered": [
+                "unit_target_accruals",
+                "unit_target_counters",
+                "unit_target_diamond_offsets",
+                "unit_target_payouts",
+                "unit_target_policies",
+                "unit_target_returned_carries",
+                "unit_target_system_changes"
+            ],
+            "legacy_migrations": [
+                "2026_09_18_040000_add_the_unit_target_policy_and_its_switch_audit.php",
+                "2026_09_18_050000_make_unit_target_policy_versions_immutable_in_the_database.php",
+                "2026_09_18_060000_record_which_policy_was_in_force_at_a_switch.php",
+                "2026_09_18_100000_add_the_unit_target_counter_and_its_payouts.php",
+                "2026_09_18_110000_record_every_unit_target_accrual_once.php",
+                "2026_09_18_120000_the_diamonds_the_unit_engine_has_already_paid_for.php",
+                "2026_09_18_130000_the_accrual_key_is_sixteen_bytes_not_sixty_four_characters.php",
+                "2026_09_18_140000_finish_the_accrual_digest_conversion_where_it_half_ran.php",
+                "2026_09_23_090000_add_the_missing_app_share_to_unit_target_policies.php",
+                "2026_09_23_090100_add_the_app_share_and_rate_snapshot_to_unit_target_payouts.php",
+                "2026_09_24_140000_add_from_period_to_unit_target_system_changes.php",
+                "2026_09_24_150000_create_unit_target_returned_carries_table.php"
+            ],
+            "legacy_fk_migrations": [
+                "2026_09_18_050000_make_unit_target_policy_versions_immutable_in_the_database.php",
+                "2026_09_18_060000_record_which_policy_was_in_force_at_a_switch.php",
+                "2026_09_24_140000_add_from_period_to_unit_target_system_changes.php"
+            ],
+            "alters": [
+                {
+                    "table": "*",
+                    "kind": "dml",
+                    "reason": "five legacy migrations (2026_09_18_050000, 060000, 110000, 140000 and 2026_09_24_140000) build their SQL at run time (a trigger body, a column list, the half-run digest conversion); reviewed 2026-10-20: every statement is on the unit_target_* tables of this add-on and none of them touches another table"
+                },
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_210000 records the menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_211000 puts the targets switch row there (insert-if-missing, with the status of its parent agencies; an existing row is never touched)"
+                }
+            ]
+        },
+        "panel_menu": [
+            {
+                "title": "Agencies",
+                "icon": "fa-building",
+                "after": "Regions & Countries",
+                "children": [
+                    {
+                        "title": "Target System",
+                        "uri": "agency-target-system",
+                        "permission": "agencies.browse-target-settings"
+                    },
+                    {
+                        "title": "Target Levels",
+                        "uri": "agency-target-levels",
+                        "permission": "agencies.browse-target-settings"
+                    },
+                    {
+                        "title": "Target Units",
+                        "uri": "agency-target-units",
+                        "permission": "agencies.browse-target-settings"
+                    },
+                    {
+                        "title": "Target Settings",
+                        "uri": "agency-target-settings",
+                        "permission": "agencies.browse-target-settings"
+                    }
+                ]
+            }
+        ],
+        "panel_assets": {
+            "css": [
+                "css/targets-pages.css"
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-unit-target-policy",
+                "path": "unit-target",
+                "controller": "Modules\\Targets\\Http\\Controllers\\Admin\\UnitTargetPolicyController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "unit-target",
+                            {
+                                "only": [
+                                    "index",
+                                    "create",
+                                    "store"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "the old unit screen, retired with the target pages: its URLs stay so an old bookmark or form lands - a visit goes to the units page, a post is refused and writes nothing"
+                            }
+                        ],
+                        [
+                            "post",
+                            "unit-target/switch",
+                            "switchSystem",
+                            "unit-target.switch"
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-target-system",
+                "path": "agency-target-system",
+                "controller": "Modules\\Targets\\Http\\Controllers\\Admin\\AgencyTargetSystemController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-target-system",
+                            {
+                                "only": [
+                                    "index",
+                                    "store"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "the target system: the levels or the units, chosen in one place; platform admin only, checked in the controller"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-target-levels",
+                "path": "agency-target-levels",
+                "controller": "Modules\\Targets\\Http\\Controllers\\Admin\\AgencyTargetLevelsController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-target-levels",
+                            {
+                                "only": [
+                                    "index",
+                                    "store"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "the levels: the ladder only, in percentages of the levels' value at the coin price; platform admin only, checked in the controller"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-target-units",
+                "path": "agency-target-units",
+                "controller": "Modules\\Targets\\Http\\Controllers\\Admin\\AgencyTargetUnitsController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-target-units",
+                            {
+                                "only": [
+                                    "index",
+                                    "store"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "the unit: the unit price only, in percentages of the unit's value at the coin price; platform admin only, checked in the controller"
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-agency-target-settings",
+                "path": "agency-target-settings",
+                "controller": "Modules\\Targets\\Http\\Controllers\\Admin\\AgencyTargetSettingsController",
+                "scope": "global",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "agency-target-settings",
+                            {
+                                "only": [
+                                    "index"
+                                ],
+                                "middleware": [
+                                    "web-agency-feature"
+                                ],
+                                "reason": "the target settings: what the target is measured and settled with; the system, the levels and the unit are pages of their own. Platform admin only, checked in the controller"
+                            }
+                        ],
+                        [
+                            "get",
+                            "/download-target-pdf",
+                            "downloadTargetPdf",
+                            "download.target.pdf",
+                            null,
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            }
+                        ],
+                        [
+                            "get",
+                            "download-target-excel",
+                            "downloadTargetExcel",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            }
+                        ],
+                        [
+                            "get",
+                            "targets",
+                            "oldTargetPage",
+                            null,
+                            null,
+                            {
+                                "middleware": [
+                                    "web-agency-feature"
+                                ]
+                            }
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "download-target-pdf",
+                    "download-target-excel",
+                    "targets"
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "agencies.browse-target-settings",
+                "name": "targets::feature.permissions.browse_target_settings",
+                "legacy": true,
+                "category": "Agency System",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-target",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ]
+    },
+    "namespace": "Modules\\Targets"
+}

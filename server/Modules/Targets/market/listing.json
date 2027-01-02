@@ -1,0 +1,37 @@
+{
+  "slug": "agency-unit-target",
+  "feature_slug": "targets",
+  "kind": "addon",
+  "addon_of": [
+    "agencies"
+  ],
+  "requires": [],
+  "in_progress": false,
+  "sort": 43,
+  "t": {
+    "en": {
+      "name": "Unit Target",
+      "summary": "An add-on of the Agencies feature: the agency pays its hosts by a ladder of target levels, or by each completed unit of diamonds.",
+      "what": [
+        "The tiered system: a ladder of levels sets what a host and the agency earn for the diamonds received in the period. Every save of the ladder makes a new version, and the old one stays as the record of what was paid.",
+        "The unit system: the agency pays a host for each completed unit of diamonds. Every gift is counted once, and each unit is paid at the rate in force when it was completed. The rates and the shares of the host, the agency and the app are kept in versioned policies that are never edited or deleted.",
+        "The administrator switches between the two systems from the control panel. Every switch is recorded, closes the open period of the other system and returns the unpaid diamonds to the tiered system. The host sees his progress in the app."
+      ],
+      "addons": null,
+      "deps": "The Agencies feature (its parent) and the Wallet feature.",
+      "remove": "Disable the add-on with one command (shown on this page). The system goes back to the tiered ladder, and the hosts are paid by it. The counters, the policies and the past payouts are kept."
+    },
+    "ar": {
+      "name": "تارجت الوحدة",
+      "summary": "إضافة لميزة الوكالات: تدفع الوكالة لمضيفيها حسب سلّم مستويات التارجت، أو عن كل وحدة ماس مكتملة.",
+      "what": [
+        "النظام المتدرّج: يحدد سلّم من المستويات ما يكسبه المضيف والوكالة مقابل الماس المستلم في الفترة. كل حفظ للسلّم ينشئ نسخة جديدة، وتبقى النسخة السابقة سجلًا لما تم دفعه.",
+        "نظام الوحدة: تدفع الوكالة للمضيف عن كل وحدة ماس مكتملة. تُحسب كل هدية مرة واحدة، وتُدفع كل وحدة بالسعر الساري وقت اكتمالها. وتُحفظ الأسعار ونصيب المضيف والوكالة والتطبيق في سياسات ذات نسخ لا تُعدَّل ولا تُحذف.",
+        "ينتقل المسؤول بين النظامين من لوحة التحكم. ويُسجَّل كل انتقال، ويُغلق الفترة المفتوحة للنظام الآخر، ويعيد الماس غير المدفوع إلى النظام المتدرّج. ويرى المضيف تقدّمه في التطبيق."
+      ],
+      "addons": null,
+      "deps": "ميزة الوكالات (الميزة الأم) وميزة المحفظة.",
+      "remove": "أوقف الإضافة بأمر واحد (موضّح في هذه الصفحة). يعود النظام إلى السلّم المتدرّج ويُدفع للمضيفين حسبه، وتبقى العدّادات والسياسات والدفعات السابقة."
+    }
+  }
+}

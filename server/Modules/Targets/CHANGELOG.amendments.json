@@ -1,0 +1,124 @@
+{
+    "amendments": [
+        {
+            "version": "1.0.35",
+            "before": "f4c0b6a7aad2762f7ab729295e4d5bf1d6902ff3b3c7db0fe2522c827be263dc",
+            "after": "5e5be15c9b6966f2a5e9a39f4095855e71ed349d9c1477229be4bc1e82257e9d",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.0.37",
+            "before": "a3de0ae5261a0ab9a72cb871cc97fde20b3cebb728a12c103a8409aa86853355",
+            "after": "ebb88f3a68818ba331454fa487755bfc39f2940fe441d58dcefdb5493370a725",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.1.1",
+            "before": "2f13249752e576819dc264890d2a5ee60bc2ab37e276677fd98a8b26d9ac2f3a",
+            "after": "7b605e48b03d8ec63dacb5e7ec8accf0b08871d2bef7767fbf10a6bb16ca3bb0",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.1.2",
+            "before": "9edc76b8c42e26c7e7df3e8c2e80ff8ca77bf0c9a059350956f54fcb7e9bca5b",
+            "after": "8f0d018808517e64945e460e9eeeed37924ad201e2d43652a1b75830fffffe31",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.1.3",
+            "before": "58314c548b8f2ffda73ac28b21e727569a06425d65269711371b73d891f99554",
+            "after": "7ebd78946082b474c01f7557a680fd256284d2ddacff38c936c7e1daa724867b",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.2.0",
+            "before": "2a4f09f1badf1d445c93e902046e65119b2c03cc5725cc3e6cb6a6792cbf6a74",
+            "after": "d8d5a8562a769aa8440b02dbdfba3a7c4a368ce2baf261e754650cbdb391f078",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.0",
+            "before": "fc29695e9e734f80a2321c25f60c80fc40598b3387797a8e2fbb7823763cbb96",
+            "after": "a764a1dce1be6d1dd2b9076e7aeeac408dd6f6db6f72c83c48624866d1eae1f8",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.1",
+            "before": "cf2067bd47d0f8024d864987f2ed91a813b832bf0769f76b8303c5fed473edd8",
+            "after": "073ad1a8ec6f47e2e44e7f7baf08492d911bc4b9d9a53a49db54820ea2ef59ff",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.2",
+            "before": "bd8baf398d7554cba8218db611f25dc85d96becb8bae47404e06defd925bcf5f",
+            "after": "71fb0d253f696544fc5cdb04e25fdde54256200447deb91b47374de219269409",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.3",
+            "before": "b10d7319ef5537b5f605012c2ea3a296d550cee610417047c69d53d45ace54ff",
+            "after": "ddc1871e51c7036b45c3958a773e23a1644d786ff4fb3b9af7a1e136f37df8f3",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.4",
+            "before": "4acd009d41bf2509a77e58b0a88650a0804566ae952ea0298da287d1b1371a9e",
+            "after": "ae9b692d81186c08c91c77569fef8857eaaaff27c75e0b964ba62d3b541033d7",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.5",
+            "before": "23adc0251687dd7522e0ee2850cf04aba6de1b363193af4eaddf194a500bd5b2",
+            "after": "ecb0a05849da09a3a51eccc05545ff3a2adf2f21c6b34a1f43c0b69ef2dc632c",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.6",
+            "before": "a5198dee2b9d9e4bf489b0aa1be07ca50f0825068e475d461527504d5e852404",
+            "after": "33573bfa601c41bebc41afbd2e18bdf93a0d4f3bbb5faef9b52ed3aab176133a",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.3.7",
+            "before": "b00ccac1db17e3a6c69f7922c943c5548d29805ce4c7e7a393ce32a6075f6a53",
+            "after": "e205ac226cf0ec1eb11c3da833c7d3c8d9a3f20c958f9170db578d8ac3b98fdb",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.0",
+            "before": "e28999500ad6dadc4e78340bf07c9a12757b322f3bc41aa2c120fb23e62e2cd7",
+            "after": "14f36ffc0d2f21103005a9116a04001ad80fe76cd52019bc457594b8ae91c04c",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.1",
+            "before": "779484c6deccdee114e8502151f7777a948ed723cf29cee334abe41fa941ccf6",
+            "after": "c265212ed729f16444d0537977cf43f70e717cfdf4a86ec9aefe5ae020a0d491",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.2",
+            "before": "b8949929a2d27604dd0340d97ed5d6cbbb598a01f4c5bd6732c30dc633c34668",
+            "after": "a6958ef07f15c430abc557f1ae96b70b59775af1f869f7d068d24260d6b8e2ad",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.4",
+            "before": "eed02927c1e9c88e044893ecdbf12c3a21ce1fe3d77f4692acb1457bb1d1543e",
+            "after": "148e66705bfae087cb97b3741626213798d24c8ac3a0c0c01e277ea3b64d5098",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.6",
+            "before": "b40b8dd3de4be8829383340c2cd05efe0576814067d5a3df8c2a32c4247f490f",
+            "after": "cb8bfb94470b243236985fdef4356013e2cb75f9e3ac5df4a97df73fb8fcefb4",
+            "reason": "Wording only: internal words out of the published notes"
+        },
+        {
+            "version": "1.4.9",
+            "before": "03c30509e2e8327ee99f24b22de6a390832b3c648453bb61bef080317eebce47",
+            "after": "7c48aad03ba2dad21efb6fac8a24c5c79f56afd0e27bcf795b9e4e8179889bbc",
+            "reason": "Wording only: internal words out of the published notes"
+        }
+    ]
+}

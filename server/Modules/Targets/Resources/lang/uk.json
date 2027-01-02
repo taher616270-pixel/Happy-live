@@ -1,0 +1,14 @@
+{
+    "unit_target_policy_saved_not_switched": "The policy version was saved. The system has NOT been switched to units yet - it is still paying under the tiered system. Use the switch below to turn units on.",
+    "unit_target_switch_succeeded": "Done - the live system now is: :system.",
+    "unit_target_switch_no_change": "No change. The live system is still: :system.",
+    "unit_target_values_saved": "Values saved successfully.",
+    "unit_target_switch_no_system_selected": "Choose a target type (tiered or unit) first, then save.",
+    "unit_target_switch_needs_a_legacy_policy": "The policy in force is the old shape (a percentage of the unit's diamond value). Save a new policy first - the host amount plus agency/BD percentages of it - before switching to units.",
+    "Host amount per unit (legacy only)": "Host amount per unit (legacy only)",
+    "unit_target_percent_help": "A percentage of the host amount, not a share of one dollar: the host payout is the base and this is paid on top of it.",
+    "unit_target_diamonds_per_dollar_label": "How many diamonds = $1 for the host",
+    "unit_target_current_system_is": "The live system right now is: :system",
+    "Agency percentage of the host amount": "Agency percentage of the host amount",
+    "BD percentage of the host amount": "BD percentage of the host amount"
+}

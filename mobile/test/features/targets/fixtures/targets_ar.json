@@ -1,0 +1,9 @@
+{
+  "Diamonds Achieved": "الماس المحقق",
+  "Dollars Earned": "الدولارات المكتسبة",
+  "This Month": "هذا الشهر",
+  "This Week": "هذا الأسبوع",
+  "Today": "اليوم",
+  "Unit Target": "تارجت الوحدة",
+  "{diamonds} diamonds = {amount}$": "{diamonds} ماس = {amount}$"
+}
