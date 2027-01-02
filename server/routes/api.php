@@ -401,6 +401,39 @@ Route::get('/health', function () {
                 $body['agora_chat_trace_error'] = get_class($e) . ': ' . $e->getMessage();
             }
         }
+        if (request()->integer('diag') === 10) {
+            // VIP Levels panel + my-data profile errors, read only: which
+            // VIP tables/columns exist, whether the grid query and the
+            // my_data extras answer for the test account, and the exact
+            // throwable when they do not.
+            $schema = \Illuminate\Support\Facades\Schema::class;
+            $db = \Illuminate\Support\Facades\DB::class;
+            foreach (['o_vips', 'users_vips', 'vip_privileges', 'vip_prev'] as $vipTable) {
+                $body['vip_table_' . $vipTable] = $schema::hasTable($vipTable)
+                    ? $schema::getColumnListing($vipTable)
+                    : null;
+            }
+            try {
+                $body['vip_grid_rows'] = \Modules\Vip\Entities\OVip::with('privilegs')->count();
+            } catch (\Throwable $e) {
+                $body['vip_grid_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+            try {
+                $testUser = \App\Models\User::where('uid', 6165801)->first();
+                $body['vip_my_data'] = $testUser === null ? 'no test user'
+                    : \App\Support\UserPayload::extras(null, 'my_data', $testUser);
+            } catch (\Throwable $e) {
+                $body['vip_my_data_error'] = get_class($e) . ': ' . $e->getMessage()
+                    . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            }
+            try {
+                $body['vip_migrations_ran'] = $schema::hasTable('migrations')
+                    ? $db::table('migrations')->where('migration', 'like', '%vip%')->count()
+                    : null;
+            } catch (\Throwable $e) {
+                $body['vip_migrations_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+        }
         $logFile = sys_get_temp_dir() . '/happy-live-features-install.log';
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
