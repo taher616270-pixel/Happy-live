@@ -439,6 +439,34 @@ Route::get('/health', function () {
             }
         }
 
+        // Host centre repair: RegularTarget::resolveWeights() refuses to
+        // price anyone when the diamonds/hours/days settings do not sum to
+        // 100 (live: 120), so POST agencies/host-reports 407s and the host
+        // centre tab shows a load error. The panel's Target Percentage tab
+        // already shows the package defaults 100/0/0 and its save validates
+        // the sum, so an invalid sum can only be a stale seeded row: reset
+        // the three keys to the AgencySettingsDefaultsSeeder defaults.
+        // A valid admin-chosen split is never touched.
+        try {
+            $weights = [
+                'diamonds' => (int) Common::getSettingsValue('diamonds'),
+                'hours' => (int) Common::getSettingsValue('hours'),
+                'days' => (int) Common::getSettingsValue('days'),
+            ];
+            if (array_sum($weights) !== 100
+                && \Illuminate\Support\Facades\Schema::hasTable('settings')) {
+                foreach (['diamonds' => '100', 'hours' => '0', 'days' => '0'] as $k => $v) {
+                    \Illuminate\Support\Facades\DB::table('settings')
+                        ->updateOrInsert(['key' => $k], ['value' => $v]);
+                    \Illuminate\Support\Facades\Cache::forget($k);
+                }
+                \Illuminate\Support\Facades\Cache::forget('all_settings');
+                $body['host_weights_repaired_from'] = $weights;
+            }
+        } catch (\Throwable $e) {
+            $body['host_weights_repair_error'] = get_class($e) . ': ' . $e->getMessage();
+        }
+
         if (request()->integer('diag') === 11) {
             // Host centre (POST agencies/host-reports) for the agency owner,
             // stage by stage, so the swallowed 407 names its exception.
