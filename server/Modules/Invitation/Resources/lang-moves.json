@@ -1,0 +1,6 @@
+{
+    "dashboard": [
+        "confirm_enable_invite_code",
+        "confirm_disable_invite_code"
+    ]
+}

@@ -1,0 +1,17 @@
+[
+ {
+  "b64": "00.b64",
+  "path": "mobile/lib/src/features/invitation/assets/icons/invite_code.webp",
+  "sha256": "6e9144430799ef04a19ce24d4211e0e8356997e2f8361824d4fc6daef114b0d1"
+ },
+ {
+  "b64": "01.b64",
+  "path": "server/Modules/Invitation/Resources/public/app-icons/invite_code/menu_icon.webp",
+  "sha256": "6e9144430799ef04a19ce24d4211e0e8356997e2f8361824d4fc6daef114b0d1"
+ },
+ {
+  "b64": "02.b64",
+  "path": "server/Modules/Invitation/Resources/public/images/businessman-icon.jpg",
+  "sha256": "1e6a55c39225c6ff9d3929059995caf33afa628e2a8933ab0ef5c8a2370fa59a"
+ }
+]

@@ -1,0 +1,155 @@
+{
+  "slug": "invitation-code",
+  "feature_slug": "invite_code",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 11,
+  "t": {
+    "en": {
+      "name": "Invitation Code",
+      "summary": "New users enter a friend's code; the inviter earns a commission on the friend's top-ups.",
+      "what": [
+        "A new user, within 48 hours of signing up, enters one code from a friend, linking the two as inviter and invitee.",
+        "The inviter earns a percentage of every top-up the invitee makes. Entering a code pays no coins to either side; the commission is recorded as unpaid first.",
+        "The inviter withdraws the commission (with a per-request withdrawal limit) from the invitation screen."
+      ],
+      "addons": null,
+      "deps": "The wallet (to pay out), notifications (one message) and account switching (device check).",
+      "remove": "Disable the feature in the base with one command (shown on this page). Top-ups keep working without commission. Stored balances are kept and stay unpaid until the feature is back."
+    },
+    "ar": {
+      "name": "كود الدعوة",
+      "summary": "المستخدم الجديد بيكتب كود صاحبه، والداعي بياخد عمولة من شحن صاحبه.",
+      "what": [
+        "المستخدم الجديد (خلال 48 ساعة من تسجيله) بيكتب كود واحد من صاحبه فيتربطوا: الداعي والمدعو.",
+        "الداعي بياخد نسبة من كل شحنة بيعملها المدعو. كتابة الكود مابتدّيش كوينز لأي طرف؛ العمولة بتتسجّل «غير مصروفة» الأول.",
+        "الداعي بيسحب العمولة من شاشة الدعوة (بحد سحب في الطلب الواحد)."
+      ],
+      "addons": null,
+      "deps": "المحفظة (للصرف) والإشعارات (رسالة واحدة) وتبديل الحسابات (فحص الجهاز).",
+      "remove": "بتوقّف الميزة من البيس بأمر واحد (موضّح في الصفحة). الشحن بيكمل عادي من غير عمولة، والأرصدة المخزّنة بتفضل وما بتتصرفش لحد ما الميزة ترجع."
+    },
+    "fr": {
+      "name": "Code d'invitation",
+      "summary": "Un nouvel utilisateur saisit le code d'un ami ; le parrain touche une commission sur les recharges de son filleul.",
+      "what": [
+        "Dans les 48 heures suivant son inscription, un nouvel utilisateur saisit un code d'un ami : les deux sont alors liés comme parrain et filleul.",
+        "Le parrain touche un pourcentage de chaque recharge du filleul. Saisir un code ne verse aucun coin à personne ; la commission est d'abord enregistrée comme non versée.",
+        "Le parrain retire sa commission depuis l'écran d'invitation (avec une limite de retrait par demande)."
+      ],
+      "addons": null,
+      "deps": "Le portefeuille (pour les versements), les notifications (un message) et le changement de compte (vérification de l'appareil).",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les recharges continuent sans commission. Les soldes enregistrés sont conservés et restent non versés jusqu'au retour de la fonctionnalité."
+    },
+    "hi": {
+      "name": "आमंत्रण कोड",
+      "summary": "नया यूज़र दोस्त का कोड डालता है; आमंत्रित करने वाले को दोस्त के टॉप-अप पर कमीशन मिलता है।",
+      "what": [
+        "साइन-अप के 48 घंटे के अंदर नया यूज़र दोस्त का एक कोड डालता है, जिससे दोनों आमंत्रित करने वाले और आमंत्रित के रूप में जुड़ जाते हैं।",
+        "आमंत्रित व्यक्ति के हर टॉप-अप पर आमंत्रित करने वाले को एक प्रतिशत कमीशन मिलता है। कोड डालने पर किसी को कोई कॉइन नहीं मिलता; कमीशन पहले \"अभुगतानित\" दर्ज होता है।",
+        "आमंत्रित करने वाला आमंत्रण स्क्रीन से कमीशन निकालता है (हर अनुरोध पर निकासी सीमा के साथ)।"
+      ],
+      "addons": null,
+      "deps": "वॉलेट (भुगतान के लिए), नोटिफ़िकेशन (एक संदेश) और अकाउंट स्विचिंग (डिवाइस जाँच)।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। टॉप-अप बिना कमीशन के चलते रहते हैं। जमा बैलेंस सुरक्षित रहते हैं और फ़ीचर लौटने तक अभुगतानित रहते हैं।"
+    },
+    "bn": {
+      "name": "আমন্ত্রণ কোড",
+      "summary": "নতুন ইউজার বন্ধুর কোড দেয়; আমন্ত্রণকারী বন্ধুর টপ-আপে কমিশন পান।",
+      "what": [
+        "সাইন-আপের ৪৮ ঘণ্টার মধ্যে নতুন ইউজার বন্ধুর একটি কোড দিলে দুজন আমন্ত্রণকারী ও আমন্ত্রিত হিসেবে যুক্ত হয়।",
+        "আমন্ত্রিত ব্যক্তির প্রতিটি টপ-আপের একটি শতাংশ আমন্ত্রণকারী পান। কোড দিলে কেউ কোনো কয়েন পায় না; কমিশন প্রথমে \"অপরিশোধিত\" হিসেবে লেখা হয়।",
+        "আমন্ত্রণকারী আমন্ত্রণ স্ক্রিন থেকে কমিশন তোলেন (প্রতি অনুরোধে উত্তোলন সীমা সহ)।"
+      ],
+      "addons": null,
+      "deps": "ওয়ালেট (পরিশোধের জন্য), নোটিফিকেশন (একটি বার্তা) এবং অ্যাকাউন্ট পরিবর্তন (ডিভাইস যাচাই)।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। টপ-আপ কমিশন ছাড়াই চলতে থাকে। জমা ব্যালেন্স থেকে যায় এবং ফিচার ফিরে আসা পর্যন্ত অপরিশোধিত থাকে।"
+    },
+    "ur": {
+      "name": "دعوتی کوڈ",
+      "summary": "نیا صارف دوست کا کوڈ ڈالتا ہے؛ دعوت دینے والے کو دوست کی ٹاپ اپ پر کمیشن ملتا ہے۔",
+      "what": [
+        "سائن اپ کے 48 گھنٹوں کے اندر نیا صارف دوست کا ایک کوڈ ڈالتا ہے، جس سے دونوں دعوت دینے والے اور مدعو کے طور پر جُڑ جاتے ہیں۔",
+        "مدعو شخص کی ہر ٹاپ اپ کا ایک فیصد دعوت دینے والے کو ملتا ہے۔ کوڈ ڈالنے پر کسی کو کوئی کوائن نہیں ملتا؛ کمیشن پہلے \"غیر ادا شدہ\" درج ہوتا ہے۔",
+        "دعوت دینے والا دعوتی اسکرین سے کمیشن نکالتا ہے (ہر درخواست پر نکالنے کی حد کے ساتھ)۔"
+      ],
+      "addons": null,
+      "deps": "والیٹ (ادائیگی کے لیے)، اطلاعات (ایک پیغام) اور اکاؤنٹ تبدیلی (ڈیوائس کی جانچ)۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ ٹاپ اپ بغیر کمیشن کے چلتے رہتے ہیں۔ جمع شدہ بیلنس محفوظ رہتے ہیں اور فیچر واپس آنے تک ادا نہیں ہوتے۔"
+    },
+    "tr": {
+      "name": "Davet Kodu",
+      "summary": "Yeni kullanıcı bir arkadaşının kodunu girer; davet eden, arkadaşının yüklemelerinden komisyon kazanır.",
+      "what": [
+        "Yeni bir kullanıcı, kayıttan sonraki 48 saat içinde bir arkadaşından aldığı kodu girer; ikisi davet eden ve davet edilen olarak bağlanır.",
+        "Davet eden, davet edilenin her yüklemesinden bir yüzde kazanır. Kod girmek kimseye coin vermez; komisyon önce ödenmemiş olarak kaydedilir.",
+        "Davet eden, komisyonu davet ekranından çeker (istek başına çekim limitiyle)."
+      ],
+      "addons": null,
+      "deps": "Cüzdan (ödemeler için), bildirimler (bir mesaj) ve hesap değiştirme (cihaz kontrolü).",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Yüklemeler komisyonsuz devam eder. Saklanan bakiyeler korunur ve özellik geri gelene kadar ödenmez."
+    },
+    "fa": {
+      "name": "کد دعوت",
+      "summary": "کاربر جدید کد دوستش را وارد می‌کند؛ دعوت‌کننده از شارژهای دوست کمیسیون می‌گیرد.",
+      "what": [
+        "کاربر جدید در ۴۸ ساعت پس از ثبت‌نام یک کد از دوستش را وارد می‌کند و این دو به‌عنوان دعوت‌کننده و دعوت‌شده به هم وصل می‌شوند.",
+        "دعوت‌کننده درصدی از هر شارژ دعوت‌شده را می‌گیرد. وارد کردن کد به هیچ‌کس سکه نمی‌دهد؛ کمیسیون ابتدا «پرداخت‌نشده» ثبت می‌شود.",
+        "دعوت‌کننده کمیسیون را از صفحه دعوت برداشت می‌کند (با سقف برداشت در هر درخواست)."
+      ],
+      "addons": null,
+      "deps": "کیف پول (برای پرداخت)، اعلان‌ها (یک پیام) و تعویض حساب (بررسی دستگاه).",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). شارژها بدون کمیسیون ادامه می‌یابند. موجودی‌های ذخیره‌شده می‌مانند و تا بازگشت قابلیت پرداخت نمی‌شوند."
+    },
+    "de": {
+      "name": "Einladungscode",
+      "summary": "Neue Nutzer geben den Code eines Freundes ein; der Einladende verdient eine Provision auf die Aufladungen des Freundes.",
+      "what": [
+        "Ein neuer Nutzer gibt innerhalb von 48 Stunden nach der Registrierung einen Code eines Freundes ein; beide sind danach als Einladender und Eingeladener verknüpft.",
+        "Der Einladende erhält einen Prozentsatz jeder Aufladung des Eingeladenen. Das Eingeben eines Codes zahlt niemandem Coins aus; die Provision wird zunächst als nicht ausgezahlt gebucht.",
+        "Der Einladende hebt die Provision im Einladungsbildschirm ab (mit einem Limit pro Anfrage)."
+      ],
+      "addons": null,
+      "deps": "Das Wallet (für Auszahlungen), Benachrichtigungen (eine Nachricht) und Kontowechsel (Geräteprüfung).",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Aufladungen laufen ohne Provision weiter. Gespeicherte Guthaben bleiben erhalten und werden erst ausgezahlt, wenn die Funktion zurück ist."
+    },
+    "ru": {
+      "name": "Код приглашения",
+      "summary": "Новый пользователь вводит код друга; пригласивший получает комиссию с пополнений друга.",
+      "what": [
+        "В течение 48 часов после регистрации новый пользователь вводит один код друга, и они связываются как пригласивший и приглашённый.",
+        "Пригласивший получает процент от каждого пополнения приглашённого. Ввод кода не начисляет монеты никому; комиссия сначала записывается как невыплаченная.",
+        "Пригласивший выводит комиссию с экрана приглашений (с лимитом вывода за один запрос)."
+      ],
+      "addons": null,
+      "deps": "Кошелёк (для выплат), уведомления (одно сообщение) и переключение аккаунтов (проверка устройства).",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Пополнения продолжают работать без комиссии. Сохранённые балансы остаются и не выплачиваются, пока функция не вернётся."
+    },
+    "zh": {
+      "name": "邀请码",
+      "summary": "新用户输入好友的邀请码；邀请人从好友的充值中获得佣金。",
+      "what": [
+        "新用户在注册后 48 小时内输入好友的一个邀请码，两人即绑定为邀请人和被邀请人。",
+        "邀请人获得被邀请人每次充值的一定比例。输入邀请码不会给任何一方发放金币；佣金先记为未发放。",
+        "邀请人在邀请页面提取佣金（每次请求有提现上限）。"
+      ],
+      "addons": null,
+      "deps": "钱包（用于发放）、通知（一条消息）和账号切换（设备检查）。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。充值照常进行，只是没有佣金。已记录的余额会保留，在功能恢复前不会发放。"
+    },
+    "ko": {
+      "name": "초대 코드",
+      "summary": "신규 사용자가 친구의 코드를 입력하면, 초대한 사람이 친구의 충전에서 수수료를 받습니다.",
+      "what": [
+        "신규 사용자가 가입 후 48시간 안에 친구의 코드 하나를 입력하면 두 사람이 초대한 사람과 초대받은 사람으로 연결됩니다.",
+        "초대한 사람은 초대받은 사람의 모든 충전에서 일정 비율을 받습니다. 코드를 입력해도 누구에게도 코인이 지급되지 않으며, 수수료는 먼저 미지급으로 기록됩니다.",
+        "초대한 사람은 초대 화면에서 수수료를 인출합니다(요청당 인출 한도 적용)."
+      ],
+      "addons": null,
+      "deps": "지갑(지급용), 알림(메시지 1개), 계정 전환(기기 확인).",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 충전은 수수료 없이 계속 동작합니다. 저장된 잔액은 유지되며 기능이 돌아올 때까지 지급되지 않습니다."
+    }
+  }
+}

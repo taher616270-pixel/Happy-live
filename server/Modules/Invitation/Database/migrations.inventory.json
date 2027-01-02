@@ -1,0 +1,21 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2022_11_18_030175_add_the_invitation_column_to_user_settings": "6deec8ecfae78bdc87f9c08fbcd5b4e426374b77fcf6b26678fc564f021b694d",
+        "2023_12_11_142645_create_user_code_invitations_table": "40930b89829c3ed659176f401c7c94c438cd23f8af312bbc6beeb051a1d3b3fc",
+        "2023_12_18_094707_user_code_invitation_update_table": "d253f513f9d0068a377c1101338bacef7ed063ee4e27193fcd589826a3cbf2da",
+        "2023_12_19_114623_create_user_earn_invitations_table": "1e74bda4096cc192117b93466cf5cd477dfcea39c1f771107f677ad7c8aa7fbd",
+        "2024_01_03_094707_user_code_invitation_update_table": "d253f513f9d0068a377c1101338bacef7ed063ee4e27193fcd589826a3cbf2da",
+        "2025_01_08_125752_add_code_to_user_code_invitation_table": "bc6dca1043c6cfd015146bbdd8a75b38648835c69b63fc765191d0af8f1bfff5",
+        "2025_09_09_115435_update_user_earn_invitations_table": "26f85098222cfc4a5c278d2947202174d1e7890f68207bfd10ec9dd9dcfe42db",
+        "2026_06_09_000001_add_claimed_at_and_idempotency_to_user_earn_invitations": "b8bcbc5d62894b0137965c7c0aa2b9ad0fffbdd5c0bc4160b9f59b73b651fba4",
+        "2026_10_18_100000_record_the_invitation_panel_rows_that_already_exist": "50cb860ce9e36da1aca1a4852973ab0f007cc21e60a24568aecb02d76655313a",
+        "2026_10_18_110000_open_the_invite_code_switch_row": "d74e54a0741f1d6ca77169c0bff746803210aad6d1617d177c02908edbdcecee",
+        "2026_10_21_100000_drop_the_two_invitation_columns_nothing_uses": "b4dffa1875a755e8b5447161ceb4709c048a28d9bc3c1737dada5704e422a162",
+        "2026_10_22_100000_seed_the_stop_invite_code_switch": "7f6175705c828c2901e5dfc9e61122b414836e2401f71ebe3cf58a92d2197f6a",
+        "2026_11_05_100000_seed_the_invitation_company_wallet": "3b0141b417c80b8024a66145d6ae6efe74a426a3e8e00f92765fb59c43e2e1cb",
+        "2026_11_13_100000_create_the_invitation_rules_table": "95eba6db9d5c93c20b507044450f4290ef0ce5ee9d8b29cddca86d755034f3f7",
+        "2026_11_16_100000_remove_the_two_fixed_invitation_reward_settings": "570afb2e168ba5343d7a7922d8f2721cc7019b15c489ddfc0f23ae9029511244",
+        "2026_11_16_110000_widen_the_invitation_coin_columns": "6a8e561a5f45868d0b4fa87341591bb1ed5b0bf582cc0e47e2b1ddeb51eaf267"
+    }
+}

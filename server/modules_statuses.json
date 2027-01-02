@@ -8,6 +8,7 @@
     "Emoji": true,
     "Events": true,
     "GamesUtd": true,
+    "Invitation": true,
     "Gifts": true,
     "Levels": true,
     "Live": true,

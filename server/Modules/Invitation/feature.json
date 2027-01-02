@@ -1,0 +1,297 @@
+{
+    "contract": "2.1",
+    "slug": "invite_code",
+    "kind": "feature",
+    "version": "1.4.4",
+    "name": {
+        "key": "invite_code::feature.name"
+    },
+    "description": {
+        "key": "invite_code::feature.description"
+    },
+    "app_switch": "invite_code",
+    "requires": [
+        "base:users@1",
+        "base:notifier@1",
+        "wallet@^1.23.2"
+    ],
+    "slots": {
+        "events": {
+            "emits": [
+                {
+                    "name": "invite_code.invitation_accepted",
+                    "version": 1,
+                    "payload_schema": {
+                        "inviter_id": "int",
+                        "invitee_id": "int",
+                        "code": "string"
+                    }
+                }
+            ]
+        },
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "data": {
+            "tables": [
+                "user_code_invitations",
+                "user_earn_invitations",
+                "f_invite_code__rules"
+            ],
+            "grandfathered": [
+                "user_code_invitations",
+                "user_earn_invitations"
+            ],
+            "legacy_fk_migrations": [
+                "2023_12_11_142645_create_user_code_invitations_table.php",
+                "2023_12_19_114623_create_user_earn_invitations_table.php"
+            ],
+            "legacy_migrations": [
+                "2023_12_11_142645_create_user_code_invitations_table.php",
+                "2023_12_18_094707_user_code_invitation_update_table.php",
+                "2023_12_19_114623_create_user_earn_invitations_table.php",
+                "2024_01_03_094707_user_code_invitation_update_table.php",
+                "2025_09_09_115435_update_user_earn_invitations_table.php",
+                "2026_10_21_100000_drop_the_two_invitation_columns_nothing_uses.php",
+                "2026_11_16_110000_widen_the_invitation_coin_columns.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_18_100000 records the invitation menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_18_110000 inserts the invite_code switch row, OPEN, when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "settings",
+                    "kind": "dml",
+                    "reason": "2026_10_22_100000 inserts the stop_invite_code row (0, invitations on) when the server has none (insert-if-missing; an existing row, open or closed, is never touched)"
+                },
+                {
+                    "table": "translation_keys",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000 writes the content key of the one rules text (insert-or-ignore) when it folds the two old settings rows into f_invite_code__rules"
+                },
+                {
+                    "table": "translation_values",
+                    "kind": "dml",
+                    "reason": "2026_11_13_100000 writes the other language's old rules text as its translation (insert-or-ignore; a translation somebody already wrote is kept)"
+                },
+                {
+                    "table": "configs",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 deletes the two fixed-reward settings rows (the inviter and the invited-user reward) after copying them whole to the backup table below; no other row is touched"
+                },
+                {
+                    "table": "configs_invitation_rewards_backup_20261116",
+                    "kind": "dml",
+                    "reason": "2026_11_16_100000 copies the two removed reward settings rows here (made only when a row is there to keep) before deleting them; down() reads them back"
+                },
+                {
+                    "table": "user_code_invitations_totals_backup_20261116",
+                    "kind": "dml",
+                    "reason": "2026_11_16_110000 copies id + invited_charge + user_percentage (as they were, double) here before the two columns become BIGINT; down() reads them back"
+                },
+                {
+                    "table": "user_code_invitations_code_backup_20261021",
+                    "kind": "dml",
+                    "reason": "2026_10_21_100000 copies the rows that hold a value in user_code_invitations.code here (id + code) before that dead column is dropped; down() reads it back"
+                },
+                {
+                    "table": "user_earn_invitations_meta_backup_20261021",
+                    "kind": "dml",
+                    "reason": "2026_10_21_100000 copies the rows that hold a value in user_earn_invitations.meta here (id + meta) before that dead column is dropped; down() reads it back"
+                }
+            ]
+        },
+        "translatable": [
+            {
+                "table": "f_invite_code__rules",
+                "column": "content",
+                "label": "Invitation rules text",
+                "max_length": 65535,
+                "multiline": true,
+                "written_by": "admin"
+            }
+        ],
+        "panel_screens": [
+            {
+                "id": "admin-parent-users",
+                "path": "parent-users",
+                "scope": "global",
+                "controller": "Modules\\Invitation\\Admin\\Controllers\\ParentUsersController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "parent-users",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Invitation\\Entities\\UserCodeInvitation",
+                    "Modules\\Invitation\\Entities\\UserEarnInvitation"
+                ]
+            },
+            {
+                "id": "admin-invitation-settings",
+                "path": "invitation-code",
+                "scope": "global",
+                "controller": "Modules\\Invitation\\Admin\\Controllers\\InvitationSettingsController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "invitation-code/settings",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "get",
+                            "invitation-code",
+                            "inviteCode"
+                        ],
+                        [
+                            "post",
+                            "send-request-invite-code",
+                            "closeInvitations"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "send-request-invite-code"
+                ],
+                "actions": [
+                    "Modules\\Invitation\\Admin\\Actions\\InviteSwitchAction"
+                ]
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "invite_code.menu.icon",
+                "label_key": "invite_code::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/invite_code/menu_icon.webp",
+                "asset": "lib/src/features/invitation/assets/icons/invite_code.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Invitation Code",
+                "icon": "fa-ticket",
+                "after": "Achievements",
+                "children": [
+                    {
+                        "title": "Invitations Log",
+                        "uri": "parent-users",
+                        "permission": "browse-user-parent"
+                    },
+                    {
+                        "title": "Invitation Code Settings",
+                        "uri": "invitation-code/settings",
+                        "permission": "browse-invitation-code-setting"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-user-parent",
+                "legacy": true,
+                "category": "Invitation Code",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-invitation-code",
+                "legacy": true,
+                "category": "Invitation Code",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-invitation-code-setting",
+                "legacy": true,
+                "category": "Invitation Code",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-invitation-code-setting",
+                "legacy": true,
+                "category": "Invitation Code",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "invite-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "invite-switch-hosts",
+                "legacy": true,
+                "category": "Host Agencies",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "panel_settings": [
+            {
+                "key": "invitation_code_date",
+                "legacy": true,
+                "default": 0
+            }
+        ],
+        "notification_types": [
+            {
+                "key": "invite_code.commission_earned",
+                "audience": "user",
+                "channels": [
+                    "push",
+                    "in_app"
+                ],
+                "variables": [
+                    "app",
+                    "name",
+                    "coins"
+                ],
+                "message_type": "charge-action-notifaction",
+                "type": "invitation_rewards",
+                "texts": {
+                    "en": {
+                        "title": "{app}",
+                        "body": "Through the invitation code 🎉 Congratulations {name}, {coins} coins have been added to your account"
+                    },
+                    "ar": {
+                        "title": "{app}",
+                        "body": "عن طريق كود الدعوة 🎉 تهانينا يا {name}، تمت إضافة {coins} كوينز إلى حسابك"
+                    }
+                }
+            }
+        ]
+    },
+    "namespace": "Modules\\Invitation"
+}

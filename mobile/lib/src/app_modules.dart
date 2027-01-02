@@ -17,6 +17,7 @@ import 'package:general/src/features/events/events_module.dart';
 import 'package:general/src/features/games/games_module.dart';
 import 'package:general/src/features/games_utd/games_utd_module.dart';
 import 'package:general/src/features/gift/gift_module.dart';
+import 'package:general/src/features/invitation/invitation_module.dart';
 import 'package:general/src/features/layout/layout_module.dart';
 import 'package:general/src/features/levels/levels_module.dart';
 import 'package:general/src/features/live/live_module.dart';
@@ -69,6 +70,7 @@ final List<FeatureModule> appModules = [
   MallModule(),
   AgencyModule(),
   TargetsModule(),
+  InvitationModule(),
   RoomModule(),
   MusicModule(),
   LiveModule(),

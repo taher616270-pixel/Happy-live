@@ -107,6 +107,7 @@ if [ "$ONLY_MISSING" = 0 ]; then
     timeout 120 php deploy/materialize-agency.php || echo "--- agency binaries failed"
 fi
 timeout 120 php deploy/materialize-vip.php || echo "--- vip binaries failed"
+timeout 120 php deploy/materialize-invite.php || echo "--- invite binaries failed"
 
 # /tmp is wiped when the container is recreated, so the file marker alone
 # re-ran this whole install on every deploy and every wake from sleep.
@@ -190,7 +191,7 @@ fi
 if [ "$ONLY_MISSING" = 1 ]; then
     FEATURES="$MISSING"
 else
-    FEATURES="agencies targets events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter vip"
+    FEATURES="agencies targets events advanced_login banners_splash chat daily_prize emoji games_utd gifts levels mall moments music payment_gateways ranking rewards account_switch themes word_filter vip invite_code"
 fi
 
 for slug in $FEATURES; do

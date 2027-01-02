@@ -84,7 +84,7 @@ Route::get('/health', function () {
     // (menu + permissions from feature.json), as VIP did: its Levels page
     // had no menu row and no browse permission. Plant VIP/Targets slots
     // once, idempotently, after the response; applier skips existing rows.
-    foreach ([['vip', 'Vip', 10], ['targets', 'Targets', 7]] as [$slotSlug, $slotDir, $slotMinRows]) {
+    foreach ([['vip', 'Vip', 10], ['targets', 'Targets', 7], ['invite_code', 'Invitation', 7]] as [$slotSlug, $slotDir, $slotMinRows]) {
         $slotsMarker = sys_get_temp_dir() . '/happy-live-' . $slotSlug . '-panel-slots.marker';
         if (is_file($slotsMarker) || ! app()->environment('production')) {
             continue;
@@ -284,6 +284,7 @@ Route::get('/health', function () {
             $body['agencies_refusal'] = $failed['AgencyApp'] ?? null;
             $body['vip_refusal'] = $failed['Vip'] ?? null;
             $body['targets_refusal'] = $failed['Targets'] ?? null;
+            $body['invite_refusal'] = $failed['Invitation'] ?? null;
             $body['features_failed'] = array_keys($failed);
             $body['agencies_trait_exists'] = trait_exists(\Modules\AdminPositions\Traits\CreatedByTrait::class);
             $body['agencies_switch'] = \Illuminate\Support\Facades\Schema::hasTable('app_features')

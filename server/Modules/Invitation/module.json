@@ -1,0 +1,13 @@
+{
+    "name": "Invitation",
+    "alias": "invitation",
+    "description": "The invitation code: redeeming a code, the inviter's commission on the invitee's charges, the earnings ledger and its claims.",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Invitation\\Providers\\InvitationServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

@@ -44,6 +44,7 @@ class SyncingMigrateCommand extends MigrateCommand
                 $result = \App\Support\VoiceRoomsMaterializer::run();
                 \App\Support\AgencyMaterializer::run();
                 \App\Support\VipMaterializer::run();
+                \App\Support\InviteMaterializer::run();
                 // A materialize that repaired a folder drops the frozen
                 // registry; a fresh container may never have had one.
                 // Freeze it here, once, in this process: without the

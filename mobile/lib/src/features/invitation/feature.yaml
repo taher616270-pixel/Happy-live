@@ -1,0 +1,9 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: invite_code
+enabled: true
+paths: [features/invitation]
+components: []
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: invitation ~ [Ii]nvit(?:e|ation)
+modules:
+  - {class: InvitationModule, path: features/invitation/invitation_module.dart, order: 230}
