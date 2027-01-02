@@ -1,0 +1,194 @@
+{
+    "api/families/all": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/change_user_type": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/create": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/delete/{id}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/edit/{id}": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/exitFamily": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/getMembersList": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/join": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/ranking": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/remove_user": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/req_list": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/show/{id}": {
+        "methods": [
+            "GET"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/families/take_action": {
+        "methods": [
+            "POST"
+        ],
+        "name": null,
+        "middleware": [
+            "api",
+            "appFeatureEnable:families",
+            "auth:sanctum",
+            "checkLatestToken",
+            "generalBan",
+            "update.last.seen"
+        ]
+    },
+    "api/search/users4": {
+        "methods": [
+            "GET"
+        ],
+        "name": "search.users4",
+        "middleware": [
+            "adminOrSanctum",
+            "api"
+        ]
+    }
+}

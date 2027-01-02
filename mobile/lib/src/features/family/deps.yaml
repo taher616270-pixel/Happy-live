@@ -1,0 +1,4 @@
+# Packages this feature imports and the base does not.
+pubspec_dependencies: |
+  # Circular percentage indicators
+  percent_indicator: ^4.2.4

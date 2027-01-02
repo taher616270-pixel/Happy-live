@@ -384,6 +384,17 @@ flutter:
     - lib/src/features/events/assets/icons/event_pk.webp
     - lib/src/features/events/assets/icons/event_ranking.webp
     - lib/src/features/events/assets/icons/event_rewards.webp
+    - lib/src/features/family/assets/icons/carme 1.png
+    - lib/src/features/family/assets/icons/copy_whit 1.png
+    - lib/src/features/family/assets/icons/empty_family.png
+    - lib/src/features/family/assets/icons/family_coin1.png
+    - lib/src/features/family/assets/icons/family_coin2.png
+    - lib/src/features/family/assets/icons/family_coin3.png
+    - lib/src/features/family/assets/icons/family_192.webp
+    - lib/src/features/family/assets/icons/rank_heart_icon.png
+    - lib/src/features/family/assets/images/hel_home_charm_rank_1.svga
+    - lib/src/features/family/assets/images/hel_home_charm_rank_2.svga
+    - lib/src/features/family/assets/images/hel_home_charm_rank_3.svga
     - lib/src/features/games/assets/icons/coin_payment.png
     - lib/src/features/games/assets/icons/family_detail_reward_cup_ic.png
     - lib/src/features/games/assets/icons/games.webp

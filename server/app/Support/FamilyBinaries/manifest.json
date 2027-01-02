@@ -1,0 +1,82 @@
+[
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/carme 1.png",
+  "b64": "00.b64",
+  "sha256": "b5853722810c798ec49ada60f04b66ed97964c4a558f1304660d22c9481c1a62"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/copy_whit 1.png",
+  "b64": "01.b64",
+  "sha256": "e62ca3d4f9dfe3d1724a6a424d2cf577d1e08405f891926ebbefba926a70b9f0"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/empty_family.png",
+  "b64": "02.b64",
+  "sha256": "cebca4cd67d8828418f4ec55df5f366dab512f29caf2f0656b5db3958111f36d"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_192.webp",
+  "b64": "03.b64",
+  "sha256": "16566650ce2513d0e295a07078ff7b7191779e19174e534033ddef3b80330042"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin1.png",
+  "b64": "04.b64",
+  "sha256": "79227a9c0ca259ed754b9b1745601491b2dea5b9ad07fe288ace298b48db4279"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin2.png",
+  "b64": "05.b64",
+  "sha256": "a934dbe366a55d1c609f9a24ab9b17bb3a1b8ed81455e9b531d12ef4750ecbaa"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin3.png",
+  "b64": "06.b64",
+  "sha256": "9bc104a1d7c27131f20648697617fb06a3ffa46dba4b076cc61a6152bc647fc0"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/rank_heart_icon.png",
+  "b64": "07.b64",
+  "sha256": "4057b36d9b4d1985a619919a69c2c1cbf49c0237b7c741aeadd9e26678e2a89b"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_1.svga",
+  "b64": "08.b64",
+  "sha256": "2d31abd6da610471767ebb64ac56d462054b9ea4236250266a9ed06adce3c7b1"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_2.svga",
+  "b64": "09.b64",
+  "sha256": "98059625544424cc2bee6ee22676c849458e59e77907d98ba0364725e30a2c24"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_3.svga",
+  "b64": "10.b64",
+  "sha256": "98795e51ce598bd900f12580a216b4d0fac893f8f08faef600729cb6f75f0b4b"
+ },
+ {
+  "path": "server/Modules/Family/Resources/public/app-icons/families/menu_icon.webp",
+  "b64": "11.b64",
+  "sha256": "16566650ce2513d0e295a07078ff7b7191779e19174e534033ddef3b80330042"
+ },
+ {
+  "path": "server/Modules/Family/Resources/public/images/businessman-icon.jpg",
+  "b64": "12.b64",
+  "sha256": "1e6a55c39225c6ff9d3929059995caf33afa628e2a8933ab0ef5c8a2370fa59a"
+ },
+ {
+  "path": "server/Modules/Family/Resources/public/images/family.jpg",
+  "b64": "13.b64",
+  "sha256": "702a6338a4f6067b867f1e9d77ad670b19363d8fdfab94ea0f6b23145e2d546d"
+ },
+ {
+  "path": "server/Modules/Family/Resources/public/images/icon-agency.jpg",
+  "b64": "14.b64",
+  "sha256": "39e7492e0e59373056adfa3ad5b363bf9ebbb5a34cbcf0578e13d8fc0c5619a2"
+ },
+ {
+  "path": "server/Modules/Family/Resources/public/images/level.jpg",
+  "b64": "15.b64",
+  "sha256": "3fe870ace711e95ad664262db5893e2b7dc6fc71d266327187a1455272052791"
+ }
+]

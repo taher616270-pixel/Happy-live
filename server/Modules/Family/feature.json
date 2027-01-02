@@ -1,0 +1,581 @@
+{
+    "contract": "2.1",
+    "slug": "families",
+    "kind": "feature",
+    "version": "1.1.128",
+    "name": {
+        "key": "families::feature.name"
+    },
+    "description": {
+        "key": "families::feature.description"
+    },
+    "app_switch": "families",
+    "legacy_switches": [
+        "families"
+    ],
+    "requires": [
+        "base:users@1",
+        "wallet@^1"
+    ],
+    "slots": {
+        "notification_types": [
+            {
+                "key": "families.created",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family"
+                ],
+                "type": "families.membership",
+                "message_type": "family",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Congrats! Family {family} has been created"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "مبروك! تم إنشاء عائلة {family}"
+                    }
+                }
+            },
+            {
+                "key": "families.request_accepted",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family"
+                ],
+                "type": "families.membership",
+                "message_type": "accept-user-family",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Congrats! Your request to join family {family} has been accepted"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "تهانينا، تم قبول انضمامك إلى عائلة {family}"
+                    }
+                }
+            },
+            {
+                "key": "families.member_removed",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family"
+                ],
+                "type": "families.membership",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Sorry! You are removed from family {family}"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "تمت إزالتك من عائلة {family}"
+                    }
+                }
+            },
+            {
+                "key": "families.request_refused",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family"
+                ],
+                "type": "families.membership",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Your request to join family {family} was not accepted"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "لم يُقبل طلب انضمامك إلى عائلة {family}"
+                    }
+                }
+            },
+            {
+                "key": "families.deleted",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family"
+                ],
+                "type": "families.membership",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Family {family} was deleted by its owner, so you are no longer a member"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "حذف المالك عائلة {family}، فلم تعد عضوًا فيها"
+                    }
+                }
+            },
+            {
+                "key": "families.made_admin",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family",
+                    "app"
+                ],
+                "type": "families.membership",
+                "texts": {
+                    "en": {
+                        "title": "{family}",
+                        "body": "Congrats! You are now admin in family {family}. Be worthy of this position to rise with {app}"
+                    },
+                    "ar": {
+                        "title": "{family}",
+                        "body": "تهانينا، أصبحت الآن مشرفًا في عائلة {family}. كن أهلًا لهذا المنصب لترتقي بـ{app}"
+                    }
+                }
+            },
+            {
+                "key": "families.join_request",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family",
+                    "user"
+                ],
+                "type": "families.join_request",
+                "message_type": "request-join-family",
+                "texts": {
+                    "en": {
+                        "title": "{user}",
+                        "body": "{user} sends a request to join your family {family}"
+                    },
+                    "ar": {
+                        "title": "{user}",
+                        "body": "{user} يطلب الانضمام إلى عائلتك {family}"
+                    }
+                }
+            },
+            {
+                "key": "families.level_up",
+                "audience": "user",
+                "channels": [
+                    "in_app"
+                ],
+                "variables": [
+                    "family",
+                    "level"
+                ],
+                "type": "families.level_up",
+                "message_type": "family-level-upgrade",
+                "texts": {
+                    "en": {
+                        "title": "Family level up",
+                        "body": "Congrats! your family {family} level up to {level}"
+                    },
+                    "ar": {
+                        "title": "ترقّت العائلة",
+                        "body": "مبروك! عائلتك {family} ارتقت إلى المستوى {level}"
+                    }
+                }
+            }
+        ],
+        "routes": {
+            "api": {
+                "file": "Routes/api.php"
+            }
+        },
+        "events": {
+            "listens": [
+                "Modules\\Family\\Events\\FeatureNotificationRequested"
+            ]
+        },
+        "data": {
+            "upload_scopes": [
+                {
+                    "slug": "families_image",
+                    "max_bytes": 5242880,
+                    "allowed_mimes": [
+                        "image/jpeg",
+                        "image/png",
+                        "image/webp"
+                    ],
+                    "prefix": "families"
+                }
+            ],
+            "tables": [
+                "families",
+                "family_user",
+                "family_levels",
+                "family_ranks",
+                "f_families__reports",
+                "f_families__level_names_backup_20261108",
+                "f_families__levels_backup_20261116"
+            ],
+            "grandfathered": [
+                "families",
+                "family_user",
+                "family_levels",
+                "family_ranks"
+            ],
+            "legacy_migrations": [
+                "2023_01_04_184642_create_family_user_table.php",
+                "2023_01_04_190500_create_families_table.php",
+                "2023_01_17_102119_add_hot_to_families.php",
+                "2023_01_31_094324_create_family_levels_table.php",
+                "2023_01_31_104340_add_fields_to_family_levels.php",
+                "2023_02_11_171526_add_current_level_to_families.php",
+                "2023_03_14_165050_add_fields_to_family_ranks.php",
+                "2023_08_05_154225_create_table_families_ranks_table.php",
+                "2023_08_30_154006_add_total_diamond_to_family.php",
+                "2024_03_21_141445_update_family_levels.php",
+                "2025_09_22_134735_add_name_en_to_family_levels.php",
+                "2025_10_20_111437_add_family_id_to_families.php",
+                "2026_10_21_090000_drop_the_dead_family_columns.php",
+                "2026_11_16_100000_drop_the_family_level_name_en_twin_column.php"
+            ],
+            "alters": [
+                {
+                    "table": "feature_panel_rows",
+                    "kind": "dml",
+                    "reason": "2026_10_20_100000 records the families menu rows and permissions that already exist on a server as the feature's own (a record only; nothing is created, changed or removed)"
+                },
+                {
+                    "table": "app_features",
+                    "kind": "dml",
+                    "reason": "2026_10_20_090000 and 2026_10_20_110000 put the families switch row there (insert-if-missing; an existing row, open or closed, is never touched, and a fresh install leaves it CLOSED)"
+                }
+            ]
+        },
+        "panel_screens": [
+            {
+                "id": "admin-family",
+                "path": "families",
+                "scope": "global",
+                "controller": "Modules\\Family\\Http\\Controllers\\web\\FamilyController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "families",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ],
+                        [
+                            "post",
+                            "families/kick/{id}",
+                            "kickMember"
+                        ],
+                        [
+                            "post",
+                            "families/toggle-admin/{id}",
+                            "toggleAdmin"
+                        ],
+                        [
+                            "get",
+                            "families-settings",
+                            "familySettings"
+                        ]
+                    ]
+                },
+                "guard_paths": [
+                    "families-settings"
+                ],
+                "actions": [
+                    "Modules\\Family\\Admin\\Actions\\KickOfFamilyAction"
+                ],
+                "models": [
+                    "Modules\\Family\\Entities\\Family"
+                ]
+            },
+            {
+                "id": "admin-family-level",
+                "path": "family_levels",
+                "scope": "global",
+                "controller": "Modules\\Family\\Http\\Controllers\\web\\FamilyLevelController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "family_levels",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                },
+                "models": [
+                    "Modules\\Family\\Entities\\FamilyLevel"
+                ]
+            },
+            {
+                "id": "admin-user-family",
+                "path": "family-users",
+                "scope": "global",
+                "controller": "Modules\\Family\\Http\\Controllers\\web\\UserFamilyController",
+                "portals": {
+                    "admin": [
+                        [
+                            "resource",
+                            "family-users",
+                            {
+                                "all_verbs": "Full resource of a platform-admin screen: its verbs are gated by the group's admin.rbac and EnforceResourcePermission (the controller's permission_name), not narrowed on the route."
+                            }
+                        ]
+                    ]
+                }
+            },
+            {
+                "id": "admin-family-report",
+                "path": "family-reports",
+                "scope": "global",
+                "controller": "Modules\\Family\\Http\\Controllers\\web\\FamilyReportController",
+                "portals": {
+                    "admin": [
+                        [
+                            "get",
+                            "family-reports",
+                            "index",
+                            "family-reports.index"
+                        ]
+                    ]
+                }
+            }
+        ],
+        "app_icons": [
+            {
+                "key": "families.menu.icon",
+                "label_key": "families::app_icons.menu_icon",
+                "surface": "menu",
+                "default": "app-icons/families/menu_icon.webp",
+                "asset": "lib/src/features/family/assets/icons/family_192.webp",
+                "tint": "none",
+                "formats": ["webp", "png"],
+                "max_kb": 64,
+                "size": 192
+            }
+        ],
+        "panel_menu": [
+            {
+                "title": "Families",
+                "icon": "fa-sitemap",
+                "after": "Support",
+                "children": [
+                    {
+                        "title": "Families",
+                        "uri": "families",
+                        "permission": "browse-families"
+                    },
+                    {
+                        "title": "Family Levels",
+                        "uri": "family_levels",
+                        "permission": "browse-families-level"
+                    },
+                    {
+                        "title": "Family Users",
+                        "uri": "family-users",
+                        "permission": "browse-users-family"
+                    },
+                    {
+                        "title": "Family Reports",
+                        "uri": "family-reports",
+                        "permission": "families.browse-reports"
+                    },
+                    {
+                        "title": "Family Settings",
+                        "uri": "families-settings",
+                        "permission": "browse-families"
+                    }
+                ]
+            }
+        ],
+        "panel_permissions": [
+            {
+                "key": "browse-families",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-families",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-families",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-families",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-families",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-families-level",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-families-level",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-families-level",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-families-level",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-families-level",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-family-setting",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "browse-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "create-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "delete-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "show-users-family",
+                "legacy": true,
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "kick-family-switch-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-free-users",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "edit-user-status",
+                "legacy": true,
+                "category": "users",
+                "default_positions": [
+                    "admin"
+                ]
+            },
+            {
+                "key": "families.browse-reports",
+                "name": "families::feature.permissions.browse_reports",
+                "category": "families",
+                "default_positions": [
+                    "admin"
+                ]
+            }
+        ],
+        "translatable": [
+            {
+                "table": "family_levels",
+                "column": "name",
+                "label": "Family level names",
+                "max_length": 191,
+                "written_by": "admin"
+            }
+        ]
+    },
+    "namespace": "Modules\\Family"
+}

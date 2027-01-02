@@ -1,0 +1,13 @@
+# Declares this feature to tools/apply_features.py (see tools/README.md): nothing else lists it.
+id: families
+enabled: true
+paths: [features/family]
+components: [board_standing, id_look, spend_price]
+requires: [animated_media]
+# Words that name this feature: the base may not carry them (test/architecture/base_names_no_feature_ratchet_test.dart).
+guard: family ~ [Ff]amil(?:y|ies)
+guard_ok: fontFamily
+guard_ok: font-family
+guard_ok: font_family
+modules:
+  - {class: FamilyModule, path: features/family/family_module.dart, order: 370}

@@ -173,5 +173,60 @@
   "path": "mobile/lib/src/features/invitation/assets/icons/invite_code.webp",
   "data": ".binaries/mobile__lib__src__features__invitation__assets__icons__invite_code.webp.b64",
   "sha256": "6e9144430799ef04a19ce24d4211e0e8356997e2f8361824d4fc6daef114b0d1"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/carme 1.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__carme 1.png.b64",
+  "sha256": "b5853722810c798ec49ada60f04b66ed97964c4a558f1304660d22c9481c1a62"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/copy_whit 1.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__copy_whit 1.png.b64",
+  "sha256": "e62ca3d4f9dfe3d1724a6a424d2cf577d1e08405f891926ebbefba926a70b9f0"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/empty_family.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__empty_family.png.b64",
+  "sha256": "cebca4cd67d8828418f4ec55df5f366dab512f29caf2f0656b5db3958111f36d"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_192.webp",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__family_192.webp.b64",
+  "sha256": "16566650ce2513d0e295a07078ff7b7191779e19174e534033ddef3b80330042"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin1.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__family_coin1.png.b64",
+  "sha256": "79227a9c0ca259ed754b9b1745601491b2dea5b9ad07fe288ace298b48db4279"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin2.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__family_coin2.png.b64",
+  "sha256": "a934dbe366a55d1c609f9a24ab9b17bb3a1b8ed81455e9b531d12ef4750ecbaa"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/family_coin3.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__family_coin3.png.b64",
+  "sha256": "9bc104a1d7c27131f20648697617fb06a3ffa46dba4b076cc61a6152bc647fc0"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/icons/rank_heart_icon.png",
+  "data": ".binaries/mobile__lib__src__features__family__assets__icons__rank_heart_icon.png.b64",
+  "sha256": "4057b36d9b4d1985a619919a69c2c1cbf49c0237b7c741aeadd9e26678e2a89b"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_1.svga",
+  "data": ".binaries/mobile__lib__src__features__family__assets__images__hel_home_charm_rank_1.svga.b64",
+  "sha256": "2d31abd6da610471767ebb64ac56d462054b9ea4236250266a9ed06adce3c7b1"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_2.svga",
+  "data": ".binaries/mobile__lib__src__features__family__assets__images__hel_home_charm_rank_2.svga.b64",
+  "sha256": "98059625544424cc2bee6ee22676c849458e59e77907d98ba0364725e30a2c24"
+ },
+ {
+  "path": "mobile/lib/src/features/family/assets/images/hel_home_charm_rank_3.svga",
+  "data": ".binaries/mobile__lib__src__features__family__assets__images__hel_home_charm_rank_3.svga.b64",
+  "sha256": "98795e51ce598bd900f12580a216b4d0fac893f8f08faef600729cb6f75f0b4b"
  }
 ]

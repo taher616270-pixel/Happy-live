@@ -1,0 +1,40 @@
+{
+    "normalization": "sha256 of file content after CRLF -> LF; key = file name without .php",
+    "migrations": {
+        "2023_01_04_172930_add_family_id_to_users": "3312491d93ca72c45528155fdb198e04d1cf27784abfe724be2335599904377a",
+        "2023_01_04_184642_create_family_user_table": "08c15e4e30174723901df8fefeae4aaa436bb2d8999fb5464f5deab89dbad03f",
+        "2023_01_04_190500_create_families_table": "50c115438480f6c5aac3053c6a0d176e2ec17bdc8fb59b6e7ee4ef2fb4c2af25",
+        "2023_01_17_102119_add_hot_to_families": "3ca331ccde3d3ca525dddc22b2ff5730a10b418fbd3b48ef594631b255d440d8",
+        "2023_01_17_221130_create_family_views_table": "185d5123283f2855e1a3017678ee8ff6561f7fd7cac07e667e5929780568f647",
+        "2023_01_31_094324_create_family_levels_table": "c973494da14556320c0c27c390468d01bd446f14389f0fe310b526964ee17499",
+        "2023_01_31_104340_add_fields_to_family_levels": "f7c381d7565a79bb6272a574eb6691b600f809c3f9516a6aeca664dc1c76c3d5",
+        "2023_02_11_171526_add_current_level_to_families": "7c1b68d8bbc1212e7ace9249b9a166992ed496ac224233a38a02fd86bb198dc0",
+        "2023_03_14_165050_add_fields_to_family_ranks": "1b9a7135d6ff16589b18f19c919ee85fb75c3ef314c5f5b665a154bfd587c955",
+        "2023_08_05_154225_create_table_families_ranks_table": "572392aecd890b72a09612dc77efbda1ccb523532e68f8af8fcce284e56870c6",
+        "2023_08_30_154006_add_total_diamond_to_family": "ac7ccfe25eb4e22ff073bc4bcd5d1d67ed8bded28a3ffd0cbd1e4330749dc295",
+        "2024_03_21_141445_update_family_levels": "6705bd84ad5f13f2291ff3a201f5fe35833e2f314bb0318fe41e6f696252970d",
+        "2025_09_22_134735_add_name_en_to_family_levels": "6c6ed1dfdcffc3b037303b5f5bc8aee619ceeaa30e254171f830f27022850c7a",
+        "2025_10_20_111437_add_family_id_to_families": "64d8511b514ca9bc2d66349d796eba946aa133beba2efab0c0aa33aec8afe533",
+        "2026_09_01_010001_families_replays_widen_remaining_user_id_reference_columns_to_bigint": "583dbbc428c502df0ff25e016e923adc24a1a332d9973b0160e87bba519bd460",
+        "2026_10_20_090000_seed_the_families_app_feature_row": "38d1cef810cf7753077c2ba4e789d9a8d80bdebdad79f7223ae561abe43bb8c2",
+        "2026_10_20_100000_record_the_families_panel_rows_that_already_exist": "77c24ff46be065470094b7f24931a1080af0008e489476a3e177127977f07188",
+        "2026_10_20_110000_settle_the_families_switch_row": "7edcc5982c45147b5784d8762d5058c6945194c94422debd57b6c595249583b9",
+        "2026_10_21_090000_drop_the_dead_family_columns": "1d52531b549eb20ca8cbacbf85fab20e56ee2a8330b6310be8f33c78e0bf74c8",
+        "2026_10_23_100000_add_the_family_status_type_index": "d44b4755d41dc685bb4b20cdeb0a50ccdf0b2d0079e4e9670d033ea723eb7b82",
+        "2026_11_08_200000_fold_the_family_level_name_copies_into_translations": "997882cc69a5192f856039984fc5a73acb2d9d73d58d93bf6e2085f44cf91066",
+        "2026_11_15_000100_create_the_family_reports_table": "b633470b38561e1520b6639525ea469ed86212ec31bb4978d3ded14cb277714c",
+        "2026_11_16_100000_drop_the_family_level_name_en_twin_column": "ce6b1525bb1d5e688115393392e73d93b68a827a5879e1d1f3b400fac7db26bf",
+        "2026_11_16_120000_add_the_family_level_background": "e580ff905ba36cd27ba5cecc54273019a7ed251a2d983d7777d3a695242cf9ec"
+    },
+    "replays": {
+        "2026_09_01_010000_widen_remaining_user_id_reference_columns_to_bigint": "fd49c9fa3890067a0ebe1a33169ca5eb798380fa88a70c994b47062f91b92347"
+    },
+    "comment_edits": {
+        "Modules/Family/Database/Migrations/2023_01_17_221130_create_family_views_table.php": "87877ea2dc2938a2f377f2d704fa4e5b3e7966f909a5c9ea5138462340bb1bec",
+        "Modules/Family/Database/Migrations/2026_10_20_090000_seed_the_families_app_feature_row.php": "8865a67718253e9ebd9ebe970e814453fb7ad1423439b822fc7aefd3a36c1ddd",
+        "Modules/Family/Database/Replays/2026_09_01_010000_widen_remaining_user_id_reference_columns_to_bigint.php": "821e5d306058ece3f9747cf75f17aee28033ced44c104270e438da95ec43e0c0"
+    },
+    "accepted_edits": {
+        "Modules/Family/Database/Migrations/2026_10_21_090000_drop_the_dead_family_columns.php": "The columns are dropped only when every row has its copy in the backup table. A run that stopped after it created that table is completed instead of dropping the columns. A server that ran this migration does not run it again."
+    }
+}

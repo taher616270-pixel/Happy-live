@@ -1,0 +1,19 @@
+{
+    "admin": [
+        "exportExcel",
+        "admin"
+    ],
+    "api": [
+        "created_family",
+        "remove_from_family",
+        "admin_family",
+        "accept_family",
+        "send_Family",
+        "family_level_up"
+    ],
+    "dashboard": [
+        "successful",
+        "kickFamily",
+        "chickKick"
+    ]
+}

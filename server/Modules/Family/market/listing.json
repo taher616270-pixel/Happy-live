@@ -1,0 +1,155 @@
+{
+  "slug": "families",
+  "feature_slug": "families",
+  "kind": "feature",
+  "addon_of": [],
+  "requires": [],
+  "in_progress": false,
+  "sort": 30,
+  "t": {
+    "en": {
+      "name": "Families",
+      "summary": "Users create or join families, grow them through gifts, and compete on a ranking.",
+      "what": [
+        "A user creates a family for a price you set, and becomes its owner. Others ask to join, and the owner or an admin accepts or rejects them. Members have three roles: owner, admin and member. Only the owner changes roles, and the family level decides how many members and admins it can hold.",
+        "The gifts family members receive add up to the family's level and to a daily, weekly and monthly ranking screen. When a family reaches a new level it gets an official message and a notification.",
+        "Each family has a page with its members and join requests. Members can turn the family notifications off from their notification settings. From the dashboard you manage families (including removing a member or switching an admin), set the levels, see family users and set the creation price."
+      ],
+      "addons": null,
+      "deps": "Users and the wallet (the creation price is charged from the wallet) and notifications. Optional: Role Earnings (family owner) and gifts (family level and ranking; without gifts they stay at zero).",
+      "remove": "Disable the feature in the base with one command (shown on this page). The family screens, menu and buttons disappear. Families, members and levels stay stored and come back when the feature is back."
+    },
+    "ar": {
+      "name": "العائلات",
+      "summary": "ينشئ المستخدمون عائلات أو ينضمون إليها، وتكبر العائلات بالهدايا وتتنافس في الترتيب.",
+      "what": [
+        "ينشئ المستخدم عائلة بالسعر الذي تحدده، ويصبح مالكها. يطلب الآخرون الانضمام، ويقبل المالك أو المشرف الطلب أو يرفضه. للأعضاء ثلاثة أدوار: مالك ومشرف وعضو. المالك وحده يغيّر الأدوار، ومستوى العائلة يحدد عدد الأعضاء والمشرفين الذين تستوعبهم.",
+        "تُضاف الهدايا التي يستلمها أعضاء العائلة إلى مستواها وإلى شاشة ترتيب يومي وأسبوعي وشهري. وعند بلوغ العائلة مستوى جديدًا تصلها رسالة رسمية وإشعار.",
+        "لكل عائلة صفحة تضم أعضاءها وطلبات الانضمام. ويمكن للعضو إيقاف إشعارات العائلة من إعدادات الإشعارات. ومن لوحة التحكم تدير العائلات (ومنها إزالة عضو أو تغيير مشرف)، وتضبط المستويات، وتعرض مستخدمي العائلات، وتحدد سعر الإنشاء."
+      ],
+      "addons": null,
+      "deps": "المستخدمون والمحفظة (يُخصم سعر الإنشاء منها) والإشعارات. اختياري: مكتسبات المناصب (مالك العائلة) والهدايا (مستوى العائلة وترتيبها؛ وبدونها يبقيان عند الصفر).",
+      "remove": "تُعطَّل الميزة من الأساس بأمر واحد (موضّح في هذه الصفحة)، فتختفي شاشات العائلات وقائمتها وأزرارها. وتبقى العائلات والأعضاء والمستويات محفوظة، وتعود عند إعادة الميزة."
+    },
+    "fr": {
+      "name": "Familles",
+      "summary": "Les utilisateurs créent ou rejoignent des familles, les font grandir grâce aux cadeaux et se disputent un classement.",
+      "what": [
+        "Un utilisateur crée une famille pour un prix que vous fixez et en devient le propriétaire. Les autres demandent à la rejoindre, et le propriétaire ou un administrateur accepte ou refuse. Les membres ont trois rôles : propriétaire, administrateur et membre. Seul le propriétaire modifie les rôles, et le niveau de la famille détermine le nombre de membres et d'administrateurs possible.",
+        "Les cadeaux reçus par les membres s'additionnent pour former le niveau de la famille et un classement quotidien, hebdomadaire et mensuel. Quand une famille atteint un nouveau niveau, elle reçoit un message officiel et une notification.",
+        "Chaque famille a une page avec ses membres, ses demandes d'adhésion et les salons de ses membres. Les membres peuvent désactiver les notifications de la famille dans leurs réglages de notifications. Depuis le tableau de bord, vous gérez les familles (retirer un membre, changer un administrateur), réglez les niveaux, consultez les utilisateurs des familles et fixez le prix de création."
+      ],
+      "addons": null,
+      "deps": "Les utilisateurs, le portefeuille (le prix de création y est prélevé) et les notifications. Facultatif : Role Earnings (family owner), les salons vocaux (salons des membres sur la page de la famille) et les cadeaux (niveau et classement ; sans eux, ils restent à zéro).",
+      "remove": "Désactivez la fonctionnalité dans la base avec une seule commande (indiquée sur cette page). Les écrans, le menu et les boutons des familles disparaissent. Les familles, les membres et les niveaux restent enregistrés et reviennent avec la fonctionnalité."
+    },
+    "hi": {
+      "name": "फैमिली",
+      "summary": "यूज़र फैमिली बनाते या उसमें शामिल होते हैं, गिफ्ट से उसे बढ़ाते हैं और रैंकिंग में मुकाबला करते हैं।",
+      "what": [
+        "यूज़र आपके तय किए दाम पर फैमिली बनाता है और उसका मालिक बन जाता है। दूसरे यूज़र जुड़ने का अनुरोध करते हैं, और मालिक या एडमिन उसे स्वीकार या अस्वीकार करता है। सदस्य के तीन रोल हैं: मालिक, एडमिन और सदस्य। केवल मालिक रोल बदल सकता है, और फैमिली का लेवल तय करता है कि कितने सदस्य और एडमिन हो सकते हैं।",
+        "फैमिली के सदस्यों को मिले गिफ्ट फैमिली के लेवल में और दैनिक, साप्ताहिक व मासिक रैंकिंग स्क्रीन में जुड़ते हैं। जब फैमिली नए लेवल पर पहुँचती है तो उसे एक आधिकारिक संदेश और नोटिफ़िकेशन मिलता है।",
+        "हर परिवार का एक पेज होता है जिसमें उसके सदस्य, जुड़ने के अनुरोध और सदस्यों के रूम दिखते हैं। सदस्य अपनी नोटिफिकेशन सेटिंग से परिवार की नोटिफिकेशन बंद कर सकते हैं। डैशबोर्ड से आप परिवार संभालते हैं (किसी सदस्य को हटाना या एडमिन बदलना), स्तर तय करते हैं, परिवार के उपयोगकर्ता देखते हैं और बनाने की कीमत तय करते हैं।"
+      ],
+      "addons": null,
+      "deps": "यूज़र, वॉलेट (बनाने का दाम वहीं से कटता है) और नोटिफ़िकेशन। वैकल्पिक: Role Earnings (family owner), वॉइस रूम (फैमिली पेज पर सदस्यों के रूम) और गिफ्ट (फैमिली का लेवल और रैंकिंग; इनके बिना वे शून्य रहते हैं)।",
+      "remove": "बेस में एक कमांड से फ़ीचर बंद करें (इसी पेज पर दिखाई गई है)। फैमिली की स्क्रीन, मेन्यू और बटन गायब हो जाते हैं। फैमिली, सदस्य और लेवल सुरक्षित रहते हैं और फ़ीचर लौटने पर वापस आ जाते हैं।"
+    },
+    "bn": {
+      "name": "ফ্যামিলি",
+      "summary": "ইউজাররা ফ্যামিলি তৈরি করে বা যোগ দেয়, গিফটের মাধ্যমে তা বড় করে এবং র‍্যাঙ্কিংয়ে প্রতিযোগিতা করে।",
+      "what": [
+        "ইউজার আপনার ঠিক করা দামে একটি ফ্যামিলি তৈরি করে এবং তার মালিক হয়। অন্যরা যোগ দেওয়ার অনুরোধ করে, আর মালিক বা অ্যাডমিন তা গ্রহণ বা প্রত্যাখ্যান করেন। সদস্যের তিনটি ভূমিকা: মালিক, অ্যাডমিন ও সদস্য। শুধু মালিক ভূমিকা বদলাতে পারেন, আর ফ্যামিলির লেভেল ঠিক করে কতজন সদস্য ও অ্যাডমিন থাকতে পারবে।",
+        "ফ্যামিলির সদস্যদের পাওয়া গিফট মিলে ফ্যামিলির লেভেল এবং দৈনিক, সাপ্তাহিক ও মাসিক র‍্যাঙ্কিং স্ক্রিন তৈরি করে। ফ্যামিলি নতুন লেভেলে পৌঁছালে একটি অফিসিয়াল বার্তা ও নোটিফিকেশন পায়।",
+        "প্রতিটি পরিবারের একটি পেজ আছে, যেখানে তার সদস্য, যোগদানের অনুরোধ এবং সদস্যদের রুম দেখা যায়। সদস্যরা নিজেদের নোটিফিকেশন সেটিং থেকে পরিবারের নোটিফিকেশন বন্ধ করতে পারেন। ড্যাশবোর্ড থেকে আপনি পরিবার পরিচালনা করেন (সদস্য সরানো বা অ্যাডমিন বদলানো সহ), স্তর ঠিক করেন, পরিবারের ব্যবহারকারীদের দেখেন এবং তৈরির দাম ঠিক করেন।"
+      ],
+      "addons": null,
+      "deps": "ইউজার, ওয়ালেট (তৈরির দাম সেখান থেকে কাটা হয়) ও নোটিফিকেশন। ঐচ্ছিক: Role Earnings (family owner), ভয়েস রুম (ফ্যামিলি পেজে সদস্যদের রুম) ও গিফট (ফ্যামিলির লেভেল ও র‍্যাঙ্কিং; এগুলো ছাড়া শূন্য থাকে)।",
+      "remove": "বেসে একটি কমান্ডে ফিচারটি বন্ধ করুন (এই পেজেই দেখানো আছে)। ফ্যামিলির স্ক্রিন, মেনু ও বাটন সরে যায়। ফ্যামিলি, সদস্য ও লেভেল সংরক্ষিত থাকে এবং ফিচার ফিরলে ফিরে আসে।"
+    },
+    "ur": {
+      "name": "فیملی",
+      "summary": "صارفین فیملی بناتے یا اس میں شامل ہوتے ہیں، تحائف سے اسے بڑھاتے ہیں اور رینکنگ میں مقابلہ کرتے ہیں۔",
+      "what": [
+        "صارف آپ کی مقرر کردہ قیمت پر فیملی بناتا ہے اور اس کا مالک بن جاتا ہے۔ دوسرے شامل ہونے کی درخواست کرتے ہیں، اور مالک یا ایڈمن اسے قبول یا رد کرتا ہے۔ رکن کے تین کردار ہیں: مالک، ایڈمن اور رکن۔ صرف مالک کردار بدل سکتا ہے، اور فیملی کا لیول طے کرتا ہے کہ کتنے ارکان اور ایڈمن ہو سکتے ہیں۔",
+        "فیملی کے ارکان کو ملنے والے تحائف فیملی کے لیول اور روزانہ، ہفتہ وار اور ماہانہ رینکنگ اسکرین میں جمع ہوتے ہیں۔ فیملی نئے لیول پر پہنچے تو اسے ایک سرکاری پیغام اور نوٹیفیکیشن ملتا ہے۔",
+        "ہر خاندان کا ایک صفحہ ہوتا ہے جس میں اس کے ارکان، شمولیت کی درخواستیں اور ارکان کے کمرے ہوتے ہیں۔ ارکان اپنی نوٹیفکیشن سیٹنگز سے خاندان کی نوٹیفکیشنز بند کر سکتے ہیں۔ ڈیش بورڈ سے آپ خاندان سنبھالتے ہیں (رکن کو ہٹانا یا ایڈمن بدلنا)، سطحیں طے کرتے ہیں، خاندانوں کے صارفین دیکھتے ہیں اور بنانے کی قیمت طے کرتے ہیں۔"
+      ],
+      "addons": null,
+      "deps": "صارفین، والیٹ (بنانے کی قیمت وہیں سے کٹتی ہے) اور نوٹیفیکیشنز۔ اختیاری: Role Earnings (family owner)، وائس رومز (فیملی کے صفحے پر ارکان کے روم) اور تحائف (فیملی کا لیول اور رینکنگ؛ ان کے بغیر صفر رہتے ہیں)۔",
+      "remove": "بیس میں ایک کمانڈ سے فیچر بند کریں (اسی صفحے پر دکھائی گئی ہے)۔ فیملی کی اسکرینیں، مینو اور بٹن غائب ہو جاتے ہیں۔ فیملیز، ارکان اور لیولز محفوظ رہتے ہیں اور فیچر واپس آنے پر لوٹ آتے ہیں۔"
+    },
+    "tr": {
+      "name": "Aileler",
+      "summary": "Kullanıcılar aile kurar veya bir aileye katılır, hediyelerle büyütür ve sıralamada yarışır.",
+      "what": [
+        "Kullanıcı, sizin belirlediğiniz bir fiyatla aile kurar ve sahibi olur. Diğerleri katılma isteği gönderir, sahip veya yönetici kabul eder ya da reddeder. Üyelerin üç rolü vardır: sahip, yönetici ve üye. Rolleri yalnızca sahip değiştirir; ailenin seviyesi kaç üye ve yönetici alabileceğini belirler.",
+        "Aile üyelerinin aldığı hediyeler ailenin seviyesinde ve günlük, haftalık ve aylık sıralama ekranında toplanır. Bir aile yeni seviyeye ulaşınca resmi bir mesaj ve bildirim alır.",
+        "Her ailenin üyelerini, katılım isteklerini ve üyelerin odalarını gösteren bir sayfası vardır. Üyeler aile bildirimlerini bildirim ayarlarından kapatabilir. Panelden aileleri yönetir (üye çıkarma veya yönetici değiştirme dahil), seviyeleri belirler, aile kullanıcılarını görür ve oluşturma fiyatını ayarlarsınız."
+      ],
+      "addons": null,
+      "deps": "Kullanıcılar, cüzdan (kurulum fiyatı oradan tahsil edilir) ve bildirimler. İsteğe bağlı: Role Earnings (family owner), sesli odalar (aile sayfasında üyelerin odaları) ve hediyeler (aile seviyesi ve sıralaması; olmadan sıfır kalır).",
+      "remove": "Özelliği temelde tek bir komutla kapatın (bu sayfada gösterilir). Aile ekranları, menü ve düğmeler kaybolur. Aileler, üyeler ve seviyeler saklanır ve özellik geri geldiğinde geri gelir."
+    },
+    "fa": {
+      "name": "خانواده‌ها",
+      "summary": "کاربران خانواده می‌سازند یا به آن می‌پیوندند، با هدیه آن را رشد می‌دهند و در رتبه‌بندی رقابت می‌کنند.",
+      "what": [
+        "کاربر با قیمتی که شما تعیین کرده‌اید یک خانواده می‌سازد و مالک آن می‌شود. دیگران درخواست پیوستن می‌دهند و مالک یا ادمین آن را می‌پذیرد یا رد می‌کند. اعضا سه نقش دارند: مالک، ادمین و عضو. فقط مالک نقش‌ها را تغییر می‌دهد و سطح خانواده تعیین می‌کند چند عضو و ادمین داشته باشد.",
+        "هدیه‌هایی که اعضای خانواده دریافت می‌کنند در سطح خانواده و در صفحهٔ رتبه‌بندی روزانه، هفتگی و ماهانه جمع می‌شود. وقتی خانواده به سطح جدید برسد، یک پیام رسمی و یک اعلان دریافت می‌کند.",
+        "هر خانواده صفحه‌ای دارد با اعضا، درخواست‌های عضویت و اتاق‌های اعضا. اعضا می‌توانند اعلان‌های خانواده را از تنظیمات اعلان خاموش کنند. از داشبورد خانواده‌ها را مدیریت می‌کنید (از جمله حذف عضو یا تغییر ادمین)، سطح‌ها را تعیین می‌کنید، کاربران خانواده‌ها را می‌بینید و قیمت ساخت را مشخص می‌کنید."
+      ],
+      "addons": null,
+      "deps": "کاربران، کیف پول (قیمت ساخت از آن کسر می‌شود) و اعلان‌ها. اختیاری: Role Earnings (family owner)، اتاق‌های صوتی (اتاق اعضا در صفحهٔ خانواده) و هدیه‌ها (سطح و رتبهٔ خانواده؛ بدون آن‌ها صفر می‌ماند).",
+      "remove": "قابلیت را در پایه با یک دستور غیرفعال کنید (در همین صفحه نشان داده شده). صفحه‌ها، منو و دکمه‌های خانواده ناپدید می‌شوند. خانواده‌ها، اعضا و سطح‌ها ذخیره می‌مانند و با بازگشت قابلیت برمی‌گردند."
+    },
+    "de": {
+      "name": "Familien",
+      "summary": "Nutzer gründen Familien oder treten ihnen bei, lassen sie durch Geschenke wachsen und konkurrieren in einem Ranking.",
+      "what": [
+        "Ein Nutzer gründet eine Familie zu einem Preis, den du festlegst, und wird ihr Besitzer. Andere fragen den Beitritt an, und der Besitzer oder ein Admin nimmt an oder lehnt ab. Mitglieder haben drei Rollen: Besitzer, Admin und Mitglied. Nur der Besitzer ändert Rollen, und das Familienlevel bestimmt, wie viele Mitglieder und Admins möglich sind.",
+        "Die Geschenke, die Familienmitglieder erhalten, summieren sich zum Familienlevel und zu einem Tages-, Wochen- und Monatsranking. Erreicht eine Familie ein neues Level, erhält sie eine offizielle Nachricht und eine Benachrichtigung.",
+        "Jede Familie hat eine Seite mit ihren Mitgliedern, Beitrittsanfragen und den Räumen der Mitglieder. Mitglieder können die Familien-Benachrichtigungen in ihren Benachrichtigungseinstellungen ausschalten. Im Dashboard verwalten Sie die Familien (auch Mitglied entfernen oder Admin wechseln), legen die Stufen fest, sehen die Familiennutzer und setzen den Erstellungspreis."
+      ],
+      "addons": null,
+      "deps": "Nutzer, das Wallet (der Gründungspreis wird dort abgebucht) und Benachrichtigungen. Optional: Role Earnings (family owner), Sprachräume (Räume der Mitglieder auf der Familienseite) und Geschenke (Familienlevel und Ranking; ohne sie bleiben sie bei null).",
+      "remove": "Deaktiviere die Funktion in der Basis mit einem einzigen Befehl (auf dieser Seite angezeigt). Familienbildschirme, Menü und Schaltflächen verschwinden. Familien, Mitglieder und Level bleiben gespeichert und kehren mit der Funktion zurück."
+    },
+    "ru": {
+      "name": "Семьи",
+      "summary": "Пользователи создают семьи или вступают в них, развивают их с помощью подарков и соревнуются в рейтинге.",
+      "what": [
+        "Пользователь создаёт семью по цене, которую вы задаёте, и становится её владельцем. Другие подают заявку на вступление, а владелец или админ принимает или отклоняет её. У участников три роли: владелец, админ и участник. Роли меняет только владелец, а уровень семьи определяет, сколько участников и админов она вмещает.",
+        "Подарки, полученные участниками семьи, складываются в уровень семьи и в экран рейтинга за день, неделю и месяц. Когда семья достигает нового уровня, она получает официальное сообщение и уведомление.",
+        "У каждой семьи есть страница с участниками, заявками на вступление и комнатами участников. Участники могут отключить уведомления семьи в настройках уведомлений. В панели вы управляете семьями (в том числе удаляете участника или меняете администратора), задаёте уровни, видите пользователей семей и задаёте цену создания."
+      ],
+      "addons": null,
+      "deps": "Пользователи, кошелёк (цена создания списывается с него) и уведомления. По желанию: Role Earnings (family owner), голосовые комнаты (комнаты участников на странице семьи) и подарки (уровень и рейтинг семьи; без них остаются нулевыми).",
+      "remove": "Отключите функцию в базе одной командой (она показана на этой странице). Экраны семей, меню и кнопки исчезают. Семьи, участники и уровни сохраняются и возвращаются вместе с функцией."
+    },
+    "zh": {
+      "name": "家族",
+      "summary": "用户创建或加入家族，通过礼物让家族成长，并在排行榜上竞争。",
+      "what": [
+        "用户按你设定的价格创建家族并成为族长。其他人申请加入，由族长或管理员批准或拒绝。成员有三种角色：族长、管理员和普通成员。只有族长能更改角色，家族等级决定可容纳多少成员和管理员。",
+        "家族成员收到的礼物会累计为家族等级，并计入日榜、周榜和月榜。家族升到新等级时，会收到一条官方消息和一条通知。",
+        "每个家族都有一个页面，显示成员、加入申请和成员的房间。成员可以在通知设置中关闭家族通知。在控制台中，你可以管理家族（包括移除成员或切换管理员）、设置等级、查看家族用户并设置创建价格。"
+      ],
+      "addons": null,
+      "deps": "用户、钱包（创建价格从钱包扣除）和通知。可选：Role Earnings (family owner)、语音房间（家族页面上显示成员的房间）和礼物（家族等级与排名；没有礼物时保持为零）。",
+      "remove": "用一条命令在基础应用中停用此功能（命令显示在本页）。家族页面、菜单和按钮会消失。家族、成员和等级会保留，功能恢复后重新出现。"
+    },
+    "ko": {
+      "name": "패밀리",
+      "summary": "사용자가 패밀리를 만들거나 가입하고, 선물로 키우며, 랭킹에서 경쟁합니다.",
+      "what": [
+        "사용자는 운영자가 정한 가격으로 패밀리를 만들고 그 주인이 됩니다. 다른 사용자는 가입을 신청하고, 주인이나 관리자가 수락하거나 거절합니다. 구성원 역할은 주인, 관리자, 일반 멤버 세 가지입니다. 역할은 주인만 바꿀 수 있고, 패밀리 레벨이 수용할 수 있는 멤버와 관리자 수를 정합니다.",
+        "패밀리 멤버가 받은 선물은 패밀리 레벨과 일간, 주간, 월간 랭킹 화면에 합산됩니다. 패밀리가 새 레벨에 오르면 공식 메시지와 알림을 받습니다.",
+        "각 패밀리에는 멤버, 가입 요청, 멤버의 방을 보여 주는 페이지가 있습니다. 멤버는 알림 설정에서 패밀리 알림을 끌 수 있습니다. 대시보드에서 패밀리를 관리하고(멤버 제거나 관리자 변경 포함), 레벨을 설정하고, 패밀리 사용자를 확인하고, 생성 가격을 정합니다."
+      ],
+      "addons": null,
+      "deps": "사용자, 지갑(생성 가격이 여기서 차감됨), 알림. 선택: Role Earnings (family owner), 음성 방(패밀리 페이지의 멤버 방), 선물(패밀리 레벨과 랭킹, 없으면 0으로 유지).",
+      "remove": "기본 앱에서 명령어 하나로 기능을 끕니다(이 페이지에 표시됨). 패밀리 화면, 메뉴, 버튼이 사라집니다. 패밀리, 멤버, 레벨은 그대로 저장되며 기능이 돌아오면 다시 나타납니다."
+    }
+  }
+}
