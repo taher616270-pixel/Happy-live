@@ -440,12 +440,23 @@ Route::get('/health', function () {
             try {
                 $adminUser = \Encore\Admin\Auth\Database\Administrator::orderBy('id')->first();
                 \Encore\Admin\Facades\Admin::guard()->login($adminUser);
+                if (! session()->isStarted()) {
+                    session()->start();
+                }
+                session()->forget('errors');
+                view()->share('errors', new \Illuminate\Support\ViewErrorBag());
                 $content = new \Encore\Admin\Layout\Content();
                 $page = (new \Modules\Vip\Http\Controllers\web\OVipController())->index($content);
                 $html = method_exists($page, 'render') ? (string) $page->render() : (string) $page;
+                $bag = session('errors');
+                $exceptionBag = ($bag instanceof \Illuminate\Support\ViewErrorBag && $bag->hasBag('exception'))
+                    ? $bag->getBag('exception') : null;
                 $body['vip_grid_render'] = [
                     'bytes' => strlen($html),
                     'has_error_banner' => str_contains($html, 'An error occurred while loading'),
+                    'exception_type' => $exceptionBag?->first('type'),
+                    'exception_message' => $exceptionBag?->first('message'),
+                    'exception_file' => $exceptionBag ? basename((string) $exceptionBag->first('file')) . ':' . $exceptionBag->first('line') : null,
                 ];
             } catch (\Throwable $e) {
                 $body['vip_grid_render_error'] = get_class($e) . ': ' . $e->getMessage()
