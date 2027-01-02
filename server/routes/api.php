@@ -110,11 +110,55 @@ Route::get('/health', function () {
     }
     if (! $dbMarker && ! is_file($marker) && (! is_file($lock) || $lockStale) && app()->environment('production')) {
         @touch($lock);
-        $script = base_path('deploy/install-all-features.sh');
-        if (is_file($script)) {
+        // exec() background spawns never land on this host (the voice
+        // materializer learned the same): the install script's log
+        // stayed empty through whole 30-minute lock windows and a
+        // newly added feature (vip) never installed. Install the
+        // missing boot features in-process after this response, with
+        // each feature's own commands; the lock above is the
+        // single-flight guard and clears when done or stale.
+        app()->terminating(function () use ($lock, $marker, $installKey) {
             $log = sys_get_temp_dir() . '/happy-live-features-install.log';
-            exec('nohup sh ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &');
-        }
+            $say = function (string $line) use ($log) {
+                @file_put_contents($log, date('H:i:s') . ' ' . $line . PHP_EOL, FILE_APPEND);
+            };
+            try {
+                putenv('FEATURES_DEFER_REFRESH=1');
+                $open = \Illuminate\Support\Facades\Schema::hasTable('app_features')
+                    ? \Illuminate\Support\Facades\DB::table('app_features')
+                        ->whereIn('slug', \App\Console\Commands\FeaturesInstallMarkerCommand::BOOT_SLUGS)
+                        ->where('status', 1)->pluck('slug')->all()
+                    : [];
+                $missing = array_values(array_diff(\App\Console\Commands\FeaturesInstallMarkerCommand::BOOT_SLUGS, $open));
+                $say('in-process install start, missing: ' . implode(' ', $missing));
+                foreach ($missing as $slug) {
+                    if (in_array($slug, ['animated_media', 'profile', 'wallet', 'voice_rooms'], true)) {
+                        continue;
+                    }
+                    $say($slug . ': feature:install ' . $slug . ' --apply --force --backup-done');
+                    $code = \Illuminate\Support\Facades\Artisan::call('feature:install', [
+                        'feature' => $slug, '--apply' => true, '--force' => true, '--backup-done' => true,
+                    ]);
+                    $say($slug . ': install exit ' . $code . ' ' . trim(\Illuminate\Support\Facades\Artisan::output()));
+                    $code = \Illuminate\Support\Facades\Artisan::call('feature:open', ['slugs' => [$slug]]);
+                    $say($slug . ': open exit ' . $code);
+                }
+                \Illuminate\Support\Facades\Artisan::call('feature:cache');
+                if (\App\Console\Commands\FeaturesInstallMarkerCommand::allBootFeaturesOpen()) {
+                    \Illuminate\Support\Facades\Artisan::call('features:install-marker', ['key' => $installKey, '--set' => true]);
+                    @touch($marker);
+                    $say('in-process install done, all boot features open');
+                } else {
+                    $say('in-process install incomplete, some boot features still closed');
+                }
+                \Illuminate\Support\Facades\Artisan::call('octane:reload');
+            } catch (\Throwable $e) {
+                $say('in-process install failed: ' . $e->getMessage());
+                \Illuminate\Support\Facades\Log::critical('features.in_process_install_failed', ['error' => $e->getMessage()]);
+            } finally {
+                @unlink($lock);
+            }
+        });
     }
 
     $body = [
