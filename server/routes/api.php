@@ -465,6 +465,74 @@ Route::get('/health', function () {
                     . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
             }
             try {
+                $adminUser = \Encore\Admin\Auth\Database\Administrator::orderBy('id')->first();
+                \Encore\Admin\Facades\Admin::guard()->login($adminUser);
+                if (! session()->isStarted()) {
+                    session()->start();
+                }
+                session()->forget('errors');
+                view()->share('errors', new \Illuminate\Support\ViewErrorBag());
+                auth()->setUser($adminUser);
+                $body['vip_admin_can'] = [
+                    'star' => $adminUser?->can('*'),
+                    'browse_VIPs' => $adminUser?->can('browse-VIPs'),
+                    'create_VIPs' => $adminUser?->can('create-VIPs'),
+                    'browse_vip_gift' => $adminUser?->can('browse-vip-gift'),
+                ];
+                $body['vip_permission_rows'] = $db::table('admin_permissions')
+                    ->where('slug', 'like', '%vip%')->orWhere('slug', 'like', '%VIP%')
+                    ->pluck('slug')->all();
+                $body['vip_menu_rows'] = $db::table('admin_menu')
+                    ->where('uri', 'like', '%vip%')->orWhere('title', 'like', '%VIP%')
+                    ->get(['id', 'parent_id', 'title', 'uri', 'permission'])->map(fn ($r) => (array) $r)->all();
+                $body['vip_routes'] = collect(\Illuminate\Support\Facades\Route::getRoutes())
+                    ->filter(fn ($r) => str_contains($r->uri(), 'ovip') || str_contains((string) $r->getName(), 'ovip'))
+                    ->map(fn ($r) => implode(',', $r->methods()) . ' ' . $r->uri() . ' ' . $r->getName())->values()->all();
+                $body['vip_views'] = [
+                    'price_coin' => view()->exists('vip::admin.partials.price_coin'),
+                    'vip_settings' => view()->exists('vip::vip_settings'),
+                    'ovip_profile' => view()->exists('vip::ovip_profile'),
+                ];
+                $body['vip_classes'] = [
+                    'KitCell' => class_exists(\App\Admin\Grid\KitCell::class),
+                    'GridImage' => class_exists(\App\Admin\Support\GridImage::class),
+                    'Privileges' => class_exists(\Modules\Vip\Admin\Selectables\Privileges::class),
+                    'CheckVip' => class_exists(\Modules\Vip\Http\Middleware\CheckVipFeatureEnabled::class),
+                ];
+                $controller = new \Modules\Vip\Http\Controllers\web\OVipController();
+                $content = $controller->index(new \Encore\Admin\Layout\Content());
+                $html = (string) $content->render();
+                $bag = session('errors');
+                $exceptionBag = ($bag instanceof \Illuminate\Support\ViewErrorBag && $bag->hasBag('exception'))
+                    ? $bag->getBag('exception') : null;
+                $body['vip_index_render'] = [
+                    'bytes' => strlen($html),
+                    'has_error_banner' => str_contains($html, 'An error occurred while loading'),
+                    'exception_type' => $exceptionBag?->first('type'),
+                    'exception_message' => $exceptionBag?->first('message'),
+                    'exception_file' => $exceptionBag ? basename((string) $exceptionBag->first('file')) . ':' . $exceptionBag->first('line') : null,
+                ];
+            } catch (\Throwable $e) {
+                $body['vip_index_render_error'] = get_class($e) . ': ' . $e->getMessage()
+                    . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            }
+            try {
+                $body['vip_my_data_users'] = [];
+                foreach (\App\Models\User::orderBy('id')->limit(8)->pluck('id') as $uidRow) {
+                    try {
+                        $repoUser = app(\App\Domain\Repositories\UserRepository::class)->getUserWithDetails($uidRow);
+                        request()->merge(['show_counter' => 'true']);
+                        $full = (new \App\Http\Resources\Api\V1\MyDataResource($repoUser))->toArray(request());
+                        $body['vip_my_data_users'][(string) $uidRow] = 'ok keys=' . count($full);
+                    } catch (\Throwable $e) {
+                        $body['vip_my_data_users'][(string) $uidRow] = get_class($e) . ': ' . $e->getMessage()
+                            . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+                    }
+                }
+            } catch (\Throwable $e) {
+                $body['vip_my_data_users_error'] = get_class($e) . ': ' . $e->getMessage();
+            }
+            try {
                 $body['vip_migrations_ran'] = $schema::hasTable('migrations')
                     ? $db::table('migrations')->where('migration', 'like', '%vip%')->count()
                     : null;
