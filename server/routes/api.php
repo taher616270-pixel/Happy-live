@@ -467,37 +467,6 @@ Route::get('/health', function () {
             $body['host_weights_repair_error'] = get_class($e) . ': ' . $e->getMessage();
         }
 
-        if (request()->integer('diag') === 11) {
-            // Host centre (POST agencies/host-reports) for the agency owner,
-            // stage by stage, so the swallowed 407 names its exception.
-            $body['host_center'] = [];
-            try {
-                $owner = \App\Models\User::where('uid', 2940188)->first();
-                $body['host_center']['user_found'] = $owner !== null;
-                $body['host_center']['agency_id'] = $owner?->agency_id;
-                $stages = [
-                    'is_unit' => fn () => \App\Support\FeatureCalls::call('unit_targets.is_unit', false),
-                    'resolve_weights' => fn () => (new \Modules\AgencyApp\Services\Earnings\RegularTarget())->resolveWeights(),
-                    'target_system' => fn () => \App\Support\FeatureCalls::call('unit_targets.current', 'tiered'),
-                    'unit_stats' => fn () => \App\Support\FeatureCalls::call('unit_targets.host_stats', null, $owner),
-                    'update_progress' => fn () => (new \Modules\AgencyApp\Services\Earnings\HostEarningsService($owner))->updateProgressOnly(),
-                    'daily_report' => function () use ($owner) {
-                        $data = app(\Modules\AgencyApp\Services\Domain\AgencyService::class)
-                            ->dailyReport($owner, now()->format('m'), now()->year, $owner->agency_id);
-                        return ['empty' => empty($data), 'keys' => is_array($data) ? array_keys($data) : gettype($data)];
-                    },
-                ];
-                foreach ($stages as $name => $fn) {
-                    try {
-                        $body['host_center'][$name] = $fn();
-                    } catch (\Throwable $e) {
-                        $body['host_center'][$name] = ['error' => get_class($e), 'message' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()];
-                    }
-                }
-            } catch (\Throwable $e) {
-                $body['host_center']['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
-            }
-        }
         $logFile = sys_get_temp_dir() . '/happy-live-features-install.log';
         $body['install_log_tail'] = is_file($logFile)
             ? array_slice(array_filter(array_map('trim', (array) @file($logFile))), -25)
