@@ -168,5 +168,10 @@
   "path": "mobile/lib/src/features/vip/assets/icons/vip.webp",
   "data": ".binaries/mobile__lib__src__features__vip__assets__icons__vip.webp.b64",
   "sha256": "39774ebdec3feb9a19947432021119ded6599e4f58ff514d9402de2862683808"
+ },
+ {
+  "path": "mobile/lib/src/features/invitation/assets/icons/invite_code.webp",
+  "data": ".binaries/mobile__lib__src__features__invitation__assets__icons__invite_code.webp.b64",
+  "sha256": "6e9144430799ef04a19ce24d4211e0e8356997e2f8361824d4fc6daef114b0d1"
  }
 ]
