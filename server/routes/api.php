@@ -445,9 +445,11 @@ Route::get('/health', function () {
                 }
                 session()->forget('errors');
                 view()->share('errors', new \Illuminate\Support\ViewErrorBag());
-                $content = new \Encore\Admin\Layout\Content();
-                $page = (new \Modules\Vip\Http\Controllers\web\OVipController())->index($content);
-                $html = method_exists($page, 'render') ? (string) $page->render() : (string) $page;
+                auth()->setUser($adminUser);
+                $controller = new \Modules\Vip\Http\Controllers\web\OVipController();
+                $gridMethod = new \ReflectionMethod($controller, 'grid');
+                $gridMethod->setAccessible(true);
+                $html = (string) $gridMethod->invoke($controller)->render();
                 $bag = session('errors');
                 $exceptionBag = ($bag instanceof \Illuminate\Support\ViewErrorBag && $bag->hasBag('exception'))
                     ? $bag->getBag('exception') : null;
