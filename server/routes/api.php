@@ -124,6 +124,18 @@ Route::get('/health', function () {
             };
             try {
                 putenv('FEATURES_DEFER_REFRESH=1');
+                // The installer locks modules_statuses.json beside the
+                // file, and /app is read-only for the web user: every
+                // in-process install died on fopen(...lock) permission
+                // denied. The shipped file already enables Vip, so
+                // point the installer at a writable /tmp copy.
+                $statusesCopy = sys_get_temp_dir() . '/happy-live-modules_statuses.json';
+                if (! is_file($statusesCopy)) {
+                    @copy(base_path('modules_statuses.json'), $statusesCopy);
+                }
+                if (is_file($statusesCopy)) {
+                    config(['modules.activators.file.statuses-file' => $statusesCopy]);
+                }
                 $open = \Illuminate\Support\Facades\Schema::hasTable('app_features')
                     ? \Illuminate\Support\Facades\DB::table('app_features')
                         ->whereIn('slug', \App\Console\Commands\FeaturesInstallMarkerCommand::BOOT_SLUGS)
