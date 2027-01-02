@@ -533,6 +533,24 @@ Route::get('/health', function () {
                 $body['vip_my_data_users_error'] = get_class($e) . ': ' . $e->getMessage();
             }
             try {
+                $body['vip_panel_rows'] = $db::table('feature_panel_rows')->where('feature_slug', 'vip')
+                    ->get(['kind', 'ref_key', 'ref_id'])->map(fn ($r) => (array) $r)->all();
+                $manifestPath = null;
+                foreach ([base_path('Modules/Vip/feature.json'), base_path('modules/Vip/feature.json'), app_path('../Modules/Vip/feature.json')] as $cand) {
+                    if (is_file($cand)) { $manifestPath = $cand; break; }
+                }
+                $body['vip_manifest_path'] = $manifestPath;
+                if ($manifestPath) {
+                    $manifest = json_decode((string) file_get_contents($manifestPath), true);
+                    $applier = new \App\Features\PanelSlotsApplier();
+                    $body['vip_slots_problems'] = $applier->problems($manifest, 'vip');
+                    $body['vip_slots_plan'] = $applier->plan($manifest, 'vip');
+                }
+            } catch (\Throwable $e) {
+                $body['vip_slots_error'] = get_class($e) . ': ' . $e->getMessage()
+                    . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            }
+            try {
                 $body['vip_migrations_ran'] = $schema::hasTable('migrations')
                     ? $db::table('migrations')->where('migration', 'like', '%vip%')->count()
                     : null;
