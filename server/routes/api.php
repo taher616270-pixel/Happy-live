@@ -427,6 +427,31 @@ Route::get('/health', function () {
                     . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
             }
             try {
+                $repoUser = app(\App\Domain\Repositories\UserRepository::class)->getUserWithDetails(29);
+                request()->merge(['show_counter' => 'true']);
+                $full = (new \App\Http\Resources\Api\V1\MyDataResource($repoUser))->toArray(request());
+                $body['vip_my_data_full_keys'] = array_keys($full);
+                $body['vip_my_data_full_vip'] = $full['vip'] ?? null;
+                $body['vip_my_data_full_image'] = $full['image'] ?? 'absent';
+            } catch (\Throwable $e) {
+                $body['vip_my_data_full_error'] = get_class($e) . ': ' . $e->getMessage()
+                    . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            }
+            try {
+                $adminUser = \Encore\Admin\Auth\Database\Administrator::orderBy('id')->first();
+                \Encore\Admin\Facades\Admin::guard()->login($adminUser);
+                $content = new \Encore\Admin\Layout\Content();
+                $page = (new \Modules\Vip\Http\Controllers\web\OVipController())->index($content);
+                $html = method_exists($page, 'render') ? (string) $page->render() : (string) $page;
+                $body['vip_grid_render'] = [
+                    'bytes' => strlen($html),
+                    'has_error_banner' => str_contains($html, 'An error occurred while loading'),
+                ];
+            } catch (\Throwable $e) {
+                $body['vip_grid_render_error'] = get_class($e) . ': ' . $e->getMessage()
+                    . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            }
+            try {
                 $body['vip_migrations_ran'] = $schema::hasTable('migrations')
                     ? $db::table('migrations')->where('migration', 'like', '%vip%')->count()
                     : null;
