@@ -163,7 +163,13 @@ Route::get('/health', function () {
                 } else {
                     $say('in-process install incomplete, some boot features still closed');
                 }
-                \Illuminate\Support\Facades\Artisan::call('octane:reload');
+                // octane:reload is a CLI-only command here; calling it
+                // in-process threw after a successful install. The
+                // next deploy/wake boots workers with the module
+                // registered from the frozen cache written above.
+                if (array_key_exists('octane:reload', \Illuminate\Support\Facades\Artisan::all())) {
+                    \Illuminate\Support\Facades\Artisan::call('octane:reload');
+                }
             } catch (\Throwable $e) {
                 $say('in-process install failed: ' . $e->getMessage());
                 \Illuminate\Support\Facades\Log::critical('features.in_process_install_failed', ['error' => $e->getMessage()]);
