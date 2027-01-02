@@ -136,6 +136,16 @@ return [
             ],
         ],
 
+        // سجل مكافآت المستخدمين: the reward engine's ledger (reward_grants), read-only
+        'admin-user-rewards-history' => [
+            'controller' => \App\Admin\Controllers\UserRewardsHistoryController::class,
+            'portals' => [
+                'admin' => [
+                    ['resource', 'user-rewards-history', ['only' => ['index'], 'reason' => 'The user rewards history is a ledger: nothing is stored, edited or deleted from the panel.']],
+                ],
+            ],
+        ],
+
         'admin-user-statistics' => [
             'controller' => AdminUserStatisticsController::class,
             'portals' => [

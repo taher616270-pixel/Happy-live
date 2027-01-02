@@ -40,6 +40,7 @@ class AdminMenuRebuildSeeder extends Seeder
     private const URI_PERMISSION = [
         '/'                               => 'browse-dashboard',
         'users'                           => 'browse-users',
+        'user-rewards-history'            => 'browse-user-rewards-history',
         'user-statistics'                 => 'browse-users',
         'trashed-users'                   => 'browse-deleted-accounts',
         'account-settings'                => 'browse-delete-account-details',

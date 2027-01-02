@@ -116,6 +116,59 @@ Route::get('/health', function () {
             // health stays green; the next call retries
         }
     }
+    // سجل مكافآت المستخدمين: the rewards feature ships no panel screen (its
+    // ledger is the base's reward_grants), so plant its menu row under Levels
+    // and its browse permission once, idempotently, after the response.
+    $rewardsHistoryMarker = sys_get_temp_dir() . '/happy-live-user-rewards-history.marker';
+    if (! is_file($rewardsHistoryMarker) && app()->environment('production')) {
+        try {
+            $menuPlanted = \Illuminate\Support\Facades\Schema::hasTable('admin_menu')
+                && \Illuminate\Support\Facades\DB::table('admin_menu')->where('uri', 'user-rewards-history')->exists();
+            if ($menuPlanted) {
+                @touch($rewardsHistoryMarker);
+            } else {
+                app()->terminating(function () use ($rewardsHistoryMarker) {
+                    try {
+                        $db = \Illuminate\Support\Facades\DB::class;
+                        $permissionId = $db::table('admin_permissions')->where('slug', 'browse-user-rewards-history')->value('id');
+                        if ($permissionId === null) {
+                            $permissionId = $db::table('admin_permissions')->insertGetId([
+                                'name' => 'Browse user rewards history',
+                                'slug' => 'browse-user-rewards-history',
+                                'category' => 'users',
+                                'created_at' => now(),
+                                'updated_at' => now(),
+                            ]);
+                        }
+                        foreach ($db::table('admin_roles')->whereIn('slug', ['developer', 'admin', 'administrator'])->pluck('id') as $roleId) {
+                            $db::table('admin_role_permissions')->updateOrInsert(
+                                ['role_id' => $roleId, 'permission_id' => $permissionId],
+                                ['created_at' => now(), 'updated_at' => now()]
+                            );
+                        }
+                        $parentId = $db::table('admin_menu')->where('parent_id', 0)->where('title', 'Levels')->whereNull('uri')->value('id') ?? 0;
+                        $order = (int) $db::table('admin_menu')->where('parent_id', $parentId)->max('order') + 1;
+                        $db::table('admin_menu')->insert([
+                            'parent_id' => $parentId,
+                            'order' => $order,
+                            'title' => 'User Rewards History',
+                            'icon' => $parentId ? '•' : 'fa-gift',
+                            'uri' => 'user-rewards-history',
+                            'permission' => 'browse-user-rewards-history',
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                        \App\Features\PanelMenuGate::forget();
+                        @touch($rewardsHistoryMarker);
+                    } catch (\Throwable $e) {
+                        \Illuminate\Support\Facades\Log::critical('user_rewards_history.plant_failed', ['error' => $e->getMessage()]);
+                    }
+                });
+            }
+        } catch (\Throwable $e) {
+            // health stays green; the next call retries
+        }
+    }
     // The database marker survives container recreation (/tmp does not):
     // when it already holds this key the features are installed, so do
     // not spawn the install script on every health call after a wake.

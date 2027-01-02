@@ -296,6 +296,10 @@ class PermissionTypeSeeder extends Seeder
                     ['key' => 'users-devices', 'except' => ['create', 'edit', 'delete', 'show'], 'additional' => [], 'types' => [
                         PermissionType::ADMIN->value => ['browse'],
                     ],],
+                    // سجل مكافآت المستخدمين: the reward ledger screen, browse only
+                    ['key' => 'user-rewards-history', 'except' => ['create', 'edit', 'delete', 'show'], 'additional' => [], 'types' => [
+                        PermissionType::ADMIN->value => ['browse'],
+                    ],],
                     // users-grid row action (soft-delete + restore)
                     ['key' => 'action-trashed', 'except' => ['browse', 'create', 'delete', 'show'], 'additional' => [], 'types' => [
                         PermissionType::ADMIN->value => ['edit'],

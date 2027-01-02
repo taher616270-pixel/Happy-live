@@ -1956,5 +1956,7 @@
     "Written once, in the default language. After saving, the other languages are added from the translations page.": "بتتكتب مرة واحدة باللغة الافتراضية. بعد الحفظ تقدر تضيف باقي اللغات من صفحة الترجمة.",
     "Written once, in the default language.": "بتتكتب مرة واحدة باللغة الافتراضية.",
     "Translate to the other languages": "ترجمها لباقي اللغات",
-    "This file is not :claimed (it looks like :actual). Export it as :claimed, or choose the right type.": "الملف ده مش :claimed (شكله :actual). صدّره بصيغة :claimed، أو اختار النوع الصح."
+    "This file is not :claimed (it looks like :actual). Export it as :claimed, or choose the right type.": "الملف ده مش :claimed (شكله :actual). صدّره بصيغة :claimed، أو اختار النوع الصح.",
+    "User Rewards History": "سجل مكافآت المستخدمين",
+    "surface": "المصدر"
 }
