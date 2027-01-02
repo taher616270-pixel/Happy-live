@@ -8,7 +8,7 @@ $dir = $serverRoot . '/app/Support/VipBinaries';
 $manifest = json_decode((string) file_get_contents($dir . '/manifest.json'), true) ?: [];
 foreach ($manifest as $row) {
     if (!str_starts_with($row['path'], 'server/')) continue;
-    $target = dirname($serverRoot) . '/' . $row['path'];
+    $target = $serverRoot . '/' . substr($row['path'], strlen('server/'));
     if (is_file($target) && hash_file('sha256', $target) === $row['sha256']) continue;
     $data = base64_decode((string) file_get_contents($dir . '/' . $row['b64']), true);
     if ($data === false || hash('sha256', $data) !== $row['sha256']) {

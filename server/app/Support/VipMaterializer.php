@@ -12,7 +12,12 @@ final class VipMaterializer
         $changed = false;
         foreach ($manifest as $row) {
             if (!str_starts_with($row['path'], 'server/')) continue;
-            $target = dirname(base_path()) . '/' . $row['path'];
+            // Manifest paths are repo-relative (server/...); in the
+            // container the server tree is /app itself, so strip the
+            // prefix instead of writing to /server/... where the
+            // signed module never sees its binaries and the registry
+            // refuses vip on fingerprint.
+            $target = base_path(substr($row['path'], strlen('server/')));
             if (is_file($target) && hash_file('sha256', $target) === $row['sha256']) continue;
             $data = base64_decode((string) file_get_contents($dir . '/' . $row['b64']), true);
             if ($data === false || hash('sha256', $data) !== $row['sha256']) throw new \RuntimeException('vip binary corrupt: ' . $row['path']);
